@@ -33,9 +33,10 @@ go to the address a message came from.
 What is waiting on Michael, in priority order.
 
 0. **Open Unity** (BattleBomb, 6000.5.8f1): the Builder is blocked on it for 104. If its tools don't appear, press Reconnect on unity-editor-mcp in the Builder session.
-0b. **Tavern pilot, checkpoint 1: run the two style frames** (`ArtSource/GPT_PROMPTS.md` steps 26
-   and 27, attaching `sf1.png` and `sf3b.png`). Save them as `tavern-frame-a.png` and `tavern-frame-b.png`
-   in `ArtSource/_raw/`. A keeps the room unoutlined and B outlines it, so the pick also answers item 4.
+0b. **Tavern pilot: run frame C** (`ArtSource/GPT_PROMPTS.md` step 28). It edits frame A: the haze
+   is removed, and the knights, barkeep, chest and dummy are outlined. Run it in the ChatGPT chat that
+   made A, or attach `tavern-frame-a.png`. Save it as `tavern-frame-c.png` in `ArtSource/_raw/`, or
+   paste it here.
    Plan: `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
@@ -55,14 +56,14 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    - ~~The testers~~ **Answered:** Marco still tests (Tasks 105 and 113).
 3. ~~Ice's signature cast~~ **Answered (D46 amended, 2026-12-03):** a spike wave along the ground,
    working exactly as the bolt does. Only the look changes.
-4. **Outlines on the 3D world too?** The art bible keeps them off the environment so the characters
-   stay the crispest thing on screen *(recommended: keep it so)*.
+4. ~~Outlines on the 3D world too?~~ **Answered (2026-12-03, D16 amended):** outlines mark what a
+   player can touch. The world stays unoutlined and is painted crisp, with no haze.
 5. **The World session** — the prelude is recorded, and D56 is amended (story beats play out in
    gameplay; the prelude is M10's opening). Stands at question 2b (tone); ten drafts to choose from.
 6. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
    — the second overwrites the first. Stop equal picks at character select, or save per seat?
-7. **The ChatGPT image prompts** — steps 1–25 done. What's left is the music (steps 26–32), which
-   waits on the music tool below.
+7. **The ChatGPT image prompts:** steps 1–27 done. 28 is tavern frame C (item 0b). The music is
+   on hold until the story is finished.
 8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
    volume, damage-number and controls-view settings; "sack full" on the loot card; white-hot crit
    numbers; Settings and Quit on the title screen.

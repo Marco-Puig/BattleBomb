@@ -317,6 +317,15 @@ Then view both images and check them against bible §10:
   - Add a PIPELINE_LOG line with the tries per frame.
   - Commit.
 
+**Outcome (Michael, 2026-12-03): a mix, so a third frame.**
+- He wants A's unoutlined room without its fog and haze, and the outline on everything a player can
+  touch (the knights, the barkeep, the chest, the dummy). D16 is amended.
+- **Frame C** (GPT step 28) is an edit of A that does exactly that. The brief now holds the approved
+  interior style block (C), which drops A's "soft magical glow".
+- **When Michael approves C,** it is the frame copied to `castle-tavern-frame__ai_v1.png` and
+  attached to every piece.
+- **The frame has bar stools and no crate,** so sheet B draws a stool. The layout uses it twice.
+
 ---
 
 ### Task 5: The room-piece prompts
@@ -327,15 +336,15 @@ Then view both images and check them against bible §10:
 - Modify: `docs/art/ART_BIBLE.md` §9 (the interior style block)
 
 **Which style block to use** (`[STYLE]` in the prompts below):
-- If Michael chose **A**, it is the interior block exactly as in Task 2.
-- If he chose **B**, its last sentence is version B's.
+- It is the brief's **"The interior style block (approved, C)"**: A's block without the glow and haze,
+  with the room unoutlined and only the touchable things outlined.
 
 Write out the full block in each prompt; never leave `[STYLE]` in the brief.
 
 - [ ] **Step 1: Append the five sections to the brief.**
 
 ````markdown
-## 3. Back wall (landscape 1536×1024)
+## 4. Back wall (landscape 1536×1024)
 
 **Attach:** your chosen tavern frame
 
@@ -350,7 +359,7 @@ fills the whole image from edge to edge.
 Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 ```
 
-## 4. Floor (square 1024×1024)
+## 5. Floor (square 1024×1024)
 
 **Attach:** your chosen tavern frame
 
@@ -367,7 +376,7 @@ Match the floor colour of the attached image, but lighter and calmer.
 Output: a single image, square 1024x1024, no text, no watermark, no border.
 ```
 
-## 5. Furniture sheet A (landscape 1536×1024)
+## 6. Furniture sheet A (landscape 1536×1024)
 
 **Attach:** your chosen tavern frame
 
@@ -384,7 +393,7 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 margin, nothing cropped, no text, no watermark, no border.
 ```
 
-## 6. Furniture sheet B (landscape 1536×1024)
+## 7. Furniture sheet B (landscape 1536×1024)
 
 **Attach:** your chosen tavern frame
 
@@ -393,14 +402,14 @@ Four separate pieces of tavern furniture from the attached image, each alone in 
 the image with clear empty space around it, on a transparent background, each drawn straight-on
 from the front as the game's side view sees it: (1) top left: a round wooden table with two mugs
 on it; (2) top right: a long wooden bench; (3) bottom left: a single chunky barrel; (4) bottom
-right: a small wooden crate. No floor, no wall, no people, no painted shadows under them.
+right: a round wooden bar stool. No floor, no wall, no people, no painted shadows under them.
 [STYLE]
 
 Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
 margin, nothing cropped, no text, no watermark, no border.
 ```
 
-## 7. Door frames (square 1024×1024)
+## 8. Door frames (square 1024×1024)
 
 **Attach:** your chosen tavern frame
 
@@ -421,15 +430,15 @@ watermark, no border.
 - [ ] **Step 2: Add the five steps to the phase in `make_gpt_prompts.py`.**
 
 ```python
-        ('environments/castle-tavern/brief.md', '3. Back wall', None,
+        ('environments/castle-tavern/brief.md', '4. Back wall', None,
          RAW.format('environments/castle-tavern', 'back-wall.png')),
-        ('environments/castle-tavern/brief.md', '4. Floor', None,
+        ('environments/castle-tavern/brief.md', '5. Floor', None,
          RAW.format('environments/castle-tavern', 'floor.png')),
-        ('environments/castle-tavern/brief.md', '5. Furniture sheet A', None,
+        ('environments/castle-tavern/brief.md', '6. Furniture sheet A', None,
          RAW.format('environments/castle-tavern', 'props-a.png')),
-        ('environments/castle-tavern/brief.md', '6. Furniture sheet B', None,
+        ('environments/castle-tavern/brief.md', '7. Furniture sheet B', None,
          RAW.format('environments/castle-tavern', 'props-b.png')),
-        ('environments/castle-tavern/brief.md', '7. Door frames', None,
+        ('environments/castle-tavern/brief.md', '8. Door frames', None,
          RAW.format('environments/castle-tavern', 'door-frames.png')),
 ```
 
@@ -440,7 +449,7 @@ grep -c "\[STYLE\]" ArtSource/environments/castle-tavern/brief.md || true
 python ArtSource/make_gpt_prompts.py
 ```
 
-Expected: `0`, then `GPT_PROMPTS.md: 39 prompts, 27 done`.
+Expected: `0`, then `GPT_PROMPTS.md: 40 prompts, 28 done`.
 
 - [ ] **Step 4: Copy the chosen interior style block** into ART_BIBLE §9 as "### The interior
   style block (paste verbatim into every interior prompt)".
@@ -450,12 +459,12 @@ Expected: `0`, then `GPT_PROMPTS.md: 39 prompts, 27 done`.
 
 ### Task 6: Michael runs the five room prompts
 
-- [ ] **Step 1 (Michael):** run GPT_PROMPTS steps 28–32 in one chat with the chosen frame attached.
+- [ ] **Step 1 (Michael):** run GPT_PROMPTS steps 29–33 in one chat with the chosen frame attached.
   Save them as `back-wall.png`, `floor.png`, `props-a.png`, `props-b.png` and `door-frames.png` in
   `ArtSource/_raw/`. Tell the orchestrator.
 - [ ] **Step 2 (orchestrator):** run `python ArtSource/make_gpt_prompts.py --sort` and then
   `python ArtSource/make_gpt_prompts.py`.
-  - Expected: five `filed …` lines and `32 done`.
+  - Expected: five `filed …` lines and `33 done`.
   - Look at the furniture sheets. If one came back on a flat white or checkerboard background
     instead of a transparent one, ask Michael for one edit ("the background must be truly
     transparent, with an alpha channel") before going on.
@@ -635,7 +644,7 @@ JOBS += [
     ('tavern/props-a', 'environments/castle-tavern/AI/_raw/props-a.png', 2, 2,
      ['bar-counter', 'back-shelf', 'hearth', 'barrel-stack'], TAVERN, lambda piece: None),
     ('tavern/props-b', 'environments/castle-tavern/AI/_raw/props-b.png', 2, 2,
-     ['table', 'bench', 'barrel', 'crate'], TAVERN, lambda piece: None),
+     ['table', 'bench', 'barrel', 'stool'], TAVERN, lambda piece: None),
     ('tavern/door-frames', 'environments/castle-tavern/AI/_raw/door-frames.png', 2, 1,
      ['door-frame-left', 'door-frame-right'], TAVERN, lambda piece: None),
 ]
@@ -688,8 +697,8 @@ before going on. If the sanity counts are off, fix them before committing.
 - [ ] **Step 1: Append the two rows.** Use the frame's row from Task 4 if it was already added.
 
 ```csv
-environment/castle-tavern,Castle tavern room kit (the art pilot),environment,ai-draft,environments/castle-tavern/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"The pilot room (spec 2026-12-03). 12 pieces: back-wall, floor, bar-counter, back-shelf, hearth, barrel-stack, table, bench, barrel, crate, door-frame-left, door-frame-right. Ships, disclosed (D55 2026-12-03)."
-reference/castle-tavern-frame,Castle tavern style frame,reference,ai-draft,reference/castle-tavern-frame/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"Never ships. The approved frame every tavern piece was drawn against; frame A or B per Michael's checkpoint-1 pick."
+environment/castle-tavern,Castle tavern room kit (the art pilot),environment,ai-draft,environments/castle-tavern/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"The pilot room (spec 2026-12-03). 12 pieces: back-wall, floor, bar-counter, back-shelf, hearth, barrel-stack, table, bench, barrel, stool, door-frame-left, door-frame-right. Ships, disclosed (D55 2026-12-03)."
+reference/castle-tavern-frame,Castle tavern style frame,reference,ai-draft,reference/castle-tavern-frame/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"Never ships. The approved frame every tavern piece was drawn against; frame C (an edit of A), Michael's checkpoint-1 pick."
 ```
 
 - [ ] **Step 2: Check that the CSV still parses with 12 columns everywhere.**
@@ -1083,7 +1092,8 @@ namespace BattleBomb.Editor.Art
     { "_piece": "table", "_file": "castle-tavern-table__ai_v1.png", "_x": -0.6, "_bottom": 0, "_z": 3.0, "_width": 1.6 },
     { "_piece": "bench", "_file": "castle-tavern-bench__ai_v1.png", "_x": -0.6, "_bottom": 0, "_z": 2.6, "_width": 1.8 },
     { "_piece": "barrel", "_file": "castle-tavern-barrel__ai_v1.png", "_x": 0.9, "_bottom": 0, "_z": 3.3, "_width": 0.8 },
-    { "_piece": "crate", "_file": "castle-tavern-crate__ai_v1.png", "_x": 4.6, "_bottom": 0, "_z": 3.3, "_width": 0.8 },
+    { "_piece": "stool-left", "_file": "castle-tavern-stool__ai_v1.png", "_x": 1.6, "_bottom": 0, "_z": 1.9, "_width": 0.7 },
+    { "_piece": "stool-right", "_file": "castle-tavern-stool__ai_v1.png", "_x": 3.4, "_bottom": 0, "_z": 1.9, "_width": 0.7 },
     { "_piece": "bar-counter", "_file": "castle-tavern-bar-counter__ai_v1.png", "_x": 2.6, "_bottom": 0, "_z": 2.2, "_width": 4.2 },
     { "_piece": "door-frame-left", "_file": "castle-tavern-door-frame-left__ai_v1.png", "_x": -5.4, "_bottom": 0, "_z": -3.3, "_width": 1.8 },
     { "_piece": "door-frame-right", "_file": "castle-tavern-door-frame-right__ai_v1.png", "_x": 5.4, "_bottom": 0, "_z": -3.3, "_width": 1.8 }
@@ -1094,11 +1104,11 @@ namespace BattleBomb.Editor.Art
 - [ ] **Step 3: Recompile, then build** with an `eval`:
   `BattleBomb.Editor.Art.RoomKitBuilder.Build(BattleBomb.Editor.Art.RoomKitBuilder.TavernLayout)`.
 
-Expected: `CastleTavernKit: 11 cards and a floor -> Assets/_BattleBomb/Prefabs/RoomKits/CastleTavernKit.prefab`.
+Expected: `CastleTavernKit: 12 cards and a floor -> Assets/_BattleBomb/Prefabs/RoomKits/CastleTavernKit.prefab`.
 
 - [ ] **Step 4: Read the prefab back** (CLAUDE.md: never trust a write's return value).
   - Load it with `AssetDatabase.LoadAssetAtPath<GameObject>`.
-  - Assert 12 children.
+  - Assert 13 children.
   - Each child has only `Transform`, `MeshFilter` and `MeshRenderer`, and its renderer has
     `shadowCastingMode == Off`.
   - The floor's rotation is `(90, 0, 0)`.

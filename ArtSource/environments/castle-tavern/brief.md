@@ -126,3 +126,47 @@ shadows still stand out.
 
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
+
+## Michael's pick (2026-12-03): a mix
+
+He wants frame A's unoutlined room, but with **no fog or haze**. He also wants **an outline on
+everything a player can touch** (the knights, the barkeep, the chest, the dummy): D16 amended.
+- The haze most likely came from A's "soft magical glow", so the approved block drops it and asks
+  for crisp, clear colour.
+- Frame C edits A to show the mix. Once Michael approves C, it is the frame attached to every
+  tavern piece.
+
+## The interior style block (approved, C): paste into every tavern piece
+
+```
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+```
+
+## 3. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
+
+**Attach:** tavern frame A (`tavern-frame-a.png`), or ask in the same ChatGPT chat that made it
+
+```
+Edit the attached image. Keep everything exactly the same (the layout, every object, every
+character and pose, every colour, and the camera) and change only these two things:
+
+1. Remove all fog, haze, mist, glow and bloom: no light halos around the fire, the candles or the
+windows, and no soft warm overlay on the room. Every edge is crisp and every colour clear, like a
+clean flat-colour painting. The fire and the candles still look bright and warm, painted as clean
+shapes.
+
+2. Give the two knights, the barkeep, the treasure chest and the straw training dummy bold, clean,
+warm near-black (#1A1917) outlines, the same weight as the knights' outlines. The room itself
+(walls, beams, floor, fireplace, windows, banners, candles, barrels, table, bench, stools, bar,
+shelves and doorways) keeps no black outlines.
+
+Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
+```

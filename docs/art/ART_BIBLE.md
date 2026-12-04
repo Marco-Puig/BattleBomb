@@ -11,8 +11,13 @@ outlines · chunky, big-headed heroes.**
 look already: near-black ink, flat colour, and one hard shadow tone. Effects and impacts follow the
 weight rules in `EFFECTS.md` ("Weight comes first").
 
-*Open:* should the 3D world get outlines too? §4 currently keeps outlines off the environment, so
-the characters stay the crispest thing on screen.
+**Answered (Michael, 2026-12-03, at the tavern frame): outlines mark what a player can touch.**
+- **Outlined:** characters, enemies, NPCs, and anything a player can open, hit, pick up or talk to
+  (the chest, the dummy, loot).
+- **Not outlined:** the environment, as §4 already says, painted crisp and clear, with no fog,
+  haze or glow.
+
+See D16's amendment.
 
 ---
 

@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 25 of 34. Next: step 26, Tavern frame A: the room without outlines (landscape 1536×1024)** (Castle tavern pilot).
+**Done: 27 of 35. Next: step 28, Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)** (Castle tavern pilot).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
@@ -35,15 +35,16 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 23. Batch A: armour (6 icons, 5 kept)
 - ✓ 24. Batch B: weapons (2 icons)
 - ✓ 25. Batch C: pet and trinkets (3 icons)
-- ▶ 26. Tavern frame A: the room without outlines (landscape 1536×1024)
--   27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
--   28. Title theme (`music/title-theme`)
--   29. Checkpoint room (`music/checkpoint-room`)
--   30. Stage loop (`music/stage-fixture`)
--   31. Boss loop, placeholder (`music/boss-temp`)
--   32. Sting: stage clear (`music/sting-stage-clear`)
--   33. Sting: wipe (`music/sting-wipe`)
--   34. Sting: level up (`music/sting-level-up`)
+- ✓ 26. Tavern frame A: the room without outlines (landscape 1536×1024)
+- ✓ 27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
+- ▶ 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
+-   29. Title theme (`music/title-theme`)
+-   30. Checkpoint room (`music/checkpoint-room`)
+-   31. Stage loop (`music/stage-fixture`)
+-   32. Boss loop, placeholder (`music/boss-temp`)
+-   33. Sting: stage clear (`music/sting-stage-clear`)
+-   34. Sting: wipe (`music/sting-wipe`)
+-   35. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -730,10 +731,10 @@ spaced with clear margins, no text, no labels, no watermark, no border.
 
 *The first room taken all the way into the game. Run both frames; Michael picks one, and it is attached to every tavern piece after it.*
 
-### ▶ NEXT: 26. Tavern frame A: the room without outlines (landscape 1536×1024)
+### ✓ 26. Tavern frame A: the room without outlines (landscape 1536×1024)
 
 - **Attach:** SF1 and SF3b
-- **Save as:** `tavern-frame-a.png` in `ArtSource/_raw/`
+- **Save as:** `tavern-frame-a.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -772,10 +773,10 @@ outlines, so the characters and their shadows stand out.
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
 
-### 27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
+### ✓ 27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
 
 - **Attach:** SF1 and SF3b
-- **Save as:** `tavern-frame-b.png` in `ArtSource/_raw/`
+- **Save as:** `tavern-frame-b.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -816,13 +817,36 @@ shadows still stand out.
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
 
+### ▶ NEXT: 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
+
+- **Attach:** tavern frame A (`tavern-frame-a.png`), or ask in the same ChatGPT chat that made it
+- **Save as:** `tavern-frame-c.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+Edit the attached image. Keep everything exactly the same (the layout, every object, every
+character and pose, every colour, and the camera) and change only these two things:
+
+1. Remove all fog, haze, mist, glow and bloom: no light halos around the fire, the candles or the
+windows, and no soft warm overlay on the room. Every edge is crisp and every colour clear, like a
+clean flat-colour painting. The fire and the candles still look bright and warm, painted as clean
+shapes.
+
+2. Give the two knights, the barkeep, the treasure chest and the straw training dummy bold, clean,
+warm near-black (#1A1917) outlines, the same weight as the knights' outlines. The room itself
+(walls, beams, floor, fireplace, windows, banners, candles, barrels, table, bench, stools, bar,
+shelves and doorways) keeps no black outlines.
+
+Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
+```
+
 ---
 
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 28. Title theme (`music/title-theme`)
+### 29. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -839,7 +863,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 29. Checkpoint room (`music/checkpoint-room`)
+### 30. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -855,7 +879,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 30. Stage loop (`music/stage-fixture`)
+### 31. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -872,7 +896,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 31. Boss loop, placeholder (`music/boss-temp`)
+### 32. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -888,7 +912,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 32. Sting: stage clear (`music/sting-stage-clear`)
+### 33. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -902,7 +926,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 33. Sting: wipe (`music/sting-wipe`)
+### 34. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -916,7 +940,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 34. Sting: level up (`music/sting-level-up`)
+### 35. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

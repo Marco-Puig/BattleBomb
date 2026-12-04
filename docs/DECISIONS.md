@@ -364,6 +364,16 @@ It is presentation only, with two exceptions:
 - **Knockback and hitstop** already exist in the simulation, and the art sells them.
 - **Camera shake** is fired by a simulation event, so it plays the same on both machines online.
 
+**Outlines mark what a player can touch (Michael, 2026-12-03, at the tavern pilot's style frame).**
+Michael saw the same room drawn unoutlined and outlined, and chose a mix:
+- **Outlined:** characters, enemies, NPCs such as the shopkeeper, and anything a player can open,
+  hit, pick up or talk to: the chest, the training dummy, loot. They use the bold near-black
+  outline.
+- **Not outlined:** the world itself (walls, floors, furniture, set dressing).
+- **The world is painted crisp and clear,** with no fog, haze, mist or glow halos.
+
+The outline is a promise to the player: if a barrel is made breakable later, it gains one.
+
 ---
 
 ## D17 — Six-verb control scheme · **Locked**

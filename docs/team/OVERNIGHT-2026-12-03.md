@@ -40,7 +40,14 @@ Every decision below can be undone; say the word and it goes back.
      sword a real tip to trace for the trails.
 5. **The tavern's furniture stands just behind the walkable floor,** so no one walks through the
    bar.
+6. **The room is lit, not unlit.**
+   - The Builder photographed both.
+   - Unlit looks flatter and closer to the frame, but it loses the shadows under the players, which
+     the art bible relies on to show where a character stands.
 
 ## Changes, in commit order
 
 - 966eca9: the tavern's 12 room drafts in Unity.
+- c35ba5f: RoomKitBuilder, the tool that builds the room from a layout file, and the tavern kit.
+- bb6ec61: the tavern kit standing in Room B, which widens from 6 to 10 units; the chest and the
+  shopkeeper move into it. Tests: EditMode 852, PlayMode 136, both green.

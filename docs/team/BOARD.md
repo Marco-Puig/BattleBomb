@@ -11,10 +11,10 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | working (2026-12-03) | Tavern Tasks 10–12: RoomKitBuilder, the kit in Room B, checkpoint 2's screenshots | 105: Michael and Marco's sitting (QUIET when it starts) |
+| Builder | Builder | working (2026-12-03, overnight) | The overnight queue N2–N8: the room's life, the stand-ins, the hero puppet, impact weight, sword trails, Fire's cast, Ice's spike wave | 105: Michael and Marco's sitting (QUIET when it starts) |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
-| World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped away, 2026-12-03) |
-| Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–27 are the tavern frames (the orchestrator runs the pilot); the music (28–34) is on hold until the story | Michael: music tool, pet direction, bible review; the World bible |
+| World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
+| Art | Art | working (2026-12-03, overnight) | The morning ChatGPT batch for the tavern's polish (GPT steps 1–33 done; music on hold until the story) | — |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies
@@ -378,6 +378,9 @@ None.
 
 ## Log
 
+- 2026-12-03 — Tavern Tasks 10–12 committed: RoomKitBuilder and the kit (c35ba5f), the kit in Room B (bb6ec61).
+  Checkpoint 2 photographed. Lit chosen over unlit (unlit loses the grounded shadows). Builder on N2 with layout
+  tuning: the door frames, furniture scale, wall height, the grey ground.
 - 2026-12-03 — **Overnight push** (Michael asleep, autonomy granted): the Builder runs N2–N8 after tavern
   Tasks 10–12; the Art lane writes the morning ChatGPT batch. Running record: `docs/team/OVERNIGHT-2026-12-03.md`.
 - 2026-12-03 — Tavern room pieces in, and 12 drafts prepped into Unity (966eca9). Builder sent CONTINUE on

@@ -32,19 +32,20 @@ go to the address a message came from.
 
 What is waiting on Michael, in priority order.
 
-**Marco has stepped away (2026-12-03).** He wants the project to go ahead with AI doing his share.
-Items 1–4 come from that and from Michael's art direction of the same day.
+**Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
+to test. Items 1–4 come from that and from Michael's art direction of the same day.
 
-1. **The repo is on Marco's GitHub account** (`Marco-Puig/BattleBomb`, public).
-   - *Recommendation:* Marco transfers it to Michael's account (Settings → Transfer ownership; the
+1. **The repo is on Marco's GitHub account** (`Marco-Puig/BattleBomb`, public). **Michael is asking
+   him to transfer it** (2026-12-03).
+   - Marco transfers it to Michael's account (Settings → Transfer ownership; the
      history and links come with it). Then decide public or private (item 11).
 2. **Who makes Marco's calls now:**
    - **The story:** D56 says "Michael and his collaborator make every call; Claude invents no lore".
-     Does Michael decide alone, or does Claude now propose and Michael pick?
-   - **The hand redraws:** D55 has the store art and the four heroes hand-drawn before the store
-     page. Who draws them: Michael, a hired artist, or does the rule relax (Steam's AI disclosure
-     still applies)?
-   - **The testers:** Task 105's sitting and Task 113's two-PC pass were planned with Marco (item 9).
+     **Michael is asking Marco** whether that rule stands, or whether Claude now proposes and
+     Michael picks.
+   - ~~The hand redraws~~ **Answered (D55 amended, 2026-12-03):** Michael hand-draws every main
+     asset, item, and level. AI makes the mockups only, and nothing AI-made ships.
+   - ~~The testers~~ **Answered:** Marco still tests (Tasks 105 and 113).
 3. **Ice's signature cast** (EFFECTS.md, "Weight comes first"):
    - A: keep D46's bolt and give it the eight beats *(recommended)*;
    - B: change the cast to Michael's ground-spike wave (a gameplay change to D46).
@@ -59,9 +60,8 @@ Items 1–4 come from that and from Michael's art direction of the same day.
 8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
    volume, damage-number and controls-view settings; "sack full" on the loot card; white-hot crit
    numbers; Settings and Quit on the title screen.
-9. *(Before M8's end — Tasks 105 and 113)* **Testers in place of Marco.** 105 is Michael's sitting (one PC, MPPM;
-   the two-pad checks need a second controller). 113 needs a second person on a second PC with their own Steam
-   account: a friend, or Michael with a second PC and a second Steam account (D59, ROADMAP §4 M8).
+9. *(Before M8's end — Tasks 105 and 113)* **Marco's availability** for the sittings. He still tests:
+   105 is the Plan 2 sitting, and 113 is the two-PC pass, where he is the remote player (D59, ROADMAP §4 M8).
    The same sitting can cover Groundwork item 7 (two controllers), untested for want of a second pad.
 10. *(At M8's close-out — Task 114)* **Create the Steamworks account and app ID** — start Valve's paperwork a few
    days ahead; it can take that long.
@@ -71,7 +71,8 @@ Items 1–4 come from that and from Michael's art direction of the same day.
    *(orchestrator's recommendation: it also covers unreleased source and third-party art, and a
    two-person team cannot live with clones that build silent)*; git-ignore licensed audio and back it
    up privately; or CC0 sounds only.
-12. *(Whenever there is a gap)* **Pick the music tool** (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
+12. *(Whenever there is a gap)* **Pick the music tool** — *changed by D55's 2026-12-03 amendment: AI music
+   that ships must be disclosed, so the choice is now AI and disclosed, licensed, or composed.* (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
    ownership plus MIDI; Udio no longer allows downloads; ElevenLabs' self-serve plans exclude games.
 13. *(Whenever there is a gap)* **Review the art bible v0** (2026-12-03: the character look is confirmed — cel-shaded, black outlines) — `docs/art/ART_BIBLE.md`, in the Art
    lane's session. Two proposals ride with it: Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches
@@ -357,6 +358,9 @@ None.
 
 ## Log
 
+- 2026-12-03 — Michael: Marco still tests; Michael is asking him to transfer the repo and about D56's
+  no-lore rule. D55 amended: Michael hand-draws every main asset, item, and level, and AI makes
+  mockups only. Under Steam's January 2026 form, AI content that never ships needs no disclosure.
 - 2026-12-03 — **Michael back after a break.** Marco has stepped away; AI takes over his share. Recorded
   Michael's art direction (cel-shaded, black outlines) and his VFX weight rules: D16 amended,
   ART_BIBLE, EFFECTS "Weight comes first" (the six rules, the eight beats, weapon trails). New queue

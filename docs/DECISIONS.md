@@ -1323,6 +1323,28 @@ head on AI arms, would look wrong on screen, so a character's parts change over 
 parts live inside the skin and are addressed by the rig's categories. It is still one re-pointed
 entry. Michael's image tool is **ChatGPT images**. Detail: `docs/art/PROVENANCE.md`.
 
+**Amended 2026-12-03 (Michael): AI makes the mockups; Michael draws what ships.**
+- **Michael hand-draws every main asset, item, and level.** AI produces complete mockups first, as
+  reference. AI drafts no longer ship and get redrawn later.
+- **The disclosure.** Since January 2026, Steam's AI disclosure form covers content "that ships
+  with your game, and is consumed by players". Valve's examples are art, sound, narrative and
+  localization. Reporting adds the store page and marketing. Behind-the-scenes tools are "not the
+  focus", and that includes the code Claude writes. AI mockups that never leave development
+  therefore need no disclosure.
+- **What it binds:** nothing AI-made may be in any public build, the Next Fest demo included.
+  That also rules it out of the store page, screenshots, and trailers.
+- **What it means for the art:**
+  - Redraws are drawn fresh with the mockup as reference, not traced over it. A trace is arguably
+    still AI-made.
+  - The minor assets have to be non-AI too: effects, icons, UI. One shipped AI piece means a
+    disclosure.
+  - So does the music, which was planned for an AI tool (AIVA or Suno). It must now be licensed
+    or composed, or it must be disclosed.
+- **The manifest still records every mockup.** The test now fails any AI-status slot found in a
+  build. M9 sets the mechanics.
+- **The fallback, Michael's call if hand-drawing becomes the bottleneck:** ship a disclosed AI
+  piece in Early Access, replace it before 1.0, and update the survey then.
+
 ---
 
 ## D56 — The story is Castle Crashers-thin · **Locked** *(shapes GAME_DESIGN §9)*

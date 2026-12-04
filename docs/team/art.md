@@ -148,7 +148,7 @@ briefs and the generator. **COMMITTED 861f49e.**
 - **Records:** PROVENANCE §4 has a note on hand-made stand-ins (the Templar sword); the manifest
   has 50 rows; GPT_PROMPTS has 50 prompts, with the music at 44–50.
 
-**Then the sword stand-in (orchestrator's go-ahead, 2026-12-04; DONE sent, not yet committed):**
+**Then the sword stand-in (orchestrator's go-ahead, 2026-12-04; COMMITTED 2134fe1):**
 - **The file:** `ArtSource/weapons/sword/Hand/sword__hand_v0.png`, 512 × 1152, pivot
   (0.500, 0.200). It is the Templar `Sword.png` turned to point up and run through the sword's own
   cut (`cut_sheets.py --sword-standin`), so N4's later swap to `__ai_v1` is a straight file swap.
@@ -321,6 +321,11 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
         prop/training-dummy, npc/castle-barkeep, effect/tavern, effect/coins, effect/melee and
         effect/ice and weapon/sword, and add the wall extension to environment/castle-tavern's
         piece list;
+      - **effect/tavern's `ai_path` must cover its `__proc_v0` stand-ins** (orchestrator,
+        2026-12-04). `tavern-dust-mote` and `tavern-candle-flame` are in Unity under
+        `effects/tavern/AI/`, and §8's R1 fails on any file no row covers. Filling `ai_path` with
+        `effects/tavern/AI` for step 39's drafts covers both. Check that it does while they are
+        still in Unity, and say so in the DONE.
       - a pipeline-log row (time taken, ChatGPT tries, what went wrong);
       - this file.
    7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider` (19 green); delete any
@@ -496,6 +501,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-03 — COMMITTED ac485d5 (wall extension, candle flame). READY TO COMPACT acknowledged; idle until CONTINUE once steps 34–42 are saved.
 - 2026-12-04 — CONTINUE (held sword): GPT step 43 (music now 44–50), its cut (`weapons/sword`, `hilt` grip rule) with 2 tests (19 green), a frame C sword close-up, HERO_TEMPLATE §9 row, PROVENANCE §4 stand-in note, manifest row; DONE sent.
 - 2026-12-04 — COMMITTED 4d11d7b (held sword). Sword stand-in `weapons/sword/Hand/sword__hand_v0.png` made from the Templar sword through the sword cut (`--sword-standin`), with a regression test (20 green); manifest hand_path, PROVENANCE §4, brief and log updated; DONE sent.
+- 2026-12-04 — COMMITTED 2134fe1 (sword stand-in). The effect/tavern R1 gap is to be fixed with the morning batch (`ai_path` covers the `__proc` stand-ins); added to Next steps 1.6. READY TO COMPACT stands; idle until CONTINUE.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

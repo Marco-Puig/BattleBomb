@@ -3,7 +3,7 @@
 Kept by the orchestrator (currently named "Battlebomb"). The live state of the team: who is doing what,
 who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
-**Updated:** 2026-09-26
+**Updated:** 2026-12-03
 
 ---
 
@@ -13,7 +13,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 |---|---|---|---|---|
 | Builder | Builder | idle — ready to compact; **104 parked** in `git stash` "104 WIP (Builder)" | M8 Plan 2: 97–103 done; 104 built (S1–S4), gates/review/live check left | the orchestrator popping the stash |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
-| World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael and Marco |
+| World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped away, 2026-12-03) |
 | Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–32 (music) blocked | Michael: music tool, pet direction, bible review; the World bible |
 | Producer | — | starts at M9 | — | — |
 
@@ -30,34 +30,53 @@ go to the address a message came from.
 
 ## Michael's queue
 
-What is waiting on Michael, in priority order:
+What is waiting on Michael, in priority order.
 
-1. **The World session** — under way with Marco (2026-09-26): the prelude is recorded, and D56 is
-   amended (story beats play out in gameplay; the prelude is M10's opening). Next: question 1, the goal.
-2. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
+**Marco has stepped away (2026-12-03).** He wants the project to go ahead with AI doing his share.
+Items 1–4 come from that and from Michael's art direction of the same day.
+
+1. **The repo is on Marco's GitHub account** (`Marco-Puig/BattleBomb`, public).
+   - *Recommendation:* Marco transfers it to Michael's account (Settings → Transfer ownership; the
+     history and links come with it). Then decide public or private (item 11).
+2. **Who makes Marco's calls now:**
+   - **The story:** D56 says "Michael and his collaborator make every call; Claude invents no lore".
+     Does Michael decide alone, or does Claude now propose and Michael pick?
+   - **The hand redraws:** D55 has the store art and the four heroes hand-drawn before the store
+     page. Who draws them: Michael, a hired artist, or does the rule relax (Steam's AI disclosure
+     still applies)?
+   - **The testers:** Task 105's sitting and Task 113's two-PC pass were planned with Marco (item 9).
+3. **Ice's signature cast** (EFFECTS.md, "Weight comes first"):
+   - A: keep D46's bolt and give it the eight beats *(recommended)*;
+   - B: change the cast to Michael's ground-spike wave (a gameplay change to D46).
+4. **Outlines on the 3D world too?** The art bible keeps them off the environment so the characters
+   stay the crispest thing on screen *(recommended: keep it so)*.
+5. **The World session** — the prelude is recorded, and D56 is amended (story beats play out in
+   gameplay; the prelude is M10's opening). Stands at question 2b (tone); ten drafts to choose from.
+6. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
    — the second overwrites the first. Stop equal picks at character select, or save per seat?
-3. **The ChatGPT image prompts** — steps 1–25 done. What's left is the music (steps 26–32), which
+7. **The ChatGPT image prompts** — steps 1–25 done. What's left is the music (steps 26–32), which
    waits on the music tool below.
-4. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
+8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
    volume, damage-number and controls-view settings; "sack full" on the loot card; white-hot crit
    numbers; Settings and Quit on the title screen.
-5. *(Before M8's end — Task 113)* **The collaborator's (Marco's) availability** for the two-PC pass — they are the remote
-   tester; there is no second PC (D59, ROADMAP §4 M8).
+9. *(Before M8's end — Tasks 105 and 113)* **Testers in place of Marco.** 105 is Michael's sitting (one PC, MPPM;
+   the two-pad checks need a second controller). 113 needs a second person on a second PC with their own Steam
+   account: a friend, or Michael with a second PC and a second Steam account (D59, ROADMAP §4 M8).
    The same sitting can cover Groundwork item 7 (two controllers), untested for want of a second pad.
-6. *(At M8's close-out — Task 114)* **Create the Steamworks account and app ID** — start Valve's paperwork a few
+10. *(At M8's close-out — Task 114)* **Create the Steamworks account and app ID** — start Valve's paperwork a few
    days ahead; it can take that long.
-7. *(Before M9's first licensed sound — with the collaborator, who owns the repo)* **Licensed audio
+11. *(Before M9's first licensed sound — after item 1)* **Licensed audio
    vs the public repo** (`docs/art/AUDIO.md` §1). Most sound-effect licences forbid redistributing the
    raw files, and a public GitHub repo does exactly that. Options: make the repo private
    *(orchestrator's recommendation: it also covers unreleased source and third-party art, and a
    two-person team cannot live with clones that build silent)*; git-ignore licensed audio and back it
    up privately; or CC0 sounds only.
-8. *(Whenever there is a gap)* **Pick the music tool** (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
+12. *(Whenever there is a gap)* **Pick the music tool** (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
    ownership plus MIDI; Udio no longer allows downloads; ElevenLabs' self-serve plans exclude games.
-9. *(Whenever there is a gap)* **Review the art bible v0** — `docs/art/ART_BIBLE.md`, in the Art
+13. *(Whenever there is a gap)* **Review the art bible v0** (2026-12-03: the character look is confirmed — cel-shaded, black outlines) — `docs/art/ART_BIBLE.md`, in the Art
    lane's session. Two proposals ride with it: Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches
    Legendary's loot orange), and unlit painted-cel sprites instead of normal maps for M9.
-10. *(No date)* **A new pet art direction** — the simple-chunky direction is provisional; the terrier stays
+14. *(No date)* **A new pet art direction** — the simple-chunky direction is provisional; the terrier stays
    at its v1 draft until then.
 
 ## M8 — Plan 2 underway
@@ -338,6 +357,11 @@ None.
 
 ## Log
 
+- 2026-12-03 — **Michael back after a break.** Marco has stepped away; AI takes over his share. Recorded
+  Michael's art direction (cel-shaded, black outlines) and his VFX weight rules: D16 amended,
+  ART_BIBLE, EFFECTS "Weight comes first" (the six rules, the eight beats, weapon trails). New queue
+  items 1–4: the repo's owner, who makes Marco's calls, Ice's cast (A/B), and outlines on the world.
+  104 still parked in its stash.
 - 2026-09-26 — **End of day** (Michael). 104 parked in a stash; GitHub at e016a6f with 103's code (green,
   compiles clean). World: Q1 answered, drafts 1–10 pushed for Michael and Marco. Every lane ready
   to compact.

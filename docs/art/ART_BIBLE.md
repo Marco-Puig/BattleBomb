@@ -7,6 +7,13 @@ Makes D16 (bold-outline cartoon), D15/D47 (2D billboard characters in a lit 3D w
 Michael's calls (2026-09-24): **references are Castle Crashers and Rayman Legends · clean vector
 outlines · chunky, big-headed heroes.**
 
+**Confirmed (Michael, 2026-12-03): cel-shaded with black outlines.** The characters in §3 are this
+look already: near-black ink, flat colour, and one hard shadow tone. Effects and impacts follow the
+weight rules in `EFFECTS.md` ("Weight comes first").
+
+*Open:* should the 3D world get outlines too? §4 currently keeps outlines off the environment, so
+the characters stay the crispest thing on screen.
+
 ---
 
 ## 1. The look in one line
@@ -183,6 +190,11 @@ ground players stand on.
 A Rayman bounce on Castle Crashers timing: snappy anticipation, **squash and stretch** through
 bone scaling, overlapping follow-through on loose parts (a tabard, hair, a scarf). The state list
 comes from the combat machine's phases (ROADMAP M9), never from the art.
+
+**Casting (Michael, 2026-12-03):** the caster leans back while charging and leans forward on the
+release. The lean plays inside the attack's startup steps, so the art never delays the hit. A
+character that is hit shows it: a hurt pose and a squash, carried by the knockback the simulation
+already applies. The full rules are in `EFFECTS.md`, "Weight comes first".
 
 ---
 

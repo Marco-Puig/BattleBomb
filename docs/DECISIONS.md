@@ -347,6 +347,23 @@ or hazy. **Pets are simple**: a few chunky shapes in flat colour, as in Castle C
 Defenders — *provisional: Michael will set a new pet direction.* The checkable rules live in
 `docs/art/ART_BIBLE.md`.
 
+**Confirmed and extended (Michael, 2026-12-03):** the look is **cel-shaded with black outlines**,
+which is the character style the art bible already describes. Added on top: **every effect and
+impact must feel like it has weight.** The rules come from the classic Disney animation principles:
+- anticipation before release;
+- squash and stretch;
+- debris that falls under gravity;
+- a receiver that is pushed back;
+- a show scaled to the size of the hit;
+- follow-through.
+
+Weapon swings get tip-traced mesh trails. All of it is written up in `docs/art/EFFECTS.md` under
+"Weight comes first".
+
+It is presentation only, with two exceptions:
+- **Knockback and hitstop** already exist in the simulation, and the art sells them.
+- **Camera shake** is fired by a simulation event, so it plays the same on both machines online.
+
 ---
 
 ## D17 — Six-verb control scheme · **Locked**

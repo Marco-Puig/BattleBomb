@@ -7,6 +7,105 @@ and the melee basics. Timings and sizes come from the game data: **60 steps a se
 
 ---
 
+## Weight comes first (Michael, 2026-12-03)
+
+Michael's direction, taken from the classic Disney animation principles: **every effect and every
+impact must feel like it has weight.** Read everything below through these rules. Where a v0 entry
+falls short of them, these rules win.
+
+### The six rules
+
+1. **Anticipation, then release.** Every cast and heavy swing gathers before it fires. The caster
+   leans back while charging and leans forward on release. The magic gathers in the hand quickly
+   and bursts out on the cast.
+   - The windup already exists in the simulation: every attack and cast has startup steps. The
+     press cast has 10 (0.17 s) and the aura has 16.
+   - The lean-back plays inside that window and never longer, so the art never delays a hit.
+2. **Squash and stretch.** A projectile stretches along its flight and squashes on impact. A burst
+   squashes before it pops. Bible §8 asks the same of the characters.
+3. **Debris falls.** Sparks, embers, shards and chunks fly off and **fall** under a little gravity.
+   Light and smoke do not fall: they rise or fade.
+4. **The receiver reacts.** Every hit pushes its target back a little.
+   - The simulation already does the push: each attack carries a knockback speed (3–12) and a
+     hitstop, a freeze of 1–4 steps on contact.
+   - The art sells it with a hurt pose, a flash, and a squash on the target.
+5. **The show scales with the hit.** A light jab gets a small spark. The biggest finish (a flash and
+   a camera shake) is kept for the heaviest hits:
+   - the ones the simulation already freezes for 3 or more steps: heavy, charged heavy, the
+     launcher, and the aura;
+   - crits;
+   - boss slams.
+
+   If everything shakes, nothing feels heavy, and two players and a crowd must stay readable. Keep
+   shakes short (≤ 0.2 s). A shake is fired by the simulation's hit event, never by an animation,
+   so both machines play it online.
+6. **Follow-through.** Nothing stops dead. An effect lingers and dissolves: it melts, shatters, or
+   settles into mist, dust, or sparkles.
+
+### The eight beats: the template for a big moment
+
+Michael's ice example is the template for each element's biggest moment. M9 writes each element's
+version from it.
+
+| Beat | Michael's ice example | The principle |
+|---|---|---|
+| 1. Charge | Gather magic in the hand quickly; burst out on the cast | Anticipation |
+| 2. Many, not one | Spikes pop out of the ground instead of one icicle | Volume |
+| 3. Grow | Each spike is bigger the closer it is to the enemy | The effect builds toward the hit |
+| 4. Fan out | Smaller spikes on the sides, tilted outward | Secondary shapes |
+| 5. Touch the world | Crack the ground around the enemy; kick up little chunks | The impact lands somewhere |
+| 6. Big finish | A huge cluster around the enemy; a flash and a camera shake | The peak (rule 5 decides which moves get it) |
+| 7. Break up | Melt the spikes from the top and break them into shards | Follow-through |
+| 8. Linger | Snow, mist, and tiny sparkles in the air | The tail |
+
+**Cracks stay pale.** Beat 5 must not break rule 4 of §2 below (nothing on the ground darker than
+the floor), because the grounded shadow is the game's depth cue. Draw cracks as bright lines: frost
+white, glowing ember, or pale stone. They fade with the effect.
+
+**Open, Michael's call: does Ice's signature cast itself become ground spikes?** D46 makes it a bolt
+that flies down the caster's lane: long range, low damage, one target. Two ways forward:
+- **A. Keep the bolt and give it the beats.** This is the orchestrator's recommendation:
+  - a charge in the hand;
+  - a bolt that stretches in flight;
+  - a small burst of spikes, pale cracks, the shatter, and the mist where it lands.
+
+  The full spike field with its flash and shake goes on Ice's heaviest move, the aura.
+- **B. The cast becomes a spike wave along the floor.** This is a gameplay change to D46, and it
+  raises two problems:
+  - a ground wave should not hit the flying enemies;
+  - Earth's cast already erupts from the ground.
+
+### Weapon trails (Michael, 2026-12-03)
+
+Trails replace §4's drawn crescent arcs for every swinging weapon:
+1. **Trace the tip.** Follow the tip of the weapon through the whole swing. The rig's weapon bone
+   gives its position every frame.
+2. **Make an arc.** Build it around the tip's path, reaching almost down to the hilt.
+3. **Turn it into a mesh** (a strip), so a texture can go on it.
+4. **Fade the tail.** Paint the alpha to 0 at the start of the swing and blend it in toward the
+   blade.
+5. **Texture it.** Tile a slash texture and multiply it by a mask that pans along the strip and
+   flows to the centre.
+
+What this changes:
+- **The trail shows the reach the simulation hits with:** 1.6 u for light hits and 2.0 u for heavy
+  ones. If a blade and its hitbox disagree, the hitbox wins and the animation is fixed (rule 2).
+- **The `effect/melee` kit shrinks.** Five crescent drawings (arc-level, arc-down, arc-up,
+  arc-heavy, arc-launcher) become one tileable slash texture and one mask. A tileable strip is also
+  easier for ChatGPT to draw consistently than five matching crescents.
+- **A projectile gets a trail along its flight path,** such as the Ice bolt's frost trail. Nothing
+  swings, so there is no tip to trace.
+
+### Fire's cast is not a fireball
+
+Michael's fireball tips still apply to Fire's ground line of flames:
+- the caster leans back through the 10-step windup and forward on release;
+- the flame tongues squash before they leap and stretch as they rise;
+- embers spray out and fall;
+- targets are pushed back (the cast's knockback is already 4).
+
+---
+
 ## 1. The approach: a sprite kit that Unity animates
 
 ChatGPT draws single, consistent images well. It cannot draw frame-by-frame animation that

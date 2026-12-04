@@ -38,7 +38,18 @@ address (the address changes when this app restarts).
 | Netcode | `uds:\\.\pipe\LOCAL\cc-msg-ca83eb67f92347f8af2eeeade5ea5050` | idle — READY TO COMPACT (Plan 3 5db14e6); on call for the Builder. At 114: apply Plan 2's and Plan 3's HANDOFF-M8 departures, CLAUDE.md layout line, ARCHITECTURE (Platform/Steam, PlatformRegistry, ILobbyService) |
 | World | `uds:\\.\pipe\LOCAL\cc-msg-727b6d4358334e882020a4df8ee0cfb5` | idle — READY TO COMPACT (e016a6f); at Q2b (tone); drafts 1–5 (a Claude session, at Michael's request) and 6–10 (Michael's own) pushed for him and Marco to choose from |
 
-## Current state (2026-09-26, end of day)
+## Current state (2026-12-03)
+
+- **Michael is back after a break. Marco has stepped away**, and AI takes over his share. The repo
+  is still on Marco's account (board queue item 1). Lanes running after the app restart: Builder
+  and World, both idle. Art and Netcode are not running. Nothing is woken until Michael says to
+  resume.
+- **Recorded:** the art direction (cel-shaded, black outlines) and the VFX weight rules: D16
+  amended, ART_BIBLE, and EFFECTS "Weight comes first". Queue items 2–4 wait on Michael: who makes
+  Marco's calls, Ice's cast (A/B), and outlines on the world.
+- Everything below still holds.
+
+## State at 2026-09-26, end of day
 
 - **Groundwork complete.** M8 Plan 1 closed (96, b87a21d; HANDOFF-M8 has its build log). Plans 2
   and 3 written and committed.
@@ -70,6 +81,8 @@ address (the address changes when this app restarts).
 
 ## Log
 
+- 2026-12-03 — Reset after a two-month break. Marco has stepped away. Art direction and VFX weight
+  rules recorded (D16, ART_BIBLE, EFFECTS). Builder and World told the new address; told to stay idle.
 - 2026-09-26 — End of day: 104 stashed, GitHub at e016a6f (103's code, compiles clean). All lanes ready
   to compact, the orchestrator too.
 - 2026-09-26 — Plan 3 committed (5db14e6). Before 109 lands, tell Michael: Steam in the editor signs in as

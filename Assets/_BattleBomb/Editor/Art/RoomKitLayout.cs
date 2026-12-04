@@ -18,6 +18,7 @@ namespace BattleBomb.Editor.Art
         [SerializeField] private bool _unlit;
         [SerializeField] private RoomKitFloor _floor;
         [SerializeField] private RoomKitCard[] _cards = new RoomKitCard[0];
+        [SerializeField] private RoomKitEffect[] _effects = new RoomKitEffect[0];
 
         public string Kit => _kit;
         public string ArtFolder => _artFolder;
@@ -26,6 +27,7 @@ namespace BattleBomb.Editor.Art
         public bool Unlit => _unlit;
         public RoomKitFloor Floor => _floor;
         public RoomKitCard[] Cards => _cards ?? new RoomKitCard[0];
+        public RoomKitEffect[] Effects => _effects ?? new RoomKitEffect[0];
 
         public static RoomKitLayout Parse(string json)
         {
@@ -75,13 +77,29 @@ namespace BattleBomb.Editor.Art
         [SerializeField] private string _file;
         [SerializeField] private float _width = 10f;
         [SerializeField] private float _depth = 6f;
+        [SerializeField] private float _x;
         [SerializeField] private float _z;
         [SerializeField] private float _tile = 2.5f;
 
         public string File => _file;
         public float Width => _width;
         public float Depth => _depth;
+        public float X => _x;
         public float Z => _z;
         public float Tile => _tile;
+    }
+
+    /// <summary>A living thing in the room (the hearth's fire, a candle, dust in the window light): a prefab placed
+    /// in the kit, so a rebuild keeps it.</summary>
+    [Serializable]
+    public sealed class RoomKitEffect
+    {
+        [SerializeField] private string _prefab;
+        [SerializeField] private float _x;
+        [SerializeField] private float _y;
+        [SerializeField] private float _z;
+
+        public string Prefab => _prefab;
+        public Vector3 Position => new Vector3(_x, _y, _z);
     }
 }

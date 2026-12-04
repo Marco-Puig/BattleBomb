@@ -4,19 +4,28 @@
   "_materialFolder": "Assets/_BattleBomb/Data/Materials/RoomKits/castle-tavern",
   "_prefabPath": "Assets/_BattleBomb/Prefabs/RoomKits/CastleTavernKit.prefab",
   "_unlit": false,
-  "_floor": { "_file": "castle-tavern-floor__ai_v1.png", "_width": 10, "_depth": 7, "_z": 0.3, "_tile": 2.5 },
+  "_floor": { "_file": "castle-tavern-floor__ai_v1.png", "_width": 12.5, "_depth": 7.9, "_x": -1.25, "_z": -0.1, "_tile": 2.5 },
   "_cards": [
     { "_piece": "back-wall", "_file": "castle-tavern-back-wall__ai_v1.png", "_x": 0, "_bottom": 0, "_z": 3.85, "_width": 13 },
-    { "_piece": "back-shelf", "_file": "castle-tavern-back-shelf__ai_v1.png", "_x": 4.4, "_bottom": 1.0, "_z": 3.7, "_width": 2.0 },
-    { "_piece": "hearth", "_file": "castle-tavern-hearth__ai_v1.png", "_x": -3.8, "_bottom": 0, "_z": 3.6, "_width": 2.6 },
-    { "_piece": "barrel-pair", "_file": "castle-tavern-barrel-pair__ai_v1.png", "_x": -1.8, "_bottom": 0, "_z": 3.45, "_width": 1.5 },
-    { "_piece": "table", "_file": "castle-tavern-table__ai_v1.png", "_x": 0.0, "_bottom": 0, "_z": 3.35, "_width": 2.0 },
-    { "_piece": "bench", "_file": "castle-tavern-bench__ai_v1.png", "_x": -0.8, "_bottom": 0, "_z": 3.15, "_width": 1.6 },
-    { "_piece": "barrel", "_file": "castle-tavern-barrel__ai_v1.png", "_x": 1.4, "_bottom": 0, "_z": 3.45, "_width": 0.9 },
-    { "_piece": "stool-left", "_file": "castle-tavern-stool__ai_v1.png", "_x": 3.0, "_bottom": 0, "_z": 3.1, "_width": 0.7 },
-    { "_piece": "stool-right", "_file": "castle-tavern-stool__ai_v1.png", "_x": 4.2, "_bottom": 0, "_z": 3.1, "_width": 0.7 },
-    { "_piece": "bar-counter", "_file": "castle-tavern-bar-counter__ai_v1.png", "_x": 3.4, "_bottom": 0, "_z": 3.25, "_width": 3.2 },
-    { "_piece": "door-frame-left", "_file": "castle-tavern-door-frame-left__ai_v1.png", "_x": -5.4, "_bottom": 0, "_z": -3.3, "_width": 1.8 },
-    { "_piece": "door-frame-right", "_file": "castle-tavern-door-frame-right__ai_v1.png", "_x": 5.4, "_bottom": 0, "_z": -3.3, "_width": 1.8 }
+    { "_piece": "back-shelf", "_file": "castle-tavern-back-shelf__ai_v1.png", "_x": 4.7, "_bottom": 0.9, "_z": 3.7, "_width": 2.5 },
+    { "_piece": "hearth", "_file": "castle-tavern-hearth__ai_v1.png", "_x": -4.0, "_bottom": 0, "_z": 3.6, "_width": 3.2 },
+    { "_piece": "barrel-pair", "_file": "castle-tavern-barrel-pair__ai_v1.png", "_x": -1.5, "_bottom": 0, "_z": 3.45, "_width": 2.0 },
+    { "_piece": "table", "_file": "castle-tavern-table__ai_v1.png", "_x": 0.5, "_bottom": 0, "_z": 3.35, "_width": 2.7 },
+    { "_piece": "bench", "_file": "castle-tavern-bench__ai_v1.png", "_x": -0.1, "_bottom": 0, "_z": 3.1, "_width": 2.15 },
+    { "_piece": "barrel", "_file": "castle-tavern-barrel__ai_v1.png", "_x": 2.15, "_bottom": 0, "_z": 3.5, "_width": 1.2 },
+    { "_piece": "stool-left", "_file": "castle-tavern-stool__ai_v1.png", "_x": 3.3, "_bottom": 0, "_z": 3.05, "_width": 0.95 },
+    { "_piece": "stool-right", "_file": "castle-tavern-stool__ai_v1.png", "_x": 4.7, "_bottom": 0, "_z": 3.05, "_width": 0.95 },
+    { "_piece": "bar-counter", "_file": "castle-tavern-bar-counter__ai_v1.png", "_x": 4.0, "_bottom": 0, "_z": 3.25, "_width": 4.3 },
+    { "_piece": "door-frame-left", "_file": "castle-tavern-door-frame-left__ai_v1.png", "_x": -6.3, "_bottom": 0, "_z": 3.75, "_width": 2.2 },
+    { "_piece": "door-frame-right", "_file": "castle-tavern-door-frame-right__ai_v1.png", "_x": 6.3, "_bottom": 0, "_z": 3.75, "_width": 2.2 }
+  ],
+  "_effects": [
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/HearthFire.prefab", "_x": -3.97, "_y": 0.68, "_z": 3.55 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/Candle.prefab", "_x": -3.22, "_y": 3.95, "_z": 3.8 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/Candle.prefab", "_x": 1.48, "_y": 3.95, "_z": 3.8 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/Candle.prefab", "_x": 0.35, "_y": 1.48, "_z": 3.3 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": -4.62, "_y": 4.6, "_z": 3.8 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": 0.0, "_y": 4.6, "_z": 3.8 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": 4.65, "_y": 4.6, "_z": 3.8 }
   ]
 }

@@ -50,16 +50,30 @@ namespace BattleBomb.Editor.Art
                     Texture2D texture = ImportTexture(layout.ArtFolder + "/" + layout.Floor.File, TextureWrapMode.Repeat);
                     GameObject floor = Quad(root.transform, "floor",
                         MaterialFor(layout, "floor", texture, false, RoomKitLayout.FloorTiling(layout.Floor)));
-                    floor.transform.localPosition = new Vector3(0f, 0.002f, layout.Floor.Z);
+                    floor.transform.localPosition = new Vector3(layout.Floor.X, 0.002f, layout.Floor.Z);
                     floor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                     floor.transform.localScale = new Vector3(layout.Floor.Width, layout.Floor.Depth, 1f);
                     floorNote = " and a floor";
                 }
 
+                foreach (RoomKitEffect effect in layout.Effects)
+                {
+                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(effect.Prefab);
+                    if (prefab == null)
+                    {
+                        throw new FileNotFoundException(
+                            $"No effect prefab at {effect.Prefab}. Run BattleBomb/Art/Rebuild tavern effects first.", effect.Prefab);
+                    }
+
+                    var placed = (GameObject)PrefabUtility.InstantiatePrefab(prefab, stage);
+                    placed.transform.SetParent(root.transform, false);
+                    placed.transform.localPosition = effect.Position;
+                }
+
                 PrefabUtility.SaveAsPrefabAsset(root, layout.PrefabPath, out bool saved);
                 AssetDatabase.SaveAssets();
                 return saved
-                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote} -> {layout.PrefabPath}"
+                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}, {layout.Effects.Length} effects -> {layout.PrefabPath}"
                     : $"{layout.Kit}: FAILED to save {layout.PrefabPath}";
             }
             finally
@@ -68,7 +82,7 @@ namespace BattleBomb.Editor.Art
             }
         }
 
-        private static Texture2D ImportTexture(string assetPath, TextureWrapMode wrap)
+        internal static Texture2D ImportTexture(string assetPath, TextureWrapMode wrap)
         {
             if (!(AssetImporter.GetAtPath(assetPath) is TextureImporter importer))
             {
@@ -141,7 +155,7 @@ namespace BattleBomb.Editor.Art
             return quad;
         }
 
-        private static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder))
             {

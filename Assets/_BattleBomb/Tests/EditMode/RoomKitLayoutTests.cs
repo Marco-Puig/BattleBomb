@@ -62,5 +62,30 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(RoomKitLayout.FloorTiling(floor), Is.EqualTo(new Vector2(4f, 2.4f)));
         }
+
+        [Test]
+        public void The_floor_is_centred_unless_it_is_moved_along_the_room()
+        {
+            Assert.That(RoomKitLayout.Parse(Json).Floor.X, Is.EqualTo(0f));
+            Assert.That(RoomKitLayout.Parse(
+                "{\"_kit\":\"TestRoom\",\"_floor\":{\"_file\":\"floor.png\",\"_x\":-1.25}}").Floor.X, Is.EqualTo(-1.25f));
+        }
+
+        [Test]
+        public void An_effect_is_read_with_its_prefab_and_where_it_stands()
+        {
+            RoomKitLayout layout = RoomKitLayout.Parse(
+                "{\"_kit\":\"TestRoom\",\"_effects\":[{\"_prefab\":\"Assets/P/Fire.prefab\",\"_x\":-3.8,\"_y\":0.55,\"_z\":3.55}]}");
+
+            Assert.That(layout.Effects.Length, Is.EqualTo(1));
+            Assert.That(layout.Effects[0].Prefab, Is.EqualTo("Assets/P/Fire.prefab"));
+            Assert.That(layout.Effects[0].Position, Is.EqualTo(new Vector3(-3.8f, 0.55f, 3.55f)));
+        }
+
+        [Test]
+        public void A_layout_without_effects_has_none()
+        {
+            Assert.That(RoomKitLayout.Parse(Json).Effects, Is.Empty);
+        }
     }
 }

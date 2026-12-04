@@ -94,7 +94,13 @@ best two options and decide"; "Castle crashers style gameplay with dungeon defen
 - **N3 chest + barkeep interim:** Presentation visual on Chest.prefab and Shopkeeper.prefab (sprite allowed). Chest ≈1.0 u
   wide; barkeep head ≈ hero head height behind bar. Chest squash-pop on open/close (y .85→1.12→settle) from
   `ScreenChanged(seat, kind, open)`. Barkeep: breathing bob; greet hop when a player comes in reach; happy bounce on a sale (add
-  a read-only Gameplay sale signal seen by guests if none; defer if large).
+  a read-only Gameplay sale signal seen by guests if none; defer if large). **Added:** a dummy stand-in on Dummy.prefab
+  (`props/training-dummy/AI/training-dummy-framecut__ai_v0.png`, 220×287, outlined; crop the painted floor-shadow sliver if
+  it doubles the game's own); chase Room B's missing dummy (say in the DONE if it's a spawn table, not the scene).
+  **Art lane's note:** the frame-C barkeep is upper body only: place him so he shows from about the chest up over the
+  bar, which is now 1.49 u tall. The later full body needs a hidden ~0.5 u step behind the bar. The chest will come as four
+  pieces sharing one hinge pivot (closed chest, open box, closed lid, open lid); the dummy as a stand plus a body that tips
+  at the post's foot. Build the stand-in animation so those parts can drop in.
 - **N4 hero puppet (D47):** procedural transform puppet, no skinning. Templar parts per HERO_TEMPLATE as the Player's
   Presentation visual; hide the capsule. Idle breathing; run legs/arms/bob; jump stretch, land squash; attacks lean back through
   startup, snap forward on active, head-attack; hurt head-hurt + recoil; downed head-ko; charge lean + tremble. Facing flips;
@@ -110,6 +116,22 @@ best two options and decide"; "Castle crashers style gameplay with dungeon defen
   release; tongues erupt along the 3.2 u line replacing CastTell's fire placeholder (squash then stretch); embers fall; hits via N5.
 - **N8 (stretch) ice spike wave** (EFFECTS eight beats), ice shards as stand-in spikes.
 - Each: DONE with paths, test counts, decisions + reasons; screenshots to `docs/art/pilot/`; checklist lines for fast motion.
+
+**N2 built (2026-12-03 night), DONE sent; wait for COMMITTED before touching its paths.**
+- `TavernEffectsBuilder` (menu "BattleBomb/Art/Rebuild tavern effects") builds HearthFire, Candle and DustMotes in a
+  preview scene. RoomKitBuilder places `_effects` as nested prefab instances, and the floor gained `_x`.
+  RoomKitLayoutTests 8/8.
+- **The hearth.** The first pass (tongues a, b, c) read small and red. Now: a bed (tongue-c), a body (tongue-a) and a
+  core (burn-flame) drawn in that order; tongue-b dropped because it is wind-swept.
+- **The candle.** The drawn flames turn into red specks at candle size, so the candle uses a procedural stand-in,
+  `Art/effects/tavern/AI/tavern-candle-flame__proc_v0.png` (generator `scratchpad/n2/candle_flame.py`). It is not in
+  ArtSource yet: told the orchestrator.
+- **Caught by the gate:** `No_stage_scene_lays_ground_past_its_own_exit`. A 15 u floor ran to x 42.5 past the exit
+  at 40. Fixed: width 12.5 at `_x` −1.25, spanning −7.5 to +5 in kit space.
+- Gates: EditMode 855/855; PlayMode 136/136 async.
+- **Live-driving recipe** (`scratchpad/n2/`): `advance.cs` then `place_a`, `advance`, `place_b`, `advance`, `place_c`
+  reaches Room B. `probe_*.cs` makes an `N2Probe` close-up camera. Once, the first capture after moving the probe came
+  back without the wall: retake it before you trust it.
 
 **Castle tavern pilot, part 1** (`docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`):
 - **CONTINUE for Tasks 10–12 (2026-12-03, orchestrator at `uds:\.\pipe\LOCAL\cc-msg-3c0d659fca7b6748ce7c5e1820fc123c`).**
@@ -139,7 +161,8 @@ best two options and decide"; "Castle crashers style gameplay with dungeon defen
     out and `AssetDatabase.DeleteAsset("Assets/docs")`.
   - Seen: unlit floor loses the players' shadows; no orange fringe; the shopkeeper capsule pokes through the bar card
     (N3's flat barkeep fixes it); Room B spawned no training dummy (two dummies at x 14): check in N3/N5.
-  - Final EditMode 852/852. DONE for 10–12 sent; then N2 (its builder/layout edits wait for COMMITTED).
+  - Final EditMode 852/852. **COMMITTED `c35ba5f` (Task 10) and `bb6ec61` (Task 11).** Orchestrator's decisions: lit
+    chosen; the layout tuning folds into N2, judged against frame C; Room B's missing dummy goes to N3.
 - **Task 9 (RoomKitLayout): COMMITTED `d527587` (2026-12-03).**
   - Built verbatim from the plan's two code blocks.
   - Red step: CS0234, because the `using BattleBomb.Editor.Art` line fails before the type does.

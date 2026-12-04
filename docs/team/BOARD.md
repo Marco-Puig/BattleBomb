@@ -14,7 +14,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 | Builder | Builder | working (2026-12-03, overnight) | The overnight queue N2–N8: the room's life, the stand-ins, the hero puppet, impact weight, sword trails, Fire's cast, Ice's spike wave | 105: Michael and Marco's sitting (QUIET when it starts) |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
-| Art | Art | working (2026-12-03, overnight) | The morning ChatGPT batch for the tavern's polish (GPT steps 1–33 done; music on hold until the story) | — |
+| Art | Art | working (2026-12-03, overnight) | Readying the cut tools for the morning batch (GPT steps 34–41 written, 861f49e; music on hold until the story, now 42–48) | Michael: run GPT steps 34–41 |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies
@@ -378,6 +378,7 @@ None.
 
 ## Log
 
+- 2026-12-03 — Morning ChatGPT batch committed (861f49e): GPT steps 34–41. Art readies the cut tools next.
 - 2026-12-03 — Tavern Tasks 10–12 committed: RoomKitBuilder and the kit (c35ba5f), the kit in Room B (bb6ec61).
   Checkpoint 2 photographed. Lit chosen over unlit (unlit loses the grounded shadows). Builder on N2 with layout
   tuning: the door frames, furniture scale, wall height, the grey ground.

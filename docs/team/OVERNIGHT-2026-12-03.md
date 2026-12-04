@@ -45,9 +45,24 @@ Every decision below can be undone; say the word and it goes back.
    - Unlit looks flatter and closer to the frame, but it loses the shadows under the players, which
      the art bible relies on to show where a character stands.
 
+7. **Your morning ChatGPT batch is GPT steps 34–41** (8 prompts, ahead of the music). The Art lane's
+   calls, each explained in its brief:
+   - The chest is drawn in four pieces (the closed chest, the open box, and the lid closed and
+     open), so the lid can pop and bounce instead of swapping pictures.
+   - The dummy has no "hit" pose. It is a stand plus a body that rocks on its post, harder for
+     heavier hits, and sheds straw.
+   - The barkeep uses the knight's body parts, so the same rig animates him. His faces are
+     neutral, blink, greet and cheer, since he never fights. He holds a mug the way a hero holds
+     a weapon.
+   - A coin joins the tavern sheet, for the shop's sale moment.
+   - The sword trail is drawn white on black, and a script turns it see-through, because
+     ChatGPT's own soft transparency is unreliable.
+   - Ice's spike wave gets a full spike cluster for its peak, plus a pale crack on the floor.
+
 ## Changes, in commit order
 
 - 966eca9: the tavern's 12 room drafts in Unity.
 - c35ba5f: RoomKitBuilder, the tool that builds the room from a layout file, and the tavern kit.
 - bb6ec61: the tavern kit standing in Room B, which widens from 6 to 10 units; the chest and the
   shopkeeper move into it. Tests: EditMode 852, PlayMode 136, both green.
+- 861f49e: the morning ChatGPT batch, GPT steps 34–41, with a brief for each.

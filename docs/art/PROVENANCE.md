@@ -100,7 +100,15 @@ strokes, it is Hand.
   hand count separately. Work-in-progress saves do not bump it.
 - **Old versions stay in `ArtSource/`**; nothing there is deleted, because a redraw may want an
   earlier draft. Only the current version goes into Unity (§7).
-- The pattern for the test (§8): `^[a-z0-9]+(-[a-z0-9]+)*__(ai|hand)_v[1-9][0-9]*\.[a-z0-9]+$`.
+- **Stand-ins (the tavern pilot, 2026-12-03).** Two kinds keep the game looking right until the
+  real drawing exists:
+  - **`_v0`** is an interim stand-in, for example a piece cut out of a style frame
+    (`chest-closed__ai_v0`). The first real version is still `_v1`.
+  - **`__proc`** marks a picture made by a script in `ArtSource` (`melee-slash-strip__proc_v0`).
+    It is neither AI nor hand, so it needs no AI disclosure.
+  - A stand-in sits in the folder of the version it stands in for, and its filename says who made
+    it.
+- The pattern for the test (§8): `^[a-z0-9]+(-[a-z0-9]+)*__(ai|hand|proc)_v[0-9]+\.[a-z0-9]+$`.
 
 ---
 
@@ -173,6 +181,9 @@ These are requirements for M9; the rig itself is the hero template's work (step 
 - **Categories are the template's part names; labels are a part's variants** (a hand might be
   open, fist, or grip). The names are fixed by the hero template and identical in every skin, so
   every animation works on every skin (D15).
+- **An NPC skin (`npc/…`) plays its own animations,** so it may *add* labels (the barkeep's
+  `greet` head, or his `cloth` hand). It never renames a category or label the template defines,
+  and the labels its animations never use are left undrawn. HERO_TEMPLATE §10 lists the barkeep's.
 - **The character's data points at exactly one of the two libraries.** Swapping the AI skin for
   the hand skin is **one field**.
 - Recommended: make every skin's library a variant of the template's library (the Sprite Library
@@ -221,7 +232,7 @@ eps wav ogg mp3 ttf otf fbx blend`. Unity-authored files (`prefab`, `controller`
 | # | Requirement |
 |---|---|
 | **R1: coverage** | Every art file under the Unity art root is covered by a manifest row: it sits in the row's `ai_path` or `hand_path`, or matches its `path`. **This is D55's "shipping art missing from the manifest fails the suite."** |
-| **R2: names match folders** | A file inside an `AI/` folder matches §4's pattern with `__ai_`. Inside `Hand/`, it matches with `__hand_`. A file carrying `__ai_`/`__hand_` outside its matching folder fails. |
+| **R2: names match folders** | A file inside an `AI/` folder matches §4's pattern with `__ai_` (or `__proc_`, a script-made stand-in). Inside `Hand/`, it matches with `__hand_`. A file carrying `__ai_`/`__hand_` outside its matching folder fails. |
 | **R3: no code in Art** | No `.cs` file anywhere under the Unity art root (August trap 1). |
 | **R4: no duplicate GUIDs** | No `guid:` value appears in two `.meta` files anywhere under `Assets/` (August trap 2). |
 | **R5: manifest is well-formed** | Exact header; `slot` unique and matching `^[a-z0-9-]+/[a-z0-9-]+$`; `category` and `status` from §5's lists; **no `unclassified` rows**; the columns §5 requires for each status are filled. |

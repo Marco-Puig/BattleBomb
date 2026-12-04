@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 33 of 40. Next: step 34, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
+**Done: 33 of 48. Next: step 34, Chest sheet (landscape 1536×1024)** (Tavern polish (morning batch)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
@@ -43,13 +43,21 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 31. Furniture sheet A (landscape 1536×1024)
 - ✓ 32. Furniture sheet B (landscape 1536×1024)
 - ✓ 33. Door frames (square 1024×1024)
-- ▶ 34. Title theme (`music/title-theme`)
--   35. Checkpoint room (`music/checkpoint-room`)
--   36. Stage loop (`music/stage-fixture`)
--   37. Boss loop, placeholder (`music/boss-temp`)
--   38. Sting: stage clear (`music/sting-stage-clear`)
--   39. Sting: wipe (`music/sting-wipe`)
--   40. Sting: level up (`music/sting-level-up`)
+- ▶ 34. Chest sheet (landscape 1536×1024)
+-   35. Training dummy sheet (landscape 1536×1024)
+-   36. Barkeep sheet A: the 8 base parts (portrait 1024×1536)
+-   37. Barkeep sheet B: the 7 variants (portrait 1024×1536)
+-   38. Barkeep sheet C: the towel, the apron skirt, the mug and the cloth (landscape 1536×1024)
+-   39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
+-   40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
+-   41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
+-   42. Title theme (`music/title-theme`)
+-   43. Checkpoint room (`music/checkpoint-room`)
+-   44. Stage loop (`music/stage-fixture`)
+-   45. Boss loop, placeholder (`music/boss-temp`)
+-   46. Sting: stage clear (`music/sting-stage-clear`)
+-   47. Sting: wipe (`music/sting-wipe`)
+-   48. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -982,11 +990,309 @@ watermark, no border.
 
 ---
 
+## Tavern polish (morning batch)
+
+*Polish the tavern now, trim later (Michael, 2026-12-03). The chest, the dummy and the barkeep come first, because their animation waits on them. Run the three barkeep sheets in one chat.*
+
+### ▶ NEXT: 34. Chest sheet (landscape 1536×1024)
+
+- **Attach:** (1) the chest's stand-in, `ArtSource/props/chest/AI/chest-closed__ai_v0.png` (a close-up cut from frame C); (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+- **Save as:** `chest.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/props/chest/brief.md`
+
+```
+The sturdy wooden treasure chest from the attached images (the first is a close-up of it, the
+second shows it in its room), drawn again as four separate pieces for a 2D cut-out animation, so
+that its lid can pop open. Draw it straight from the front, with the camera slightly above so a
+thin sliver of its top shows, perfectly symmetrical left to right. Keep its look exactly: warm
+reddish-brown wooden planks, thick gold bands and corner caps, and a gold lock plate with a plain
+keyhole on the front of the box, just below the lid.
+
+Lay the four pieces out in a 2x2 grid of equal cells, one piece per cell, each centred with clear
+empty space around it, no piece touching another. All four are at exactly the same scale and
+exactly the same width:
+(1) top left: the whole chest, closed.
+(2) top right: the box alone, without its lid, open at the top, so we can see into it over its
+front rim: warm brown wood inside, with a heap of gold coins just peeking over the rim. Its back
+top edge, where the lid is hinged, is a straight horizontal line.
+(3) bottom left: the lid alone, closed, exactly as it sits on the closed chest in (1): its curved,
+gold-banded dome.
+(4) bottom right: the lid alone, swung fully open: tipped back on its hinge until it stands
+upright, so we see its inside face, plain brown wood framed by the gold bands.
+
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 35. Training dummy sheet (landscape 1536×1024)
+
+- **Attach:** (1) the dummy's stand-in, `ArtSource/props/training-dummy/AI/training-dummy-framecut__ai_v0.png` (a close-up cut from frame C); (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+- **Save as:** `dummy.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/props/training-dummy/brief.md`
+
+```
+The straw training dummy from the attached images (the first is a close-up of it, the second
+shows it in its room), drawn again as separate pieces for a 2D cut-out animation, so that its body
+can wobble on its post when it is hit while its stand stays flat on the floor. Draw it straight
+from the front, perfectly symmetrical left to right. Keep its look exactly: golden-yellow straw
+bundles tied with red cords, a round straw head with a tuft on top, two stubby straw arms sticking
+out sideways, on a wooden post set in a round wooden stand. It has no face.
+
+Lay the pieces out in a 3x2 grid of equal cells, one piece per cell, each centred with clear empty
+space around it, no piece touching another. The first three are at exactly the same scale:
+Top row: (1) the whole dummy, standing; (2) the round wooden stand alone, with only the short stump
+of the post that sits in it; (3) the dummy without its stand: the straw body, head and arms on the
+full length of its wooden post, the post ending in a flat cut where it slots into the stand.
+Bottom row: three loose bits of straw that fly off when it is hit, each much smaller than the
+dummy: (4) a small tuft of a few straw stalks; (5) a single bent straw stalk; (6) a short loose
+clump of straw with a scrap of red cord around it.
+
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 36. Barkeep sheet A: the 8 base parts (portrait 1024×1536)
+
+- **Attach:** (1) his stand-in, `ArtSource/npcs/castle-barkeep/AI/castle-barkeep-framecut__ai_v0.png` (his look, cut from frame C); (2) the knight's parts sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come apart, and their sizes); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`
+- **Save as:** `barkeep-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
+
+```
+Make a body-parts sheet for a 2D cut-out animation rig of the friendly tavern barkeep in the
+first attached image. He must fit exactly the same puppet skeleton as the knight in the second
+attached image, so draw each of his parts the same size and shape as the knight's matching part,
+and lay them out exactly like the third attached image: each grey shape there shows the position
+and rough size of one part. Replace each grey shape with the barkeep's matching part, as if he
+had been taken apart like a paper puppet.
+
+His look, from the first image: curly brown hair, a big bushy brown beard and moustache, rosy
+cheeks and a round nose; a cream shirt with its sleeves rolled up, showing bare forearms; a brown
+apron over the shirt; brown trousers and sturdy brown boots. He faces three-quarters to the right,
+like the knight.
+
+Top row: his huge head (left), the same size as the knight's head, with a warm, friendly
+closed-mouth smile and open eyes; his beard belongs to the head and may hang below the chin. His
+short, round torso without head, arms or legs, wearing the shirt and the bib of the apron (right).
+Middle row: his front arm hanging straight down from the shoulder to the wrist, with its rolled-up
+sleeve and bare forearm; his back arm, the same; his big round front hand, relaxed and open; his
+back hand, the same.
+Bottom row: his short front leg with its boot, hanging straight down from the hip, the boot
+pointing right; his back leg with its boot, the same.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm
+  and leg top, and the bottom of the head, finishes in a full round cap, like a ball joint.
+- Arms and legs hang straight down; boots point to the right; the head faces three-quarters to the
+  right.
+- The back arm, back hand and back leg are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- He holds nothing: the mug, the polishing cloth, the towel and the apron's skirt are drawn
+  separately.
+
+Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
+in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's
+height; inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight.
+Light comes from directly above, so the shading is symmetrical left to right. No gradients, no
+texture, no noise, no painted ground shadow. Big-head proportions: the head is about two-thirds
+of the total height and sits straight on a short, round body with no visible neck; short arms
+with big round hands; short stubby legs with small boots. Friendly, expressive, bouncy.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left
+visible, every part whole with a clear margin, nothing cropped, no text, no labels, no watermark,
+no border.
+```
+
+### 37. Barkeep sheet B: the 7 variants (portrait 1024×1536)
+
+- **Attach:** (1) your approved barkeep sheet A; (2) the knight's variants sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Use the same chat as sheet A.
+- **Save as:** `barkeep-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
+
+```
+Using the barkeep's body parts from the first attached image, make a second body-parts sheet with
+alternate drawings of his head and hands, laid out exactly like the third attached image: each
+grey shape there shows the position and rough size of one part. The second attached image shows
+the same kind of sheet made for a knight. Every part must be the same scale and the same style as
+in the first image.
+
+Row 1: his head greeting a customer, with a big open-mouthed grin, eyebrows raised and eyes wide
+open (left); his head laughing with delight, eyes squeezed shut in happy curves and mouth wide
+open, as when he makes a sale (right).
+Row 2 (centre): his head exactly as in the first image, with the same smile, but with his eyes
+closed, mid-blink.
+Row 3: his front hand as a clenched fist; his front hand gripping a handle (an empty grip, holding
+nothing); his back hand as a fist; his back hand gripping, the same.
+
+Rules for every part:
+- Each head is exactly the same size and shape as the head in the first image, hair and beard
+  included; only the face changes.
+- The back hands are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+
+Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
+in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's
+height; inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight.
+Light comes from directly above, so the shading is symmetrical left to right. No gradients, no
+texture, no noise, no painted ground shadow. Big-head proportions: the head is about two-thirds
+of the total height and sits straight on a short, round body with no visible neck; short arms
+with big round hands; short stubby legs with small boots. Friendly, expressive, bouncy.
+Match the first attached image exactly: same outline weight and colour, same flat colours and
+single shadow tone.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left
+visible, every part whole with a clear margin, nothing cropped, no text, no labels, no watermark,
+no border.
+```
+
+### 38. Barkeep sheet C: the towel, the apron skirt, the mug and the cloth (landscape 1536×1024)
+
+- **Attach:** your approved barkeep sheet A. Use the same chat.
+- **Save as:** `barkeep-c.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
+
+```
+Four more separate pieces for the barkeep in the attached image, at exactly the same scale and in
+the same style as his body parts there. Lay them out in a 2x2 grid of equal cells, one piece per
+cell, each centred with clear empty space around it, no piece touching another:
+(1) top left: his white towel with a blue stripe, as it hangs down his back from one shoulder:
+drawn hanging straight down, with its top end folded over a rounded cap where it hangs from the
+shoulder.
+(2) top right: the skirt of his brown apron, the short part that hangs from his belt over the tops
+of his legs: drawn flat and hanging straight down, its top edge straight where it hangs from the
+belt.
+(3) bottom left: a chunky pewter-grey tankard mug with a big round handle, seen three-quarters to
+the right with the handle on its left side and room inside the handle for fingers, about as big
+as his fist.
+(4) bottom right: his back hand, one shade darker than his front hand, clutching a crumpled white
+polishing cloth.
+
+Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
+in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's
+height; inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight.
+Light comes from directly above, so the shading is symmetrical left to right. No gradients, no
+texture, no noise, no painted ground shadow. Big-head proportions: the head is about two-thirds
+of the total height and sits straight on a short, round body with no visible neck; short arms
+with big round hands; short stubby legs with small boots. Friendly, expressive, bouncy.
+Match the attached image exactly: same outline weight and colour, same flat colours and single
+shadow tone.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
+
+- **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+- **Save as:** `tavern.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sheet of small separate effect pieces for the cosy tavern in the second attached image, in the
+flat graphic style of the fire pieces in the first attached image. A 3x2 grid of equal cells, one
+piece per cell, each piece centred with clear empty space around it, no piece touching another:
+Top row: (1) a small candle flame: an upright teardrop of warm yellow-orange with a pale
+yellow-white core and a slightly darker orange edge; (2) the same candle flame flickering: a
+little taller and thinner, its tip bending to the right; (3) a single floating dust speck caught
+in window light: a tiny round dot of pale gold.
+Bottom row: (4) a plain gold coin seen face-on: round, with a raised rim and a smooth plain
+centre, with no symbol, face or writing on it; (5) the same coin seen exactly edge-on, a thin
+upright sliver, as if caught mid-spin; (6) leave empty.
+Colours: the flames are warm yellow-orange (#FFB43C) with pale yellow-white (#FFF1B0) cores and
+an orange (#E8741E) shade; the dust speck is pale gold (#FFF1B0); the coins are gold (#EDC65A)
+with a deeper gold shade (#B08A3A) and one small white highlight.
+Style: the flames are bold flat graphic shapes with no outline, one hard-edged shade and a bright
+core, and no glow halo around them; the dust speck is the only piece that may fade softly at its
+edge; the coins are solid objects with a bold, warm near-black (#1A1917) outline, like the
+characters. No gradients, no texture, nothing on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
+watermark, no border.
+```
+
+### 40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
+
+- **Attach:** your approved melee sheet, `ArtSource/effects/AI/_raw/melee.png` (for the colour of its slash arcs)
+- **Save as:** `trail.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+Two seamless horizontal texture strips for the trail a sword leaves as it swings in a 2D
+side-scrolling action game, stacked one above the other on a pure black background. Each strip
+fills the full width of the image, with a clear band of black between them. Both must tile
+seamlessly left to right: the left edge continues exactly into the right edge, with no change in
+brightness or pattern from one end to the other.
+(1) Top half: the slash texture. Long, sweeping horizontal streaks of white and pale icy blue,
+like a fast blade's motion drawn as clean graphic shapes. A solid, bright white edge line runs
+along the bottom of this strip, where the blade's edge passes; above it the streaks get thinner,
+fewer and more broken toward the top, fading into the black.
+(2) Bottom half: the mask, in pure greyscale only: long, wispy white streaks of different lengths
+and thicknesses running left to right on the black, brightest and densest along the middle line
+of the strip and breaking up into thin wisps toward its top and bottom edges.
+Colours: the slash texture matches the white and pale blue of the slash arcs in the attached
+image; the mask is white and grey only.
+Style: clean, flat graphic shapes with crisp tapered ends, no outline, no noise, no texture, no
+sparkles, no sword drawn.
+
+Output: a single image, landscape 1536x1024, pure black background (not transparent), no text, no
+labels, no watermark, no border.
+```
+
+### 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
+
+- **Attach:** (1) your approved ice sheet, `ArtSource/effects/AI/_raw/ice.png`; (2) your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`
+- **Save as:** `ice-spikes.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sheet of separate ice effect pieces for a side-scrolling action game, matching the ice in the
+first attached image exactly. They build an ice spell that runs along the ground: a wave of ice
+spikes bursts up out of the floor, each spike bigger than the last, and it ends in a huge cluster
+of spikes around the target. A 3x2 grid of equal cells, one piece per cell, each piece centred
+with clear empty space around it, no piece touching another. Every spike stands on a flat, broken
+base where it bursts out of the floor; no floor is drawn.
+Top row: (1) a tall, sharp, faceted ice spike pointing straight up, with a broad base; (2) a
+medium spike, a little stubbier, leaning slightly to the right; (3) a small, short, stubby spike.
+Bottom row: (4) a huge cluster of five spikes of different heights bursting up together from one
+spot, the tallest in the middle and the outer ones tilted outward; (5) a chunky, angular lump of
+ice, as if knocked loose and flying; (6) cracks in the floor, seen from directly above as a flat
+decal: a few pale frost-white crack lines branching out from a centre, like a star of cracks,
+drawn as bright lines with nothing dark.
+Colours: sky blue (#59BFFF), white-cyan highlights (#E8FBFF), deep blue shadow tone (#1F6FA8); the
+cracks are white-cyan (#E8FBFF) only.
+Style: the spikes, the cluster and the ice lump have a bold near-black (#1A1917) outline; the
+cracks have no outline. Flat colours, one hard-edged shade, crisp highlights, no gradients, no
+snow on the ground, no dark marks.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### ▶ NEXT: 34. Title theme (`music/title-theme`)
+### 42. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1003,7 +1309,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 35. Checkpoint room (`music/checkpoint-room`)
+### 43. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1019,7 +1325,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 36. Stage loop (`music/stage-fixture`)
+### 44. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1036,7 +1342,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 37. Boss loop, placeholder (`music/boss-temp`)
+### 45. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1052,7 +1358,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 38. Sting: stage clear (`music/sting-stage-clear`)
+### 46. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1066,7 +1372,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 39. Sting: wipe (`music/sting-wipe`)
+### 47. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1080,7 +1386,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 40. Sting: level up (`music/sting-level-up`)
+### 48. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

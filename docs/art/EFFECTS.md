@@ -156,9 +156,9 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 | Effect | What it shows | Timing, size |
 |---|---|---|
-| **Slash arcs**: Light 1–3 | A crescent swipe, pale white with a faint tint, facing right. Three shapes: level, down-diagonal, up-diagonal. | Visible during the 4-step damage window (0.07 s) plus a 0.1 s fade; reach 1.6 u |
-| Heavy, charged Heavy | A wider, thicker crescent | 6-step window; reach 2.0 u |
-| The L-L-H launcher | A rising crescent that sweeps upward | Launches (speed 9) |
+| **Slash arcs**: Light 1–3 *(retired 2026-12-03: tip-traced trails, see "Weapon trails")* | A crescent swipe, pale white with a faint tint, facing right. Three shapes: level, down-diagonal, up-diagonal. | Visible during the 4-step damage window (0.07 s) plus a 0.1 s fade; reach 1.6 u |
+| Heavy, charged Heavy *(retired, as above)* | A wider, thicker crescent | 6-step window; reach 2.0 u |
+| The L-L-H launcher *(retired, as above)* | A rising crescent that sweeps upward | Launches (speed 9) |
 | **Kinetic hit sparks** | Light: a small white-yellow star. Heavy: bigger, with speed lines. **Crit: the biggest, sharpest star.** Not a skull, which is Castle Crashers' mark. | About 0.12 s |
 | **Movement dust** | Pale puffs at jump-off, landing, and hard turns. Never dark. | About 0.3 s |
 
@@ -183,17 +183,31 @@ One slot per kit, because a kit is redrawn together (PROVENANCE §5). Files:
 | Slot | Pieces |
 |---|---|
 | `effect/fire` | flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · burn-flame · spark |
-| `effect/ice` | spike-a · spike-b · spike-c · floor-crack (pale) · ice-chunk · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
+| `effect/ice` | spike-a · spike-b · spike-c · spike-cluster · floor-crack (pale) · ice-chunk · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
 | `effect/earth` | rock-a · rock-b · rock-c · pillar-a · pillar-b · dust-puff · pebble · spark |
 | `effect/air` | swoosh-a · swoosh-b · swoosh-c · spiral · leaf · speed-line · spark |
-| `effect/melee` | arc-level · arc-down · arc-up · arc-heavy · arc-launcher · hit-light · hit-heavy · hit-crit · dust-a · dust-b |
+| `effect/melee` | slash-strip · slash-mask · hit-light · hit-heavy · hit-crit · dust-a · dust-b |
 | `effect/loot` | glow-ring · glow-beam · sparkle-a · sparkle-b *(greyscale)* |
 | `effect/feedback` | levelup-burst · sparkle-rise · heart · heart-pulse · fizzle-puff |
+| `effect/tavern` | candle-flame-a · candle-flame-b · dust-mote *(the castle tavern's room life; the hearth reuses `effect/fire`)* |
+| `effect/coins` | coin · coin-edge *(a sale's coins: they pop up and fall, spinning; every shop uses them)* |
+
+**Retired drawings (2026-12-03).** Their files stay in `ArtSource` as a record, and nothing in the
+game uses them:
+- **`effect/melee`'s five arcs** (`melee-arc-level`, `-down`, `-up`, `-heavy` and `-launcher`,
+  `__ai_v1`). Tip-traced trails replace them ("Weapon trails"), textured by `slash-strip` and
+  `slash-mask`.
+- **`effect/ice`'s bolt** (`ice-bolt__ai_v1`). Ice's cast is a spike wave now (D46 amended).
 
 **Canvas sizes** (transparent; the piece fills about 85%):
-- **256 × 256:** small particles (ember, snowflake, leaf, pebble, sparkles, sparks, hits).
-- **1024 × 512:** long horizontal pieces (the ice bolt, the arcs, the speed line).
-- **512 × 1024:** the tall glow beam.
+- **256 × 256:** small particles: ember, snowflake, leaf, pebble, sparkles, sparks, hits, the ice
+  chunk, the candle flames, the dust mote and the coins.
+- **1024 × 512:** long horizontal pieces: the speed line, the spike cluster and the floor crack.
+- **512 × 1024:** tall pieces: the glow beam and spike-a.
+- **512 × 128:** the slash strip and its mask. They are tiling textures: no margin, and they
+  repeat seamlessly left to right.
 - **512 × 512:** everything else.
+- **Spikes and the cluster stand on the bottom edge of their canvas**, centred left to right. Their
+  pivot is the base, where they burst out of the floor.
 
 Effects are shown at gameplay size, never in the hero panel, so these canvases are generous.

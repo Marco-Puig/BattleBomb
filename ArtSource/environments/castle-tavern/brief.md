@@ -302,3 +302,14 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, square 1024x1024, transparent background, both frames whole, no text, no
 watermark, no border.
 ```
+
+## The morning batch: what is touched and what moves (2026-12-03)
+
+The room's furniture is done. The things in it that move have their own briefs:
+- the chest, `ArtSource/props/chest/brief.md`;
+- the training dummy, `ArtSource/props/training-dummy/brief.md`;
+- the barkeep, `ArtSource/npcs/castle-barkeep/brief.md`;
+- the candle flame, the dust and the sale coins, `ArtSource/effects/brief.md` ("Tavern life and
+  coins").
+
+GPT_PROMPTS phase "Tavern polish (morning batch)" runs them.

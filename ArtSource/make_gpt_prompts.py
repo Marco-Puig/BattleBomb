@@ -74,6 +74,17 @@ PHASES = [
         ('environments/castle-tavern/brief.md', '8. Door frames', None,
          RAW.format('environments/castle-tavern', 'door-frames.png')),
     ]),
+    ('Tavern polish (morning batch)', 'Polish the tavern now, trim later (Michael, 2026-12-03). The chest, the dummy '
+     'and the barkeep come first, because their animation waits on them. Run the three barkeep sheets in one chat.', [
+        ('props/chest/brief.md', 'Chest sheet', None, RAW.format('props/chest', 'chest.png')),
+        ('props/training-dummy/brief.md', 'Training dummy sheet', None, RAW.format('props/training-dummy', 'dummy.png')),
+        ('npcs/castle-barkeep/brief.md', 'Barkeep sheet A', None, RAW.format('npcs/castle-barkeep', 'barkeep-a.png')),
+        ('npcs/castle-barkeep/brief.md', 'Barkeep sheet B', None, RAW.format('npcs/castle-barkeep', 'barkeep-b.png')),
+        ('npcs/castle-barkeep/brief.md', 'Barkeep sheet C', None, RAW.format('npcs/castle-barkeep', 'barkeep-c.png')),
+        ('effects/brief.md', 'Tavern life and coins', None, RAW.format('effects', 'tavern.png')),
+        ('effects/brief.md', 'Sword trail', None, RAW.format('effects', 'trail.png')),
+        ('effects/brief.md', 'Ice spike wave', None, RAW.format('effects', 'ice-spikes.png')),
+    ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
         ('audio/music/brief.md', 'Title theme', 'nothing', 'ArtSource/audio/music/title-theme/AI/_raw/'),
         ('audio/music/brief.md', 'Checkpoint room', 'nothing', 'ArtSource/audio/music/checkpoint-room/AI/_raw/'),

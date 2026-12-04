@@ -199,3 +199,39 @@ gripping fingers. It has its own canvas and pivot so that any weapon fits any he
 | its arrow (the shot) | 512 × 128 | (0.500, 0.500) | about 0.25 H long, flying right |
 
 With the hand at 0.12 H, a bow taller than 0.40 H would reach the ground in the rest pose.
+
+---
+
+## 10. Other skins on the same body: NPCs (Art lane, 2026-12-03)
+
+The tavern pilot puts its shopkeeper, the barkeep (`npc/castle-barkeep`), on this body (spec
+2026-12-03, §1). Each area will have its own shopkeeper on it too.
+
+- **Unchanged from a hero:**
+  - the categories (§2), canvases and pivots (§4), joints (§3), drawing rules (§5) and layers (§6);
+  - `cut_parts.py` cuts NPC sheets as it cuts the knight's.
+- **What differs: the labels.** An NPC plays its own animations, not the hero set, so it may
+  **add** labels its animations need.
+  - It never renames a category or a template label.
+  - Its Sprite Library stays a variant of the template's (PROVENANCE §6), so the shared names
+    can't drift.
+  - Labels it never keys are simply never drawn.
+- **A held prop follows §9's weapon rules.**
+  - It is drawn alone, with its pivot at the centre of the grip, and held in `hand-front`'s
+    `grip` at layer 9, under the fingers.
+  - It is part of the NPC's skin, not an item.
+- **An NPC animation may draw the back arm in front of the torso** for a two-handed gesture (the
+  barkeep polishing). §6's order is the rest order.
+
+**The barkeep** (brief: `ArtSource/npcs/castle-barkeep/brief.md`):
+
+| Part | Labels | Note |
+|---|---|---|
+| `head` | `neutral` · `blink` · `greet` · `cheer` | no `attack`, `hurt` or `ko`: he never fights |
+| `hand-front` | `open` · `fist` · `grip` | as a hero |
+| `hand-back` | `open` · `fist` · `grip` · `cloth` | `cloth`: clutching a polishing rag |
+| `back-piece` | `default` | the towel, hanging down his back from one shoulder |
+| `waist-piece` | `default` | the apron's skirt |
+| the mug (held prop) | — | canvas 384 × 320, pivot (0.30, 0.50) on the handle, the cup to its right |
+
+Every other part is a single `default` drawing, as on a hero.

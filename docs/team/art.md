@@ -56,18 +56,60 @@ step 1 and grows with every brief.
 
 ## Waiting on
 
-- **The World lane's story bible:** for heroes, regions, enemies, and bosses.
-- **Michael's queue, not to be pressed:** licensed audio vs the public repo (the collaborator
-  owns the repo; the orchestrator recommended making it private); the music tool (ChatGPT can't
-  do audio: AIVA free or Suno Pro); the bible sign-off (walk him through changes since v0:
-  Templar proportions, storybook environments, Earth ground cracks dropped); the Fire colour
-  change; **a new pet art direction** (he raised it; he'll say when); the five HUD additions
-  (yes or no to each, BOARD item 4).
-- **Orchestrator address** (unchanged as of 2026-09-25):
-  `uds:\\.\pipe\LOCAL\cc-msg-e4fdbd589a82ce7d4a7fdf41546e0095` (session "Battlebomb"). If a send
+- **Michael's morning ChatGPT batch:** GPT steps 34–41, the phase "Tavern polish (morning
+  batch)". When he saves them, see Next steps 1.
+- **The World lane's story bible:** for heroes, regions, enemies and bosses. Michael is asking
+  Marco whether D56's no-lore rule still stands.
+- **Michael's queue, not to be pressed:**
+  - **Music is on hold until the story is finished** (Michael, 2026-12-03), so it fits each
+    level. AI music ships, disclosed (D55).
+  - **A new pet art direction:** he'll say when.
+  - The bible sign-off; the Fire colour change; the HUD additions.
+  - Licensed audio vs the public repo (the repo is being moved from Marco to Michael).
+- **Orchestrator address** (changed; as of 2026-12-03):
+  `uds:\\.\pipe\LOCAL\cc-msg-3c0d659fca7b6748ce7c5e1820fc123c` (session "Battlebomb"). If a send
   fails, run ListAgents and message the non-lane BattleBomb session.
 
 ## Current state
+
+**2026-12-03, the castle tavern art pilot.** While the Art lane was idle, the orchestrator did
+the pilot's art steps itself:
+- the spec, `docs/superpowers/specs/2026-12-03-castle-tavern-pilot-design.md`, and the part 1 plan;
+- frames A, B and C; **C was approved**, at `ArtSource/reference/castle-tavern-frame/AI/`;
+- 12 room pieces, cut by `cut_sheets.py tavern` and `castle-tavern/prepare.py`;
+- `_tools/imgprep.py`;
+- `docs/art/PIPELINE_LOG.md`;
+- **the stand-ins**: the chest, the dummy and the barkeep cut out of frame C (`__ai_v0`), plus
+  script-made trail, mask and dust textures (`__proc_v0`).
+
+Overnight (`docs/team/OVERNIGHT-2026-12-03.md`) the Builder puts the room in Room B, then:
+- the room's life;
+- the chest, barkeep and dummy stand-ins;
+- a hero puppet built from the knight's parts;
+- impact weight (the hit event carries its hitstop);
+- sword trails;
+- Fire's cast;
+- Ice's spike wave, if time allows.
+
+**Tonight, the Art lane (orchestrator's CONTINUE):** the morning batch, GPT steps 34–41, all in
+briefs and the generator. **DONE sent.**
+- **Step 34, the chest** (`ArtSource/props/chest/brief.md`): the whole closed chest, the open box,
+  the closed lid and the open lid, on one hinge.
+- **Step 35, the dummy** (`props/training-dummy/brief.md`): the whole dummy, the stand, the body on
+  its post, and 3 straw bits.
+- **Steps 36–38, the barkeep sheets A, B and C** (`npcs/castle-barkeep/brief.md`): 19 drawings on
+  the hero body.
+- **Step 39, tavern life and coins**: two candle flames, a dust mote, a coin and the coin edge-on.
+- **Step 40, the sword trail**: the strip and the mask, on black.
+- **Step 41, the ice spike wave**: spikes a, b and c, the spike cluster, an ice chunk and the
+  floor crack.
+- Docs: EFFECTS §6 (arcs and bolt retired; new slots and canvases), the bible §9's
+  touchable-prop style block, HERO_TEMPLATE §10 (NPC skins), and PROVENANCE §4 and §6 (`_v0` and
+  `__proc` stand-ins; NPC labels).
+- Manifest: 49 rows, adding `effect/tavern` and `effect/coins`.
+- The pipeline log has a line for the batch.
+
+**Earlier (2026-09-24):**
 
 **All image steps are done (round 1 + round 2).** GPT_PROMPTS shows 25 of 32, and the next step
 is 26, the music (which waits on his tool choice).
@@ -110,7 +152,7 @@ blocked on the music tool. The terrier redo is out of the queue (parked).
 - **Traps:** non-ASCII text (§, …, ✓) passed through a bash heredoc gets mangled, so use
   Edit/Write for those and set `PYTHONIOENCODING=utf-8` to print them. Importing the tools creates
   `__pycache__`; delete it. MANIFEST.csv notes that contain commas need quotes; check with
-  `csv.reader` (12 columns, 42 rows). If a new folder is missing from `git status`, run
+  `csv.reader` (12 columns, 49 rows as of 2026-12-03). If a new folder is missing from `git status`, run
   `git check-ignore -v`.
 HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved direction; exported
 2026-09-24). To revise, `read` from the artifact first.
@@ -172,15 +214,55 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Next steps
 
-1. Music: when Michael picks a tool and saves tracks, `--sort` them, loop-trim to WAV, and record
-   `ai_tool` in the manifest.
-2. Pets: when Michael is ready to set the new pet direction, bring him a few concrete options
-   (a style reference each), then write a new pet brief; the terrier gets `__ai_v2` from it.
-3. When images land: review against bible section 10, cut or prepare them (parts: HERO_TEMPLATE
-   section 4; icons: 512 px; effects: EFFECTS section 6; ground: 55–85% brightness), and update
-   the manifest.
+1. **When Michael saves steps 34–41:** run `make_gpt_prompts.py --sort`, review each sheet
+   against bible §10, then cut it as its brief says:
+   - **Chest and dummy:** line the pieces up against the whole drawing on a shared canvas (chest
+     768², dummy 768×1024), and report the hinge and post-foot pivots as fractions.
+   - **Barkeep:** `cut_parts.py` needs a skin argument (today it is hard-wired to
+     `hero-template`), the barkeep's label names, `back-piece` and `waist-piece` (its
+     `category()` splits them wrongly as `back` and `waist`), and the mug on its 384 × 320 canvas.
+   - **Tavern, coins and ice:** new `cut_sheets.py` jobs. Spikes stand on the canvas bottom.
+   - **Trail:** split the two bands, make each seamless, turn the strip's brightness into
+     transparency, and scale to 512 × 128.
+   - Then update the manifest (status, date, ai_tool) and the pipeline log.
+   - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
+     orchestrator; `castle-tavern/prepare.py --unity` is the orchestrator's or Builder's to run.
+2. **The cutting tools can be readied before the images land** (in lane: `ArtSource` only). Test
+   them on the knight's sheets and on made-up test sheets.
+3. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
+   options, each with a style reference, then a new pet brief; the terrier gets `__ai_v2`.
 
 ## Answers and decisions
+
+- 2026-12-03 (Art lane, the morning batch; the reasons are in each brief):
+  - **The chest = a box plus a lid drawn closed and open, on one hinge.** A closed/open pair can
+    only swap. A rotated lid swings sideways when the chest faces the camera.
+  - **The dummy = a stand plus a body that wobbles on its post, plus straw bits; no struck pose.**
+    A pose swap pops on every hit.
+  - **The barkeep's heads = neutral, blink, greet and cheer.** He never fights.
+  - **The barkeep's hands = the knight's set plus `hand-back-cloth`.**
+  - **The mug is a held prop** (HERO_TEMPLATE §10).
+  - **The towel is `back-piece` and the apron skirt `waist-piece`.**
+  - **He needs a ~0.5 u step behind the 1.1 u bar** (flagged to the Builder through the
+    orchestrator).
+  - **Coins get their own slot, `effect/coins`**, for every shop's sale.
+  - **The ice spike cluster is also drawn whole.**
+  - **The trail is drawn on black.**
+  - **Stand-ins are named `_v0` and `__proc`** (PROVENANCE §4).
+- 2026-12-03 (Michael, through the orchestrator):
+  - "anything you decide needs a gpt rendered asset just add it to the gpt prompt list. I'm fine
+    with adding more now while we polish the tavern and minimizing/optimizing when we are ready to
+    move onto the rest of the world and levels".
+  - "Castle crashers style gameplay with dungeon defenders loot and art that is a mix of both."
+- 2026-12-03 (Michael, recorded by the orchestrator in DECISIONS):
+  - **D55 amended: full force on AI.** AI art and music ship, disclosed on Steam, and redraws
+    wait until an Early Access build.
+  - **D16 amended: cel-shaded with black outlines, and every effect has weight** (EFFECTS
+    "Weight comes first"). Also in D16, **outlines mark what a player can touch**: the world is
+    unoutlined and painted crisp, with no haze.
+  - **D46 amended: Ice's cast is a spike wave** along the ground, mechanically the bolt.
+  - **Tip-traced weapon trails replace the drawn arcs.**
+  - **Frame C approved** ("the correct direction, obviously not final").
 
 - 2026-09-24 (Art lane, HERO_TEMPLATE.md): **rigid cut-out parts, bends by label swap**, 21
   drawings per hero (head x4, torso, arm x2x2, hand x2x3, leg x2x2, foot x2) plus optional
@@ -268,6 +350,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Log
 
+- 2026-12-03 — CONTINUE (tavern polish): morning batch GPT steps 34–41 written (chest, dummy, barkeep A–C, tavern effects + coins, sword trail, ice spikes); EFFECTS, bible, HERO_TEMPLATE, PROVENANCE, manifest (49 rows) updated; DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

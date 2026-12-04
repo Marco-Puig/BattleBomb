@@ -262,6 +262,20 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 (characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
 ```
 
+### The touchable-prop style block (paste verbatim into every prop a player can touch)
+From the tavern's morning batch (Art lane, 2026-12-03). D16 gives anything a player can open, hit,
+pick up or talk to the characters' bold outline, so a touchable prop is drawn like a character,
+without the character's proportions. First used for the chest and the training dummy.
+```
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+```
+
 ### The output line (paste verbatim, choosing the size)
 ```
 Output: a single image, [portrait 1024x1536 | square 1024x1024], transparent background, the whole

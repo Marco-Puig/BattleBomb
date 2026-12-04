@@ -38,6 +38,10 @@ watermark, no border.
 
 ## Ice (`effect/ice`, 8 pieces)
 
+*Round 2 (2026-12-03): the bolt (1) is retired, because Ice's cast is now a spike wave along the
+ground (D46 amended). The spike wave's own pieces are in "Ice spike wave" below; the shards, mist,
+snowflake, crust and spark stay.*
+
 **Attach:** your approved SF5.
 
 ```
@@ -101,6 +105,10 @@ watermark, no border.
 
 ## Melee (`effect/melee`, 10 pieces)
 
+*Round 2 (2026-12-03): the five crescent arcs (1–5) are retired. Swinging weapons now get
+tip-traced trails (EFFECTS "Weapon trails"), textured by the strip and mask in "Sword trail"
+below. The hit stars and dust (6–10) stay.*
+
 **Attach:** your approved SF2 (the knight mid-swing).
 
 ```
@@ -156,4 +164,156 @@ soft glow of the burst.
 
 Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
 watermark, no border.
+```
+
+---
+
+## Round 2: the tavern's polish (2026-12-03)
+
+Three more sheets, for the castle tavern pilot (spec:
+`docs/superpowers/specs/2026-12-03-castle-tavern-pilot-design.md`) and the weight rules (EFFECTS
+"Weight comes first").
+
+## Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
+
+**What:**
+- **The tavern's own small effects** (spec §3, piece 10): the candle flame for the wall sconces
+  and the table, and the dust that drifts in the window light. The hearth reuses `effect/fire`'s
+  flame tongues and embers.
+  - Two flame shapes: the game swaps and stretches them, so the flicker never repeats.
+- **Coins, for the sale.** When a sale goes through, a few coins pop up over the barkeep and fall,
+  spinning, while he cheers (weight rule 3: debris falls). A spin is the face-on coin squeezed
+  thinner and thinner, with the edge-on drawing at its thinnest. Every shop sells, so the coins
+  get their own slot, `effect/coins`, rather than the tavern's.
+- **The dust speck.** The script-made stand-in, `effects/tavern/AI/tavern-dust-mote__proc_v0.png`,
+  may already be as good as a drawing: whichever reads better in the room wins.
+
+**Files:**
+- `effects/tavern/AI/tavern-<piece>__ai_v1.png`, where the piece is `candle-flame-a`,
+  `candle-flame-b` or `dust-mote`;
+- `effects/coins/AI/coins-<piece>__ai_v1.png`, where the piece is `coin` or `coin-edge`.
+
+All five go on 256 × 256 canvases (EFFECTS §6, small particles).
+
+**Attach, in this order:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`;
+(2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+
+```
+A sheet of small separate effect pieces for the cosy tavern in the second attached image, in the
+flat graphic style of the fire pieces in the first attached image. A 3x2 grid of equal cells, one
+piece per cell, each piece centred with clear empty space around it, no piece touching another:
+Top row: (1) a small candle flame: an upright teardrop of warm yellow-orange with a pale
+yellow-white core and a slightly darker orange edge; (2) the same candle flame flickering: a
+little taller and thinner, its tip bending to the right; (3) a single floating dust speck caught
+in window light: a tiny round dot of pale gold.
+Bottom row: (4) a plain gold coin seen face-on: round, with a raised rim and a smooth plain
+centre, with no symbol, face or writing on it; (5) the same coin seen exactly edge-on, a thin
+upright sliver, as if caught mid-spin; (6) leave empty.
+Colours: the flames are warm yellow-orange (#FFB43C) with pale yellow-white (#FFF1B0) cores and
+an orange (#E8741E) shade; the dust speck is pale gold (#FFF1B0); the coins are gold (#EDC65A)
+with a deeper gold shade (#B08A3A) and one small white highlight.
+Style: the flames are bold flat graphic shapes with no outline, one hard-edged shade and a bright
+core, and no glow halo around them; the dust speck is the only piece that may fade softly at its
+edge; the coins are solid objects with a bold, warm near-black (#1A1917) outline, like the
+characters. No gradients, no texture, nothing on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
+watermark, no border.
+```
+
+## Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
+
+**What:** the two textures for EFFECTS "Weapon trails", step 5.
+- The trail is a strip of mesh following the blade's tip. The game tiles the **slash strip** along
+  it, multiplies it by the **mask**, and slides the mask along the strip, so the trail streams
+  instead of sitting still.
+- The game fades the trail's tail itself (step 4), so neither texture fades at its left or right
+  end. Both must repeat seamlessly left to right.
+
+**Today:** script-made stand-ins, `effects/melee/AI/melee-slash-strip__proc_v0.png` and
+`melee-slash-mask__proc_v0.png` (512 × 128 each). The strip's bright edge runs along its bottom.
+
+**Drawn on black, not on a transparent background.**
+- A soft fade is where ChatGPT's transparency is least reliable.
+- White on black converts exactly, because brightness becomes the see-through value.
+- The prep:
+  1. cuts the two bands apart;
+  2. makes each one seamless left to right (`_tools/imgprep.py`);
+  3. turns the strip's brightness into transparency;
+  4. scales both to 512 × 128, like the stand-ins.
+- Files: `effects/melee/AI/melee-slash-strip__ai_v1.png` and `melee-slash-mask__ai_v1.png`.
+
+**Attach:** your approved melee sheet, `ArtSource/effects/AI/_raw/melee.png` (for the colour of its
+slash arcs)
+
+```
+Two seamless horizontal texture strips for the trail a sword leaves as it swings in a 2D
+side-scrolling action game, stacked one above the other on a pure black background. Each strip
+fills the full width of the image, with a clear band of black between them. Both must tile
+seamlessly left to right: the left edge continues exactly into the right edge, with no change in
+brightness or pattern from one end to the other.
+(1) Top half: the slash texture. Long, sweeping horizontal streaks of white and pale icy blue,
+like a fast blade's motion drawn as clean graphic shapes. A solid, bright white edge line runs
+along the bottom of this strip, where the blade's edge passes; above it the streaks get thinner,
+fewer and more broken toward the top, fading into the black.
+(2) Bottom half: the mask, in pure greyscale only: long, wispy white streaks of different lengths
+and thicknesses running left to right on the black, brightest and densest along the middle line
+of the strip and breaking up into thin wisps toward its top and bottom edges.
+Colours: the slash texture matches the white and pale blue of the slash arcs in the attached
+image; the mask is white and grey only.
+Style: clean, flat graphic shapes with crisp tapered ends, no outline, no noise, no texture, no
+sparkles, no sword drawn.
+
+Output: a single image, landscape 1536x1024, pure black background (not transparent), no text, no
+labels, no watermark, no border.
+```
+
+## Ice spike wave (`effect/ice`, round 2, 6 pieces)
+
+**What:** the pieces for Ice's cast, a spike wave along the ground (D46 amended; EFFECTS "The eight
+beats").
+- **As the wave travels:** spikes pop up behind its leading edge, each bigger as it nears the
+  target, with small ones fanned out at the sides (beats 2–4).
+- **On the hit:** pale cracks, chunks kicked up, and a huge cluster (beats 5–6).
+- **Then:** the melt into shards and frost (beats 7–8), which reuse round 1's shards, frost puff
+  and snowflake.
+
+**Choices:**
+- **The cluster is also drawn whole,** as well as being built from single spikes. The peak should
+  be the strongest shape on screen, and five spikes scattered by a particle system rarely look as
+  good as one drawing.
+- **The cracks stay pale** (EFFECTS: nothing on the ground is darker than the floor). They are
+  frost-white lines with no outline, drawn from directly above so the game can lay them flat on
+  the floor.
+
+**Files:** `effects/ice/AI/ice-<piece>__ai_v1.png`, where the piece is `spike-a`, `spike-b`,
+`spike-c`, `spike-cluster`, `ice-chunk` or `floor-crack`.
+- Spikes and the cluster stand on the bottom edge of their canvas. Their pivot is the base, where
+  they burst out of the floor.
+
+**Attach, in this order:** (1) your approved ice sheet, `ArtSource/effects/AI/_raw/ice.png`; (2)
+your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`
+
+```
+A sheet of separate ice effect pieces for a side-scrolling action game, matching the ice in the
+first attached image exactly. They build an ice spell that runs along the ground: a wave of ice
+spikes bursts up out of the floor, each spike bigger than the last, and it ends in a huge cluster
+of spikes around the target. A 3x2 grid of equal cells, one piece per cell, each piece centred
+with clear empty space around it, no piece touching another. Every spike stands on a flat, broken
+base where it bursts out of the floor; no floor is drawn.
+Top row: (1) a tall, sharp, faceted ice spike pointing straight up, with a broad base; (2) a
+medium spike, a little stubbier, leaning slightly to the right; (3) a small, short, stubby spike.
+Bottom row: (4) a huge cluster of five spikes of different heights bursting up together from one
+spot, the tallest in the middle and the outer ones tilted outward; (5) a chunky, angular lump of
+ice, as if knocked loose and flying; (6) cracks in the floor, seen from directly above as a flat
+decal: a few pale frost-white crack lines branching out from a centre, like a star of cracks,
+drawn as bright lines with nothing dark.
+Colours: sky blue (#59BFFF), white-cyan highlights (#E8FBFF), deep blue shadow tone (#1F6FA8); the
+cracks are white-cyan (#E8FBFF) only.
+Style: the spikes, the cluster and the ice lump have a bold near-black (#1A1917) outline; the
+cracks have no outline. Flat colours, one hard-edged shade, crisp highlights, no gradients, no
+snow on the ground, no dark marks.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```

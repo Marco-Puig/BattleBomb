@@ -73,6 +73,9 @@ namespace BattleBomb.UI.Frontend
         /// <summary>The lobby while this machine is a guest, or null — read by the smoke suite.</summary>
         public GuestLobby Lobby => _lobby;
 
+        /// <summary>Why the last online game ended here when it was not this machine's choice, or null — said on the title.</summary>
+        public string Ending { get; private set; }
+
         private void OnEnable()
         {
             if (_input == null)
@@ -103,7 +106,9 @@ namespace BattleBomb.UI.Frontend
             _state = new FrontendState(_roster.Length, canContinue: _session.LoadedSave != null);
             _launched = false;
 
-            if (_session.Chapter != null)
+            // Dropped by the host (D61): the title, with the reason, rather than the chapter select a clean return lands on.
+            Ending = _session.Net != null ? _session.Net.TakeEnding() : null;
+            if (_session.Chapter != null && Ending == null)
             {
                 RejoinTheCouch();
             }
@@ -389,6 +394,21 @@ namespace BattleBomb.UI.Frontend
             }
 
             _session.DrawRunSeeds();
+
+            // D59: a solo game is open to platform friends unless the player closed it; a couch game is full and never is.
+            // With no friends transport — a release without Steam — nothing opens, and nothing is created to try.
+            NetSession net = _session.Net;
+            if (net == null && NetSession.CanOpenToFriends)
+            {
+                net = NetSession.FindOrCreate();
+            }
+
+            if (net != null)
+            {
+                bool couch = _state.IsJoined(1) && !_state.IsRemote(1);
+                net.OpenToFriends(!couch && !_session.ClosedToFriends);
+            }
+
             SceneManager.LoadScene(GameplayScene, LoadSceneMode.Single);
         }
 
@@ -501,6 +521,10 @@ namespace BattleBomb.UI.Frontend
             {
                 case FrontendScreen.Title:
                     _text.Append("BATTLEBOMB\n\n");
+                    if (Ending != null)
+                    {
+                        _text.Append(UiBuild.Tint(Ending, UiBuild.Worse)).Append("\n\n");
+                    }
                     int row = 0;
                     if (_state.TitleOptions == 2)
                     {

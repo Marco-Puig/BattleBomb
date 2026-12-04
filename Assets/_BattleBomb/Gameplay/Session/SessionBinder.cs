@@ -42,6 +42,9 @@ namespace BattleBomb.Gameplay.Session
         /// <summary>The seat a connected guest plays from this machine, or -1.</summary>
         private int _remoteSeat = -1;
 
+        /// <summary>The stash this binder made for the guest's own save, so it leaves with them — never the couch's.</summary>
+        private SharedStash _guestStash;
+
         private void Awake()
         {
             _session = GameSession.Find();
@@ -101,11 +104,12 @@ namespace BattleBomb.Gameplay.Session
             {
                 BindHost(net);
             }
-            else if (net != null && net.Role == NetRole.Host)
+            else if (net != null && net.Role != NetRole.Guest)
             {
                 // Hosting with nobody in yet — open to a friend, or one waiting in their lobby: the host's half comes up
                 // now and binds them late, at a checkpoint room (D59, planning decision 17). Not over a couch Player 2,
-                // who has the seat for the whole run: then the game is full, whatever the front door last said.
+                // who has the seat for the whole run: then the game is full, whatever the front door last said. Offline
+                // too: the settings row can open a game launched closed, mid-run.
                 int seat = net.GuestPlayerId.Value;
                 bool seatTaken = seat < _players.Length && _players[seat] != null && _players[seat].gameObject.activeSelf;
                 net.SetFull(seatTaken);
@@ -231,7 +235,8 @@ namespace BattleBomb.Gameplay.Session
             PlayerInventory guestBag = _players[slot].GetComponent<PlayerInventory>();
             if (guestBag != null)
             {
-                guestBag.UseStash(new GameObject("Guest Stash").AddComponent<SharedStash>());
+                _guestStash = new GameObject("Guest Stash").AddComponent<SharedStash>();
+                guestBag.UseStash(_guestStash);
             }
 
             RemoteCommandSource remote = NetSeats.MakeRemote(_players[slot], net.GuestPlayerId);
@@ -333,7 +338,9 @@ namespace BattleBomb.Gameplay.Session
             PlayerInventory bag = actor.GetComponent<PlayerInventory>();
             if (bag != null)
             {
-                bag.UseStash(new GameObject("Guest Stash").AddComponent<SharedStash>());
+                _guestStash = new GameObject("Guest Stash").AddComponent<SharedStash>();
+                bag.UseStash(_guestStash);
+                bag.SetLedger(XpLedger.Fresh);
             }
 
             // The wire's source is named before the object wakes, so the actor binds it and no device ever registers.
@@ -345,6 +352,31 @@ namespace BattleBomb.Gameplay.Session
             actor.SetSpawnPoint(respawn);
             actor.ResetForAttempt();
             return remote;
+        }
+
+        /// <summary>
+        /// The guest is gone (D61): their body leaves the world with them, so the host carries on solo — and solo's rules
+        /// come back by themselves, because there is one player again; nothing lies at the exit line holding a gate shut.
+        /// What the guest carried leaves with them: their own machine saved it at its last autosave. Runs from the
+        /// session's pump, before the frame's steps.
+        /// </summary>
+        internal void Unbind(NetSession net)
+        {
+            if (_remoteSeat < 0 || _remoteSeat >= _players.Length || _players[_remoteSeat] == null)
+            {
+                _remoteSeat = -1;
+                return;
+            }
+
+            _driver.CloseScreen(net.GuestPlayerId.Value);
+            _players[_remoteSeat].gameObject.SetActive(false);
+            if (_guestStash != null)
+            {
+                Destroy(_guestStash.gameObject);
+                _guestStash = null;
+            }
+
+            _remoteSeat = -1;
         }
 
         private static CharacterSave FindCharacter(SaveGame save, int elementId)

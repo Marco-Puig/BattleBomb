@@ -666,8 +666,10 @@ namespace BattleBomb.Gameplay.Net
             _runner?.RefreshBounds();
         }
 
-        /// <summary>The guest is gone: their body stops taking orders rather than running on with the
-        /// last stick it heard. What happens to it next is Plan 2's (D61 — the host carries on solo).</summary>
+        /// <summary>
+        /// The guest is gone (D61): their body leaves the world with them and the host carries on solo, under solo's rules
+        /// again. The host keeps listening, so a friend — the same one or another — can drop in at the next room (Task 103).
+        /// </summary>
         private void OnPeerLeft()
         {
             if (_remote != null)
@@ -675,6 +677,19 @@ namespace BattleBomb.Gameplay.Net
                 _remote.Stream.Release();
             }
 
+            if (_bound && _binder != null)
+            {
+                _binder.Unbind(_net);
+            }
+
+            Unwatch(_net.GuestPlayerId.Value);
+            _remote = null;
+            _bound = false;
+            _launchSent = false;
+            _guestReady.Clear();
+            _pending.Clear();
+            _answers.Clear();
+            _driver.DropRemoteRequests();
             _driver.HoldForPeer = false;
             _driver.IsOnline = false;
             _runner?.RefreshBounds();

@@ -49,5 +49,21 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(registry.LocalCount, Is.EqualTo(2));
         }
+
+        [Test]
+        public void A_source_that_leaves_never_takes_a_newer_one_with_it()
+        {
+            var registry = new PlayerRegistry();
+            var old = new Wire(1);
+            var newer = new Wire(1);
+            registry.Register(old);
+            registry.Register(newer);
+
+            Assert.That(registry.Unregister(old), Is.False, "The old source's leaving removed something.");
+            Assert.That(registry.TryGet(new PlayerId(1), out IPlayerCommandSource held) && held == newer, Is.True,
+                "A source leaving took the newer source for the same player with it (a rejoin would lose its body's orders).");
+            Assert.That(registry.Unregister(newer), Is.True);
+            Assert.That(registry.IsRegistered(new PlayerId(1)), Is.False);
+        }
     }
 }

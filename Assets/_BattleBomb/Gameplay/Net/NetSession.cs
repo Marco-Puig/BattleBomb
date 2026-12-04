@@ -33,6 +33,7 @@ namespace BattleBomb.Gameplay.Net
         private bool _welcomed;
         private readonly System.Collections.Generic.List<byte[]> _held = new System.Collections.Generic.List<byte[]>();
         private bool _holding;
+        private readonly System.Collections.Generic.List<byte[]> _quietSends = new System.Collections.Generic.List<byte[]>();
 
         /// <summary>This machine's own couch, held while the host's launch fills the session's seats
         /// and put back when the match ends: the session outlives the match, and the front door would
@@ -96,6 +97,56 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>Guest: the run this machine loaded was already going (D59) — it arrives at a checkpoint room.</summary>
         public bool JoinedMidRun { get; private set; }
 
+        /// <summary>Host: when a guest who had joined was last lost (unscaled seconds), for the banner. Minus infinity
+        /// before any has.</summary>
+        public double GuestLeftAt { get; private set; } = double.NegativeInfinity;
+
+        /// <summary>Why the last game ended on this machine when it was not this machine's choice — "The host left." —
+        /// for the front door's title to say once.</summary>
+        private string _ending;
+
+        public string TakeEnding()
+        {
+            string ending = _ending;
+            _ending = null;
+            return ending;
+        }
+
+        /// <summary>Where "open to friends" gets its transport (D59): Steam's lobby from Plan 3, the local socket from
+        /// the development panel, and nothing in a build with neither — so nothing opens (rule 6). A factory slot,
+        /// like the planned PlatformRegistry, holding no game state.</summary>
+        public static Func<INetTransport> FriendsTransport { get; set; }
+
+        /// <summary>There is somewhere for "open to friends" to open — for the front door and the settings row, which
+        /// ask without ever seeing a transport (UI reads Gameplay, never Platform).</summary>
+        public static bool CanOpenToFriends => FriendsTransport != null;
+
+        /// <summary>Development: solo games open on this machine's local socket (another editor can drop in), or not.</summary>
+        public static void UseLocalFriends(bool on, int lagIndex) =>
+            FriendsTransport = on ? () => WrapLocal(new LocalSocketTransport(NetProtocol.DevPort), lagIndex) : (Func<INetTransport>)null;
+
+        /// <summary>Host: new friends are turned away — the player closed the game, or it is a couch game. A guest
+        /// already here stays.</summary>
+        public bool ClosedToFriends { get; private set; }
+
+        /// <summary>
+        /// A game opens to friends, or closes (D59, Task 104). Opening hosts through <see cref="FriendsTransport"/> when
+        /// this machine is offline and there is one; closing turns new friends away and stops listening unless a guest is
+        /// already here.
+        /// </summary>
+        public void OpenToFriends(bool open)
+        {
+            ClosedToFriends = !open;
+            if (open && Role == NetRole.Offline && FriendsTransport != null)
+            {
+                Host(FriendsTransport());
+            }
+            else if (!open && Role == NetRole.Host && Peer.IsNone)
+            {
+                Close();
+            }
+        }
+
         /// <summary>Host: tells the guest where this machine's front door is, when it changed.</summary>
         public void PublishLobby(in LobbyState state)
         {
@@ -139,6 +190,7 @@ namespace BattleBomb.Gameplay.Net
         public void Host(INetTransport transport)
         {
             Close();
+            ClosedToFriends = false;
             if (transport == null)
             {
                 throw new ArgumentNullException(nameof(transport));
@@ -178,9 +230,30 @@ namespace BattleBomb.Gameplay.Net
         public void HostLocal(int lagIndex) =>
             Host(WrapLocal(new LocalSocketTransport(NetProtocol.DevPort), lagIndex));
 
-        /// <summary>Development: join a host on this machine's local socket.</summary>
-        public void JoinLocal(int lagIndex) =>
+        /// <summary>Two editors on one PC share one save folder: the one that joins plays from a save of its own, or its
+        /// autosaves (Task 101) would land in the host's file. Development only — a real guest is on its own machine.</summary>
+        public const string LocalGuestSave = "local-guest";
+
+        /// <summary>Development: join a host on this machine's local socket, from the joining editor's own save.</summary>
+        public void JoinLocal(int lagIndex)
+        {
+            if (SceneManager.GetActiveScene().name != FrontendScene)
+            {
+                // Mid-run the save in use is this run's: swapping it would land the run's autosaves in the other window's
+                // file. A guest joins from its front door.
+                Status = "Join from the front door";
+                return;
+            }
+
+            GameSession session = GetComponent<GameSession>();
+            if (session != null && session.SaveName != LocalGuestSave)
+            {
+                session.SaveName = LocalGuestSave;
+                session.LoadFromStore();
+            }
+
             Join(WrapLocal(new LocalSocketTransport(0), lagIndex), $"127.0.0.1:{NetProtocol.DevPort}");
+        }
 
         /// <summary>
         /// Guest: tells the host which hero this machine's player picked and whether they are ready. Ready, it brings
@@ -224,10 +297,46 @@ namespace BattleBomb.Gameplay.Net
             Close();
         }
 
+        /// <summary>
+        /// Guest: leave the game on purpose, from wherever this machine stands (D61) — a clean exit, so its latest copy of
+        /// itself is saved first, as the settings row's "Leave the game" does — and go back to its own front door. A host
+        /// stops hosting and plays on alone.
+        /// </summary>
+        public void LeaveToFrontDoor()
+        {
+            bool guest = Role == NetRole.Guest;
+            if (guest)
+            {
+                SaveService saves = FindAnyObjectByType<SaveService>();
+                if (saves != null)
+                {
+                    saves.SaveNow();
+                }
+            }
+
+            Leave();
+            if (guest && SceneManager.GetActiveScene().name != FrontendScene)
+            {
+                SceneManager.LoadScene(FrontendScene, LoadSceneMode.Single);
+            }
+        }
+
         public void Send(NetChannel channel, NetWriter writer)
         {
             if (_transport == null || Peer.IsNone)
             {
+                return;
+            }
+
+            if (!enabled)
+            {
+                // Gone quiet (the development panel, Task 105's D4): neither hears nor says anything, as a pulled cable —
+                // which loses nothing a reliable channel carries: that waits, and goes when the session speaks again.
+                if (channel == NetChannel.Reliable)
+                {
+                    _quietSends.Add(writer.ToArray());
+                }
+
                 return;
             }
 
@@ -263,8 +372,10 @@ namespace BattleBomb.Gameplay.Net
 
             if (Now - _lastReceived > NetProtocol.DropAfterSeconds)
             {
-                Status = "The connection went silent.";
+                // About ten seconds of silence is a drop (Michael, design §1). Lost here, by name, so the reason is
+                // silence and not the "left" the transport's own disconnect would report.
                 _transport.Disconnect(Peer);
+                Lost("went quiet");
                 return;
             }
 
@@ -407,7 +518,8 @@ namespace BattleBomb.Gameplay.Net
         private void Greet(in HelloMessage hello)
         {
             string refusal = HandshakeCodec.CheckHello(hello, Application.version)
-                ?? (IsFull ? "The game is full." : null);
+                ?? (IsFull ? "The game is full." : null)
+                ?? (ClosedToFriends ? "The game is not open to friends." : null);
             if (refusal != null)
             {
                 _writer.Reset();
@@ -539,11 +651,24 @@ namespace BattleBomb.Gameplay.Net
                 Status = $"The host {why}.";
                 if (wasJoined)
                 {
+                    // D61: back to this machine's own title, keeping everything up to its last autosave — what a crash
+                    // costs. Nothing is written on the way out.
+                    if (SceneManager.GetActiveScene().name != FrontendScene)
+                    {
+                        // Only a game this machine was taken out of has a reason to say: a guest still at its own front
+                        // door lost nothing, and a reason kept would turn its next ordinary return into this title.
+                        _ending = why == "left" ? "The host left." : "The connection to the host was lost.";
+                    }
                     PeerLeft?.Invoke();
                     ReturnToFrontend();
                 }
 
                 return;
+            }
+
+            if (wasJoined)
+            {
+                GuestLeftAt = Now;
             }
 
             ForgetGuest();
@@ -563,7 +688,10 @@ namespace BattleBomb.Gameplay.Net
 
         private void Close()
         {
+            // A host that stops hosting with a guest still here lets them go as a drop would (D61): their body leaves.
+            bool guestHere = Role == NetRole.Host && _welcomed;
             _held.Clear();
+            _quietSends.Clear();
             _holding = false;
             _transport?.Dispose();
             _transport = null;
@@ -577,6 +705,11 @@ namespace BattleBomb.Gameplay.Net
             LobbyPick = -1;
             LobbyReady = false;
             Status = "Offline";
+
+            if (guestHere)
+            {
+                PeerLeft?.Invoke();
+            }
         }
 
         private void ForgetGuest()
@@ -593,6 +726,23 @@ namespace BattleBomb.Gameplay.Net
         {
             GuestReady = false;
             GuestBrought = null;
+        }
+
+        private void OnEnable()
+        {
+            if (_transport == null || Peer.IsNone)
+            {
+                _quietSends.Clear();
+                return;
+            }
+
+            foreach (byte[] message in _quietSends)
+            {
+                _transport.Send(Peer, NetChannel.Reliable, message, message.Length);
+                _lastSent = Now;
+            }
+
+            _quietSends.Clear();
         }
 
         private void OnDestroy() => Leave();

@@ -214,6 +214,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(30);
             Assert.That(Vector3.Distance(_guestBody.Position, settled), Is.LessThan(0.05f),
                 "Player 2 kept running on the last stick heard after the guest left.");
+            Assert.That(_guestBody.gameObject.activeSelf, Is.False, "The guest's body stayed in the world after they left (D61).");
         }
 
         [UnityTest]

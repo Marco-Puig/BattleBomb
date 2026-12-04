@@ -311,6 +311,10 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>A remote player's request, for the host's next step to run.</summary>
         internal void QueueRemoteRequest(in PlayerRequest request) => _remoteRequests.Add(request);
 
+        /// <summary>The guest left (D61): what they asked for and were never answered leaves with them, never to run on
+        /// whoever takes the seat next.</summary>
+        internal void DropRemoteRequests() => _remoteRequests.Clear();
+
         /// <summary>
         /// Debug only: rolls one authored definition at a quality floor, for the equip panel to
         /// hand over. It draws from its own stream so testing a weapon never shifts the loot the

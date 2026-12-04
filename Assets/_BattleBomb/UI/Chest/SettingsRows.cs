@@ -10,6 +10,7 @@ namespace BattleBomb.UI.Chest
         ReturnToChapters = 2,
         GrantTestLoot = 3,
         TierOverlay = 4,
+        OpenToFriends = 5,
     }
 
     /// <summary>
@@ -22,12 +23,12 @@ namespace BattleBomb.UI.Chest
     {
         private static readonly SettingsRow[] Release =
         {
-            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters,
+            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
         };
 
         private static readonly SettingsRow[] Development =
         {
-            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters,
+            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
             SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
         };
 

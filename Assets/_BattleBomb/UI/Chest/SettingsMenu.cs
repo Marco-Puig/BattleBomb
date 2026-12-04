@@ -172,6 +172,10 @@ namespace BattleBomb.UI.Chest
 
                     return;
 
+                case SettingsRow.OpenToFriends:
+                    ToggleOpenToFriends();
+                    return;
+
                 case SettingsRow.AutoEquip:
                 case SettingsRow.AutoSell:
                     ToggleSetting(SettingsRows.Current[_cursor] == SettingsRow.AutoSell);
@@ -280,6 +284,26 @@ namespace BattleBomb.UI.Chest
 
             UnityEngine.SceneManagement.SceneManager.LoadScene(
                 "Frontend", UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+
+        /// <summary>
+        /// D59: solo games are open to platform friends unless this says otherwise. On a solo host it takes effect at once —
+        /// a guest already here stays — and it is written with the save at the next autosave. A couch game never opens,
+        /// and a guest's machine has no game of its own to open.
+        /// </summary>
+        private void ToggleOpenToFriends()
+        {
+            Gameplay.Session.GameSession session = Gameplay.Session.GameSession.Find();
+            if (session == null || _driver.IsReplica)
+            {
+                return;
+            }
+
+            session.ClosedToFriends = !session.ClosedToFriends;
+            if (_driver.Players.LocalCount <= 1 && (session.Net != null || Gameplay.Net.NetSession.CanOpenToFriends))
+            {
+                Gameplay.Net.NetSession.FindOrCreate().OpenToFriends(!session.ClosedToFriends);
+            }
         }
 
         private void CollectBags()
@@ -404,6 +428,11 @@ namespace BattleBomb.UI.Chest
 
                     case SettingsRow.ReturnToChapters:
                         AppendLine(row, _driver.IsReplica ? "Leave the game" : "Return to chapter select", UiBuild.Focus);
+                        break;
+
+                    case SettingsRow.OpenToFriends:
+                        Gameplay.Session.GameSession session = Gameplay.Session.GameSession.Find();
+                        AppendToggle(row, "Open to friends", session == null || !session.ClosedToFriends);
                         break;
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR

@@ -58,13 +58,25 @@ namespace BattleBomb.Gameplay.Players
         /// <summary>
         /// Online (HANDOFF-M8 planning decision 18): the device rules of one seat, speaking as
         /// another player. The guest's machine gives its one local player seat 0's rule — every
-        /// device is theirs — while they are Player 2 in the host's game. Called before
-        /// <c>OnEnable</c> (the binder runs first), because the seat's controls are built there.
+        /// device is theirs — while they are Player 2 in the host's game. Called by the binder
+        /// before <c>OnEnable</c> in the usual case; if the source is already awake — a player
+        /// object authored inactive and woken early, or any late change — its controls were built
+        /// for the old seat and it is registered as the old player, so it goes round again.
         /// </summary>
         internal void UseSeat(int seat, int speakAs)
         {
+            bool awake = _input != null;
+            if (awake)
+            {
+                OnDisable();
+            }
+
             _seat = seat;
             _speakAs = speakAs;
+            if (awake)
+            {
+                OnEnable();
+            }
         }
 
         private void OnEnable()
@@ -93,7 +105,7 @@ namespace BattleBomb.Gameplay.Players
         {
             // Unregistered through the host it registered with, not the one in the scene now:
             // a scene change can swap the host out from under a source that outlives it.
-            _host?.Players.Unregister(PlayerId);
+            _host?.Players.Unregister(this);
             _host = null;
             _input?.Dispose();
             _input = null;

@@ -14,6 +14,10 @@ namespace BattleBomb.UI.Combat
         private GUIStyle _style;
         private NetGuest _guest;
         private float _nextLook;
+        private Gameplay.Session.GameSession _session;
+
+        /// <summary>How long the host is told its guest left.</summary>
+        private const double LeftSeconds = 3.0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -39,10 +43,31 @@ namespace BattleBomb.UI.Combat
             get
             {
                 // Looked for at most twice a second, never every frame (Plan 1's note about Find in OnGUI).
-                if (_guest == null && Time.unscaledTime >= _nextLook)
+                if ((_guest == null || _session == null) && Time.unscaledTime >= _nextLook)
                 {
-                    _guest = FindAnyObjectByType<NetGuest>();
+                    if (_guest == null)
+                    {
+                        _guest = FindAnyObjectByType<NetGuest>();
+                    }
+
+                    if (_session == null)
+                    {
+                        _session = Gameplay.Session.GameSession.Find();
+                    }
+
                     _nextLook = Time.unscaledTime + 0.5f;
+                }
+
+                NetSession net = _session != null ? _session.Net : null;
+                if (net != null && net.HasProblem)
+                {
+                    // From one second of silence; at ten it is a drop (design §1).
+                    return "Connection problem…";
+                }
+
+                if (net != null && net.Role == NetRole.Host && Time.unscaledTimeAsDouble - net.GuestLeftAt < LeftSeconds)
+                {
+                    return "Player 2 left.";
                 }
 
                 if (_guest != null && _guest.WaitingToAppear)

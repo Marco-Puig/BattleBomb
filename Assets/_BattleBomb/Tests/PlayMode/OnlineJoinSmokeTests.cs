@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
@@ -19,6 +20,7 @@ using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
+using BattleBomb.UI.Combat;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
@@ -41,6 +43,7 @@ namespace BattleBomb.Tests.PlayMode
         private StageRunner _runner;
         private CharacterActor _host;
         private ScriptedCommandSource _hostInput;
+        private MemorySaveStore _store;
 
         [UnitySetUp]
         public IEnumerator OpenTheFrontDoor()
@@ -53,7 +56,9 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
+            _store = new MemorySaveStore();
+            session.Store = _store;
+            NetSession.FriendsTransport = null;
             session.SaveName = "online-join";
             SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
             yield return null;
@@ -75,6 +80,7 @@ namespace BattleBomb.Tests.PlayMode
                 Object.Destroy(session.gameObject);
             }
 
+            NetSession.FriendsTransport = null;
             yield return null;
         }
 
@@ -584,6 +590,409 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(1), "A guest who took back what they brought was bound with nothing.");
             Assert.That(_guest.SessionEnded, Is.True,
                 "A guest who un-readied as the run went out was left waiting unseen for a bind that cannot come.");
+        }
+
+        [UnityTest]
+        public IEnumerator A_guest_who_leaves_takes_their_body_and_the_solo_rules_come_back()
+        {
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return LaunchTogether();
+
+            _guest.Leave();
+            yield return Until(() => _driver.Characters.Ordered.Count == 1, "the guest's body stayed in the world after they left");
+
+            Assert.That(_driver.IsOnline, Is.False);
+            Assert.That(net.Role, Is.EqualTo(NetRole.Host), "The host stopped listening; a friend could not drop in again.");
+            Assert.That(Object.FindAnyObjectByType<NetBanner>().Line, Does.Contain("left"), "The host was not told its guest left.");
+            _driver.HoldMenuPause(true);
+            try
+            {
+                Assert.That(_driver.PausedForScreen, Is.True, "Alone again, a menu must pause the world as it always has (D42).");
+            }
+            finally
+            {
+                _driver.HoldMenuPause(false);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator After_a_guest_leaves_another_can_drop_in()
+        {
+            var hostSocket = new LocalSocketTransport(0);
+            NetSession net = NetSession.FindOrCreate();
+            net.Host(hostSocket);
+            Assert.That(net.Role, Is.EqualTo(NetRole.Host));
+            string address = $"127.0.0.1:{hostSocket.BoundPort}";
+            yield return LaunchSolo();
+
+            _guest = HeadlessGuest.Join(new LocalSocketTransport(0), address);
+            _guest.Bring = SaveMapper.Participant(new Inventory().Sack, new Wallet(0),
+                new CharacterState(GameSession.Find().Roster[0].Element, new XpLedger(5, 0f, 0, BaseStats.Zero, 0), new Inventory()),
+                withSack: true);
+            yield return UntilFrames(() => net.GuestReady, "the first guest never readied");
+            yield return PushHostRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
+            yield return Until(() => _driver.Characters.Ordered.Count == 2, "the first guest never dropped in");
+            Assert.That(_driver.InventoryOf(1).Level, Is.EqualTo(5), "The first guest's hero did not come back at the level they brought, so the case proves nothing.");
+
+            _guest.Leave();
+            yield return Until(() => _driver.Characters.Ordered.Count == 1, "the first guest's body stayed");
+            Object.Destroy(_guest.gameObject);
+            yield return null;
+
+            _guest = HeadlessGuest.Join(new LocalSocketTransport(0), address);
+            yield return UntilFrames(() => net.GuestReady, "the second guest never readied");
+            yield return Until(() => _driver.Characters.Ordered.Count == 2,
+                "a second guest could not drop in where the first had left (the rejoin item)");
+            Assert.That(_driver.InventoryOf(1).Level, Is.EqualTo(1), "The second guest stood up at the first guest's level.");
+        }
+
+        [UnityTest]
+        public IEnumerator Silence_raises_the_banner_and_a_voice_clears_it()
+        {
+            HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return LaunchTogether();
+            NetBanner banner = Object.FindAnyObjectByType<NetBanner>();
+
+            _guest.Sending = false;
+            yield return Until(() => banner.Line != null && banner.Line.Contains("Connection"), "a second of silence never raised the banner");
+            _guest.Sending = true;
+            yield return Until(() => banner.Line == null, "the banner stayed up once the guest spoke again");
+        }
+
+        [UnityTest]
+        public IEnumerator A_solo_game_opens_to_friends_by_default_and_closes_when_told()
+        {
+            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport unused);
+            NetSession.FriendsTransport = () => hostSide;
+            yield return LaunchSolo();
+
+            NetSession net = GameSession.Find().Net;
+            Assert.That(net, Is.Not.Null);
+            Assert.That(net.Role, Is.EqualTo(NetRole.Host), "A solo game did not open to friends (D59).");
+
+            net.OpenToFriends(false);
+            Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "Closing a game with nobody in it left it listening.");
+            unused.Dispose();
+        }
+
+        [UnityTest]
+        public IEnumerator A_couch_game_never_opens()
+        {
+            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport unused);
+            NetSession.FriendsTransport = () => hostSide;
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            flow.State.Confirm(0);
+            flow.State.Confirm(1);
+            flow.State.Confirm(0);
+            flow.State.Confirm(1);
+            Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters));
+            flow.State.Launch(flow.Selection.CanLaunch);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+
+            NetSession net = GameSession.Find().Net;
+            Assert.That(net == null || net.Role == NetRole.Offline, Is.True, "A couch game opened to friends; it is full (D59).");
+            hostSide.Dispose();
+            unused.Dispose();
+        }
+
+        [UnityTest]
+        public IEnumerator When_the_host_drops_the_guest_lands_on_its_title_told_why_and_writes_nothing()
+        {
+            const int Start = 1000;
+            var recording = new List<(int Frame, byte[] Payload)>();
+            var writer = new NetWriter();
+            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1));
+            recording.Add((Start - 120, writer.ToArray()));
+            var bag = new Inventory();
+            bag.Add(new ItemInstance(new ItemIdentity(7, "Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Shiny,
+                new GearContribution(weaponDamage: 9f), new AffixRoll[0], requiredLevel: 1), 99);
+            writer.Reset();
+            ParticipantCodec.Write(writer, 1, 5, true, SaveMapper.Participant(
+                bag.Sack, new Wallet(40), new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: true));
+            recording.Add((Start - 120, writer.ToArray()));
+            for (int frame = Start; frame <= Start + 400; frame += NetProtocol.SnapshotEverySteps)
+            {
+                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
+                world.Players.Add(Standing(0, -2f));
+                world.Players.Add(Standing(1, 2f));
+                writer.Reset();
+                SnapshotCodec.Write(writer, world);
+                recording.Add((frame, writer.ToArray()));
+            }
+
+            var playback = new PlaybackTransport(recording);
+            NetSession.FindOrCreate().Join(playback, "playback");
+            NetGuest guest = null;
+            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
+            {
+                yield return null;
+                guest = Object.FindAnyObjectByType<NetGuest>();
+            }
+
+            Assert.That(guest, Is.Not.Null);
+            var driver = Object.FindAnyObjectByType<SimulationDriver>();
+            yield return UntilFrames(() => driver.InventoryOf(1) != null && driver.InventoryOf(1).Inventory.Items.Count > 0,
+                "the guest's copy of itself never arrived");
+
+            playback.Disconnect(default);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Frontend", "the guest never went home");
+            yield return null;
+
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Title));
+            Assert.That(flow.Ending, Does.Contain("host"), "The guest's title never said why the game ended.");
+            Assert.That(_store.Names(), Is.Empty, "The guest wrote a save on the way out; D61 says a drop costs what a crash does.");
+        }
+
+        /// <summary>A host with a guest seated in the lobby, launched together (Task 102's front door).</summary>
+        private IEnumerator LaunchTogether()
+        {
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
+            flow.State.Confirm(0);
+            flow.State.Confirm(0);
+            flow.State.Launch(flow.Selection.CanLaunch);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+            yield return null;
+            yield return null;
+
+            _driver = Object.FindAnyObjectByType<SimulationDriver>();
+            _runner = Object.FindAnyObjectByType<StageRunner>();
+            _runner.SpawnsEnabled = false;
+            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
+            yield return UntilFrames(() => _driver.Frame > 5, "the launch hold never released");
+            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2));
+
+            _host = _driver.Characters.Ordered[0];
+            DisableDevices();
+            _driver.Players.Unregister(_host.PlayerId);
+            _hostInput = _host.gameObject.AddComponent<ScriptedCommandSource>();
+            _hostInput.Bind(_host.PlayerId.Value);
+            _driver.Players.Register(_hostInput);
+        }
+
+        [UnityTest]
+        public IEnumerator A_guest_dropped_at_its_own_front_door_keeps_no_reason_for_a_later_return()
+        {
+            // The host leaving while the guest waits in its lobby takes it out of nothing (D61): no reason is kept to turn its
+            // next ordinary return into a title that says the host left.
+            var playback = new PlaybackTransport(new List<(int Frame, byte[] Payload)>());
+            NetSession net = NetSession.FindOrCreate();
+            net.Join(playback, "playback");
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => flow.Lobby != null && net.IsConnected, "the guest's front door never became a lobby");
+
+            playback.Disconnect(default);
+            yield return UntilFrames(() => net.Role == NetRole.Offline, "the host's leaving never reached the guest");
+            Assert.That(net.TakeEnding(), Is.Null, "A guest dropped at its own front door kept a reason to show on a later return.");
+        }
+
+        [UnityTest]
+        public IEnumerator Hosting_by_hand_opens_a_game_that_closed_left_behind()
+        {
+            // A couch run, or a save closed to friends, leaves "closed" behind (D59): hosting by hand from the development
+            // panel opens the game rather than turning every friend away.
+            NetSession net = NetSession.FindOrCreate();
+            net.OpenToFriends(false);
+            Assert.That(net.ClosedToFriends, Is.True, "The game never closed, so the case proves nothing.");
+
+            net = HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return UntilFrames(() => _guest.IsWelcomed || _guest.Refusal != null, "the host never answered the guest");
+            Assert.That(_guest.Refusal, Is.Null, "Hosting by hand still turned a friend away as closed.");
+        }
+
+        [UnityTest]
+        public IEnumerator A_guest_who_leaves_takes_their_unanswered_requests_with_them()
+        {
+            // A request still queued when the guest leaves never runs on whoever takes the seat next (D61): a solo host paused
+            // at a menu would otherwise hold it until a new friend stands where the old one did.
+            HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return LaunchTogether();
+
+            _driver.HoldMenuPause(true);
+            try
+            {
+                _guest.SendRequest(PlayerRequest.SetAutoSell(true).WithSequence(9));
+                _guest.Leave();
+                yield return UntilFrames(() => _driver.Characters.Ordered.Count == 1, "the guest's body stayed after they left");
+
+                var queue = (System.Collections.ICollection)typeof(SimulationDriver)
+                    .GetField("_remoteRequests", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(_driver);
+                Assert.That(queue.Count, Is.Zero, "The departed guest's request stayed queued for whoever takes the seat next.");
+            }
+            finally
+            {
+                _driver.HoldMenuPause(false);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator A_session_gone_quiet_says_nothing()
+        {
+            // The development panel's "go quiet" (the sitting's D4): a session switched off neither hears nor says anything,
+            // as a pulled cable — the other side's banner and its ten-second drop depend on that silence.
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return LaunchTogether();
+
+            net.enabled = false;
+            try
+            {
+                yield return null;
+                yield return null;
+                int before = _guest.Received.Count;
+                for (int i = 0; i < 60; i++)
+                {
+                    yield return null;
+                }
+
+                Assert.That(_guest.Received.Count, Is.EqualTo(before), "A session switched off went on sending: the other side never hears silence.");
+            }
+            finally
+            {
+                net.enabled = true;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator What_a_quiet_session_says_reliably_goes_when_it_speaks_again()
+        {
+            // A pulled cable loses nothing a reliable channel carries (the sitting's D4): it goes once the cable is back. A
+            // chest that opened in the quiet is still news to the other side afterwards, or its player stands stuck.
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return LaunchTogether();
+
+            int before = _guest.Received.Count;
+            net.enabled = false;
+            _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
+            for (int i = 0; i < 10; i++)
+            {
+                yield return null;
+            }
+
+            net.enabled = true;
+            yield return UntilFrames(() =>
+            {
+                for (int i = before; i < _guest.Received.Count; i++)
+                {
+                    var reader = new NetReader(_guest.Received[i]);
+                    if ((NetMessageKind)reader.ReadByte() != NetMessageKind.Events)
+                    {
+                        continue;
+                    }
+
+                    var batch = new List<ReplicatedEvent>();
+                    EventCodec.Read(reader, null, batch);
+                    foreach (ReplicatedEvent e in batch)
+                    {
+                        if (e.Kind == ReplicatedEventKind.ScreenOpened && e.Screen.PlayerId == PlayerId.Two.Value)
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            }, "the chest that opened in the quiet was never told once the session spoke again");
+        }
+
+        [UnityTest]
+        public IEnumerator Join_local_mid_run_leaves_the_runs_save_where_it_was()
+        {
+            // Two editors share one save folder (Task 101): a window that joins plays from a save of its own, swapped in at
+            // its front door. Mid-run the save in use is this run's, and swapping it would land the run's autosaves in the
+            // other window's file.
+            yield return LaunchSolo();
+            GameSession session = GameSession.Find();
+            string name = session.SaveName;
+
+            NetSession net = NetSession.FindOrCreate();
+            net.JoinLocal(0);
+            Assert.That(session.SaveName, Is.EqualTo(name), "Join local mid-run swapped the run's save for the other window's.");
+            Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "Join local mid-run joined without a save of its own.");
+        }
+
+        [UnityTest]
+        public IEnumerator A_game_launched_closed_and_opened_mid_run_takes_a_friend()
+        {
+            // The settings row reopens a solo game at once (D59), even one launched closed: the host's half is there to take a
+            // friend at the next checkpoint room.
+            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
+            NetSession.FriendsTransport = () => hostSide;
+            GameSession.Find().ClosedToFriends = true;
+            yield return LaunchSolo();
+            NetSession net = GameSession.Find().Net;
+            Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "The closed game opened anyway, so the case proves nothing.");
+
+            net.OpenToFriends(true);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return UntilFrames(() => net.GuestReady, "the guest never readied");
+            yield return PushHostRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
+            yield return Until(() => _driver.Characters.Ordered.Count == 2, "A game reopened mid-run never took the friend in.");
+        }
+
+        [UnityTest]
+        public IEnumerator A_host_who_stops_hosting_lets_its_guests_body_go()
+        {
+            // The host leaves the game it is hosting (the development panel's Leave, the sitting's D5): the guest's body
+            // leaves with them, so the host plays on alone and nothing holds the next airlock shut for a guest who is gone.
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return LaunchTogether();
+
+            net.Leave();
+            yield return UntilFrames(() => _driver.Characters.Ordered.Count == 1, "The host stopped hosting and its guest's body stayed in its world.");
+            Assert.That(_driver.IsOnline, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator A_guest_waiting_to_appear_can_leave_for_its_own_front_door()
+        {
+            // The development panel's Leave (D61): a guest still waiting unseen, or held at the host's results, goes home,
+            // never left standing in a picture it has left.
+            const int Start = 1000;
+            var recording = new List<(int Frame, byte[] Payload)>();
+            var writer = new NetWriter();
+            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1, dropIn: true));
+            recording.Add((Start - 120, writer.ToArray()));
+            for (int frame = Start; frame <= Start + 200; frame += NetProtocol.SnapshotEverySteps)
+            {
+                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
+                world.Players.Add(Standing(0, -2f));
+                writer.Reset();
+                SnapshotCodec.Write(writer, world);
+                recording.Add((frame, writer.ToArray()));
+            }
+
+            var playback = new PlaybackTransport(recording);
+            NetSession net = NetSession.FindOrCreate();
+            net.Join(playback, "playback");
+            NetGuest guest = null;
+            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
+            {
+                yield return null;
+                guest = Object.FindAnyObjectByType<NetGuest>();
+            }
+
+            Assert.That(guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => guest.RenderFrame >= Start + 10, "the guest never started drawing");
+            Assert.That(guest.WaitingToAppear, Is.True, "The guest was not waiting to appear, so the case proves nothing.");
+
+            net.LeaveToFrontDoor();
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Frontend", "the guest was left standing in a picture it had left");
+            Assert.That(net.Role, Is.EqualTo(NetRole.Offline));
+            bool bye = false;
+            foreach (byte[] message in playback.Sent)
+            {
+                bye |= message.Length > 0 && (NetMessageKind)message[0] == NetMessageKind.Bye;
+            }
+
+            Assert.That(bye, Is.True, "The host was never told the guest left.");
         }
 
         private IEnumerator LaunchSolo()

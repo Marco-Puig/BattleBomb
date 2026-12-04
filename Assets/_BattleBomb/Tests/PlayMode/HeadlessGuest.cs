@@ -100,13 +100,16 @@ namespace BattleBomb.Tests.PlayMode
             _transport.Send(_host, NetChannel.Reliable, _writer.Buffer, _writer.Length);
         }
 
-        internal static HeadlessGuest Join(INetTransport transport)
+        internal static HeadlessGuest Join(INetTransport transport) => Join(transport, "loopback");
+
+        /// <summary>Over a real transport — a socket, for a host that must take a second guest after the first left.</summary>
+        internal static HeadlessGuest Join(INetTransport transport, string address)
         {
             var go = new GameObject("Headless Guest");
             DontDestroyOnLoad(go);
             var guest = go.AddComponent<HeadlessGuest>();
             guest._transport = transport;
-            transport.Connect("loopback");
+            transport.Connect(address);
             return guest;
         }
 

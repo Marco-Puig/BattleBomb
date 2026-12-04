@@ -83,5 +83,16 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(load.Save.Coins, Is.Zero);
             Assert.That(load.Save.Characters.Length, Is.Zero);
         }
+
+        [Test]
+        public void Whether_the_game_is_open_to_friends_survives_a_save_and_an_old_save_reads_open()
+        {
+            SaveGame closed = SaveGame.Fresh().WithClosedToFriends(true);
+
+            Assert.That(SaveCodec.Decode(SaveCodec.Encode(closed)).Save.ClosedToFriends, Is.True);
+            Assert.That(SaveCodec.Decode(SaveCodec.Encode(SaveGame.Fresh())).Save.ClosedToFriends, Is.False,
+                "D59: a save that never said reads as open.");
+            Assert.That(closed.WithVersion(2).ClosedToFriends, Is.True, "A migration step dropped the setting.");
+        }
     }
 }

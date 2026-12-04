@@ -60,7 +60,7 @@ namespace BattleBomb.Gameplay.Net
 
         private void Unregister()
         {
-            _host?.Players.Unregister(_id);
+            _host?.Players.Unregister(this);
             _host = null;
         }
     }

@@ -14,6 +14,11 @@ namespace BattleBomb.UI.Debug
     public sealed class NetDevOverlay : MonoBehaviour
     {
         private int _lag;
+        private bool _friends;
+
+        /// <summary>When a "go quiet" ends (unscaled seconds), or 0 — while it lasts this window's session is switched
+        /// off, so it neither hears nor says anything: a dead link, for the banner and the ten-second drop.</summary>
+        private float _quietUntil;
         private bool _folded;
         private GUIStyle _style;
         private GameSession _session;
@@ -38,7 +43,7 @@ namespace BattleBomb.UI.Debug
             float row = fontSize + 10f;
             // Top-left, clear of every pointer button: an IMGUI click does not stop the same click reaching a uGUI button
             // underneath, and the front door's and the results' buttons sit along the bottom, the chest's close at its top-right.
-            var area = new Rect(8f, 8f, width, row * 5f);
+            var area = new Rect(8f, 8f, width, row * 7f);
             GUILayout.BeginArea(area, GUI.skin.box);
 
             if (_session == null)
@@ -48,6 +53,12 @@ namespace BattleBomb.UI.Debug
 
             GameSession session = _session;
             NetSession net = session != null ? session.Net : null;
+            if (net != null && _quietUntil > 0f && Time.unscaledTime >= _quietUntil)
+            {
+                net.enabled = true;
+                _quietUntil = 0f;
+            }
+
             NetRole role = net != null ? net.Role : NetRole.Offline;
 
             if (GUILayout.Button(_folded ? "Net ▲" : "Net ▼", _style))
@@ -63,6 +74,10 @@ namespace BattleBomb.UI.Debug
                     if (GUILayout.Button($"Lag: {NetSession.LocalLagNames[_lag]}", _style))
                     {
                         _lag = (_lag + 1) % NetSession.LocalLagNames.Count;
+                        if (_friends)
+                        {
+                            NetSession.UseLocalFriends(true, _lag);
+                        }
                     }
 
                     GUILayout.BeginHorizontal();
@@ -87,12 +102,46 @@ namespace BattleBomb.UI.Debug
 
                     if (GUILayout.Button("Leave", _style))
                     {
-                        net.Leave();
+                        net.LeaveToFrontDoor();
                     }
                 }
             }
 
+            if (!_folded && GUILayout.Button(_friends ? "Friends: local socket" : "Friends: off", _style))
+            {
+                // D59's open-by-default, on the development transport: every solo launch hosts on the local socket, so
+                // a second editor can drop in (Plan 3's Steam lobby fills the same slot).
+                _friends = !_friends;
+                NetSession.UseLocalFriends(_friends, _lag);
+            }
+
+            if (!_folded && net != null && role != NetRole.Offline)
+            {
+                if (_quietUntil > 0f)
+                {
+                    GUILayout.Label($"Quiet for {Mathf.CeilToInt(_quietUntil - Time.unscaledTime)} s", _style);
+                }
+                else
+                {
+                    GUILayout.BeginHorizontal();
+                    GoQuietButton(net, 4f);
+                    GoQuietButton(net, 12f);
+                    GUILayout.EndHorizontal();
+                }
+            }
+
             GUILayout.EndArea();
+        }
+
+        /// <summary>Michael's pass (Task 105): this window goes silent for a few seconds, as a pulled cable would — the
+        /// other window shows the banner after one and drops it after ten (design §1).</summary>
+        private void GoQuietButton(NetSession net, float seconds)
+        {
+            if (GUILayout.Button($"Go quiet {seconds:0} s", _style))
+            {
+                net.enabled = false;
+                _quietUntil = Time.unscaledTime + seconds;
+            }
         }
     }
 }

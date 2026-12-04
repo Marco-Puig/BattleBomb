@@ -110,7 +110,8 @@ namespace BattleBomb.Gameplay.Session
 
             SaveGame save = SaveMapper.Capture(
                 _stash.Sack, _stash.Wallet, _states, _session.Progress,
-                _session.LoadedSave != null ? _session.LoadedSave.Characters : null);
+                _session.LoadedSave != null ? _session.LoadedSave.Characters : null)
+                .WithClosedToFriends(_session.ClosedToFriends);
             _session.Store.Write(_session.SaveName, SaveCodec.Encode(save));
 
             // What was just written becomes what we carry: the next autosave's carried roster has

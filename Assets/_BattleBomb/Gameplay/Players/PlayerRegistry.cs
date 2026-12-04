@@ -31,6 +31,19 @@ namespace BattleBomb.Gameplay.Players
 
         public bool Unregister(PlayerId playerId) => _sources.Remove(playerId.Value);
 
+        /// <summary>Removes <paramref name="source"/> — and only it. A source leaving never takes a newer source for the
+        /// same player with it: a guest who rejoins, or a device and the wire swapping on one body (HANDOFF-M8 Task 104).</summary>
+        public bool Unregister(IPlayerCommandSource source)
+        {
+            if (source == null || !_sources.TryGetValue(source.PlayerId.Value, out IPlayerCommandSource held)
+                || !ReferenceEquals(held, source))
+            {
+                return false;
+            }
+
+            return _sources.Remove(source.PlayerId.Value);
+        }
+
         public bool TryGet(PlayerId playerId, out IPlayerCommandSource source) =>
             _sources.TryGetValue(playerId.Value, out source);
 

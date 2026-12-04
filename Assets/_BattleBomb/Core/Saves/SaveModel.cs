@@ -20,14 +20,19 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private CharacterSave[] _characters;
         [SerializeField] private StoryProgressSave _story;
 
+        /// <summary>D59: solo games are open to platform friends unless the player closed them. Stored as "closed" so a
+        /// save from before the setting existed reads as open.</summary>
+        [SerializeField] private bool _closedToFriends;
+
         public SaveGame()
         {
         }
 
         public SaveGame(
             int version, int coins, bool autoEquip, bool autoSell,
-            ItemStackSave[] sack, CharacterSave[] characters, StoryProgressSave story)
+            ItemStackSave[] sack, CharacterSave[] characters, StoryProgressSave story, bool closedToFriends = false)
         {
+            _closedToFriends = closedToFriends;
             _version = version;
             _coins = coins;
             _autoEquip = autoEquip;
@@ -49,9 +54,15 @@ namespace BattleBomb.Core.Saves
         public CharacterSave[] Characters => _characters ?? Array.Empty<CharacterSave>();
         public StoryProgressSave Story => _story ?? new StoryProgressSave();
 
+        public bool ClosedToFriends => _closedToFriends;
+
+        /// <summary>The same save with the open-to-friends setting as the player left it.</summary>
+        public SaveGame WithClosedToFriends(bool closed) =>
+            new SaveGame(_version, _coins, _autoEquip, _autoSell, Sack, Characters, Story, closed);
+
         /// <summary>The same save stamped with a version — what a migration step returns.</summary>
         public SaveGame WithVersion(int version) =>
-            new SaveGame(version, _coins, _autoEquip, _autoSell, Sack, Characters, Story);
+            new SaveGame(version, _coins, _autoEquip, _autoSell, Sack, Characters, Story, _closedToFriends);
     }
 
     [Serializable]

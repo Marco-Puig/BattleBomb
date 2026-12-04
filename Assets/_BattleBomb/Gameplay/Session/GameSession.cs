@@ -81,6 +81,9 @@ namespace BattleBomb.Gameplay.Session
 
         public StoryProgress Progress { get; set; } = new StoryProgress();
 
+        /// <summary>The player closed their solo games to friends (D59) — read from the save, written with it.</summary>
+        public bool ClosedToFriends { get; set; }
+
         /// <summary>
         /// Reads this machine's one save (D51: one save, no profiles) and decodes it. Lives here
         /// rather than at the front door because the store is a Platform type and UI depends on
@@ -100,6 +103,7 @@ namespace BattleBomb.Gameplay.Session
             LoadedSave = null;
             LoadOutcome = SaveLoadReason.Ok;
             Progress = new StoryProgress();
+            ClosedToFriends = false;
 
             if (Store == null || !Store.TryRead(SaveName, out string text))
             {
@@ -111,6 +115,7 @@ namespace BattleBomb.Gameplay.Session
             {
                 LoadedSave = load.Save;
                 Progress = SaveMapper.RestoreProgress(load.Save);
+                ClosedToFriends = load.Save.ClosedToFriends;
             }
             else
             {

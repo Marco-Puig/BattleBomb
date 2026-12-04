@@ -55,7 +55,8 @@ Nothing blocks the work. Build straight through 100–104, with 101a after 101, 
 **Task 101: COMMITTED `691ecac` (2026-09-26).** Final gates: EditMode 831/831, PlayMode 103/103. Board: no online
 play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final gates: EditMode 842/842, PlayMode 111/111. The no-online-play rule is lifted.
 **103: COMMITTED `2209aa3` (2026-09-27).** Final gates: EditMode 844/844, PlayMode 121/121.
-**104 is PARKED in a stash (see "104 PARKED" below).** 104 (leaving, drops, open by default) is the last build task
+**104: DONE sent (2026-12-03), waiting for COMMITTED.** Final gates: EditMode 847/847, PlayMode 136/136, live check
+passed (see "104 FINISHED" below). 104 (leaving, drops, open by default) is the last build task
 before the 105 sitting. The premise
 check found one broken anchor (102 moved the Net panel), duplicate usings, unmarked CRLF files and stale counts.
 The extra spec is `scratchpad/tasks/task104_extra.md`. It fixes the defects the sitting walks (C8, D2–D5) and the
@@ -73,8 +74,8 @@ data-safety ones, each red first:
 
 Real in-game ways out go to Plan 3/M9. Targets: EditMode 847, PlayMode 134.
 
-**104 PARKED (2026-09-27, Michael's end of day).** The work in progress sits in the orchestrator's git stash
-**"104 WIP (Builder)"**, on top of `2209aa3`. On resuming, ask the orchestrator to pop it; never run git myself.
+**104 PARKED (2026-09-27, Michael's end of day), then resumed.** The work in progress sat in the orchestrator's git
+stash **"104 WIP (Builder)"**, on top of `2209aa3`. The orchestrator popped it on 2026-12-03.
 
 **Built, all four stages:**
 - **S1:** Steps 1 and 3. SeatSourceTests failed with "its controls were not rebuilt", as the plan intends.
@@ -88,22 +89,46 @@ Real in-game ways out go to Plan 3/M9. Targets: EditMode 847, PlayMode 134.
 - **S4:** the fixes for Q1–Q6, Q9 and Q10, plus Q10's test. **OnlineJoinSmokeTests 27/27** (the last run before
   parking).
 
-**Still to do, in order:**
-1. After the stash is popped: `recompile`, then full EditMode (847) and full PlayMode (target 134). This covers
-   GuestReplica, OnlineHost, SeatJoin, LootLoop and ChapterLoop, none of which have been run since S2.
-2. Mutation proofs:
-   - Q10: drop the `LoadScene` in `LeaveToFrontDoor`, and its test should go red.
-   - W3's seat guard: after Q6 the couch test takes the binder branch offline. Drop `seatTaken`, and it should go red.
-3. The Opus review of the whole 104 diff, then its fixes, red first.
-4. **Step 11's live check**, by `eval` in one editor, no screen control. The scripts are in the scratchpad:
-   - `t104_live_a.cs`: friends on, then launch solo from the front door;
-   - `t104_live_b.cs`: read the role, status, `sessionClosed` and whether the host's half exists;
-   - `t104_live_c.cs`: SettingsMenu's `ToggleOpenToFriends` by reflection.
-
-   Steps: `open_scene` Frontend (Gameplay is clean), `editor_play`, run `a`, wait, run `b` (expect Host, "Hosting —
-   waiting for a guest"), run `c` (Offline), run `c` again (hosting), `editor_stop`, `open_scene` Gameplay. Port 7777
-   must be free.
-5. The DONE, carrying the deferred list from `task104_extra.md` (105 close-out and Plan 3/M9).
+**104 FINISHED (2026-12-03, after the orchestrator popped the stash).**
+- **Scratchpad rebuilt.** The restart wiped the old one, so `task104_extra.md`, `t104_live_a/b/c.cs`,
+  `t96b_record/read.cs`, `anchors.py` and `blocks.py` were restored verbatim from the previous session's transcript
+  into `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad` (the spec under `tasks\`).
+- **Line endings.** The pop left all 24 working copies CRLF (`core.autocrlf=true`). The repo's `* text=auto` normalises
+  them on commit, and `git diff` shows no ending churn. Edit them as CRLF from now on.
+- **First gates, unfixed:** EditMode 847/847; PlayMode 131/134.
+  - **G1:** the 3 reds (two GuestMenu, RunSeeds' bare machine, spillover) were MissingReferenceExceptions in teardown.
+    Q5's `if (!enabled)` in `Send` ran first, and a NetGuest outliving its destroyed session still calls `Send`.
+  - **Fix:** the transport/peer check now comes first; a destroyed session has already closed. GuestMenu 17/17.
+- **Mutation proofs:** both went red with their messages, and both files were restored byte-identical.
+  - Q10, with no `LoadScene`: "the guest was left standing in a picture it had left".
+  - W3, with `seatTaken = false`: "The host's half came up to bind a friend over a couch Player 2."
+- **Opus review:** no FIX BEFORE COMMIT. Fixed, red first:
+  - **R1:** a quiet session holds its reliable sends and sends them on `OnEnable` (`Close` clears them).
+    `What_a_quiet_session_says_reliably_goes_when_it_speaks_again` was red with "…never told once the session spoke
+    again".
+  - **R2:** Join local only from the front door; mid-run it sets "Join from the front door".
+    `Join_local_mid_run_leaves_the_runs_save_where_it_was` was red with Expected "online-join", But was "local-guest".
+  - **R3:** cycling Lag with Friends on re-arms the friends transport at the new lag. It's in the dev panel's IMGUI, so
+    there's no test; checked by reading.
+- **Final gates:** EditMode 847/847, PlayMode 136/136 (134 + R1 + R2), OnlineJoinSmokeTests 29/29. The console was
+  clean after the fix, apart from the expected refusal log from `A_refused_save_is_never_written_over`. No InitTestScene.
+- **Step 11 live check** (eval, one editor, no screen control):
+  - Friends on, then a solo launch: `Gameplay`, Host, "Hosting — waiting for a guest", host half up.
+  - The settings row: Offline, then Host and hosting again.
+  - Stopped, and Gameplay reopened clean. No checkpoint was reached, so the save wasn't written.
+- **Deferred:** the lists are in the 104 DONE.
+  - **105 close-out:**
+    - R6: the one-frame Leave/Launch window;
+    - R7: `PeerLeft` firing from `NetSession.OnDestroy` at quit;
+    - R2's one-way save switch;
+    - R4's banner suppression while the guest loads;
+    - the "The host left." wording nit;
+    - the let-go-at-once test now passes by the body leaving.
+  - **Plan 3:**
+    - R5: a closed game listening after its last guest leaves;
+    - R8: Friends turned on mid-run;
+    - R9: a refused save opens;
+    - the RemapLadder nit.
 **103, as built** (drop-in). The premise check found every anchor holding. The extra spec is
 `scratchpad/tasks/task103_extra.md`:
 - **W1:** the drop-in guest's baseline bag lands in its hidden bag (the 101a-review item).

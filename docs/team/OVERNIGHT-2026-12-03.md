@@ -123,3 +123,5 @@ applies cleanly. They go in, one commit each, once you've clicked and the tests 
 - ac485d5: GPT step 42, the wall extension, with a script that lines it up with the back wall and
   hides the join in the mortar. Step 39's candle flame is reworded so it still reads at candle size.
   Your morning ChatGPT list is now steps 34–42.
+- 4d11d7b: GPT step 43, a proper sword for the heroes to hold, drawn like frame C's. Your morning
+  ChatGPT list is steps 34–43.

@@ -32,10 +32,11 @@ go to the address a message came from.
 
 What is waiting on Michael, in priority order.
 
-0. **Open Unity** (BattleBomb, 6000.5.8f1): the Builder is blocked on it for 104. If its tools don't appear, press Reconnect on unity-editor-mcp in the Builder session.
-0b. **Tavern pilot, checkpoint 2:** the Builder is putting the room into FixtureStage1's Room B. Michael
-   then looks at it in Unity, and at screenshots beside frame C, and gives feedback.
-   Plan: `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
+0. **In Unity, click Don't Save** on the "Scene(s) Have Been Modified" dialog. The Builder's test run
+   has waited behind it since the night; then the Builder resumes N2b → N3 → N4 → N5.
+0b. **Read the overnight report:** `docs/team/OVERNIGHT-2026-12-03.md`. Decisions 1–9 can each be undone;
+   the biggest is the camera moving closer (decision 8). Its screenshots are in `docs/art/pilot/`. Then the
+   tavern in Unity with a real-time checklist.
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
 to test. Items 1–4 come from that and from Michael's art direction of the same day.
@@ -60,8 +61,9 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    gameplay; the prelude is M10's opening). Stands at question 2b (tone); ten drafts to choose from.
 6. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
    — the second overwrites the first. Stop equal picks at character select, or save per seat?
-7. **The ChatGPT image prompts:** steps 1–33 done. The music (34–40) is on hold until the story. The music is
-   on hold until the story is finished.
+7. **The ChatGPT image prompts:** steps 1–33 done. **Steps 34–43 are the tavern's morning batch** (the chest,
+   dummy, barkeep, candle and dust, coins, sword trail, ice spikes, wall extension, the hero's sword). Save
+   them into `ArtSource/_raw/`, then tell the orchestrator. The music (44–50) is on hold until the story.
 8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
    volume, damage-number and controls-view settings; "sack full" on the loot card; white-hot crit
    numbers; Settings and Quit on the title screen.
@@ -83,6 +85,9 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    Legendary's loot orange), and unlit painted-cel sprites instead of normal maps for M9.
 14. *(No date)* **A new pet art direction** — the simple-chunky direction is provisional; the terrier stays
    at its v1 draft until then.
+15. *(Small decision, no rush)* **Should the heroes start with a real sword item?** Frame C's knight holds a
+   sword, and the puppet will too, but the only sword-class item is the Hunting Knife (id 7). The sword art's
+   slot is `weapon/sword` until an item exists.
 
 ## M8 — Plan 2 underway
 
@@ -378,6 +383,8 @@ None.
 
 ## Log
 
+- 2026-12-04 — Art: the held sword, GPT step 43, committed (4d11d7b); a compliant Templar stand-in next. Michael's
+  queue rewritten for the morning (items 0, 0b, 7, 15).
 - 2026-12-04 — Builder READY TO COMPACT (still blocked): N3–N5 drafted and dry-run. Drafts copied to
   docs/team/drafts/ (local only, excluded). Art CONTINUE: a held-sword prompt.
 - 2026-12-03 — Builder BLOCKED: N2b's EditMode run waits on Unity's save-scene dialog (screen control declined).

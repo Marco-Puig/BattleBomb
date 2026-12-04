@@ -11,7 +11,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | **BLOCKED**, READY TO COMPACT (2026-12-04): Unity frozen behind a "Scene(s) Have Been Modified" dialog mid-test-run | N2b (camera 14 → 10, saved, gates not run); N3–N5 drafted and dry-run (APPLY.md in its scratchpad; a local copy is in docs/team/drafts/, not committed) | Michael: click **Don't Save** in Unity |
+| Builder | Builder | working (2026-12-04) | N2b gates (camera 14 → 10), then N3 → N4 → N5 from its APPLY.md | — |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** N5 takes the protocol to version 10 (HitRecord gains HitstopSteps, one byte) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
 | Art | Art | idle — READY TO COMPACT (2026-12-03) | Cut tools ready (fbf097e); wall extension and candle prompt (ac485d5). On CONTINUE: sort, cut and report the morning batch (GPT steps 34–42). Music on hold, now 43–49 | Michael: run GPT steps 34–42 |
@@ -32,8 +32,7 @@ go to the address a message came from.
 
 What is waiting on Michael, in priority order.
 
-0. **In Unity, click Don't Save** on the "Scene(s) Have Been Modified" dialog. The Builder's test run
-   has waited behind it since the night; then the Builder resumes N2b → N3 → N4 → N5.
+0. ~~In Unity, click Don't Save~~ **Done (2026-12-04):** Michael clicked Save by accident. Harmless: the scene's only change is still the camera.
 0b. **Read the overnight report:** `docs/team/OVERNIGHT-2026-12-03.md`. Decisions 1–9 can each be undone;
    the biggest is the camera moving closer (decision 8). Its screenshots are in `docs/art/pilot/`. Then the
    tavern in Unity with a real-time checklist.
@@ -383,6 +382,7 @@ None.
 
 ## Log
 
+- 2026-12-04 — Michael up; the Unity dialog was answered Save (harmless: the diff is still only `_baseDistance` 10). Builder resumed.
 - 2026-12-04 — Art: the held sword, GPT step 43, committed (4d11d7b); a compliant Templar stand-in next. Michael's
   queue rewritten for the morning (items 0, 0b, 7, 15).
 - 2026-12-04 — Builder READY TO COMPACT (still blocked): N3–N5 drafted and dry-run. Drafts copied to

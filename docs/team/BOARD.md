@@ -11,8 +11,8 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | **BLOCKED** (2026-12-03, night): Unity frozen behind a "Scene(s) Have Been Modified" dialog mid-test-run | N2b (camera 14 → 10, saved, gates not run); drafting N3–N5 in its scratchpad meanwhile | Michael: click **Don't Save** in Unity |
-| Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
+| Builder | Builder | **BLOCKED**, READY TO COMPACT (2026-12-04): Unity frozen behind a "Scene(s) Have Been Modified" dialog mid-test-run | N2b (camera 14 → 10, saved, gates not run); N3–N5 drafted and dry-run (APPLY.md in its scratchpad; a local copy is in docs/team/drafts/, not committed) | Michael: click **Don't Save** in Unity |
+| Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** N5 takes the protocol to version 10 (HitRecord gains HitstopSteps, one byte) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
 | Art | Art | idle — READY TO COMPACT (2026-12-03) | Cut tools ready (fbf097e); wall extension and candle prompt (ac485d5). On CONTINUE: sort, cut and report the morning batch (GPT steps 34–42). Music on hold, now 43–49 | Michael: run GPT steps 34–42 |
 | Producer | — | starts at M9 | — | — |
@@ -378,6 +378,8 @@ None.
 
 ## Log
 
+- 2026-12-04 — Builder READY TO COMPACT (still blocked): N3–N5 drafted and dry-run. Drafts copied to
+  docs/team/drafts/ (local only, excluded). Art CONTINUE: a held-sword prompt.
 - 2026-12-03 — Builder BLOCKED: N2b's EditMode run waits on Unity's save-scene dialog (screen control declined).
   Michael clicks Don't Save in the morning. Floor tone measured against frame C: within 4%, unchanged.
 - 2026-12-03 — Art: wall extension GPT step 42 and the candle flame rewording committed (ac485d5). Art READY TO COMPACT.

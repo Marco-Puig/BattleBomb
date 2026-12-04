@@ -81,6 +81,32 @@ Every decision below can be undone; say the word and it goes back.
 9. **The room gets a wall extension.** Past the back wall's ends the camera shows grey sky, so a
    repeating stretch of the same stone wall joins the ChatGPT list.
 
+## Written, waiting on your Don't Save click
+
+The Builder wrote the next three steps outside Unity while it waited, and checked that each one
+applies cleanly. They go in, one commit each, once you've clicked and the tests have run.
+
+- **N3: the chest, the barkeep and the dummy look like frame C.**
+  - The chest pops when it opens: it squashes, kicks up and settles.
+  - The barkeep breathes, hops when a player walks up, and bounces when you buy something.
+  - The dummy rocks when hit.
+  - It also fixes the missing Room B dummy. Both dummies were being held at Room A's edge,
+    because each dummy was kept inside whichever room was active. Each now stays in its own room,
+    with a test that catches it if it comes back.
+- **N4: the heroes become cut-out knights** in place of the capsules. They breathe, run, stretch
+  on a jump and squash on landing, lean back before a swing and snap through it, recoil when
+  hurt, and lie flat when downed. Their faces change with what they're doing.
+  - The Builder tried an overhead chop and a forward slash for the basic swing. The chop dragged
+    the sword across the knight's big head, so it chose the slash.
+  - There's no drawn sword in the hero kit yet, so it borrows the old Templar sword for now. A
+    proper sword is going on your ChatGPT list.
+- **N5: hits have weight.**
+  - On every hit: a spark, a few bits of debris, and a quick pop.
+  - Heavy hits and crits also give the camera a small jolt.
+  - The dummy rocks harder the heavier the hit.
+  - This is decision 3 above: the game itself says how heavy each hit is, so you and an online
+    friend see the same thing.
+
 ## Changes, in commit order
 
 - 966eca9: the tavern's 12 room drafts in Unity.

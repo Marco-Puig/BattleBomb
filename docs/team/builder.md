@@ -58,18 +58,51 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
 **104: COMMITTED `fae4157` (2026-12-03).** Final gates: EditMode 847/847, PlayMode 136/136, live check passed (see
 "104 FINISHED" below). The board carries its deferred items (`addea7b`).
 
-**RESUME POINT (at compact, 2026-12-03).** Idle; the sim is released and nothing is uncommitted.
-1. **Tavern pilot Tasks 10–12, on the orchestrator's CONTINUE.** The plan is
-   `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
-   - They need the 12 drafts in `Assets/_BattleBomb/Art/environments/castle-tavern/AI/`. Those come after Michael's
-     checkpoint 1, the five room prompts, and the orchestrator's image prep.
-   - Task 10: RoomKitBuilder and layout.json. Task 11: Room B widened, kit placed. Task 12: Michael's checkpoint 2.
-   - Premise-check the plan against the tree first. `BattleBomb.Editor` is now a real assembly (RoomKitLayout).
-2. **Task 105, on QUIET.** It's Michael and Marco's sitting: Marco stepped back from building but still tests
+**RESUME POINT (at compact, 2026-12-04): BLOCKED on Michael.**
+N2 is COMMITTED (8977a20). N2b is on disk but not yet sent as DONE. Unity is stuck behind a modal "Scene(s) Have Been
+Modified" dialog, so the bridge times out until he clicks. It came up because I edited Gameplay.unity and saved it in
+the same eval.
+1. **Michael clicks Don't Save on Unity's dialog.** Never click it ourselves: screen control was denied, and Win32
+   window messages would get around that denial.
+2. **Check the scene:** `git diff Assets/_BattleBomb/Scenes/Gameplay.unity` shows only `_baseDistance: 10` (it was 14),
+   and the scene reads isDirty false.
+3. **Rerun EditMode** (expect 855/855) **and async PlayMode** (expect 136/136).
+4. **Send N2b's DONE.**
+   - Path: `Assets/_BattleBomb/Scenes/Gameplay.unity`.
+   - Screenshots, uncommitted, in `docs/art/pilot/`: `n2b-camera-14.png`, `n2b-camera-10.png`, `n2b-camera-9.png`,
+     `n2b-camera-10-combat.png`.
+   - Decisions: base distance 14 → 10, with min 10 and max 22 unchanged. No floor tint: the measured planks already
+     match frame C.
+   - Wait for COMMITTED.
+5. **Apply the drafts in order: N3, then N4, then N5.**
+   - Each is its own DONE, with a wait for COMMITTED in between.
+   - Every step, its gate, the DONE paths, the decisions and Michael's checklists are in
+     `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad\drafts\APPLY.md`.
+   - All three scripts were dry-run in order on copies of the real files: every anchor was found once.
+   - **N3** (`...\scratchpad\drafts\N3\apply_n3.py`):
+     - Stages: `test` (red), `fix` (green), `visuals`. Then `PropCardBuilder.Build()`.
+     - The cropped dummy art and its script are in `...\drafts\N3\art\`.
+     - Room B's dummy is a stepping bug, not a spawn table. Dummies were stepped against the live arena's walls, so
+       both stood at arena 0's edge, x 8. The fix holds a placed dummy inside its own room.
+   - **N4** (`...\scratchpad\drafts\N4\apply_n4.py`):
+     - Run it, then `HeroPuppetBuilder.Build()`.
+     - The offline pose previews are in `...\drafts\N4\preview\`. A forward slash was chosen over an overhead chop.
+   - **N5** (`...\scratchpad\drafts\N5\apply_n5.py`):
+     - Stages: `wire-test` (red), `wire` (protocol 10), `fx`. Then `ImpactFxBuilder.Build()`.
+     - Then the scene placement, in three evals: instance, save, read isDirty.
+   - Then N6–N8 from the queue below.
+6. **The scene trap:** do the edit in one eval and `SaveScene` in another. Read isDirty back, and start a run only when it
+   is false.
+7. **If the scratchpad drafts are gone, use the copy at `docs/team/drafts/overnight-2026-12-04/`.** The orchestrator
+   made it; it is diff-identical, local only, and excluded from git.
+   - The apply scripts work from either place. They find their own drafts relative to themselves, N4 and N5 import
+     `../N3/apply_n3.py`, and the project path is absolute.
+   - APPLY.md's `...\drafts\` paths then mean that folder.
+8. **Task 105, on QUIET.** It's Michael and Marco's sitting: Marco stepped back from building but still tests
    (Michael, 2026-12-03). At its ✋ points, run `eval_file` with `t96b_record.cs` and `t96b_read.cs` (scratchpad
    below). Draft the close-out: the board's "105 close-out (from 104)" list and item 6 (each guest sale sends the
    whole sack once).
-3. **The scratchpad** is `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad`. If a restart wipes
+9. **The scratchpad** is `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad`. If a restart wipes
    it, rebuild it from the transcript, as at 104.
 
 **OVERNIGHT QUEUE (orchestrator, 2026-12-03 night; Michael asleep).** After tavern 10–12. Each item its own DONE; the

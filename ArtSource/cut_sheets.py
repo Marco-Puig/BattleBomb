@@ -2,7 +2,9 @@
 # Run from the repository root:
 #   python ArtSource/cut_sheets.py            cut every sheet whose raw file exists
 #   python ArtSource/cut_sheets.py effects    only the jobs whose name starts with "effects"
+#   python ArtSource/cut_sheets.py --sword-standin    remake the Templar sword stand-in for weapon/sword
 # The chest and the dummy are cut into pieces that line up on one shared canvas (place_chest, place_dummy).
+import io
 import os
 import sys
 
@@ -396,10 +398,11 @@ PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
           ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
 
 
-def place_weapons(sheet, cols, names, root=ROOT):
+def place_weapons(sheet, cols, names, root=ROOT, outs=None):
     pieces, warnings = cut(sheet, cols, 1, names)
     for name, piece in pieces.items():
         out, (cw, ch), (fx, fy), length, rule = WEAPONS[name]
+        out = (outs or {}).get(name, out)
         scale = length / max(piece.width, piece.height)
         img = piece.resize((max(1, round(piece.width * scale)), max(1, round(piece.height * scale))), Image.LANCZOS)
         gx, gy = grip(img, rule)
@@ -418,6 +421,20 @@ def place_weapons(sheet, cols, names, root=ROOT):
                      else '\n   ! the widest part is in the top half: is the sword upside down?'))
     for w in warnings:
         print('   ! ' + w)
+
+
+# The hand-made stand-in for weapon/sword (PROVENANCE §4): the Templar Knight's sword, turned to
+# point up and put through the sword's own cut, so swapping in sword__ai_v1 changes nothing else.
+TEMPLAR_SWORD = os.path.join(os.path.dirname(ROOT), 'Assets', '_BattleBomb', 'Art', 'Templar Knight', 'Graphics',
+                             'Sword.png')
+SWORD_STANDIN = 'weapons/sword/Hand/sword__hand_v0.png'
+
+
+def sword_standin(root=ROOT, source=TEMPLAR_SWORD):
+    sheet = io.BytesIO()
+    Image.open(source).convert('RGBA').rotate(90, expand=True).save(sheet, 'PNG')
+    place_weapons(sheet, 1, ['sword'], root, {'sword': SWORD_STANDIN})
+    print('                 stand-in saved as %s' % SWORD_STANDIN)
 
 
 def run(only='', root=ROOT):
@@ -444,4 +461,7 @@ def run(only='', root=ROOT):
 
 
 if __name__ == '__main__':
-    run(sys.argv[1] if len(sys.argv) > 1 else '')
+    if '--sword-standin' in sys.argv:
+        sword_standin()
+    else:
+        run(sys.argv[1] if len(sys.argv) > 1 else '')

@@ -133,7 +133,7 @@ briefs and the generator. **COMMITTED 861f49e.**
 - GPT_PROMPTS: 49 prompts. Steps 1–41 are unchanged apart from 39; the music moved to 43–49
   unchanged.
 
-**Then the held sword (orchestrator's CONTINUE, 2026-12-04; DONE sent, not yet committed):**
+**Then the held sword (orchestrator's CONTINUE, 2026-12-04; COMMITTED 4d11d7b):**
 - **Step 43, the sword** (`ArtSource/weapons/brief.md`, last section). It is the blue knight's
   sword from frame C, for the Builder's hero puppet (N4), which holds the Templar Knight's old
   `Sword.png` until then.
@@ -147,6 +147,16 @@ briefs and the generator. **COMMITTED 861f49e.**
   hand.
 - **Records:** PROVENANCE §4 has a note on hand-made stand-ins (the Templar sword); the manifest
   has 50 rows; GPT_PROMPTS has 50 prompts, with the music at 44–50.
+
+**Then the sword stand-in (orchestrator's go-ahead, 2026-12-04; DONE sent, not yet committed):**
+- **The file:** `ArtSource/weapons/sword/Hand/sword__hand_v0.png`, 512 × 1152, pivot
+  (0.500, 0.200). It is the Templar `Sword.png` turned to point up and run through the sword's own
+  cut (`cut_sheets.py --sword-standin`), so N4's later swap to `__ai_v1` is a straight file swap.
+- **Its Unity target:** `Assets/_BattleBomb/Art/weapons/sword/Hand/sword__hand_v0.png`. The
+  Builder copies it there when N4 lands; the Art lane writes nothing in `Assets/`.
+- **The manifest:** weapon/sword's `hand_path` is `weapons/sword/Hand` (that keeps R1 covered),
+  dated 2026-12-04; its status stays `briefed`.
+- **Tests:** `test_sword_standin_still_matches_the_committed_file`; 20 green.
 
 **Earlier (2026-09-24):**
 
@@ -334,7 +344,9 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
     style block's symmetrical shading.
   - **The Builder's stand-in name breaks PROVENANCE.** `templar-sword__standin_v0` sits in an
     `AI/` folder, yet it is hand-made, and `__standin` fails the §8 pattern. The compliant name
-    is `weapons/sword/Hand/sword__hand_v0.png` (flagged in the DONE).
+    is `weapons/sword/Hand/sword__hand_v0.png`. The orchestrator agreed, and the Art lane made it
+    on the sword's own canvas and pivot. A sword item is on Michael's queue as a low-priority
+    design question; `weapon/sword` stays the slot until he answers.
 - 2026-12-03 (Art lane, the wall extension and the candle; details in castle-tavern brief §9 and
   the effects brief's step 39):
   - **A repeating stone wall is joined with a cut, not `seamless()`.** A crossfade over crisp stone
@@ -483,6 +495,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-03 — CONTINUE (Builder's N2): wall extension briefed as GPT step 42 (music now 43–49), its prep and `imgprep.loop_cut` with 3 tests (17 green); step 39's candle flame revised and its stand-in copied into ArtSource; manifest, pipeline log and resume steps updated; DONE sent.
 - 2026-12-03 — COMMITTED ac485d5 (wall extension, candle flame). READY TO COMPACT acknowledged; idle until CONTINUE once steps 34–42 are saved.
 - 2026-12-04 — CONTINUE (held sword): GPT step 43 (music now 44–50), its cut (`weapons/sword`, `hilt` grip rule) with 2 tests (19 green), a frame C sword close-up, HERO_TEMPLATE §9 row, PROVENANCE §4 stand-in note, manifest row; DONE sent.
+- 2026-12-04 — COMMITTED 4d11d7b (held sword). Sword stand-in `weapons/sword/Hand/sword__hand_v0.png` made from the Templar sword through the sword cut (`--sword-standin`), with a regression test (20 green); manifest hand_path, PROVENANCE §4, brief and log updated; DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

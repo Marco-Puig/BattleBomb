@@ -111,7 +111,12 @@ strokes, it is Hand.
   - **Old hand-made art can stand in too, temporarily.** It is named the same way, under `Hand/`.
     For example, the Templar Knight's `Sword.png` (hand, §10) is in the hero puppet's hand
     (2026-12-04) until `weapons/sword/AI/sword__ai_v1.png` is cut.
-    - Its name under this scheme is `weapons/sword/Hand/sword__hand_v0.png`.
+    - It is `weapons/sword/Hand/sword__hand_v0.png`, made by `cut_sheets.py --sword-standin`. That
+      turns the Templar sword to point up and puts it through the sword's own cut. It is on the
+      same canvas, with the same pivot, as `__ai_v1` will be, so the later swap changes nothing
+      else.
+    - Its manifest row's `hand_path` holds only this stand-in. That keeps it covered by R1 (§8)
+      while it is in Unity. The row's status stays `briefed`.
     - Once `__ai_v1` is in Unity, the stand-in is removed from Unity. The original stays in
       `Templar Knight/`.
 - The pattern for the test (§8): `^[a-z0-9]+(-[a-z0-9]+)*__(ai|hand|proc)_v[0-9]+\.[a-z0-9]+$`.

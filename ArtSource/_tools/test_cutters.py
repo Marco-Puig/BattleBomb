@@ -434,3 +434,12 @@ def test_sword_grip_lands_on_the_pivot(tmp_path, capsys, pommel):
     assert abs(cols_of(m).mean() - cw * fx) <= 3
     printed = capsys.readouterr().out
     assert 'grip' in printed and 'upside down' not in printed
+
+
+@pytest.mark.skipif(not os.path.exists(cs.TEMPLAR_SWORD), reason='the Templar sword is not in Assets')
+def test_sword_standin_still_matches_the_committed_file(tmp_path):
+    cs.sword_standin(root=str(tmp_path))
+    made = np.array(Image.open(tmp_path / cs.SWORD_STANDIN))
+    ref = np.array(Image.open(os.path.join(ART, cs.SWORD_STANDIN)))
+    assert made.shape == (1152, 512, 4)
+    assert np.array_equal(made, ref)

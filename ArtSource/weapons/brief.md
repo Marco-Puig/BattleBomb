@@ -67,6 +67,13 @@ knight holds in tavern frame C, drawn to the template.
 **Files:** `weapons/sword/AI/sword__ai_v1.png`. The first attachment is a close-up of frame C's
 sword (the box 468, 668 to 612, 822 of frame C, enlarged 4×).
 
+**The stand-in (2026-12-04):** `weapons/sword/Hand/sword__hand_v0.png`.
+- It is the Templar sword turned to point up and put through this same cut, so it has the same
+  canvas and pivot. Swapping in `__ai_v1` is a straight file swap.
+- Remake it with `python ArtSource/cut_sheets.py --sword-standin`. A test checks it still comes
+  out the same.
+- Its grip is 87 px wide at the pivot.
+
 **The cut (Art lane, ready 2026-12-04, tested on made-up swords and on the Templar sword):**
 `python ArtSource/cut_sheets.py weapons/sword`. (`weapons` alone also cuts the knife sheet again;
 its three pieces come out byte-identical.) It:

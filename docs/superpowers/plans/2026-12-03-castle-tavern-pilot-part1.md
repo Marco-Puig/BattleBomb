@@ -317,6 +317,9 @@ Then view both images and check them against bible §10:
   - Add a PIPELINE_LOG line with the tries per frame.
   - Commit.
 
+**Approved (Michael, 2026-12-03): frame C,** "the correct direction, obviously not final."
+Task 5's prompts were written from it, and differ from the text below. The brief has the final text.
+
 **Outcome (Michael, 2026-12-03): a mix, so a third frame.**
 - He wants A's unoutlined room without its fog and haze, and the outline on everything a player can
   touch (the knights, the barkeep, the chest, the dummy). D16 is amended.
@@ -642,7 +645,7 @@ if __name__ == '__main__':
 TAVERN = 'environments/castle-tavern/AI/castle-tavern-{}__ai_v1.png'
 JOBS += [
     ('tavern/props-a', 'environments/castle-tavern/AI/_raw/props-a.png', 2, 2,
-     ['bar-counter', 'back-shelf', 'hearth', 'barrel-stack'], TAVERN, lambda piece: None),
+     ['bar-counter', 'back-shelf', 'hearth', 'barrel-pair'], TAVERN, lambda piece: None),
     ('tavern/props-b', 'environments/castle-tavern/AI/_raw/props-b.png', 2, 2,
      ['table', 'bench', 'barrel', 'stool'], TAVERN, lambda piece: None),
     ('tavern/door-frames', 'environments/castle-tavern/AI/_raw/door-frames.png', 2, 1,
@@ -697,7 +700,7 @@ before going on. If the sanity counts are off, fix them before committing.
 - [ ] **Step 1: Append the two rows.** Use the frame's row from Task 4 if it was already added.
 
 ```csv
-environment/castle-tavern,Castle tavern room kit (the art pilot),environment,ai-draft,environments/castle-tavern/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"The pilot room (spec 2026-12-03). 12 pieces: back-wall, floor, bar-counter, back-shelf, hearth, barrel-stack, table, bench, barrel, stool, door-frame-left, door-frame-right. Ships, disclosed (D55 2026-12-03)."
+environment/castle-tavern,Castle tavern room kit (the art pilot),environment,ai-draft,environments/castle-tavern/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"The pilot room (spec 2026-12-03). 12 pieces: back-wall, floor, bar-counter, back-shelf, hearth, barrel-pair, table, bench, barrel, stool, door-frame-left, door-frame-right. Ships, disclosed (D55 2026-12-03)."
 reference/castle-tavern-frame,Castle tavern style frame,reference,ai-draft,reference/castle-tavern-frame/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"Never ships. The approved frame every tavern piece was drawn against; frame C (an edit of A), Michael's checkpoint-1 pick."
 ```
 
@@ -1073,8 +1076,11 @@ namespace BattleBomb.Editor.Art
 }
 ```
 
-- [ ] **Step 2: Write the tavern's first layout.** These are first guesses from the sketch;
-  checkpoint 2 tunes them.
+- [ ] **Step 2: Write the tavern's first layout.** It is measured off frame C (about 135 px per
+  unit, the room's centre at x 765 px); checkpoint 2 tunes it.
+  - **All the furniture stands just behind the walkable band** (z > 3, the band is z −3 to +3), so a
+    player is always in front of it and never walks through the bar.
+  - **The floor runs to the wall** (z −3.2 to 3.8).
 
 ```json
 {
@@ -1083,18 +1089,18 @@ namespace BattleBomb.Editor.Art
   "_materialFolder": "Assets/_BattleBomb/Data/Materials/RoomKits/castle-tavern",
   "_prefabPath": "Assets/_BattleBomb/Prefabs/RoomKits/CastleTavernKit.prefab",
   "_unlit": false,
-  "_floor": { "_file": "castle-tavern-floor__ai_v1.png", "_width": 10, "_depth": 6, "_z": 0, "_tile": 2.5 },
+  "_floor": { "_file": "castle-tavern-floor__ai_v1.png", "_width": 10, "_depth": 7, "_z": 0.3, "_tile": 2.5 },
   "_cards": [
-    { "_piece": "back-wall", "_file": "castle-tavern-back-wall__ai_v1.png", "_x": 0, "_bottom": 0, "_z": 3.6, "_width": 13 },
-    { "_piece": "back-shelf", "_file": "castle-tavern-back-shelf__ai_v1.png", "_x": 2.8, "_bottom": 1.4, "_z": 3.5, "_width": 3.0 },
-    { "_piece": "hearth", "_file": "castle-tavern-hearth__ai_v1.png", "_x": -3.0, "_bottom": 0, "_z": 3.45, "_width": 2.6 },
-    { "_piece": "barrel-stack", "_file": "castle-tavern-barrel-stack__ai_v1.png", "_x": -4.5, "_bottom": 0, "_z": 3.3, "_width": 1.2 },
-    { "_piece": "table", "_file": "castle-tavern-table__ai_v1.png", "_x": -0.6, "_bottom": 0, "_z": 3.0, "_width": 1.6 },
-    { "_piece": "bench", "_file": "castle-tavern-bench__ai_v1.png", "_x": -0.6, "_bottom": 0, "_z": 2.6, "_width": 1.8 },
-    { "_piece": "barrel", "_file": "castle-tavern-barrel__ai_v1.png", "_x": 0.9, "_bottom": 0, "_z": 3.3, "_width": 0.8 },
-    { "_piece": "stool-left", "_file": "castle-tavern-stool__ai_v1.png", "_x": 1.6, "_bottom": 0, "_z": 1.9, "_width": 0.7 },
-    { "_piece": "stool-right", "_file": "castle-tavern-stool__ai_v1.png", "_x": 3.4, "_bottom": 0, "_z": 1.9, "_width": 0.7 },
-    { "_piece": "bar-counter", "_file": "castle-tavern-bar-counter__ai_v1.png", "_x": 2.6, "_bottom": 0, "_z": 2.2, "_width": 4.2 },
+    { "_piece": "back-wall", "_file": "castle-tavern-back-wall__ai_v1.png", "_x": 0, "_bottom": 0, "_z": 3.85, "_width": 13 },
+    { "_piece": "back-shelf", "_file": "castle-tavern-back-shelf__ai_v1.png", "_x": 4.4, "_bottom": 0, "_z": 3.7, "_width": 2.0 },
+    { "_piece": "hearth", "_file": "castle-tavern-hearth__ai_v1.png", "_x": -3.8, "_bottom": 0, "_z": 3.6, "_width": 2.6 },
+    { "_piece": "barrel-pair", "_file": "castle-tavern-barrel-pair__ai_v1.png", "_x": -1.8, "_bottom": 0, "_z": 3.45, "_width": 1.5 },
+    { "_piece": "table", "_file": "castle-tavern-table__ai_v1.png", "_x": 0.0, "_bottom": 0, "_z": 3.35, "_width": 2.0 },
+    { "_piece": "bench", "_file": "castle-tavern-bench__ai_v1.png", "_x": -0.8, "_bottom": 0, "_z": 3.15, "_width": 1.6 },
+    { "_piece": "barrel", "_file": "castle-tavern-barrel__ai_v1.png", "_x": 1.4, "_bottom": 0, "_z": 3.45, "_width": 0.8 },
+    { "_piece": "stool-left", "_file": "castle-tavern-stool__ai_v1.png", "_x": 3.0, "_bottom": 0, "_z": 3.1, "_width": 0.7 },
+    { "_piece": "stool-right", "_file": "castle-tavern-stool__ai_v1.png", "_x": 4.2, "_bottom": 0, "_z": 3.1, "_width": 0.7 },
+    { "_piece": "bar-counter", "_file": "castle-tavern-bar-counter__ai_v1.png", "_x": 3.4, "_bottom": 0, "_z": 3.25, "_width": 3.2 },
     { "_piece": "door-frame-left", "_file": "castle-tavern-door-frame-left__ai_v1.png", "_x": -5.4, "_bottom": 0, "_z": -3.3, "_width": 1.8 },
     { "_piece": "door-frame-right", "_file": "castle-tavern-door-frame-right__ai_v1.png", "_x": 5.4, "_bottom": 0, "_z": -3.3, "_width": 1.8 }
   ]
@@ -1113,6 +1119,7 @@ Expected: `CastleTavernKit: 12 cards and a floor -> Assets/_BattleBomb/Prefabs/R
     `shadowCastingMode == Off`.
   - The floor's rotation is `(90, 0, 0)`.
   - The back wall's scale is `(13, 8.67, 1)` ± 0.01.
+  - The floor's position is `(0, 0.002, 0.3)` and its scale `(10, 7, 1)`.
 - [ ] **Step 5: Check that no scene was dirtied:** `SceneManager.GetActiveScene().isDirty` is false.
 - [ ] **Step 6: Run EditMode;** it is unchanged and green.
 - [ ] **Step 7: DONE** with these paths:
@@ -1143,8 +1150,8 @@ Room B widens to the right, so no arena moves.
 |---|---|---|---|
 | Room B | position x | 33 | **35** (spans 30–40) |
 | Room B | `_halfWidth` | 3 | **5** |
-| Room B | `_chestOffset` | (−2.5, 0, 1.5) | **(−2.6, 0, 1.8)**, in front of the hearth |
-| Room B | `_shopkeeperOffset` | (2.5, 0, 1.5) | **(2.6, 0, 2.8)**, behind the bar (the counter is at z 2.2) |
+| Room B | `_chestOffset` | (−2.5, 0, 1.5) | **(−4.0, 0, 1.6)**, front left by the hearth, as in frame C |
+| Room B | `_shopkeeperOffset` | (2.5, 0, 1.5) | **(3.4, 0, 3.45)**, behind the bar (the counter is at z 3.25); his reach (1.6) still covers a player at the band's back edge |
 | Room B | `_dummyOffset`, `_respawnOffset` | unchanged | unchanged |
 | Exit | position x | 36 | **40** |
 | Ground | position x / scale x | 14 / 44 | **16 / 48** (spans −8 to 40) |
@@ -1161,8 +1168,8 @@ var room = Find("Room B"); var exit = Find("Exit"); var ground = Find("Ground");
 room.transform.position = new UnityEngine.Vector3(35f, 0f, 0f);
 var so = new UnityEditor.SerializedObject(room.GetComponent<BattleBomb.Gameplay.World.Markers.CheckpointRoomMarker>());
 so.FindProperty("_halfWidth").floatValue = 5f;
-so.FindProperty("_chestOffset").vector3Value = new UnityEngine.Vector3(-2.6f, 0f, 1.8f);
-so.FindProperty("_shopkeeperOffset").vector3Value = new UnityEngine.Vector3(2.6f, 0f, 2.8f);
+so.FindProperty("_chestOffset").vector3Value = new UnityEngine.Vector3(-4.0f, 0f, 1.6f);
+so.FindProperty("_shopkeeperOffset").vector3Value = new UnityEngine.Vector3(3.4f, 0f, 3.45f);
 so.ApplyModifiedPropertiesWithoutUndo();
 exit.transform.position = new UnityEngine.Vector3(40f, 0f, 0f);
 ground.transform.position = new UnityEngine.Vector3(16f, -0.5f, 0f);
@@ -1192,6 +1199,8 @@ write silently failed: redo it, and never trust the return value.
   - **EditMode:** full suite, green. StageSceneAcceptanceTests covers the kit's components.
   - **PlayMode:** full suite, green, run async. ChapterLoopSmokeTests and the online smoke tests
     walk this stage with two players.
+  - **The shop opens from the floor:** by eval, put a player at (38.4, 0, 2.9), in front of the bar,
+    and check the shopkeeper is in its reach. If it isn't, move the shopkeeper forward, never the bar.
   - **If a test assumed Room B's old bounds or the exit at 36,** fix the test's assumption, not
     the room. Name each one in the DONE.
 - [ ] **Step 4: DONE** with `FixtureStage1.unity`, plus any test it had to fix (subject: "Tavern

@@ -33,10 +33,9 @@ go to the address a message came from.
 What is waiting on Michael, in priority order.
 
 0. **Open Unity** (BattleBomb, 6000.5.8f1): the Builder is blocked on it for 104. If its tools don't appear, press Reconnect on unity-editor-mcp in the Builder session.
-0b. **Tavern pilot: run frame C** (`ArtSource/GPT_PROMPTS.md` step 28). It edits frame A: the haze
-   is removed, and the knights, barkeep, chest and dummy are outlined. Run it in the ChatGPT chat that
-   made A, or attach `tavern-frame-a.png`. Save it as `tavern-frame-c.png` in `ArtSource/_raw/`, or
-   paste it here.
+0b. **Tavern pilot: run the five room pieces** (`ArtSource/GPT_PROMPTS.md` steps 29–33), in one
+   ChatGPT chat with `tavern-frame-c.png` attached. Save the downloads into `ArtSource/_raw/`; any
+   filename is fine, because the orchestrator recognises each piece. Frame C is approved (2026-12-03).
    Plan: `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
@@ -62,7 +61,7 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    gameplay; the prelude is M10's opening). Stands at question 2b (tone); ten drafts to choose from.
 6. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
    — the second overwrites the first. Stop equal picks at character select, or save per seat?
-7. **The ChatGPT image prompts:** steps 1–27 done. 28 is tavern frame C (item 0b). The music is
+7. **The ChatGPT image prompts:** steps 1–28 done. 29–33 are the tavern's room pieces (item 0b). The music is
    on hold until the story is finished.
 8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
    volume, damage-number and controls-view settings; "sack full" on the loot card; white-hot crit
@@ -380,6 +379,9 @@ None.
 
 ## Log
 
+- 2026-12-03 — **Tavern frame C approved** ("the correct direction, obviously not final"). Room-piece
+  prompts written from it (GPT steps 29–33). Layout re-measured off the frame, with all furniture behind
+  the walkable band so nobody walks through the bar. Interior style block in the bible §9.
 - 2026-12-03 — Builder READY TO COMPACT (resume point in builder.md: tavern 10–12 on CONTINUE, 105 on
   QUIET). Every lane is idle; the tavern waits on Michael's frames A and B.
 - 2026-12-03 — Tavern Task 9 committed (RoomKitLayout; EditMode 852). Corrected the Builder's and the

@@ -247,6 +247,21 @@ the game's bold-outlined characters and with no black outlines, so the character
 shadows stand out.
 ```
 
+### The interior style block (paste verbatim into every interior prompt)
+From the castle tavern pilot (frame C, approved by Michael 2026-12-03). It has no glow and no haze, the
+room is unoutlined, and only the things a player can touch are outlined (D16).
+```
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+```
+
 ### The output line (paste verbatim, choosing the size)
 ```
 Output: a single image, [portrait 1024x1536 | square 1024x1024], transparent background, the whole

@@ -41,3 +41,4 @@ music/boss-temp,Boss loop placeholder (temporary),music,briefed,,,,,,,audio/musi
 music/sting-stage-clear,Sting: stage clear (temporary),music,briefed,,,,,,,audio/music/brief.md,Temporary placeholder; remade in the final music tool before shipping.
 music/sting-wipe,Sting: wipe (temporary),music,briefed,,,,,,,audio/music/brief.md,Temporary placeholder; remade in the final music tool before shipping.
 music/sting-level-up,Sting: level up (temporary),music,briefed,,,,,,,audio/music/brief.md,Temporary placeholder; remade in the final music tool before shipping.
+reference/castle-tavern-frame,Castle tavern style frame,reference,ai-draft,reference/castle-tavern-frame/AI,,,,ChatGPT images,2026-12-03,environments/castle-tavern/brief.md,"Never ships. Frame C (an edit of A), approved by Michael 2026-12-03; attached to every tavern piece."

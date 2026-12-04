@@ -170,3 +170,135 @@ shelves and doorways) keeps no black outlines.
 
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
+
+## Michael approved frame C (2026-12-03)
+
+"The correct direction, obviously not final." It is attached to every piece below, which is drawn
+to match it: three windows, the ceiling beams, logs in the fireplace, a pair of barrels, the dressed
+table, and stools at the bar. The fire and the candle flames are left out of the paint, because the
+game adds them as effects in part 3.
+
+## 4. Back wall (landscape 1536×1024)
+
+**Attach:** tavern frame C (`tavern-frame-c.png`)
+
+```
+The back wall of the storybook castle tavern in the attached image, painted flat-on as one wide
+wall section for a side-scrolling game, with nothing in front of it: the same lavender-grey stone
+blocks, three round-topped windows showing a deep-blue night sky with a distant castle skyline, two
+plain hanging banners (one blue, one red) with no symbols or writing, two wall sconces holding
+unlit candles with no flames, and the chunky curved timber ceiling beams across the top. No
+fireplace, no furniture, no shelves, no floor, no people. The wall fills the whole image from edge
+to edge.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, no text, no watermark, no border.
+```
+
+## 5. Floor (square 1024×1024)
+
+**Attach:** tavern frame C (`tavern-frame-c.png`)
+
+```
+A seamless, tileable wooden floor texture seen from directly above, for the walkable floor of a
+side-scrolling game: wide, light, honey-coloured planks running left to right, painted in a few
+large, clean shapes of flat colour with gentle painted edges, evenly lit, LOW contrast. No dark
+gaps, knots, nails, stains, rugs or shadows, so a character's dark shadow on it is always the
+darkest thing in view. The left edge must continue seamlessly into the right edge, and the top
+into the bottom.
+Match the colour of the floor planks in the attached image, but lighter and calmer.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, square 1024x1024, no text, no watermark, no border.
+```
+
+## 6. Furniture sheet A (landscape 1536×1024)
+
+**Attach:** tavern frame C (`tavern-frame-c.png`)
+
+```
+Four separate pieces of tavern furniture from the attached image, each alone in its own quarter of
+the image with clear empty space around it, on a transparent background, each drawn straight-on
+from the front as the game's side view sees it: (1) top left: the long curved wooden bar counter;
+(2) top right: the tall wooden shelf unit of mugs and coloured bottles, with its curved top, that
+stands behind the bar; (3) bottom left: the big rounded stone fireplace with its chimney, with a
+few logs in the firebox and no flames; (4) bottom right: the pair of chunky barrels, one just
+behind and beside the other. No floor, no wall, no people, no painted shadows under them.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no watermark, no border.
+```
+
+## 7. Furniture sheet B (landscape 1536×1024)
+
+**Attach:** tavern frame C (`tavern-frame-c.png`)
+
+```
+Four separate pieces of tavern furniture from the attached image, each alone in its own quarter of
+the image with clear empty space around it, on a transparent background, each drawn straight-on
+from the front as the game's side view sees it: (1) top left: the round wooden table with a jug,
+two mugs and a candle with no flame on it; (2) top right: the long wooden bench; (3) bottom left: a
+single chunky barrel; (4) bottom right: a round wooden bar stool. No floor, no wall, no people, no
+painted shadows under them.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no watermark, no border.
+```
+
+## 8. Door frames (square 1024×1024)
+
+**Attach:** tavern frame C (`tavern-frame-c.png`)
+
+```
+Two separate doorway frames from the left and right edges of the tavern room in the attached image,
+side by side with clear space between them, on a transparent background: (1) on the left, the
+room's left doorway: the tall chunky timber post and the curved timber arch above it, open, with no
+door; (2) on the right, the matching right doorway. They are close to the camera, so they are a
+little darker, larger and simpler than the rest of the room, drawn as a few bold shapes.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, square 1024x1024, transparent background, both frames whole, no text, no
+watermark, no border.
+```

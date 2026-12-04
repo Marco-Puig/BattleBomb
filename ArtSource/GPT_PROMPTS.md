@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 27 of 35. Next: step 28, Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)** (Castle tavern pilot).
+**Done: 28 of 40. Next: step 29, Back wall (landscape 1536×1024)** (Castle tavern pilot).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
@@ -37,14 +37,19 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 25. Batch C: pet and trinkets (3 icons)
 - ✓ 26. Tavern frame A: the room without outlines (landscape 1536×1024)
 - ✓ 27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
-- ▶ 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
--   29. Title theme (`music/title-theme`)
--   30. Checkpoint room (`music/checkpoint-room`)
--   31. Stage loop (`music/stage-fixture`)
--   32. Boss loop, placeholder (`music/boss-temp`)
--   33. Sting: stage clear (`music/sting-stage-clear`)
--   34. Sting: wipe (`music/sting-wipe`)
--   35. Sting: level up (`music/sting-level-up`)
+- ✓ 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
+- ▶ 29. Back wall (landscape 1536×1024)
+-   30. Floor (square 1024×1024)
+-   31. Furniture sheet A (landscape 1536×1024)
+-   32. Furniture sheet B (landscape 1536×1024)
+-   33. Door frames (square 1024×1024)
+-   34. Title theme (`music/title-theme`)
+-   35. Checkpoint room (`music/checkpoint-room`)
+-   36. Stage loop (`music/stage-fixture`)
+-   37. Boss loop, placeholder (`music/boss-temp`)
+-   38. Sting: stage clear (`music/sting-stage-clear`)
+-   39. Sting: wipe (`music/sting-wipe`)
+-   40. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -817,10 +822,10 @@ shadows still stand out.
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
 
-### ▶ NEXT: 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
+### ✓ 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
 
 - **Attach:** tavern frame A (`tavern-frame-a.png`), or ask in the same ChatGPT chat that made it
-- **Save as:** `tavern-frame-c.png` in `ArtSource/_raw/`
+- **Save as:** `tavern-frame-c.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -840,13 +845,148 @@ shelves and doorways) keeps no black outlines.
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
 
+### ▶ NEXT: 29. Back wall (landscape 1536×1024)
+
+- **Attach:** tavern frame C (`tavern-frame-c.png`)
+- **Save as:** `back-wall.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+The back wall of the storybook castle tavern in the attached image, painted flat-on as one wide
+wall section for a side-scrolling game, with nothing in front of it: the same lavender-grey stone
+blocks, three round-topped windows showing a deep-blue night sky with a distant castle skyline, two
+plain hanging banners (one blue, one red) with no symbols or writing, two wall sconces holding
+unlit candles with no flames, and the chunky curved timber ceiling beams across the top. No
+fireplace, no furniture, no shelves, no floor, no people. The wall fills the whole image from edge
+to edge.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, no text, no watermark, no border.
+```
+
+### 30. Floor (square 1024×1024)
+
+- **Attach:** tavern frame C (`tavern-frame-c.png`)
+- **Save as:** `floor.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+A seamless, tileable wooden floor texture seen from directly above, for the walkable floor of a
+side-scrolling game: wide, light, honey-coloured planks running left to right, painted in a few
+large, clean shapes of flat colour with gentle painted edges, evenly lit, LOW contrast. No dark
+gaps, knots, nails, stains, rugs or shadows, so a character's dark shadow on it is always the
+darkest thing in view. The left edge must continue seamlessly into the right edge, and the top
+into the bottom.
+Match the colour of the floor planks in the attached image, but lighter and calmer.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, square 1024x1024, no text, no watermark, no border.
+```
+
+### 31. Furniture sheet A (landscape 1536×1024)
+
+- **Attach:** tavern frame C (`tavern-frame-c.png`)
+- **Save as:** `props-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+Four separate pieces of tavern furniture from the attached image, each alone in its own quarter of
+the image with clear empty space around it, on a transparent background, each drawn straight-on
+from the front as the game's side view sees it: (1) top left: the long curved wooden bar counter;
+(2) top right: the tall wooden shelf unit of mugs and coloured bottles, with its curved top, that
+stands behind the bar; (3) bottom left: the big rounded stone fireplace with its chimney, with a
+few logs in the firebox and no flames; (4) bottom right: the pair of chunky barrels, one just
+behind and beside the other. No floor, no wall, no people, no painted shadows under them.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no watermark, no border.
+```
+
+### 32. Furniture sheet B (landscape 1536×1024)
+
+- **Attach:** tavern frame C (`tavern-frame-c.png`)
+- **Save as:** `props-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+Four separate pieces of tavern furniture from the attached image, each alone in its own quarter of
+the image with clear empty space around it, on a transparent background, each drawn straight-on
+from the front as the game's side view sees it: (1) top left: the round wooden table with a jug,
+two mugs and a candle with no flame on it; (2) top right: the long wooden bench; (3) bottom left: a
+single chunky barrel; (4) bottom right: a round wooden bar stool. No floor, no wall, no people, no
+painted shadows under them.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no watermark, no border.
+```
+
+### 33. Door frames (square 1024×1024)
+
+- **Attach:** tavern frame C (`tavern-frame-c.png`)
+- **Save as:** `door-frames.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+Two separate doorway frames from the left and right edges of the tavern room in the attached image,
+side by side with clear space between them, on a transparent background: (1) on the left, the
+room's left doorway: the tall chunky timber post and the curved timber arch above it, open, with no
+door; (2) on the right, the matching right doorway. They are close to the camera, so they are a
+little darker, larger and simpler than the rest of the room, drawn as a few bold shapes.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, square 1024x1024, transparent background, both frames whole, no text, no
+watermark, no border.
+```
+
 ---
 
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 29. Title theme (`music/title-theme`)
+### 34. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -863,7 +1003,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 30. Checkpoint room (`music/checkpoint-room`)
+### 35. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -879,7 +1019,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 31. Stage loop (`music/stage-fixture`)
+### 36. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -896,7 +1036,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 32. Boss loop, placeholder (`music/boss-temp`)
+### 37. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -912,7 +1052,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 33. Sting: stage clear (`music/sting-stage-clear`)
+### 38. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -926,7 +1066,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 34. Sting: wipe (`music/sting-wipe`)
+### 39. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -940,7 +1080,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 35. Sting: level up (`music/sting-level-up`)
+### 40. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

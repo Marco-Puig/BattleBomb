@@ -14,7 +14,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 | Builder | Builder | working (2026-12-03, overnight) | The overnight queue N2–N8: the room's life, the stand-ins, the hero puppet, impact weight, sword trails, Fire's cast, Ice's spike wave | 105: Michael and Marco's sitting (QUIET when it starts) |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
-| Art | Art | working (2026-12-03, overnight) | Cut tools ready (fbf097e). On CONTINUE: sort, cut and report the morning batch (GPT steps 34–41, 861f49e). Music on hold, now 42–48 | Michael: run GPT steps 34–41 |
+| Art | Art | idle — READY TO COMPACT (2026-12-03) | Cut tools ready (fbf097e); wall extension and candle prompt (ac485d5). On CONTINUE: sort, cut and report the morning batch (GPT steps 34–42). Music on hold, now 43–49 | Michael: run GPT steps 34–42 |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies
@@ -378,6 +378,7 @@ None.
 
 ## Log
 
+- 2026-12-03 — Art: wall extension GPT step 42 and the candle flame rewording committed (ac485d5). Art READY TO COMPACT.
 - 2026-12-03 — N2 committed (8977a20): the tavern's fire, candles and dust, plus the layout tuning. N2b next: camera
   distance 14 → 10 (orchestrator's call, flagged for Michael) and the floor's tone. Art CONTINUE: wall extension prompt, candle check.
 - 2026-12-03 — Art cut tools committed (fbf097e). Art READY TO COMPACT; resume steps in art.md (uncommitted).

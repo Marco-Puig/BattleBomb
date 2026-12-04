@@ -118,8 +118,7 @@ briefs and the generator. **COMMITTED 861f49e.**
 - Manifest: 49 rows, adding `effect/tavern` and `effect/coins`.
 - The pipeline log has a line for the batch.
 
-**Then two jobs from the Builder's N2 (orchestrator's CONTINUE, 2026-12-03; DONE sent, not yet
-committed):**
+**Then two jobs from the Builder's N2 (orchestrator's CONTINUE, 2026-12-03; COMMITTED ac485d5):**
 - **Step 42, the wall extension** (`environments/castle-tavern/brief.md` §9): a plain stretch of
   the back wall that repeats left to right, for either side of it. Past the wall's ends the camera
   showed grey sky. The brief carries a `layout.json` note for the Builder.
@@ -448,6 +447,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-03 — Morning batch COMMITTED 861f49e. Cut tools readied: cut_parts skins (barkeep), cut_sheets tavern/coins/ice-spikes jobs plus chest and dummy placement, the trail prep, 9 tests in `_tools/test_cutters.py` (14 with imgprep's, all green). The knight and all 72 existing cuts are byte-identical. Barkeep sheet C's cloth wording tightened (GPT step 38). Separate DONE sent; COMMITTED fbf097e.
 - 2026-12-03 — PREPARE TO COMPACT: resume steps written into Next steps 1 (uncommitted; the orchestrator commits them with the next DONE). Idle until CONTINUE.
 - 2026-12-03 — CONTINUE (Builder's N2): wall extension briefed as GPT step 42 (music now 43–49), its prep and `imgprep.loop_cut` with 3 tests (17 green); step 39's candle flame revised and its stand-in copied into ArtSource; manifest, pipeline log and resume steps updated; DONE sent.
+- 2026-12-03 — COMMITTED ac485d5 (wall extension, candle flame). READY TO COMPACT acknowledged; idle until CONTINUE once steps 34–42 are saved.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

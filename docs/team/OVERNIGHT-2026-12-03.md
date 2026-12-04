@@ -82,3 +82,6 @@ Every decision below can be undone; say the word and it goes back.
   dust drifting under the windows, and a warm glow on the walls. The furniture is about a third
   bigger (the table at a hero's waist, the bar at his chest), the door frames stand at the wall's
   ends, and the floor no longer runs into the next stage. Tests: EditMode 855, PlayMode 136.
+- ac485d5: GPT step 42, the wall extension, with a script that lines it up with the back wall and
+  hides the join in the mortar. Step 39's candle flame is reworded so it still reads at candle size.
+  Your morning ChatGPT list is now steps 34–42.

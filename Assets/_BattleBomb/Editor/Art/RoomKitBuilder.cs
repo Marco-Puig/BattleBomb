@@ -1,0 +1,156 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace BattleBomb.Editor.Art
+{
+    /// <summary>
+    /// Builds a room kit prefab from its layout JSON (the tavern pilot, spec 2026-12-03): one
+    /// lit, alpha-clipped quad per drawing, plus a tiled floor. Re-run it whenever a drawing or
+    /// the layout changes; the prefab keeps its GUID, so a placed kit updates in place.
+    /// </summary>
+    public static class RoomKitBuilder
+    {
+        public const string TavernLayout = "ArtSource/environments/castle-tavern/layout.json";
+
+        [MenuItem("BattleBomb/Art/Rebuild castle tavern kit")]
+        private static void RebuildTavern() => Debug.Log(Build(TavernLayout));
+
+        /// <summary>Builds the kit described at <paramref name="layoutPath"/> (relative to the project folder).</summary>
+        public static string Build(string layoutPath)
+        {
+            string project = Path.GetDirectoryName(Application.dataPath);
+            RoomKitLayout layout = RoomKitLayout.Parse(File.ReadAllText(Path.Combine(project, layoutPath)));
+            AssetDatabase.Refresh();
+            EnsureFolder(layout.MaterialFolder);
+            EnsureFolder(Path.GetDirectoryName(layout.PrefabPath).Replace('\\', '/'));
+
+            Scene stage = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var root = new GameObject(layout.Kit);
+                SceneManager.MoveGameObjectToScene(root, stage);
+
+                foreach (RoomKitCard card in layout.Cards)
+                {
+                    Texture2D texture = ImportTexture(layout.ArtFolder + "/" + card.File, TextureWrapMode.Clamp);
+                    Vector3 scale = RoomKitLayout.CardScale(card.Width, texture.width, texture.height);
+                    GameObject quad = Quad(root.transform, card.Piece,
+                        MaterialFor(layout, card.Piece, texture, true, Vector2.one));
+                    quad.transform.localPosition = RoomKitLayout.CardCentre(card, scale);
+                    quad.transform.localScale = scale;
+                }
+
+                string floorNote = string.Empty;
+                if (layout.Floor != null && !string.IsNullOrEmpty(layout.Floor.File))
+                {
+                    Texture2D texture = ImportTexture(layout.ArtFolder + "/" + layout.Floor.File, TextureWrapMode.Repeat);
+                    GameObject floor = Quad(root.transform, "floor",
+                        MaterialFor(layout, "floor", texture, false, RoomKitLayout.FloorTiling(layout.Floor)));
+                    floor.transform.localPosition = new Vector3(0f, 0.002f, layout.Floor.Z);
+                    floor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    floor.transform.localScale = new Vector3(layout.Floor.Width, layout.Floor.Depth, 1f);
+                    floorNote = " and a floor";
+                }
+
+                PrefabUtility.SaveAsPrefabAsset(root, layout.PrefabPath, out bool saved);
+                AssetDatabase.SaveAssets();
+                return saved
+                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote} -> {layout.PrefabPath}"
+                    : $"{layout.Kit}: FAILED to save {layout.PrefabPath}";
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(stage);
+            }
+        }
+
+        private static Texture2D ImportTexture(string assetPath, TextureWrapMode wrap)
+        {
+            if (!(AssetImporter.GetAtPath(assetPath) is TextureImporter importer))
+            {
+                throw new FileNotFoundException(
+                    $"No texture at {assetPath}. Run prepare.py --unity first.", assetPath);
+            }
+
+            // A drawing keeps its own size: scaled to a power of two, its width and height would no
+            // longer give the card its shape.
+            if (importer.textureType != TextureImporterType.Default || !importer.alphaIsTransparency ||
+                importer.wrapMode != wrap || importer.maxTextureSize != 2048 || !importer.mipmapEnabled ||
+                importer.npotScale != TextureImporterNPOTScale.None)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaIsTransparency = true;
+                importer.wrapMode = wrap;
+                importer.maxTextureSize = 2048;
+                importer.mipmapEnabled = true;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.sRGBTexture = true;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+        }
+
+        private static Material MaterialFor(RoomKitLayout layout, string name, Texture2D texture, bool cutout, Vector2 tiling)
+        {
+            string path = $"{layout.MaterialFolder}/{name}.mat";
+            Shader shader = Shader.Find(layout.Unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.shader = shader;
+            material.SetTexture("_BaseMap", texture);
+            material.SetTextureScale("_BaseMap", tiling);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetFloat("_Smoothness", 0f);
+            material.SetFloat("_AlphaClip", cutout ? 1f : 0f);
+            material.SetFloat("_Cutoff", 0.5f);
+            if (cutout)
+            {
+                material.EnableKeyword("_ALPHATEST_ON");
+                material.renderQueue = (int)RenderQueue.AlphaTest;
+            }
+            else
+            {
+                material.DisableKeyword("_ALPHATEST_ON");
+                material.renderQueue = -1;
+            }
+
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static GameObject Quad(Transform parent, string name, Material material)
+        {
+            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = name;
+            Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetParent(parent, false);
+            var renderer = quad.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = true;
+            return quad;
+        }
+
+        private static void EnsureFolder(string folder)
+        {
+            if (AssetDatabase.IsValidFolder(folder))
+            {
+                return;
+            }
+
+            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
+        }
+    }
+}

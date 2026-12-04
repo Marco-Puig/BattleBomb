@@ -72,7 +72,74 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
 3. **The scratchpad** is `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad`. If a restart wipes
    it, rebuild it from the transcript, as at 104.
 
+**OVERNIGHT QUEUE (orchestrator, 2026-12-03 night; Michael asleep).** After tavern 10–12. Each item its own DONE; the
+orchestrator commits between them. I hold the sim all night; QUIET off. Michael: "fine with you experimenting … directions,
+options, how things interact, the more animated fireball and sword impacts"; "If you have questions try to implement the
+best two options and decide"; "Castle crashers style gameplay with dungeon defenders loot and art that is a mix of both";
+"a lot of progress … so the game looks and feels more polished for at least the tavern."
+- Where two approaches are plausible, try both cheaply, pick one, give choice + reason in the DONE. Missing drawing →
+  stand-in, tell the orchestrator. Fast motion → Michael's checklist. Rules unchanged: EditMode + async PlayMode, two
+  players, online guests see the same.
+- Art staged (PNG only; copy into `Assets/_BattleBomb/Art/...` mirroring ArtSource paths, never with .meta):
+  `ArtSource/rig/hero-template/AI/` (Templar parts; pivots/joints/layers in `docs/art/HERO_TEMPLATE.md` §3–§6);
+  `ArtSource/effects/{fire,melee,ice,earth,air,feedback,loot}/AI/` (49, EFFECTS.md §6); `ArtSource/props/chest/AI/chest-closed__ai_v0.png`;
+  `ArtSource/npcs/castle-barkeep/AI/castle-barkeep-framecut__ai_v0.png` (upper body); `effects/melee/AI/melee-slash-strip__proc_v0.png`,
+  `melee-slash-mask__proc_v0.png`; `effects/tavern/AI/tavern-dust-mote__proc_v0.png`.
+- **Task 12 addition:** the wide shot twice, `_unlit` false and true.
+- **N2 room's life:** layout `_effects: [{_prefab,_x,_y,_z}]` instanced as kit children + EditMode parse test. Prefabs in
+  `Prefabs/Effects/Tavern/`: HearthFire (tongues squash wide at birth, stretch as they rise; embers fall under gravity;
+  flicker light via particle Lights module), Candle (small tongue + gentle flicker), DustMotes (pale specks drifting in window
+  light, fading). Lights cast no shadows. Starts (kit space, measure/correct): firebox (−3.8,0.45,3.55); sconces (−3.2,3.9,3.8),
+  (1.46,3.9,3.8); table candle (0.05,1.0,3.3); windows x ≈ −3.6, 0.0, 4.4, y ≈ 4.4. Stage-scene components only.
+- **N3 chest + barkeep interim:** Presentation visual on Chest.prefab and Shopkeeper.prefab (sprite allowed). Chest ≈1.0 u
+  wide; barkeep head ≈ hero head height behind bar. Chest squash-pop on open/close (y .85→1.12→settle) from
+  `ScreenChanged(seat, kind, open)`. Barkeep: breathing bob; greet hop when a player comes in reach; happy bounce on a sale (add
+  a read-only Gameplay sale signal seen by guests if none; defer if large).
+- **N4 hero puppet (D47):** procedural transform puppet, no skinning. Templar parts per HERO_TEMPLATE as the Player's
+  Presentation visual; hide the capsule. Idle breathing; run legs/arms/bob; jump stretch, land squash; attacks lean back through
+  startup, snap forward on active, head-attack; hurt head-hurt + recoil; downed head-ko; charge lean + tremble. Facing flips;
+  keep the hard grounded shadow. Sword in front hand (look in `Assets/_BattleBomb/Art/Templar Knight/`, else stand-in); weapon tip
+  transform for N6. Both seats and the online guest identical.
+- **N5 impact weight:** `HitstopSteps` on `HitEvent` and Core/Net `HitRecord` (protocol 10, codec round-trip test).
+  Presentation ImpactFx from `HitLanded`: spark (hit-light 1–2, hit-heavy ≥3, hit-crit) popping 0.6→1.25→1.0 over ~0.1 s;
+  debris sparks fall; target squash-punch along hit dir; camera shake only hitstop ≥3 or crit, ≤0.2 s; shove → dust puff;
+  DoT tick → tiny spark. Must feel good on the tavern dummy.
+- **N6 sword trails** (EFFECTS "Weapon trails", 5 steps): N4 tip path → strip to hilt, alpha fades at tail, slash strip ×
+  panning mask; shown reach = sim (1.6 light, 2.0 heavy).
+- **N7 fire's cast with weight** (EFFECTS "Fire's cast is not a fireball"): lean back through 10-step windup, forward on
+  release; tongues erupt along the 3.2 u line replacing CastTell's fire placeholder (squash then stretch); embers fall; hits via N5.
+- **N8 (stretch) ice spike wave** (EFFECTS eight beats), ice shards as stand-in spikes.
+- Each: DONE with paths, test counts, decisions + reasons; screenshots to `docs/art/pilot/`; checklist lines for fast motion.
+
 **Castle tavern pilot, part 1** (`docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`):
+- **CONTINUE for Tasks 10–12 (2026-12-03, orchestrator at `uds:\.\pipe\LOCAL\cc-msg-3c0d659fca7b6748ce7c5e1820fc123c`).**
+  The 12 drafts are in (966eca9). Goal: checkpoint 2. One DONE at the end with exact paths; the screenshots go to
+  `docs/art/pilot/`, uncommitted. The DONE tells Michael the quickest way to Room B: no dev shortcut exists, so clear 2
+  arenas (Arena 0, Room A, Arena 1, then Room B), or open `Scenes/Stages/FixtureStage1` and look in the Scene view.
+- **Task 10 built (2026-12-03).** `RoomKitBuilder.cs` and `layout.json` lifted byte for byte from the plan
+  (`scratchpad/t10_write.py`).
+  - **Premise defect, fixed red first:** the drafts import with `nPOTScale: ToNearest`, so `texture.width/height` were
+    powers of two and every card took the wrong shape. The plan's read-back failed at back wall (13, 6.5, 1).
+    `ImportTexture` now also forces `npotScale = None`. Read-back (`scratchpad/t10_readback.cs`) PASS: 13 children,
+    shapes match the drawings, back wall (13, 8.67, 1), floor (0, 0.002, 0.3) / (10, 7, 1), no scene dirty.
+  - EditMode 852/852. `URPProjectSettings.asset` shows M with no content diff (URP re-saved it): not in the DONE.
+  - Opus review: nothing to fix before commit. Checked its two "worth doing now": the rebuild keeps the kit's root ID
+    (placed kit stays linked); on PC the NPOT drawings stay uncompressed (RGBA32/RGB24, ~20 MB for the room; even the
+    1536x1024 wall), so padding to multiples of 4 wouldn't fix it: an M9 pipeline decision, not a fix now.
+- **Task 11 built.** The plan's eval verbatim; read back from disk (Room B 35 / half 5 / offsets, Room A unchanged, Ground
+  16/48, Exit 40, kit under Room B, prefab GUID 694a7136…). EditMode 852/852; StageSceneAcceptance 7/7, mutation-proved
+  (an Animator on `barrel` → "barrel: Animator"; rebuilt to restore). PlayMode 136/136 async. No test needed changing.
+- **Task 12 shots (2026-12-03 night).** Gameplay played alone (no session → SaveService inactive, so no save written):
+  spawns off, devices off, the tests' `ScriptedCommandSource` attached by reflection, players moved with `PlaceAt`
+  between gate events (the wave count was stuck after I destroyed live enemies: counted down with `Run.OnEnemyDied`).
+  P2 had been downed before I took over: `ResetForAttempt`. Shop opened from the floor at (38.4, 0, 2.9) by a Light
+  press through the pipe; Back closed it. A temporary `WideShot` camera for the wide pair; lit and unlit by flipping
+  `_unlit` and rebuilding, then restored (the materials restored byte-identical from `scratchpad/t12mat`).
+  - Trap: `capture_game_view` roots `save_path` at `Assets/` and refuses `..`: shots land in `Assets/docs/...`; copy them
+    out and `AssetDatabase.DeleteAsset("Assets/docs")`.
+  - Seen: unlit floor loses the players' shadows; no orange fringe; the shopkeeper capsule pokes through the bar card
+    (N3's flat barkeep fixes it); Room B spawned no training dummy (two dummies at x 14): check in N3/N5.
+  - Final EditMode 852/852. DONE for 10–12 sent; then N2 (its builder/layout edits wait for COMMITTED).
 - **Task 9 (RoomKitLayout): COMMITTED `d527587` (2026-12-03).**
   - Built verbatim from the plan's two code blocks.
   - Red step: CS0234, because the `using BattleBomb.Editor.Art` line fails before the type does.

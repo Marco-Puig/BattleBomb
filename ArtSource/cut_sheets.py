@@ -62,6 +62,19 @@ JOBS += [
 ]
 FILLS = {'icons': 0.80}
 
+# The tavern's furniture is placed in the world by size (layout.json), so its pieces are saved
+# trimmed to their solid edge: a canvas of None means "no canvas", and the bottom of the image is
+# where the piece stands on the floor.
+TAVERN = 'environments/castle-tavern/AI/castle-tavern-{}__ai_v1.png'
+JOBS += [
+    ('tavern/props-a', 'environments/castle-tavern/AI/_raw/props-a.png', 2, 2,
+     ['bar-counter', 'back-shelf', 'hearth', 'barrel-pair'], TAVERN, lambda piece: None),
+    ('tavern/props-b', 'environments/castle-tavern/AI/_raw/props-b.png', 2, 2,
+     ['table', 'bench', 'barrel', 'stool'], TAVERN, lambda piece: None),
+    ('tavern/door-frames', 'environments/castle-tavern/AI/_raw/door-frames.png', 2, 1,
+     ['door-frame-left', 'door-frame-right'], TAVERN, lambda piece: None),
+]
+
 # Held weapons sit on HERO_TEMPLATE §9's canvases with the grip on the pivot, not centred.
 # name: (output, canvas, pivot fraction from bottom-left, length along the long axis, grip rule)
 WEAPONS = {
@@ -126,6 +139,13 @@ def cut(sheet, cols, rows, names, rects=None):
     return pieces, warnings
 
 
+def solid(piece, at=128):
+    a = np.array(piece)
+    a[a[:, :, 3] < at] = 0
+    img = Image.fromarray(a)
+    return img.crop(img.getchannel('A').getbbox())
+
+
 def on_canvas(piece, size, fill=FILL):
     cw, ch = size
     scale = min(cw * fill / piece.width, ch * fill / piece.height)
@@ -181,5 +201,6 @@ if __name__ == '__main__':
         for name, piece in pieces.items():
             out = os.path.join(ROOT, pattern.format(name))
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            on_canvas(piece, canvas_for(name), FILLS.get(job.split('/')[0], FILL)).save(out)
+            size = canvas_for(name)
+            (solid(piece) if size is None else on_canvas(piece, size, FILLS.get(job.split('/')[0], FILL))).save(out)
         print('%-16s %d pieces%s' % (job, len(pieces), ''.join('\n   ! ' + w for w in warnings)))

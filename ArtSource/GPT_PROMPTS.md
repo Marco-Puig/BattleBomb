@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 28 of 40. Next: step 29, Back wall (landscape 1536×1024)** (Castle tavern pilot).
+**Done: 33 of 40. Next: step 34, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
@@ -38,12 +38,12 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 26. Tavern frame A: the room without outlines (landscape 1536×1024)
 - ✓ 27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
 - ✓ 28. Tavern frame C: A made crisp, with the touchable things outlined (edit of frame A)
-- ▶ 29. Back wall (landscape 1536×1024)
--   30. Floor (square 1024×1024)
--   31. Furniture sheet A (landscape 1536×1024)
--   32. Furniture sheet B (landscape 1536×1024)
--   33. Door frames (square 1024×1024)
--   34. Title theme (`music/title-theme`)
+- ✓ 29. Back wall (landscape 1536×1024)
+- ✓ 30. Floor (square 1024×1024)
+- ✓ 31. Furniture sheet A (landscape 1536×1024)
+- ✓ 32. Furniture sheet B (landscape 1536×1024)
+- ✓ 33. Door frames (square 1024×1024)
+- ▶ 34. Title theme (`music/title-theme`)
 -   35. Checkpoint room (`music/checkpoint-room`)
 -   36. Stage loop (`music/stage-fixture`)
 -   37. Boss loop, placeholder (`music/boss-temp`)
@@ -845,10 +845,10 @@ shelves and doorways) keeps no black outlines.
 Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
 ```
 
-### ▶ NEXT: 29. Back wall (landscape 1536×1024)
+### ✓ 29. Back wall (landscape 1536×1024)
 
 - **Attach:** tavern frame C (`tavern-frame-c.png`)
-- **Save as:** `back-wall.png` in `ArtSource/_raw/`
+- **Save as:** `back-wall.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -872,10 +872,10 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 ```
 
-### 30. Floor (square 1024×1024)
+### ✓ 30. Floor (square 1024×1024)
 
 - **Attach:** tavern frame C (`tavern-frame-c.png`)
-- **Save as:** `floor.png` in `ArtSource/_raw/`
+- **Save as:** `floor.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -899,10 +899,10 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, square 1024x1024, no text, no watermark, no border.
 ```
 
-### 31. Furniture sheet A (landscape 1536×1024)
+### ✓ 31. Furniture sheet A (landscape 1536×1024)
 
 - **Attach:** tavern frame C (`tavern-frame-c.png`)
-- **Save as:** `props-a.png` in `ArtSource/_raw/`
+- **Save as:** `props-a.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -927,10 +927,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 margin, nothing cropped, no text, no watermark, no border.
 ```
 
-### 32. Furniture sheet B (landscape 1536×1024)
+### ✓ 32. Furniture sheet B (landscape 1536×1024)
 
 - **Attach:** tavern frame C (`tavern-frame-c.png`)
-- **Save as:** `props-b.png` in `ArtSource/_raw/`
+- **Save as:** `props-b.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -954,10 +954,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 margin, nothing cropped, no text, no watermark, no border.
 ```
 
-### 33. Door frames (square 1024×1024)
+### ✓ 33. Door frames (square 1024×1024)
 
 - **Attach:** tavern frame C (`tavern-frame-c.png`)
-- **Save as:** `door-frames.png` in `ArtSource/_raw/`
+- **Save as:** `door-frames.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -986,7 +986,7 @@ watermark, no border.
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 34. Title theme (`music/title-theme`)
+### ▶ NEXT: 34. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

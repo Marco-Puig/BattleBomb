@@ -40,7 +40,7 @@ address (the address changes when this app restarts).
 
 ## Current state (2026-12-03)
 
-- **Michael is back after a break. Marco has stepped away**, and AI takes over his share. The repo
+- **Michael is back after a break. Marco has stepped back from building** (AI takes over his share) **but still tests** (Michael, 2026-12-03): 105 and 113 stay his sittings with Michael. The repo
   is still on Marco's account (board queue item 1). Lanes running after the app restart: Builder
   and World, both idle. Art and Netcode are not running. Nothing is woken until Michael says to
   resume.

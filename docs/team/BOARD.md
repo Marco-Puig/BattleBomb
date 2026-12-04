@@ -11,7 +11,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | idle (2026-12-03) | 104 committed (fae4157); tavern Task 9 committed. Tasks 10–12 wait on the 12 tavern drafts (CONTINUE then) | 105: Michael and Marco's sitting (QUIET when it starts) |
+| Builder | Builder | idle — READY TO COMPACT (2026-12-03) | 104 committed (fae4157); tavern Task 9 committed. Tasks 10–12 wait on the 12 tavern drafts (CONTINUE then) | 105: Michael and Marco's sitting (QUIET when it starts) |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped away, 2026-12-03) |
 | Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–27 are the tavern frames (the orchestrator runs the pilot); the music (28–34) is on hold until the story | Michael: music tool, pet direction, bible review; the World bible |
@@ -379,6 +379,8 @@ None.
 
 ## Log
 
+- 2026-12-03 — Builder READY TO COMPACT (resume point in builder.md: tavern 10–12 on CONTINUE, 105 on
+  QUIET). Every lane is idle; the tavern waits on Michael's frames A and B.
 - 2026-12-03 — Tavern Task 9 committed (RoomKitLayout; EditMode 852). Corrected the Builder's and the
   orchestrator's lane files: Marco stepped back from building but still tests, so 105 is still his
   sitting with Michael.

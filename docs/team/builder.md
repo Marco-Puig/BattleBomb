@@ -58,16 +58,32 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
 **104: COMMITTED `fae4157` (2026-12-03).** Final gates: EditMode 847/847, PlayMode 136/136, live check passed (see
 "104 FINISHED" below). The board carries its deferred items (`addea7b`).
 
+**RESUME POINT (at compact, 2026-12-03).** Idle; the sim is released and nothing is uncommitted.
+1. **Tavern pilot Tasks 10–12, on the orchestrator's CONTINUE.** The plan is
+   `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
+   - They need the 12 drafts in `Assets/_BattleBomb/Art/environments/castle-tavern/AI/`. Those come after Michael's
+     checkpoint 1, the five room prompts, and the orchestrator's image prep.
+   - Task 10: RoomKitBuilder and layout.json. Task 11: Room B widened, kit placed. Task 12: Michael's checkpoint 2.
+   - Premise-check the plan against the tree first. `BattleBomb.Editor` is now a real assembly (RoomKitLayout).
+2. **Task 105, on QUIET.** It's Michael and Marco's sitting: Marco stepped back from building but still tests
+   (Michael, 2026-12-03). At its ✋ points, run `eval_file` with `t96b_record.cs` and `t96b_read.cs` (scratchpad
+   below). Draft the close-out: the board's "105 close-out (from 104)" list and item 6 (each guest sale sends the
+   whole sack once).
+3. **The scratchpad** is `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad`. If a restart wipes
+   it, rebuild it from the transcript, as at 104.
+
 **Castle tavern pilot, part 1** (`docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`):
-- **Task 9 (RoomKitLayout): DONE sent 2026-12-03.**
+- **Task 9 (RoomKitLayout): COMMITTED `d527587` (2026-12-03).**
   - Built verbatim from the plan's two code blocks.
   - Red step: CS0234, because the `using BattleBomb.Editor.Art` line fails before the type does.
   - RoomKitLayoutTests 5/5; full EditMode 852/852.
   - It's the Editor assembly's first script: before it, Unity warned the asmdef had no scripts and compiled nothing.
 - **Tasks 10–12 wait** for the orchestrator's CONTINUE, once the 12 drafts are in
   `Assets/_BattleBomb/Art/environments/castle-tavern/AI/`.
-- **105 waits** for Michael to schedule his sitting. Marco stepped back from building but still tests (Michael, 2026-12-03), so it's still Michael and Marco's sitting. 104 (leaving, drops, open by default) is the last build task
-before the 105 sitting. The premise
+- **105 waits** for Michael to schedule his sitting. Marco stepped back from building but still tests (Michael,
+  2026-12-03), so it's still Michael and Marco's sitting.
+
+**104's premise check** (104 leaving, drops, open by default, was the last build task before the 105 sitting). The premise
 check found one broken anchor (102 moved the Net panel), duplicate usings, unmarked CRLF files and stale counts.
 The extra spec is `scratchpad/tasks/task104_extra.md`. It fixes the defects the sitting walks (C8, D2–D5) and the
 data-safety ones, each red first:

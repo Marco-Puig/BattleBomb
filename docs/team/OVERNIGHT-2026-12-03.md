@@ -59,6 +59,16 @@ Every decision below can be undone; say the word and it goes back.
      ChatGPT's own soft transparency is unreliable.
    - Ice's spike wave gets a full spike cluster for its peak, plus a pale crack on the floor.
 
+8. **The game camera moves closer: distance 14 → 10.** This is the biggest change you'll feel.
+   - Why: at 14, a hero fills about 14% of the screen's height. In frame C a hero fills about 26%,
+     and the Builder found the camera distance was the biggest gap between the game and the frame.
+   - 10 is a middle ground, with a hero at about 20%. Going all the way to 9 matches frame C but
+     leaves little warning of enemies coming from the sides.
+   - Players spreading apart still pull the camera out, as before.
+   - It's one number. Screenshots at 14, 10 and 9 are in `docs/art/pilot/`; say which you like.
+9. **The room gets a wall extension.** Past the back wall's ends the camera shows grey sky, so a
+   repeating stretch of the same stone wall joins the ChatGPT list.
+
 ## Changes, in commit order
 
 - 966eca9: the tavern's 12 room drafts in Unity.
@@ -66,3 +76,9 @@ Every decision below can be undone; say the word and it goes back.
 - bb6ec61: the tavern kit standing in Room B, which widens from 6 to 10 units; the chest and the
   shopkeeper move into it. Tests: EditMode 852, PlayMode 136, both green.
 - 861f49e: the morning ChatGPT batch, GPT steps 34–41, with a brief for each.
+- fbf097e: the scripts that cut your morning images into pieces, ready and tested before the
+  images exist, so they reach Unity the same morning.
+- 8977a20: the room comes alive: a flickering hearth fire with rising embers, three candles,
+  dust drifting under the windows, and a warm glow on the walls. The furniture is about a third
+  bigger (the table at a hero's waist, the bar at his chest), the door frames stand at the wall's
+  ends, and the floor no longer runs into the next stage. Tests: EditMode 855, PlayMode 136.

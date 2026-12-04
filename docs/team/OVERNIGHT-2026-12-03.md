@@ -1,0 +1,46 @@
+# Overnight, 2026-12-03 → 12-04: what changed and what was decided
+
+Michael, going to bed:
+- "I'm fine with you experimenting with many different things tonight, directions, options, how
+  things interact, the more animated fireball and sword impacts".
+- "If you have questions try to implement the best two options and decide".
+- "a lot of progress … so the game looks and feels more polished for at least the tavern".
+- "anything you decide needs a gpt rendered asset just add it to the gpt prompt list".
+
+Every decision below can be undone; say the word and it goes back.
+
+## Who is doing what
+
+| Lane | Tonight |
+|---|---|
+| Builder (holds Unity) | Tavern Tasks 10–12, then the queue N2–N8: the room's life, the chest, barkeep and dummy, the hero puppet, impact weight, sword trails, Fire's cast, and Ice's spike wave if time allows |
+| Art | The morning ChatGPT batch: the chest, the barkeep's parts, the dummy, the candle flame and dust, the sword-trail strip and mask, and the ice spikes |
+| Orchestrator | The stand-in art, the specs, the commits, and this log |
+
+## Decisions made tonight
+
+1. **The chest, the barkeep and the dummy have stand-ins cut out of frame C.**
+   - Why: they're outlined in the frame already, so the tavern can look like the frame tonight
+     instead of showing capsules.
+   - The barkeep is upper body only, which is all that shows behind the bar.
+   - The morning batch replaces them with proper drawings: the chest's lid can then open, and the
+     barkeep gets a full body on the hero rig.
+2. **Script-made stand-in textures** for the sword-trail strip, its mask, and a dust mote. ChatGPT
+   versions are in the morning batch.
+3. **The simulation says how heavy each hit is.**
+   - The hit event, and the copy sent to the online guest, now carry the hit's freeze time
+     (hitstop).
+   - Why: the effects rules give the biggest show (the flash and the camera shake) only to the
+     heaviest hits. Guessing weight on the visual side would make the host and the guest disagree.
+   - Cost: the online protocol goes to version 10.
+4. **The heroes become a cut-out puppet built from the knight parts,** animated by code from what
+   the simulation is doing: run, jump, swing, hurt, downed. It replaces the capsules.
+   - The full 2D Animation rig stays M9's job.
+   - Why: the parts already exist, and a puppet is the Castle Crashers look. It also gives the
+     sword a real tip to trace for the trails.
+5. **The tavern's furniture stands just behind the walkable floor,** so no one walks through the
+   bar.
+
+## Changes, in commit order
+
+- 966eca9: the tavern's 12 room drafts in Unity.

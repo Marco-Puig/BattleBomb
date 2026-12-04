@@ -11,7 +11,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | idle — READY TO COMPACT (2026-12-03) | 104 committed (fae4157); tavern Task 9 committed. Tasks 10–12 wait on the 12 tavern drafts (CONTINUE then) | 105: Michael and Marco's sitting (QUIET when it starts) |
+| Builder | Builder | working (2026-12-03) | Tavern Tasks 10–12: RoomKitBuilder, the kit in Room B, checkpoint 2's screenshots | 105: Michael and Marco's sitting (QUIET when it starts) |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped away, 2026-12-03) |
 | Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–27 are the tavern frames (the orchestrator runs the pilot); the music (28–34) is on hold until the story | Michael: music tool, pet direction, bible review; the World bible |
@@ -33,9 +33,8 @@ go to the address a message came from.
 What is waiting on Michael, in priority order.
 
 0. **Open Unity** (BattleBomb, 6000.5.8f1): the Builder is blocked on it for 104. If its tools don't appear, press Reconnect on unity-editor-mcp in the Builder session.
-0b. **Tavern pilot: run the five room pieces** (`ArtSource/GPT_PROMPTS.md` steps 29–33), in one
-   ChatGPT chat with `tavern-frame-c.png` attached. Save the downloads into `ArtSource/_raw/`; any
-   filename is fine, because the orchestrator recognises each piece. Frame C is approved (2026-12-03).
+0b. **Tavern pilot, checkpoint 2:** the Builder is putting the room into FixtureStage1's Room B. Michael
+   then looks at it in Unity, and at screenshots beside frame C, and gives feedback.
    Plan: `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
@@ -61,7 +60,7 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    gameplay; the prelude is M10's opening). Stands at question 2b (tone); ten drafts to choose from.
 6. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
    — the second overwrites the first. Stop equal picks at character select, or save per seat?
-7. **The ChatGPT image prompts:** steps 1–28 done. 29–33 are the tavern's room pieces (item 0b). The music is
+7. **The ChatGPT image prompts:** steps 1–33 done. The music (34–40) is on hold until the story. The music is
    on hold until the story is finished.
 8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
    volume, damage-number and controls-view settings; "sack full" on the loot card; white-hot crit
@@ -379,6 +378,10 @@ None.
 
 ## Log
 
+- 2026-12-03 — **Overnight push** (Michael asleep, autonomy granted): the Builder runs N2–N8 after tavern
+  Tasks 10–12; the Art lane writes the morning ChatGPT batch. Running record: `docs/team/OVERNIGHT-2026-12-03.md`.
+- 2026-12-03 — Tavern room pieces in, and 12 drafts prepped into Unity (966eca9). Builder sent CONTINUE on
+  Tasks 10–12.
 - 2026-12-03 — **Tavern frame C approved** ("the correct direction, obviously not final"). Room-piece
   prompts written from it (GPT steps 29–33). Layout re-measured off the frame, with all furniture behind
   the walkable band so nobody walks through the bar. Interior style block in the bible §9.

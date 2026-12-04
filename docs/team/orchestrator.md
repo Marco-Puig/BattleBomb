@@ -33,21 +33,29 @@ address (the address changes when this app restarts).
 
 | Lane | Last `from=` address | State |
 |---|---|---|
-| Builder | `uds:\\.\pipe\LOCAL\cc-msg-050c3caffa5d30adc66de58df9d80937` | **BLOCKED** (2026-12-03): 104 un-stashed, waiting on Unity being opened; running the Opus review meanwhile. Then the tavern pilot's Unity side |
-| Art | `uds:\\.\pipe\LOCAL\cc-msg-d1e3f618d64192f7034adc4fa072bc9d` | idle — READY TO COMPACT (9902064); send `CONTINUE` when the music tool, a pet direction, or the World bible lands |
-| Netcode | `uds:\\.\pipe\LOCAL\cc-msg-ca83eb67f92347f8af2eeeade5ea5050` | idle — READY TO COMPACT (Plan 3 5db14e6); on call for the Builder. At 114: apply Plan 2's and Plan 3's HANDOFF-M8 departures, CLAUDE.md layout line, ARCHITECTURE (Platform/Steam, PlatformRegistry, ILobbyService) |
-| World | `uds:\\.\pipe\LOCAL\cc-msg-727b6d4358334e882020a4df8ee0cfb5` | idle — READY TO COMPACT (e016a6f); at Q2b (tone); drafts 1–5 (a Claude session, at Michael's request) and 6–10 (Michael's own) pushed for him and Marco to choose from |
+| Builder | `uds:\\.\pipe\LOCAL\cc-msg-050c3caffa5d30adc66de58df9d80937` | **BLOCKED**, READY TO COMPACT (2026-12-04): Unity frozen behind the "Scene(s) Have Been Modified" dialog; Michael clicks Don't Save. Then N2b → N3 → N4 → N5 from its APPLY.md (resume point in builder.md, committed 2a70eda) |
+| Art | `uds:\\.\pipe\LOCAL\cc-msg-6896a1b71ea59a2896b2a69583b75adc` | working: the held-sword prompt (GPT step 43). Then idle until Michael saves steps 34–43 → CONTINUE |
+| Netcode | `uds:\\.\pipe\LOCAL\cc-msg-ca83eb67f92347f8af2eeeade5ea5050` | not running. On wake: N5 takes the protocol to 10. At 114: Plan 2's and Plan 3's HANDOFF-M8 departures, CLAUDE.md layout line, ARCHITECTURE |
+| World | `uds:\\.\pipe\LOCAL\cc-msg-727b6d4358334e882020a4df8ee0cfb5` | idle (running). At Q2b (tone); drafts 1–10 for Michael and Marco |
 
-## Current state (2026-12-03)
+## Current state (2026-12-04, overnight)
 
-- **Michael is back after a break. Marco has stepped back from building** (AI takes over his share) **but still tests** (Michael, 2026-12-03): 105 and 113 stay his sittings with Michael. The repo
-  is still on Marco's account (board queue item 1). Lanes running after the app restart: Builder
-  and World, both idle. Art and Netcode are not running. Nothing is woken until Michael says to
-  resume.
-- **Recorded:** the art direction (cel-shaded, black outlines) and the VFX weight rules: D16
-  amended, ART_BIBLE, and EFFECTS "Weight comes first". Queue items 2–4 wait on Michael: who makes
-  Marco's calls, Ice's cast (A/B), and outlines on the world.
-- Everything below still holds.
+- **The overnight push** (Michael asleep, autonomy granted): the running record and the morning
+  report is `docs/team/OVERNIGHT-2026-12-03.md`. Decisions 1–9 are in it, along with every
+  commit and the drafted N3–N5.
+- **Morning, in order:**
+  1. Michael clicks Don't Save in Unity, then the Builder resumes.
+  2. Show Michael the report, plus checkpoint 2 and n2b-camera-14/10/9 beside frame C, in the
+     Browser pane or with SendUserFile.
+  3. Give him the real-time checklist: the fire, candles and dust; later the chest pop, the
+     barkeep, the dummy rock, the puppet, and the hit weight.
+  4. He runs GPT steps 34–43, then CONTINUE to Art.
+- **Camera distance 14 → 10** is the orchestrator's call, flagged for Michael (decision 8).
+- **The Builder's drafts** have a local copy at `docs/team/drafts/overnight-2026-12-04/`. It is
+  excluded in `.git/info/exclude`; never commit it.
+- **Never commit** `docs/team/world.md` (World's), `ProjectSettings/URPProjectSettings.asset`
+  (URP re-save, no content change) or `docs/art/pilot/*.png` (screenshots).
+- Marco has stepped back from building but still tests. 105 is his and Michael's sitting.
 
 ## State at 2026-09-26, end of day
 
@@ -81,6 +89,8 @@ address (the address changes when this app restarts).
 
 ## Log
 
+- 2026-12-04 — Overnight push: tavern Tasks 10–12, N2, the morning batch (34–42), cut tools committed. Builder
+  blocked on Unity's save dialog with N3–N5 drafted. Orchestrator state written for compaction.
 - 2026-12-03 — Tavern pilot part 1 plan committed. Michael's next step: frames A and B (board item 0b).
 - 2026-12-03 — Reset after a two-month break. Marco has stepped away. Art direction and VFX weight
   rules recorded (D16, ART_BIBLE, EFFECTS). Builder and World told the new address; told to stay idle.

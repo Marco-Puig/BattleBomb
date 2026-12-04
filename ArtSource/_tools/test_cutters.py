@@ -395,3 +395,42 @@ def test_wall_extension_meets_the_back_wall_and_repeats(tmp_path, capsys):
     assert abs(width - out.width * back['_width'] / wall.shape[1]) < 0.01
     differ = float(capsys.readouterr().out.split('differ by ')[1].split(' ')[0])
     assert differ < 6
+
+
+# --- the held sword (HERO_TEMPLATE section 9) -------------------------------------------------------
+
+STEEL, BRASS, GRIP = (220, 222, 242, 255), (250, 190, 40, 255), (150, 80, 55, 255)
+
+
+def sword_sheet(path, pommel):
+    img = Image.new('RGBA', (1024, 1536), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx = 512
+    d.polygon([(cx - 70, 1000), (cx - 70, 260), (cx, 140), (cx + 70, 260), (cx + 70, 1000)],
+              fill=STEEL, outline=INK, width=14)
+    d.rectangle([cx - 45, 1040, cx + 45, 1300], fill=GRIP, outline=INK, width=14)
+    d.rounded_rectangle([cx - 230, 990, cx + 230, 1060], 30, fill=BRASS, outline=INK, width=14)
+    if pommel:
+        d.ellipse([cx - 75, 1280, cx + 75, 1420], fill=BRASS, outline=INK, width=14)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+@pytest.mark.parametrize('pommel', [True, False])
+def test_sword_grip_lands_on_the_pivot(tmp_path, capsys, pommel):
+    sword_sheet(str(tmp_path / 'weapons/AI/_raw/sword.png'), pommel)
+    cs.run('weapons/sword', root=str(tmp_path))
+    out = Image.open(tmp_path / 'weapons/sword/AI/sword__ai_v1.png')
+    _, (cw, ch), (fx, fy), length, _ = cs.WEAPONS['sword']
+    assert out.size == (cw, ch)
+    a = np.array(out)
+    m = a[:, :, 3] > 128
+    assert m.sum() > 0 and not m[0].any() and not m[-1].any(), 'the sword is cut off by the canvas'
+    assert abs(len(rows_of(m)) - length) <= length * 0.02
+    centre = a[:, cw // 2, :3].astype(int)
+    brown = np.nonzero(np.abs(centre - GRIP[:3]).sum(axis=1) < 40)[0]
+    # Within an outline's width: the grip's lower outline counts as grip, its upper one is the guard's.
+    assert abs(brown.mean() - ch * (1 - fy)) <= length * 0.01, 'the pivot is not in the middle of the grip'
+    assert abs(cols_of(m).mean() - cw * fx) <= 3
+    printed = capsys.readouterr().out
+    assert 'grip' in printed and 'upside down' not in printed

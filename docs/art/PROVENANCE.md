@@ -108,6 +108,12 @@ strokes, it is Hand.
     It is neither AI nor hand, so it needs no AI disclosure.
   - A stand-in sits in the folder of the version it stands in for, and its filename says who made
     it.
+  - **Old hand-made art can stand in too, temporarily.** It is named the same way, under `Hand/`.
+    For example, the Templar Knight's `Sword.png` (hand, §10) is in the hero puppet's hand
+    (2026-12-04) until `weapons/sword/AI/sword__ai_v1.png` is cut.
+    - Its name under this scheme is `weapons/sword/Hand/sword__hand_v0.png`.
+    - Once `__ai_v1` is in Unity, the stand-in is removed from Unity. The original stays in
+      `Templar Knight/`.
 - The pattern for the test (§8): `^[a-z0-9]+(-[a-z0-9]+)*__(ai|hand|proc)_v[0-9]+\.[a-z0-9]+$`.
 
 ---

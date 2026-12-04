@@ -5,10 +5,10 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 33 of 49. Next: step 34, Chest sheet (landscape 1536×1024)** (Tavern polish (morning batch)).
+**Done: 33 of 50. Next: step 34, Chest sheet (landscape 1536×1024)** (Tavern polish (morning batch)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
-ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
+ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-04.
 
 - ✓ 1. SF1: the character style (the one that matters most)
 - ✓ 2. SF2: the same style in action
@@ -52,13 +52,14 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 -   40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
 -   41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
 -   42. Wall extension (landscape 1536×1024)
--   43. Title theme (`music/title-theme`)
--   44. Checkpoint room (`music/checkpoint-room`)
--   45. Stage loop (`music/stage-fixture`)
--   46. Boss loop, placeholder (`music/boss-temp`)
--   47. Sting: stage clear (`music/sting-stage-clear`)
--   48. Sting: wipe (`music/sting-wipe`)
--   49. Sting: level up (`music/sting-level-up`)
+-   43. The sword (portrait 1024×1536)
+-   44. Title theme (`music/title-theme`)
+-   45. Checkpoint room (`music/checkpoint-room`)
+-   46. Stage loop (`music/stage-fixture`)
+-   47. Boss loop, placeholder (`music/boss-temp`)
+-   48. Sting: stage clear (`music/sting-stage-clear`)
+-   49. Sting: wipe (`music/sting-wipe`)
+-   50. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -1322,13 +1323,49 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 ```
 
+### 43. The sword (portrait 1024×1536)
+
+- **Attach:** (1) the close-up of frame C's sword, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame-sword__ai_v1.png`; (2) the knight's grip hand, `ArtSource/rig/hero-template/AI/hero-template-hand-front-grip__ai_v1.png`
+- **Save as:** `sword.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/weapons/brief.md`
+
+```
+A single sword, drawn on its own as a separate sprite for a 2D side-scrolling action game: the
+sword the blue knight holds in the first attached image, drawn again whole. Keep its look: a
+plain, broad, straight double-edged steel blade with a pointed tip and a ridge down its middle;
+a straight gold crossguard with rounded ends; a plain brown grip; and a small round gold pommel
+at the end. Short, broad and chunky, a storybook knight's sword: the blade is a little over two
+thirds of the whole length, and the guard about a third as wide as the sword is long.
+Stand it straight up, point at the top and pommel at the bottom, perfectly vertical, its outline
+symmetrical left to right, seen flat from the side. The grip is straight and even, about a tenth
+as wide as the sword is long, sized for the closed fist in the second attached image, and nothing
+covers it: no hand, no strap, no wrapping that hides its shape. It is new and plain: no glow, no
+gems, no engraving.
+Colours: the blade is pale steel (#DCDEF2), and the half to the right of its ridge is in its
+shade tone (#A6A9C6), like the blade in the first attached image; this is the one exception to
+symmetrical shading. The guard and the pommel are gold (#F8BE2A) with a deeper gold shade
+(#C98A14); the grip is brown (#94503A) with a darker brown shade (#6E3626).
+Match the style of the attached images exactly: same outline weight and colour, same flat colours
+and single shadow tone.
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+
+Output: a single image, portrait 1024x1536, transparent background, the whole subject inside the
+frame with a clear margin, nothing cropped, no text, no watermark, no border.
+```
+
 ---
 
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 43. Title theme (`music/title-theme`)
+### 44. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1345,7 +1382,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 44. Checkpoint room (`music/checkpoint-room`)
+### 45. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1361,7 +1398,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 45. Stage loop (`music/stage-fixture`)
+### 46. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1378,7 +1415,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 46. Boss loop, placeholder (`music/boss-temp`)
+### 47. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1394,7 +1431,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 47. Sting: stage clear (`music/sting-stage-clear`)
+### 48. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1408,7 +1445,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 48. Sting: wipe (`music/sting-wipe`)
+### 49. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1422,7 +1459,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 49. Sting: level up (`music/sting-level-up`)
+### 50. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

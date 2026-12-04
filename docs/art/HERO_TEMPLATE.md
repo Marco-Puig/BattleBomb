@@ -205,8 +205,17 @@ gripping fingers. It has its own canvas and pivot so that any weapon fits any he
 | Hunting Knife (id 7) | 256 × 640 | (0.500, 0.125) | about 0.30 H long |
 | Hunting Bow (id 8) | 384 × 768 | (0.400, 0.500) | about 0.40 H tall; string on the back (left) side |
 | its arrow (the shot) | 512 × 128 | (0.500, 0.500) | about 0.25 H long, flying right |
+| Sword (no item yet: `weapon/sword`) | 512 × 1152 | (0.500, 0.200) | about 0.60 H long; double-edged |
 
 With the hand at 0.12 H, a bow taller than 0.40 H would reach the ground in the rest pose.
+
+**The sword (Art lane, 2026-12-04)** is for the hero puppet; frame C's knights carry one.
+- No sword item exists yet; the Hunting Knife is the only sword-class item. The slot takes the
+  item's id once one is defined.
+- At 0.60 H, it is held up or angled at rest, never pointing straight down.
+- Its grip is about 0.06 H wide, the width of the knife's handle, so the same `grip` hand
+  closes around both.
+- Brief: `ArtSource/weapons/brief.md`.
 
 ---
 

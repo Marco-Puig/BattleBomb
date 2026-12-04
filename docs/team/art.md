@@ -56,10 +56,10 @@ step 1 and grows with every brief.
 
 ## Waiting on
 
-- **Michael's morning ChatGPT batch:** GPT steps 34–42, the phase "Tavern polish (morning
-  batch)". Step 42, the wall extension, was added after the rest; the music is now 43–49. He saves
-  them into `ArtSource/_raw/`. **Do nothing until the orchestrator sends CONTINUE**, then follow
-  Next steps 1.
+- **Michael's morning ChatGPT batch:** GPT steps 34–43, the phase "Tavern polish (morning
+  batch)". Steps 42 (the wall extension) and 43 (the held sword) were added after the rest; the
+  music is now 44–50. He saves them into `ArtSource/_raw/`. **Do nothing until the orchestrator
+  sends CONTINUE**, then follow Next steps 1.
 - **The World lane's story bible:** for heroes, regions, enemies and bosses. Michael is asking
   Marco whether D56's no-lore rule still stands.
 - **Michael's queue, not to be pressed:**
@@ -133,6 +133,21 @@ briefs and the generator. **COMMITTED 861f49e.**
 - GPT_PROMPTS: 49 prompts. Steps 1–41 are unchanged apart from 39; the music moved to 43–49
   unchanged.
 
+**Then the held sword (orchestrator's CONTINUE, 2026-12-04; DONE sent, not yet committed):**
+- **Step 43, the sword** (`ArtSource/weapons/brief.md`, last section). It is the blue knight's
+  sword from frame C, for the Builder's hero puppet (N4), which holds the Templar Knight's old
+  `Sword.png` until then.
+- **Slot `weapon/sword`**, because no sword item exists yet. Canvas 512 × 1152, pivot
+  (0.500, 0.200), about 0.60 H long (HERO_TEMPLATE §9's table).
+- **The cut:** `cut_sheets.py weapons/sword`, using the `hilt` grip rule. The weapon sheets moved
+  into `WEAPON_SHEETS`; the knife, bow and arrow cut again byte-identical.
+- **Tests:** `test_sword_grip_lands_on_the_pivot`, with and without a pommel; 19 green.
+- **Attachments:** a 4× close-up of frame C's sword
+  (`reference/castle-tavern-frame/AI/castle-tavern-frame-sword__ai_v1.png`) and the knight's grip
+  hand.
+- **Records:** PROVENANCE §4 has a note on hand-made stand-ins (the Templar sword); the manifest
+  has 50 rows; GPT_PROMPTS has 50 prompts, with the music at 44–50.
+
 **Earlier (2026-09-24):**
 
 **All image steps are done (round 1 + round 2).** GPT_PROMPTS shows 25 of 32, and the next step
@@ -176,7 +191,7 @@ blocked on the music tool. The terrier redo is out of the queue (parked).
 - **Traps:** non-ASCII text (§, …, ✓) passed through a bash heredoc gets mangled, so use
   Edit/Write for those and set `PYTHONIOENCODING=utf-8` to print them. Importing the tools creates
   `__pycache__`; delete it. MANIFEST.csv notes that contain commas need quotes; check with
-  `csv.reader` (12 columns, 49 rows as of 2026-12-03). If a new folder is missing from `git status`, run
+  `csv.reader` (12 columns, 50 rows as of 2026-12-04). If a new folder is missing from `git status`, run
   `git check-ignore -v`.
 HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved direction; exported
 2026-09-24). To revise, `read` from the artifact first.
@@ -247,9 +262,10 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
       - `props/training-dummy/AI/_raw/dummy.png`;
       - `npcs/castle-barkeep/AI/_raw/barkeep-{a,b,c}.png`;
       - `effects/AI/_raw/{tavern,trail,ice-spikes}.png`;
-      - `environments/castle-tavern/AI/_raw/wall-extension.png` (step 42).
-      Check that all 9 arrived and that GPT_PROMPTS now shows steps 34–42 done. Step 42 was added
-      later, so it may come separately; do whatever has arrived.
+      - `environments/castle-tavern/AI/_raw/wall-extension.png` (step 42);
+      - `weapons/AI/_raw/sword.png` (step 43).
+      Check that all 10 arrived and that GPT_PROMPTS now shows steps 34–43 done. Steps 42 and 43
+      were added later, so they may come separately; do whatever has arrived.
       - **The sort keeps the saved file's extension, and the cutters read only `.png`.** Pasted
         images have arrived as WebP before (pipeline log). Convert any `.webp` or `.jpg` to a
         `.png` of the same name with PIL first.
@@ -264,7 +280,9 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
         cuts round 1 again;
       - trail: `python ArtSource/effects/melee/prepare.py`;
       - wall extension: `python ArtSource/environments/castle-tavern/prepare.py wall-extension`
-        (only that piece; the plain run also redoes the floor and the back wall).
+        (only that piece; the plain run also redoes the floor and the back wall);
+      - sword: `python ArtSource/cut_sheets.py weapons/sword` (`weapons` alone also recuts the
+        knife sheet, harmlessly).
    4. **Check:**
       - Look at each preview: `chest-preview.png`, `dummy-preview.png` and the barkeep's
         `assembled-preview.png`, each in its `_raw/`.
@@ -275,6 +293,8 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
         at the join, which is easiest seen by putting two copies side by side. Also check that the
         beam shift it prints is small (tens of px at most) and that the beam meets the back wall's
         beam when the two are placed side by side.
+      - The sword: 100% inside the canvas, a grip near 93 px wide, and no "upside down" line. Put
+        a mark on the pivot (0.5, 0.2) and check it sits mid-grip.
    5. **Report for the Builder (via the orchestrator):**
       - the chest's hinge pivot, and the closed chest's size in px on its 768² canvas;
       - the dummy's post-foot pivot, and the whole dummy's size in px on its 768×1024 canvas;
@@ -283,14 +303,17 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
       - the mug's pivot (0.30, 0.50) in the grip hand at layer 9;
       - the wall extension's width W in u and its cards' x positions, both as the prep prints
         them (brief §9 has the layout note);
+      - the sword's canvas 512 × 1152 and pivot (0.500, 0.200), and its grip width as printed;
+        the Templar stand-in can then leave Unity (PROVENANCE §4);
       - the paths of every new `__ai_v1` file.
    6. **Records:**
       - in `docs/art/MANIFEST.csv`, set status, date and ai_tool on prop/chest,
         prop/training-dummy, npc/castle-barkeep, effect/tavern, effect/coins, effect/melee and
-        effect/ice, and add the wall extension to environment/castle-tavern's piece list;
+        effect/ice and weapon/sword, and add the wall extension to environment/castle-tavern's
+        piece list;
       - a pipeline-log row (time taken, ChatGPT tries, what went wrong);
       - this file.
-   7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider` (17 green); delete any
+   7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider` (19 green); delete any
       `__pycache__`; `git status` shows only lane paths.
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file,
       which carries the uncommitted PREPARE TO COMPACT edits.
@@ -301,6 +324,17 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Answers and decisions
 
+- 2026-12-04 (Art lane, the held sword; details in `ArtSource/weapons/brief.md`):
+  - **Slot `weapon/sword`:** no sword item exists yet. It takes the item's id once one is defined.
+  - **512 × 1152, pivot (0.500, 0.200), 0.60 H.** The pivot leaves room for a grip anywhere from
+    5% to 25% of the length. At 0.60 H the sword is held up or angled at rest.
+  - **The grip is found below the guard,** as the longest stretch of even width, so a pommel is
+    optional. Tried on the Templar sword, the pivot landed mid-grip.
+  - **The blade keeps frame C's two tones,** named in the prompt as the one exception to the
+    style block's symmetrical shading.
+  - **The Builder's stand-in name breaks PROVENANCE.** `templar-sword__standin_v0` sits in an
+    `AI/` folder, yet it is hand-made, and `__standin` fails the §8 pattern. The compliant name
+    is `weapons/sword/Hand/sword__hand_v0.png` (flagged in the DONE).
 - 2026-12-03 (Art lane, the wall extension and the candle; details in castle-tavern brief §9 and
   the effects brief's step 39):
   - **A repeating stone wall is joined with a cut, not `seamless()`.** A crossfade over crisp stone
@@ -448,6 +482,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-03 — PREPARE TO COMPACT: resume steps written into Next steps 1 (uncommitted; the orchestrator commits them with the next DONE). Idle until CONTINUE.
 - 2026-12-03 — CONTINUE (Builder's N2): wall extension briefed as GPT step 42 (music now 43–49), its prep and `imgprep.loop_cut` with 3 tests (17 green); step 39's candle flame revised and its stand-in copied into ArtSource; manifest, pipeline log and resume steps updated; DONE sent.
 - 2026-12-03 — COMMITTED ac485d5 (wall extension, candle flame). READY TO COMPACT acknowledged; idle until CONTINUE once steps 34–42 are saved.
+- 2026-12-04 — CONTINUE (held sword): GPT step 43 (music now 44–50), its cut (`weapons/sword`, `hilt` grip rule) with 2 tests (19 green), a frame C sword close-up, HERO_TEMPLATE §9 row, PROVENANCE §4 stand-in note, manifest row; DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

@@ -99,6 +99,12 @@ WEAPONS = {
     'knife': ('weapons/hunting-knife/AI/hunting-knife__ai_v1.png', (256, 640), (0.5, 0.125), 480, 'handle'),
     'bow': ('weapons/hunting-bow/AI/hunting-bow__ai_v1.png', (384, 768), (0.4, 0.5), 640, 'middle'),
     'arrow': ('weapons/hunting-bow/AI/hunting-bow-arrow__ai_v1.png', (512, 128), (0.5, 0.5), 400, 'centre'),
+    'sword': ('weapons/sword/AI/sword__ai_v1.png', (512, 1152), (0.5, 0.2), 960, 'hilt'),
+}
+# job: (sheet, columns of its one row, the weapons in it)
+WEAPON_SHEETS = {
+    'weapons': ('weapons/AI/_raw/sheet.png', 3, ['knife', 'bow', 'arrow']),
+    'weapons/sword': ('weapons/AI/_raw/sword.png', 1, ['sword']),
 }
 
 
@@ -182,6 +188,20 @@ def grip(piece, rule):
     h, w = a.shape
     if rule == 'centre':
         return w / 2, h / 2
+    if rule == 'hilt':
+        # A sword: below its guard (the widest row), the grip is the longest run of rows of about
+        # the same width, whether or not a wider pommel ends it.
+        widths = row_widths(a)
+        guard = int(np.argmax(widths))
+        below = guard
+        while below < h and widths[below] >= widths[guard] * 0.6:
+            below += 1
+        rest = widths[below:]
+        typical = np.median(rest[rest > 0])
+        near = np.nonzero(np.abs(rest - typical) <= typical * 0.2)[0]
+        rows = below + max(np.split(near, np.nonzero(np.diff(near) > 1)[0] + 1), key=len)
+        mids = [(np.nonzero(a[r])[0][0] + np.nonzero(a[r])[0][-1]) / 2 for r in rows]
+        return float(np.mean(mids)), float(rows.mean())
     if rule == 'handle':
         y = int(h * 0.84)
     else:
@@ -376,8 +396,8 @@ PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
           ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
 
 
-def place_weapons(sheet, root=ROOT):
-    pieces, warnings = cut(sheet, 3, 1, list(WEAPONS))
+def place_weapons(sheet, cols, names, root=ROOT):
+    pieces, warnings = cut(sheet, cols, 1, names)
     for name, piece in pieces.items():
         out, (cw, ch), (fx, fy), length, rule = WEAPONS[name]
         scale = length / max(piece.width, piece.height)
@@ -390,14 +410,21 @@ def place_weapons(sheet, root=ROOT):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         canvas.save(path)
         print('weapons          %-6s on %dx%d, %.0f%% inside the canvas' % (name, cw, ch, kept * 100))
+        if rule == 'hilt':
+            a = np.array(img)[:, :, 3] > 128
+            xs = np.nonzero(a[int(gy)])[0]
+            print('                 grip %d px wide at the pivot (the knife handle the grip hand fits is 93)%s'
+                  % (xs[-1] - xs[0] + 1, '' if np.argmax(row_widths(a)) > a.shape[0] / 2
+                     else '\n   ! the widest part is in the top half: is the sword upside down?'))
     for w in warnings:
         print('   ! ' + w)
 
 
 def run(only='', root=ROOT):
-    weapon_sheet = os.path.join(root, 'weapons/AI/_raw/sheet.png')
-    if 'weapons'.startswith(only) and os.path.exists(weapon_sheet):
-        place_weapons(weapon_sheet, root)
+    for job, (sheet, cols, names) in WEAPON_SHEETS.items():
+        path = os.path.join(root, sheet)
+        if job.startswith(only) and os.path.exists(path):
+            place_weapons(path, cols, names, root)
     for job, sheet, place in PLACED:
         path = os.path.join(root, sheet)
         if job.startswith(only) and os.path.exists(path):

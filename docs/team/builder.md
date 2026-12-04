@@ -55,8 +55,18 @@ Nothing blocks the work. Build straight through 100–104, with 101a after 101, 
 **Task 101: COMMITTED `691ecac` (2026-09-26).** Final gates: EditMode 831/831, PlayMode 103/103. Board: no online
 play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final gates: EditMode 842/842, PlayMode 111/111. The no-online-play rule is lifted.
 **103: COMMITTED `2209aa3` (2026-09-27).** Final gates: EditMode 844/844, PlayMode 121/121.
-**104: DONE sent (2026-12-03), waiting for COMMITTED.** Final gates: EditMode 847/847, PlayMode 136/136, live check
-passed (see "104 FINISHED" below). 104 (leaving, drops, open by default) is the last build task
+**104: COMMITTED `fae4157` (2026-12-03).** Final gates: EditMode 847/847, PlayMode 136/136, live check passed (see
+"104 FINISHED" below). The board carries its deferred items (`addea7b`).
+
+**Castle tavern pilot, part 1** (`docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`):
+- **Task 9 (RoomKitLayout): DONE sent 2026-12-03.**
+  - Built verbatim from the plan's two code blocks.
+  - Red step: CS0234, because the `using BattleBomb.Editor.Art` line fails before the type does.
+  - RoomKitLayoutTests 5/5; full EditMode 852/852.
+  - It's the Editor assembly's first script: before it, Unity warned the asmdef had no scripts and compiled nothing.
+- **Tasks 10–12 wait** for the orchestrator's CONTINUE, once the 12 drafts are in
+  `Assets/_BattleBomb/Art/environments/castle-tavern/AI/`.
+- **105 waits** for Michael to schedule his sitting. Marco stepped back from building but still tests (Michael, 2026-12-03), so it's still Michael and Marco's sitting. 104 (leaving, drops, open by default) is the last build task
 before the 105 sitting. The premise
 check found one broken anchor (102 moved the Net panel), duplicate usings, unmarked CRLF files and stale counts.
 The extra spec is `scratchpad/tasks/task104_extra.md`. It fixes the defects the sitting walks (C8, D2–D5) and the

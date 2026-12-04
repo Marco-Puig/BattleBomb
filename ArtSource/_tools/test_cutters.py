@@ -371,3 +371,27 @@ def test_trail_prep_refuses_a_sheet_without_a_gap(tmp_path):
     trail_sheet(raw, gap=False)
     with pytest.raises(ValueError):
         trail.prepare(raw, str(tmp_path))
+
+
+# --- the tavern's wall extension --------------------------------------------------------------------
+
+spec = importlib.util.spec_from_file_location('tavern_prepare', os.path.join(ART, 'environments', 'castle-tavern',
+                                                                          'prepare.py'))
+tavern = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tavern)
+
+
+def test_wall_extension_meets_the_back_wall_and_repeats(tmp_path, capsys):
+    wall = np.array(Image.open(tavern.draft('back-wall')).convert('RGB'))
+    fake = np.concatenate([np.repeat(wall[:1], 10, axis=0), wall[:-10]], axis=0)[:, 100:1500]
+    raw = str(tmp_path / 'wall-extension.png')
+    Image.fromarray(fake).resize((1400 * 3 // 4, 1024 * 3 // 4)).save(raw)
+    width, shift, overlap = tavern.wall_extension(raw=raw, out=str(tmp_path))
+    out = Image.open(tmp_path / 'castle-tavern-wall-extension__ai_v1.png')
+    assert out.height == wall.shape[0], 'not brought to the back wall height'
+    assert abs(shift - 10) <= 1, 'the beam was not lined up with the back wall'
+    assert out.width == 1400 - overlap
+    back = tavern.card('back-wall')
+    assert abs(width - out.width * back['_width'] / wall.shape[1]) < 0.01
+    differ = float(capsys.readouterr().out.split('differ by ')[1].split(' ')[0])
+    assert differ < 6

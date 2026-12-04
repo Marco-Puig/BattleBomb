@@ -31,3 +31,34 @@ def test_floor_report_gives_mean_p5_p95_and_min():
     a = np.full((8, 8, 3), 255.0)
     mean, p5, p95, low = imgprep.floor_report(a)
     assert round(mean) == 100 and round(p5) == 100 and round(p95) == 100 and round(low) == 100
+
+
+def bricks(seed=3, h=240, w=600):
+    rng = np.random.default_rng(seed)
+    a = np.full((h, w, 3), 60.0)
+    for row, y in enumerate(range(0, h, 40)):
+        x = -int(rng.integers(0, 90))
+        while x < w:
+            length = int(rng.integers(60, 120))
+            a[y + 4:y + 36, max(x + 4, 0):max(x + length - 4, 0)] = 150 + rng.integers(0, 60)
+            x += length
+    return a
+
+
+def test_loop_cut_joins_columns_that_were_already_neighbours():
+    a = bricks()
+    n = a.shape[1]
+    assert np.abs(a[:, 0] - a[:, -1]).max() > 50
+    out, b, _ = imgprep.loop_cut(a)
+    assert out.shape[1] == n - b
+    assert np.array_equal(out[:, -1], a[:, n - b - 1])
+    assert np.array_equal(out[:, 0], a[:, n - b])
+
+
+def test_loop_cut_switches_ends_instead_of_ghosting_them():
+    a = bricks()
+    out, b, _ = imgprep.loop_cut(a, feather=2)
+    n = a.shape[1]
+    head, tail, joined = a[:, :b], a[:, n - b:], out[:, :b]
+    mixed = (np.abs(joined - head).max(axis=2) > 1) & (np.abs(joined - tail).max(axis=2) > 1)
+    assert mixed.sum(axis=1).max() <= 4

@@ -28,6 +28,47 @@ def seamless_both(a):
     return seamless(seamless(a, 1), 0)
 
 
+def cut_path(err):
+    h, b = err.shape
+    cost = err.astype(float)
+    for y in range(1, h):
+        prev = cost[y - 1]
+        cost[y] += np.minimum(np.minimum(np.r_[np.inf, prev[:-1]], prev), np.r_[prev[1:], np.inf])
+    path = np.empty(h, int)
+    path[-1] = int(np.argmin(cost[-1]))
+    for y in range(h - 2, -1, -1):
+        lo = max(0, path[y + 1] - 1)
+        path[y] = lo + int(np.argmin(cost[y, lo:path[y + 1] + 2]))
+    return path, cost[-1].min() / h
+
+
+def loop_cut(a, lo=32, hi=None, feather=2):
+    # Makes a left-to-right repeat without ghosting: the image's two ends overlap, and instead of
+    # crossfading them it switches from one to the other along the path where they differ least
+    # (on stone, the mortar), softened over a couple of pixels. The path keeps clear of the overlap's
+    # own edges, where switching would bring the old join back, so the new join is two columns that
+    # were already neighbours. Returns the image, the overlap, and how much the two ends differ along
+    # the path (mean levels of 255 per channel: 0 is identical).
+    a = a.astype(float)
+    n = a.shape[1]
+    hi = hi or n // 4
+    best = None
+    keep = feather + 2
+    for b in range(max(lo, 4 * keep), hi + 1, 4):
+        err = np.abs(a[:, :b] - a[:, n - b:])
+        err = err.sum(axis=2) if err.ndim == 3 else err
+        err[:, :keep] = err[:, b - keep:] = np.inf
+        path, score = cut_path(err)
+        if best is None or score < best[0]:
+            best = (score, b, path)
+    score, b, path = best
+    t = np.clip((np.arange(b)[None, :] - path[:, None] + feather) / (2 * feather), 0, 1)
+    if a.ndim == 3:
+        t = t[..., None]
+    joined = a[:, n - b:] * (1 - t) + a[:, :b] * t
+    return np.concatenate([joined, a[:, b:n - b]], axis=1), b, score / (a.shape[2] if a.ndim == 3 else 1)
+
+
 def level_floor(a, max_p95=84.0):
     p95 = np.percentile(brightness(a), 95)
     return a * (max_p95 / p95) if p95 > max_p95 else a

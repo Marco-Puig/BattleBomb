@@ -84,6 +84,8 @@ PHASES = [
         ('effects/brief.md', 'Tavern life and coins', None, RAW.format('effects', 'tavern.png')),
         ('effects/brief.md', 'Sword trail', None, RAW.format('effects', 'trail.png')),
         ('effects/brief.md', 'Ice spike wave', None, RAW.format('effects', 'ice-spikes.png')),
+        ('environments/castle-tavern/brief.md', '9. Wall extension', None,
+         RAW.format('environments/castle-tavern', 'wall-extension.png')),
     ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
         ('audio/music/brief.md', 'Title theme', 'nothing', 'ArtSource/audio/music/title-theme/AI/_raw/'),

@@ -56,8 +56,10 @@ step 1 and grows with every brief.
 
 ## Waiting on
 
-- **Michael's morning ChatGPT batch:** GPT steps 34–41, the phase "Tavern polish (morning
-  batch)". When he saves them, see Next steps 1.
+- **Michael's morning ChatGPT batch:** GPT steps 34–42, the phase "Tavern polish (morning
+  batch)". Step 42, the wall extension, was added after the rest; the music is now 43–49. He saves
+  them into `ArtSource/_raw/`. **Do nothing until the orchestrator sends CONTINUE**, then follow
+  Next steps 1.
 - **The World lane's story bible:** for heroes, regions, enemies and bosses. Michael is asking
   Marco whether D56's no-lore rule still stands.
 - **Michael's queue, not to be pressed:**
@@ -91,7 +93,7 @@ Overnight (`docs/team/OVERNIGHT-2026-12-03.md`) the Builder puts the room in Roo
 - Fire's cast;
 - Ice's spike wave, if time allows.
 
-**Then the cut tools (2026-12-03, separate DONE sent):** every cutter the morning batch needs is
+**Then the cut tools (2026-12-03, COMMITTED fbf097e):** every cutter the morning batch needs is
 ready and tested on made-up sheets; Next steps 1 has the commands. The files:
 - `ArtSource/rig/hero-template/cut_parts.py`: skins; the knight is unchanged;
 - `ArtSource/cut_sheets.py`: the new jobs, `place_chest`, `place_dummy` and `run(root)`;
@@ -115,6 +117,22 @@ briefs and the generator. **COMMITTED 861f49e.**
   `__proc` stand-ins; NPC labels).
 - Manifest: 49 rows, adding `effect/tavern` and `effect/coins`.
 - The pipeline log has a line for the batch.
+
+**Then two jobs from the Builder's N2 (orchestrator's CONTINUE, 2026-12-03; DONE sent, not yet
+committed):**
+- **Step 42, the wall extension** (`environments/castle-tavern/brief.md` §9): a plain stretch of
+  the back wall that repeats left to right, for either side of it. Past the wall's ends the camera
+  showed grey sky. The brief carries a `layout.json` note for the Builder.
+  - Its prep, `prepare.py wall-extension`, matches the stretch to the back wall's height, lines its
+    beam up with the wall's, joins its ends with the new `imgprep.loop_cut`, and prints its width
+    and the cards' x positions.
+  - Tests: two for `loop_cut` in `test_imgprep.py`, one for the prep in `test_cutters.py`; 17 green.
+- **Step 39's candle flame was revised.** Every drawn flame turned into a red speck at the
+  candle's ~20 px, so the prompt asks for the Builder's script-made shape: one plump teardrop,
+  three flat nested colours, no tongues. It attaches that stand-in, copied to
+  `ArtSource/effects/tavern/AI/tavern-candle-flame__proc_v0.png`.
+- GPT_PROMPTS: 49 prompts. Steps 1–41 are unchanged apart from 39; the music moved to 43–49
+  unchanged.
 
 **Earlier (2026-09-24):**
 
@@ -221,28 +239,83 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Next steps
 
-1. **When Michael saves steps 34–41:** run `make_gpt_prompts.py --sort`, review each sheet
-   against bible §10, then cut it. **The tools are ready** (2026-12-03, tested; each brief's cut
-   notes give the details). Run from the repo root:
-   - chest: `python ArtSource/cut_sheets.py props/chest`;
-   - dummy: `python ArtSource/cut_sheets.py props/training-dummy`;
-   - barkeep: `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`;
-   - tavern and coins: `cut_sheets.py effects/tavern`, then `effects/coins`;
-   - ice: `cut_sheets.py effects/ice-spikes`, **never `effects/ice`**, which cuts round 1 again;
-   - trail: `python ArtSource/effects/melee/prepare.py`.
-   - Look at each preview in `_raw/`, and read the printed match scores and clip percentages.
-   - Report the hinge and post-foot pivots, and how big the chest and dummy are on their canvases,
-     to the Builder via the orchestrator.
-   - Then update the manifest (status, date, ai_tool) and the pipeline log.
+1. **RESUME HERE on the orchestrator's CONTINUE (the morning batch is saved).** The tools are
+   ready and committed (fbf097e); each brief's cut notes give the details. Run everything from the
+   repo root, in this order:
+   1. **Sort:** `python ArtSource/make_gpt_prompts.py --sort`. This moves each saved image from the
+      `ArtSource/_raw/` inbox to its own `_raw/` folder:
+      - `props/chest/AI/_raw/chest.png`;
+      - `props/training-dummy/AI/_raw/dummy.png`;
+      - `npcs/castle-barkeep/AI/_raw/barkeep-{a,b,c}.png`;
+      - `effects/AI/_raw/{tavern,trail,ice-spikes}.png`;
+      - `environments/castle-tavern/AI/_raw/wall-extension.png` (step 42).
+      Check that all 9 arrived and that GPT_PROMPTS now shows steps 34–42 done. Step 42 was added
+      later, so it may come separately; do whatever has arrived.
+      - **The sort keeps the saved file's extension, and the cutters read only `.png`.** Pasted
+        images have arrived as WebP before (pipeline log). Convert any `.webp` or `.jpg` to a
+        `.png` of the same name with PIL first.
+   2. **Review** each sheet against bible §10. A sheet that fails goes back to Michael with an
+      edit line for the same chat; don't cut it.
+   3. **Cut:**
+      - chest: `python ArtSource/cut_sheets.py props/chest`;
+      - dummy: `python ArtSource/cut_sheets.py props/training-dummy`;
+      - barkeep: `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`;
+      - tavern and coins: `python ArtSource/cut_sheets.py effects/tavern`, then `effects/coins`;
+      - ice: `python ArtSource/cut_sheets.py effects/ice-spikes`, **never `effects/ice`**, which
+        cuts round 1 again;
+      - trail: `python ArtSource/effects/melee/prepare.py`;
+      - wall extension: `python ArtSource/environments/castle-tavern/prepare.py wall-extension`
+        (only that piece; the plain run also redoes the floor and the back wall).
+   4. **Check:**
+      - Look at each preview: `chest-preview.png`, `dummy-preview.png` and the barkeep's
+        `assembled-preview.png`, each in its `_raw/`.
+      - Read the printed numbers. Match scores below 0.85, any clipping over about 1%, a
+        "drawings found, N expected" line, or a trail "flipped" line all mean look closer.
+      - Open the cut pieces themselves (the spikes, the coins, the trail strip and mask).
+      - The wall extension: its printed "differ by" should be a few levels; above about 10, look
+        at the join, which is easiest seen by putting two copies side by side. Also check that the
+        beam shift it prints is small (tens of px at most) and that the beam meets the back wall's
+        beam when the two are placed side by side.
+   5. **Report for the Builder (via the orchestrator):**
+      - the chest's hinge pivot, and the closed chest's size in px on its 768² canvas;
+      - the dummy's post-foot pivot, and the whole dummy's size in px on its 768×1024 canvas;
+      - sort orders: the open lid behind the box, the closed lid in front of it; the dummy's body
+        behind the stand;
+      - the mug's pivot (0.30, 0.50) in the grip hand at layer 9;
+      - the wall extension's width W in u and its cards' x positions, both as the prep prints
+        them (brief §9 has the layout note);
+      - the paths of every new `__ai_v1` file.
+   6. **Records:**
+      - in `docs/art/MANIFEST.csv`, set status, date and ai_tool on prop/chest,
+        prop/training-dummy, npc/castle-barkeep, effect/tavern, effect/coins, effect/melee and
+        effect/ice, and add the wall extension to environment/castle-tavern's piece list;
+      - a pipeline-log row (time taken, ChatGPT tries, what went wrong);
+      - this file.
+   7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider` (17 green); delete any
+      `__pycache__`; `git status` shows only lane paths.
+   8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file,
+      which carries the uncommitted PREPARE TO COMPACT edits.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
      orchestrator; `castle-tavern/prepare.py --unity` is the orchestrator's or Builder's to run.
-   - Tests: `python -m pytest ArtSource/_tools -p no:cacheprovider`, then delete any
-     `__pycache__`.
 2. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
    options, each with a style reference, then a new pet brief; the terrier gets `__ai_v2`.
 
 ## Answers and decisions
 
+- 2026-12-03 (Art lane, the wall extension and the candle; details in castle-tavern brief §9 and
+  the effects brief's step 39):
+  - **A repeating stone wall is joined with a cut, not `seamless()`.** A crossfade over crisp stone
+    left half-see-through doubled stones when tried on the back wall. `imgprep.loop_cut` switches
+    between the two ends along the line where they match best, which on stone is the mortar.
+    - The join it makes is two columns that were already neighbours.
+    - What it prints is how much the ends differed along the cut: about 1.5 on a good image, about
+      28 on deliberately mismatched ends.
+  - **One wall stretch, not a second with a sconce.** In the 10 u room the camera can't see past
+    the first copy (that needs distance ~17). If the wall later lines a long corridor, a separate
+    sconce piece placed over it breaks the repeat more cheaply.
+  - **The candle flame prompt now asks for the script-made shape and attaches it.** Every drawn
+    flame turned into a red speck at the candle's ~20 px. The stand-in's generator is in the
+    Builder's scratchpad, not the repo.
 - 2026-12-03 (Art lane, the cut tools; the details are in each brief's cut notes):
   - **The cloth hand is matched to the open hand by its wrist width, not its area.** On the
     knight's hands, wrist width varied up to 7% between poses and area up to 16%. A cloth would
@@ -372,7 +445,9 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 ## Log
 
 - 2026-12-03 — CONTINUE (tavern polish): morning batch GPT steps 34–41 written (chest, dummy, barkeep A–C, tavern effects + coins, sword trail, ice spikes); EFFECTS, bible, HERO_TEMPLATE, PROVENANCE, manifest (49 rows) updated; DONE sent.
-- 2026-12-03 — Morning batch COMMITTED 861f49e. Cut tools readied: cut_parts skins (barkeep), cut_sheets tavern/coins/ice-spikes jobs plus chest and dummy placement, the trail prep, 9 tests in `_tools/test_cutters.py` (14 with imgprep's, all green). The knight and all 72 existing cuts are byte-identical. Barkeep sheet C's cloth wording tightened (GPT step 38). Separate DONE sent.
+- 2026-12-03 — Morning batch COMMITTED 861f49e. Cut tools readied: cut_parts skins (barkeep), cut_sheets tavern/coins/ice-spikes jobs plus chest and dummy placement, the trail prep, 9 tests in `_tools/test_cutters.py` (14 with imgprep's, all green). The knight and all 72 existing cuts are byte-identical. Barkeep sheet C's cloth wording tightened (GPT step 38). Separate DONE sent; COMMITTED fbf097e.
+- 2026-12-03 — PREPARE TO COMPACT: resume steps written into Next steps 1 (uncommitted; the orchestrator commits them with the next DONE). Idle until CONTINUE.
+- 2026-12-03 — CONTINUE (Builder's N2): wall extension briefed as GPT step 42 (music now 43–49), its prep and `imgprep.loop_cut` with 3 tests (17 green); step 39's candle flame revised and its stand-in copied into ArtSource; manifest, pipeline log and resume steps updated; DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

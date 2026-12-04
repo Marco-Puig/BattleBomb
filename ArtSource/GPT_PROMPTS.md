@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 33 of 48. Next: step 34, Chest sheet (landscape 1536×1024)** (Tavern polish (morning batch)).
+**Done: 33 of 49. Next: step 34, Chest sheet (landscape 1536×1024)** (Tavern polish (morning batch)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
@@ -51,13 +51,14 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 -   39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
 -   40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
 -   41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
--   42. Title theme (`music/title-theme`)
--   43. Checkpoint room (`music/checkpoint-room`)
--   44. Stage loop (`music/stage-fixture`)
--   45. Boss loop, placeholder (`music/boss-temp`)
--   46. Sting: stage clear (`music/sting-stage-clear`)
--   47. Sting: wipe (`music/sting-wipe`)
--   48. Sting: level up (`music/sting-level-up`)
+-   42. Wall extension (landscape 1536×1024)
+-   43. Title theme (`music/title-theme`)
+-   44. Checkpoint room (`music/checkpoint-room`)
+-   45. Stage loop (`music/stage-fixture`)
+-   46. Boss loop, placeholder (`music/boss-temp`)
+-   47. Sting: stage clear (`music/sting-stage-clear`)
+-   48. Sting: wipe (`music/sting-wipe`)
+-   49. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -1202,17 +1203,21 @@ clear margin, nothing cropped, no text, no labels, no watermark, no border.
 
 ### 39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
 
-- **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+- **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`; (3) the candle flame stand-in, `ArtSource/effects/tavern/AI/tavern-candle-flame__proc_v0.png`
 - **Save as:** `tavern.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
 A sheet of small separate effect pieces for the cosy tavern in the second attached image, in the
-flat graphic style of the fire pieces in the first attached image. A 3x2 grid of equal cells, one
-piece per cell, each piece centred with clear empty space around it, no piece touching another:
-Top row: (1) a small candle flame: an upright teardrop of warm yellow-orange with a pale
-yellow-white core and a slightly darker orange edge; (2) the same candle flame flickering: a
-little taller and thinner, its tip bending to the right; (3) a single floating dust speck caught
+flat graphic style of the fire pieces in the first attached image, but simpler. A 3x2 grid of
+equal cells, one piece per cell, each piece centred with clear empty space around it, no piece
+touching another:
+Top row: (1) a candle flame, drawn big enough to fill its cell, because the game shrinks it to a
+few pixels high: one plump, simple upright teardrop made of just three nested flat shapes, like
+the third attached image: a thin orange outer edge, a warm yellow-orange body, and a large pale
+yellow-white core filling its lower half. No separate tongues, wisps, sparks or inner detail;
+(2) the same candle flame flickering: the same three shapes, a little taller and thinner, its tip
+bending to the right; (3) a single floating dust speck caught
 in window light: a tiny round dot of pale gold.
 Bottom row: (4) a plain gold coin seen face-on: round, with a raised rim and a smooth plain
 centre, with no symbol, face or writing on it; (5) the same coin seen exactly edge-on, a thin
@@ -1287,13 +1292,43 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
+### 42. Wall extension (landscape 1536×1024)
+
+- **Attach:** the back wall, `ArtSource/environments/castle-tavern/AI/castle-tavern-back-wall__ai_v1.png`
+- **Save as:** `wall-extension.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+A plain stretch of the same castle tavern wall as in the attached image, painted flat-on for a
+side-scrolling game, to be repeated on both sides of it. It must look like the same wall carrying
+on: the same lavender-grey stone blocks, at the same size and in the same colours, laid in the same
+straight horizontal rows at the same heights, and the same chunky timber ceiling across the top at
+exactly the same height: the thick horizontal beam, the ends of the rafters above it against the
+dark ceiling, and the curved wooden arch braces hanging below it, evenly spaced. Plain wall only:
+no windows, no banners, no sconces, no candles, no doors, no furniture, no floor, no people, and no
+symbols or writing. Evenly lit from end to end. The stretch must repeat seamlessly left to right:
+its left edge continues exactly into its right edge, so that copies placed side by side form one
+endless wall with no visible join. The wall fills the whole image from edge to edge.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, no text, no watermark, no border.
+```
+
 ---
 
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 42. Title theme (`music/title-theme`)
+### 43. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1310,7 +1345,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 43. Checkpoint room (`music/checkpoint-room`)
+### 44. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1326,7 +1361,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 44. Stage loop (`music/stage-fixture`)
+### 45. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1343,7 +1378,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 45. Boss loop, placeholder (`music/boss-temp`)
+### 46. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1359,7 +1394,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 46. Sting: stage clear (`music/sting-stage-clear`)
+### 47. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1373,7 +1408,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 47. Sting: wipe (`music/sting-wipe`)
+### 48. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1387,7 +1422,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 48. Sting: level up (`music/sting-level-up`)
+### 49. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

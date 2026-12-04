@@ -187,6 +187,14 @@ Three more sheets, for the castle tavern pilot (spec:
   get their own slot, `effect/coins`, rather than the tavern's.
 - **The dust speck.** The script-made stand-in, `effects/tavern/AI/tavern-dust-mote__proc_v0.png`,
   may already be as good as a drawing: whichever reads better in the room wins.
+- **The candle flame has to survive being tiny** (the Builder, N2, 2026-12-03).
+  - In the room a candle flame is about 0.25 u tall, about 20 pixels on a 1080p screen.
+  - At that size every drawn flame the Builder tried turned into a red speck. What read was a
+    script-made teardrop of three flat colours with no outline:
+    `effects/tavern/AI/tavern-candle-flame__proc_v0.png`, copied from Unity.
+  - So the prompt asks for that shape: one plump teardrop, a large pale core, one orange edge, and
+    no tongues or detail. It attaches the stand-in to show it.
+  - As with the dust, whichever reads better in the room wins.
 
 **Files:**
 - `effects/tavern/AI/tavern-<piece>__ai_v1.png`, where the piece is `candle-flame-a`,
@@ -199,15 +207,20 @@ All five go on 256 × 256 canvases (EFFECTS §6, small particles). Save the shee
 pieces.
 
 **Attach, in this order:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`;
-(2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+(2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`;
+(3) the candle flame stand-in, `ArtSource/effects/tavern/AI/tavern-candle-flame__proc_v0.png`
 
 ```
 A sheet of small separate effect pieces for the cosy tavern in the second attached image, in the
-flat graphic style of the fire pieces in the first attached image. A 3x2 grid of equal cells, one
-piece per cell, each piece centred with clear empty space around it, no piece touching another:
-Top row: (1) a small candle flame: an upright teardrop of warm yellow-orange with a pale
-yellow-white core and a slightly darker orange edge; (2) the same candle flame flickering: a
-little taller and thinner, its tip bending to the right; (3) a single floating dust speck caught
+flat graphic style of the fire pieces in the first attached image, but simpler. A 3x2 grid of
+equal cells, one piece per cell, each piece centred with clear empty space around it, no piece
+touching another:
+Top row: (1) a candle flame, drawn big enough to fill its cell, because the game shrinks it to a
+few pixels high: one plump, simple upright teardrop made of just three nested flat shapes, like
+the third attached image: a thin orange outer edge, a warm yellow-orange body, and a large pale
+yellow-white core filling its lower half. No separate tongues, wisps, sparks or inner detail;
+(2) the same candle flame flickering: the same three shapes, a little taller and thinner, its tip
+bending to the right; (3) a single floating dust speck caught
 in window light: a tiny round dot of pale gold.
 Bottom row: (4) a plain gold coin seen face-on: round, with a raised rim and a smooth plain
 centre, with no symbol, face or writing on it; (5) the same coin seen exactly edge-on, a thin

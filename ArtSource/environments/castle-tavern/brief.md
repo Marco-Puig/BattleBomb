@@ -313,3 +313,85 @@ The room's furniture is done. The things in it that move have their own briefs:
   coins").
 
 GPT_PROMPTS phase "Tavern polish (morning batch)" runs them.
+
+## 9. Wall extension (landscape 1536×1024)
+
+**Why (the Builder, N2, 2026-12-03):** the back wall is one 13 u card. Past its ends the camera
+shows grey sky (`docs/art/pilot/n2-room-life.png`), and players spreading apart pull the camera
+further out. A plain stretch of the same wall, repeated on both sides, fills the gap.
+
+**Attach:** the back wall, `ArtSource/environments/castle-tavern/AI/castle-tavern-back-wall__ai_v1.png`
+
+```
+A plain stretch of the same castle tavern wall as in the attached image, painted flat-on for a
+side-scrolling game, to be repeated on both sides of it. It must look like the same wall carrying
+on: the same lavender-grey stone blocks, at the same size and in the same colours, laid in the same
+straight horizontal rows at the same heights, and the same chunky timber ceiling across the top at
+exactly the same height: the thick horizontal beam, the ends of the rafters above it against the
+dark ceiling, and the curved wooden arch braces hanging below it, evenly spaced. Plain wall only:
+no windows, no banners, no sconces, no candles, no doors, no furniture, no floor, no people, and no
+symbols or writing. Evenly lit from end to end. The stretch must repeat seamlessly left to right:
+its left edge continues exactly into its right edge, so that copies placed side by side form one
+endless wall with no visible join. The wall fills the whole image from edge to edge.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, no text, no watermark, no border.
+```
+
+### One piece, not two (Art lane)
+
+A second stretch with a sconce on it would break up the repeat, but in this room the repeat never
+shows:
+- **What the camera sees.** It has a 50° view, looks down about 24°, and frames 16:9. At the
+  wall's foot it sees about 0.83 × (camera distance + 4.1) u either side of where it is aimed.
+- **In this room.** Room B is 10 u wide, so two players can't spread far enough to pull the
+  camera past about distance 11.6. There it sees about 13 u from the room's centre. A lone player
+  at the room's edge, at distance 10, sees at most about 17 u out.
+- **The repeat.** A second copy, and with it the repeat, only shows once the view reaches past the
+  first stretch's far end, about 17 u from the centre. That needs about distance 17.
+- If this wall later lines a long corridor, a separate sconce piece placed over it is the cheap
+  way to break the repeat.
+
+### The prep (Art lane, ready and tested 2026-12-03)
+
+`python ArtSource/environments/castle-tavern/prepare.py wall-extension`. It:
+1. brings the stretch to the back wall's 1024 px height;
+2. moves it up or down so its ceiling beam meets the back wall's, and prints by how much;
+3. **joins its ends with a cut, not a crossfade.**
+   - `seamless()` crossfades the image's two ends. Tried on the back wall's stone, it left
+     half-see-through doubled stones across the blend.
+   - `imgprep.loop_cut` overlaps the two ends and switches from one to the other along the line
+     where they match best. On stone that line runs along the mortar, so every stone stays whole.
+   - It prints how much the ends differ along that line, in levels of 255. A few is invisible.
+     Above about 10, look at the join, and if it shows, ask for an edit in the same chat.
+4. saves `AI/castle-tavern-wall-extension__ai_v1.png`, and prints its width in u at the back
+   wall's height and the x positions of its cards.
+
+### For the Builder: where it goes in `layout.json`
+
+- **The cards.** Use the same piece file on every card, each `_width` W (the width the prep
+  prints), with the back wall's `_z` 3.85 and `_bottom` 0:
+  - one each side at x = −(6.5 + W/2) and +(6.5 + W/2);
+  - a second each side at x = ±(6.5 + 3W/2).
+  - A made-up test gave W = 9.55, so x = ±11.27 and ±20.82. ChatGPT's real stretch will differ;
+    use the printed numbers.
+- **How many.** One per side covers everything the camera can see in this room. Two per side cover
+  distance 22 with the camera aimed anywhere within about 6 u of the room's centre (16:9 and
+  21:9).
+- **The joins at x ±6.5** sit behind the door frames (x ±6.3, 2.2 u wide). Above the frames, the
+  beam lines up because the prep matched it. If a hairline shows at a join, set the extension
+  0.01 u behind the wall and overlap it slightly under the wall's end.
+- **Not fixed by the extension:**
+  - the floor stops at x −7.5 and +5.0, so the same zoomed-out view shows grey ground past it;
+  - past about distance 17 the wall's top edge comes into view, with sky above it;
+  - on the exit side, a stretch past the room's end runs into the next stage's space, which the
+    stage gate checks (it caught the floor). Whether backdrop cards may cross it is the Builder's
+    call.

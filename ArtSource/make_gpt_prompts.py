@@ -55,7 +55,14 @@ PHASES = [
         ('icons/items/brief.md', 'Batch B', None, RAW.format('icons/items', 'batch-b.png')),
         ('icons/items/brief.md', 'Batch C', None, RAW.format('icons/items', 'batch-c.png')),
     ]),
-    ('Temporary music', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
+    ('Castle tavern pilot', 'The first room taken all the way into the game. Run both frames; '
+     'Michael picks one, and it is attached to every tavern piece after it.', [
+        ('environments/castle-tavern/brief.md', '1. Tavern frame A', None,
+         RAW.format('reference/castle-tavern-frame', 'tavern-frame-a.png')),
+        ('environments/castle-tavern/brief.md', '2. Tavern frame B', None,
+         RAW.format('reference/castle-tavern-frame', 'tavern-frame-b.png')),
+    ]),
+    ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
         ('audio/music/brief.md', 'Title theme', 'nothing', 'ArtSource/audio/music/title-theme/AI/_raw/'),
         ('audio/music/brief.md', 'Checkpoint room', 'nothing', 'ArtSource/audio/music/checkpoint-room/AI/_raw/'),
         ('audio/music/brief.md', 'Stage loop', 'nothing', 'ArtSource/audio/music/stage-fixture/AI/_raw/'),

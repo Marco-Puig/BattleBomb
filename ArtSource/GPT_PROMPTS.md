@@ -5,10 +5,10 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 25 of 32. Next: step 26, Title theme (`music/title-theme`)** (Temporary music).
+**Done: 25 of 34. Next: step 26, Tavern frame A: the room without outlines (landscape 1536×1024)** (Castle tavern pilot).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
-ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-09-24.
+ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-03.
 
 - ✓ 1. SF1: the character style (the one that matters most)
 - ✓ 2. SF2: the same style in action
@@ -35,13 +35,15 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 23. Batch A: armour (6 icons, 5 kept)
 - ✓ 24. Batch B: weapons (2 icons)
 - ✓ 25. Batch C: pet and trinkets (3 icons)
-- ▶ 26. Title theme (`music/title-theme`)
--   27. Checkpoint room (`music/checkpoint-room`)
--   28. Stage loop (`music/stage-fixture`)
--   29. Boss loop, placeholder (`music/boss-temp`)
--   30. Sting: stage clear (`music/sting-stage-clear`)
--   31. Sting: wipe (`music/sting-wipe`)
--   32. Sting: level up (`music/sting-level-up`)
+- ▶ 26. Tavern frame A: the room without outlines (landscape 1536×1024)
+-   27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
+-   28. Title theme (`music/title-theme`)
+-   29. Checkpoint room (`music/checkpoint-room`)
+-   30. Stage loop (`music/stage-fixture`)
+-   31. Boss loop, placeholder (`music/boss-temp`)
+-   32. Sting: stage clear (`music/sting-stage-clear`)
+-   33. Sting: wipe (`music/sting-wipe`)
+-   34. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -724,11 +726,103 @@ spaced with clear margins, no text, no labels, no watermark, no border.
 
 ---
 
-## Temporary music
+## Castle tavern pilot
+
+*The first room taken all the way into the game. Run both frames; Michael picks one, and it is attached to every tavern piece after it.*
+
+### ▶ NEXT: 26. Tavern frame A: the room without outlines (landscape 1536×1024)
+
+- **Attach:** SF1 and SF3b
+- **Save as:** `tavern-frame-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+A mock gameplay screenshot from a side-on 2.5D co-op action game. The camera looks at the scene
+from the side and slightly above.
+
+The place: the cosy tavern inside a storybook castle, seen as a cutaway room. A broad, flat,
+walkable wooden floor runs across the lower third of the image: light, warm, even planks with no
+dark patches and no shadows painted on it. Behind it, a warm stone back wall with round-topped
+windows showing a deep-blue night sky, a few plain hanging banners with no symbols or writing, and
+candles in wall sconces. On the left, a big rounded stone fireplace with a roaring fire. On the
+right, a long wooden bar counter, with shelves of mugs and bottles on the wall behind it. In the
+middle, a round wooden table with a bench, and a few chunky barrels against the wall. At the far
+left and right edges, the timber frames of two wide doorways frame the shot without covering the
+floor.
+
+The people: behind the bar, a friendly barkeep with a bushy beard, an apron, rolled-up sleeves and
+a towel over one shoulder, polishing a mug. On the left, near the fireplace, a sturdy wooden
+treasure chest. On the floor, two chunky cartoon knights in the style of the first attached image,
+one in blue and silver and one in red and gold, walking in, and between them a simple straw
+training dummy. Every character casts a crisp, hard-edged, dark shadow directly beneath them on the
+floor; those shadows are the darkest shapes on the floor.
+
+Characters: match the first attached image exactly (same outline weight and colour, same flat
+colours and single shadow tone, the same big-head proportions). The barkeep has the same big-head
+proportions as the knights.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges, rich saturated colour and a soft
+magical glow. Warm hearth and candle light in golds and ambers, with cooler deep blues and purples
+in the shadowed corners and through the windows. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+hazy washed-out colours. Softer than the game's bold-outlined characters and with no black
+outlines, so the characters and their shadows stand out.
+
+Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
+```
+
+### 27. Tavern frame B: the room outlined like the characters (landscape 1536×1024)
+
+- **Attach:** SF1 and SF3b
+- **Save as:** `tavern-frame-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+A mock gameplay screenshot from a side-on 2.5D co-op action game. The camera looks at the scene
+from the side and slightly above.
+
+The place: the cosy tavern inside a storybook castle, seen as a cutaway room. A broad, flat,
+walkable wooden floor runs across the lower third of the image: light, warm, even planks with no
+dark patches and no shadows painted on it. Behind it, a warm stone back wall with round-topped
+windows showing a deep-blue night sky, a few plain hanging banners with no symbols or writing, and
+candles in wall sconces. On the left, a big rounded stone fireplace with a roaring fire. On the
+right, a long wooden bar counter, with shelves of mugs and bottles on the wall behind it. In the
+middle, a round wooden table with a bench, and a few chunky barrels against the wall. At the far
+left and right edges, the timber frames of two wide doorways frame the shot without covering the
+floor.
+
+The people: behind the bar, a friendly barkeep with a bushy beard, an apron, rolled-up sleeves and
+a towel over one shoulder, polishing a mug. On the left, near the fireplace, a sturdy wooden
+treasure chest. On the floor, two chunky cartoon knights in the style of the first attached image,
+one in blue and silver and one in red and gold, walking in, and between them a simple straw
+training dummy. Every character casts a crisp, hard-edged, dark shadow directly beneath them on the
+floor; those shadows are the darkest shapes on the floor.
+
+Characters: match the first attached image exactly (same outline weight and colour, same flat
+colours and single shadow tone, the same big-head proportions). The barkeep has the same big-head
+proportions as the knights.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges, rich saturated colour and a soft
+magical glow. Warm hearth and candle light in golds and ambers, with cooler deep blues and purples
+in the shadowed corners and through the windows. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+hazy washed-out colours. Every object in the room has the same bold, clean, warm near-black
+(#1A1917) outlines as the characters, slightly thinner, with flat painted fills, so the room and
+the characters read as one cel-shaded world. The floor stays light and even so the characters'
+shadows still stand out.
+
+Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
+```
+
+---
+
+## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### ▶ NEXT: 26. Title theme (`music/title-theme`)
+### 28. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -745,7 +839,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 27. Checkpoint room (`music/checkpoint-room`)
+### 29. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -761,7 +855,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 28. Stage loop (`music/stage-fixture`)
+### 30. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -778,7 +872,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 29. Boss loop, placeholder (`music/boss-temp`)
+### 31. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -794,7 +888,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 30. Sting: stage clear (`music/sting-stage-clear`)
+### 32. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -808,7 +902,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 31. Sting: wipe (`music/sting-wipe`)
+### 33. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -822,7 +916,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 32. Sting: level up (`music/sting-level-up`)
+### 34. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

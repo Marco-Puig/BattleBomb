@@ -1071,6 +1071,11 @@ of splash damage" differing only in status, and now each element's press cast is
   the infusion's rolled magnitude like every affix. Explicitly provisional: "we will think more
   thoroughly of these effects later." Fire and Ice infusions mark the target; Earth and Air
   empower the wielder — the same asymmetry Castle Crashers' own weapons carry.
+- **Amended (Michael, 2026-12-03): Ice's cast looks like a spike wave along the ground.** The
+  mechanics are unchanged: it travels down the lane, hits one target for low damage, and chills.
+  Only the presentation changes, from a flying bolt to spikes erupting along the floor (EFFECTS.md,
+  "Weight comes first"). Michael weighed the likeness to Earth's ground-erupting wall and accepted
+  it.
 
 ---
 
@@ -1323,27 +1328,23 @@ head on AI arms, would look wrong on screen, so a character's parts change over 
 parts live inside the skin and are addressed by the rig's categories. It is still one re-pointed
 entry. Michael's image tool is **ChatGPT images**. Detail: `docs/art/PROVENANCE.md`.
 
-**Amended 2026-12-03 (Michael): AI makes the mockups; Michael draws what ships.**
-- **Michael hand-draws every main asset, item, and level.** AI produces complete mockups first, as
-  reference. AI drafts no longer ship and get redrawn later.
-- **The disclosure.** Since January 2026, Steam's AI disclosure form covers content "that ships
-  with your game, and is consumed by players". Valve's examples are art, sound, narrative and
-  localization. Reporting adds the store page and marketing. Behind-the-scenes tools are "not the
-  focus", and that includes the code Claude writes. AI mockups that never leave development
-  therefore need no disclosure.
-- **What it binds:** nothing AI-made may be in any public build, the Next Fest demo included.
-  That also rules it out of the store page, screenshots, and trailers.
-- **What it means for the art:**
-  - Redraws are drawn fresh with the mockup as reference, not traced over it. A trace is arguably
-    still AI-made.
-  - The minor assets have to be non-AI too: effects, icons, UI. One shipped AI piece means a
-    disclosure.
-  - So does the music, which was planned for an AI tool (AIVA or Suno). It must now be licensed
-    or composed, or it must be disclosed.
-- **The manifest still records every mockup.** The test now fails any AI-status slot found in a
-  build. M9 sets the mechanics.
-- **The fallback, Michael's call if hand-drawing becomes the bottleneck:** ship a disclosed AI
-  piece in Early Access, replace it before 1.0, and update the survey then.
+**Amended 2026-12-03 (Michael): full force on AI. AI art and AI music ship, disclosed on Steam.**
+The goal is a complete, polished game first.
+
+- **The redraws wait.** Whether to hand-redraw or hire an artist is decided with Marco once an
+  Early Access build is ready to ship. Until then the rule above, that the store art and four
+  heroes are hand-drawn before the store page, is suspended.
+- **The disclosure.** Since January 2026, Steam's form covers AI content "that ships with your
+  game, and is consumed by players": art, sound, narrative, localization, and (per reporting) the
+  store page and marketing. Behind-the-scenes tools are "not the focus", and that includes the code
+  Claude writes. So the store page carries the AI disclosure from the day it goes up, around
+  mid-M10 (ROADMAP).
+- **Nothing else changes.** Provenance, the manifest, and the slots stay. A later redraw or a hired
+  artist's piece is still one re-pointed slot, and the disclosure is updated when the AI art is
+  gone.
+- **Considered the same day:** hand-drawing everything that ships, with AI for mockups only, which
+  needs no disclosure. Michael chose full AI because the world and the music were planned as AI
+  anyway.
 
 ---
 

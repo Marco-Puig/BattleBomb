@@ -47,7 +47,7 @@ keeping those moving while the engineering runs ahead of them.
 | **Story** | Castle Crashers-thin (D56): a goal, four heroes, regions, bosses. |
 | **Chapters** | Two, each with its region, enemy family and boss, on all three tiers (D50). |
 | **Endless** | Yes — it needs no story and gives the loot chase unlimited runway (D12). |
-| **Art and audio** | AI drafts, disclosed, replaced by hand over time (D55). Store art and the four heroes hand-drawn before the store page goes live. |
+| **Art and audio** | AI art and music, disclosed (D55, amended 2026-12-03). Redraws or a hired artist are decided with Marco once an Early Access build is ready. |
 | **Language** | English (decision due in M13). |
 
 Everything else lives on the post-Early-Access list (§8), so a good idea always has a home that is
@@ -323,9 +323,10 @@ which reaction pairs exist; are pets beyond stat pets in Early Access.
   8. store art
 - **Audio:** sound effects from licensed libraries; music drafted with AI per region, menu and
   boss; the same manifest, the same provenance.
-- **Redraw by visibility:** the store art and the four heroes are hand-drawn before the store page
-  goes live — players judge AI art hardest where it is most visible. Early Access can otherwise
-  ship partly AI, disclosed.
+- **Redraws wait (D55, amended 2026-12-03):** AI art and music ship, disclosed. Whether to redraw
+  by hand or hire an artist is decided with Marco once an Early Access build is ready. The store
+  page, around mid-M10, therefore carries the AI disclosure from day one. The old "redraw by
+  visibility" rule (store art and four heroes first) is the obvious starting point if redraws come.
 
 ### 5.3 Business
 

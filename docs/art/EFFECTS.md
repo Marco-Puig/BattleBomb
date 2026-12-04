@@ -62,18 +62,22 @@ version from it.
 the floor), because the grounded shadow is the game's depth cue. Draw cracks as bright lines: frost
 white, glowing ember, or pale stone. They fade with the effect.
 
-**Open, Michael's call: does Ice's signature cast itself become ground spikes?** D46 makes it a bolt
-that flies down the caster's lane: long range, low damage, one target. Two ways forward:
-- **A. Keep the bolt and give it the beats.** This is the orchestrator's recommendation:
-  - a charge in the hand;
-  - a bolt that stretches in flight;
-  - a small burst of spikes, pale cracks, the shatter, and the mist where it lands.
+**Decided (Michael, 2026-12-03): Ice's signature cast is a spike wave along the ground.** It is a
+look, not a new move. It works exactly as D46's bolt does:
+- it travels down the caster's lane at 14 u/s;
+- it hits its one target for low damage;
+- it chills.
 
-  The full spike field with its flash and shake goes on Ice's heaviest move, the aura.
-- **B. The cast becomes a spike wave along the floor.** This is a gameplay change to D46, and it
-  raises two problems:
-  - a ground wave should not hit the flying enemies;
-  - Earth's cast already erupts from the ground.
+What changes is the art. The simulation's bolt is the wave's leading edge, and the wave plays the
+eight beats:
+- spikes pop up behind the edge as it travels, growing as they near the target, with small spikes
+  fanned out on the sides;
+- on the hit come pale cracks and the cluster, then the melt, the shards, and the frost.
+
+The flash and camera shake still follow rule 5, so the wave gets them only on a crit. If the target
+is off the ground, the cluster erupts up to reach it. Earth's rock wall also rises from the
+ground: the two read apart by shape and colour (ice-blue spikes that travel, a brown wall that
+stays put).
 
 ### Weapon trails (Michael, 2026-12-03)
 
@@ -93,7 +97,7 @@ What this changes:
 - **The `effect/melee` kit shrinks.** Five crescent drawings (arc-level, arc-down, arc-up,
   arc-heavy, arc-launcher) become one tileable slash texture and one mask. A tileable strip is also
   easier for ChatGPT to draw consistently than five matching crescents.
-- **A projectile gets a trail along its flight path,** such as the Ice bolt's frost trail. Nothing
+- **A projectile gets a trail along its flight path,** such as an arrow. Nothing
   swings, so there is no tip to trace.
 
 ### Fire's cast is not a fireball
@@ -140,7 +144,7 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 | | Fire | Ice | Earth | Air |
 |---|---|---|---|---|
-| **Signature cast** (press) | Flames erupt along the ground in a line **3.2 u ahead** (1.6 hero heights). Builds over 10 steps (0.17 s), burns for 4, then dies down in about 0.4 s. Hits up to 3. | A bolt flies straight ahead **in the caster's lane at 14 u/s** (7 hero heights a second), leaving a frost trail. It shatters into shards on its one target. | A short wall of rocks **erupts 1.6 u ahead**, builds over 14 steps (0.23 s), stands for 4, then crumbles in about 0.3 s into pale dust. Hits up to 3. | A curling gust sweeps **2.4 u ahead** and lifts enemies skyward (launch speed 11). Hits up to 4. |
+| **Signature cast** (press) | Flames erupt along the ground in a line **3.2 u ahead** (1.6 hero heights). Builds over 10 steps (0.17 s), burns for 4, then dies down in about 0.4 s. Hits up to 3. | A **spike wave along the ground** travels down the caster's lane at **14 u/s** (7 hero heights a second), spikes growing as they near the target, and ends in a spike cluster on its one target (the eight beats above; mechanically D46's bolt). | A short wall of rocks **erupts 1.6 u ahead**, builds over 14 steps (0.23 s), stands for 4, then crumbles in about 0.3 s into pale dust. Hits up to 3. | A curling gust sweeps **2.4 u ahead** and lifts enemies skyward (launch speed 11). Hits up to 4. |
 | **Aura** (stick down + press) | A ring of flames bursts outward along the ground to **2.6 u radius** (1.3 hero heights), then fades. Seen from the side, the circle is a flat ellipse on the floor. It expands in about 0.25 s and fades in 0.3 s. | A frost nova: shards and frost puffs spread outward to the same radius. | A shockwave: rock chunks pop up in a widening ring, then fall. | A whirlwind: swooshes spin outward around the caster. |
 | **Leap** (press in the air) | A burst of flame under the feet at liftoff, then a short ember trail that follows the rise. | A burst of shards at liftoff, then a frost trail. | A burst of rock chips at liftoff, then a dust trail. | A burst of wind at liftoff, then a swirl trail. |
 | **Status on the target** (players too, D40) | **Burn, 3 s**: small flames on the body and rising embers, with a flare on each damage tick (every 0.5 s). | **Chill, 3 s** (movement ×0.55): a frost crust at the feet, flakes drifting, and a cool tint on the sprite (engine side). | **Stun, 0.75 s** (a property of the hit, not a lasting mark): small pebbles orbit above the head. | **Launch** (a property of the hit): a swirl under the target as it rises. |
@@ -179,7 +183,7 @@ One slot per kit, because a kit is redrawn together (PROVENANCE §5). Files:
 | Slot | Pieces |
 |---|---|
 | `effect/fire` | flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · burn-flame · spark |
-| `effect/ice` | bolt · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
+| `effect/ice` | spike-a · spike-b · spike-c · floor-crack (pale) · ice-chunk · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
 | `effect/earth` | rock-a · rock-b · rock-c · pillar-a · pillar-b · dust-puff · pebble · spark |
 | `effect/air` | swoosh-a · swoosh-b · swoosh-c · spiral · leaf · speed-line · spark |
 | `effect/melee` | arc-level · arc-down · arc-up · arc-heavy · arc-launcher · hit-light · hit-heavy · hit-crit · dust-a · dust-b |

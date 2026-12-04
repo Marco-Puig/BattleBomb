@@ -43,12 +43,12 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    - **The story:** D56 says "Michael and his collaborator make every call; Claude invents no lore".
      **Michael is asking Marco** whether that rule stands, or whether Claude now proposes and
      Michael picks.
-   - ~~The hand redraws~~ **Answered (D55 amended, 2026-12-03):** Michael hand-draws every main
-     asset, item, and level. AI makes the mockups only, and nothing AI-made ships.
+   - ~~The hand redraws~~ **Answered (D55 amended, 2026-12-03):** full force on AI. AI art and
+     music ship, disclosed. Redraws or a hired artist are decided with Marco once an Early Access
+     build is ready.
    - ~~The testers~~ **Answered:** Marco still tests (Tasks 105 and 113).
-3. **Ice's signature cast** (EFFECTS.md, "Weight comes first"):
-   - A: keep D46's bolt and give it the eight beats *(recommended)*;
-   - B: change the cast to Michael's ground-spike wave (a gameplay change to D46).
+3. ~~Ice's signature cast~~ **Answered (D46 amended, 2026-12-03):** a spike wave along the ground,
+   working exactly as the bolt does. Only the look changes.
 4. **Outlines on the 3D world too?** The art bible keeps them off the environment so the characters
    stay the crispest thing on screen *(recommended: keep it so)*.
 5. **The World session** — the prelude is recorded, and D56 is amended (story beats play out in
@@ -71,8 +71,7 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    *(orchestrator's recommendation: it also covers unreleased source and third-party art, and a
    two-person team cannot live with clones that build silent)*; git-ignore licensed audio and back it
    up privately; or CC0 sounds only.
-12. *(Whenever there is a gap)* **Pick the music tool** — *changed by D55's 2026-12-03 amendment: AI music
-   that ships must be disclosed, so the choice is now AI and disclosed, licensed, or composed.* (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
+12. **Pick the music tool** — *now the main art blocker: AI music ships, disclosed (D55, 2026-12-03).* (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
    ownership plus MIDI; Udio no longer allows downloads; ElevenLabs' self-serve plans exclude games.
 13. *(Whenever there is a gap)* **Review the art bible v0** (2026-12-03: the character look is confirmed — cel-shaded, black outlines) — `docs/art/ART_BIBLE.md`, in the Art
    lane's session. Two proposals ride with it: Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches
@@ -359,8 +358,9 @@ None.
 ## Log
 
 - 2026-12-03 — Michael: Marco still tests; Michael is asking him to transfer the repo and about D56's
-  no-lore rule. D55 amended: Michael hand-draws every main asset, item, and level, and AI makes
-  mockups only. Under Steam's January 2026 form, AI content that never ships needs no disclosure.
+  no-lore rule. D55 amended: **full force on AI**. AI art and music ship, disclosed; redraws or
+  a hire are decided with Marco at Early Access. (Hand-drawn finals with AI mockups only were
+  considered the same day.) D46 amended: Ice's cast is a ground spike wave, mechanically the bolt.
 - 2026-12-03 — **Michael back after a break.** Marco has stepped away; AI takes over his share. Recorded
   Michael's art direction (cel-shaded, black outlines) and his VFX weight rules: D16 amended,
   ART_BIBLE, EFFECTS "Weight comes first" (the six rules, the eight beats, weapon trails). New queue

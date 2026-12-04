@@ -9,6 +9,15 @@ Michael, going to bed:
 
 Every decision below can be undone; say the word and it goes back.
 
+## First thing this morning
+
+1. **In Unity, click Don't Save** on the "Scene(s) Have Been Modified" dialog.
+   - The Builder's test run has been waiting behind it since the night, and you declined screen
+     control of Unity, so no session can click it.
+   - The camera change it was testing is already saved. Whatever touched the scene afterwards
+     isn't wanted, so Don't Save is correct.
+   - The Builder then finishes the tests and carries on.
+
 ## Who is doing what
 
 | Lane | Tonight |
@@ -66,6 +75,9 @@ Every decision below can be undone; say the word and it goes back.
      leaves little warning of enemies coming from the sides.
    - Players spreading apart still pull the camera out, as before.
    - It's one number. Screenshots at 14, 10 and 9 are in `docs/art/pilot/`; say which you like.
+   - The floor's colour was also checked against frame C. It matches within about 4%, so it is
+     unchanged. The "too orange" look was the big bare floor and the grey around it, which the
+     closer camera mostly crops away.
 9. **The room gets a wall extension.** Past the back wall's ends the camera shows grey sky, so a
    repeating stretch of the same stone wall joins the ChatGPT list.
 

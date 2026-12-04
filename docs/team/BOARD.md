@@ -11,10 +11,10 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | **BLOCKED** (2026-12-03): 104 un-stashed, needs the Unity editor open; running the Opus review meanwhile | M8 Plan 2: 97–103 done; 104 built (S1–S4), gates/review/live check left | the orchestrator popping the stash |
+| Builder | Builder | working (2026-12-03) | 104 committed (fae4157). Now the tavern pilot's Task 9 (RoomKitLayout, no art needed); Tasks 10–12 wait on the art drafts | 105: Michael and Marco's sitting (QUIET when it starts) |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped away, 2026-12-03) |
-| Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–32 (music) blocked | Michael: music tool, pet direction, bible review; the World bible |
+| Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–27 are the tavern frames (the orchestrator runs the pilot); the music (28–34) is on hold until the story | Michael: music tool, pet direction, bible review; the World bible |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies
@@ -179,6 +179,22 @@ before is underway: **Plan 1** = stages A+B, **Plan 2** = C+D, **Plan 3** = E+F 
     pick while the guest loads the Launch's; **Michael's wording call:** the banner reads "waiting for
     the host to reach a checkpoint room" while the host is in one; a refused `BindLate` logs every
     step (mis-wired scene only); the playback tests' lead-in margins.
+  - **105 close-out (from 104):** the re-Hello `_refusedAt` arming; the LoadStage hand-over;
+    `RequestRoute` cleared unconditionally; fold Lost's `if (wasJoined)` blocks; SettingsMenu's Find
+    every step; the Open-to-friends row on a guest or couch. From the Opus review: **R6** a Leave or
+    drop in the frame a Launch lands strands the guest in an offline couch game of the host's chapter
+    (track "loading Gameplay", restore the couch in LeaveToFrontDoor); **R7** `PeerLeft` fires from
+    `NetSession.OnDestroy` at quit, so NetHost's handler can meet half-destroyed objects (noise at
+    most; none in 136 teardowns); R2's one-way switch (restore the save name when the guest session
+    ends); R4 (suppress the banner while the host knows the guest is loading); the guest's "The host
+    left." shows for any close without a Bye (**Michael's wording call**, with the banner items);
+    `A_guest_who_leaves_is_let_go_at_once…` passes because the body leaves (assert on the remote
+    stream if its reset still matters).
+  - **Plan 3 (from 104):** **R5** a closed game keeps listening after its last guest leaves (closing
+    there would also hide the host's "Player 2 left."; matters most for the Steam lobby's
+    visibility); **R8** Friends turned on mid-run leaves a game with no host half; **R9** a save this
+    build refuses loads as open (treat it as closed); RemapLadder drops the closed flag (use
+    `.WithClosedToFriends`). Plan 3/M9: real in-game ways out for a waiting or results-held guest.
   - Watch (101): SaveService's `_stash` fallback lookup has Z3's shape; safe while Gameplay.unity
     wires it.
   - **103 (from 100):** `IsOnline` is set only in `NetHost.Begin`; a late bind or rejoin must set it.
@@ -363,6 +379,10 @@ None.
 
 ## Log
 
+- 2026-12-03 — **104 committed (fae4157):** leaving, drops, open by default (protocol 9). EditMode
+  847, PlayMode 136, live check passed. Review fixes R1–R3 and G1 in; the rest carried to 105's
+  close-out and Plan 3 (above). Two notes added to `m8-plan2-pass.md`. The Builder moves to the
+  tavern's Task 9 while 105 waits for Michael and Marco.
 - 2026-12-03 — **Tavern pilot part 1 planned** (`docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`):
   12 tasks from the style frame (A/B, checkpoint 1) to the room kit in FixtureStage1's Room B, widened to
   10 u (checkpoint 2). The orchestrator does the prompts and image prep; the Builder does RoomKitLayout,

@@ -25,6 +25,9 @@ sell in a menu, **K** heavy / lock in a menu, **Esc** settings and back, **Q** a
 4. For the lobby checks (C and D1): main window's Net panel **Host local**; guest window's
    **Join local**. The guest window plays from a save of its own, so its autosaves never land in
    yours.
+   Join local works from the guest window's **front door only**; mid-run it says *Join from the
+   front door*. A window that has joined once plays from the guest save until Play stops, so before
+   swapping which window hosts, stop and restart Play.
 5. For the drop-in checks (D2 onward): instead of **Host local**, click **Friends: off** in the main
    window so it reads **Friends: local socket** — from then on every solo game you start there is
    open to the guest window, the way a Steam friend will find it.
@@ -143,6 +146,9 @@ launch from the main window. Walk both heroes to the first checkpoint room.
   you, say so. The fix is the cursor following its item, with X ignoring presses for a moment.
 
 **Known and expected — don't report these:**
+- At each launch and each drop-in, the host's banner may flash *Connection problem…* for about a
+  second while the guest window loads the run: a guest says nothing until its scene is up. It
+  clears on its own.
 - The guest's own running and jumping still show a moment late in the guest window — Plan 3's
   prediction removes that (you judged how much in Plan 1's lag table).
 - While a guest is waiting to appear, it can't open its settings (its hero isn't in the world yet);

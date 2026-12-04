@@ -33,6 +33,10 @@ go to the address a message came from.
 What is waiting on Michael, in priority order.
 
 0. **Open Unity** (BattleBomb, 6000.5.8f1): the Builder is blocked on it for 104. If its tools don't appear, press Reconnect on unity-editor-mcp in the Builder session.
+0b. **Tavern pilot, checkpoint 1: run the two style frames** (`ArtSource/GPT_PROMPTS.md` steps 26
+   and 27, attaching `sf1.png` and `sf3b.png`). Save them as `tavern-frame-a.png` and `tavern-frame-b.png`
+   in `ArtSource/_raw/`. A keeps the room unoutlined and B outlines it, so the pick also answers item 4.
+   Plan: `docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`.
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
 to test. Items 1–4 come from that and from Michael's art direction of the same day.
@@ -359,6 +363,11 @@ None.
 
 ## Log
 
+- 2026-12-03 — **Tavern pilot part 1 planned** (`docs/superpowers/plans/2026-12-03-castle-tavern-pilot-part1.md`):
+  12 tasks from the style frame (A/B, checkpoint 1) to the room kit in FixtureStage1's Room B, widened to
+  10 u (checkpoint 2). The orchestrator does the prompts and image prep; the Builder does RoomKitLayout,
+  RoomKitBuilder and the scene after 104. Parts 2 (chest, barkeep) and 3 (room life) are planned after
+  checkpoint 2. The spec's manifest-test line is wrong (that test is M9's); the plan says so.
 - 2026-12-03 — **Castle tavern art pilot designed and approved**
   (`docs/superpowers/specs/2026-12-03-castle-tavern-pilot-design.md`): a checkpoint room dressed as the
   home castle's tavern, built picture-first. Covers the room kit, the chest, a barkeep on the hero body,

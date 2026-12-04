@@ -33,7 +33,7 @@ address (the address changes when this app restarts).
 
 | Lane | Last `from=` address | State |
 |---|---|---|
-| Builder | `uds:\.\pipe\LOCAL\cc-msg-050c3caffa5d30adc66de58df9d80937` | **BLOCKED** (2026-12-03): 104 un-stashed, waiting on Unity being opened; running the Opus review meanwhile. Then the tavern pilot's Unity side |
+| Builder | `uds:\\.\pipe\LOCAL\cc-msg-050c3caffa5d30adc66de58df9d80937` | **BLOCKED** (2026-12-03): 104 un-stashed, waiting on Unity being opened; running the Opus review meanwhile. Then the tavern pilot's Unity side |
 | Art | `uds:\\.\pipe\LOCAL\cc-msg-d1e3f618d64192f7034adc4fa072bc9d` | idle — READY TO COMPACT (9902064); send `CONTINUE` when the music tool, a pet direction, or the World bible lands |
 | Netcode | `uds:\\.\pipe\LOCAL\cc-msg-ca83eb67f92347f8af2eeeade5ea5050` | idle — READY TO COMPACT (Plan 3 5db14e6); on call for the Builder. At 114: apply Plan 2's and Plan 3's HANDOFF-M8 departures, CLAUDE.md layout line, ARCHITECTURE (Platform/Steam, PlatformRegistry, ILobbyService) |
 | World | `uds:\\.\pipe\LOCAL\cc-msg-727b6d4358334e882020a4df8ee0cfb5` | idle — READY TO COMPACT (e016a6f); at Q2b (tone); drafts 1–5 (a Claude session, at Michael's request) and 6–10 (Michael's own) pushed for him and Marco to choose from |
@@ -81,6 +81,7 @@ address (the address changes when this app restarts).
 
 ## Log
 
+- 2026-12-03 — Tavern pilot part 1 plan committed. Michael's next step: frames A and B (board item 0b).
 - 2026-12-03 — Reset after a two-month break. Marco has stepped away. Art direction and VFX weight
   rules recorded (D16, ART_BIBLE, EFFECTS). Builder and World told the new address; told to stay idle.
 - 2026-09-26 — End of day: 104 stashed, GitHub at e016a6f (103's code, compiles clean). All lanes ready

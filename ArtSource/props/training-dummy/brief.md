@@ -34,6 +34,16 @@ lined up so that the stand plus the body, placed at the same spot, make the whol
 - The straw bits go on 256 × 256 canvases, centred.
 - Files: `AI/training-dummy-<piece>__ai_v1.png`, where the piece is `whole`, `stand`, `body`,
   `straw-a`, `straw-b` or `straw-c`.
+- **How it is cut** (ready 2026-12-03, tested on made-up sheets): save the sheet as
+  `AI/_raw/dummy.png`, then run `python ArtSource/cut_sheets.py props/training-dummy`.
+  - The whole dummy fills about 85% of the canvas height.
+  - The stand is scaled to the width of the whole dummy's base, and the body to the whole dummy's
+    width above the stand. Both are then slid over the whole dummy until their shapes match best.
+    The cut prints how well they match (1.00 is exact); below 0.85 it says to check the preview.
+  - The post-foot pivot is the middle of the bottom of the body's post.
+  - **Sort order:** the body goes behind the stand, so the stand hides the foot of the post.
+  - Preview: `AI/_raw/dummy-preview.png` shows the whole dummy, the two pieces at rest, and the
+    body tipped 12° on its pivot.
 
 ## Training dummy sheet (landscape 1536×1024)
 

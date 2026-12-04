@@ -91,8 +91,15 @@ Overnight (`docs/team/OVERNIGHT-2026-12-03.md`) the Builder puts the room in Roo
 - Fire's cast;
 - Ice's spike wave, if time allows.
 
+**Then the cut tools (2026-12-03, separate DONE sent):** every cutter the morning batch needs is
+ready and tested on made-up sheets; Next steps 1 has the commands. The files:
+- `ArtSource/rig/hero-template/cut_parts.py`: skins; the knight is unchanged;
+- `ArtSource/cut_sheets.py`: the new jobs, `place_chest`, `place_dummy` and `run(root)`;
+- `ArtSource/effects/melee/prepare.py`: the trail prep;
+- `ArtSource/_tools/test_cutters.py`: the tests.
+
 **Tonight, the Art lane (orchestrator's CONTINUE):** the morning batch, GPT steps 34–41, all in
-briefs and the generator. **DONE sent.**
+briefs and the generator. **COMMITTED 861f49e.**
 - **Step 34, the chest** (`ArtSource/props/chest/brief.md`): the whole closed chest, the open box,
   the closed lid and the open lid, on one hinge.
 - **Step 35, the dummy** (`props/training-dummy/brief.md`): the whole dummy, the stand, the body on
@@ -215,25 +222,39 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 ## Next steps
 
 1. **When Michael saves steps 34–41:** run `make_gpt_prompts.py --sort`, review each sheet
-   against bible §10, then cut it as its brief says:
-   - **Chest and dummy:** line the pieces up against the whole drawing on a shared canvas (chest
-     768², dummy 768×1024), and report the hinge and post-foot pivots as fractions.
-   - **Barkeep:** `cut_parts.py` needs a skin argument (today it is hard-wired to
-     `hero-template`), the barkeep's label names, `back-piece` and `waist-piece` (its
-     `category()` splits them wrongly as `back` and `waist`), and the mug on its 384 × 320 canvas.
-   - **Tavern, coins and ice:** new `cut_sheets.py` jobs. Spikes stand on the canvas bottom.
-   - **Trail:** split the two bands, make each seamless, turn the strip's brightness into
-     transparency, and scale to 512 × 128.
+   against bible §10, then cut it. **The tools are ready** (2026-12-03, tested; each brief's cut
+   notes give the details). Run from the repo root:
+   - chest: `python ArtSource/cut_sheets.py props/chest`;
+   - dummy: `python ArtSource/cut_sheets.py props/training-dummy`;
+   - barkeep: `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`;
+   - tavern and coins: `cut_sheets.py effects/tavern`, then `effects/coins`;
+   - ice: `cut_sheets.py effects/ice-spikes`, **never `effects/ice`**, which cuts round 1 again;
+   - trail: `python ArtSource/effects/melee/prepare.py`.
+   - Look at each preview in `_raw/`, and read the printed match scores and clip percentages.
+   - Report the hinge and post-foot pivots, and how big the chest and dummy are on their canvases,
+     to the Builder via the orchestrator.
    - Then update the manifest (status, date, ai_tool) and the pipeline log.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
      orchestrator; `castle-tavern/prepare.py --unity` is the orchestrator's or Builder's to run.
-2. **The cutting tools can be readied before the images land** (in lane: `ArtSource` only). Test
-   them on the knight's sheets and on made-up test sheets.
-3. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
+   - Tests: `python -m pytest ArtSource/_tools -p no:cacheprovider`, then delete any
+     `__pycache__`.
+2. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
    options, each with a style reference, then a new pet brief; the terrier gets `__ai_v2`.
 
 ## Answers and decisions
 
+- 2026-12-03 (Art lane, the cut tools; the details are in each brief's cut notes):
+  - **The cloth hand is matched to the open hand by its wrist width, not its area.** On the
+    knight's hands, wrist width varied up to 7% between poses and area up to 16%. A cloth would
+    inflate the area and shrink the hand.
+  - **The mug is cut 200 px tall, about fist size.** Its pivot is the middle of the handle's bar,
+    level with the centre of the hole.
+  - **The towel and skirt hang from their top centre**, scaled to the template's 420 and 130 px.
+  - **Barkeep sheet C now asks for the cloth bunched inside the fist.** In a test, a big cloth was
+    cut off by the hands' shared 320 × 320 canvas.
+  - **Sort orders:** the chest's open lid goes behind the box and its closed lid in front; the
+    dummy's body goes behind the stand.
+  - **`make_guides.py` finds its font from its own location**, so the cutters run from any folder.
 - 2026-12-03 (Art lane, the morning batch; the reasons are in each brief):
   - **The chest = a box plus a lid drawn closed and open, on one hinge.** A closed/open pair can
     only swap. A rotated lid swings sideways when the chest faces the camera.
@@ -351,6 +372,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 ## Log
 
 - 2026-12-03 — CONTINUE (tavern polish): morning batch GPT steps 34–41 written (chest, dummy, barkeep A–C, tavern effects + coins, sword trail, ice spikes); EFFECTS, bible, HERO_TEMPLATE, PROVENANCE, manifest (49 rows) updated; DONE sent.
+- 2026-12-03 — Morning batch COMMITTED 861f49e. Cut tools readied: cut_parts skins (barkeep), cut_sheets tavern/coins/ice-spikes jobs plus chest and dummy placement, the trail prep, 9 tests in `_tools/test_cutters.py` (14 with imgprep's, all green). The knight and all 72 existing cuts are byte-identical. Barkeep sheet C's cloth wording tightened (GPT step 38). Separate DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

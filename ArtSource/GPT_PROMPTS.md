@@ -1181,8 +1181,9 @@ belt.
 (3) bottom left: a chunky pewter-grey tankard mug with a big round handle, seen three-quarters to
 the right with the handle on its left side and room inside the handle for fingers, about as big
 as his fist.
-(4) bottom right: his back hand, one shade darker than his front hand, clutching a crumpled white
-polishing cloth.
+(4) bottom right: his back hand, one shade darker than his front hand, clutching a small crumpled
+white polishing cloth bunched up inside his fist, only a little of it showing around his fingers,
+with no loose end hanging down; the hand and cloth together are no bigger than his open hand.
 
 Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
 in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's

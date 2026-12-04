@@ -193,7 +193,10 @@ Three more sheets, for the castle tavern pilot (spec:
   `candle-flame-b` or `dust-mote`;
 - `effects/coins/AI/coins-<piece>__ai_v1.png`, where the piece is `coin` or `coin-edge`.
 
-All five go on 256 × 256 canvases (EFFECTS §6, small particles).
+All five go on 256 × 256 canvases (EFFECTS §6, small particles). Save the sheet as
+`effects/AI/_raw/tavern.png`, then run `python ArtSource/cut_sheets.py effects/tavern` and
+`python ArtSource/cut_sheets.py effects/coins`. Both cut the same sheet, each keeping only its own
+pieces.
 
 **Attach, in this order:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`;
 (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
@@ -242,6 +245,10 @@ watermark, no border.
   3. turns the strip's brightness into transparency;
   4. scales both to 512 × 128, like the stand-ins.
 - Files: `effects/melee/AI/melee-slash-strip__ai_v1.png` and `melee-slash-mask__ai_v1.png`.
+- Save the sheet as `effects/AI/_raw/trail.png`, then run `python ArtSource/effects/melee/prepare.py`
+  (ready 2026-12-03, tested on made-up sheets).
+  - It splits the sheet at the widest black gap in its middle half, and refuses a sheet without one.
+  - If the strip's brightest line came out along its top, it flips the strip.
 
 **Attach:** your approved melee sheet, `ArtSource/effects/AI/_raw/melee.png` (for the colour of its
 slash arcs)
@@ -290,6 +297,9 @@ beats").
 `spike-c`, `spike-cluster`, `ice-chunk` or `floor-crack`.
 - Spikes and the cluster stand on the bottom edge of their canvas. Their pivot is the base, where
   they burst out of the floor.
+- Save the sheet as `effects/AI/_raw/ice-spikes.png`, then run
+  `python ArtSource/cut_sheets.py effects/ice-spikes`. That leaves round 1's ice sheet alone, which
+  `effects/ice` would cut again.
 
 **Attach, in this order:** (1) your approved ice sheet, `ArtSource/effects/AI/_raw/ice.png`; (2)
 your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`

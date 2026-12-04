@@ -2,20 +2,25 @@
 # Run from the repository root:
 #   python ArtSource/cut_sheets.py            cut every sheet whose raw file exists
 #   python ArtSource/cut_sheets.py effects    only the jobs whose name starts with "effects"
+# The chest and the dummy are cut into pieces that line up on one shared canvas (place_chest, place_dummy).
 import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FILL = 0.85
 
 SMALL = {'ember', 'snowflake', 'leaf', 'pebble', 'sparkle-a', 'sparkle-b', 'spark',
-         'hit-light', 'hit-heavy', 'hit-crit'}
-LONG = {'bolt', 'arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher', 'speed-line'}
-TALL = {'glow-beam'}
+         'hit-light', 'hit-heavy', 'hit-crit',
+         'candle-flame-a', 'candle-flame-b', 'dust-mote', 'coin', 'coin-edge', 'ice-chunk'}
+LONG = {'bolt', 'arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher', 'speed-line',
+        'spike-cluster', 'floor-crack'}
+TALL = {'glow-beam', 'spike-a'}
+# These burst out of the floor, so they stand on the bottom edge of their canvas: the pivot is the base.
+GROUNDED = {'spike-a', 'spike-b', 'spike-c', 'spike-cluster'}
 
 
 def effect_canvas(piece):
@@ -48,6 +53,19 @@ RECTS = {
 JOBS = [('effects/' + kit, 'effects/AI/_raw/%s.png' % kit, cols, rows, names,
          'effects/%s/AI/%s-{}__ai_v1.png' % (kit, kit), effect_canvas)
         for kit, (cols, rows, names) in KITS.items()]
+
+# Round 2 (2026-12-03): one tavern sheet feeds two slots, and Ice's spike wave has its own sheet.
+JOBS += [
+    ('effects/tavern', 'effects/AI/_raw/tavern.png', 3, 2,
+     ['candle-flame-a', 'candle-flame-b', 'dust-mote', 'skip', 'skip', None],
+     'effects/tavern/AI/tavern-{}__ai_v1.png', effect_canvas),
+    ('effects/coins', 'effects/AI/_raw/tavern.png', 3, 2,
+     ['skip', 'skip', 'skip', 'coin', 'coin-edge', None],
+     'effects/coins/AI/coins-{}__ai_v1.png', effect_canvas),
+    ('effects/ice-spikes', 'effects/AI/_raw/ice-spikes.png', 3, 2,
+     ['spike-a', 'spike-b', 'spike-c', 'spike-cluster', 'ice-chunk', 'floor-crack'],
+     'effects/ice/AI/ice-{}__ai_v1.png', effect_canvas),
+]
 
 # 'skip' marks a cell that was drawn only for reference: cut, then thrown away.
 ICON = 'icons/items/{0}/AI/{0}__ai_v%d.png'
@@ -146,12 +164,16 @@ def solid(piece, at=128):
     return img.crop(img.getchannel('A').getbbox())
 
 
-def on_canvas(piece, size, fill=FILL):
+def on_canvas(piece, size, fill=FILL, grounded=False):
     cw, ch = size
     scale = min(cw * fill / piece.width, ch * fill / piece.height)
     img = piece.resize((max(1, round(piece.width * scale)), max(1, round(piece.height * scale))), Image.LANCZOS)
     canvas = Image.new('RGBA', size, (0, 0, 0, 0))
-    canvas.alpha_composite(img, ((cw - img.width) // 2, (ch - img.height) // 2))
+    y = (ch - img.height) // 2
+    if grounded:
+        rows = np.nonzero((np.array(img)[:, :, 3] > 128).any(axis=1))[0]
+        y = ch - (rows.max() + 1 if len(rows) else img.height)
+    canvas.alpha_composite(img, ((cw - img.width) // 2, y))
     return canvas
 
 
@@ -170,7 +192,191 @@ def grip(piece, rule):
     return float(wood.mean()), float(y)
 
 
-def place_weapons(sheet):
+def scaled(piece, s):
+    return piece.resize((max(1, round(piece.width * s)), max(1, round(piece.height * s))), Image.LANCZOS)
+
+
+def mask(piece):
+    return np.array(piece)[:, :, 3] > 128
+
+
+def put(canvas, img, x, y):
+    x, y = round(x), round(y)
+    canvas.alpha_composite(img, (max(x, 0), max(y, 0)), (max(-x, 0), max(-y, 0)))
+
+
+def iou(p, padded, m, x, y):
+    win = padded[y + m:y + m + p.shape[0], x + m:x + m + p.shape[1]]
+    return (p & win).sum() / max((p | win).sum(), 1)
+
+
+def align(piece, target, x0, y0, ys, xs):
+    # Slides piece over target and keeps the offset where their shapes overlap best (coarse, then fine).
+    p, m = mask(piece), max(piece.size)
+    padded = np.pad(mask(target), m)
+    step = max(1, max(len(ys), len(xs)) // 48)
+    best = max((iou(p, padded, m, x0 + dx, y0 + dy), dx, dy) for dy in ys[::step] for dx in xs[::step])
+    near = [(dy, dx) for dy in range(best[2] - step, best[2] + step + 1) if ys[0] <= dy <= ys[-1]
+            for dx in range(best[1] - step, best[1] + step + 1) if xs[0] <= dx <= xs[-1]]
+    score, dx, dy = max((iou(p, padded, m, x0 + dx, y0 + dy), dx, dy) for dy, dx in near)
+    return x0 + dx, y0 + dy, score
+
+
+def spread(n):
+    return list(range(-n, n + 1))
+
+
+def save_set(root, pattern, canvases):
+    for name, canvas in canvases.items():
+        out = os.path.join(root, pattern.format(name))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        canvas.save(out)
+
+
+def preview(path, panels, marks):
+    w, h = panels[0].size
+    view = Image.new('RGBA', (w * len(panels), h), (236, 233, 222, 255))
+    for i, panel in enumerate(panels):
+        view.alpha_composite(panel, (i * w, 0))
+    d = ImageDraw.Draw(view)
+    for i, (x, y) in marks:
+        x += i * w
+        d.line([x - 14, y, x + 14, y], fill=(220, 40, 40, 255), width=4)
+        d.line([x, y - 14, x, y + 14], fill=(220, 40, 40, 255), width=4)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    view.save(path)
+
+
+# The chest: the box and the lid drawn twice (props/chest/brief.md). Every piece goes on one 768 x 768
+# canvas, standing on its bottom centre, lined up so the box plus either lid makes the closed chest.
+CHEST = 'props/chest/AI/chest-{}__ai_v1.png'
+CHEST_CANVAS = 768
+CHEST_WIDTH = 0.70
+
+
+def place_chest(sheet, root=ROOT):
+    pieces, warnings = cut(sheet, 2, 2, ['closed', 'base', 'lid-closed', 'lid-open'])
+    for w in warnings:
+        print('   ! ' + w)
+    if len(pieces) < 4:
+        return None
+    src = {n: solid(img) for n, img in pieces.items()}
+    W, H = src['closed'].size
+    norm = {n: (1.0 if n == 'closed' else W / img.width) for n, img in src.items()}
+    p = {n: (img if n == 'closed' else scaled(img, norm[n])) for n, img in src.items()}
+    pos = {'closed': (0, 0)}
+    bx, by, base_iou = align(p['base'], p['closed'], (W - p['base'].width) // 2, H - p['base'].height,
+                             spread(H // 12), spread(W // 30))
+    pos['base'] = (bx, by)
+    lx, ly, lid_iou = align(p['lid-closed'], p['closed'], (W - p['lid-closed'].width) // 2, 0,
+                            list(range(-(p['lid-closed'].height // 4), max(1, H - p['lid-closed'].height))),
+                            spread(W // 30))
+    pos['lid-closed'] = (lx, ly)
+    base = mask(p['base'])
+    bw = base.shape[1]
+    sides = list(range(int(bw * 0.08), int(bw * 0.15))) + list(range(int(bw * 0.85), int(bw * 0.92)))
+    tops = [np.argmax(base[:, x]) for x in sides if base[:, x].any()]
+    hinge = by + float(np.median(tops))
+    overlap = round(W * 0.02)
+    pos['lid-open'] = (bx + (p['base'].width - p['lid-open'].width) // 2, hinge + overlap - p['lid-open'].height)
+    top = min(y for x, y in pos.values())
+    left = min(x for x, y in pos.values())
+    right = max(x + p[n].width for n, (x, y) in pos.items())
+    c = CHEST_CANVAS
+    s = min(c * CHEST_WIDTH / W, (c - 16) / (H - top), (c - 16) / (right - left))
+    canvases = {}
+    for name, (x, y) in pos.items():
+        canvas = Image.new('RGBA', (c, c), (0, 0, 0, 0))
+        put(canvas, scaled(src[name], norm[name] * s), c / 2 + (x - W / 2) * s, c - (H - y) * s)
+        canvases[name] = canvas
+    save_set(root, CHEST, canvases)
+    hx, hy = c / 2 + (bx + p['base'].width / 2 - W / 2) * s, c - (H - hinge) * s
+    hinge_pivot = (hx / c, 1 - hy / c)
+    shut = canvases['base'].copy()
+    shut.alpha_composite(canvases['lid-closed'])
+    opened = canvases['lid-open'].copy()
+    opened.alpha_composite(canvases['base'])
+    preview(os.path.join(root, 'props/chest/AI/_raw/chest-preview.png'),
+            [canvases['closed'], shut, opened], [(1, (hx, hy)), (2, (hx, hy))])
+    print('props/chest      the closed chest is %d x %d px on its %d x %d canvas; hinge pivot (%.3f, %.3f)'
+          % (round(W * s), round(H * s), c, c, *hinge_pivot))
+    print('                 fits the closed chest: base %.2f, closed lid %.2f (1.00 = exact)%s'
+          % (base_iou, lid_iou, '' if min(base_iou, lid_iou) >= 0.85 else '  ! check the preview'))
+    print('                 sort order: the open lid behind the box, the closed lid in front of it')
+    return {'hinge': hinge_pivot, 'base_iou': base_iou, 'lid_iou': lid_iou, 'scale': s}
+
+
+# The dummy: the stand and the body (props/training-dummy/brief.md). Both go on one 768 x 1024 canvas,
+# standing on its bottom centre, lined up so the stand plus the body make the whole dummy.
+DUMMY = 'props/training-dummy/AI/training-dummy-{}__ai_v1.png'
+DUMMY_CANVAS = (768, 1024)
+
+
+def row_widths(m):
+    out = np.zeros(m.shape[0])
+    for y, row in enumerate(m):
+        xs = np.nonzero(row)[0]
+        out[y] = xs[-1] - xs[0] + 1 if len(xs) else 0
+    return out
+
+
+def place_dummy(sheet, root=ROOT):
+    pieces, warnings = cut(sheet, 3, 2, ['whole', 'stand', 'body', 'straw-a', 'straw-b', 'straw-c'])
+    for w in warnings:
+        print('   ! ' + w)
+    if not all(n in pieces for n in ('whole', 'stand', 'body')):
+        return None
+    src = {n: solid(pieces[n]) for n in ('whole', 'stand', 'body')}
+    whole = src['whole']
+    W, H = whole.size
+    widths = row_widths(mask(whole))
+    norm = {'whole': 1.0, 'stand': widths[int(H * 0.9):].max() / src['stand'].width}
+    stand = scaled(src['stand'], norm['stand'])
+    norm['body'] = widths[:max(1, H - stand.height)].max() / src['body'].width
+    body = scaled(src['body'], norm['body'])
+    sx, sy, stand_iou = align(stand, whole, (W - stand.width) // 2, H - stand.height,
+                              spread(H // 25), spread(W // 25))
+    bx, by, body_iou = align(body, whole, (W - body.width) // 2, 0,
+                             list(range(-(H // 20), max(1, H - body.height + H // 20))), spread(W // 25))
+    pos = {'whole': (0, 0), 'stand': (sx, sy), 'body': (bx, by)}
+    bm = mask(body)
+    foot = [np.nonzero(row)[0].mean() for row in bm[-max(2, bm.shape[0] // 40):] if row.any()]
+    foot_x, foot_y = bx + float(np.mean(foot)), by + body.height
+    cw, ch = DUMMY_CANVAS
+    top = min(0, by, sy)
+    left = min(0, bx, sx)
+    right = max(W, bx + body.width, sx + stand.width)
+    s = min(ch * 0.85 / H, cw * 0.85 / W, (ch - 16) / (H - top), (cw - 16) / (right - left))
+    canvases = {}
+    for name, (x, y) in pos.items():
+        canvas = Image.new('RGBA', DUMMY_CANVAS, (0, 0, 0, 0))
+        put(canvas, scaled(src[name], norm[name] * s), cw / 2 + (x - W / 2) * s, ch - (H - y) * s)
+        canvases[name] = canvas
+    for name in ('straw-a', 'straw-b', 'straw-c'):
+        if name in pieces:
+            canvases[name] = on_canvas(pieces[name], (256, 256))
+    save_set(root, DUMMY, canvases)
+    px, py = cw / 2 + (foot_x - W / 2) * s, ch - (H - foot_y) * s
+    pivot = (px / cw, 1 - py / ch)
+    rest = canvases['body'].copy()
+    rest.alpha_composite(canvases['stand'])
+    tipped = canvases['body'].rotate(-12, resample=Image.BICUBIC, center=(px, py))
+    tipped.alpha_composite(canvases['stand'])
+    preview(os.path.join(root, 'props/training-dummy/AI/_raw/dummy-preview.png'),
+            [canvases['whole'], rest, tipped], [(1, (px, py)), (2, (px, py))])
+    print('props/training-dummy  the whole dummy is %d x %d px on its %d x %d canvas; post-foot pivot (%.3f, %.3f)'
+          % (round(W * s), round(H * s), cw, ch, *pivot))
+    print('                 fits the whole dummy: stand %.2f, body %.2f (1.00 = exact)%s'
+          % (stand_iou, body_iou, '' if min(stand_iou, body_iou) >= 0.85 else '  ! check the preview'))
+    print('                 sort order: the body behind the stand')
+    return {'pivot': pivot, 'stand_iou': stand_iou, 'body_iou': body_iou, 'scale': s}
+
+
+PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
+          ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
+
+
+def place_weapons(sheet, root=ROOT):
     pieces, warnings = cut(sheet, 3, 1, list(WEAPONS))
     for name, piece in pieces.items():
         out, (cw, ch), (fx, fy), length, rule = WEAPONS[name]
@@ -180,7 +386,7 @@ def place_weapons(sheet):
         canvas = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
         canvas.alpha_composite(img, (round(cw * fx - gx), round(ch * (1 - fy) - gy)))
         kept = (np.array(canvas)[:, :, 3] > 128).sum() / max((np.array(img)[:, :, 3] > 128).sum(), 1)
-        path = os.path.join(ROOT, out)
+        path = os.path.join(root, out)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         canvas.save(path)
         print('weapons          %-6s on %dx%d, %.0f%% inside the canvas' % (name, cw, ch, kept * 100))
@@ -188,19 +394,27 @@ def place_weapons(sheet):
         print('   ! ' + w)
 
 
-if __name__ == '__main__':
-    only = sys.argv[1] if len(sys.argv) > 1 else ''
-    weapon_sheet = os.path.join(ROOT, 'weapons/AI/_raw/sheet.png')
+def run(only='', root=ROOT):
+    weapon_sheet = os.path.join(root, 'weapons/AI/_raw/sheet.png')
     if 'weapons'.startswith(only) and os.path.exists(weapon_sheet):
-        place_weapons(weapon_sheet)
+        place_weapons(weapon_sheet, root)
+    for job, sheet, place in PLACED:
+        path = os.path.join(root, sheet)
+        if job.startswith(only) and os.path.exists(path):
+            place(path, root)
     for job, sheet, cols, rows, names, pattern, canvas_for in JOBS:
-        path = os.path.join(ROOT, sheet)
+        path = os.path.join(root, sheet)
         if not job.startswith(only) or not os.path.exists(path):
             continue
         pieces, warnings = cut(path, cols, rows, names, RECTS.get(job))
         for name, piece in pieces.items():
-            out = os.path.join(ROOT, pattern.format(name))
+            out = os.path.join(root, pattern.format(name))
             os.makedirs(os.path.dirname(out), exist_ok=True)
             size = canvas_for(name)
-            (solid(piece) if size is None else on_canvas(piece, size, FILLS.get(job.split('/')[0], FILL))).save(out)
+            fill = FILLS.get(job.split('/')[0], FILL)
+            (solid(piece) if size is None else on_canvas(piece, size, fill, name in GROUNDED)).save(out)
         print('%-16s %d pieces%s' % (job, len(pieces), ''.join('\n   ! ' + w for w in warnings)))
+
+
+if __name__ == '__main__':
+    run(sys.argv[1] if len(sys.argv) > 1 else '')

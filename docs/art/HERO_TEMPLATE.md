@@ -119,6 +119,14 @@ pivot, the torso's neck to 368 px above the root, the arms to 254 px, hands to 1
 is what keeps the proportions right. Variants (expressions, hand poses) are matched in size to
 their neutral drawing.
 
+- **Each skin is one entry in the script's `SKINS` table** (its folder and its sheets). Run it with
+  the skin's name, for example `cut_parts.py castle-barkeep`; with no name it cuts the knight.
+- **The optional parts** are scaled to their template height: `back-piece` 420 px and
+  `waist-piece` 130 px, each hanging from its top centre.
+- **A hand drawn holding something** (the barkeep's `cloth`) is matched to the open hand by the
+  width of its wrist instead of its area, which the held thing would inflate.
+- **A held prop** (the barkeep's mug) is scaled to its own set height and pivoted on its grip (§9).
+
 **In Illustrator:** one artboard per drawing at these sizes, with a crosshair at the pivot. You
 draw inside the artboards and export all of them. (The Art lane can build this template file on
 request.)

@@ -66,9 +66,21 @@ thing: the barkeep's shoulders and hands are above the counter.
 
 `ArtSource/rig/hero-template/cut_parts.py`, reused, fits every part to the knight's template
 sizes and places it on the template's canvas, with its joint on the pivot (HERO_TEMPLATE §4).
+- Save the three sheets as `AI/_raw/barkeep-a.png`, `barkeep-b.png` and `barkeep-c.png`, then run
+  `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`.
 - Files: `AI/castle-barkeep-<part>-<label>__ai_v1.png`. Single-drawing parts use `default`, and the
   mug is `castle-barkeep-mug__ai_v1.png`.
-- The cut also sends back an assembled preview of him, for approval.
+- **How sheet C is fitted** (ready 2026-12-03, tested on made-up sheets):
+  - The towel and the apron skirt are scaled to the template's optional parts (§4): the towel 420 px
+    tall, the skirt 130 px. Each hangs from a pivot at its top centre, just below its top edge.
+  - The cloth hand is sized to match the open back hand by the width of its wrist, not by its area,
+    because the cloth would make it look too big and shrink the hand.
+  - The mug is scaled to 200 px tall, about the size of his fist. Its pivot is the middle of the
+    handle's bar, level with the centre of the hole in the handle.
+- The cut prints how much of each part falls off its canvas.
+  - The cloth hand shares the hands' 320 × 320 canvas, so a big cloth would be cut off. If it is,
+    edit it in the chat: "Keep everything; make the cloth smaller, bunched up inside his fist."
+- The cut also sends back an assembled preview of him, for approval (`AI/_raw/assembled-preview.png`).
 
 **Fixing a wrong part:** edit it in the same chat, for example "Keep everything; redraw only the
 back leg so it is the same length as the front leg."
@@ -186,8 +198,9 @@ belt.
 (3) bottom left: a chunky pewter-grey tankard mug with a big round handle, seen three-quarters to
 the right with the handle on its left side and room inside the handle for fingers, about as big
 as his fist.
-(4) bottom right: his back hand, one shade darker than his front hand, clutching a crumpled white
-polishing cloth.
+(4) bottom right: his back hand, one shade darker than his front hand, clutching a small crumpled
+white polishing cloth bunched up inside his fist, only a little of it showing around his fingers,
+with no loose end hanging down; the hand and cloth together are no bigger than his open hand.
 
 Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
 in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's

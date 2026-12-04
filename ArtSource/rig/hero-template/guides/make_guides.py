@@ -9,7 +9,7 @@ RED = (220, 40, 40, 255)
 BLUE = (40, 90, 220, 255)
 # Run from the repository root: python ArtSource/rig/hero-template/guides/make_guides.py
 OUT = os.path.dirname(os.path.abspath(__file__))
-FONT_PATH = 'Assets/_BattleBomb/Art/UI/Fonts/SpaceMono-Regular.ttf'
+FONT_PATH = os.path.join(OUT, '..', '..', '..', '..', 'Assets', '_BattleBomb', 'Art', 'UI', 'Fonts', 'SpaceMono-Regular.ttf')
 FONT = ImageFont.truetype(FONT_PATH, 22)
 FONT_S = ImageFont.truetype(FONT_PATH, 16)
 

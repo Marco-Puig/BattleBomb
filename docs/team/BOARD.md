@@ -11,7 +11,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | idle — ready to compact; **104 parked** in `git stash` "104 WIP (Builder)" | M8 Plan 2: 97–103 done; 104 built (S1–S4), gates/review/live check left | the orchestrator popping the stash |
+| Builder | Builder | **BLOCKED** (2026-12-03): 104 un-stashed, needs the Unity editor open; running the Opus review meanwhile | M8 Plan 2: 97–103 done; 104 built (S1–S4), gates/review/live check left | the orchestrator popping the stash |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | — |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped away, 2026-12-03) |
 | Art | Art | idle — ready to compact | GPT steps 1–25 done; 26–32 (music) blocked | Michael: music tool, pet direction, bible review; the World bible |
@@ -31,6 +31,8 @@ go to the address a message came from.
 ## Michael's queue
 
 What is waiting on Michael, in priority order.
+
+0. **Open Unity** (BattleBomb, 6000.5.8f1): the Builder is blocked on it for 104. If its tools don't appear, press Reconnect on unity-editor-mcp in the Builder session.
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
 to test. Items 1–4 come from that and from Michael's art direction of the same day.
@@ -71,7 +73,7 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    *(orchestrator's recommendation: it also covers unreleased source and third-party art, and a
    two-person team cannot live with clones that build silent)*; git-ignore licensed audio and back it
    up privately; or CC0 sounds only.
-12. **Pick the music tool** — *now the main art blocker: AI music ships, disclosed (D55, 2026-12-03).* (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
+12. **Pick the music tool** — *on hold (Michael, 2026-12-03) until the story is finished, so the music fits each level's theme. AI music ships, disclosed (D55).* (placeholders now: AIVA free or Suno Pro — ChatGPT cannot make audio; **blocks GPT steps 26–32**) — Art's research (`AUDIO.md`): AIVA Pro grants
    ownership plus MIDI; Udio no longer allows downloads; ElevenLabs' self-serve plans exclude games.
 13. *(Whenever there is a gap)* **Review the art bible v0** (2026-12-03: the character look is confirmed — cel-shaded, black outlines) — `docs/art/ART_BIBLE.md`, in the Art
    lane's session. Two proposals ride with it: Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches
@@ -357,6 +359,11 @@ None.
 
 ## Log
 
+- 2026-12-03 — **Castle tavern art pilot designed and approved**
+  (`docs/superpowers/specs/2026-12-03-castle-tavern-pilot-design.md`): a checkpoint room dressed as the
+  home castle's tavern, built picture-first. Covers the room kit, the chest, a barkeep on the hero body,
+  and the room's life. Music is on hold until the story is finished. 104 un-stashed; the Builder is
+  blocked on Unity being closed and runs the Opus review meanwhile.
 - 2026-12-03 — Michael: Marco still tests; Michael is asking him to transfer the repo and about D56's
   no-lore rule. D55 amended: **full force on AI**. AI art and music ship, disclosed; redraws or
   a hire are decided with Marco at Early Access. (Hand-drawn finals with AI mockups only were

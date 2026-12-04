@@ -33,7 +33,7 @@ address (the address changes when this app restarts).
 
 | Lane | Last `from=` address | State |
 |---|---|---|
-| Builder | `uds:\\.\pipe\LOCAL\cc-msg-43864ba16405a9d03037d6ccae21ba0d` | idle — READY TO COMPACT; **104 parked** in stash "104 WIP (Builder)". On resume: `git stash pop` (check the list first), then wake it — recompile, EditMode 847, PlayMode 134, mutations, review, live check, DONE |
+| Builder | `uds:\.\pipe\LOCAL\cc-msg-050c3caffa5d30adc66de58df9d80937` | **BLOCKED** (2026-12-03): 104 un-stashed, waiting on Unity being opened; running the Opus review meanwhile. Then the tavern pilot's Unity side |
 | Art | `uds:\\.\pipe\LOCAL\cc-msg-d1e3f618d64192f7034adc4fa072bc9d` | idle — READY TO COMPACT (9902064); send `CONTINUE` when the music tool, a pet direction, or the World bible lands |
 | Netcode | `uds:\\.\pipe\LOCAL\cc-msg-ca83eb67f92347f8af2eeeade5ea5050` | idle — READY TO COMPACT (Plan 3 5db14e6); on call for the Builder. At 114: apply Plan 2's and Plan 3's HANDOFF-M8 departures, CLAUDE.md layout line, ARCHITECTURE (Platform/Steam, PlatformRegistry, ILobbyService) |
 | World | `uds:\\.\pipe\LOCAL\cc-msg-727b6d4358334e882020a4df8ee0cfb5` | idle — READY TO COMPACT (e016a6f); at Q2b (tone); drafts 1–5 (a Claude session, at Michael's request) and 6–10 (Michael's own) pushed for him and Marco to choose from |

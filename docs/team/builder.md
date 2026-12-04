@@ -87,6 +87,13 @@ the same eval.
    - **N4** (`...\scratchpad\drafts\N4\apply_n4.py`):
      - Run it, then `HeroPuppetBuilder.Build()`.
      - The offline pose previews are in `...\drafts\N4\preview\`. A forward slash was chosen over an overhead chop.
+     - **The sword is the Art lane's `ArtSource/weapons/sword/Hand/sword__hand_v0.png`** (2134fe1). It is copied as a
+       PNG only to `Art/weapons/sword/Hand/`.
+       - Canvas 512 × 1152, pointing up, pivot (0.5, 0.2), tip 784 px above the pivot.
+       - Weapon angles count from up: rest −20, wind-up 90, strike −180.
+     - The Templar-sword stand-in is dropped: it failed PROVENANCE §8's filename pattern.
+     - Drafts, APPLY.md and the backup copy are already updated (2026-12-04), and re-dry-run clean, N3 → N5.
+     - Preview: `slash_v4_artsword.png`.
    - **N5** (`...\scratchpad\drafts\N5\apply_n5.py`):
      - Stages: `wire-test` (red), `wire` (protocol 10), `fx`. Then `ImpactFxBuilder.Build()`.
      - Then the scene placement, in three evals: instance, save, read isDirty.

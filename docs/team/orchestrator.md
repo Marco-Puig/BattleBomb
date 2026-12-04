@@ -51,6 +51,11 @@ address (the address changes when this app restarts).
      barkeep, the dummy rock, the puppet, and the hit weight.
   4. He runs GPT steps 34–43, then CONTINUE to Art.
 - **Camera distance 14 → 10** is the orchestrator's call, flagged for Michael (decision 8).
+- **N4 must use Art's sword stand-in:** ArtSource/weapons/sword/Hand/sword__hand_v0.png, copied to
+  Assets/_BattleBomb/Art/weapons/sword/Hand/, and not the draft's templar-sword__standin_v0. The
+  Builder was told (2134fe1); check N4's DONE paths for it.
+- **On Art's morning CONTINUE:** effect/tavern's ai_path must cover the __proc stand-ins still in
+  Unity (PROVENANCE R1).
 - **The Builder's drafts** have a local copy at `docs/team/drafts/overnight-2026-12-04/`. It is
   excluded in `.git/info/exclude`; never commit it.
 - **Never commit** `docs/team/world.md` (World's), `ProjectSettings/URPProjectSettings.asset`

@@ -125,3 +125,5 @@ applies cleanly. They go in, one commit each, once you've clicked and the tests 
   Your morning ChatGPT list is now steps 34–42.
 - 4d11d7b: GPT step 43, a proper sword for the heroes to hold, drawn like frame C's. Your morning
   ChatGPT list is steps 34–43.
+- 2134fe1: the borrowed Templar sword, refitted to the same size and grip point as your coming
+  sword drawing, so swapping in the drawing later needs no refitting.

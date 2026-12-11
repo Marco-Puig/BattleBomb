@@ -88,6 +88,18 @@ PHASES = [
          RAW.format('environments/castle-tavern', 'wall-extension.png')),
         ('weapons/brief.md', 'The sword', None, RAW.format('weapons', 'sword.png')),
     ]),
+    ('Tavern dressing', 'Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip '
+     'closes the grey gap under the floor; the dressing sheet makes the room lived in. The two patron sheets are a '
+     'DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.', [
+        ('environments/castle-tavern/brief.md', '10. Floor lip', None,
+         RAW.format('environments/castle-tavern', 'floor-lip.png')),
+        ('environments/castle-tavern/brief.md', '11. Dressing sheet', None,
+         RAW.format('environments/castle-tavern', 'dressing.png')),
+        ('npcs/castle-patrons/brief.md', 'Patron 1 sheet', None,
+         RAW.format('npcs/castle-patrons/castle-patron-1', 'patron-1.png')),
+        ('npcs/castle-patrons/brief.md', 'Patron 2 sheet', None,
+         RAW.format('npcs/castle-patrons/castle-patron-2', 'patron-2.png')),
+    ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
         ('audio/music/brief.md', 'Title theme', 'nothing', 'ArtSource/audio/music/title-theme/AI/_raw/'),
         ('audio/music/brief.md', 'Checkpoint room', 'nothing', 'ArtSource/audio/music/checkpoint-room/AI/_raw/'),

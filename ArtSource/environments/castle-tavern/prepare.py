@@ -1,6 +1,6 @@
-# Turns the tavern's raw floor, back wall and wall extension into drafts, and copies every draft into the game.
-# Run from the repository root:
-#   python ArtSource/environments/castle-tavern/prepare.py                  the floor, the wall, and the extension if saved
+# Turns the tavern's raw floor, back wall, wall extension and floor lip into drafts, lengthens the cut
+# lantern's chain, and copies every draft into the game. Run from the repository root:
+#   python ArtSource/environments/castle-tavern/prepare.py                  every piece whose input is saved
 #   python ArtSource/environments/castle-tavern/prepare.py wall-extension   only the named pieces
 #   python ArtSource/environments/castle-tavern/prepare.py --unity          also copy all drafts into Unity
 import glob
@@ -21,6 +21,9 @@ OUT = os.path.join(HERE, 'AI')
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 LAYOUT = os.path.join(HERE, 'layout.json')
 UNITY = os.path.join(REPO, 'Assets', '_BattleBomb', 'Art', 'environments', 'castle-tavern', 'AI')
+BEAM = 7.57  # the underside of the back wall's ceiling beam, in u above the floor
+LIP_BEAM = 0.45  # how tall frame C's front beam is, in u: it sets the floor lip's scale
+LANTERN = {'_bottom': 4.0, '_width': 0.8}  # where the brief hangs it, until layout.json has a lantern card
 
 
 def draft(piece):
@@ -83,7 +86,64 @@ def wall_extension(raw=os.path.join(RAW, 'wall-extension.png'), out=OUT, wall_pa
     return width, shift, overlap
 
 
-STEPS = {'floor': floor, 'back-wall': back_wall, 'wall-extension': wall_extension}
+def floor_lip(raw=os.path.join(RAW, 'floor-lip.png'), out=OUT):
+    # The floor's front edge seen from the front: a thick beam, posts under it, and below them one flat
+    # dark colour that the Builder carries on down. The beam is measured to set the scale.
+    a = np.array(Image.open(raw).convert('RGB')).astype(float)
+    a, overlap, differ = imgprep.loop_cut(a)
+    void = np.median(a[-max(4, len(a) // 20):].reshape(-1, 3), axis=0)
+    share = (np.linalg.norm(a - void, axis=2) < 40).mean(axis=1)
+    top = int(np.argmax(share < 0.5))
+    under = share[top:] > 0.5
+    if not under.any():
+        print('floor-lip: no dark space under the beam; ask for an edit: "the space under the floor is one '
+              'flat dark colour"')
+        return None
+    beam = int(np.argmax(under))
+    a = a[top:]
+    share = share[top:]
+    flat = len(a) - int(np.argmax(share[::-1] < 0.97)) if share[-1] >= 0.97 else len(a)
+    a[flat:] = void
+    os.makedirs(out, exist_ok=True)
+    Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8)).save(
+        os.path.join(out, 'castle-tavern-floor-lip__ai_v1.png'))
+    per_u = beam / LIP_BEAM
+    width, height = a.shape[1] / per_u, len(a) / per_u
+    with open(LAYOUT, encoding='utf-8') as f:
+        fl = json.load(f)['_floor']
+    colour = '#%02X%02X%02X' % tuple(int(round(v)) for v in void)
+    print('floor-lip: ends joined (%d px overlap; along the cut the ends differ by %.1f levels of 255, under ~6 '
+          'is invisible)%s' % (overlap, differ, '; %d px above the beam trimmed' % top if top else ''))
+    print('  beam %d px = %.2f u, so %d x %d px is %.2f x %.2f u. %s'
+          % (beam, LIP_BEAM, a.shape[1], len(a), width, height,
+             'From %.2f u down it is one flat %s.' % (flat / per_u, colour) if flat < len(a)
+             else 'Its bottom is NOT one flat colour: ask for an edit, or cover it.'))
+    print('  Lay it like the floor: one upright quad %.2f u wide at x %.2f, its texture repeating every %.2f u, '
+          'at z %.2f (the floor\'s front edge), top at y +0.03, %.2f u tall. Below it, %s: a plain quad, or the '
+          'camera\'s background.' % (fl['_width'], fl['_x'], width, fl['_z'] - fl['_depth'] / 2, height, colour))
+    return width, height, colour
+
+
+def lantern(path=None):
+    # Its chain must reach the beam however low it hangs: the chain's links are stacked up to it.
+    path = path or draft('lantern')
+    with open(LAYOUT, encoding='utf-8') as f:
+        spot = next((c for c in json.load(f)['_cards'] if c['_piece'] == 'lantern'), LANTERN)
+    img = np.array(Image.open(path).convert('RGBA'))
+    rows = round((BEAM - spot['_bottom']) * img.shape[1] / spot['_width'])
+    was = len(img)
+    img, period = imgprep.repeat_top(img, rows)
+    img = img[len(img) - rows:]
+    Image.fromarray(img).save(path)
+    print('lantern: %d px tall, was %d (chain repeat %d px). At _width %g and _bottom %g its chain meets the '
+          'beam at %.2f u.' % (rows, was, period, spot['_width'], spot['_bottom'], BEAM))
+    return rows, period
+
+
+STEPS = {'floor': floor, 'back-wall': back_wall, 'wall-extension': wall_extension, 'floor-lip': floor_lip,
+         'lantern': lantern}
+NEEDS = {'wall-extension': os.path.join(RAW, 'wall-extension.png'), 'floor-lip': os.path.join(RAW, 'floor-lip.png'),
+         'lantern': draft('lantern')}
 
 
 def to_unity():
@@ -98,8 +158,8 @@ def to_unity():
 if __name__ == '__main__':
     names = [a for a in sys.argv[1:] if not a.startswith('--')] or list(STEPS)
     for name in names:
-        if name == 'wall-extension' and not os.path.exists(os.path.join(RAW, 'wall-extension.png')):
-            print('wall-extension: not saved yet (AI/_raw/wall-extension.png)')
+        if name in NEEDS and not os.path.exists(NEEDS[name]):
+            print('%s: not ready yet (%s)' % (name, os.path.relpath(NEEDS[name], HERE)))
             continue
         STEPS[name]()
     if '--unity' in sys.argv:

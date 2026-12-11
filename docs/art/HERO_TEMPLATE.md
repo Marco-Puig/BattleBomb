@@ -252,3 +252,18 @@ The tavern pilot puts its shopkeeper, the barkeep (`npc/castle-barkeep`), on thi
 | the mug (held prop) | — | canvas 384 × 320, pivot (0.30, 0.50) on the handle, the cup to its right |
 
 Every other part is a single `default` drawing, as on a hero.
+
+**The two tavern patrons** (`npc/castle-patron-1`, `npc/castle-patron-2`; brief:
+`ArtSource/npcs/castle-patrons/brief.md`; a DECISION for Michael, 2026-12-11). They sit behind the
+table, so they are the leanest skin yet, 7 drawings each:
+
+| Part | Labels | Note |
+|---|---|---|
+| `head` | `neutral` · `cheer` | `cheer` as the barkeep's |
+| `hand-front` | `grip` | holds the barkeep's mug; no `open` |
+| `hand-back` | `open` | |
+| `leg-front`, `leg-back` | none | the table hides them |
+
+- **Torso and arms** are single `default` drawings, as on a hero.
+- **The layout guide** is `guides/parts-sheet-seated.png`.
+- **With no open front hand,** `cut_parts.py` sizes both hands from the open back hand.

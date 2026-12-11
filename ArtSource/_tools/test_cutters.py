@@ -476,3 +476,98 @@ def test_sword_standin_still_matches_the_committed_file(tmp_path):
     ref = np.array(Image.open(os.path.join(ART, cs.SWORD_STANDIN)))
     assert made.shape == (1152, 512, 4)
     assert np.array_equal(made, ref)
+
+
+# --- the overnight tavern dressing (2026-12-11): patrons, the dressing sheet, the floor lip ----------
+
+def test_patron_cut_on_made_up_sheets(tmp_path):
+    names = cp.SKINS['castle-patron-1'][1][0][2]
+    parts_sheet(os.path.join(str(tmp_path), 'patron-1.png'), (1024, 1536), [2, 1, 4],
+                [(mannequin(n), GREY) for n in names], 0.38)
+    canvases = cp.cut('castle-patron-1', raw=str(tmp_path), out=str(tmp_path))
+    assert sorted(canvases) == sorted(names) and len(names) == 7
+    for name, canvas in canvases.items():
+        assert os.path.exists(tmp_path / ('castle-patron-1-%s__ai_v1.png' % name))
+        assert canvas.size == g.canvas_for(cp.category(name))[:2], name
+        m = solid(canvas)
+        assert not (m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()), name + ' is clipped'
+    grip, back = solid(canvases['hand-front-grip']).sum(), solid(canvases['hand-back-open']).sum()
+    assert abs(grip / back - 1) < 0.05, 'the grip hand was not sized by the open back hand'
+    assert os.path.exists(tmp_path / 'assembled-preview.png')
+
+
+def lantern(d, cx, cy):
+    d.ellipse([cx - 70, cy + 20, cx + 70, cy + 200], fill=(70, 70, 80, 255))
+    for y in range(0, int(cy) + 30, 30):
+        d.ellipse([cx - 10, y, cx + 10, y + 24], outline=(60, 60, 70, 255), width=5)
+
+
+def test_dressing_sheet_cut(tmp_path):
+    box = lambda w, h: lambda d, cx, cy: d.rectangle([cx - w, cy - h, cx + w, cy + h], fill=(150, 100, 60, 255))
+    grid_sheet(tmp_path / 'environments/castle-tavern/AI/_raw/dressing.png', (1536, 1024), 3, 2, [
+        box(180, 160), lantern, box(200, 90), box(220, 130), box(170, 80), box(60, 190)])
+    cs.run('tavern/dressing', root=str(tmp_path))
+    folder = tmp_path / 'environments/castle-tavern/AI'
+    names = ['crates', 'lantern', 'pot-rack', 'rug', 'firewood', 'broom']
+    assert sorted(os.listdir(folder)) == sorted(['_raw'] + ['castle-tavern-%s__ai_v1.png' % n for n in names])
+    rug = Image.open(folder / 'castle-tavern-rug__ai_v1.png')
+    assert rug.size == (441, 261)
+    chain = Image.open(folder / 'castle-tavern-lantern__ai_v1.png')
+    assert chain.height > 400, 'the chain was cut off the lantern'
+
+
+def lip_sheet(w=1536, h=1024, beam=170, flat=820):
+    void = np.array([45, 30, 70], float)
+    a = np.empty((h, w, 3))
+    a[:] = void
+    x = np.arange(w)
+    a[:beam] = [215, 130, 60]
+    a[:12] = [240, 170, 90]
+    a[:beam, (x % 384) < 6] = [150, 80, 40]
+    shade = np.linspace(1.0, 0.45, flat - beam)[:, None]
+    posts = ((x - 150) % 768) < 110
+    a[beam:flat, posts] = (np.array([150, 90, 50]) * shade)[:, None, :].repeat(posts.sum(), axis=1)
+    rng = np.random.default_rng(3)
+    a[flat:] += rng.normal(0, 1.2, a[flat:].shape)
+    return np.clip(a, 0, 255).round().astype(np.uint8), void
+
+
+def test_floor_lip_sets_its_scale_by_the_beam_and_flattens_its_bottom(tmp_path, capsys):
+    sheet, void = lip_sheet()
+    raw = str(tmp_path / 'floor-lip.png')
+    Image.fromarray(sheet).save(raw)
+    width, height, colour = tavern.floor_lip(raw=raw, out=str(tmp_path))
+    out = np.array(Image.open(tmp_path / 'castle-tavern-floor-lip__ai_v1.png').convert('RGB')).astype(int)
+    per_u = 170 / tavern.LIP_BEAM
+    assert out.shape[0] == 1024
+    assert abs(width - out.shape[1] / per_u) < 0.01 and abs(height - 1024 / per_u) < 0.01
+    assert colour == '#%02X%02X%02X' % tuple(int(v) for v in void)
+    assert (out[830:] == void.astype(int)).all(), 'the bottom is not one flat colour'
+    printed = capsys.readouterr().out
+    assert 'one flat %s' % colour in printed and 'z -4.05' in printed
+    assert float(printed.split('differ by ')[1].split(' ')[0]) < 6
+
+
+def test_floor_lip_trims_space_above_the_beam(tmp_path):
+    sheet, void = lip_sheet()
+    sheet = np.concatenate([np.full((40, sheet.shape[1], 3), void, np.uint8), sheet[:-40]], axis=0)
+    raw = str(tmp_path / 'floor-lip.png')
+    Image.fromarray(sheet).save(raw)
+    width, _, _ = tavern.floor_lip(raw=raw, out=str(tmp_path))
+    out = np.array(Image.open(tmp_path / 'castle-tavern-floor-lip__ai_v1.png').convert('RGB')).astype(int)
+    assert out.shape[0] == 1024 - 40
+    assert abs(np.median(out[0], axis=0) - [240, 170, 90]).max() <= 2, 'the top row is not the beam'
+
+
+def test_lantern_chain_reaches_the_beam(tmp_path):
+    img = Image.new('RGBA', (200, 420), (0, 0, 0, 0))
+    lantern(ImageDraw.Draw(img), 100, 200)
+    path = str(tmp_path / 'castle-tavern-lantern__ai_v1.png')
+    img.save(path)
+    rows, period = tavern.lantern(path)
+    out = np.array(Image.open(path))
+    assert period == 30
+    assert out.shape[0] == rows == round((tavern.BEAM - 4.0) * 200 / 0.8)
+    assert np.array_equal(out[-420:], np.array(img)), 'the lantern itself was changed'
+    tavern.lantern(path)
+    assert np.array_equal(np.array(Image.open(path)), out), 'a second run changed it again'

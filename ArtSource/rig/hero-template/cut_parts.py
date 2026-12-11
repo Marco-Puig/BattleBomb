@@ -2,6 +2,7 @@
 # Run from the repository root:
 #   python ArtSource/rig/hero-template/cut_parts.py                   the knight: write the parts and a preview
 #   python ArtSource/rig/hero-template/cut_parts.py castle-barkeep    another skin on the same body
+#   python ArtSource/rig/hero-template/cut_parts.py castle-patron-1   a seated patron (castle-patron-2 likewise)
 #   add --measure to print each part's extent around its pivot instead
 import os
 import sys
@@ -31,6 +32,12 @@ SKINS = {
         ('barkeep-c.png', [2, 2], ['back-piece-default', 'waist-piece-default', 'mug', 'hand-back-cloth']),
     ]),
 }
+# The tavern's patrons sit behind the table, so they have no legs: one sheet each (guides/parts-sheet-seated.png).
+SEATED = ['head-neutral', 'head-cheer', 'torso-default', 'arm-front-default', 'arm-back-default',
+          'hand-front-grip', 'hand-back-open']
+for n in (1, 2):
+    SKINS['castle-patron-%d' % n] = ('npcs/castle-patrons/castle-patron-%d' % n,
+                                     [('patron-%d.png' % n, [2, 1, 4], SEATED)])
 PIVOT_END = {'head': 'bottom', 'torso': 'bottom', 'arm': 'top', 'hand': 'top', 'leg': 'top'}
 HANGING = ('back-piece', 'waist-piece')
 NORMALISE_TO = {'head': 'head-neutral', 'hand-front': 'hand-front-open', 'hand-back': 'hand-back-open'}
@@ -41,6 +48,12 @@ BASE = {'head': 'head-neutral', 'torso': 'torso-default', 'arm': 'arm-front-defa
         'back-piece': 'back-piece-default', 'waist-piece': 'waist-piece-default'}
 # Held props follow the weapon rules (§9, §10): name: (canvas, pivot fraction from bottom-left, drawn height)
 PROPS = {'mug': ((384, 320), (0.30, 0.50), 200)}
+# A skin drawn without an open front hand (a seated patron) sizes its hands by the open back hand instead.
+FALLBACK = {'hand-front-open': 'hand-back-open'}
+
+
+def present(parts, ref):
+    return ref if ref in parts else FALLBACK.get(ref)
 
 
 def folders(skin):
@@ -206,13 +219,14 @@ def prepare(skin='hero-template', raw=None):
     pivots = {n: pivot(n, img) for n, img in parts.items()}
     fit = {}
     for cat, ref in BASE.items():
+        ref = present(parts, ref)
         if ref in parts:
             how, target = template_size(cat)
             fit[cat] = target / drawn_size(parts[ref], pivots[ref], how)
     scales = {}
     for name in parts:
         key = 'head' if category(name) == 'head' else '-'.join(name.split('-')[:2])
-        ref = NORMALISE_TO.get(key)
+        ref = present(parts, NORMALISE_TO.get(key))
         if name in HOLDING:
             ratio = cap_width(parts[ref]) / cap_width(parts[name])
         else:

@@ -102,3 +102,19 @@ def test_snap_alpha_fixes_webp_alpha_and_keeps_soft_edges():
     assert list(out[0, :, 3]) == [0, 0, 0, 120, 255, 255]
     assert changed == 4
     assert list(a[0, :, 3]) == [0, 1, 3, 120, 252, 254], 'the input was changed'
+
+
+def test_repeat_top_stacks_whole_links_above():
+    links = np.zeros((24, 20, 4), np.uint8)
+    links[2:10, 6:14] = (80, 80, 90, 255)
+    links[14:22, 9:11] = (60, 60, 70, 255)
+    chain = np.concatenate([links] * 10, axis=0)[5:]
+    body = np.full((60, 20, 4), (200, 150, 60, 255), np.uint8)
+    lamp = np.concatenate([chain, body], axis=0)
+    longer, period = imgprep.repeat_top(lamp, 500)
+    assert period == 24
+    assert longer.shape == (500, 20, 4)
+    assert np.array_equal(longer[-len(lamp):], lamp), 'the original was changed'
+    assert np.array_equal(longer[:-60][:-24], longer[:-60][24:]), 'the stacked links do not repeat'
+    same, none = imgprep.repeat_top(lamp, 100)
+    assert none == 0 and same is lamp

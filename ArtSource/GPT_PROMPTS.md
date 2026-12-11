@@ -5,10 +5,10 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 43 of 50. Next: step 44, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
+**Done: 43 of 54. Next: step 44, Floor lip (landscape 1536×1024)** (Tavern dressing).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
-ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-10.
+ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
 
 - ✓ 1. SF1: the character style (the one that matters most)
 - ✓ 2. SF2: the same style in action
@@ -53,13 +53,17 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
 - ✓ 42. Wall extension (landscape 1536×1024)
 - ✓ 43. The sword (portrait 1024×1536)
-- ▶ 44. Title theme (`music/title-theme`)
--   45. Checkpoint room (`music/checkpoint-room`)
--   46. Stage loop (`music/stage-fixture`)
--   47. Boss loop, placeholder (`music/boss-temp`)
--   48. Sting: stage clear (`music/sting-stage-clear`)
--   49. Sting: wipe (`music/sting-wipe`)
--   50. Sting: level up (`music/sting-level-up`)
+- ▶ 44. Floor lip (landscape 1536×1024)
+-   45. Dressing sheet (landscape 1536×1024)
+-   46. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
+-   47. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
+-   48. Title theme (`music/title-theme`)
+-   49. Checkpoint room (`music/checkpoint-room`)
+-   50. Stage loop (`music/stage-fixture`)
+-   51. Boss loop, placeholder (`music/boss-temp`)
+-   52. Sting: stage clear (`music/sting-stage-clear`)
+-   53. Sting: wipe (`music/sting-wipe`)
+-   54. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -1361,11 +1365,195 @@ frame with a clear margin, nothing cropped, no text, no watermark, no border.
 
 ---
 
+## Tavern dressing
+
+*Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip closes the grey gap under the floor; the dressing sheet makes the room lived in. The two patron sheets are a DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.*
+
+### ▶ NEXT: 44. Floor lip (landscape 1536×1024)
+
+- **Attach:** (1) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`; (2) the floor, `ArtSource/environments/castle-tavern/AI/castle-tavern-floor__ai_v1.png`
+- **Save as:** `floor-lip.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+The front edge of the wooden floor in the first attached image, as one wide strip for a
+side-scrolling game that repeats left to right, seen from the front and a little above, like the
+bottom edge of that image. Across the top runs the floor's thick front beam: chunky wooden boards
+joined end to end, each join a small notch, with a lighter rounded top edge. It is the same
+honey-orange wood as the floor planks in the second attached image, the beam's face a step darker
+and warmer because it faces the viewer. The beam fills the top sixth of the image, and its top edge
+is the image's top edge. Below the beam is the dark space under the floor, one flat, even, very dark
+purple, with square wooden posts holding the beam up: two posts, each a quarter of the way in from
+a side. The posts get darker going down in two or three clean flat steps until they match the dark
+purple, so the bottom quarter of the image is that single flat dark purple from edge to edge, with
+nothing in it. The strip must repeat seamlessly left to right: its left edge continues exactly into
+its right edge. No floor surface, no characters, no symbols or writing.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, no text, no watermark, no border.
+```
+
+### 45. Dressing sheet (landscape 1536×1024)
+
+- **Attach:** tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+- **Save as:** `dressing.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+Six separate pieces of dressing for the storybook castle tavern in the attached image, laid out
+in a 3x2 grid of equal cells, one piece per cell, each centred in its cell with clear empty space
+around it, no piece touching another, on a transparent background. Each is drawn straight-on from
+the front as the game's side view sees it, except the rug.
+Top row, left to right:
+(1) a stack of three chunky wooden crates, two side by side with one on top, with a fat cloth sack
+of grain slumped against them and a second sack on the floor beside them;
+(2) a hanging iron lantern with small panes of warm amber glass, lit from inside, the light painted
+as flat shapes on the glass only, hanging from a plain iron chain that runs straight up and off the
+top edge of the image, with no hook or ring at the chain's top;
+(3) a short wooden wall rack with iron hooks, holding hanging copper pots, a frying pan and a
+ladle.
+Bottom row, left to right:
+(4) a rug seen from straight above, lying flat with no perspective: an oblong with rounded
+corners, in muted warm earthy colours (faded brick red, cream and brown) with a simple striped
+border, calm, low in contrast and not glowing, with no symbols or pictures in it;
+(5) a neat pile of split firewood logs;
+(6) a wooden bucket with a straw broom leaning in it.
+No floor, no wall, no people, no painted shadows under them, no symbols or writing.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin except the lantern's chain, which runs off the top edge, nothing cropped, no text, no
+watermark, no border.
+```
+
+### 46. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
+
+- **Attach:** (1) the barkeep's sheet A, `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (the style and the sizes to match); (2) the seated layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Start a new chat.
+- **Save as:** `patron-1.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/castle-patrons/brief.md`
+
+```
+Make a body-parts sheet for a 2D cut-out animation rig of a tavern patron. He must fit exactly
+the same puppet skeleton as the barkeep in the first attached image, so draw each of his parts the
+same size and shape as the barkeep's matching part, and lay them out exactly like the second
+attached image: each grey shape there shows the position and rough size of one part. Replace each
+grey shape with the patron's matching part, as if he had been taken apart like a paper puppet. He
+sits behind a table, so he has no legs: draw none.
+
+His look: an old fellow, bald on top with a fringe of fluffy white hair, bushy white eyebrows, a
+big white moustache and no beard, a long round nose and rosy cheeks; a moss-green tunic with a
+darker green collar and a brown patch on one elbow, its sleeves down to the wrists. He faces
+three-quarters to the right, like the barkeep. He is an ordinary townsman: no armour, no weapons,
+no badges, symbols or jewellery.
+
+Top row: his huge head (left), the same size as the barkeep's head, with a contented closed-mouth
+smile and open eyes; the same head again (right), exactly the same size and shape, hair and
+moustache included, cheering: eyes squeezed shut in happy curves and mouth wide open in a laugh,
+as when raising a mug in a toast.
+Middle row: his short, round torso without head or arms, in the tunic.
+Bottom row: his front arm hanging straight down from the shoulder to the wrist, in its sleeve; his
+back arm, the same; his big round front hand gripping a handle (an empty grip, holding nothing);
+his back hand, relaxed and open.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm
+  top, and the bottom of each head, finishes in a full round cap, like a ball joint.
+- Arms hang straight down; both heads face three-quarters to the right.
+- The back arm and back hand are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- He holds nothing: his mug is drawn separately.
+
+Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
+in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's
+height; inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight.
+Light comes from directly above, so the shading is symmetrical left to right. No gradients, no
+texture, no noise, no painted ground shadow. Big-head proportions: the head is about two-thirds
+of the total height and sits straight on a short, round body with no visible neck; short arms
+with big round hands; short stubby legs with small boots. Friendly, expressive, bouncy.
+Match the first attached image exactly: same outline weight and colour, same flat colours and
+single shadow tone.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left
+visible, every part whole with a clear margin, nothing cropped, no text, no labels, no watermark,
+no border.
+```
+
+### 47. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
+
+- **Attach:** (1) your approved patron 1 sheet; (2) the seated layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Use the same chat as patron 1.
+- **Save as:** `patron-2.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/castle-patrons/brief.md`
+
+```
+Make a second body-parts sheet, for another tavern patron, at exactly the same scale and in the
+same style as the patron in the first attached image, and laid out exactly like the second attached
+image: each grey shape there shows the position and rough size of one part. Replace each grey shape
+with this patron's matching part, as if she had been taken apart like a paper puppet. She sits
+behind a table, so she has no legs: draw none.
+
+Her look: a stout, cheerful townswoman with auburn hair pulled up in a big round bun and a few
+loose curls, rosy round cheeks and a wide smile; a mustard-yellow dress with a cream blouse showing
+at the neck, its sleeves pushed up to the elbows showing bare forearms. She faces three-quarters to
+the right, like the first patron. She is an ordinary townswoman: no armour, no weapons, no badges,
+symbols or jewellery.
+
+Top row: her huge head (left), the same size as the first patron's head, with a warm closed-mouth
+smile and open eyes; the same head again (right), exactly the same size and shape, hair included,
+cheering: eyes squeezed shut in happy curves and mouth wide open in a laugh, as when raising a mug
+in a toast.
+Middle row: her short, round torso without head or arms, in the dress and blouse.
+Bottom row: her front arm hanging straight down from the shoulder to the wrist, with its pushed-up
+sleeve and bare forearm; her back arm, the same; her big round front hand gripping a handle (an
+empty grip, holding nothing); her back hand, relaxed and open.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm
+  top, and the bottom of each head, finishes in a full round cap, like a ball joint.
+- Arms hang straight down; both heads face three-quarters to the right.
+- The back arm and back hand are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- She holds nothing: her mug is drawn separately.
+
+Style: clean 2D vector cartoon art for a side-scrolling action game. Bold, smooth, clean outlines
+in warm near-black (#1A1917): the outer silhouette line is thick, about 1/36 of the character's
+height; inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight.
+Light comes from directly above, so the shading is symmetrical left to right. No gradients, no
+texture, no noise, no painted ground shadow. Big-head proportions: the head is about two-thirds
+of the total height and sits straight on a short, round body with no visible neck; short arms
+with big round hands; short stubby legs with small boots. Friendly, expressive, bouncy.
+Match the first attached image exactly: same outline weight and colour, same flat colours and
+single shadow tone.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left
+visible, every part whole with a clear margin, nothing cropped, no text, no labels, no watermark,
+no border.
+```
+
+---
+
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### ▶ NEXT: 44. Title theme (`music/title-theme`)
+### 48. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1382,7 +1570,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 45. Checkpoint room (`music/checkpoint-room`)
+### 49. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1398,7 +1586,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 46. Stage loop (`music/stage-fixture`)
+### 50. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1415,7 +1603,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 47. Boss loop, placeholder (`music/boss-temp`)
+### 51. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1431,7 +1619,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 48. Sting: stage clear (`music/sting-stage-clear`)
+### 52. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1445,7 +1633,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 49. Sting: wipe (`music/sting-wipe`)
+### 53. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1459,7 +1647,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 50. Sting: level up (`music/sting-level-up`)
+### 54. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

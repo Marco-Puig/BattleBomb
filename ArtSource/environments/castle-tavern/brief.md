@@ -401,3 +401,182 @@ shows:
   - on the exit side, a stretch past the room's end runs into the next stage's space, which the
     stage gate checks (it caught the floor). Whether backdrop cards may cross it is the Builder's
     call.
+
+## Tavern dressing: from a room to a tavern (overnight 2026-12-10)
+
+Michael, going to bed on 2026-12-10, said the tavern "feels a long way from a game ready tavern".
+Two prompts here and two patron sheets (`ArtSource/npcs/castle-patrons/brief.md`) answer it:
+- **10, the floor's front lip,** closes the biggest gap: grey shows below the floor's front edge
+  (`docs/art/pilot/n3-props-room-b.png`).
+- **11, the dressing sheet,** gives the room the clutter of a place people live and work in.
+
+GPT_PROMPTS phase "Tavern dressing" runs them, after the wall extension and the sword and before
+the music.
+
+## 10. Floor lip (landscape 1536×1024)
+
+**Why:** frame C ends its floor in a thick wooden stage lip: a beam with notched board joins,
+square posts under it, and dark space below. The game's floor is a flat sheet that just stops, so
+below its front edge the camera sees grey.
+
+**How much the camera sees below the floor.** This is worked out from the camera's settings: a 50°
+view, aimed 1.4 u up at z 0, looking down 24°. At the floor's front edge (z −4.05) it sees down to:
+
+| Camera distance | 10 (base) | 12 | 14 | 17 | 22 (max) |
+|---|---|---|---|---|---|
+| Lowest point seen, u below the floor | 0.4 | 1.7 | 3.0 | 4.9 | 8.1 |
+
+So the strip is the beam and its posts, and **its bottom is one flat dark colour.** The Builder
+carries that colour on down as far as the camera can see. A drawing tall enough for distance 22
+would waste most of its pixels on darkness.
+
+**Attach, in this order:** (1) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`;
+(2) the floor, `ArtSource/environments/castle-tavern/AI/castle-tavern-floor__ai_v1.png`
+
+```
+The front edge of the wooden floor in the first attached image, as one wide strip for a
+side-scrolling game that repeats left to right, seen from the front and a little above, like the
+bottom edge of that image. Across the top runs the floor's thick front beam: chunky wooden boards
+joined end to end, each join a small notch, with a lighter rounded top edge. It is the same
+honey-orange wood as the floor planks in the second attached image, the beam's face a step darker
+and warmer because it faces the viewer. The beam fills the top sixth of the image, and its top edge
+is the image's top edge. Below the beam is the dark space under the floor, one flat, even, very dark
+purple, with square wooden posts holding the beam up: two posts, each a quarter of the way in from
+a side. The posts get darker going down in two or three clean flat steps until they match the dark
+purple, so the bottom quarter of the image is that single flat dark purple from edge to edge, with
+nothing in it. The strip must repeat seamlessly left to right: its left edge continues exactly into
+its right edge. No floor surface, no characters, no symbols or writing.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, no text, no watermark, no border.
+```
+
+### The prep (Art lane, ready and tested 2026-12-11)
+
+`python ArtSource/environments/castle-tavern/prepare.py floor-lip`. It:
+1. **joins the strip's ends** with `imgprep.loop_cut`, as for the wall extension, and prints how
+   much they differ along the join (under about 6 levels of 255 is invisible);
+2. trims anything drawn above the beam, so the image's top row is the beam's top;
+3. **sets the scale by the beam.** It finds where the dark space starts under the beam and calls
+   the beam 0.45 u tall, its height in frame C. So the drawing's own proportions decide its width
+   W and height H in u; nobody has to guess a scale;
+4. **makes the bottom exactly one colour.** It finds the band at the bottom that is already the
+   dark purple, and sets all of it to that one colour, so a plain quad of the same colour continues
+   it with no seam. It prints the colour as a hex code. If the bottom isn't flat, it says so: ask
+   for an edit in the same chat;
+5. saves `AI/castle-tavern-floor-lip__ai_v1.png` and prints W, H and the layout numbers below.
+
+### For the Builder: where it goes
+
+- **Lay it like the floor, but upright:** one quad the floor's width (12.5 u, x −7.5 to +5.0),
+  its texture repeating every W u, as the floor's repeats every `_tile`.
+  - It stands at the floor's front edge, z = `_z` − `_depth`/2 = −4.05.
+  - Its top is at y +0.03, so the beam's rounded top covers the floor's edge by a hair.
+  - It is H u tall.
+- **Below it, the flat colour the prep prints,** carried down to about y −8.2 (what distance 22
+  sees). Two ways:
+  - a plain quad of that colour under the strip;
+  - or that colour as the camera's background. That one setting also turns every other gap into
+    the same dark, which is T1's call.
+- **If T1 widens the floor, the lip follows it:** the same x span as the floor.
+- It is at the very front, outside the walkable band (z −3..3), so nothing walks into it.
+
+## 11. Dressing sheet (landscape 1536×1024)
+
+**Why:** the room has its furniture, but nothing yet says people live and work in it.
+- The plain wall extension past the left door frame (x −6.5 outward) is in view from the start:
+  at the base camera distance the camera sees about 5 u of it beside the frame.
+- Six small things fix both. None of them is touchable, so none carries an outline (D16).
+- The walkable band (z −3..3) stays clear except for the rug, which lies flat.
+
+**The rug is drawn from straight above, not at the camera's angle.**
+- It lies on the floor as a flat quad, like the floor texture. The 3D camera foreshortens it
+  exactly as it does the floor planks.
+- Drawn at the camera's angle, it would be foreshortened twice.
+- It is kept calm and low in contrast:
+  - a player's dark shadow on it must still be the darkest thing in view (bible §4, as the floor);
+  - and it must never read as a glowing circle or a danger zone on the floor.
+
+**Attach:** tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
+
+```
+Six separate pieces of dressing for the storybook castle tavern in the attached image, laid out
+in a 3x2 grid of equal cells, one piece per cell, each centred in its cell with clear empty space
+around it, no piece touching another, on a transparent background. Each is drawn straight-on from
+the front as the game's side view sees it, except the rug.
+Top row, left to right:
+(1) a stack of three chunky wooden crates, two side by side with one on top, with a fat cloth sack
+of grain slumped against them and a second sack on the floor beside them;
+(2) a hanging iron lantern with small panes of warm amber glass, lit from inside, the light painted
+as flat shapes on the glass only, hanging from a plain iron chain that runs straight up and off the
+top edge of the image, with no hook or ring at the chain's top;
+(3) a short wooden wall rack with iron hooks, holding hanging copper pots, a frying pan and a
+ladle.
+Bottom row, left to right:
+(4) a rug seen from straight above, lying flat with no perspective: an oblong with rounded
+corners, in muted warm earthy colours (faded brick red, cream and brown) with a simple striped
+border, calm, low in contrast and not glowing, with no symbols or pictures in it;
+(5) a neat pile of split firewood logs;
+(6) a wooden bucket with a straw broom leaning in it.
+No floor, no wall, no people, no painted shadows under them, no symbols or writing.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
+clear margin except the lantern's chain, which runs off the top edge, nothing cropped, no text, no
+watermark, no border.
+```
+
+### The cut (Art lane, ready and tested 2026-12-11)
+
+1. `python ArtSource/_tools/imgprep.py snap-alpha ArtSource/environments/castle-tavern/AI/_raw/dressing.png`,
+   after a backup. Every ChatGPT sheet so far has had lossy alpha.
+2. `python ArtSource/cut_sheets.py tavern/dressing` saves the six pieces as
+   `AI/castle-tavern-<piece>__ai_v1.png`: `crates`, `lantern`, `pot-rack`, `rug`, `firewood`,
+   `broom`. Like the furniture, each is trimmed to its solid edge, and the bottom of each picture
+   is where it stands.
+3. `python ArtSource/environments/castle-tavern/prepare.py lantern` **lengthens the chain up to
+   the ceiling beam.**
+   - The beam's underside is 7.57 u up, measured on the back wall. A drawn chain is far too short
+     to reach it, and from camera distance 12 the space above the lantern is in view.
+   - The prep finds how often the chain's links repeat and stacks more links on top. It reads the
+     lantern's `_bottom` and `_width` from `layout.json` (4.0 and 0.8 until a lantern card exists),
+     and rerunning it after a change refits the chain.
+
+### For the Builder: where each piece goes
+
+Positions are suggestions, worked out from `layout.json` and the back wall. Confirm them in a
+screenshot.
+
+| Piece | Where | Card (`_x`, `_z`, `_bottom`, `_width`) | Note |
+|---|---|---|---|
+| crates | the corner past the left door frame, against the wall extension | −8.4, 3.4, 0, 1.8 | needs the floor carried past x −7.5 (T1) |
+| pot-rack | hung on the wall extension, above the crates | −10.3, 3.8, 2.2, 1.6 | just in front of the wall (3.85) |
+| broom | leaning by the wall extension | −11.8, 3.5, 0, 0.7 | needs the floor past x −7.5 (T1) |
+| firewood | the corner between the hearth and the left door frame | −5.9, 3.3, 0, 1.1 | in front of both; outside the walkable band |
+| lantern | over the table, hanging from the ceiling beam, in front of the middle window | 0.5, 3.7, 4.0, 0.8 | its chain meets the beam at 7.57 u after the prep; it is above any hero's reach |
+| rug | flat on the floor in front of the hearth | a floor quad at x −4.0, z 2.1, y +0.005, 2.8 u wide, as deep as its picture's proportions give | the one piece inside the walkable band; a new flat-piece entry, like `_floor` |
+
+- **The left side is where the dressing goes.** The back row from the hearth to the bar is already
+  full, so the crates, rack and broom make a storage corner past the left door frame. That is the
+  plain wall the camera sees most. The right side runs into the exit and the next stage's space,
+  which the stage gate checks.
+- **More copies.** A second crate stack, flipped, or the firewood again, can fill the far extension
+  (x −15 outward). It shows only when the camera is far out.
+- **The lantern's flame:** the glass is painted lit. The Candle effect can sit inside it if a
+  flicker is wanted.

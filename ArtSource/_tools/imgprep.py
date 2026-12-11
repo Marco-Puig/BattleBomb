@@ -89,6 +89,23 @@ def loop_cut(a, lo=32, hi=None, feather=2, near=8, stretch=16):
     return np.concatenate([joined, a[:, b:n - b]], axis=1), b, score / (a.shape[2] if a.ndim == 3 else 1)
 
 
+def repeat_top(a, rows, lo=6, hi=160, span=96):
+    # Lengthens something that repeats straight up, such as a lantern's chain, by stacking more of
+    # its top above it: finds the shortest repeat (in rows) of its top stretch, then adds copies of
+    # that many top rows until the image is `rows` tall. Returns the image and the repeat used.
+    a = np.asarray(a)
+    if len(a) >= rows:
+        return a, 0
+    f = a.astype(float)
+    hi = min(hi, len(a) - span)
+    errs = {p: np.abs(f[:span] - f[p:p + span]).mean() for p in range(lo, hi + 1)}
+    best = min(errs.values())
+    period = min(p for p, e in errs.items() if e <= best * 1.15 + 0.5)
+    copies = -(-(rows - len(a)) // period)
+    stacked = np.concatenate([a[:period]] * copies + [a], axis=0)
+    return stacked[len(stacked) - rows:], period
+
+
 def level_floor(a, max_p95=84.0):
     p95 = np.percentile(brightness(a), 95)
     return a * (max_p95 / p95) if p95 > max_p95 else a

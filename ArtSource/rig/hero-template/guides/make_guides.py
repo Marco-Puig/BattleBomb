@@ -173,6 +173,9 @@ SHEET_A = [('head', 'neutral'), ('torso', 'default'), ('arm-front', 'default'), 
            ('hand-front', 'open'), ('hand-back', 'open'), ('leg-front', 'default'), ('leg-back', 'default')]
 SHEET_B = [('head', 'attack'), ('head', 'hurt'), ('head', 'ko'),
            ('hand-front', 'fist'), ('hand-front', 'grip'), ('hand-back', 'fist'), ('hand-back', 'grip')]
+# A seated NPC (the tavern's patrons): no legs, which the table hides; cheer is an NPC label (HERO_TEMPLATE §10).
+SHEET_SEATED = [('head', 'neutral'), ('head', 'cheer'), ('torso', 'default'), ('arm-front', 'default'),
+                ('arm-back', 'default'), ('hand-front', 'grip'), ('hand-back', 'open')]
 
 
 def sheet(name, items, rows, labelled, s):
@@ -192,7 +195,7 @@ def sheet(name, items, rows, labelled, s):
             ox, oy = x + px * cw * s, y + row_h - py * ch * s
             tx = lambda X, Y, ox=ox, oy=oy: (ox + X * s, oy - Y * s)
             fill = BACK if slot.endswith('-back') else FRONT
-            draw_shapes(d, VARIANTS[cat][var], tx, fill, scale=s, ink_w=4)
+            draw_shapes(d, VARIANTS[cat].get(var) or next(iter(VARIANTS[cat].values())), tx, fill, scale=s, ink_w=4)
             if labelled:
                 d.rectangle([x, y + row_h - ch * s, x + cw * s, y + row_h], outline=(180, 180, 255, 255), width=2)
                 cross(d, (ox, oy), r=8, w=3)
@@ -209,6 +212,7 @@ if __name__ == '__main__':
         assembled(lab)
         print('sheet A height used', sheet('parts-sheet-a', SHEET_A, [2, 4, 2], lab, 0.5))
         print('sheet B height used', sheet('parts-sheet-b', SHEET_B, [2, 1, 4], lab, 0.42))
+        print('seated sheet height used', sheet('parts-sheet-seated', SHEET_SEATED, [2, 1, 4], lab, 0.38))
     
     print('\ncategory      canvas(px)   pivot(x,y from bottom-left)  variants')
     for cat in VARIANTS:

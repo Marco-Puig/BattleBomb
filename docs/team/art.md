@@ -56,7 +56,10 @@ step 1 and grows with every brief.
 
 ## Waiting on
 
-- **The morning batch is all in and cut** (steps 34–43, 2026-12-10). The music is 44–50.
+- **The morning batch is all in and cut** (steps 34–43, 2026-12-10).
+- **The tavern dressing, GPT steps 44–47, is queued for Michael's morning** (2026-12-11): the
+  floor lip, the dressing sheet, and two patron sheets, which are his DECISION to keep or drop.
+  The music is now 48–54. When results arrive, follow Next steps 1.
 - **The barkeep's sheet A edit** (the orchestrator passed it to Michael word for word): open eyes
   on the neutral head, and no sleeve on the torso. **Do nothing until the orchestrator sends
   CONTINUE**, then follow Next steps 1.
@@ -203,6 +206,32 @@ WebP). 43 pieces were cut, all `__ai_v1`:
   while the stand-in is in Unity) and environment/castle-tavern (13 pieces); both briefs; a
   pipeline-log row; GPT_PROMPTS shows 43 of 50. 24 tests green.
 
+**Then the tavern dressing (orchestrator's overnight CONTINUE, 2026-12-10/11, JOB 1; DONE sent):**
+Michael said the tavern "feels a long way from a game ready tavern". There is a new GPT phase,
+"Tavern dressing", steps 44–47, with the music moved to 48–54.
+- **Step 44, the floor lip** (castle-tavern brief §10): the floor's front edge as a repeating
+  strip. Its bottom is one flat colour that the Builder carries on down; the camera sees 0.4 u under
+  the floor at distance 10 and 8.1 u at 22.
+  - `prepare.py floor-lip` joins the ends, sets the scale from the beam (0.45 u, as in frame C),
+    flattens the bottom and prints W, H, the colour and the layout numbers.
+- **Step 45, the dressing sheet** (§11), six pieces: crates, lantern, pot-rack, rug (drawn from
+  straight above and laid flat), firewood, broom.
+  - They form a storage corner past the left door frame, plus the lantern over the table, the
+    firewood by the hearth and the rug in front of it.
+  - `cut_sheets.py tavern/dressing` cuts them; `prepare.py lantern` stacks chain links up to the
+    beam at 7.57 u.
+- **Steps 46–47, the patrons** (`ArtSource/npcs/castle-patrons/brief.md`), a DECISION for Michael:
+  one sheet each, 7 drawings (two heads, torso, two arms, a grip hand and an open hand, no legs).
+  - The new guide is `guides/parts-sheet-seated.png`.
+  - `cut_parts.py castle-patron-1` / `-2` cut them; with no open front hand, the hands are sized
+    from the open back hand.
+  - They sit at x −0.45 and 1.45, z 3.42, centred on the table's own legs.
+- **Records:** HERO_TEMPLATE §10 has the patrons; the manifest has 52 rows (npc/castle-patron-1
+  and -2 `briefed`; the kit row's notes name the lip and dressing); a pipeline-log row.
+- **Tests:** 6 new, 30 green. The knight, the barkeep and the six existing guides came out
+  byte-identical. Steps 1–43 of GPT_PROMPTS are byte-identical, and the music has the same text,
+  renumbered.
+
 **Earlier (2026-09-24):**
 
 **All image steps are done (round 1 + round 2).** GPT_PROMPTS shows 25 of 32, and the next step
@@ -246,7 +275,7 @@ blocked on the music tool. The terrier redo is out of the queue (parked).
 - **Traps:** non-ASCII text (§, …, ✓) passed through a bash heredoc gets mangled, so use
   Edit/Write for those and set `PYTHONIOENCODING=utf-8` to print them. Importing the tools creates
   `__pycache__`; delete it. MANIFEST.csv notes that contain commas need quotes; check with
-  `csv.reader` (12 columns, 50 rows as of 2026-12-10). If a new folder is missing from `git status`, run
+  `csv.reader` (12 columns, 52 rows as of 2026-12-11). If a new folder is missing from `git status`, run
   `git check-ignore -v`.
 - **ChatGPT's sheets keep lossy alpha**, WebP or PNG (the sword's PNG had no fully opaque pixel):
   solid paint at 250–254 and specks of 1–3 over the empty background. Run
@@ -315,7 +344,28 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Next steps
 
-1. **RESUME HERE on the orchestrator's CONTINUE: the barkeep's sheet A edit.** Steps 34–43 are
+1. **When the tavern dressing results arrive (GPT steps 44–47):** `python ArtSource/make_gpt_prompts.py
+   --sort` files them, then, from the repo root:
+   - **Before cutting:** back up each raw in the scratchpad, then run
+     `python ArtSource/_tools/imgprep.py snap-alpha` on the RGBA sheets (dressing, patron-1,
+     patron-2; the lip is opaque).
+   - **44, the lip:** `python ArtSource/environments/castle-tavern/prepare.py floor-lip`.
+     - Look at a three-copy preview of the join; it should differ by under ~6.
+     - Check its bottom is flat (the prep says if not).
+     - Give the Builder W, H, the colour and the layout line it prints.
+   - **45, the dressing:** `python ArtSource/cut_sheets.py tavern/dressing`, then
+     `python ArtSource/environments/castle-tavern/prepare.py lantern`.
+     - Review the rug: it must be top-down, not foreshortened, and calm. Measure its brightness
+       against the floor's (bible §4, 55–85%).
+     - Check the lantern's chain runs straight up, so the repeat works.
+   - **46–47, the patrons** (only if Michael keeps them):
+     `python ArtSource/rig/hero-template/cut_parts.py castle-patron-1`, and the same for `-2`.
+     - Check each `assembled-preview.png`, 0% clipped.
+     - Check the cheer head is the same size and shape as the neutral one.
+     - Then set the manifest rows to `ai-draft` with their `ai_path`.
+   - **Records:** the manifest's kit row (17 or 20 pieces); a pipeline-log row; this file.
+   - **DONE:** with the paths, the Builder numbers and the gates (30 tests).
+2. **On the orchestrator's CONTINUE: the barkeep's sheet A edit.** Steps 34–43 are
    all cut (Current state). Run everything from the repo root:
    1. **File it.** The edit is saved by hand, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png` (or
       the orchestrator saves it there). Back up the old one in the scratchpad first. If it arrives
@@ -343,16 +393,31 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
    6. **Records:** npc/castle-barkeep's manifest notes (the two faults fixed, the date); a
       pipeline-log row (time taken, ChatGPT tries, what went wrong); this file.
    7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider`, run from the scratchpad
-      (24 green); delete any `__pycache__`; `git status` shows only lane paths (not
+      (30 green); delete any `__pycache__`; `git status` shows only lane paths (not
       `docs/art/pilot/`, which is never committed).
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
      orchestrator; the Builder copies them in.
-2. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
+3. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
    options, each with a style reference, then a new pet brief; the terrier gets `__ai_v2`.
 
 ## Answers and decisions
 
+- 2026-12-11 (Art lane, the tavern dressing; the reasons are in the briefs):
+  - **The rug is drawn from straight above, not at the camera's angle** (the orchestrator's
+    wording). It lies flat on the floor like the floor texture, so the 3D view foreshortens it;
+    drawn foreshortened, it would be squashed twice.
+  - **The lip's bottom is one flat colour, carried on by the Builder,** because the camera sees
+    up to 8.1 u under the floor; its scale comes from its beam (frame C's 0.45 u).
+  - **The lantern hangs from the painted ceiling beam** (7.57 u), and the prep stacks chain links
+    to reach it; no drawn chain is that long.
+  - **The dressing goes past the left door frame,** because the back row from hearth to bar is
+    full and that plain wall is what the camera sees most.
+  - **The patrons are outlined,** like every character in frame C's style, and **numbered, not
+    described** (`castle-patron-1`, `-2`), so nothing reads as a name (D56). They are 7 drawings
+    each on one sheet each: two people on one sheet would halve the size and risk mixed-up parts.
+  - **The lip and dressing are pieces of the room kit** (slot environment/castle-tavern, one
+    folder, one `layout.json`), so its row's notes changed rather than new slots being added.
 - 2026-12-10 (Art lane, the wall extension and the sword):
   - **The cut was fixed rather than the drawing edited.** The wedge under the beam came from
     `loop_cut`, not from ChatGPT, so `loop_cut` now judges overlaps by their worst stretch near
@@ -541,6 +606,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-10 — COMMITTED 5441b1a (morning batch cut). The sheet A edit goes to Michael word for word; the Builder report waits in builder.md. READY TO COMPACT acknowledged; idle until CONTINUE (step 42, 43 or the sheet A edit).
 - 2026-12-10 — CONTINUE (steps 42, 43): wall extension prepared (W 9.01 u, x ±11.00/±20.01) after fixing loop_cut's overlap choice (a wedge of bracing under the beam; new test, 24 green); sword cut (grip 106 px, same canvas and pivot as the stand-in); manifest, both briefs, pipeline log. DONE sent; next is the barkeep sheet A edit.
 - 2026-12-10 — COMMITTED d4be285 (wall extension, held sword). Builder numbers in builder.md's inbox. READY TO COMPACT acknowledged; idle until the barkeep sheet A edit arrives.
+- 2026-12-11 — Overnight CONTINUE, JOB 1: GPT phase "Tavern dressing", steps 44–47 (floor lip, dressing sheet of six, two patron sheets as Michael's DECISION; music now 48–54), with the lip and lantern prep, the dressing cut job, the seated guide and patron skins, 6 tests (30 green); HERO_TEMPLATE §10, manifest (52 rows), pipeline log. DONE sent; JOB 2 (cleanup) next.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

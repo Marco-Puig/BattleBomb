@@ -32,6 +32,24 @@ closes the room in.
    haze, mist, bloom, glow halos or soft light overlay", which is your own call. So "game-ready"
    tonight means real art, a closed room and life, not screen effects.
 
+2. **A new permanent object in the game scene, "ImpactFx"** (N5): the one home for hit sparks,
+   debris and the camera jolt. A test lists every object allowed there, so that leftover junk gets
+   caught, and adding to that list counts as an escalation. I approved it because it follows the
+   list's own pattern: one shared host per system, like the spell effects (M5), the chest screen
+   (M6) and the stage runner (M7). It owns no game state; it only draws what the simulation says
+   happened, so the online guest sees the same thing.
+
+3. **The old stage now waits until it is off screen to unload** (T1). Walking out of Room B, the
+   previous stage was unloaded the moment you crossed, while up to ten units of the room were
+   still on screen, so it vanished in view. D48 says the finished stage "unloads once they cross
+   out" so that no loading is ever seen. The game's own handover still happens on that exact
+   step, identical on both machines. Only the removal of the old room's scenery now waits until
+   the camera has moved past it. This carries out D48's intent rather than changing it.
+
+4. **The orange attack box is gone** (N6). It was a stand-in so a swing could be seen before there
+   was animation, and its own note said "until real animation exists". The knight's swing and the
+   new sword trail now show it, and the box was covering the hit sparks.
+
 ## What "game-ready" still needs after tonight
 
 Tonight puts your art in and closes the room in. Four things a refined tavern needs are still
@@ -126,12 +144,31 @@ instead.
   - **The shot to look at first:** `docs/art/pilot/n4b-room-b.png`, the whole room at the game
     camera with both knights, the dummy, the chest and the barkeep.
 
+- 0826a08: **N5, hits with weight.** EditMode 883, PlayMode 138.
+  - Each hit pops one of your drawn sparks (light, heavy, crit), throws a few pebbles and squashes
+    the target. Heavy hits and crits give the camera a short jolt. Shoving your partner raises dust
+    with no jolt, and burn ticks show a tiny spark.
+  - The brief freeze on a heavy hit is decided by the game itself and sent to the online guest, so
+    both screens match. **Online version 9 → 10:** a copy from before tonight can't join one from
+    after, and says so at the handshake.
+  - Screenshot: `docs/art/pilot/n5-room-b-heavy.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N5: hits** (both seats, then as the online guest)
+1. Light hits pop a small spark that springs up and is gone within about a quarter of a second,
+   with a few pebbles.
+2. Heavy hits throw a bigger spark, more debris and a short camera jolt.
+3. Crits get their own spark and a stronger jolt.
+4. Shoving your partner raises a dust puff, with no jolt.
+5. Burn ticks show a tiny spark.
+6. The dummy rocks harder and squashes on heavy hits.
+7. The guest sees the same sparks and jolts as the host.
 
 **N4b: the barkeep** (couch, then as the online guest)
 1. He stands behind the bar as a whole character. The counter crosses his belly, with no legs,

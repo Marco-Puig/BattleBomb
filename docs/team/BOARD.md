@@ -14,7 +14,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 | Builder | Builder | not running (2026-12-10) | Resume per builder.md: N2b gates (camera 14 → 10, still uncommitted in Gameplay.unity), then N3 → N4 → N5 | Michael: open Unity, then the orchestrator wakes the Builder |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** N5 takes the protocol to version 10 (HitRecord gains HitstopSteps, one byte) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
-| Art | Art | working (2026-12-10) | Sort, cut and report the morning batch, GPT steps 34–41 (saved to _raw by the orchestrator) | Michael: GPT steps 42–43 |
+| Art | Art | idle — READY TO COMPACT (2026-12-10) | Morning batch cut (5441b1a). On CONTINUE: step 42, step 43 or the barkeep sheet A edit | Michael: GPT 42–43 and the sheet A edit |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies
@@ -60,7 +60,8 @@ to test. Items 1–4 come from that and from Michael's art direction of the same
    gameplay; the prelude is M10's opening). Stands at question 2b (tone); ten drafts to choose from.
 6. *(Small decision)* **Two couch players on the same hero** share one character save (audit §7.2)
    — the second overwrites the first. Stop equal picks at character select, or save per seat?
-7. **The ChatGPT image prompts:** steps 1–41 done (34–41 delivered 2026-12-10). **Steps 42–43 remain** of the tavern's morning batch (the chest,
+7. **The ChatGPT image prompts:** steps 1–41 done (34–41 delivered and cut 2026-12-10). **Left:** one edit of barkeep sheet A
+   (in its own chat: open eyes on the head, no sleeve on the torso), then steps 42–43 of the tavern's morning batch (the chest,
    dummy, barkeep, candle and dust, coins, sword trail, ice spikes, wall extension, the hero's sword). Save
    them into `ArtSource/_raw/`, then tell the orchestrator. The music (44–50) is on hold until the story.
 8. *(Small decisions)* **The HUD additions, yes or no to each** — separate pause and settings menus;
@@ -382,6 +383,7 @@ None.
 
 ## Log
 
+- 2026-12-10 — Morning batch cut, 43 pieces (5441b1a); the Art report is in builder.md's inbox (68a666d). Art READY TO COMPACT.
 - 2026-12-10 — Back after a week's pause (usage limit). Michael delivered GPT 34–41; the orchestrator saved them to
   ArtSource/_raw/ as PNG and sent Art CONTINUE. Unity closed; Builder waits for it.
 - 2026-12-04 — Michael up; the Unity dialog was answered Save (harmless: the diff is still only `_baseDistance` 10). Builder resumed.

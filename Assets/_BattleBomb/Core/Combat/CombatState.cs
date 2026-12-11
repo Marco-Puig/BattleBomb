@@ -44,6 +44,9 @@ namespace BattleBomb.Core.Combat
         /// <summary>The cast in flight, or None when the attack in flight is an ordinary swing.</summary>
         public readonly MagicCastKind CurrentCast;
 
+        /// <summary>Which move of the kit the swing in flight is, for a puppet to pose. None outside a swing.</summary>
+        public readonly SwingKind Swing;
+
         public CombatState(
             AttackPhase phase,
             int stepsInPhase,
@@ -55,10 +58,12 @@ namespace BattleBomb.Core.Combat
             int hitstopSteps,
             AttackTuning currentAttack,
             MagicCastKind bufferedCast = MagicCastKind.None,
-            MagicCastKind currentCast = MagicCastKind.None)
+            MagicCastKind currentCast = MagicCastKind.None,
+            SwingKind swing = SwingKind.None)
         {
             BufferedCast = bufferedCast;
             CurrentCast = currentCast;
+            Swing = swing;
             Phase = phase;
             StepsInPhase = stepsInPhase;
             ComboIndex = comboIndex;
@@ -76,7 +81,7 @@ namespace BattleBomb.Core.Combat
         /// <summary>Freezes the character for at least the given steps — landing or taking a hit.</summary>
         public CombatState WithHitstop(int steps) => new CombatState(
             Phase, StepsInPhase, ComboIndex, ComboWindowLeft, Buffered, BufferedFor, ChargeSteps,
-            Mathf.Max(HitstopSteps, steps), CurrentAttack, BufferedCast, CurrentCast);
+            Mathf.Max(HitstopSteps, steps), CurrentAttack, BufferedCast, CurrentCast, Swing);
 
         /// <summary>True while a cast rather than a swing is in flight.</summary>
         public bool IsCasting => CurrentCast != MagicCastKind.None && Phase != AttackPhase.Ready;

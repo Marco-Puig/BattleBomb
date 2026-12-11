@@ -132,11 +132,21 @@ DONE's paths, red-first, two players, tavern shots at the game camera:
 - **P2, smaller knight heads:** the head card scales about its neck pivot as a serialized field; shots at 100/85/75%; commit 85% unless 75%
   clearly reads better; the barkeep stays at 100%, plus one barkeep shot at the chosen scale. **DONE sent:** HeroPuppet._headScale 0.85 scales
   the Neck joint (x, y) in Awake; test Every_knights_head_is_drawn_smaller_and_still_sits_on_the_shoulders (OnlineHostSmokeTests); 85% chosen;
-  EditMode 894/894, PlayMode 152/152; stills p2-*.png; backup drafts/overnight-2026-12-04/P2. Next after COMMITTED: P3.
+  EditMode 894/894, PlayMode 152/152; stills p2-*.png; backup drafts/overnight-2026-12-04/P2. **P2 COMMITTED (ada4865).**
 - **P3, distinct swings:** a read-only fact on CharacterActor for the move in hand (light with chain index, heavy, charge release, aerial
   pop, aerial slam) from the replicated CombatState. Light: a horizontal chest-height sweep with a flat crescent trail (an elliptical
   SlashArc in Core, with tests), varied across the chain. Heavy: an overhead chop, tall trail, melee-dust-a where it lands. Charge: a bigger
   heavy. Pop: a rising slash. Slam: a downward plunge. Test: the light's trail is flat and the heavy's tall; stills at each strike frame.
+  **DONE sent:** Core SwingKind (None/Light/Heavy/ChargeRelease/Pop/Slam) on CombatState, set by CombatMachine, carried by StateCodec
+  (**protocol 10 → 11**); CombatKit.ChainPositionOf; CharacterActor.SwingInHand + LightInChain. Core SwingStroke.For(move, place) is the
+  table of strokes (from/to angle, squash); SlashArc takes a squash (an ellipse, flattened vertically) and TailAlpha a solid-from. HeroPuppet
+  drives the blade along the stroke with a sweep spring, poses body/legs per move, foreshortens the front arm by the stroke's length;
+  SlashTrail squashes its arc to the stroke and puts ImpactFx.Dust (melee dust) where a heavy/charge/slam lands. Lights: level (−165→20),
+  rising (−150→60), low-wide (−180→10). Heavy 145→−22, charge 155→−30, cocked back over the shoulder (the helmet hides a blade raised
+  straight behind the head). Red: mutation run 7 expected failures; PlayMode old pose 0.76 tall/wide. Tests SwingKindTests (8),
+  SwingStrokeTests (8), SlashArcTests +4, PlayMode A_lights_trail_is_flat_and_a_heavys_is_tall (host + guest; heavy > 0.6 and > 3x the
+  player's own light). EditMode 914/914, PlayMode 153/153; stills p3-*.png + p3-sheet.png; backup drafts/overnight-2026-12-04/P3.
+  Next after COMMITTED: P4.
 - **P4, living magic:** a shared, mobile-viable living-sprite piece. Fire: the line grows over 0.25–0.3 s; each flame lives 0.6–0.8 s, cycles
   tongues a/b/c every 0.05–0.08 s with flips, sway and jitter, then dies into embers; fire-flame-burst at the hand. Ice: spikes erupt
   0→1.15→1 in 0.1 s, staggered; the crack is revealed outward; the cluster builds in stages; shards tumble; puffs and snowflakes move.

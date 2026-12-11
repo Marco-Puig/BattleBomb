@@ -61,7 +61,7 @@ namespace BattleBomb.Core.Combat
                 CombatState frozen = new CombatState(
                     state.Phase, state.StepsInPhase, state.ComboIndex, state.ComboWindowLeft,
                     buffered, bufferedFor, state.ChargeSteps, state.HitstopSteps - 1,
-                    state.CurrentAttack, bufferedCast, state.CurrentCast);
+                    state.CurrentAttack, bufferedCast, state.CurrentCast, state.Swing);
                 return new CombatStepResult(
                     frozen, false, false, state.CurrentAttack, state.CurrentCast);
             }
@@ -95,13 +95,15 @@ namespace BattleBomb.Core.Combat
 
             if (buffered == CommandButtons.Light)
             {
-                return isGrounded ? StartLight(kit, comboIndex) : StartAerial(kit.AerialLight);
+                return isGrounded ? StartLight(kit, comboIndex) : StartAerial(kit.AerialLight, SwingKind.Pop);
             }
 
             if (buffered == CommandButtons.Heavy)
             {
                 // Airborne Heavy is always the slam — no launcher ender, no charging in the air.
-                return isGrounded ? ConsumeHeavy(command, kit, comboIndex) : StartAerial(kit.AerialHeavy);
+                return isGrounded
+                    ? ConsumeHeavy(command, kit, comboIndex)
+                    : StartAerial(kit.AerialHeavy, SwingKind.Slam);
             }
 
             if (buffered == CommandButtons.Magic && magic.CanCast(bufferedCast))
@@ -129,10 +131,10 @@ namespace BattleBomb.Core.Combat
                 return new CombatStepResult(charging, false, false, default);
             }
 
-            AttackTuning released = state.ChargeSteps >= kit.ChargeThresholdSteps
-                ? kit.ChargedHeavy
-                : kit.Heavy;
-            return Start(released, 0, buffered, bufferedFor, bufferedCast);
+            bool charged = state.ChargeSteps >= kit.ChargeThresholdSteps;
+            return Start(
+                charged ? kit.ChargedHeavy : kit.Heavy, 0, buffered, bufferedFor, bufferedCast,
+                charged ? SwingKind.ChargeRelease : SwingKind.Heavy);
         }
 
         private static CombatStepResult StepFlight(
@@ -162,14 +164,16 @@ namespace BattleBomb.Core.Combat
             {
                 if (buffered == CommandButtons.Light)
                 {
-                    return isGrounded ? StartLight(kit, state.ComboIndex) : StartAerial(kit.AerialLight);
+                    return isGrounded
+                        ? StartLight(kit, state.ComboIndex)
+                        : StartAerial(kit.AerialLight, SwingKind.Pop);
                 }
 
                 if (buffered == CommandButtons.Heavy)
                 {
                     return isGrounded
                         ? ConsumeHeavy(command, kit, state.ComboIndex)
-                        : StartAerial(kit.AerialHeavy);
+                        : StartAerial(kit.AerialHeavy, SwingKind.Slam);
                 }
 
                 if (buffered == CommandButtons.Magic && magic.CanCast(bufferedCast))
@@ -185,13 +189,13 @@ namespace BattleBomb.Core.Combat
 
             CombatState next = new CombatState(
                 phase, steps + 1, state.ComboIndex, 0, buffered, bufferedFor, 0, 0, attack,
-                bufferedCast, state.CurrentCast);
+                bufferedCast, state.CurrentCast, state.Swing);
             return new CombatStepResult(
                 next, false, hitWindowOpened, attack, state.CurrentCast);
         }
 
-        private static CombatStepResult StartAerial(in AttackTuning attack) =>
-            Start(attack, 0, CommandButtons.None, 0, MagicCastKind.None);
+        private static CombatStepResult StartAerial(in AttackTuning attack, SwingKind swing) =>
+            Start(attack, 0, CommandButtons.None, 0, MagicCastKind.None, swing);
 
         private static CombatStepResult StartLight(CombatKit kit, int comboIndex)
         {
@@ -202,14 +206,15 @@ namespace BattleBomb.Core.Combat
                 next = 0;
             }
 
-            return Start(attack, next, CommandButtons.None, 0, MagicCastKind.None);
+            return Start(attack, next, CommandButtons.None, 0, MagicCastKind.None, SwingKind.Light);
         }
 
         private static CombatStepResult ConsumeHeavy(in PlayerCommand command, CombatKit kit, int comboIndex)
         {
             if (comboIndex > 0 && kit.StepAt(comboIndex).HasHeavy)
             {
-                return Start(kit.StepAt(comboIndex).OnHeavy, 0, CommandButtons.None, 0, MagicCastKind.None);
+                return Start(
+                    kit.StepAt(comboIndex).OnHeavy, 0, CommandButtons.None, 0, MagicCastKind.None, SwingKind.Heavy);
             }
 
             if (command.IsHeld(CommandButtons.Heavy))
@@ -219,7 +224,7 @@ namespace BattleBomb.Core.Combat
                 return new CombatStepResult(charging, false, false, default);
             }
 
-            return Start(kit.Heavy, 0, CommandButtons.None, 0, MagicCastKind.None);
+            return Start(kit.Heavy, 0, CommandButtons.None, 0, MagicCastKind.None, SwingKind.Heavy);
         }
 
         /// <summary>
@@ -238,11 +243,11 @@ namespace BattleBomb.Core.Combat
 
         private static CombatStepResult Start(
             in AttackTuning attack, int comboIndex, CommandButtons buffered, int bufferedFor,
-            MagicCastKind bufferedCast)
+            MagicCastKind bufferedCast, SwingKind swing)
         {
             CombatState started = new CombatState(
                 AttackPhase.Startup, 1, comboIndex, 0, buffered, bufferedFor, 0, 0, attack,
-                bufferedCast);
+                bufferedCast, MagicCastKind.None, swing);
             return new CombatStepResult(started, true, false, attack);
         }
     }

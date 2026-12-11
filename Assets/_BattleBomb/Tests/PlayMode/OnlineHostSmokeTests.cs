@@ -566,6 +566,71 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(trail.Showing, Is.False, $"Player {id}'s trail never faded.");
         }
 
+        /// <summary>
+        /// A light is a level sweep and a heavy an overhead chop (Michael, 2026-12-11): the light's trail is a wide,
+        /// low crescent at chest height, clear of the floor, and the heavy's a tall half-moon, far taller for its width
+        /// than the same player's light, for the player at the host's keyboard and the one playing over the wire alike.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator A_lights_trail_is_flat_and_a_heavys_is_tall()
+        {
+            var hostLight = new float[1];
+            var guestLight = new float[1];
+            yield return Steps(4);
+            yield return SwingAndMeasureTrail(_host, b => _hostInput.Set(Vector2.zero, b), () => _hostInput.Release(),
+                CommandButtons.Light, hostLight);
+            yield return SwingAndMeasureTrail(_guestBody, b => _guest.Held = b, () => _guest.Held = CommandButtons.None,
+                CommandButtons.Light, guestLight);
+            yield return SwingAndMeasureTrail(_host, b => _hostInput.Set(Vector2.zero, b), () => _hostInput.Release(),
+                CommandButtons.Heavy, hostLight);
+            yield return SwingAndMeasureTrail(_guestBody, b => _guest.Held = b, () => _guest.Held = CommandButtons.None,
+                CommandButtons.Heavy, guestLight);
+        }
+
+        private IEnumerator SwingAndMeasureTrail(CharacterActor player, System.Action<CommandButtons> hold,
+            System.Action release, CommandButtons button, float[] lightTrail)
+        {
+            int id = player.PlayerId.Value;
+            bool light = button == CommandButtons.Light;
+            var trail = player.GetComponentInChildren<BattleBomb.Presentation.Effects.SlashTrail>();
+            yield return Until(() => !trail.Showing && player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Ready,
+                $"Player {id} never settled before swinging");
+
+            hold(button);
+            yield return Steps(3);
+            if (!light)
+            {
+                release();
+            }
+
+            yield return Until(() => player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Active,
+                $"Player {id} never swung");
+            release();
+            yield return Until(() => player.CombatPhase != BattleBomb.Core.Combat.AttackPhase.Active,
+                $"Player {id}'s swing never ended");
+            yield return Steps(2);
+
+            Assert.That(trail.Showing, Is.True, $"Player {id} swung and no trail was drawn.");
+            Bounds drawn = trail.GetComponent<Renderer>().bounds;
+            float tallOverWide = drawn.size.y / drawn.size.x;
+            if (light)
+            {
+                Assert.That(tallOverWide, Is.LessThan(0.35f),
+                    $"Player {id}'s light drew a trail {tallOverWide:F2} as tall as it is wide, not a flat sweep.");
+                Assert.That(drawn.min.y, Is.GreaterThan(player.Position.y + 0.1f),
+                    $"Player {id}'s light sweeps down to the floor, not at chest height.");
+                lightTrail[0] = tallOverWide;
+            }
+            else
+            {
+                Assert.That(tallOverWide, Is.GreaterThan(0.6f),
+                    $"Player {id}'s heavy drew a trail only {tallOverWide:F2} as tall as it is wide, not a tall chop.");
+                Assert.That(tallOverWide, Is.GreaterThan(3f * lightTrail[0]),
+                    $"Player {id}'s heavy drew a trail {tallOverWide:F2} as tall as it is wide against the light's "
+                    + $"{lightTrail[0]:F2}: the same stroke as the light, only slower.");
+            }
+        }
+
         [UnityTest]
         public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with()
         {

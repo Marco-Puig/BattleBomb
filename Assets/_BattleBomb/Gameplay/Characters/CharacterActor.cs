@@ -172,6 +172,12 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The cast being wound up or resolving, for Presentation to pose. None outside a cast.</summary>
         public MagicCastKind CastInHand => _combat.IsCasting ? _combat.CurrentCast : MagicCastKind.None;
 
+        /// <summary>The move of the kit being wound up, struck or recovered from, for Presentation to pose. None otherwise.</summary>
+        public SwingKind SwingInHand => _combat.Phase == AttackPhase.Ready ? SwingKind.None : _combat.Swing;
+
+        /// <summary>Where in the chain the light in hand sits, 0 for the opener; 0 for any other move.</summary>
+        public int LightInChain => _activeKit == null ? 0 : _activeKit.ChainPositionOf(_combat);
+
         /// <summary>How far through its windup the attack in hand is: 0 on its first step, 1 at release.</summary>
         public float WindupFraction => _combat.Phase == AttackPhase.Startup && _combat.CurrentAttack.StartupSteps > 0
             ? Mathf.Clamp01((float)_combat.StepsInPhase / _combat.CurrentAttack.StartupSteps)

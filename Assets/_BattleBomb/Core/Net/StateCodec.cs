@@ -77,11 +77,13 @@ namespace BattleBomb.Core.Net
             Write(w, c.CurrentAttack);
             w.WriteByte((byte)c.BufferedCast);
             w.WriteByte((byte)c.CurrentCast);
+            w.WriteByte((byte)c.Swing);
         }
 
         public static CombatState ReadCombat(NetReader r) => new CombatState(
             (AttackPhase)r.ReadByte(), r.ReadInt(), r.ReadInt(), r.ReadInt(), (CommandButtons)r.ReadUInt(),
-            r.ReadInt(), r.ReadInt(), r.ReadInt(), ReadAttack(r), (MagicCastKind)r.ReadByte(), (MagicCastKind)r.ReadByte());
+            r.ReadInt(), r.ReadInt(), r.ReadInt(), ReadAttack(r), (MagicCastKind)r.ReadByte(), (MagicCastKind)r.ReadByte(),
+            (SwingKind)r.ReadByte());
 
         public static void Write(NetWriter w, in Health h)
         {

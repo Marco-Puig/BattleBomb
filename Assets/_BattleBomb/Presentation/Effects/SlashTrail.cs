@@ -10,8 +10,9 @@ namespace BattleBomb.Presentation.Effects
     /// <summary>
     /// The sword trail (EFFECTS "Weapon trails", tavern pilot N6). While a swing's hit is live it traces the
     /// puppet's blade round the shoulder and draws a band from the hilt out to the attack's reach, clear at the
-    /// tail and solid at the blade, then fades. It reads only the actor's replicated state, so an online guest
-    /// draws the same trail the host does.
+    /// tail and solid at the blade, then fades. A light's band is the flat crescent of a level sweep, a heavy's a
+    /// tall half-moon (playtest P3), and where a heavy's blade or a slam lands on the floor it kicks up dust. It
+    /// reads only the actor's replicated state, so an online guest draws the same trail the host does.
     /// </summary>
     [DefaultExecutionOrder(110)]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -32,6 +33,9 @@ namespace BattleBomb.Presentation.Effects
         [Tooltip("The strip drawing's width over its height, so it tiles at its own proportions.")]
         [SerializeField] private float _stripAspect = 4f;
 
+        [Tooltip("Dust puffs, where a heavy's blade or a slam lands. Leave empty to find the one in the scene.")]
+        [SerializeField] private ImpactFx _dust;
+
         private readonly Vector3[] _vertices = new Vector3[(Segments + 1) * 2];
         private readonly Vector4[] _uvs = new Vector4[(Segments + 1) * 2];
         private readonly Color[] _colors = new Color[(Segments + 1) * 2];
@@ -45,6 +49,9 @@ namespace BattleBomb.Presentation.Effects
         private float _lastAngle;
         private bool _hasLast;
         private bool _wasLive;
+        private SwingKind _swing;
+        private float _solidFrom = 0.7f;
+        private bool _dusted;
 
         /// <summary>Whether a trail is on screen.</summary>
         public bool Showing => _renderer != null && _renderer.enabled;
@@ -82,6 +89,11 @@ namespace BattleBomb.Presentation.Effects
                 _actor = GetComponentInParent<CharacterActor>();
             }
 
+            if (_dust == null)
+            {
+                _dust = FindAnyObjectByType<ImpactFx>();
+            }
+
             _hasLast = false;
             _wasLive = false;
             _shown = 0f;
@@ -110,21 +122,34 @@ namespace BattleBomb.Presentation.Effects
                 _facing = _actor.Facing == Facing.Left ? -1f : 1f;
             }
 
-            float angle = AngleOf(_puppet.WeaponTip.position - shoulder);
+            SwingKind swing = _actor.SwingInHand;
+            SwingStroke stroke = SwingStroke.For(swing, _actor.LightInChain);
+            float squash = swing == SwingKind.None ? 1f : stroke.Squash;
+            float angle = AngleOf(_puppet.WeaponTip.position - shoulder, squash);
             if (live && !_wasLive)
             {
                 // The hit goes live between frames: the trail starts where the blade was a frame ago, so even
                 // at a low frame rate it covers the whole stroke rather than the part after the first frame.
                 _facing = _actor.Facing == Facing.Left ? -1f : 1f;
-                angle = AngleOf(_puppet.WeaponTip.position - shoulder);
+                angle = AngleOf(_puppet.WeaponTip.position - shoulder, squash);
                 _reach = _actor.CurrentAttack.ReachX;
-                _arc = SlashArc.Begin(_hasLast ? _lastAngle : angle);
+                _arc = SlashArc.Begin(_hasLast ? _lastAngle : angle, squash);
+                _swing = swing;
+                _solidFrom = stroke.TrailSolidFrom;
+                _dusted = false;
             }
 
             if (live || _shown > 0f)
             {
                 // Through the fade the blade's follow-through still lengthens the trail; its spring back does not.
                 _arc = _arc.Swept(angle);
+                if (!_dusted && _dust != null && Lands())
+                {
+                    _dusted = true;
+                    Vector3 tip = _puppet.WeaponTip.position;
+                    _dust.Dust(new Vector3(tip.x, _actor.Position.y, _actor.Position.z),
+                        _swing == SwingKind.ChargeRelease ? 1.5f : _swing == SwingKind.Slam ? 1.3f : 1f);
+                }
             }
 
             _shown = live ? 1f : Mathf.MoveTowards(_shown, 0f, Time.deltaTime / Mathf.Max(_fadeSeconds, 0.001f));
@@ -139,7 +164,13 @@ namespace BattleBomb.Presentation.Effects
             }
         }
 
-        private float AngleOf(Vector3 offset) => Mathf.Atan2(offset.y, offset.x * _facing) * Mathf.Rad2Deg;
+        private float AngleOf(Vector3 offset, float squash) =>
+            SlashArc.AngleOf(new Vector2(offset.x * _facing, offset.y), squash);
+
+        /// <summary>A heavy lands once its blade has come down past the floor's side of level; a slam as it lands.</summary>
+        private bool Lands() => _swing == SwingKind.Slam
+            || ((_swing == SwingKind.Heavy || _swing == SwingKind.ChargeRelease)
+                && Mathf.Sin(_arc.HeadAngle * Mathf.Deg2Rad) < -0.15f);
 
         private void Draw(Vector3 shoulder)
         {
@@ -149,7 +180,13 @@ namespace BattleBomb.Presentation.Effects
             float inner = SlashArc.Inner(Vector3.Distance(_puppet.WeaponGrip.position, shoulder) * _hiltShare, outer);
             ShownReach = shoulderForward + outer * _arc.ForwardShare;
 
-            float length = Mathf.Abs(_arc.Sweep) * Mathf.Deg2Rad * (inner + outer) * 0.5f;
+            float middle = (inner + outer) * 0.5f;
+            float length = 0f;
+            for (int i = 1; i <= Segments; i++)
+            {
+                length += (_arc.Point((float)i / Segments, middle) - _arc.Point((float)(i - 1) / Segments, middle)).magnitude;
+            }
+
             float tiles = length / Mathf.Max(_stripAspect * (outer - inner), 0.01f);
             for (int i = 0; i <= Segments; i++)
             {
@@ -160,7 +197,7 @@ namespace BattleBomb.Presentation.Effects
                 _vertices[i * 2 + 1] = new Vector3(far.x * _facing, far.y, 0f);
                 _uvs[i * 2] = new Vector4(along * tiles, 0f, along, 0f);
                 _uvs[i * 2 + 1] = new Vector4(along * tiles, 1f, along, 0f);
-                var tint = new Color(1f, 1f, 1f, SlashArc.TailAlpha(along) * _shown);
+                var tint = new Color(1f, 1f, 1f, SlashArc.TailAlpha(along, _solidFrom) * _shown);
                 _colors[i * 2] = tint;
                 _colors[i * 2 + 1] = tint;
             }

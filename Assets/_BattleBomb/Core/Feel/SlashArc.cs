@@ -6,7 +6,9 @@ namespace BattleBomb.Core.Feel
     /// A sword trail's shape (EFFECTS "Weapon trails"): a band round the swinging shoulder, from where the
     /// blade was when the hit went live to where it is now. Its outer edge is set by the attack's reach, so the
     /// trail shows what the simulation hits with; where the drawing and the hitbox disagree, the hitbox wins.
-    /// Angles are degrees in the facing-right frame: 0 straight ahead, 90 straight up.
+    /// Angles are degrees in the facing-right frame: 0 straight ahead, 90 straight up. A squashed arc is a level
+    /// sweep seen from a little above: a circle flattened to an ellipse as wide as the round one and only
+    /// <see cref="Squash"/> as tall, its angles measured round that ellipse.
     /// </summary>
     public readonly struct SlashArc
     {
@@ -15,15 +17,23 @@ namespace BattleBomb.Core.Feel
         public readonly float StartAngle;
         public readonly float HeadAngle;
 
-        private SlashArc(float start, float head)
+        /// <summary>Height over width of the path the blade travels: 1 round, below 1 a level sweep.</summary>
+        public readonly float Squash;
+
+        private SlashArc(float start, float head, float squash)
         {
             StartAngle = start;
             HeadAngle = head;
+            Squash = squash;
         }
 
         public float Sweep => HeadAngle - StartAngle;
 
-        public static SlashArc Begin(float angle) => new SlashArc(angle, angle);
+        public static SlashArc Begin(float angle, float squash = 1f) => new SlashArc(angle, angle, squash);
+
+        /// <summary>The angle round a path of the given squash at which a blade pointing along <paramref name="offset"/> lies.</summary>
+        public static float AngleOf(Vector2 offset, float squash) =>
+            Mathf.Atan2(offset.y / Mathf.Max(squash, 0.01f), offset.x) * Mathf.Rad2Deg;
 
         /// <summary>
         /// The blade has moved to <paramref name="angle"/>. The head follows it the short way round, and only
@@ -32,7 +42,7 @@ namespace BattleBomb.Core.Feel
         public SlashArc Swept(float angle)
         {
             float next = Mathf.Clamp(HeadAngle + Mathf.DeltaAngle(HeadAngle, angle) - StartAngle, -360f, 360f);
-            return Mathf.Abs(next) > Mathf.Abs(Sweep) ? new SlashArc(StartAngle, StartAngle + next) : this;
+            return Mathf.Abs(next) > Mathf.Abs(Sweep) ? new SlashArc(StartAngle, StartAngle + next, Squash) : this;
         }
 
         /// <summary>
@@ -67,10 +77,14 @@ namespace BattleBomb.Core.Feel
         public Vector2 Point(float along, float radius)
         {
             float angle = (StartAngle + Sweep * along) * Mathf.Deg2Rad;
-            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+            return new Vector2(Mathf.Cos(angle), Squash * Mathf.Sin(angle)) * radius;
         }
 
-        /// <summary>The tail fades in: clear where the swing began, solid from seven tenths of the way to the blade.</summary>
-        public static float TailAlpha(float along) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(along / 0.7f));
+        /// <summary>
+        /// The tail fades in: clear where the swing began, solid from <paramref name="solidFrom"/> of the way to the
+        /// blade, seven tenths unless a stroke asks for more of itself to show.
+        /// </summary>
+        public static float TailAlpha(float along, float solidFrom = 0.7f) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(along / Mathf.Max(solidFrom, 0.01f)));
     }
 }

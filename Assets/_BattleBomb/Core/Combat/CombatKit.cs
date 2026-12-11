@@ -56,6 +56,14 @@ namespace BattleBomb.Core.Combat
 
         public int ChainLength => _steps.Length;
 
+        /// <summary>
+        /// Where in the chain the light in flight sits, 0 for the opener: starting a light has already moved the
+        /// state's combo index on to the next one. 0 when the swing is not a light.
+        /// </summary>
+        public int ChainPositionOf(in CombatState state) => state.Swing == SwingKind.Light
+            ? (state.ComboIndex + _steps.Length - 1) % _steps.Length
+            : 0;
+
         public ComboStep StepAt(int comboIndex)
         {
             if (comboIndex < 0 || comboIndex >= _steps.Length)

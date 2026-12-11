@@ -67,7 +67,15 @@ namespace BattleBomb.Presentation.Characters
         private Spring _legBackAngle = Spring.At(0f);
         private Spring _weaponAngle = Spring.At(WeaponRest);
         private Spring _height = Spring.At(1f);
+        private Spring _sweep = Spring.At(0f);
+        private float _sweepFrom;
+        private float _sweepTo;
+        private float _foreshorten = 1f;
+        private SwingKind _swingShown;
+        private int _lightShown;
+        private AttackPhase _phaseShown;
         private Vector3 _rootRest;
+        private Vector3 _armFrontRest;
         private Vector3 _scaleRest;
         private Vector3 _lastPosition;
         private Vector3 _velocity;
@@ -91,6 +99,7 @@ namespace BattleBomb.Presentation.Characters
         private void Awake()
         {
             _rootRest = _root.localPosition;
+            _armFrontRest = _armFront.localScale;
             _scaleRest = transform.localScale;
             if (_head != null)
             {
@@ -181,6 +190,20 @@ namespace BattleBomb.Presentation.Characters
             }
 
             float crouch = 0f;
+            SwingKind move = down ? SwingKind.None
+                : phase == AttackPhase.Charging ? SwingKind.Heavy
+                : _actor.SwingInHand;
+            int light = _actor.LightInChain;
+            SwingStroke stroke = SwingStroke.For(move, light);
+            if (move != SwingKind.None)
+            {
+                StepSweep(move, light, stroke, phase, dt);
+            }
+
+            _swingShown = move;
+            _lightShown = light;
+            _phaseShown = phase;
+
             if (phase == AttackPhase.Startup && _actor.CastInHand == MagicCastKind.Splash)
             {
                 float windup = _actor.WindupFraction;
@@ -191,6 +214,21 @@ namespace BattleBomb.Presentation.Characters
                 legFront = 20f;
                 legBack = -25f;
                 crouch = 0.07f * windup;
+            }
+            else if (move != SwingKind.None)
+            {
+                bool striking = phase == AttackPhase.Active || phase == AttackPhase.Recovery;
+                float windup = phase == AttackPhase.Charging ? _actor.ChargeFraction : _actor.WindupFraction;
+                Pose(move, light, striking, windup, ref lean, ref armBack, ref legFront, ref legBack, ref crouch);
+                if (phase == AttackPhase.Active)
+                {
+                    stiffness = 1400f;
+                    damping = 45f;
+                }
+                else if (phase == AttackPhase.Recovery)
+                {
+                    lean *= 0.5f;
+                }
             }
             else if (phase == AttackPhase.Startup || phase == AttackPhase.Charging)
             {
@@ -245,6 +283,22 @@ namespace BattleBomb.Presentation.Characters
             _height = _height.Step(1f - crouch, 500f, 18f, dt);
 
             float tremble = phase == AttackPhase.Charging ? Mathf.Sin(Time.time * 70f) * 1.5f * _actor.ChargeFraction : 0f;
+            if (move != SwingKind.None)
+            {
+                // The arm and blade point down the stroke as one, the arm undoing the body's lean so the blade tip
+                // traces the stroke's path whatever the body does, and both shorten as a level sweep comes round
+                // toward the camera.
+                Vector2 blade = stroke.Blade(_sweep.Value);
+                float drawn = Mathf.Atan2(blade.y, blade.x) * Mathf.Rad2Deg;
+                _armFrontAngle = Spring.At(Mathf.DeltaAngle(0f, drawn - _leanAngle.Value - tremble + 90f));
+                _weaponAngle = Spring.At(-180f);
+                _foreshorten = blade.magnitude;
+            }
+            else
+            {
+                _foreshorten = Mathf.MoveTowards(_foreshorten, 1f, dt * 8f);
+            }
+
             float air = grounded ? 1f : 1f + Mathf.Clamp(_velocity.y * 0.03f, -0.08f, 0.12f);
             float breath = 1f + 0.012f * Mathf.Sin(_breath / 2.4f * Mathf.PI * 2f) * (1f - _run);
             float tall = Mathf.Max(0.3f, _height.Value * air * breath);
@@ -255,12 +309,83 @@ namespace BattleBomb.Presentation.Characters
             _lean.localRotation = Quaternion.Euler(0f, 0f, _leanAngle.Value + tremble);
             _root.localPosition = _rootRest + Vector3.up * (Mathf.Abs(Mathf.Cos(_stride)) * 0.05f * _run);
             _armFront.localRotation = Quaternion.Euler(0f, 0f, _armFrontAngle.Value);
+            _armFront.localScale = new Vector3(_armFrontRest.x, _armFrontRest.y * _foreshorten, _armFrontRest.z);
             _armBack.localRotation = Quaternion.Euler(0f, 0f, _armBackAngle.Value);
             _legFront.localRotation = Quaternion.Euler(0f, 0f, _legFrontAngle.Value);
             _legBack.localRotation = Quaternion.Euler(0f, 0f, _legBackAngle.Value);
             _weapon.localRotation = Quaternion.Euler(0f, 0f, _weaponAngle.Value);
 
             Show(HeroExpression.Head(phase, casting, hurt, down), HeroExpression.FreeHand(phase, casting, down));
+        }
+
+        /// <summary>
+        /// Moves the blade along the stroke: back to where the windup holds it, then through to where the strike
+        /// carries it. A new stroke starts from wherever the blade is drawn now, going the short way round to its
+        /// windup, so a chain flows from one swing into the next.
+        /// </summary>
+        private void StepSweep(SwingKind swing, int light, SwingStroke stroke, AttackPhase phase, float dt)
+        {
+            bool fresh = swing != _swingShown || light != _lightShown
+                || (phase == AttackPhase.Startup && _phaseShown != AttackPhase.Startup);
+            if (fresh)
+            {
+                float blade = _leanAngle.Value + _armFrontAngle.Value + _weaponAngle.Value + 90f;
+                Vector2 drawn = new Vector2(Mathf.Cos(blade * Mathf.Deg2Rad), Mathf.Sin(blade * Mathf.Deg2Rad));
+                float now = SlashArc.AngleOf(drawn, stroke.Squash);
+                _sweep = Spring.At(now);
+                _sweepFrom = now + Mathf.DeltaAngle(now, stroke.From);
+                _sweepTo = _sweepFrom + (stroke.To - stroke.From);
+            }
+
+            bool striking = phase == AttackPhase.Active || phase == AttackPhase.Recovery;
+            bool heavy = swing == SwingKind.Heavy || swing == SwingKind.ChargeRelease;
+            float target = striking ? _sweepTo : _sweepFrom;
+            if (phase == AttackPhase.Charging)
+            {
+                target += (SwingStroke.For(SwingKind.ChargeRelease, 0).From - stroke.From) * _actor.ChargeFraction;
+            }
+
+            _sweep = striking || !heavy
+                ? _sweep.Step(target, striking && heavy ? 2400f : 1400f, striking && heavy ? 80f : striking ? 45f : 60f, dt)
+                : _sweep.Step(target, 260f, 22f, dt);
+        }
+
+        /// <summary>The body round the blade: how each move winds up, and how it follows through.</summary>
+        private static void Pose(
+            SwingKind swing, int light, bool striking, float windup,
+            ref float lean, ref float armBack, ref float legFront, ref float legBack, ref float crouch)
+        {
+            switch (swing)
+            {
+                case SwingKind.Light:
+                    int place = light % 3;
+                    lean = striking ? (place == 0 ? -10f : place == 1 ? -2f : -18f) : 6f;
+                    armBack = striking ? -45f : 30f;
+                    legFront = place == 2 ? 30f : 20f;
+                    legBack = place == 2 ? -30f : -20f;
+                    crouch = striking ? (place == 1 ? -0.08f : place == 2 ? 0.1f : 0.02f) : 0.03f;
+                    break;
+                case SwingKind.Heavy:
+                case SwingKind.ChargeRelease:
+                    bool charged = swing == SwingKind.ChargeRelease;
+                    lean = striking ? (charged ? -26f : -20f) : (charged ? 22f : 8f + 12f * windup);
+                    armBack = striking ? -40f : 100f;
+                    legFront = striking ? 28f : 20f;
+                    legBack = striking ? -28f : -25f;
+                    crouch = striking ? (charged ? 0.12f : 0.08f) : 0.03f;
+                    break;
+                case SwingKind.Pop:
+                    lean = striking ? 12f : -6f;
+                    armBack = striking ? -30f : 20f;
+                    break;
+                case SwingKind.Slam:
+                    lean = striking ? -14f : -8f;
+                    armBack = 40f;
+                    legFront = striking ? 30f : 35f;
+                    legBack = striking ? -30f : -10f;
+                    crouch = striking ? 0.14f : 0f;
+                    break;
+            }
         }
 
         private void Show(HeadLabel head, HandLabel hand)

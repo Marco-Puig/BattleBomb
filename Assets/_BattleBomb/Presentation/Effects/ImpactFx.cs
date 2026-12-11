@@ -97,7 +97,15 @@ namespace BattleBomb.Presentation.Effects
             }
         }
 
-        private void Pop(SparkKind kind, Vector3 at)
+        /// <summary>
+        /// A puff of dust where a blade lands on the floor (playtest P3): the heavy's chop and the slam. Not a hit,
+        /// so no debris and no jolt; <paramref name="feet"/> is the floor point, and the puff sits where a hit's
+        /// dust would.
+        /// </summary>
+        public void Dust(Vector3 feet, float scale) =>
+            Pop(SparkKind.Dust, feet + new Vector3(0f, 0.3f, -0.4f), scale);
+
+        private void Pop(SparkKind kind, Vector3 at, float scale = 1f)
         {
             int index = (int)kind;
             if (index >= _sparks.Length || _sparks[index] == null)
@@ -115,7 +123,7 @@ namespace BattleBomb.Presentation.Effects
             card.position = at;
             card.rotation = Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f));
             card.GetComponent<Renderer>().sharedMaterial = _sparks[index];
-            float size = index < _sizes.Length ? _sizes[index] : 1f;
+            float size = (index < _sizes.Length ? _sizes[index] : 1f) * scale;
             card.localScale = Vector3.one * (size * ImpactCurve.Scale(0f));
             _live.Add(new Spark { Card = card, Age = 0f, Size = size });
         }

@@ -182,7 +182,7 @@ WebP). 43 pieces were cut, all `__ai_v1`:
   `ai_path`, which covers the tavern's `__proc_v0` stand-ins for R1); the chest brief has the lock;
   a pipeline-log row; GPT_PROMPTS shows 41 of 50.
 
-**Then steps 42 and 43 (orchestrator's CONTINUE, 2026-12-10; DONE sent, not yet committed):**
+**Then steps 42 and 43 (orchestrator's CONTINUE, 2026-12-10; COMMITTED d4be285):**
 - **The wall extension:** `environments/castle-tavern/AI/castle-tavern-wall-extension__ai_v1.png`,
   1064 × 1024 px, **W = 9.01 u, cards at x ±11.00 and ±20.01** (z 3.85, bottom 0). Its beam
   already met the back wall's (rows 104–135 in both), and the stone matches.
@@ -540,6 +540,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-10 — CONTINUE (morning batch 34–41 delivered): 8 sheets sorted, alpha-snapped (new `imgprep.py snap-alpha`), reviewed and cut into 43 `__ai_v1` pieces; chest `lock` piece and dummy gap split added (22 green); manifest (7 rows, effect/tavern R1 covered), pipeline log, chest brief; barkeep sheet A edit recommended. DONE sent; 42 and 43 still to come.
 - 2026-12-10 — COMMITTED 5441b1a (morning batch cut). The sheet A edit goes to Michael word for word; the Builder report waits in builder.md. READY TO COMPACT acknowledged; idle until CONTINUE (step 42, 43 or the sheet A edit).
 - 2026-12-10 — CONTINUE (steps 42, 43): wall extension prepared (W 9.01 u, x ±11.00/±20.01) after fixing loop_cut's overlap choice (a wedge of bracing under the beam; new test, 24 green); sword cut (grip 106 px, same canvas and pivot as the stand-in); manifest, both briefs, pipeline log. DONE sent; next is the barkeep sheet A edit.
+- 2026-12-10 — COMMITTED d4be285 (wall extension, held sword). Builder numbers in builder.md's inbox. READY TO COMPACT acknowledged; idle until the barkeep sheet A edit arrives.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

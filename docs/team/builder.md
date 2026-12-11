@@ -104,48 +104,48 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
   - **Trail** (`effects/melee/AI/`):
     - melee-slash-strip__ai_v1 (512×128 RGBA) and melee-slash-mask__ai_v1 (512×128 greyscale L).
     - Both are bright along the bottom (leading) edge, like the __proc_v0 stand-ins, so no flip is needed.
-- **The sword** is still `weapons/sword/Hand/sword__hand_v0.png`; GPT 43 isn't in yet.
+- **The sword is drawn (d4be285):** `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Copy it to
+  `Assets/_BattleBomb/Art/weapons/sword/AI/sword__ai_v1.png`; it's the same 512×1152 canvas and pivot
+  (0.500, 0.200) as the stand-in. N4 uses it, and `weapons/sword/Hand/sword__hand_v0.png` stays out of Unity
+  (PROVENANCE §4). Its grip is 106 px wide against the knife's 93, under the fingers at layer 9; check it in N4.
+- **The wall extension (d4be285):** `castle-tavern-wall-extension__ai_v1.png`, 1064×1024, from
+  `ArtSource/environments/castle-tavern/AI/` to the kit's art folder. It goes into layout.json as four cards: _width
+  9.01, _z 3.85, _bottom 0, at x −11.00, +11.00, −20.01 and +20.01. That's one per side for this room and a second for
+  wide zoom-outs. Check the exit-side cards against the stage gate that caught the floor in N2. Fold it into N3,
+  or make it its own small item (N2c) if that's cleaner.
 - **Camera:** Michael hasn't picked a distance yet. Keep 10 unless told otherwise.
 
-**RESUME POINT (at compact, 2026-12-04): BLOCKED on Michael.**
-N2 is COMMITTED (8977a20). N2b is on disk but not yet sent as DONE. Unity is stuck behind a modal "Scene(s) Have Been
-Modified" dialog, so the bridge times out until he clicks. It came up because I edited Gameplay.unity and saved it in
-the same eval.
-1. **Michael clicks Don't Save on Unity's dialog.** Never click it ourselves: screen control was denied, and Win32
-   window messages would get around that denial.
-2. **Check the scene:** `git diff Assets/_BattleBomb/Scenes/Gameplay.unity` shows only `_baseDistance: 10` (it was 14),
-   and the scene reads isDirty false.
-3. **Rerun EditMode** (expect 855/855) **and async PlayMode** (expect 136/136).
-4. **Send N2b's DONE.**
-   - Path: `Assets/_BattleBomb/Scenes/Gameplay.unity`.
-   - Screenshots, uncommitted, in `docs/art/pilot/`: `n2b-camera-14.png`, `n2b-camera-10.png`, `n2b-camera-9.png`,
-     `n2b-camera-10-combat.png`.
-   - Decisions: base distance 14 → 10, with min 10 and max 22 unchanged. No floor tint: the measured planks already
-     match frame C.
-   - Wait for COMMITTED.
-5. **Apply the drafts in order: N3, then N4, then N5.**
+**RESUME POINT (2026-12-10): N2b COMMITTED (56e2d72); N3 next, waiting on the orchestrator's go.**
+Gates for N2b: EditMode 855/855, PlayMode 136/136 async. Michael is playing the tavern between items. Before each
+run, tell the orchestrator roughly how long it holds the editor, and send a line when Unity is free.
+1. **Done:** the modal is gone (Michael clicked Save, harmless), the bridge answers, and N2b's DONE was sent.
+2. **N3 is reworked for the real art (5441b1a, d4be285)** and re-dry-run clean, N3 → N5, on 2026-12-10:
+   - **Chest:** base, lid-closed, lock, and lid-open under a `Hinge` at (0.500, 0.523). The open lid flips up from
+     0.2 of its height while anyone has the chest open (k 550, c 24, kick 4: peak 1.11 at about 0.14 s). Lids switch
+     by `Renderer.enabled`.
+   - **Dummy:** a still stand in front, and the body rocking about the post foot (0.505, 0.079) behind it. 1.9 u
+     tall, matched by height. A hit throws 4 straw bits away from the attacker (Art's straw a/b/c, lit cards).
+     `TavernEffectsBuilder.Emitter` goes internal in N3, moved there from N5.
+   - **Wall extension, left pair only** (x −11.00 and −20.01) in layout.json. A right pair would sit past the exit
+     at 40, overlap stage 2's first arena, and vanish when stage 1 unloads at the crossing (`StageRunner.cs:757`).
+   - **The barkeep stays the frame cut in N3 → N4b**, right after N4. His 19 parts use the hero template's rig.
+   - The stand-ins are gone from the drafts: chest-closed v0, the cropped dummy and its script. The backup still
+     holds the last two.
+3. **N4 uses the drawn sword:** `ArtSource/weapons/sword/AI/sword__ai_v1.png` goes to `Art/weapons/sword/AI/`, with
+   its tip 772 px above the pivot. The 106 px grip sits under the fist in the offline poses (`N4\preview\grip_v5.png`).
+4. **N5:** pebble debris skips TrainingDummy, so the dummy throws straw only.
+5. **Apply the drafts in order: N3, N4, N4b, then N5.**
    - Each is its own DONE, with a wait for COMMITTED in between.
-   - Every step, its gate, the DONE paths, the decisions and Michael's checklists are in
+   - Steps, gates, DONE paths, decisions and checklists:
      `C:\Users\Michael\AppData\Local\Temp\claude\s\892521659494\scratchpad\drafts\APPLY.md`.
-   - All three scripts were dry-run in order on copies of the real files: every anchor was found once.
-   - **N3** (`...\scratchpad\drafts\N3\apply_n3.py`):
-     - Stages: `test` (red), `fix` (green), `visuals`. Then `PropCardBuilder.Build()`.
-     - The cropped dummy art and its script are in `...\drafts\N3\art\`.
-     - Room B's dummy is a stepping bug, not a spawn table. Dummies were stepped against the live arena's walls, so
-       both stood at arena 0's edge, x 8. The fix holds a placed dummy inside its own room.
-   - **N4** (`...\scratchpad\drafts\N4\apply_n4.py`):
-     - Run it, then `HeroPuppetBuilder.Build()`.
-     - The offline pose previews are in `...\drafts\N4\preview\`. A forward slash was chosen over an overhead chop.
-     - **The sword is the Art lane's `ArtSource/weapons/sword/Hand/sword__hand_v0.png`** (2134fe1). It is copied as a
-       PNG only to `Art/weapons/sword/Hand/`.
-       - Canvas 512 × 1152, pointing up, pivot (0.5, 0.2), tip 784 px above the pivot.
-       - Weapon angles count from up: rest −20, wind-up 90, strike −180.
-     - The Templar-sword stand-in is dropped: it failed PROVENANCE §8's filename pattern.
-     - Drafts, APPLY.md and the backup copy are already updated (2026-12-04), and re-dry-run clean, N3 → N5.
-     - Preview: `slash_v4_artsword.png`.
-   - **N5** (`...\scratchpad\drafts\N5\apply_n5.py`):
-     - Stages: `wire-test` (red), `wire` (protocol 10), `fx`. Then `ImpactFxBuilder.Build()`.
-     - Then the scene placement, in three evals: instance, save, read isDirty.
+   - **N3** (`...\drafts\N3\apply_n3.py`): stages `test` (red), `fix` (green), `visuals`. Then
+     `PropCardBuilder.Build()`, then `RoomKitBuilder.Build(RoomKitBuilder.TavernLayout)`. Room B's dummy was a
+     stepping bug: dummies were stepped against the live arena's walls, so both stood at x 8.
+   - **N4** (`...\drafts\N4\apply_n4.py`): run it, then `HeroPuppetBuilder.Build()`. A forward slash, not a chop.
+   - **N4b** (not drafted yet): the barkeep built from his 19 parts on N4's rig, extending BarkeepLife with head
+     swaps (greet, cheer, blink) and polishing.
+   - **N5** (`...\drafts\N5\apply_n5.py`): `wire-test` (red), `wire` (protocol 10), `fx`. Then
+     `ImpactFxBuilder.Build()` and the scene placement, in three evals: instance, save, read isDirty.
    - Then N6–N8 from the queue below.
 6. **The scene trap:** do the edit in one eval and `SaveScene` in another. Read isDirty back, and start a run only when it
    is false.

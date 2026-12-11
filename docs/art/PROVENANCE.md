@@ -109,16 +109,20 @@ strokes, it is Hand.
   - A stand-in sits in the folder of the version it stands in for, and its filename says who made
     it.
   - **Old hand-made art can stand in too, temporarily.** It is named the same way, under `Hand/`.
-    For example, the Templar Knight's `Sword.png` (hand, §10) is in the hero puppet's hand
-    (2026-12-04) until `weapons/sword/AI/sword__ai_v1.png` is cut.
+    For example, the Templar Knight's `Sword.png` (hand, §10) was in the hero puppet's hand from
+    2026-12-04. `weapons/sword/AI/sword__ai_v1.png`, cut on 2026-12-10, replaces it (the Builder's
+    N4).
     - It is `weapons/sword/Hand/sword__hand_v0.png`, made by `cut_sheets.py --sword-standin`. That
       turns the Templar sword to point up and puts it through the sword's own cut. It is on the
-      same canvas, with the same pivot, as `__ai_v1` will be, so the later swap changes nothing
-      else.
+      same canvas, with the same pivot, as `__ai_v1`, so the swap changes nothing else.
     - Its manifest row's `hand_path` holds only this stand-in. That keeps it covered by R1 (§8)
-      while it is in Unity. The row's status stays `briefed`.
+      while it is in Unity. The row is `ai-draft` now that `__ai_v1` exists.
     - Once `__ai_v1` is in Unity, the stand-in is removed from Unity. The original stays in
       `Templar Knight/`.
+  - **A replaced stand-in leaves Unity but stays in `ArtSource/`,** like any old version.
+    - Several are attached to the prompts that replaced them as close-ups: the chest, dummy and
+      barkeep frame cuts, and the candle flame. An edit in the same chat, or a rerun, needs them.
+    - Checked in the 2026-12-11 cleanup: all eight stay.
 - The pattern for the test (§8): `^[a-z0-9]+(-[a-z0-9]+)*__(ai|hand|proc)_v[0-9]+\.[a-z0-9]+$`.
 
 ---

@@ -206,7 +206,8 @@ WebP). 43 pieces were cut, all `__ai_v1`:
   while the stand-in is in Unity) and environment/castle-tavern (13 pieces); both briefs; a
   pipeline-log row; GPT_PROMPTS shows 43 of 50. 24 tests green.
 
-**Then the tavern dressing (orchestrator's overnight CONTINUE, 2026-12-10/11, JOB 1; DONE sent):**
+**Then the tavern dressing (orchestrator's overnight CONTINUE, 2026-12-10/11, JOB 1; COMMITTED
+b7a9ac6):**
 Michael said the tavern "feels a long way from a game ready tavern". There is a new GPT phase,
 "Tavern dressing", steps 44–47, with the music moved to 48–54.
 - **Step 44, the floor lip** (castle-tavern brief §10): the floor's front edge as a repeating
@@ -231,6 +232,27 @@ Michael said the tavern "feels a long way from a game ready tavern". There is a 
 - **Tests:** 6 new, 30 green. The knight, the barkeep and the six existing guides came out
   byte-identical. Steps 1–43 of GPT_PROMPTS are byte-identical, and the music has the same text,
   renumbered.
+
+**Then the cleanup of ArtSource and docs/art (overnight JOB 2; DONE sent):** nothing was deleted.
+- **All 8 replaced stand-ins stay.**
+  - PROVENANCE §4 keeps old versions in ArtSource. §4 now says so for stand-ins too, and records
+    the check.
+  - 7 of them have a second reason:
+    - attached to a prompt: the chest, dummy and barkeep frame cuts, and the candle flame;
+    - still in Unity: the barkeep frame cut, the candle flame and the dust mote;
+    - held by a test, the `--sword-standin` CLI and N4: `sword__hand_v0`.
+  - Only the melee strip and mask rest on §4 alone. All 8 together are 288 KB.
+- **Removed: duplicated code and text.**
+  - The fixture prep's own copies of `seamless()` and `brightness()`: it imports imgprep's now, and
+    its six v2 drafts rebuild byte-identical.
+  - The tavern brief's standalone copy of style block A, now a pointer: frames A and B carry it
+    word for word.
+- **Left alone:** the `_raw/` folders (git-ignored, so a deletion can't be undone, and they hold
+  the untouched originals) and `docs/art/pilot/` (the Builder's evidence for Michael).
+- **Found:** no untracked or stray files, no `__pycache__`; the one empty folder is the inbox
+  `ArtSource/_raw`.
+- **Records:** PROVENANCE §4 (the sword stand-in made current, stand-ins stay); manifest
+  effect/melee's note (its `__proc_v0` pair was never committed into Unity); a pipeline-log row.
 
 **Earlier (2026-09-24):**
 
@@ -403,6 +425,10 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Answers and decisions
 
+- 2026-12-11 (Art lane, the cleanup):
+  - **No stand-in is deleted** (PROVENANCE §4). Changing the rule would free 288 KB and today
+    only 2 files would qualify (the melee strip and mask), so the Art lane recommends keeping it.
+  - **Untracked `_raw/` files are never deleted in a cleanup.** Git can't bring them back.
 - 2026-12-11 (Art lane, the tavern dressing; the reasons are in the briefs):
   - **The rug is drawn from straight above, not at the camera's angle** (the orchestrator's
     wording). It lies flat on the floor like the floor texture, so the 3D view foreshortens it;
@@ -607,6 +633,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-10 — CONTINUE (steps 42, 43): wall extension prepared (W 9.01 u, x ±11.00/±20.01) after fixing loop_cut's overlap choice (a wedge of bracing under the beam; new test, 24 green); sword cut (grip 106 px, same canvas and pivot as the stand-in); manifest, both briefs, pipeline log. DONE sent; next is the barkeep sheet A edit.
 - 2026-12-10 — COMMITTED d4be285 (wall extension, held sword). Builder numbers in builder.md's inbox. READY TO COMPACT acknowledged; idle until the barkeep sheet A edit arrives.
 - 2026-12-11 — Overnight CONTINUE, JOB 1: GPT phase "Tavern dressing", steps 44–47 (floor lip, dressing sheet of six, two patron sheets as Michael's DECISION; music now 48–54), with the lip and lantern prep, the dressing cut job, the seated guide and patron skins, 6 tests (30 green); HERO_TEMPLATE §10, manifest (52 rows), pipeline log. DONE sent; JOB 2 (cleanup) next.
+- 2026-12-11 — COMMITTED b7a9ac6 (tavern dressing). JOB 2, the cleanup: nothing deleted (PROVENANCE §4; all 8 stand-ins stay, 7 with a second reason); the fixture prep imports imgprep’s seamless()/brightness() (six drafts byte-identical); the tavern brief’s duplicate style block A is a pointer; PROVENANCE §4, manifest effect/melee note, pipeline log. DONE sent. PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Idle until the dressing results (Next steps 1) or the sheet A edit (Next steps 2).
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

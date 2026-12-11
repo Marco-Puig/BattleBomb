@@ -1,38 +1,22 @@
 # Turns the fixture kit's raw ChatGPT images into seamless, measured drafts.
 # Run from the repository root: python ArtSource/environments/fixture/prepare.py
 import os
+import sys
 
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', '_tools'))
+from imgprep import brightness, seamless  # noqa: E402
+
 RAW = os.path.join(HERE, 'AI', '_raw')
 OUT = os.path.join(HERE, 'AI')
-BAND = 0.08
 JOIN = 0.04
 REACH = 0.3
 WIDTH_COST = 0.3
 MAX_P95 = 84.0
-
-
-def brightness(rgb):
-    a = rgb[..., :3].astype(float) / 255
-    return (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) * 100
-
-
-def seamless(a, axis, b=None):
-    n = a.shape[axis]
-    b = b or int(n * BAND)
-    a = a.astype(float)
-    head = np.take(a, range(b), axis=axis)
-    tail = np.take(a, range(n - b, n), axis=axis)
-    shape = [1] * a.ndim
-    shape[axis] = b
-    t = (np.arange(b) / b).reshape(shape)
-    blended = tail * (1 - t) + head * t
-    rest = np.take(a, range(b, n - b), axis=axis)
-    return np.concatenate([blended, rest], axis=axis)
 
 
 # A layer with a see-through sky cannot be blended edge to edge: a tree on one edge over sky on the

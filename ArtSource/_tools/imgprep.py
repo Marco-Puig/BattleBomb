@@ -1,5 +1,4 @@
-# Shared image helpers for the art pipeline. The tavern pilot started this; the fixture's
-# prepare.py still has its own copies of seamless() and brightness() (see PIPELINE_LOG).
+# Shared image helpers for the art pipeline, used by every prepare.py. The tavern pilot started it.
 import numpy as np
 
 BAND = 0.08

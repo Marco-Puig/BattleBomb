@@ -27,23 +27,11 @@ to the game (spec: `docs/superpowers/specs/2026-12-03-castle-tavern-pilot-design
 
 ---
 
-## The interior style block (A: no outlines on the room)
+## The interior style block (A: superseded by C, below)
 
-```
-Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
-Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
-bulging barrels, curving shelves) with clean painted edges, rich saturated colour and a soft
-magical glow. Warm hearth and candle light in golds and ambers, with cooler deep blues and purples
-in the shadowed corners and through the windows. Hand-painted but clearly stylised, never
-realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
-hazy washed-out colours. Softer than the game's bold-outlined characters and with no black
-outlines, so the characters and their shadows stand out.
-```
-
-**Version B** replaces the last sentence with:
-> Every object in the room has the same bold, clean, warm near-black (#1A1917) outlines as the
-> characters, slightly thinner, with flat painted fills, so the room and the characters read as one
-> cel-shaded world. The floor stays light and even so the characters' shadows still stand out.
+The first style block lives inside the prompts of frames A and B below, word for word. Frame B
+swaps its last sentence for outlines on everything. Its "soft magical glow" brought the haze that
+Michael turned down, so the approved block C replaced it. Paste C, never A, into new pieces.
 
 ## 1. Tavern frame A: the room without outlines (landscape 1536×1024)
 

@@ -9,7 +9,9 @@ namespace BattleBomb.Presentation.Cameras
 {
     /// <summary>
     /// Moves the camera toward the frame Core computes. All framing maths lives in
-    /// <see cref="CameraFraming"/> — this component only damps and applies it (§3).
+    /// <see cref="CameraFraming"/> — this component only damps and applies it (§3). The camera only
+    /// pans and zooms: it always looks straight down the framing axis, so the stage never turns
+    /// while the damped position catches up with the players (D15; Michael, 2026-12-11).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CameraRig : MonoBehaviour, IStageView
@@ -122,7 +124,7 @@ namespace BattleBomb.Presentation.Cameras
                 _snapped = true;
             }
 
-            rig.LookAt(frame.Focus);
+            rig.rotation = Quaternion.LookRotation(-tuning.OffsetDirection);
         }
 
         /// <summary>

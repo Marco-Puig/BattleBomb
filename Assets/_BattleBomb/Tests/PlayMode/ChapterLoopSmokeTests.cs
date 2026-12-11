@@ -795,6 +795,52 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
+        /// The camera is fixed side-on (D15): it pans and pulls back to keep both players in frame, and
+        /// never turns. Aiming it at the frame's focus while its position is still damped toward that
+        /// frame yawed the whole stage a few degrees every time the players walked (Michael, 2026-12-11).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_camera_follows_two_players_without_ever_turning()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            Transform view = Camera.main.transform;
+            Quaternion start = view.rotation;
+            Vector3 from = view.position;
+            float turned = 0f;
+            float moved = 0f;
+            float pulledBack = 0f;
+
+            var walks = new[]
+            {
+                (Vector2.right, Vector2.right),
+                (Vector2.left, Vector2.left),
+                (Vector2.right, Vector2.left),
+                (Vector2.left, Vector2.right),
+            };
+            foreach ((Vector2 one, Vector2 two) in walks)
+            {
+                _input.Set(one, CommandButtons.None);
+                _partnerInput.Set(two, CommandButtons.None);
+                int until = _driver.Frame + 100;
+                for (int guard = 0; guard < FrameCeiling && _driver.Frame < until; guard++)
+                {
+                    yield return null;
+                    turned = Mathf.Max(turned, Quaternion.Angle(start, view.rotation));
+                    Vector3 shift = view.position - from;
+                    moved = Mathf.Max(moved, Mathf.Abs(shift.x));
+                    pulledBack = Mathf.Max(pulledBack, -shift.z);
+                }
+            }
+
+            _input.Release();
+            _partnerInput.Release();
+            Assert.That(moved, Is.GreaterThan(1f), $"The camera only panned {moved:F2} following two walking players.");
+            Assert.That(pulledBack, Is.GreaterThan(0.5f), $"The camera only pulled back {pulledBack:F2} as the players walked apart.");
+            Assert.That(turned, Is.LessThan(0.01f), $"The camera turned {turned:F2}° as the players walked; it should only pan and zoom.");
+        }
+
+        /// <summary>
         /// The first thing a player sees is the start of the first stage, so it must be castle, not
         /// the dark surround behind it: from the spawn, where the camera stops furthest left, every
         /// point it sees lands on the stage's drawn floor, wall or doorway; and the drawn floor lies

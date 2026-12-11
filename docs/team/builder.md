@@ -124,7 +124,23 @@ DONE's paths whenever the RESUME POINT changed. **Waiting on Michael before the 
 - **A sound library.**
 - **Questions on his checklist:** the purchase coins' arc seen from the front (N11), and the grunt's white windup tell against the
   grey dying wash (N10).
-On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then wait for the orchestrator's next go.
+**NEW QUEUE (2026-12-11, Michael's playtest; he is awake, Unity is the Builder's).** One DONE each, builder.md in every
+DONE's paths, red-first, two players, tavern shots at the game camera:
+- **P1, the camera never rotates:** CameraRig sets a fixed rotation, LookRotation(−OffsetDirection), instead of LookAt(focus); position stays
+  damped. Test The_camera_follows_two_players_without_ever_turning (angle under 0.01°). **DONE sent** (red 5.80°; EditMode 894/894,
+  PlayMode 151/151; stills p1-camera-*.png; backup drafts/overnight-2026-12-04/P1). Next after COMMITTED: P2.
+- **P2, smaller knight heads:** the head card scales about its neck pivot as a serialized field; shots at 100/85/75%; commit 85% unless 75%
+  clearly reads better; the barkeep stays at 100%, plus one barkeep shot at the chosen scale.
+- **P3, distinct swings:** a read-only fact on CharacterActor for the move in hand (light with chain index, heavy, charge release, aerial
+  pop, aerial slam) from the replicated CombatState. Light: a horizontal chest-height sweep with a flat crescent trail (an elliptical
+  SlashArc in Core, with tests), varied across the chain. Heavy: an overhead chop, tall trail, melee-dust-a where it lands. Charge: a bigger
+  heavy. Pop: a rising slash. Slam: a downward plunge. Test: the light's trail is flat and the heavy's tall; stills at each strike frame.
+- **P4, living magic:** a shared, mobile-viable living-sprite piece. Fire: the line grows over 0.25–0.3 s; each flame lives 0.6–0.8 s, cycles
+  tongues a/b/c every 0.05–0.08 s with flips, sway and jitter, then dies into embers; fire-flame-burst at the hand. Ice: spikes erupt
+  0→1.15→1 in 0.1 s, staggered; the crack is revealed outward; the cluster builds in stages; shards tumble; puffs and snowflakes move.
+  No bloom. Frames: p4-fire-NN.png and p4-ice-NN.png (about 8 at 30 fps). If a flame still reads stiff, say so (plan B is an Art loop sheet).
+- **P5, only if P4 goes well:** Earth's and Air's signature casts the same way (ArtSource/effects/earth and air). Send a one-line plan first.
+On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then resume the queue above.
 *(History below this line is the night's working notes, kept for reference.)*
 - **N4b is drafted** (`...\drafts\N4b\apply_n4b.py`, APPLY.md §N4b): the barkeep's 19 parts on the template body,
   `Core/Feel/BarkeepMood` (5 EditMode tests, checked offline with dotnet), BarkeepLife extended (compiles against

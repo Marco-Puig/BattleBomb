@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
@@ -845,6 +846,98 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(bare, Is.Empty, $"No drawn floor under {bare.Count} places a player can stand, first: {string.Join(" ", bare.GetRange(0, Mathf.Min(12, bare.Count)))}");
+        }
+
+        [UnityTest]
+        public IEnumerator An_emptied_dummy_is_washed_pale_and_never_drawn_dark()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return ClearInto(0);
+            yield return Steps(60);
+
+            TrainingDummy dummy = InStage<TrainingDummy>(d => Mathf.Abs(d.Position.x - _player.Position.x) < 8f);
+            Renderer body = null;
+            foreach (Renderer part in dummy.GetComponentsInChildren<Renderer>())
+            {
+                if (part.name == "Body")
+                {
+                    body = part;
+                }
+            }
+
+            Assert.That(body, Is.Not.Null, "The Room A dummy has no drawn body.");
+            Color[] full = Shot();
+            body.enabled = false;
+            Color[] bare = Shot();
+            body.enabled = true;
+
+            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(TrainingDummy).GetField("_health", Hidden).SetValue(dummy, Health.FromValues(dummy.Health.Max, 0f));
+            typeof(TrainingDummy).GetField("_respawnIn", Hidden).SetValue(dummy, 100000);
+            yield return null;
+            yield return null;
+            Assert.That(dummy.IsDepleted, Is.True, "The dummy did not empty.");
+            Color[] emptied = Shot();
+
+            int drawn = 0;
+            int darkFull = 0;
+            int darkEmptied = 0;
+            float lightFull = 0f;
+            float lightEmptied = 0f;
+            float colourFull = 0f;
+            float colourEmptied = 0f;
+            for (int i = 0; i < full.Length; i++)
+            {
+                Color a = full[i];
+                Color b = bare[i];
+                if (Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)) < 0.06f)
+                {
+                    continue;
+                }
+
+                Color e = emptied[i];
+                drawn++;
+                lightFull += a.grayscale;
+                lightEmptied += e.grayscale;
+                colourFull += a.maxColorComponent - Mathf.Min(a.r, a.g, a.b);
+                colourEmptied += e.maxColorComponent - Mathf.Min(e.r, e.g, e.b);
+                darkFull += a.grayscale < 0.45f ? 1 : 0;
+                darkEmptied += e.grayscale < 0.45f ? 1 : 0;
+            }
+
+            Assert.That(drawn, Is.GreaterThan(150), $"The game camera draws only {drawn} pixels of the dummy's body.");
+            lightFull /= drawn;
+            lightEmptied /= drawn;
+            colourFull /= drawn;
+            colourEmptied /= drawn;
+            Assert.That(lightEmptied, Is.GreaterThanOrEqualTo(lightFull),
+                $"An emptied dummy is drawn darker than a full one: {lightEmptied:F2} against {lightFull:F2}.");
+            Assert.That(darkEmptied, Is.LessThanOrEqualTo(darkFull),
+                $"Emptying the dummy takes {darkEmptied - darkFull} more of its {drawn} pixels below 45%.");
+            Assert.That(colourEmptied, Is.LessThan(colourFull * 0.6f),
+                $"An emptied dummy keeps its colour ({colourEmptied:F2} against {colourFull:F2}), so it does not read as empty.");
+        }
+
+        /// <summary>What the game camera draws this frame.</summary>
+        private static Color[] Shot()
+        {
+            const int Width = 480;
+            const int Height = 270;
+            Camera view = Camera.main;
+            RenderTexture target = RenderTexture.GetTemporary(Width, Height, 24);
+            RenderTexture before = RenderTexture.active;
+            var read = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+            view.targetTexture = target;
+            view.Render();
+            view.targetTexture = null;
+            RenderTexture.active = target;
+            read.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            read.Apply();
+            RenderTexture.active = before;
+            RenderTexture.ReleaseTemporary(target);
+            Color[] pixels = read.GetPixels();
+            Object.Destroy(read);
+            return pixels;
         }
 
         /// <summary>The nearest flat drawing (a card or a floor) a ray meets inside its bounds.</summary>

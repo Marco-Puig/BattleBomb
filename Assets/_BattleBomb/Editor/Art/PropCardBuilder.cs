@@ -173,6 +173,7 @@ namespace BattleBomb.Editor.Art
                 Transform rock = Fresh(visual, "Rock");
                 var dummy = rock.gameObject.AddComponent<DummyRock>();
                 Renderer body = Card(rock, "Body", DummyArt + "body__ai_v1.png", pixel, PostFoot, 0);
+                Washable(body.sharedMaterial);
                 Vector2 canvas = standCard.transform.localScale;
                 rock.localPosition = new Vector3((PostFoot.x - 0.5f) * canvas.x, PostFoot.y * canvas.y, 0f);
 
@@ -284,6 +285,17 @@ namespace BattleBomb.Editor.Art
             // The prop's own shadow caster stands around the card and would shade it.
             renderer.receiveShadows = false;
             return renderer;
+        }
+
+        /// <summary>Emission on and black, so HitFlash can wash an emptied dummy pale. URP keeps the
+        /// keyword only on a material flagged emissive, and marks a baked one with black emission as
+        /// black, so the flag is realtime.</summary>
+        private static void Washable(Material material)
+        {
+            material.SetColor("_EmissionColor", Color.black);
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            EditorUtility.SetDirty(material);
         }
 
         /// <summary>A lit, alpha-clipped material showing one drawing, made or refreshed at <paramref name="path"/>.</summary>

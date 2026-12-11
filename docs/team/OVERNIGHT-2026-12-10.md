@@ -24,7 +24,9 @@ closes the room in.
 | N6 | Sword trails, from your trail strip |
 | T1 | The room closed in: no grey around it, the drawn candle flames and dust, the exit overhang fixed |
 | C1 | Cleanup inside `Assets/` (below) |
+| T2 | The castle carried across the whole first stage, so the start isn't a dark void (added mid-night) |
 | N7, N8 | Fire's cast with weight; Ice's spike wave (its art is ready) |
+| N9 | An emptied dummy shown with a pale wash instead of going dark (if time) |
 
 ## Decisions made tonight
 
@@ -180,12 +182,31 @@ instead.
 
 - e03a184: **C1, the cleanup inside the game's assets** (above).
 
+- 728170f: **N7, Fire's cast with weight.** EditMode 894, PlayMode 142.
+  - Through a cast's windup the knight sinks, leans back and draws his free hand back, then snaps
+    forward on release. This applies to every element's big cast, since a sword-style windup was
+    wrong for all of them.
+  - Fire's line is now your drawn flames: seven of them run out from the knight's feet to exactly
+    where the spell hits, each born flat and then leaping up tall, with embers that spray and fade.
+    The online guest sees the same.
+  - Screenshots: `docs/art/pilot/n7-*.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N7: Fire's cast** (as the Fire hero, both seats, then as the online guest)
+1. Press Magic. The knight sinks and leans back with the free hand drawn back, then snaps forward on
+   release. Does it read as weight, or as too much lean?
+2. The flames sweep out from his feet to about three knight-widths in one quick run; each is born
+   flat, then leaps up tall.
+3. Embers spray up and out, fall and fade; nothing is left on the floor.
+4. A dummy or enemy on the line gets the hit spark and is pushed back.
+5. Facing left, the flames run left.
+6. Player 2 and the online guest see the same.
 
 **T1: the room** (couch, two players)
 1. No grey shows anywhere around the tavern, in Room A or Room B, including at the doors.

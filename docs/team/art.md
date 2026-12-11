@@ -233,7 +233,7 @@ Michael said the tavern "feels a long way from a game ready tavern". There is a 
   byte-identical. Steps 1–43 of GPT_PROMPTS are byte-identical, and the music has the same text,
   renumbered.
 
-**Then the entrance arch (orchestrator, overnight, after T2; DONE sent):** GPT step 46, its own
+**Then the entrance arch (orchestrator, overnight, after T2; COMMITTED 55b2c42):** GPT step 46, its own
 portrait sheet; the patrons are now 47–48 and the music 49–55.
 - **Why:** T2 (29a1c7b) marks the stage's start (kit-local x −43) with the tavern's two door-frame
   cards, which read as an "M" on the brick. The arch is an opening in the wall, dark inside.
@@ -658,6 +658,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-11 — Records after the Builder’s C1 (e03a184): manifest rows pack/world-props and reference/main-character-temp removed, slot ids retired (50 rows, no unclassified row left); low-swordman and effect/tavern notes made current; PROVENANCE §10 marks the three deletions done; effects brief: the tavern stand-ins left Unity (T1/C1), the trail stand-ins never reached it (N6 uses __ai_v1). DONE sent.
 - 2026-12-11 — COMMITTED 4c81681 (records after C1). PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Next: Michael’s steps 44–47 (Next steps 1) and the barkeep sheet A edit (Next steps 2) when they arrive.
 - 2026-12-11 — Entrance arch (orchestrator, after T2): GPT step 46 on its own portrait sheet (patrons 47–48, music 49–55); cut job tavern/entrance; prepare.py entrance makes the opening one solid #2E2242; 2 tests (32 green); brief §12 with the Builder's card; manifest kit and patron notes; pipeline log. DONE sent.
+- 2026-12-11 — COMMITTED 55b2c42 (entrance arch). PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Next: Michael’s steps 44–48 (Next steps 1) and the barkeep sheet A edit (Next steps 2) when they arrive.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

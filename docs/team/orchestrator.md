@@ -38,29 +38,31 @@ address (the address changes when this app restarts).
 | Netcode | `uds:\\.\pipe\LOCAL\cc-msg-ca83eb67f92347f8af2eeeade5ea5050` | not running. On wake: N5 takes the protocol to 10. At 114: Plan 2's and Plan 3's HANDOFF-M8 departures, CLAUDE.md layout line, ARCHITECTURE |
 | World | `uds:\\.\pipe\LOCAL\cc-msg-727b6d4358334e882020a4df8ee0cfb5` | idle (running). At Q2b (tone); drafts 1–10 for Michael and Marco |
 
-## Current state (2026-12-04, overnight)
+## Current state (2026-12-11, overnight push 2)
 
-- **The overnight push** (Michael asleep, autonomy granted): the running record and the morning
-  report is `docs/team/OVERNIGHT-2026-12-03.md`. Decisions 1–9 are in it, along with every
-  commit and the drafted N3–N5.
-- **Morning, in order:**
-  1. Michael clicks Don't Save in Unity, then the Builder resumes.
-  2. Show Michael the report, plus checkpoint 2 and n2b-camera-14/10/9 beside frame C, in the
-     Browser pane or with SendUserFile.
-  3. Give him the real-time checklist: the fire, candles and dust; later the chest pop, the
-     barkeep, the dummy rock, the puppet, and the hit weight.
-  4. He runs GPT steps 34–43, then CONTINUE to Art.
-- **Camera distance 14 → 10** is the orchestrator's call, flagged for Michael (decision 8).
-- **N4 must use Art's sword stand-in:** ArtSource/weapons/sword/Hand/sword__hand_v0.png, copied to
-  Assets/_BattleBomb/Art/weapons/sword/Hand/, and not the draft's templar-sword__standin_v0. The
-  Builder was told (2134fe1); check N4's DONE paths for it.
-- **On Art's morning CONTINUE:** effect/tavern's ai_path must cover the __proc stand-ins still in
-  Unity (PROVENANCE R1).
-- **The Builder's drafts** have a local copy at `docs/team/drafts/overnight-2026-12-04/`. It is
-  excluded in `.git/info/exclude`; never commit it.
+- **The overnight push** (Michael asleep, autonomy granted 2026-12-10: "work on the game all night",
+  clean up the local repo, art needs become GPT prompts). Running record and morning report:
+  `docs/team/OVERNIGHT-2026-12-10.md` (decisions 1–4, the game-ready gap list, cleanup, commits,
+  per-step checklists).
+- **Committed tonight:** N3 1969103, N4 c31803d, N4b e3fa0f2, N5 0826a08 (protocol 10), N6 b05197e,
+  T1 a58316b, C1 e03a184 (830 deletions); Art: prompts 44–47 b7a9ac6, cleanup 88edc77, records 4c81681.
+- **Builder:** working on N7 (Fire's cast with weight), then N8 (Ice's spike wave). Its RESUME POINT
+  in builder.md carries the queue.
+- **Art:** idle, READY TO COMPACT. Next: Michael's GPT steps 44–47 (lip, dressing, patrons as a
+  decision), then the barkeep sheet A edit. One uncommitted log line in art.md rides with its next
+  hand-in.
+- **Decided tonight:** ImpactFx joins the scene's allowed roots; the old stage stays drawn until the
+  local camera has passed it (sim hand-over unchanged; carries out D48); AttackTelegraph retired;
+  the stage 2 sky seam is left for that fixture stage's own art (no global sky change).
+- **For Michael in the morning:** the report; a sound library choice (no clips exist); GPT 44–47
+  (46–47 are his call); the barkeep sheet A edit; the camera distance (10 in, 12 offered);
+  `origin/Redo` on GitHub, delete or keep.
+- **Lane addresses change on every restart:** send to the session id when a pipe address fails
+  (Builder `local_77ef4c6b-85b2-479e-9e0c-e2ca641d8bac`, Art `local_e66fb39b-cf33-4cd9-89e8-4f3f794bfdf6`).
 - **Never commit** `docs/team/world.md` (World's), `ProjectSettings/URPProjectSettings.asset`
-  (URP re-save, no content change) or `docs/art/pilot/*.png` (screenshots).
-- Marco has stepped back from building but still tests. 105 is his and Michael's sitting.
+  (URP re-save), `docs/art/pilot/*.png` (screenshots, now excluded in `.git/info/exclude`), or
+  `docs/team/drafts/` (local backup, excluded).
+- The Unity CLI is 1.3.0 since 2026-12-11; the MCP server picks it up on reconnect.
 
 ## State at 2026-09-26, end of day
 

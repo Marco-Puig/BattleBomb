@@ -128,9 +128,11 @@ DONE's paths whenever the RESUME POINT changed. **Waiting on Michael before the 
 DONE's paths, red-first, two players, tavern shots at the game camera:
 - **P1, the camera never rotates:** CameraRig sets a fixed rotation, LookRotation(−OffsetDirection), instead of LookAt(focus); position stays
   damped. Test The_camera_follows_two_players_without_ever_turning (angle under 0.01°). **DONE sent** (red 5.80°; EditMode 894/894,
-  PlayMode 151/151; stills p1-camera-*.png; backup drafts/overnight-2026-12-04/P1). Next after COMMITTED: P2.
+  PlayMode 151/151; stills p1-camera-*.png; backup drafts/overnight-2026-12-04/P1). **P1 COMMITTED (1caa704).**
 - **P2, smaller knight heads:** the head card scales about its neck pivot as a serialized field; shots at 100/85/75%; commit 85% unless 75%
-  clearly reads better; the barkeep stays at 100%, plus one barkeep shot at the chosen scale.
+  clearly reads better; the barkeep stays at 100%, plus one barkeep shot at the chosen scale. **DONE sent:** HeroPuppet._headScale 0.85 scales
+  the Neck joint (x, y) in Awake; test Every_knights_head_is_drawn_smaller_and_still_sits_on_the_shoulders (OnlineHostSmokeTests); 85% chosen;
+  EditMode 894/894, PlayMode 152/152; stills p2-*.png; backup drafts/overnight-2026-12-04/P2. Next after COMMITTED: P3.
 - **P3, distinct swings:** a read-only fact on CharacterActor for the move in hand (light with chain index, heavy, charge release, aerial
   pop, aerial slam) from the replicated CombatState. Light: a horizontal chest-height sweep with a flat crescent trail (an elliptical
   SlashArc in Core, with tests), varied across the chain. Heavy: an overhead chop, tall trail, melee-dust-a where it lands. Charge: a bigger

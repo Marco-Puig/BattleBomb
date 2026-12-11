@@ -55,6 +55,11 @@ namespace BattleBomb.Presentation.Characters
         [Tooltip("Degrees a hit tips the hero away from it, as a spin speed.")]
         [SerializeField] private float _recoil = 260f;
 
+        [Tooltip("Size the head is drawn at against its drawing, shrunk about the neck it hangs from so it stays on "
+            + "the shoulders. Drawn only: the body the simulation hits is unchanged (Michael, 2026-12-11).")]
+        [Range(0.5f, 1f)]
+        [SerializeField] private float _headScale = 0.85f;
+
         private Spring _leanAngle = Spring.At(0f);
         private Spring _armFrontAngle = Spring.At(0f);
         private Spring _armBackAngle = Spring.At(0f);
@@ -87,6 +92,10 @@ namespace BattleBomb.Presentation.Characters
         {
             _rootRest = _root.localPosition;
             _scaleRest = transform.localScale;
+            if (_head != null)
+            {
+                _head.transform.parent.localScale = new Vector3(_headScale, _headScale, 1f);
+            }
         }
 
         private void OnEnable()

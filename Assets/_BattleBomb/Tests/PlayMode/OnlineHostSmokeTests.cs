@@ -493,6 +493,41 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
+        /// <summary>
+        /// The knight's head was drawn too big for his body (Michael, 2026-12-11). It is drawn smaller than its
+        /// drawing, against the torso, and shrunk about the neck it hangs from, so it still sits on the shoulders.
+        /// Drawn only: the body the simulation hits is not touched.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Every_knights_head_is_drawn_smaller_and_still_sits_on_the_shoulders()
+        {
+            const float DrawnHeadOverTorso = 1280f / 576f;
+            const float HeadPivotX = 0.534f;
+            const float HeadPivotY = 0.142f;
+            yield return Steps(4);
+            IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
+            Assert.That(players.Count, Is.EqualTo(2), "This check needs both players.");
+            foreach (CharacterActor player in players)
+            {
+                int id = player.PlayerId.Value;
+                var puppet = player.GetComponentInChildren<BattleBomb.Presentation.Characters.HeroPuppet>();
+                Assert.That(puppet, Is.Not.Null, $"Player {id} has no puppet.");
+                Transform head = puppet.transform.Find("Lean/Root/Neck/hero-head-neutral");
+                Transform torso = puppet.transform.Find("Lean/Root/hero-torso-default");
+                Assert.That(head, Is.Not.Null, $"Player {id}'s puppet has no head card on its neck.");
+                Assert.That(torso, Is.Not.Null, $"Player {id}'s puppet has no torso card.");
+
+                float headOverTorso = head.lossyScale.y / torso.lossyScale.y;
+                Assert.That(headOverTorso, Is.LessThan(DrawnHeadOverTorso * 0.9f),
+                    $"Player {id}'s head is drawn {headOverTorso / DrawnHeadOverTorso:P0} of its drawing's size against the body.");
+
+                Vector3 pivot = head.TransformPoint(new Vector3(HeadPivotX - 0.5f, HeadPivotY - 0.5f, 0f));
+                Vector3 neck = head.parent.position;
+                Assert.That(Vector2.Distance(new Vector2(pivot.x, pivot.y), new Vector2(neck.x, neck.y)), Is.LessThan(0.002f),
+                    $"Player {id}'s head has slid off the neck it should sit on.");
+            }
+        }
+
         [UnityTest]
         public IEnumerator A_swing_draws_its_trail_out_to_the_reach_the_simulation_hits_with()
         {

@@ -286,6 +286,13 @@ primary spatial cue. Backgrounds must never compete with shadow readability.
 
 Unity 6, URP, **3D** project template. Camera is fixed side-on.
 
+> **Michael, 2026-12-11, after playing the tavern:** "I say we keep the camera static and only zoom in
+> and out for when you are far from your teammate. Do not do any rotating of the stage." The camera's
+> angle never changes: it slides along the stage and moves in and out along its own fixed axis to
+> keep both players framed, and nothing else. (It had been re-aiming at the players every frame
+> while its position trailed them, so the stage swivelled whenever anyone moved: the 3D floor
+> turning under 2D characters is exactly the mismatch this rule removes.)
+
 - **Environments are 3D.** This gives the real depth axis D13 requires and real cast shadows D14
   requires, natively, instead of reimplementing both on top of a 2D setup.
 - **Characters and enemies are 2D sprite art on a shared skeletal rig** — explicitly *not* low-poly

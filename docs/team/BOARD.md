@@ -11,7 +11,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | idle, compacting (2026-12-11) | Overnight queue complete: N3–N11, T1, T2, C1 (last fce9ce6); EditMode 894, PlayMode 150 | Michael: GPT 44–48 then their cut and placement; barkeep sheet A re-cut; a sound library |
+| Builder | Builder | working (2026-12-11) | Michael's playtest polish: P1 camera never rotates → P2 smaller heads → P3 light sweep vs heavy chop → P4 living magic (Fire, Ice) → P5 Earth and Air casts | — |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** protocol is version 10 since 0826a08 (N5: HitRecord gains HitstopSteps, one byte; the codec round-trip and handshake tests cover it) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
 | Art | Art | idle, READY TO COMPACT | Dressing prompts 44–48 committed (b7a9ac6; the entrance arch 46 in 55b2c42); cleanup 88edc77; records 4c81681 | Michael: GPT steps 44–48 (47–48 optional) and the barkeep sheet A edit |
@@ -378,6 +378,10 @@ None.
 
 ## Log
 
+- 2026-12-11 — Michael played the overnight build: "overall a huge improvement… really happy with the art style and
+  mechanics". Four polish items for a fun, playable tavern: the camera must never rotate (recorded under D15), light
+  swings a horizontal sweep distinct from the heavy, smaller heads, magic that's animated rather than a popping image.
+  Builder queue P1–P5.
 - 2026-12-11 — Overnight push 2: N2b committed (56e2d72); cleanup outside Assets (1.8 GB worktree, local Redo,
   brainstorm scratch, old screenshots; CLAUDE.md branches fixed); Builder queue N3–N8 with T1 and C1; Art: dressing
   prompts and an ArtSource cleanup. Report: docs/team/OVERNIGHT-2026-12-10.md.

@@ -10,9 +10,9 @@ namespace BattleBomb.Presentation.Characters
     /// <summary>
     /// Placeholder cast VFX (M5): the splash's line erupting ahead, the aura's ring, and the leap's
     /// puff, drawn in the element's own colour so a new element looks like itself with no code
-    /// change (D38). Shapes only — the real art arrives with the roster. A signature line whose
-    /// element has drawn art among this object's children (<see cref="LineEruptionFx"/>) is drawn
-    /// with that instead, and one whose element is drawn as a wave riding its bolt
+    /// change (D38). Shapes only — the real art arrives with the roster. A signature cast whose
+    /// element has drawn art among this object's children (<see cref="SignatureFx"/>: Fire's line,
+    /// Earth's wall) is drawn with that instead, and one whose element is drawn as a wave riding its bolt
     /// (<see cref="SpikeWaveFx"/>) is left to the wave. Observational: it reads the actor's combat
     /// state and never writes a thing.
     /// </summary>
@@ -37,7 +37,7 @@ namespace BattleBomb.Presentation.Characters
         private readonly Dictionary<int, MagicCastKind> _casting = new Dictionary<int, MagicCastKind>();
         private MaterialPropertyBlock _block;
         private Material _material;
-        private LineEruptionFx[] _lines;
+        private SignatureFx[] _signatures;
         private SpikeWaveFx[] _waves;
 
         private void OnEnable()
@@ -48,7 +48,7 @@ namespace BattleBomb.Presentation.Characters
             }
 
             _block = new MaterialPropertyBlock();
-            _lines = GetComponentsInChildren<LineEruptionFx>(true);
+            _signatures = GetComponentsInChildren<SignatureFx>(true);
             _waves = GetComponentsInChildren<SpikeWaveFx>(true);
             if (_driver != null)
             {
@@ -96,10 +96,10 @@ namespace BattleBomb.Presentation.Characters
             }
 
             AttackTuning cast = player.CurrentCastTuning;
-            LineEruptionFx line = kind == MagicCastKind.Splash && !cast.IsRadial ? LineFor(player) : null;
-            if (line != null)
+            SignatureFx signature = kind == MagicCastKind.Splash && !cast.IsRadial ? SignatureFor(player) : null;
+            if (signature != null)
             {
-                line.Play(player.Position, player.Facing == Core.Movement.Facing.Right ? 1f : -1f, cast.ReachX);
+                signature.Play(player.Position, player.Facing == Core.Movement.Facing.Right ? 1f : -1f, cast.ReachX);
                 return;
             }
 
@@ -145,13 +145,13 @@ namespace BattleBomb.Presentation.Characters
             skin.SetPropertyBlock(_block);
         }
 
-        private LineEruptionFx LineFor(CharacterActor player)
+        private SignatureFx SignatureFor(CharacterActor player)
         {
-            for (int i = 0; i < _lines.Length; i++)
+            for (int i = 0; i < _signatures.Length; i++)
             {
-                if (_lines[i] != null && _lines[i].Draws(player.Element))
+                if (_signatures[i] != null && _signatures[i].Draws(player.Element))
                 {
-                    return _lines[i];
+                    return _signatures[i];
                 }
             }
 

@@ -843,7 +843,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(dummy, Is.Not.Null, "Stage one has no dummy for the wave to hit.");
-            var made = new List<CharacterDefinition> { MakeIce(_host), MakeIce(_guestBody) };
+            var made = new List<CharacterDefinition> { Wear(_host, "Ice"), Wear(_guestBody, "Ice") };
             try
             {
                 yield return CastAndCheckIceWave(_host, _guestBody, dummy,
@@ -1001,18 +1001,263 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        /// <summary>A copy of the player's character whose element is Ice, worn from now on.</summary>
-        private static CharacterDefinition MakeIce(CharacterActor player)
+        [UnityTest]
+        public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust()
+        {
+            yield return Steps(4);
+            var made = new List<CharacterDefinition> { Wear(_host, "Earth"), Wear(_guestBody, "Earth") };
+            try
+            {
+                yield return CastAndCheckEarthWall(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Magic),
+                    () => _hostInput.Release());
+                yield return CastAndCheckEarthWall(_guestBody, () => _guest.Held = CommandButtons.Magic,
+                    () => _guest.Held = CommandButtons.None);
+            }
+            finally
+            {
+                foreach (CharacterDefinition definition in made)
+                {
+                    Object.Destroy(definition);
+                }
+            }
+        }
+
+        private sealed class Piece
+        {
+            public float Born;
+            public float Gone;
+            public float Forward;
+            public float Depth;
+            public float Floor;
+            public float Size;
+            public float First;
+            public float Most;
+            public float Last;
+        }
+
+        /// <summary>One player casts Earth's wall, checked beat by beat: chips burst from the hand; rocks erupt out of
+        /// the floor from the caster out to the cast's reach, growing toward it, up to a crest of pillars taller than
+        /// any rock, with smaller rocks fanned out in front; pebbles are kicked up and fall; then every piece
+        /// crumbles back into the floor, and pale dust lingers after the wall is gone.</summary>
+        private IEnumerator CastAndCheckEarthWall(CharacterActor player, System.Action press, System.Action release)
+        {
+            int id = player.PlayerId.Value;
+            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
+            Assert.That(tells, Is.Not.Null, "The scene has no cast tells.");
+            var wall = tells.GetComponentInChildren<BattleBomb.Presentation.Effects.RockWallFx>();
+            Assert.That(wall != null && wall.Draws(player.Element), Is.True, $"Nothing draws Player {id}'s earth wall.");
+            foreach (ParticleSystem part in wall.GetComponentsInChildren<ParticleSystem>())
+            {
+                part.Clear();
+            }
+
+            press();
+            yield return Until(() => player.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash,
+                $"Player {id}'s cast was never released");
+            release();
+            float released = Time.time;
+            float reach = player.CurrentCastTuning.ReachX;
+            Vector3 feet = player.Position;
+            float facing = player.Facing == BattleBomb.Core.Movement.Facing.Left ? -1f : 1f;
+            string[] standing = { "Rocks", "Crest", "Spire", "SideRocks" };
+            var pieces = new Dictionary<string, Dictionary<uint, Piece>>();
+            foreach (string name in standing)
+            {
+                pieces[name] = new Dictionary<uint, Piece>();
+            }
+
+            ParticleSystem pebbles = Part(wall, "Pebbles");
+            ParticleSystem dust = Part(wall, "Dust");
+            ParticleSystem burst = Part(wall, "Burst");
+            int kicked = 0;
+            int falling = 0;
+            int mostDust = 0;
+            bool lingered = false;
+            bool burstInHand = false;
+            for (int guard = 0; guard < LoadFrameCeiling && Time.time - released < 2.5f; guard++)
+            {
+                yield return null;
+                float now = Time.time;
+                float since = now - released;
+                int up = 0;
+                foreach (string name in standing)
+                {
+                    ParticleSystem system = Part(wall, name);
+                    foreach (ParticleSystem.Particle drawn in Alive(system))
+                    {
+                        up++;
+                        float height = drawn.GetCurrentSize3D(system).y;
+                        if (!pieces[name].TryGetValue(drawn.randomSeed, out Piece piece))
+                        {
+                            piece = new Piece
+                            {
+                                Born = since,
+                                Forward = (drawn.position.x - feet.x) * facing,
+                                Depth = drawn.position.z - feet.z,
+                                Floor = drawn.position.y - feet.y,
+                                Size = drawn.startSize,
+                                First = height,
+                            };
+                            pieces[name][drawn.randomSeed] = piece;
+                        }
+
+                        piece.Gone = since;
+                        piece.Most = Mathf.Max(piece.Most, height);
+                        piece.Last = height;
+                    }
+                }
+
+                List<ParticleSystem.Particle> thrown = Alive(pebbles);
+                if (since < 0.35f)
+                {
+                    kicked = Mathf.Max(kicked, thrown.Count);
+                }
+
+                falling = Mathf.Max(falling, thrown.FindAll(pebble => pebble.totalVelocity.y < 0f).Count);
+                int puffs = dust.particleCount;
+                mostDust = Mathf.Max(mostDust, puffs);
+                lingered |= up == 0 && pieces["Rocks"].Count > 0 && puffs > 0;
+                foreach (ParticleSystem.Particle flash in Alive(burst))
+                {
+                    float above = flash.position.y - feet.y;
+                    float ahead = (flash.position.x - feet.x) * facing;
+                    burstInHand |= since < 0.2f && above > 0.4f && above < 1.4f && ahead > -0.1f && ahead < 1f;
+                }
+            }
+
+            var wrong = new List<string>();
+            if (tells.GetComponentsInChildren<MeshRenderer>().Length > 0)
+            {
+                wrong.Add($"Player {id}'s earth wall was drawn as the placeholder box as well.");
+            }
+
+            var rocks = new List<Piece>(pieces["Rocks"].Values);
+            var crest = new List<Piece>(pieces["Crest"].Values);
+            crest.AddRange(pieces["Spire"].Values);
+            var sides = new List<Piece>(pieces["SideRocks"].Values);
+            var wallPieces = new List<Piece>(rocks);
+            wallPieces.AddRange(crest);
+            if (rocks.Count < 4 || pieces["Crest"].Count < 1 || pieces["Spire"].Count < 1 || sides.Count < 2)
+            {
+                wrong.Add($"Player {id}'s wall stood {rocks.Count} rocks, {pieces["Crest"].Count} crest, "
+                    + $"{pieces["Spire"].Count} spire and {sides.Count} side rocks.");
+            }
+            else
+            {
+                rocks.Sort((a, b) => a.Forward.CompareTo(b.Forward));
+                float furthest = float.MinValue;
+                float firstRock = float.MaxValue;
+                float lastPiece = float.MinValue;
+                float tallestRock = 0f;
+                float smallestRock = float.MaxValue;
+                foreach (Piece rock in rocks)
+                {
+                    tallestRock = Mathf.Max(tallestRock, rock.Most);
+                    smallestRock = Mathf.Min(smallestRock, rock.Size);
+                    firstRock = Mathf.Min(firstRock, rock.Born);
+                }
+
+                foreach (Piece piece in wallPieces)
+                {
+                    furthest = Mathf.Max(furthest, piece.Forward);
+                    lastPiece = Mathf.Max(lastPiece, piece.Born);
+                    if (piece.Forward <= 0f)
+                    {
+                        wrong.Add($"Player {id}'s wall stood a piece behind them.");
+                    }
+
+                    if (Mathf.Abs(piece.Floor) > 0.05f)
+                    {
+                        wrong.Add($"Player {id}'s wall stood a piece {piece.Floor:F2} off the floor.");
+                    }
+
+                    if (piece.First > 0.6f * piece.Most)
+                    {
+                        wrong.Add($"Player {id}'s wall piece appeared {piece.First:F2} tall of its {piece.Most:F2}: it did not erupt from the floor.");
+                    }
+
+                    if (piece.Last > 0.5f * piece.Most)
+                    {
+                        wrong.Add($"Player {id}'s wall piece was still {piece.Last:F2} tall of its {piece.Most:F2} when it went: it did not crumble.");
+                    }
+
+                    if (piece.Gone - piece.Born < 0.5f || piece.Gone - piece.Born > 1f)
+                    {
+                        wrong.Add($"Player {id}'s wall piece stood {piece.Gone - piece.Born:F2} s, not 0.5-1.");
+                    }
+                }
+
+                if (furthest < reach - 0.6f || furthest > reach)
+                {
+                    wrong.Add($"Player {id}'s wall ends {furthest:F2} out; their cast hits to {reach:F2}.");
+                }
+
+                if (lastPiece - firstRock > 0.2f || rocks[0].Born > crest[0].Born)
+                {
+                    wrong.Add($"Player {id}'s wall rose from {firstRock:F2} s to {lastPiece:F2} s, not out from them at once.");
+                }
+
+                if (rocks[rocks.Count - 1].Size < 1.3f * rocks[0].Size)
+                {
+                    wrong.Add($"Player {id}'s rocks do not grow toward the reach: {rocks[0].Size:F2} by them, {rocks[rocks.Count - 1].Size:F2} out there.");
+                }
+
+                if (crest.Exists(piece => piece.Most <= tallestRock))
+                {
+                    wrong.Add($"Player {id}'s crest is no taller than their tallest rock ({tallestRock:F2}).");
+                }
+
+                float line = rocks[0].Depth;
+                if (sides.FindAll(side => Mathf.Abs(side.Depth - line) >= 0.2f && side.Size < smallestRock).Count < 2)
+                {
+                    wrong.Add($"Player {id}'s side rocks are not smaller rocks fanned out in front of the wall.");
+                }
+            }
+
+            if (kicked < 4)
+            {
+                wrong.Add($"Player {id}'s wall kicked up only {kicked} pebbles as it rose.");
+            }
+
+            if (falling < 3)
+            {
+                wrong.Add($"At most {falling} of Player {id}'s pebbles were ever falling.");
+            }
+
+            if (mostDust < 4 || !lingered)
+            {
+                wrong.Add($"Player {id}'s wall raised {mostDust} dust puffs at most, and {(lingered ? "some" : "none")} lingered after it.");
+            }
+
+            if (!burstInHand)
+            {
+                wrong.Add($"Nothing burst from Player {id}'s hand as the earth left it.");
+            }
+
+            foreach (ParticleSystem part in wall.GetComponentsInChildren<ParticleSystem>())
+            {
+                if (part.particleCount > 0)
+                {
+                    wrong.Add($"Player {id}'s wall left {part.name} behind for good.");
+                }
+            }
+
+            Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
+            yield return Steps(30);
+        }
+
+        /// <summary>A copy of the player's character whose element is the one named, worn from now on.</summary>
+        internal static CharacterDefinition Wear(CharacterActor player, string element)
         {
             const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
             var worn = (CharacterDefinition)typeof(CharacterActor).GetField("_definition", Hidden).GetValue(player);
-            ElementDefinition ice = System.Array.Find(
-                Resources.FindObjectsOfTypeAll<ElementDefinition>(), element => element.name == "Ice");
-            Assert.That(ice, Is.Not.Null, "Ice's element is not loaded.");
+            ElementDefinition wanted = System.Array.Find(
+                Resources.FindObjectsOfTypeAll<ElementDefinition>(), candidate => candidate.name == element);
+            Assert.That(wanted, Is.Not.Null, $"{element}'s element is not loaded.");
             CharacterDefinition copy = Object.Instantiate(worn);
-            typeof(CharacterDefinition).GetField("_element", Hidden).SetValue(copy, ice);
+            typeof(CharacterDefinition).GetField("_element", Hidden).SetValue(copy, wanted);
             typeof(CharacterActor).GetMethod("SetDefinition", Hidden).Invoke(player, new object[] { copy });
-            Assert.That(player.Element, Is.EqualTo(ice.Id), "The player did not take Ice on.");
+            Assert.That(player.Element, Is.EqualTo(wanted.Id), $"The player did not take {element} on.");
             return copy;
         }
 
@@ -1089,7 +1334,7 @@ namespace BattleBomb.Tests.PlayMode
         private static ParticleSystem Part(Component wave, string name)
         {
             Transform part = wave.transform.Find(name);
-            Assert.That(part, Is.Not.Null, $"The ice wave has no {name}.");
+            Assert.That(part, Is.Not.Null, $"{wave.name} has no {name}.");
             return part.GetComponent<ParticleSystem>();
         }
 

@@ -170,8 +170,25 @@ DONE's paths, red-first, two players, tavern shots at the game camera:
   measurement, shop at y 0.6 as in the failing run): fails 0% at 3 coins, 0.3-0.6% at 5, 6-8% at 8, 16-20% at 10-12. In-engine (40 real
   ten-coin sales): the old measurement failed 12 of 40 (min -0.054); the same coins at both ends, 0 of 40. Fix: CoinsAt keys each drawn coin
   by startSize3D.y (a coin's size never changes; checked by a frame trace), and CoinsFly averages the movement of the coins first drawn;
-  the 0.2 bound stands. The class 3x 22/22, EditMode 914/914, PlayMode 154/154. **DONE sent.** Backup drafts/overnight-2026-12-04/P4b.
-- **P5, only if P4 goes well:** Earth's and Air's signature casts the same way (ArtSource/effects/earth and air). Send a one-line plan first.
+  the 0.2 bound stands. The class 3x 22/22, EditMode 914/914, PlayMode 154/154. Backup drafts/overnight-2026-12-04/P4b. **P4b COMMITTED (af51998).**
+- **P5, go (orchestrator, after P4):** Earth and Air on LivingSprite per EFFECTS.md, red-first, frame sequences and a sheet each
+  (p5-earth-sheet, p5-air-sheet), one DONE per element, Earth first.
+  - **Earth, the rock wall:** RockWallFx (Presentation/Effects) on EarthWall.prefab under Cast Tells, mapped to Earth.asset as data.
+    SignatureFx is the new abstract base of LineEruptionFx and RockWallFx (Draws(element), Play(feet, facing, reach)); CastTell finds any
+    element's signature through it (Air's gust will be a third). On release: chips at the hand (earth-spark); 4 rocks (earth-rocks__strip,
+    rock-a/b/c bottom-aligned, one drawing per rock picked by the shader at frame rate 0) from 0.65 u out, growing 0.9->1.3, then the crest
+    (pillar-b, 1.9) at reach-0.35 and the spire (pillar-a, 2.1) at reach-0.1, all within 0.1 s; 3 side rocks at half size in front, leaning
+    +-8-16 deg. Each piece erupts tall and narrow past its height (0.1 of life), squashes wide as it lands, settles, shakes (shader), stands,
+    and from 0.6 of life crumbles down into the floor spreading as it sinks; life 0.65-0.75 s (crest and spire x1.12, sides x0.85). Each
+    eruption kicks 2 pebbles (tumble, gravity 1.2) and a small dust puff; each crumble 3 pebbles and 1 puff (0.7-1 s, alpha 0.7) that
+    lingers after the wall. Tuned after two looks: the first sat on the caster (inset 0.35) and drowned in dust (2 puffs per crumble, alpha
+    0.85). CastFxBuilder.BuildEarthWall (menu Rebuild cast effects) makes it; TongueStrip is now one use of a general Strip(). The seven
+    remaining earth drawings copied from ArtSource (PNGs only). Red-first: Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust
+    (host + guest bodies; red "Nothing draws Player 0's earth wall"), and the guest replica's The_guest_raises_an_earth_casters_wall_where_
+    the_host_cast_it (shown to bite: with Ice worn it fails "never raised", 0 pieces). MakeIce became Wear(player, element), internal.
+    Frames docs/art/pilot/p5-earth-01..08 (0.00-0.80 s) and p5-earth-sheet; backup drafts/overnight-2026-12-04/P5-earth.
+    Michael cannot play Earth live: the roster's one character is Fire, and no dev switch exists. EditMode 914/914, PlayMode 156/156.
+    **Earth DONE sent** (41 paths). Next: Air, after COMMITTED.
 On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then resume the queue above.
 *(History below this line is the night's working notes, kept for reference.)*
 - **N4b is drafted** (`...\drafts\N4b\apply_n4b.py`, APPLY.md §N4b): the barkeep's 19 parts on the template body,

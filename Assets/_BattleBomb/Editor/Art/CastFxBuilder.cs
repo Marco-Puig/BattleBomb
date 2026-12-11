@@ -12,11 +12,12 @@ namespace BattleBomb.Editor.Art
 {
     /// <summary>
     /// Builds the signature casts' effects: Fire's line (tavern pilot N7), a burst at the hand, flame
-    /// beds and tongues that rise along it and burn, and embers that rise from them; and Ice's wave
-    /// (N8), spikes, side spikes, the cluster, pale cracks, chunks, shards, frost, snow and sparkles.
+    /// beds and tongues that rise along it and burn, and embers that rise from them; Ice's wave
+    /// (N8), spikes, side spikes, the cluster, pale cracks, chunks, shards, frost, snow and sparkles;
+    /// and Earth's wall (P5), chips at the hand, rocks, the crest and spire, side rocks, pebbles and dust.
     /// Almost all are drawn with the living-sprite shader (playtest P4), which keeps them moving on
-    /// the GPU alone: a flame cycles its three drawings and sways, a spike shakes as it lands, a crack
-    /// spreads from its middle, a shard tumbles, snow drifts. Every system only ever emits when told,
+    /// the GPU alone: a flame cycles its three drawings and sways, a spike or a rock shakes as it lands, a
+    /// crack spreads from its middle, a shard or a pebble tumbles, snow and dust drift. Every system only ever emits when told,
     /// in world space, so one instance of each under the Gameplay scene's cast tells draws every caster's.
     /// </summary>
     public static class CastFxBuilder
@@ -30,9 +31,13 @@ namespace BattleBomb.Editor.Art
         private const string IceElement = "Assets/_BattleBomb/Data/Elements/Ice.asset";
         private const string LivingShader = "BattleBomb/LivingSprite";
         private const string TongueStripPath = MaterialFolder + "/fire-tongues__strip.png";
+        public const string EarthWallPath = "Assets/_BattleBomb/Prefabs/Effects/EarthWall.prefab";
+        private const string Earth = "Assets/_BattleBomb/Art/effects/earth/AI/";
+        private const string EarthElement = "Assets/_BattleBomb/Data/Elements/Earth.asset";
+        private const string RockStripPath = MaterialFolder + "/earth-rocks__strip.png";
 
         [MenuItem("BattleBomb/Art/Rebuild cast effects")]
-        private static void Rebuild() => Debug.Log(BuildFireLine() + "; " + BuildIceWave());
+        private static void Rebuild() => Debug.Log(BuildFireLine() + "; " + BuildIceWave() + "; " + BuildEarthWall());
 
         public static string BuildFireLine()
         {
@@ -115,6 +120,48 @@ namespace BattleBomb.Editor.Art
             }
         }
 
+        public static string BuildEarthWall()
+        {
+            AssetDatabase.Refresh();
+            RoomKitBuilder.EnsureFolder(MaterialFolder);
+            Material rock = Living("earth-rock", Strip(RockStripPath, new[]
+                {
+                    Earth + "earth-rock-a__ai_v1.png", Earth + "earth-rock-b__ai_v1.png", Earth + "earth-rock-c__ai_v1.png",
+                }, 4), frames: 3f, flip: true, shake: new Vector3(0.025f, 20f, 0.35f));
+            Material crest = Living("earth-crest", Art(Earth + "earth-pillar-b__ai_v1.png"), flip: true, shake: new Vector3(0.035f, 18f, 0.3f));
+            Material spire = Living("earth-spire", Art(Earth + "earth-pillar-a__ai_v1.png"), flip: true, shake: new Vector3(0.035f, 18f, 0.3f));
+            Material chips = Living("earth-chips", Art(Earth + "earth-spark__ai_v1.png"), rate: new Vector2(12f, 12f), flip: true);
+            Material pebble = Living("earth-pebble", Art(Earth + "earth-pebble__ai_v1.png"), tumble: 1.5f);
+            Material dust = Living("earth-dust", Art(Earth + "earth-dust-puff__ai_v1.png"), sway: new Vector4(0.05f, 0f, 0.5f, 0f));
+
+            Scene stage = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var root = new GameObject("EarthWall");
+                SceneManager.MoveGameObjectToScene(root, stage);
+                var fx = new SerializedObject(root.AddComponent<RockWallFx>());
+                fx.FindProperty("_element").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ElementDefinition>(EarthElement);
+                fx.FindProperty("_burst").objectReferenceValue = Chips(root.transform, chips);
+                fx.FindProperty("_spire").objectReferenceValue = Stone(root.transform, "Spire", spire, 0, 0.5f - 39f / 512f);
+                fx.FindProperty("_crest").objectReferenceValue = Stone(root.transform, "Crest", crest, 1, 0.5f - 70f / 512f);
+                fx.FindProperty("_rocks").objectReferenceValue = Stone(root.transform, "Rocks", rock, 2, 0.5f - 4f / 512f);
+                fx.FindProperty("_sideRocks").objectReferenceValue = Stone(root.transform, "SideRocks", rock, 3, 0.5f - 4f / 512f);
+                ParticleSystem pebbles = Debris(root.transform, "Pebbles", pebble, new Vector2(0.55f, 0.8f), 1.2f);
+                pebbles.GetComponent<ParticleSystemRenderer>().sortingOrder = 3;
+                fx.FindProperty("_pebbles").objectReferenceValue = pebbles;
+                fx.FindProperty("_dust").objectReferenceValue = Dust(root.transform, dust);
+                fx.ApplyModifiedPropertiesWithoutUndo();
+
+                PrefabUtility.SaveAsPrefabAsset(root, EarthWallPath, out bool saved);
+                AssetDatabase.SaveAssets();
+                return saved ? $"Earth's wall -> {EarthWallPath}" : $"FAILED to save {EarthWallPath}";
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(stage);
+            }
+        }
+
         private static Material Drawing(string name, string art) =>
             TavernEffectsBuilder.TransparentMaterial($"{MaterialFolder}/{name}.mat", Art(art));
 
@@ -153,17 +200,22 @@ namespace BattleBomb.Editor.Art
 
         /// <summary>The three drawn tongues side by side, each moved so its base sits on one row and its middle
         /// on its cell's, so a flame cycling through them stays rooted where it stands.</summary>
-        private static Texture2D TongueStrip()
+        private static Texture2D TongueStrip() => Strip(TongueStripPath, new[]
+        {
+            $"{Fire}fire-flame-tongue-a__ai_v1.png", $"{Fire}fire-flame-tongue-b__ai_v1.png", $"{Fire}fire-flame-tongue-c__ai_v1.png",
+        }, 46);
+
+        /// <summary>Drawings side by side in square cells, each moved so its base sits <paramref name="baseRow"/>
+        /// pixels up and its middle on its cell's, written to <paramref name="path"/> and imported.</summary>
+        private static Texture2D Strip(string path, string[] drawings, int baseRow)
         {
             const int Cell = 512;
-            const int Base = 46;
-            string[] tongues = { "a", "b", "c" };
-            var strip = new Texture2D(Cell * tongues.Length, Cell, TextureFormat.RGBA32, false);
+            var strip = new Texture2D(Cell * drawings.Length, Cell, TextureFormat.RGBA32, false);
             strip.SetPixels32(new Color32[strip.width * strip.height]);
-            for (int i = 0; i < tongues.Length; i++)
+            for (int i = 0; i < drawings.Length; i++)
             {
                 var drawing = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                drawing.LoadImage(File.ReadAllBytes($"{Fire}fire-flame-tongue-{tongues[i]}__ai_v1.png"));
+                drawing.LoadImage(File.ReadAllBytes(drawings[i]));
                 Color32[] pixels = drawing.GetPixels32();
                 RectInt drawn = Drawn(pixels, drawing.width, drawing.height);
                 var block = new Color32[drawn.width * drawn.height];
@@ -175,15 +227,15 @@ namespace BattleBomb.Editor.Art
                     }
                 }
 
-                strip.SetPixels32(i * Cell + (Cell - drawn.width) / 2, Base, drawn.width, drawn.height, block);
+                strip.SetPixels32(i * Cell + (Cell - drawn.width) / 2, baseRow, drawn.width, drawn.height, block);
                 Object.DestroyImmediate(drawing);
             }
 
             strip.Apply();
-            File.WriteAllBytes(TongueStripPath, strip.EncodeToPNG());
+            File.WriteAllBytes(path, strip.EncodeToPNG());
             Object.DestroyImmediate(strip);
-            AssetDatabase.ImportAsset(TongueStripPath);
-            return Art(TongueStripPath);
+            AssetDatabase.ImportAsset(path);
+            return Art(path);
         }
 
         private static RectInt Drawn(Color32[] pixels, int width, int height)
@@ -414,6 +466,62 @@ namespace BattleBomb.Editor.Art
             spin.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
             TavernEffectsBuilder.Fade(snow, 0.15f, 0.6f);
             return snow;
+        }
+
+        /// <summary>A stone standing on the floor: it erupts out of it tall and narrow past its height in under a tenth
+        /// of a second, squashes wide as it lands and settles (shaking, the shader's), stands, then crumbles down
+        /// into the floor, spreading as it sinks. <paramref name="pivot"/> puts its drawing's base on the floor,
+        /// a little sunk into it.</summary>
+        private static ParticleSystem Stone(Transform parent, string name, Material material, int order, float pivot)
+        {
+            ParticleSystem stone = OnCall(parent, name, material, order);
+            ParticleSystem.MainModule main = stone.main;
+            main.maxParticles = 64;
+            ParticleSystem.SizeOverLifetimeModule size = stone.sizeOverLifetime;
+            size.enabled = true;
+            size.separateAxes = true;
+            size.x = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.7f), new Keyframe(0.1f, 0.9f), new Keyframe(0.16f, 1.06f), new Keyframe(0.22f, 1f),
+                new Keyframe(0.6f, 1f), new Keyframe(1f, 1.15f)));
+            size.y = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0f), new Keyframe(0.1f, 1.15f), new Keyframe(0.16f, 0.94f), new Keyframe(0.22f, 1f),
+                new Keyframe(0.6f, 1f), new Keyframe(1f, 0f)));
+            size.z = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Constant(0f, 1f, 1f));
+            TavernEffectsBuilder.Fade(stone, 0f, 0.9f);
+            stone.GetComponent<ParticleSystemRenderer>().pivot = new Vector3(0f, pivot - 0.03f, 0f);
+            return stone;
+        }
+
+        /// <summary>The chips the earth leaves the hand in: they burst open, hold a beat and fade as they drop.</summary>
+        private static ParticleSystem Chips(Transform parent, Material material)
+        {
+            ParticleSystem chips = OnCall(parent, "Burst", material, 4);
+            ParticleSystem.MainModule main = chips.main;
+            main.startLifetime = 0.32f;
+            main.startSize = 0.9f;
+            main.gravityModifier = 0.3f;
+            main.maxParticles = 8;
+            ParticleSystem.SizeOverLifetimeModule size = chips.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.3f), new Keyframe(0.25f, 1.1f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0.85f)));
+            TavernEffectsBuilder.Fade(chips, 0.02f, 0.45f);
+            return chips;
+        }
+
+        /// <summary>Pale dust: a puff that swells fast, then slower, drifting up as it fades.</summary>
+        private static ParticleSystem Dust(Transform parent, Material material)
+        {
+            ParticleSystem dust = OnCall(parent, "Dust", material, 3);
+            ParticleSystem.MainModule main = dust.main;
+            main.startRotation = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+            main.maxParticles = 128;
+            ParticleSystem.SizeOverLifetimeModule size = dust.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.5f), new Keyframe(0.25f, 1.05f), new Keyframe(1f, 1.3f)));
+            TavernEffectsBuilder.Fade(dust, 0.1f, 0.3f, 0.7f);
+            return dust;
         }
 
         /// <summary>Tiny twinkles: each swells in and shrinks away.</summary>

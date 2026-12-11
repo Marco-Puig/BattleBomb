@@ -230,6 +230,60 @@ namespace BattleBomb.Tests.PlayMode
                 $"The guest's fire line ends {furthest - released:F2} out; the host's hits to {FireLine.ReachX:F2}.");
         }
 
+        /// <summary>The same recorded cast, with the guest's Player 1 wearing Earth: the guest raises the wall from
+        /// where the host released it out to the reach the host's cast carried.</summary>
+        [UnityTest]
+        public IEnumerator The_guest_raises_an_earth_casters_wall_where_the_host_cast_it()
+        {
+            var wall = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.RockWallFx>();
+            Assert.That(wall, Is.Not.Null, "The guest's scene has nothing to draw Earth's wall with.");
+            for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
+            {
+                yield return null;
+            }
+
+            CharacterActor caster = _driver.Characters.Ordered[0];
+            Assert.That(caster.PlayerId.Value, Is.EqualTo(0), "The guest's first player is not Player 1.");
+            Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), "The guest drew the cast before Player 1 could wear Earth.");
+            CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, "Earth");
+            try
+            {
+                var parts = new[] { "Rocks", "Crest", "Spire" };
+                var drawn = new ParticleSystem.Particle[64];
+                float nearest = float.MaxValue;
+                float furthest = float.MinValue;
+                int most = 0;
+                for (int guard = 0; guard < 6000 && !Finished(); guard++)
+                {
+                    yield return null;
+                    int standing = 0;
+                    foreach (string part in parts)
+                    {
+                        int alive = wall.transform.Find(part).GetComponent<ParticleSystem>().GetParticles(drawn);
+                        standing += alive;
+                        for (int i = 0; i < alive; i++)
+                        {
+                            nearest = Mathf.Min(nearest, drawn[i].position.x);
+                            furthest = Mathf.Max(furthest, drawn[i].position.x);
+                        }
+                    }
+
+                    most = Mathf.Max(most, standing);
+                }
+
+                float released = PlayerX(0, CastAt + FireLine.StartupSteps);
+                Assert.That(most, Is.GreaterThanOrEqualTo(5), "The guest never raised the host's earth wall.");
+                Assert.That(nearest - released, Is.InRange(0f, 1f),
+                    $"The guest's wall starts {nearest - released:F2} from where the host released it.");
+                Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.6f, FireLine.ReachX + 0.3f),
+                    $"The guest's wall ends {furthest - released:F2} out; the host's cast hits to {FireLine.ReachX:F2}.");
+            }
+            finally
+            {
+                Object.Destroy(worn);
+            }
+        }
+
         [UnityTest]
         public IEnumerator The_guest_runs_the_hosts_ice_wave_and_bursts_it_where_the_host_hit()
         {

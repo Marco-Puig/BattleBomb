@@ -14,7 +14,7 @@ namespace BattleBomb.Presentation.Effects
     /// <see cref="Characters.CastTell"/>, which reads only replicated state, so a guest draws it too.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class LineEruptionFx : MonoBehaviour
+    public sealed class LineEruptionFx : SignatureFx
     {
         [Tooltip("The element whose signature line this draws.")]
         [SerializeField] private ElementDefinition _element;
@@ -63,10 +63,10 @@ namespace BattleBomb.Presentation.Effects
             public float NextEmber;
         }
 
-        public bool Draws(ElementId element) => _element != null && _element.Id == element;
+        public override bool Draws(ElementId element) => _element != null && _element.Id == element;
 
         /// <summary>Starts a line at a caster's feet, running <paramref name="reach"/> units their way.</summary>
-        public void Play(Vector3 feet, float facing, float reach)
+        public override void Play(Vector3 feet, float facing, float reach)
         {
             float now = Time.time;
             if (_burst != null)

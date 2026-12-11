@@ -1,5 +1,6 @@
 # Turns the tavern's raw floor, back wall, wall extension and floor lip into drafts, lengthens the cut
-# lantern's chain, and copies every draft into the game. Run from the repository root:
+# lantern's chain, darkens the cut entrance arch's opening, and copies every draft into the game. Run
+# from the repository root:
 #   python ArtSource/environments/castle-tavern/prepare.py                  every piece whose input is saved
 #   python ArtSource/environments/castle-tavern/prepare.py wall-extension   only the named pieces
 #   python ArtSource/environments/castle-tavern/prepare.py --unity          also copy all drafts into Unity
@@ -11,6 +12,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '_tools'))
@@ -24,6 +26,8 @@ UNITY = os.path.join(REPO, 'Assets', '_BattleBomb', 'Art', 'environments', 'cast
 BEAM = 7.57  # the underside of the back wall's ceiling beam, in u above the floor
 LIP_BEAM = 0.45  # how tall frame C's front beam is, in u: it sets the floor lip's scale
 LANTERN = {'_bottom': 4.0, '_width': 0.8}  # where the brief hangs it, until layout.json has a lantern card
+DOOR = 5.08  # how tall the door frames stand, in u: the entrance arch matches them
+SHADOW = '#2E2242'  # the surround's dark, if layout.json has none
 
 
 def draft(piece):
@@ -140,10 +144,46 @@ def lantern(path=None):
     return rows, period
 
 
+def entrance(path=None, tol=48):
+    # The opening is the passage the players came from: one flat, solid dark, the surround's own.
+    # A see-through opening is filled with it, and a drawn one is flattened to it.
+    path = path or draft('entrance-arch')
+    with open(LAYOUT, encoding='utf-8') as f:
+        shade = json.load(f).get('_surround', {}).get('_shadow', SHADOW)
+    dark = np.array([int(shade[i:i + 2], 16) for i in (1, 3, 5)] + [255], np.uint8)
+    img = np.array(Image.open(path).convert('RGBA'))
+    h, w = img.shape[:2]
+    seed = (int(h * 0.6), w // 2)
+    solid = img[..., 3] > 128
+    any_ = solid.any(1)
+    left = np.where(any_, solid.argmax(1), w)
+    right = np.where(any_, w - 1 - solid[:, ::-1].argmax(1), -1)
+    span = (np.arange(w) >= left[:, None]) & (np.arange(w) <= right[:, None])
+    lab, _ = ndimage.label(span & ~solid)
+    hole = lab == lab[seed] if lab[seed] else np.zeros((h, w), bool)
+    img[hole] = dark
+    rgb = img[..., :3].astype(float)
+    near = ((np.linalg.norm(rgb - rgb[seed], axis=-1) <= tol) | (np.linalg.norm(rgb - dark[:3], axis=-1) <= tol))
+    lab, _ = ndimage.label(near & (img[..., 3] > 128))
+    opening = ndimage.binary_fill_holes(lab == lab[seed]) if lab[seed] else hole
+    img[opening] = dark
+    Image.fromarray(img).save(path)
+    ys, xs = np.nonzero(opening)
+    wide = (xs.max() - xs.min() + 1) / w if len(xs) else 0
+    tall = (h - ys.min()) / h if len(ys) else 0
+    width = DOOR * w / h
+    print('entrance-arch: %dx%d px; the opening is %.0f%% of its width and %.0f%% of its height, %s %s. '
+          'Card: _width %.2f makes it %.2f u tall, like the door frames.'
+          % (w, h, wide * 100, tall * 100, 'filled' if hole.any() else 'flattened to', shade, width, DOOR))
+    if wide < 0.35 or tall < 0.5:
+        print('   ! the opening looks small: check the picture before it goes into the game')
+    return width, wide, tall
+
+
 STEPS = {'floor': floor, 'back-wall': back_wall, 'wall-extension': wall_extension, 'floor-lip': floor_lip,
-         'lantern': lantern}
+         'lantern': lantern, 'entrance': entrance}
 NEEDS = {'wall-extension': os.path.join(RAW, 'wall-extension.png'), 'floor-lip': os.path.join(RAW, 'floor-lip.png'),
-         'lantern': draft('lantern')}
+         'lantern': draft('lantern'), 'entrance': draft('entrance-arch')}
 
 
 def to_unity():

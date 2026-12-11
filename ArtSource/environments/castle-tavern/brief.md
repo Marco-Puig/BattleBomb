@@ -568,3 +568,87 @@ screenshot.
   (x −15 outward). It shows only when the camera is far out.
 - **The lantern's flame:** the glass is painted lit. The Candle effect can sit inside it if a
   flicker is wanted.
+
+## 12. Entrance arch (portrait 1024×1536)
+
+**Why:** T2 (29a1c7b) carried the castle across all of stage 1. The stage starts at kit-local
+x −43 (world −8), and that spot is marked by the tavern's two door-frame cards standing side by
+side. On the brick they read as an "M" of two brackets, not a way in.
+- The arch is the way the players came in: an opening in the wall, dark inside.
+- It is not touchable, so it carries no outline (D16) and is drawn in block C, like the room.
+
+**It is its own step, not a seventh piece on the dressing sheet.**
+- On that sheet it would get at most about 94 px per unit. That is less than the wall it stands on
+  (118) and the door frames (223). It is the first thing a player sees, so it gets its own
+  portrait canvas: about 220 px per unit, like the door frames.
+- It needs the wall extension attached so its stones match. And if it misses, one image is
+  redone, not seven pieces.
+
+**Its size:** 5.08 u tall, as tall as the door frames, and about 4.2 u wide, a little narrower
+than the two cards it replaces (4.4 u). The opening is about three fifths of the width and four
+fifths of the height.
+
+**The opening is solid, not see-through.**
+- Its colour is the surround's dark, #2E2242 (`layout.json`, `_surround._shadow`), so the passage
+  looks like the dark the whole castle sits in.
+- Asked for an opening on a transparent background, ChatGPT may leave it see-through. The brick
+  would show through it, which is the problem this piece fixes. The prompt asks for it solid, and
+  the prep (below) makes sure.
+
+**Attach, in this order:** (1) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`;
+(2) the wall extension, `ArtSource/environments/castle-tavern/AI/castle-tavern-wall-extension__ai_v1.png`
+
+```
+One separate piece for the storybook castle tavern in the first attached image: an open stone
+archway, the way into the castle, set into the plain purple stone wall in the second attached
+image. It is drawn straight-on from the front as the game's side view sees it, standing on the
+ground, on a transparent background.
+The archway: a round-topped arch of big, chunky, soft-cornered dressed stones, the same purple
+stone as the attached wall but a shade lighter and in larger blocks, with a slightly bigger
+keystone at the top. It stands on two straight, sturdy stone sides whose flat bottoms sit on one
+line. The whole archway is about 1.2 times as tall as it is wide. The opening is about three
+fifths of the archway's width and rises to about four fifths of its height.
+The opening is not see-through. It is the dark passage beyond, painted as one solid, flat, deep
+purple (#2E2242) that fills the whole opening right down to the ground: completely opaque, with
+no detail, no light, no gradient, no floor, no door and no steps.
+The outer edge of the stones is clean and simple, so the archway sits on the attached wall as
+part of it. No black outline on any part of it. No torches, banners, vines, signs, symbols or
+writing; no floor, no wall around it, no shadow on the ground.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, portrait 1024x1536, the archway centred and filling most of the width,
+whole with a clear margin, nothing cropped, on a transparent background, no text, no watermark,
+no border.
+```
+
+### The cut (Art lane, ready and tested 2026-12-11)
+
+1. `python ArtSource/_tools/imgprep.py snap-alpha ArtSource/environments/castle-tavern/AI/_raw/entrance.png`,
+   after a backup.
+2. `python ArtSource/cut_sheets.py tavern/entrance` saves `AI/castle-tavern-entrance-arch__ai_v1.png`,
+   trimmed to its solid edge. The bottom of the picture is where it stands.
+3. `python ArtSource/environments/castle-tavern/prepare.py entrance` **makes the opening one
+   solid #2E2242.**
+   - A see-through opening is filled, and a drawn one is flattened. The stone is left alone,
+     including dark mortar lines beside the opening.
+   - It prints the opening's share of the width and height, and the card's `_width` for a 5.08 u
+     height. It warns if the opening looks small. A second run changes nothing.
+
+### For the Builder: where it goes
+
+- **It replaces the two cards `entrance-frame-left` (x −44.1) and `entrance-frame-right`
+  (x −41.9)** with one card:
+  `{"_piece": "entrance-arch", "_file": "castle-tavern-entrance-arch__ai_v1.png", "_x": -43.0, "_bottom": 0, "_z": 3.75, "_width": <the prep's number, about 4.2>}`
+- **z 3.75 is the door frames' depth,** 0.1 in front of the wall extension (3.85), so it sits on
+  the wall.
+- **The tavern's own door frames (x ±6.3) are unchanged;** only the two entrance cards go.
+- **All of it is in view at the spawn.** At the base camera distance (10) the camera sees the back
+  wall up to 5.68 u, and the arch's top is at 5.08.

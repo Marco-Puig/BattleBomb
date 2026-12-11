@@ -89,12 +89,15 @@ PHASES = [
         ('weapons/brief.md', 'The sword', None, RAW.format('weapons', 'sword.png')),
     ]),
     ('Tavern dressing', 'Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip '
-     'closes the grey gap under the floor; the dressing sheet makes the room lived in. The two patron sheets are a '
+     'closes the grey gap under the floor; the dressing sheet makes the room lived in; the entrance arch gives the '
+     'stage\'s start a way in. The two patron sheets are a '
      'DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.', [
         ('environments/castle-tavern/brief.md', '10. Floor lip', None,
          RAW.format('environments/castle-tavern', 'floor-lip.png')),
         ('environments/castle-tavern/brief.md', '11. Dressing sheet', None,
          RAW.format('environments/castle-tavern', 'dressing.png')),
+        ('environments/castle-tavern/brief.md', '12. Entrance arch', None,
+         RAW.format('environments/castle-tavern', 'entrance.png')),
         ('npcs/castle-patrons/brief.md', 'Patron 1 sheet', None,
          RAW.format('npcs/castle-patrons/castle-patron-1', 'patron-1.png')),
         ('npcs/castle-patrons/brief.md', 'Patron 2 sheet', None,

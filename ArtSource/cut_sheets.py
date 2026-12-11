@@ -95,6 +95,8 @@ JOBS += [
      ['door-frame-left', 'door-frame-right'], TAVERN, lambda piece: None),
     ('tavern/dressing', 'environments/castle-tavern/AI/_raw/dressing.png', 3, 2,
      ['crates', 'lantern', 'pot-rack', 'rug', 'firewood', 'broom'], TAVERN, lambda piece: None),
+    ('tavern/entrance', 'environments/castle-tavern/AI/_raw/entrance.png', 1, 1,
+     ['entrance-arch'], TAVERN, lambda piece: None),
 ]
 
 # Held weapons sit on HERO_TEMPLATE §9's canvases with the grip on the pivot, not centred.

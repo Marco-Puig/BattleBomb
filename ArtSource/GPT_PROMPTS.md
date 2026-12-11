@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 43 of 54. Next: step 44, Floor lip (landscape 1536×1024)** (Tavern dressing).
+**Done: 43 of 55. Next: step 44, Floor lip (landscape 1536×1024)** (Tavern dressing).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
@@ -55,15 +55,16 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 43. The sword (portrait 1024×1536)
 - ▶ 44. Floor lip (landscape 1536×1024)
 -   45. Dressing sheet (landscape 1536×1024)
--   46. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
--   47. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
--   48. Title theme (`music/title-theme`)
--   49. Checkpoint room (`music/checkpoint-room`)
--   50. Stage loop (`music/stage-fixture`)
--   51. Boss loop, placeholder (`music/boss-temp`)
--   52. Sting: stage clear (`music/sting-stage-clear`)
--   53. Sting: wipe (`music/sting-wipe`)
--   54. Sting: level up (`music/sting-level-up`)
+-   46. Entrance arch (portrait 1024×1536)
+-   47. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
+-   48. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
+-   49. Title theme (`music/title-theme`)
+-   50. Checkpoint room (`music/checkpoint-room`)
+-   51. Stage loop (`music/stage-fixture`)
+-   52. Boss loop, placeholder (`music/boss-temp`)
+-   53. Sting: stage clear (`music/sting-stage-clear`)
+-   54. Sting: wipe (`music/sting-wipe`)
+-   55. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -1367,7 +1368,7 @@ frame with a clear margin, nothing cropped, no text, no watermark, no border.
 
 ## Tavern dressing
 
-*Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip closes the grey gap under the floor; the dressing sheet makes the room lived in. The two patron sheets are a DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.*
+*Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip closes the grey gap under the floor; the dressing sheet makes the room lived in; the entrance arch gives the stage's start a way in. The two patron sheets are a DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.*
 
 ### ▶ NEXT: 44. Floor lip (landscape 1536×1024)
 
@@ -1442,7 +1443,44 @@ clear margin except the lantern's chain, which runs off the top edge, nothing cr
 watermark, no border.
 ```
 
-### 46. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
+### 46. Entrance arch (portrait 1024×1536)
+
+- **Attach:** (1) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`; (2) the wall extension, `ArtSource/environments/castle-tavern/AI/castle-tavern-wall-extension__ai_v1.png`
+- **Save as:** `entrance.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/castle-tavern/brief.md`
+
+```
+One separate piece for the storybook castle tavern in the first attached image: an open stone
+archway, the way into the castle, set into the plain purple stone wall in the second attached
+image. It is drawn straight-on from the front as the game's side view sees it, standing on the
+ground, on a transparent background.
+The archway: a round-topped arch of big, chunky, soft-cornered dressed stones, the same purple
+stone as the attached wall but a shade lighter and in larger blocks, with a slightly bigger
+keystone at the top. It stands on two straight, sturdy stone sides whose flat bottoms sit on one
+line. The whole archway is about 1.2 times as tall as it is wide. The opening is about three
+fifths of the archway's width and rises to about four fifths of its height.
+The opening is not see-through. It is the dark passage beyond, painted as one solid, flat, deep
+purple (#2E2242) that fills the whole opening right down to the ground: completely opaque, with
+no detail, no light, no gradient, no floor, no door and no steps.
+The outer edge of the stones is clean and simple, so the archway sits on the attached wall as
+part of it. No black outline on any part of it. No torches, banners, vines, signs, symbols or
+writing; no floor, no wall around it, no shadow on the ground.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+
+Output: a single image, portrait 1024x1536, the archway centred and filling most of the width,
+whole with a clear margin, nothing cropped, on a transparent background, no text, no watermark,
+no border.
+```
+
+### 47. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
 
 - **Attach:** (1) the barkeep's sheet A, `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (the style and the sizes to match); (2) the seated layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Start a new chat.
 - **Save as:** `patron-1.png` in `ArtSource/_raw/`
@@ -1495,7 +1533,7 @@ visible, every part whole with a clear margin, nothing cropped, no text, no labe
 no border.
 ```
 
-### 47. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
+### 48. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
 
 - **Attach:** (1) your approved patron 1 sheet; (2) the seated layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Use the same chat as patron 1.
 - **Save as:** `patron-2.png` in `ArtSource/_raw/`
@@ -1553,7 +1591,7 @@ no border.
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 48. Title theme (`music/title-theme`)
+### 49. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1570,7 +1608,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 49. Checkpoint room (`music/checkpoint-room`)
+### 50. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1586,7 +1624,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 50. Stage loop (`music/stage-fixture`)
+### 51. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1603,7 +1641,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 51. Boss loop, placeholder (`music/boss-temp`)
+### 52. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1619,7 +1657,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 52. Sting: stage clear (`music/sting-stage-clear`)
+### 53. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1633,7 +1671,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 53. Sting: wipe (`music/sting-wipe`)
+### 54. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1647,7 +1685,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 54. Sting: level up (`music/sting-level-up`)
+### 55. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

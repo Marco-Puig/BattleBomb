@@ -571,3 +571,61 @@ def test_lantern_chain_reaches_the_beam(tmp_path):
     assert np.array_equal(out[-420:], np.array(img)), 'the lantern itself was changed'
     tavern.lantern(path)
     assert np.array_equal(np.array(Image.open(path)), out), 'a second run changed it again'
+
+
+STONE = (154, 120, 160)
+DARK = (46, 34, 66)
+
+
+def arch_sheet(path, opening):
+    # A made-up archway on a portrait sheet: a ring of stone with darker mortar lines, a notch bitten
+    # out of the top of the ring, and an opening that is see-through, or drawn dark and uneven.
+    img = Image.new('RGBA', (1024, 1536), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([212, 600, 812, 1400], fill=STONE + (255,))
+    d.ellipse([212, 300, 812, 900], fill=STONE + (255,))
+    for y in range(650, 1400, 90):
+        d.line([212, y, 361, y], fill=(110, 84, 120, 255), width=6)
+    d.rectangle([490, 300, 534, 330], fill=(0, 0, 0, 0))
+    inner = Image.new('L', img.size, 0)
+    g = ImageDraw.Draw(inner)
+    g.rectangle([362, 750, 662, 1400], fill=255)
+    g.ellipse([362, 600, 662, 900], fill=255)
+    a = np.array(img)
+    m = np.array(inner) > 0
+    if opening == 'see-through':
+        a[m] = 0
+    else:
+        rng = np.random.default_rng(5)
+        ramp = np.linspace(-14, 14, a.shape[0])[:, None, None]
+        shade = np.array(DARK, float) + ramp + rng.normal(0, 3, a.shape[:2] + (3,))
+        a[..., :3][m] = np.clip(shade, 0, 255).round().astype(np.uint8)[m]
+        a[..., 3][m] = 255
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(a).save(path)
+    return m
+
+
+@pytest.mark.parametrize('opening', ['see-through', 'drawn'])
+def test_entrance_arch_cut_and_its_opening_made_one_flat_dark(tmp_path, opening):
+    from scipy import ndimage
+    sheet = tmp_path / 'environments/castle-tavern/AI/_raw/entrance.png'
+    m = arch_sheet(sheet, opening)
+    ys, xs = np.nonzero(np.array(Image.open(sheet))[..., 3] > 128)
+    y0, x0 = ys.min(), xs.min()
+    cs.run('tavern/entrance', root=str(tmp_path))
+    path = str(tmp_path / 'environments/castle-tavern/AI/castle-tavern-entrance-arch__ai_v1.png')
+    before = np.array(Image.open(path))
+    h, w = before.shape[:2]
+    assert (y0 + h - 1, x0 + w - 1) == (1400, 812)
+    width, wide, tall = tavern.entrance(path)
+    out = np.array(Image.open(path))
+    inside = m[y0:y0 + h, x0:x0 + w]
+    assert (out[inside] == DARK + (255,)).all(), 'the opening is not one solid dark'
+    ring = (before[..., 3] > 128) & ~ndimage.binary_dilation(inside, iterations=2)
+    assert np.array_equal(out[ring], before[ring]), 'the stone was changed'
+    assert (out[305 - y0:331 - y0, 492 - x0:533 - x0, 3] == 0).all(), 'the notch in the ring was filled'
+    assert width == pytest.approx(5.08 * w / h)
+    assert wide == pytest.approx(301 / w, abs=0.01) and tall == pytest.approx(801 / h, abs=0.01)
+    tavern.entrance(path)
+    assert np.array_equal(np.array(Image.open(path)), out), 'a second run changed it again'

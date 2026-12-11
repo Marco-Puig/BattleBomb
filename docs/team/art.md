@@ -57,12 +57,12 @@ step 1 and grows with every brief.
 ## Waiting on
 
 - **The morning batch is all in and cut** (steps 34–43, 2026-12-10).
-- **The tavern dressing, GPT steps 44–47, is queued for Michael's morning** (2026-12-11): the
-  floor lip, the dressing sheet, and two patron sheets, which are his DECISION to keep or drop.
-  The music is now 48–54. When results arrive, follow Next steps 1.
+- **The tavern dressing, GPT steps 44–48, is queued for Michael's morning** (2026-12-11): the
+  floor lip, the dressing sheet, the entrance arch, and two patron sheets, which are his DECISION
+  to keep or drop. The music is now 49–55. When results arrive, follow Next steps 1.
 - **The barkeep's sheet A edit** (the orchestrator passed it to Michael word for word): open eyes
   on the neutral head, and no sleeve on the torso. **Do nothing until the orchestrator sends
-  CONTINUE**, then follow Next steps 1.
+  CONTINUE**, then follow Next steps 2.
 - **The World lane's story bible:** for heroes, regions, enemies and bosses. Michael is asking
   Marco whether D56's no-lore rule still stands.
 - **Michael's queue, not to be pressed:**
@@ -221,7 +221,7 @@ Michael said the tavern "feels a long way from a game ready tavern". There is a 
     firewood by the hearth and the rug in front of it.
   - `cut_sheets.py tavern/dressing` cuts them; `prepare.py lantern` stacks chain links up to the
     beam at 7.57 u.
-- **Steps 46–47, the patrons** (`ArtSource/npcs/castle-patrons/brief.md`), a DECISION for Michael:
+- **Steps 46–47, the patrons** (now 47–48; `ArtSource/npcs/castle-patrons/brief.md`), a DECISION for Michael:
   one sheet each, 7 drawings (two heads, torso, two arms, a grip hand and an open hand, no legs).
   - The new guide is `guides/parts-sheet-seated.png`.
   - `cut_parts.py castle-patron-1` / `-2` cut them; with no open front hand, the hands are sized
@@ -232,6 +232,19 @@ Michael said the tavern "feels a long way from a game ready tavern". There is a 
 - **Tests:** 6 new, 30 green. The knight, the barkeep and the six existing guides came out
   byte-identical. Steps 1–43 of GPT_PROMPTS are byte-identical, and the music has the same text,
   renumbered.
+
+**Then the entrance arch (orchestrator, overnight, after T2; DONE sent):** GPT step 46, its own
+portrait sheet; the patrons are now 47–48 and the music 49–55.
+- **Why:** T2 (29a1c7b) marks the stage's start (kit-local x −43) with the tavern's two door-frame
+  cards, which read as an "M" on the brick. The arch is an opening in the wall, dark inside.
+- **Its own step, not a 7th dressing piece:** on the sheet it would get ≤ 94 px/u, under the wall
+  (118) and the door frames (223); its own sheet gives about 220. It also attaches the wall
+  extension, and a miss costs one image.
+- **Tools:** `cut_sheets.py tavern/entrance`; `prepare.py entrance` fills a see-through opening or
+  flattens a drawn one to the surround's #2E2242 (read from layout.json) and prints `_width` for
+  5.08 u tall. 2 tests (32 green).
+- **For the Builder:** one card replaces entrance-frame-left/right: x −43.0, z 3.75, bottom 0,
+  width from the prep (about 4.2).
 
 **Then the cleanup of ArtSource and docs/art (overnight JOB 2; COMMITTED 88edc77):** nothing was deleted.
 - **All 8 replaced stand-ins stay.**
@@ -367,11 +380,11 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Next steps
 
-1. **When the tavern dressing results arrive (GPT steps 44–47):** `python ArtSource/make_gpt_prompts.py
+1. **When the tavern dressing results arrive (GPT steps 44–48):** `python ArtSource/make_gpt_prompts.py
    --sort` files them, then, from the repo root:
    - **Before cutting:** back up each raw in the scratchpad, then run
-     `python ArtSource/_tools/imgprep.py snap-alpha` on the RGBA sheets (dressing, patron-1,
-     patron-2; the lip is opaque).
+     `python ArtSource/_tools/imgprep.py snap-alpha` on the RGBA sheets (dressing, entrance,
+     patron-1, patron-2; the lip is opaque).
    - **44, the lip:** `python ArtSource/environments/castle-tavern/prepare.py floor-lip`.
      - Look at a three-copy preview of the join; it should differ by under ~6.
      - Check its bottom is flat (the prep says if not).
@@ -381,13 +394,19 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
      - Review the rug: it must be top-down, not foreshortened, and calm. Measure its brightness
        against the floor's (bible §4, 55–85%).
      - Check the lantern's chain runs straight up, so the repeat works.
-   - **46–47, the patrons** (only if Michael keeps them):
+   - **46, the entrance arch:** `python ArtSource/cut_sheets.py tavern/entrance`, then
+     `python ArtSource/environments/castle-tavern/prepare.py entrance`.
+     - Look at the cut: the stones must sit on the wall extension's purple, with no outline.
+     - The prep fills or flattens the opening to #2E2242; check it found the opening (it warns
+       if the opening looks small), and give the Builder the `_width` it prints.
+   - **47–48, the patrons** (only if Michael keeps them):
      `python ArtSource/rig/hero-template/cut_parts.py castle-patron-1`, and the same for `-2`.
      - Check each `assembled-preview.png`, 0% clipped.
      - Check the cheer head is the same size and shape as the neutral one.
      - Then set the manifest rows to `ai-draft` with their `ai_path`.
-   - **Records:** the manifest's kit row (17 or 20 pieces); a pipeline-log row; this file.
-   - **DONE:** with the paths, the Builder numbers and the gates (30 tests).
+   - **Records:** the manifest's kit row (add each piece that came in: up to 21, the 13, the lip,
+     six dressing pieces and the arch); a pipeline-log row; this file.
+   - **DONE:** with the paths, the Builder numbers and the gates (32 tests).
 2. **On the orchestrator's CONTINUE: the barkeep's sheet A edit.** Steps 34–43 are
    all cut (Current state). Run everything from the repo root:
    1. **File it.** The edit is saved by hand, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png` (or
@@ -416,7 +435,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
    6. **Records:** npc/castle-barkeep's manifest notes (the two faults fixed, the date); a
       pipeline-log row (time taken, ChatGPT tries, what went wrong); this file.
    7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider`, run from the scratchpad
-      (30 green); delete any `__pycache__`; `git status` shows only lane paths (not
+      (32 green); delete any `__pycache__`; `git status` shows only lane paths (not
       `docs/art/pilot/`, which is never committed).
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
@@ -637,6 +656,8 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-11 — COMMITTED b7a9ac6 (tavern dressing). JOB 2, the cleanup: nothing deleted (PROVENANCE §4; all 8 stand-ins stay, 7 with a second reason); the fixture prep imports imgprep’s seamless()/brightness() (six drafts byte-identical); the tavern brief’s duplicate style block A is a pointer; PROVENANCE §4, manifest effect/melee note, pipeline log. DONE sent. PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Idle until the dressing results (Next steps 1) or the sheet A edit (Next steps 2).
 - 2026-12-11 — COMMITTED 88edc77 (cleanup). The orchestrator agrees: PROVENANCE §4 stays as it is, no amendment. Compacting; idle until the dressing results or the sheet A edit.
 - 2026-12-11 — Records after the Builder’s C1 (e03a184): manifest rows pack/world-props and reference/main-character-temp removed, slot ids retired (50 rows, no unclassified row left); low-swordman and effect/tavern notes made current; PROVENANCE §10 marks the three deletions done; effects brief: the tavern stand-ins left Unity (T1/C1), the trail stand-ins never reached it (N6 uses __ai_v1). DONE sent.
+- 2026-12-11 — COMMITTED 4c81681 (records after C1). PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Next: Michael’s steps 44–47 (Next steps 1) and the barkeep sheet A edit (Next steps 2) when they arrive.
+- 2026-12-11 — Entrance arch (orchestrator, after T2): GPT step 46 on its own portrait sheet (patrons 47–48, music 49–55); cut job tavern/entrance; prepare.py entrance makes the opening one solid #2E2242; 2 tests (32 green); brief §12 with the Builder's card; manifest kit and patron notes; pipeline log. DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

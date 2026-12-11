@@ -162,7 +162,15 @@ DONE's paths, red-first, two players, tavern shots at the game camera:
   A_burning_flame_keeps_changing_while_the_line_holds_still (0 of 1641 pixels changed), Ices_wave (cluster 1/1, crack 62->164 px).
   EditMode 914/914, PlayMode 153/154 then the one failure (A_sale_throws_coins..., coins moved 0.135 < 0.2) passed alone and in its fixture
   22/22: a timing flake, not P4. Frames docs/art/pilot/p4-fire-01..08 (0.10-0.33 s), p4-ice-01..08 (0.33-0.57 s), p4-fire-sheet,
-  p4-ice-sheet; backup drafts/overnight-2026-12-04/P4.
+  p4-ice-sheet; backup drafts/overnight-2026-12-04/P4. **P4 COMMITTED (3b9edf6).**
+- **P4b, the sale-coins flake, root-caused:** LootLoopSmokeTests.CoinsFly compared the first coin drawn, alone, with the mean of every coin
+  drawn 0.45 s later. Each coin starts at its own random place along the counter (SaleCoins `along`, +-0.55 m, mostly on the throw's own
+  axis in that test), so the later mean mixed in the newcomers' starting places: noise as large as the travel. More coins (a dearer knife,
+  count = sqrt(price)) dilute it further. Not frame rate, not sampling before the pour. Model (p4b/mc.py, SaleCoins' maths and the test's
+  measurement, shop at y 0.6 as in the failing run): fails 0% at 3 coins, 0.3-0.6% at 5, 6-8% at 8, 16-20% at 10-12. In-engine (40 real
+  ten-coin sales): the old measurement failed 12 of 40 (min -0.054); the same coins at both ends, 0 of 40. Fix: CoinsAt keys each drawn coin
+  by startSize3D.y (a coin's size never changes; checked by a frame trace), and CoinsFly averages the movement of the coins first drawn;
+  the 0.2 bound stands. The class 3x 22/22, EditMode 914/914, PlayMode 154/154. **DONE sent.** Backup drafts/overnight-2026-12-04/P4b.
 - **P5, only if P4 goes well:** Earth's and Air's signature casts the same way (ArtSource/effects/earth and air). Send a one-line plan first.
 On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then resume the queue above.
 *(History below this line is the night's working notes, kept for reference.)*

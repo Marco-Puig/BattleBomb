@@ -378,6 +378,9 @@ None.
 
 ## Log
 
+- 2026-12-11 — **Testing lesson (from two flakes, N8's guest wave and P4b's coins):** both compared two samples
+  that were not the same thing, two moments in one and two sets of coins in the other. Before widening a timing or
+  distance bound, prove the two samples are comparable; fix the measurement, not the bound.
 - 2026-12-11 — Michael played the overnight build: "overall a huge improvement… really happy with the art style and
   mechanics". Four polish items for a fun, playable tavern: the camera must never rotate (recorded under D15), light
   swings a horizontal sweep distinct from the heavy, smaller heads, magic that's animated rather than a popping image.

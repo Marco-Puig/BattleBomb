@@ -754,11 +754,14 @@ namespace BattleBomb.Tests.PlayMode
                 "The sack did not start empty, so the knife is not the only item in cell 0.");
         }
 
-        /// <summary>Waits for a burst, then checks its coins travel from one end of the counter toward the other.</summary>
+        /// <summary>Waits for a burst, then checks its coins travel from one end of the counter toward the other.
+        /// The coins first drawn are followed to the end of the wait, each told apart by its size, which a coin
+        /// keeps all its life. A mean over whichever coins happen to be drawn would mix in where each later coin
+        /// starts along the counter, a spread as wide as the distance the first ones travel.</summary>
         private IEnumerator CoinsFly(ParticleSystem[] coins, Vector3 from, Vector3 to, string what)
         {
-            Vector3 start = Vector3.zero;
-            for (float waited = 0f; waited < 0.5f && !MeanCoin(coins, out start); waited += Time.deltaTime)
+            var first = new Dictionary<float, Vector3>();
+            for (float waited = 0f; waited < 0.5f && CoinsAt(coins, first) == 0; waited += Time.deltaTime)
             {
                 yield return null;
             }
@@ -771,10 +774,19 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(thrown, Is.GreaterThanOrEqualTo(3), $"{what} drew at most {thrown} coins at once.");
-            Assert.That(MeanCoin(coins, out Vector3 later), Is.True, $"{what} were gone within 0.45 s.");
+            Assert.That(first, Is.Not.Empty, $"{what} drew nothing within 0.5 s.");
+            var later = new Dictionary<float, Vector3>();
+            CoinsAt(coins, later);
+            Vector3 moved = Vector3.zero;
+            foreach (KeyValuePair<float, Vector3> coin in first)
+            {
+                Assert.That(later.TryGetValue(coin.Key, out Vector3 now), Is.True, $"{what} were gone within 0.45 s.");
+                moved += now - coin.Value;
+            }
+
+            moved /= first.Count;
             Vector3 way = to - from;
             way.y = 0f;
-            Vector3 moved = later - start;
             moved.y = 0f;
             Assert.That(Vector3.Dot(moved, way.normalized), Is.GreaterThan(0.2f),
                 $"{what} did not fly from {from} toward {to}: they moved {moved}.");
@@ -801,26 +813,19 @@ namespace BattleBomb.Tests.PlayMode
             return drawn;
         }
 
-        private bool MeanCoin(ParticleSystem[] coins, out Vector3 mean)
+        private int CoinsAt(ParticleSystem[] coins, Dictionary<float, Vector3> into)
         {
-            mean = Vector3.zero;
-            int drawn = 0;
+            into.Clear();
             foreach (ParticleSystem system in coins)
             {
                 int count = system.GetParticles(_coin);
                 for (int i = 0; i < count; i++)
                 {
-                    mean += _coin[i].position;
-                    drawn++;
+                    into[_coin[i].startSize3D.y] = _coin[i].position;
                 }
             }
 
-            if (drawn > 0)
-            {
-                mean /= drawn;
-            }
-
-            return drawn > 0;
+            return into.Count;
         }
 
         private static Button FindCloseButton()

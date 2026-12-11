@@ -12,7 +12,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
 | Builder | Builder | working (2026-12-11) | Michael's playtest polish: P1 camera never rotates → P2 smaller heads → P3 light sweep vs heavy chop → P4 living magic (Fire, Ice) → P5 Earth and Air casts | — |
-| Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** protocol is version 10 since 0826a08 (N5: HitRecord gains HitstopSteps, one byte; the codec round-trip and handshake tests cover it) |
+| Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** protocol is version 11 since 7e0c6c6 (P3: CombatState carries SwingKind, one byte after CurrentCast); version 10 since 0826a08 (N5: HitRecord gains HitstopSteps, one byte; the codec round-trip and handshake tests cover it) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
 | Art | Art | idle, READY TO COMPACT | Dressing prompts 44–48 committed (b7a9ac6; the entrance arch 46 in 55b2c42); cleanup 88edc77; records 4c81681 | Michael: GPT steps 44–48 (47–48 optional) and the barkeep sheet A edit |
 | Producer | — | starts at M9 | — | — |

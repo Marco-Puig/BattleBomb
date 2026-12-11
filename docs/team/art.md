@@ -233,7 +233,7 @@ Michael said the tavern "feels a long way from a game ready tavern". There is a 
   byte-identical. Steps 1–43 of GPT_PROMPTS are byte-identical, and the music has the same text,
   renumbered.
 
-**Then the cleanup of ArtSource and docs/art (overnight JOB 2; DONE sent):** nothing was deleted.
+**Then the cleanup of ArtSource and docs/art (overnight JOB 2; COMMITTED 88edc77):** nothing was deleted.
 - **All 8 replaced stand-ins stay.**
   - PROVENANCE §4 keeps old versions in ArtSource. §4 now says so for stand-ins too, and records
     the check.
@@ -634,6 +634,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-10 — COMMITTED d4be285 (wall extension, held sword). Builder numbers in builder.md's inbox. READY TO COMPACT acknowledged; idle until the barkeep sheet A edit arrives.
 - 2026-12-11 — Overnight CONTINUE, JOB 1: GPT phase "Tavern dressing", steps 44–47 (floor lip, dressing sheet of six, two patron sheets as Michael's DECISION; music now 48–54), with the lip and lantern prep, the dressing cut job, the seated guide and patron skins, 6 tests (30 green); HERO_TEMPLATE §10, manifest (52 rows), pipeline log. DONE sent; JOB 2 (cleanup) next.
 - 2026-12-11 — COMMITTED b7a9ac6 (tavern dressing). JOB 2, the cleanup: nothing deleted (PROVENANCE §4; all 8 stand-ins stay, 7 with a second reason); the fixture prep imports imgprep’s seamless()/brightness() (six drafts byte-identical); the tavern brief’s duplicate style block A is a pointer; PROVENANCE §4, manifest effect/melee note, pipeline log. DONE sent. PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Idle until the dressing results (Next steps 1) or the sheet A edit (Next steps 2).
+- 2026-12-11 — COMMITTED 88edc77 (cleanup). The orchestrator agrees: PROVENANCE §4 stays as it is, no amendment. Compacting; idle until the dressing results or the sheet A edit.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

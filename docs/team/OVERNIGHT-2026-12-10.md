@@ -75,6 +75,12 @@ sweep found **nothing** pointing at any of them:
 - The stand-ins once your art replaces them: the frame C cut-outs, the script-made flame, dust and
   trail, and test-run leftovers.
 
+Art lane's side (`ArtSource/`, `docs/art/`), 88edc77: **nothing deleted, deliberately.** The art
+rules (PROVENANCE §4) keep old drafts so a redraw can go back to them, and seven of the eight
+replaced stand-ins are still attached to a prompt, in the game, or used by a test. That is 288 KB
+in all. Two pieces of copied code and one copied style block were merged into one copy each
+instead.
+
 ## Changes, in commit order
 
 - 56e2d72: the camera's base distance 14 → 10 (N2b). EditMode 855, PlayMode 136.
@@ -88,12 +94,65 @@ sweep found **nothing** pointing at any of them:
     fell on them. They now show at their drawn colour.
   - Screenshots: `docs/art/pilot/n3-*.png`.
 
+- b7a9ac6: **your next ChatGPT prompts, steps 44–47** (the phase "Tavern dressing"; the music
+  moves to 48–54). `ArtSource/GPT_PROMPTS.md` shows 44 as NEXT.
+  - **44, the floor's front lip:** the thick wooden edge from frame C, so no grey shows under the
+    floor. Its bottom quarter is one flat dark purple that the game carries on down, because the
+    camera sees anything from 0.4 u under the floor (close) to 8 u (fully zoomed out).
+  - **45, one dressing sheet of six:** crates with sacks, a hanging lantern, a pot rack, a rug,
+    firewood, and a bucket with a broom. The crates, pot rack and broom make a storage corner on
+    the plain wall past the left door, which is the wall you see most. The rug is drawn from
+    straight above on purpose, because the game tilts it onto the floor; drawn at an angle it
+    would be squashed twice.
+  - **46–47, two customers sitting at the table, if you want them (your call):** an old fellow
+    and a stout woman with mugs. No names and no story. Skip both steps to leave them out.
+
+- 88edc77: the Art lane's cleanup (above).
+- c31803d: **N4, the knights are your drawn puppets holding your sword.** EditMode 868, PlayMode 138.
+  - All 15 template parts, with four faces (neutral, attack, hurt, KO) and three free-hand poses.
+    The red hit flash covers the whole body.
+  - **Bug found and fixed:** a knight facing left was invisible; only his shadow showed. Two
+    pieces of code each flipped him, which turned every drawn part away from the camera. A new
+    test walks one player left and the other right and checks both.
+  - Screenshots: `docs/art/pilot/n4-*.png`.
+- e3fa0f2: **N4b, the barkeep is a whole drawn character behind the bar.** EditMode 873, PlayMode 138.
+  - Built from his 19 drawn parts, standing on a hidden step so the bar crosses his belly. He
+    polishes the mug, greets you as you walk up, laughs when you buy or sell, and blinks.
+  - **For your eye:** his greeting wave is at his chin, not overhead, because the chibi arm can't
+    reach higher. He polishes with his front arm swung across his chest for the same reason.
+  - His eyes are the closed smile from sheet A. Your pending sheet A edit (open eyes) fixes that.
+  - **Bug fixed:** a dark oval on the counter, the old stand-in's shadow, is gone.
+  - The frame-cut stand-in is deleted from the game; nothing else used it.
+  - **The shot to look at first:** `docs/art/pilot/n4b-room-b.png`, the whole room at the game
+    camera with both knights, the dummy, the chest and the barkeep.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N4b: the barkeep** (couch, then as the online guest)
+1. He stands behind the bar as a whole character. The counter crosses his belly, with no legs,
+   floating cut or dark blot on the counter.
+2. Idle, he rubs the rag across the mug, and the mug stays upright.
+3. Walk up to the counter: he hops and waves, eyes open and smiling.
+4. Buy or sell: he bounces and laughs, and the wave stops.
+5. Every few seconds he blinks.
+6. Both players walking up one after the other: a greeting each time.
+
+**N4: the knights** (both seats, then as the online guest)
+1. Standing still, the knight breathes gently.
+2. Running, his legs and arms swing and his body bobs. Turning left and right, he flips cleanly with
+   no blank frame.
+3. Jumping, he stretches going up and squashes on landing.
+4. Attacking, he leans back with the sword behind and the angry eyes, then snaps forward with the
+   blade out.
+5. Charging, he leans back and trembles more the longer the charge.
+6. Hit, he flinches away with the hurt face and the red flash covers his whole body. Downed, he
+   lies flat with the KO face.
+7. The hard shadow is still under him.
 
 **N3: chest and dummy**
 1. Open the Room A chest. The lid flips up with a small bounce and settles in about a third of a

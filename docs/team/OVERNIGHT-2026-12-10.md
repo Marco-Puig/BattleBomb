@@ -27,6 +27,7 @@ closes the room in.
 | T2 | The castle carried across the whole first stage, so the start isn't a dark void (added mid-night) |
 | N7, N8 | Fire's cast with weight; Ice's spike wave (its art is ready) |
 | N9 | An emptied dummy shown with a pale wash instead of going dark (if time) |
+| N11, N10 | Coins that pop and spin on every sale at the barkeep (art already drawn); then the same pale wash for a downed knight and a dying enemy |
 
 ## Decisions made tonight
 
@@ -214,12 +215,24 @@ instead.
     the same.
   - Screenshots: `docs/art/pilot/n8-wave-room-a.png`, `n8-burst-room-a.png`, `n8-melt-room-a.png`.
 
+- 0161164: **N9, an emptied dummy goes pale, not dark.** EditMode 894, PlayMode 146.
+  - Beaten empty, the dummy used to turn a dark muddy brown, which breaks the art bible's "nothing
+    dark where you play". It now fades to a pale grey ghost until it refills, still clearly
+    "empty". A new test looks at the actual screen pixels to make sure it never goes dark.
+  - Screenshots: `docs/art/pilot/n9-dummy-full.png`, `n9-dummy-emptied.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N9: the emptied dummy** (Room A)
+1. Beat the dummy until it empties. On the emptying hit it flashes red, then turns pale grey, never
+   dark.
+2. Hit it while it's empty. It still flashes red, then returns to the pale wash.
+3. After about 3 seconds it refills to its full straw colour with no flicker.
 
 **N8: Ice's spike wave** (as the Ice hero, two players, then online)
 1. Cast about 5 units from the dummy. Sparkles gather at the hand, then spikes race along the floor

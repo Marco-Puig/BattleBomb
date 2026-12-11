@@ -305,7 +305,7 @@ namespace BattleBomb.Gameplay.Net
         private void OnHit(HitEvent hit) =>
             _pending.Add(ReplicatedEvent.OfHit(new HitRecord(
                 RefOf(hit.Attacker), RefOf(hit.Target), hit.Damage, hit.Position,
-                hit.IsPartner, hit.IsCrit, hit.IsDamageOverTime)));
+                hit.IsPartner, hit.IsCrit, hit.IsDamageOverTime, hit.HitstopSteps)));
 
         private void OnPickup(DropPickup pickup) =>
             _pending.Add(ReplicatedEvent.OfDrop(new DropRecord(pickup.NetId, pickup.Position, pickup.Item)));

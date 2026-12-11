@@ -122,6 +122,7 @@ namespace BattleBomb.Presentation.Characters
             float facing = _actor.Facing == Facing.Left ? -1f : 1f;
             bool fromFront = (from - _actor.Position.x) * facing >= 0f;
             _leanAngle = _leanAngle.Kicked(fromFront ? _recoil : -_recoil);
+            _height = new Spring(1.08f + 0.02f * Mathf.Min(hit.HitstopSteps, 6), 0f);
         }
 
         private void LateUpdate()

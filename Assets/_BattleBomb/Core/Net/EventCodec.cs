@@ -54,7 +54,7 @@ namespace BattleBomb.Core.Net
                     case ReplicatedEventKind.Hit:
                         into.Add(ReplicatedEvent.OfHit(new HitRecord(
                             ReadRef(r), ReadRef(r), r.ReadFloat(), r.ReadVector3(),
-                            r.ReadBool(), r.ReadBool(), r.ReadBool())).At(frame));
+                            r.ReadBool(), r.ReadBool(), r.ReadBool(), r.ReadByte())).At(frame));
                         break;
 
                     case ReplicatedEventKind.DropSpawned:
@@ -127,6 +127,7 @@ namespace BattleBomb.Core.Net
                     w.WriteBool(e.Hit.IsPartner);
                     w.WriteBool(e.Hit.IsCrit);
                     w.WriteBool(e.Hit.IsDamageOverTime);
+                    w.WriteByte((byte)Math.Max(0, Math.Min(byte.MaxValue, e.Hit.HitstopSteps)));
                     break;
 
                 case ReplicatedEventKind.DropSpawned:

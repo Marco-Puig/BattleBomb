@@ -1436,7 +1436,7 @@ namespace BattleBomb.Gameplay.Simulation
                     enemy.ApplyStun(attack.StunSteps);
                     StealLife(attacker, hit.Damage);
                     attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                    HitLanded?.Invoke(new HitEvent(attacker, enemy, hit.Damage, enemy.Position, false, crit));
+                    HitLanded?.Invoke(new HitEvent(attacker, enemy, hit.Damage, enemy.Position, false, crit, false, hit.HitstopSteps));
                     ApplyElementalRider(
                         attacker.Infusion, attacker.InfusionScale, enemy.Statuses, enemy.Defence,
                         hit.Damage, enemy, enemy.Position);
@@ -1448,7 +1448,7 @@ namespace BattleBomb.Gameplay.Simulation
                     dummy.ApplyHit(hit);
                     StealLife(attacker, hit.Damage);
                     attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                    HitLanded?.Invoke(new HitEvent(attacker, dummy, hit.Damage, dummy.Position, false, crit));
+                    HitLanded?.Invoke(new HitEvent(attacker, dummy, hit.Damage, dummy.Position, false, crit, false, hit.HitstopSteps));
                 }
                 else if (owner is CharacterActor partner)
                 {
@@ -1457,7 +1457,7 @@ namespace BattleBomb.Gameplay.Simulation
                         ElementId.None, 1f, TargetKind.Partner, partner.Position,
                         ElementalDefence.None, ElementalMultipliers.Neutral);
                     partner.ApplyImpulse(shove.Impulse);
-                    HitLanded?.Invoke(new HitEvent(attacker, partner, 0f, partner.Position, true));
+                    HitLanded?.Invoke(new HitEvent(attacker, partner, 0f, partner.Position, true, false, false, shove.HitstopSteps));
                 }
             }
 
@@ -1537,7 +1537,7 @@ namespace BattleBomb.Gameplay.Simulation
 
                 StealLife(caster, hit.Damage);
                 casterHitstop = Mathf.Max(casterHitstop, hit.HitstopSteps);
-                HitLanded?.Invoke(new HitEvent(caster, owner, hit.Damage, target.Position, false, crit));
+                HitLanded?.Invoke(new HitEvent(caster, owner, hit.Damage, target.Position, false, crit, false, hit.HitstopSteps));
                 ApplyElementalRider(
                     element, CastSourceScale, enemy != null ? enemy.Statuses : null, defence,
                     hit.Damage, owner, target.Position);
@@ -1591,7 +1591,7 @@ namespace BattleBomb.Gameplay.Simulation
                     dummy.ApplyHit(hit);
                 }
 
-                HitLanded?.Invoke(new HitEvent(wearer, owner, hit.Damage, target.Position, false));
+                HitLanded?.Invoke(new HitEvent(wearer, owner, hit.Damage, target.Position, false, false, false, hit.HitstopSteps));
                 ApplyElementalRider(
                     active.ActiveElement, CastSourceScale, enemy != null ? enemy.Statuses : null,
                     defence, hit.Damage, owner, target.Position);
@@ -1705,7 +1705,7 @@ namespace BattleBomb.Gameplay.Simulation
                 float landed = victim.ApplyEnemyHit(hit);
                 victim.ApplyStun(attack.StunSteps);
                 attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                HitLanded?.Invoke(new HitEvent(attacker, victim, landed, victim.Position, false));
+                HitLanded?.Invoke(new HitEvent(attacker, victim, landed, victim.Position, false, false, false, hit.HitstopSteps));
                 ApplyElementalRider(
                     attacker.Spec.Tuning.Element, CastSourceScale, victim.Statuses, victim.Defence,
                     landed, victim, victim.Position);
@@ -1812,7 +1812,7 @@ namespace BattleBomb.Gameplay.Simulation
                     direction = direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector3.right;
                     float landed = victim.ApplyEnemyHit(new HitResult(
                         damage, direction * ProjectileKnockback, ProjectileHitstop));
-                    HitLanded?.Invoke(new HitEvent(null, victim, landed, victim.Position, false));
+                    HitLanded?.Invoke(new HitEvent(null, victim, landed, victim.Position, false, false, false, ProjectileHitstop));
 
                     // D40's other direction: a caster's bolt marks the player it lands on.
                     ApplyElementalRider(
@@ -1884,7 +1884,7 @@ namespace BattleBomb.Gameplay.Simulation
                     StealLife(shooter, damage);
                 }
 
-                HitLanded?.Invoke(new HitEvent(shooter, enemy, damage, enemy.Position, false, crit));
+                HitLanded?.Invoke(new HitEvent(shooter, enemy, damage, enemy.Position, false, crit, false, PlayerShotHitstop));
                 if (isCast)
                 {
                     // The bolt marks with its own element, priced as a cast — Chill lands here.
@@ -1913,7 +1913,7 @@ namespace BattleBomb.Gameplay.Simulation
                     StealLife(shooter, damage);
                 }
 
-                HitLanded?.Invoke(new HitEvent(shooter, dummy, damage, dummy.Position, false, crit));
+                HitLanded?.Invoke(new HitEvent(shooter, dummy, damage, dummy.Position, false, crit, false, PlayerShotHitstop));
                 return true;
             }
 

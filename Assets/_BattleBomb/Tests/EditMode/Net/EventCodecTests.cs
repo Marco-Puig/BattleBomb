@@ -47,6 +47,31 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
+        public void A_hit_carries_its_hitstop_across_the_wire()
+        {
+            var sent = new List<ReplicatedEvent>
+            {
+                ReplicatedEvent.OfHit(new HitRecord(
+                    EntityRef.Player(0), EntityRef.Enemy(3), 12f, Vector3.zero, false, true, false, 4)).At(90),
+                ReplicatedEvent.OfHit(new HitRecord(
+                    EntityRef.Player(1), EntityRef.Enemy(3), 2f, Vector3.zero, false, false, false)).At(91),
+            };
+
+            var writer = new NetWriter();
+            EventCodec.Write(writer, sent);
+            var reader = new NetReader(writer.ToArray());
+            reader.ReadByte();
+            var received = new List<ReplicatedEvent>();
+            EventCodec.Read(reader, null, received);
+
+            Assert.That(received.Count, Is.EqualTo(2));
+            Assert.That(received[0].Hit.HitstopSteps, Is.EqualTo(4));
+            Assert.That(received[0].Hit.IsCrit, Is.True);
+            Assert.That(received[1].Hit.HitstopSteps, Is.EqualTo(0));
+            Assert.That(received[1].HostFrame, Is.EqualTo(91));
+        }
+
+        [Test]
         public void An_event_kind_nothing_defines_is_malformed()
         {
             var writer = new NetWriter();

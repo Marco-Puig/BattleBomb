@@ -25,9 +25,12 @@ namespace BattleBomb.Core.Net
         public readonly bool IsCrit;
         public readonly bool IsDamageOverTime;
 
+        /// <summary>Steps the hit froze its parties for: its weight, for the guest's impacts.</summary>
+        public readonly int HitstopSteps;
+
         public HitRecord(
             EntityRef attacker, EntityRef target, float damage, Vector3 position,
-            bool isPartner, bool isCrit, bool isDamageOverTime)
+            bool isPartner, bool isCrit, bool isDamageOverTime, int hitstopSteps = 0)
         {
             Attacker = attacker;
             Target = target;
@@ -36,6 +39,7 @@ namespace BattleBomb.Core.Net
             IsPartner = isPartner;
             IsCrit = isCrit;
             IsDamageOverTime = isDamageOverTime;
+            HitstopSteps = hitstopSteps;
         }
     }
 

@@ -251,7 +251,7 @@ namespace BattleBomb.Gameplay.Net
                     {
                         _driver.RaiseReplicatedHit(new HitEvent(
                             Resolve(e.Hit.Attacker), target, e.Hit.Damage, e.Hit.Position,
-                            e.Hit.IsPartner, e.Hit.IsCrit, e.Hit.IsDamageOverTime));
+                            e.Hit.IsPartner, e.Hit.IsCrit, e.Hit.IsDamageOverTime, e.Hit.HitstopSteps));
                     }
                 }
                 else if (e.Kind == ReplicatedEventKind.DropSpawned)

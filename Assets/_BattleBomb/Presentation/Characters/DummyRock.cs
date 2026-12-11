@@ -29,7 +29,9 @@ namespace BattleBomb.Presentation.Characters
 
         private TrainingDummy _dummy;
         private Spring _angle = Spring.At(0f);
+        private Spring _punch = Spring.At(1f);
         private Quaternion _rest;
+        private Vector3 _restScale;
 
         private void OnEnable()
         {
@@ -40,6 +42,7 @@ namespace BattleBomb.Presentation.Characters
 
             _dummy = GetComponentInParent<TrainingDummy>();
             _rest = transform.localRotation;
+            _restScale = transform.localScale;
             if (_driver != null)
             {
                 _driver.HitLanded += OnHit;
@@ -54,7 +57,9 @@ namespace BattleBomb.Presentation.Characters
             }
 
             _angle = Spring.At(0f);
+            _punch = Spring.At(1f);
             transform.localRotation = _rest;
+            transform.localScale = _restScale;
         }
 
         private void OnHit(HitEvent hit)
@@ -66,7 +71,8 @@ namespace BattleBomb.Presentation.Characters
 
             float from = hit.Attacker != null ? hit.Attacker.transform.position.x : hit.Position.x;
             float away = _dummy.Position.x >= from ? 1f : -1f;
-            _angle = _angle.Kicked(-away * _kick);
+            _angle = _angle.Kicked(-away * _kick * (1f + 0.35f * hit.HitstopSteps));
+            _punch = new Spring(Mathf.Max(0.7f, 0.92f - 0.03f * hit.HitstopSteps), 0f);
             ThrowStraw(away);
         }
 
@@ -91,6 +97,9 @@ namespace BattleBomb.Presentation.Characters
         {
             _angle = _angle.Step(0f, _stiffness, _damping, Time.deltaTime);
             transform.localRotation = _rest * Quaternion.Euler(0f, 0f, _angle.Value);
+            _punch = _punch.Step(1f, 600f, 20f, Time.deltaTime);
+            transform.localScale = new Vector3(
+                _restScale.x * _punch.Value, _restScale.y / Mathf.Sqrt(_punch.Value), _restScale.z);
         }
     }
 }

@@ -21,9 +21,12 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>A status tick rather than a strike (M5) — no attacker, and styled apart.</summary>
         public readonly bool IsDamageOverTime;
 
+        /// <summary>Steps the hit froze its parties for: how heavy it was, for impacts to scale by.</summary>
+        public readonly int HitstopSteps;
+
         public HitEvent(
             Component attacker, Component target, float damage, Vector3 position, bool isPartner,
-            bool isCrit = false, bool isDamageOverTime = false)
+            bool isCrit = false, bool isDamageOverTime = false, int hitstopSteps = 0)
         {
             Attacker = attacker;
             Target = target;
@@ -32,6 +35,7 @@ namespace BattleBomb.Gameplay.Simulation
             IsPartner = isPartner;
             IsCrit = isCrit;
             IsDamageOverTime = isDamageOverTime;
+            HitstopSteps = hitstopSteps;
         }
     }
 }

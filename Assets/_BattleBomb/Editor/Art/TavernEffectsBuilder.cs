@@ -232,10 +232,12 @@ namespace BattleBomb.Editor.Art
             return system;
         }
 
-        private static Material Particle(string name, string texturePath)
+        private static Material Particle(string name, string texturePath) =>
+            TransparentMaterial($"{MaterialFolder}/{name}.mat", RoomKitBuilder.ImportTexture(texturePath, TextureWrapMode.Clamp));
+
+        /// <summary>An unlit, alpha-blended material showing one drawing, made or refreshed at <paramref name="path"/>.</summary>
+        internal static Material TransparentMaterial(string path, Texture2D texture)
         {
-            Texture2D texture = RoomKitBuilder.ImportTexture(texturePath, TextureWrapMode.Clamp);
-            string path = $"{MaterialFolder}/{name}.mat";
             Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)

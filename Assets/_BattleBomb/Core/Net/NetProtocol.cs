@@ -13,11 +13,12 @@ namespace BattleBomb.Core.Net
     /// 7: the host's lobby (Task 102).
     /// 8: dropping in at a checkpoint room (Task 103).
     /// 9: the save's closed-to-friends flag, on the wire inside the participant copies (Task 104).
+    /// 10: a hit's hitstop, so a guest's impacts weigh what the host's do (tavern pilot N5).
     /// </summary>
     public static class NetProtocol
     {
         /// <summary>A mismatch refuses the join with a readable reason (planning decision 20).</summary>
-        public const int Version = 9;
+        public const int Version = 10;
 
         /// <summary>Each command packet carries this many of the newest commands, so one lost
         /// packet costs nothing.</summary>

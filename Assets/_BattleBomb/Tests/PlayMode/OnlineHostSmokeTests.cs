@@ -529,6 +529,68 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with()
+        {
+            yield return Steps(4);
+            yield return CastAndCheckFireLine(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Magic),
+                () => _hostInput.Release());
+            yield return CastAndCheckFireLine(_guestBody, () => _guest.Held = CommandButtons.Magic,
+                () => _guest.Held = CommandButtons.None);
+        }
+
+        private IEnumerator CastAndCheckFireLine(CharacterActor player, System.Action press, System.Action release)
+        {
+            int id = player.PlayerId.Value;
+            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
+            Assert.That(tells, Is.Not.Null, "The scene has no cast tells.");
+            var line = tells.GetComponentInChildren<BattleBomb.Presentation.Effects.LineEruptionFx>();
+            Assert.That(line != null && line.Draws(player.Element), Is.True, $"Nothing draws Player {id}'s fire line.");
+            ParticleSystem tongues = line.transform.Find("Tongues").GetComponent<ParticleSystem>();
+            tongues.Clear();
+
+            press();
+            yield return Until(() => player.CastInHand == BattleBomb.Core.Combat.MagicCastKind.Splash,
+                $"Player {id} never began their cast");
+            float firstWindup = player.WindupFraction;
+            float lastWindup = firstWindup;
+            yield return Until(() =>
+            {
+                if (player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Startup)
+                {
+                    lastWindup = player.WindupFraction;
+                }
+
+                return player.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash;
+            }, $"Player {id}'s cast was never released");
+            release();
+            float reach = player.CurrentCastTuning.ReachX;
+            float from = player.Position.x;
+            float facing = player.Facing == BattleBomb.Core.Movement.Facing.Left ? -1f : 1f;
+            Assert.That(firstWindup, Is.LessThan(0.25f), $"Player {id}'s windup did not start at its beginning.");
+            Assert.That(lastWindup, Is.GreaterThan(0.75f), $"Player {id}'s windup never neared its release.");
+
+            yield return Steps(12);
+            Assert.That(tells.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
+                $"Player {id}'s fire line was drawn as the placeholder box as well.");
+            var drawn = new ParticleSystem.Particle[tongues.main.maxParticles];
+            int alive = tongues.GetParticles(drawn);
+            Assert.That(alive, Is.GreaterThanOrEqualTo(5), $"Player {id}'s line erupted only {alive} tongues.");
+            float nearest = float.MaxValue;
+            float furthest = float.MinValue;
+            for (int i = 0; i < alive; i++)
+            {
+                float forward = (drawn[i].position.x - from) * facing;
+                nearest = Mathf.Min(nearest, forward);
+                furthest = Mathf.Max(furthest, forward);
+            }
+
+            Assert.That(nearest, Is.GreaterThan(0f), $"Player {id}'s line erupted behind them.");
+            Assert.That(furthest, Is.InRange(reach - 0.5f, reach),
+                $"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
+            yield return Steps(45);
+        }
+
+        [UnityTest]
         public IEnumerator A_remote_player_two_walks_the_fixture_chapter_to_its_end()
         {
             yield return PushBothRight(() => _runner.StageIndex == 1, 5000, "stage two, through the airlock");

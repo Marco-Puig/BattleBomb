@@ -171,7 +171,19 @@ namespace BattleBomb.Presentation.Characters
                 armBack = 35f;
             }
 
-            if (phase == AttackPhase.Startup || phase == AttackPhase.Charging)
+            float crouch = 0f;
+            if (phase == AttackPhase.Startup && _actor.CastInHand == MagicCastKind.Splash)
+            {
+                float windup = _actor.WindupFraction;
+                lean = 8f + 16f * windup;
+                armBack = -40f - 80f * windup;
+                armFront = 20f;
+                weapon = WeaponRest;
+                legFront = 20f;
+                legBack = -25f;
+                crouch = 0.07f * windup;
+            }
+            else if (phase == AttackPhase.Startup || phase == AttackPhase.Charging)
             {
                 lean = 8f + (phase == AttackPhase.Charging ? 4f * _actor.ChargeFraction : 0f);
                 armFront = -60f;
@@ -221,7 +233,7 @@ namespace BattleBomb.Presentation.Characters
             }
 
             _wasGrounded = grounded;
-            _height = _height.Step(1f, 500f, 18f, dt);
+            _height = _height.Step(1f - crouch, 500f, 18f, dt);
 
             float tremble = phase == AttackPhase.Charging ? Mathf.Sin(Time.time * 70f) * 1.5f * _actor.ChargeFraction : 0f;
             float air = grounded ? 1f : 1f + Mathf.Clamp(_velocity.y * 0.03f, -0.08f, 0.12f);

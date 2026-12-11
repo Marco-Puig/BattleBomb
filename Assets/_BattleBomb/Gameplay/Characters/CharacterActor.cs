@@ -169,6 +169,14 @@ namespace BattleBomb.Gameplay.Characters
         public MagicCastKind ActiveCast =>
             _combat.Phase == AttackPhase.Active ? _combat.CurrentCast : MagicCastKind.None;
 
+        /// <summary>The cast being wound up or resolving, for Presentation to pose. None outside a cast.</summary>
+        public MagicCastKind CastInHand => _combat.IsCasting ? _combat.CurrentCast : MagicCastKind.None;
+
+        /// <summary>How far through its windup the attack in hand is: 0 on its first step, 1 at release.</summary>
+        public float WindupFraction => _combat.Phase == AttackPhase.Startup && _combat.CurrentAttack.StartupSteps > 0
+            ? Mathf.Clamp01((float)_combat.StepsInPhase / _combat.CurrentAttack.StartupSteps)
+            : 0f;
+
         /// <summary>The shape of the cast in flight — reach, radius, depth — as gear made it.</summary>
         public AttackTuning CurrentCastTuning => _combat.CurrentAttack;
 

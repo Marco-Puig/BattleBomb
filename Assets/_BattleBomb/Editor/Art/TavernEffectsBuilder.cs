@@ -197,7 +197,7 @@ namespace BattleBomb.Editor.Art
             lights.rangeMultiplier = 1f;
         }
 
-        private static void Fade(ParticleSystem system, float fullAt, float fadeFrom, float alpha = 1f)
+        internal static void Fade(ParticleSystem system, float fullAt, float fadeFrom, float alpha = 1f)
         {
             ParticleSystem.ColorOverLifetimeModule colour = system.colorOverLifetime;
             colour.enabled = true;

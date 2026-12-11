@@ -26,9 +26,9 @@ namespace BattleBomb.Tests.PlayMode
     /// <summary>
     /// A real guest machine fed a hand-built host (Task 93, ahead of Task 95's recorded one): a launch,
     /// snapshots in which two players and an enemy move on known straight paths, and a few events — two
-    /// drops announced while the guest is still loading, one of them later taken away, and a partner
-    /// hit. The picture must follow the snapshots; a drop stays until a DropRemoved says otherwise,
-    /// because snapshots carry no drops at all.
+    /// drops announced while the guest is still loading, one of them later taken away, a partner
+    /// hit, and Player 1 casting Fire's line. The picture must follow the snapshots; a drop stays
+    /// until a DropRemoved says otherwise, because snapshots carry no drops at all.
     /// </summary>
     public sealed class GuestReplicaSmokeTests
     {
@@ -43,9 +43,15 @@ namespace BattleBomb.Tests.PlayMode
         private const int RemovedDrop = 2;
         private const int RemovedAt = Start + 60;
         private const int HitAt = Start + 90;
+        private const int CastAt = Start + 30;
         private const int TeleportAt = Start + 150;
         private const float TeleportJump = 10f;
         private const float Tolerance = 0.05f;
+
+        /// <summary>Player 1's fire line, as the host's combat would carry it.</summary>
+        private static readonly AttackTuning FireLine = new AttackTuning(
+            startupSteps: 10, activeSteps: 4, recoverySteps: 16, damage: 22f, reachX: 3.2f, depthTolerance: 0.9f,
+            lungeDistance: 0f, maxTargets: 3, knockbackSpeed: 4f, launchSpeed: 0f, hitstopSteps: 2, moveSpeedScale: 0.4f);
 
         /// <summary>The seat a guest plays in — the one NetGuest sends for.</summary>
         private static int GuestOwnPlayerId => GameSession.Find().Net.GuestPlayerId.Value;
@@ -181,6 +187,36 @@ namespace BattleBomb.Tests.PlayMode
             var target = raised[0].Hit.Target as CharacterActor;
             Assert.That(attacker != null && attacker.PlayerId.Value == 0, Is.True, "The hit's attacker is not the guest's Player 1.");
             Assert.That(target != null && target.PlayerId.Value == 1, Is.True, "The hit's target is not the guest's Player 2.");
+        }
+
+        [UnityTest]
+        public IEnumerator The_guest_draws_the_hosts_fire_line_where_the_host_cast_it()
+        {
+            var line = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.LineEruptionFx>();
+            Assert.That(line, Is.Not.Null, "The guest's scene has nothing to draw a fire line with.");
+            ParticleSystem tongues = line.transform.Find("Tongues").GetComponent<ParticleSystem>();
+            var drawn = new ParticleSystem.Particle[tongues.main.maxParticles];
+            float nearest = float.MaxValue;
+            float furthest = float.MinValue;
+            int most = 0;
+            for (int guard = 0; guard < 6000 && !Finished(); guard++)
+            {
+                yield return null;
+                int alive = tongues.GetParticles(drawn);
+                most = Mathf.Max(most, alive);
+                for (int i = 0; i < alive; i++)
+                {
+                    nearest = Mathf.Min(nearest, drawn[i].position.x);
+                    furthest = Mathf.Max(furthest, drawn[i].position.x);
+                }
+            }
+
+            float released = PlayerX(0, CastAt + FireLine.StartupSteps);
+            Assert.That(most, Is.GreaterThanOrEqualTo(5), "The guest never drew the host's fire line.");
+            Assert.That(nearest - released, Is.InRange(0f, 0.8f),
+                $"The guest's fire line starts {nearest - released:F2} from where the host released it.");
+            Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.8f, FireLine.ReachX + 0.3f),
+                $"The guest's fire line ends {furthest - released:F2} out; the host's hits to {FireLine.ReachX:F2}.");
         }
 
         [UnityTest]
@@ -575,7 +611,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Player(0, PlayerX(0, frame)));
+                world.Players.Add(Player(0, PlayerX(0, frame), Casting(frame)));
                 world.Players.Add(Player(1, PlayerX(1, frame)));
                 world.Enemies.Add(new EnemySnapshot(
                     EnemyNetId, 0, 0, false, -1, MotorState.AtRest(new Vector3(EnemyX(frame), 0f, 2f)), EnemyState.Fresh,
@@ -589,10 +625,30 @@ namespace BattleBomb.Tests.PlayMode
             return recording;
         }
 
-        private static PlayerSnapshot Player(int playerId, float x) => new PlayerSnapshot(
-            playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), CombatState.Ready,
+        private static PlayerSnapshot Player(int playerId, float x) => Player(playerId, x, CombatState.Ready);
+
+        private static PlayerSnapshot Player(int playerId, float x, CombatState combat) => new PlayerSnapshot(
+            playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), combat,
             new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
             ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
+
+        /// <summary>Player 1's combat at a host step: wound up from <see cref="CastAt"/>, released, recovering.</summary>
+        private static CombatState Casting(int frame)
+        {
+            int into = frame - CastAt;
+            int released = FireLine.StartupSteps;
+            int recovered = released + FireLine.ActiveSteps;
+            if (into < 0 || into >= recovered + FireLine.RecoverySteps)
+            {
+                return CombatState.Ready;
+            }
+
+            AttackPhase phase = into < released ? AttackPhase.Startup
+                : into < recovered ? AttackPhase.Active : AttackPhase.Recovery;
+            int steps = phase == AttackPhase.Startup ? into : phase == AttackPhase.Active ? into - released : into - recovered;
+            return new CombatState(phase, steps, 0, 0, CommandButtons.None, 0, 0, 0, FireLine,
+                MagicCastKind.None, MagicCastKind.Splash);
+        }
 
         private static byte[] Events(NetWriter writer, params ReplicatedEvent[] events)
         {

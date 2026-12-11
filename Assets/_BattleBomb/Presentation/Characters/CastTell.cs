@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Presentation.Effects;
 using UnityEngine;
 
 namespace BattleBomb.Presentation.Characters
@@ -9,8 +10,9 @@ namespace BattleBomb.Presentation.Characters
     /// <summary>
     /// Placeholder cast VFX (M5): the splash's line erupting ahead, the aura's ring, and the leap's
     /// puff, drawn in the element's own colour so a new element looks like itself with no code
-    /// change (D38). Shapes only — the real art arrives with the roster. Observational: it reads
-    /// the actor's combat state and never writes a thing.
+    /// change (D38). Shapes only — the real art arrives with the roster. A signature line whose
+    /// element has drawn art among this object's children (<see cref="LineEruptionFx"/>) is drawn
+    /// with that instead. Observational: it reads the actor's combat state and never writes a thing.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CastTell : MonoBehaviour
@@ -33,6 +35,7 @@ namespace BattleBomb.Presentation.Characters
         private readonly Dictionary<int, MagicCastKind> _casting = new Dictionary<int, MagicCastKind>();
         private MaterialPropertyBlock _block;
         private Material _material;
+        private LineEruptionFx[] _lines;
 
         private void OnEnable()
         {
@@ -42,6 +45,7 @@ namespace BattleBomb.Presentation.Characters
             }
 
             _block = new MaterialPropertyBlock();
+            _lines = GetComponentsInChildren<LineEruptionFx>(true);
             if (_driver != null)
             {
                 _driver.Stepped += OnStepped;
@@ -83,6 +87,13 @@ namespace BattleBomb.Presentation.Characters
         private void Spawn(CharacterActor player, MagicCastKind kind)
         {
             AttackTuning cast = player.CurrentCastTuning;
+            LineEruptionFx line = kind == MagicCastKind.Splash && !cast.IsRadial ? LineFor(player) : null;
+            if (line != null)
+            {
+                line.Play(player.Position, player.Facing == Core.Movement.Facing.Right ? 1f : -1f, cast.ReachX);
+                return;
+            }
+
             Vector3 centre = player.Position + Vector3.up * 0.6f;
             Vector3 scale;
 
@@ -123,6 +134,19 @@ namespace BattleBomb.Presentation.Characters
 
             _block.SetColor(BaseColor, _driver.ColorOf(player.Element));
             skin.SetPropertyBlock(_block);
+        }
+
+        private LineEruptionFx LineFor(CharacterActor player)
+        {
+            for (int i = 0; i < _lines.Length; i++)
+            {
+                if (_lines[i] != null && _lines[i].Draws(player.Element))
+                {
+                    return _lines[i];
+                }
+            }
+
+            return null;
         }
 
         private void LateUpdate()

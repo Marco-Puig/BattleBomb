@@ -205,12 +205,32 @@ instead.
   - Screenshots: `docs/art/pilot/t2-before-spawn.png` (the void), then `t2-spawn.png`,
     `t2-room-a.png`, `t2-mid-arena-1.png`, `t2-room-b-door.png`.
 
+- 5a0ce32: **N8, Ice's spike wave.** EditMode 894, PlayMode 145.
+  - Ice's big cast is no longer a blue ball. Sparkles gather at the hand, then your drawn ice spikes
+    race along the floor in a line, growing taller as they near the target. At the hit, a big ice
+    cluster bursts with cracks, chunks and frost. Then everything melts and shatters into shards,
+    snow and mist, and clears. A miss runs on and melts with no burst.
+  - The game itself is unchanged; this only draws what it already does, so the online guest sees
+    the same.
+  - Screenshots: `docs/art/pilot/n8-wave-room-a.png`, `n8-burst-room-a.png`, `n8-melt-room-a.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N8: Ice's spike wave** (as the Ice hero, two players, then online)
+1. Cast about 5 units from the dummy. Sparkles gather at the hand, then spikes race along the floor
+   to the dummy. No blue ball anywhere.
+2. The spikes get visibly taller the closer they are to the dummy.
+3. At the hit, a big ice cluster bursts at the dummy, with cracks and chunks on the floor. Nothing on
+   the floor goes darker than the boards.
+4. Right after, the spikes melt and shatter; snow, mist and sparkles hang briefly, then clear.
+5. Cast at nothing: the wave runs off and melts with no burst.
+6. With your partner casting Fire or Ice in another lane, each draws its own effect.
+7. Online, the guest sees the same wave and the burst at the same spot.
 
 **T2: the first stage** (two players)
 1. From the very start, no dark void anywhere: floor under you, wall behind, an arch at the left.

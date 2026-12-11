@@ -221,12 +221,30 @@ instead.
     "empty". A new test looks at the actual screen pixels to make sure it never goes dark.
   - Screenshots: `docs/art/pilot/n9-dummy-full.png`, `n9-dummy-emptied.png`.
 
+- 5c1a6dd: **N11, coins on every sale.** EditMode 894, PlayMode 148.
+  - Sell at the barkeep and your drawn coins pop off the counter and rain down in front of you,
+    spinning thin and wide; buy, and they arc from your hands onto the counter. More coins for a
+    bigger sale (3 to 12). Each bounces once and fades; nothing is left on the floor.
+  - Built so every shop gets it, not just this one, and the online guest sees their own.
+  - Also fixed: one of N8's online tests could fail by chance; its tolerance was tighter than the
+    game's own timing allows.
+  - Screenshots: `docs/art/pilot/n11-coins-sale.png`, `n11-coins-purchase.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N11: coins** (at the barkeep)
+1. Sell something. Coins pop off the counter and rain down in front of you, flicking thin as they
+   spin, bounce once and fade. Nothing is left on the floor.
+2. Buy something. Coins leave your hands and arc onto the counter. Straight in front of the
+   counter they partly pass behind your head. **Does that read well enough from the front?**
+3. Clear the junk with several pieces: noticeably more coins (up to 12) than a single flask (6).
+4. The barkeep still cheers and bounces on every sale and purchase.
+5. Two players: player 2's sale flies to player 2, not player 1.
 
 **N9: the emptied dummy** (Room A)
 1. Beat the dummy until it empties. On the emptying hit it flashes red, then turns pale grey, never

@@ -32,14 +32,16 @@ namespace BattleBomb.Editor.Art
             Material low = Particle("flame-tongue-c", Fire + "fire-flame-tongue-c__ai_v1.png");
             Material single = Particle("burn-flame", Fire + "fire-burn-flame__ai_v1.png");
             Material ember = Particle("ember", Fire + "fire-ember__ai_v1.png");
-            Material candle = Particle("candle-flame", Tavern + "tavern-candle-flame__proc_v0.png");
-            Material mote = Particle("dust-mote", Tavern + "tavern-dust-mote__proc_v0.png");
+            Material candle = Particle("candle-flame", Tavern + "tavern-candle-flame-a__ai_v1.png");
+            Material bent = Particle("candle-flame-bent", Tavern + "tavern-candle-flame-b__ai_v1.png");
+            Material mote = Particle("dust-mote", Tavern + "tavern-dust-mote__ai_v1.png");
 
             Save("HearthFire", root => HearthFire(root, low, upright, single, ember));
             Save("Candle", root => Candle(root, candle));
+            Save("CandleBent", root => Candle(root, bent));
             Save("DustMotes", root => DustMotes(root, mote));
             AssetDatabase.SaveAssets();
-            return $"Tavern effects: HearthFire, Candle, DustMotes -> {PrefabFolder}";
+            return $"Tavern effects: HearthFire, Candle, CandleBent, DustMotes -> {PrefabFolder}";
         }
 
         /// <summary>A bed of low flame along the logs, tall tongues above it, and a bright single flame at the heart,

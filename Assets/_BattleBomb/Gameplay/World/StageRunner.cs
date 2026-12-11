@@ -77,6 +77,13 @@ namespace BattleBomb.Gameplay.World
         private LoadedStage _current;
         private LoadedStage _next;
 
+        /// <summary>The stage the players last walked out of: retired, so nothing in it is the
+        /// simulation's, but still drawn until this machine's camera has passed it. Unloaded at the
+        /// latest when the next stage is asked for, so it can never pile up behind a player who
+        /// idles at a door.</summary>
+        private LoadedStage _behind;
+        private IStageView _view;
+
         /// <summary>Bumped by every launch. A scene still in flight from an abandoned launch
         /// finds its generation stale when it lands and unloads itself.</summary>
         private int _generation;
@@ -693,6 +700,7 @@ namespace BattleBomb.Gameplay.World
 
         private void PreloadNextStage()
         {
+            UnloadBehind();
             StageDefinition next = _chapter != null ? _chapter.StageAt(_current.StageIndex + 1) : null;
             if (next == null)
             {
@@ -754,7 +762,53 @@ namespace BattleBomb.Gameplay.World
             SetHomeToStageSpawn();
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
             ApplyBounds();
-            previous.Unload();
+            LeaveBehind(previous);
+        }
+
+        /// <summary>The stage behind goes once this machine's camera has passed it, so the room the
+        /// players just left never vanishes on screen (D48: no loading screen is ever shown).</summary>
+        private void LateUpdate()
+        {
+            if (_behind != null && !(_behind.Drawn is Bounds drawn && ViewShows(drawn)))
+            {
+                UnloadBehind();
+            }
+        }
+
+        private void LeaveBehind(LoadedStage stage)
+        {
+            UnloadBehind();
+            if (stage == null)
+            {
+                return;
+            }
+
+            stage.Retire();
+            _behind = stage;
+        }
+
+        private void UnloadBehind()
+        {
+            _behind?.Unload();
+            _behind = null;
+        }
+
+        private bool ViewShows(Bounds drawn)
+        {
+            if (!(_view is UnityEngine.Object alive) || alive == null)
+            {
+                _view = null;
+                foreach (MonoBehaviour candidate in FindObjectsByType<MonoBehaviour>())
+                {
+                    if (candidate is IStageView view)
+                    {
+                        _view = view;
+                        break;
+                    }
+                }
+            }
+
+            return _view != null && _view.Shows(drawn);
         }
 
         private void SetHomeToStageSpawn()
@@ -789,6 +843,7 @@ namespace BattleBomb.Gameplay.World
                 return;
             }
 
+            UnloadBehind();
             _next?.Unload();
             _next = new LoadedStage(definition, new StageRun(definition.ToRuntime()), load.StageIndex, _generation);
             BeginLoad(_next, load.FirstArenaMinX);
@@ -815,7 +870,7 @@ namespace BattleBomb.Gameplay.World
             _next = null;
             _current.SpawnProps(_chestPrefab, _dummyPrefab, _shopkeeperPrefab);
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
-            previous?.Unload();
+            LeaveBehind(previous);
             return true;
         }
 
@@ -987,6 +1042,8 @@ namespace BattleBomb.Gameplay.World
             // and OnStepped bails every frame with nothing logged, and a _next that is never
             // ready means TryLeaveStage's guard never passes and the players stand at the door
             // of a finished stage forever. So discard them, and let OnEnable relaunch.
+            UnloadBehind();
+
             if (_current != null && !_current.IsReady)
             {
                 _resumeStageIndex = _current.StageIndex;
@@ -1011,6 +1068,7 @@ namespace BattleBomb.Gameplay.World
             // Bumped first: a scene still in flight belongs to the launch being abandoned, and
             // the generation is how its completion learns that.
             _generation++;
+            UnloadBehind();
             _next?.Unload();
             _next = null;
             _current?.Unload();

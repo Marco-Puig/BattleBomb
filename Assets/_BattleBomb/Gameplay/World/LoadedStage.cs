@@ -159,6 +159,77 @@ namespace BattleBomb.Gameplay.World
             }
         }
 
+        /// <summary>Everything this scene draws, widened a little, measured when the stage is retired;
+        /// null when it draws nothing.</summary>
+        internal Bounds? Drawn { get; private set; }
+
+        /// <summary>
+        /// The players walked out (D48): from this step nothing here is the simulation's. The markers
+        /// are forgotten and every prop leaves its registry now, as a destroy would, but the scene and
+        /// the props' pictures stay until <see cref="Unload"/>, so a room still on screen does not
+        /// vanish from it.
+        /// </summary>
+        internal void Retire()
+        {
+            for (int i = 0; i < _props.Count; i++)
+            {
+                if (_props[i] == null)
+                {
+                    continue;
+                }
+
+                foreach (TrainingDummy dummy in _props[i].GetComponentsInChildren<TrainingDummy>())
+                {
+                    dummy.enabled = false;
+                }
+
+                foreach (WorldInteractable interactable in _props[i].GetComponentsInChildren<WorldInteractable>())
+                {
+                    interactable.enabled = false;
+                }
+            }
+
+            _arenas.Clear();
+            _rooms.Clear();
+            Exit = null;
+            Spawn = null;
+            IsReady = false;
+            Drawn = MeasureDrawn();
+        }
+
+        private Bounds? MeasureDrawn()
+        {
+            if (!Scene.IsValid() || !Scene.isLoaded)
+            {
+                return null;
+            }
+
+            Bounds? drawn = null;
+            foreach (GameObject root in Scene.GetRootGameObjects())
+            {
+                foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
+                {
+                    if (drawn is Bounds sofar)
+                    {
+                        sofar.Encapsulate(part.bounds);
+                        drawn = sofar;
+                    }
+                    else
+                    {
+                        drawn = part.bounds;
+                    }
+                }
+            }
+
+            if (drawn is Bounds all)
+            {
+                all.Expand(1f);
+                return all;
+            }
+
+            return null;
+        }
+
         /// <summary>Everything this stage put into the world goes with it. Safe on a stage whose
         /// scene never finished loading: there is nothing to unload yet, and the load's own
         /// completion will find its generation stale and clean up after itself.</summary>
@@ -178,6 +249,7 @@ namespace BattleBomb.Gameplay.World
             Exit = null;
             Spawn = null;
             IsReady = false;
+            Drawn = null;
 
             if (Scene.IsValid() && Scene.isLoaded)
             {

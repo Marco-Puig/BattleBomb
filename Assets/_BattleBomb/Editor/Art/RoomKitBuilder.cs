@@ -9,7 +9,7 @@ namespace BattleBomb.Editor.Art
 {
     /// <summary>
     /// Builds a room kit prefab from its layout JSON (the tavern pilot, spec 2026-12-03): one
-    /// lit, alpha-clipped quad per drawing, plus a tiled floor. Re-run it whenever a drawing or
+    /// lit, alpha-clipped quad per drawing, plus a tiled floor and the dark it stands in. Re-run it whenever a drawing or
     /// the layout changes; the prefab keeps its GUID, so a placed kit updates in place.
     /// </summary>
     public static class RoomKitBuilder
@@ -56,6 +56,27 @@ namespace BattleBomb.Editor.Art
                     floorNote = " and a floor";
                 }
 
+                string surroundNote = string.Empty;
+                if (layout.Surround.Any)
+                {
+                    RoomKitSurround surround = layout.Surround;
+                    Material shadow = FlatMaterial(layout, "surround-shadow", surround.Shadow, true);
+                    GameObject back = Quad(root.transform, "surround-back", shadow);
+                    back.transform.localPosition = new Vector3(surround.CentreX, (surround.Height - surround.Drop) * 0.5f, surround.Back);
+                    back.transform.localScale = new Vector3(surround.Width, surround.Height + surround.Drop, 1f);
+
+                    GameObject ground = Quad(root.transform, "surround-ground",
+                        FlatMaterial(layout, "surround-ground", surround.Ground, false));
+                    ground.transform.localPosition = new Vector3(surround.GroundCentreX, 0.001f, 0f);
+                    ground.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    ground.transform.localScale = new Vector3(surround.GroundWidth, surround.Depth, 1f);
+
+                    GameObject front = Quad(root.transform, "surround-front", shadow);
+                    front.transform.localPosition = new Vector3(surround.GroundCentreX, -surround.Drop * 0.5f, -surround.Depth * 0.5f);
+                    front.transform.localScale = new Vector3(surround.GroundWidth, surround.Drop, 1f);
+                    surroundNote = ", a surround";
+                }
+
                 foreach (RoomKitEffect effect in layout.Effects)
                 {
                     GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(effect.Prefab);
@@ -73,7 +94,7 @@ namespace BattleBomb.Editor.Art
                 PrefabUtility.SaveAsPrefabAsset(root, layout.PrefabPath, out bool saved);
                 AssetDatabase.SaveAssets();
                 return saved
-                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}, {layout.Effects.Length} effects -> {layout.PrefabPath}"
+                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects -> {layout.PrefabPath}"
                     : $"{layout.Kit}: FAILED to save {layout.PrefabPath}";
             }
             finally
@@ -138,6 +159,24 @@ namespace BattleBomb.Editor.Art
                 material.renderQueue = -1;
             }
 
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Material FlatMaterial(RoomKitLayout layout, string name, Color colour, bool unlit)
+        {
+            string path = $"{layout.MaterialFolder}/{name}.mat";
+            Shader shader = Shader.Find(unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.shader = shader;
+            material.SetColor("_BaseColor", colour);
+            material.SetFloat("_Smoothness", 0f);
             EditorUtility.SetDirty(material);
             return material;
         }

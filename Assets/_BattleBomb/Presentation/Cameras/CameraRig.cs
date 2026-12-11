@@ -12,7 +12,7 @@ namespace BattleBomb.Presentation.Cameras
     /// <see cref="CameraFraming"/> — this component only damps and applies it (§3).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class CameraRig : MonoBehaviour
+    public sealed class CameraRig : MonoBehaviour, IStageView
     {
         [Tooltip("Driver whose characters are framed. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
@@ -31,6 +31,8 @@ namespace BattleBomb.Presentation.Cameras
         [SerializeField] private float _distancePerUnitSpread = 0.8f;
         [SerializeField] private float _focusHeight = 1.4f;
         [SerializeField] private float _edgeInset = 4f;
+
+        private readonly Plane[] _frustum = new Plane[6];
 
         [Header("Screen framing (UI Pass 01)")]
         [Tooltip("Pull in on the player when they open a screen and hold the display alone.")]
@@ -257,6 +259,17 @@ namespace BattleBomb.Presentation.Cameras
             _subjectBounds = bounds;
             _boundsOffset = bounds.center - subject.position;
             return bounds;
+        }
+
+        public bool Shows(Bounds drawn)
+        {
+            if (_camera == null)
+            {
+                return false;
+            }
+
+            GeometryUtility.CalculateFrustumPlanes(_camera, _frustum);
+            return GeometryUtility.TestPlanesAABB(_frustum, drawn);
         }
     }
 }

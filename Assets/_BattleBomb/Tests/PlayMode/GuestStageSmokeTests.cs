@@ -144,7 +144,8 @@ namespace BattleBomb.Tests.PlayMode
                 "The guest handed over before its picture reached the host's hand-over.");
             Assert.That(firstRenderOnStageOne, Is.LessThan(HandOverAt + 2f), "The guest handed over well after its picture reached it.");
             Assert.That(SceneLoaded("FixtureStage2"), Is.True, "The stage behind the airlock was never streamed on the guest.");
-            Assert.That(SceneLoaded("FixtureStage1"), Is.False, "The stage the host left is still loaded on the guest.");
+            yield return LeftStage.LoadedOnlyWhileShown("FixtureStage1",
+                "The stage the host left is still loaded on the guest, though the guest's camera has passed it.");
         }
 
         [UnityTest]

@@ -245,8 +245,11 @@ namespace BattleBomb.Tests.PlayMode
             StageExitMarker door = InStage<StageExitMarker>();
             yield return WalkToX(door.X + 1f, "past the stage exit");
             yield return Until(() => _runner.StageIndex == 1, "the machine never handed over to the next stage");
-            yield return Until(() => !SceneManager.GetSceneByName(StageOneScene).isLoaded,
-                "the finished stage never unloaded, so two stages' geometry are in the world at once");
+
+            // The finished stage stays drawn while the camera still shows it: from the next stage's first
+            // arena it does, at the left of the frame. SameStepRemovalSmokeTests holds it to going once passed.
+            yield return LeftStage.LoadedOnlyWhileShown(StageOneScene,
+                "the finished stage is still loaded though the camera has passed it");
 
             // The stage the run is now on is the one the chapter asset names, with its own
             // numbers, and the airlock hand-over has set the driver's encounter to match — this

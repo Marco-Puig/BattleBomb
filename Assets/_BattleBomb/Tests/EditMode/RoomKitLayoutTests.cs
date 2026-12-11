@@ -87,5 +87,41 @@ namespace BattleBomb.Tests.EditMode
         {
             Assert.That(RoomKitLayout.Parse(Json).Effects, Is.Empty);
         }
+
+        [Test]
+        public void A_surround_is_read_with_its_span_and_its_two_darks()
+        {
+            RoomKitSurround surround = RoomKitLayout.Parse(
+                "{\"_kit\":\"TestRoom\",\"_surround\":{\"_left\":-30,\"_right\":10,\"_back\":4.5,\"_height\":20,\"_depth\":9," +
+                "\"_drop\":1,\"_shadow\":\"#2E2242\",\"_ground\":\"#3A2D52\"}}").Surround;
+
+            Assert.That(surround.Any, Is.True);
+            Assert.That(surround.Width, Is.EqualTo(40f));
+            Assert.That(surround.CentreX, Is.EqualTo(-10f));
+            Assert.That(surround.Back, Is.EqualTo(4.5f));
+            Assert.That(surround.Depth, Is.EqualTo(9f));
+            Assert.That((Color32)surround.Shadow, Is.EqualTo(new Color32(0x2E, 0x22, 0x42, 0xFF)));
+            Assert.That((Color32)surround.Ground, Is.EqualTo(new Color32(0x3A, 0x2D, 0x52, 0xFF)));
+        }
+
+        [Test]
+        public void A_surrounds_ground_stops_at_its_own_edge_while_its_backdrop_runs_on()
+        {
+            RoomKitSurround stopped = RoomKitLayout.Parse(
+                "{\"_kit\":\"TestRoom\",\"_surround\":{\"_left\":-30,\"_right\":10,\"_groundRight\":5}}").Surround;
+            RoomKitSurround open = RoomKitLayout.Parse(
+                "{\"_kit\":\"TestRoom\",\"_surround\":{\"_left\":-30,\"_right\":10}}").Surround;
+
+            Assert.That(stopped.Width, Is.EqualTo(40f));
+            Assert.That(stopped.GroundWidth, Is.EqualTo(35f));
+            Assert.That(stopped.GroundCentreX, Is.EqualTo(-12.5f));
+            Assert.That(open.GroundWidth, Is.EqualTo(40f));
+        }
+
+        [Test]
+        public void A_layout_without_a_surround_has_none()
+        {
+            Assert.That(RoomKitLayout.Parse(Json).Surround.Any, Is.False);
+        }
     }
 }

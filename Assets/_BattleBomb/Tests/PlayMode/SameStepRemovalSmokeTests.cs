@@ -303,6 +303,84 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_violations, Is.Empty, string.Join("\n", _violations));
         }
 
+        [UnityTest]
+        public IEnumerator A_left_stage_is_drawn_until_the_camera_has_passed_it()
+        {
+            _runner.SpawnsEnabled = false;
+            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
+            {
+                Object.Destroy(enemy.gameObject);
+            }
+
+            Scene left = default;
+            Bounds drawn = default;
+            System.Action<int> onCompleted = stage =>
+            {
+                left = _runner.StageScene;
+                drawn = LeftStage.DrawnBounds(left);
+            };
+
+            _runner.StageCompleted += onCompleted;
+            try
+            {
+                yield return PushEveryoneRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
+            }
+            finally
+            {
+                _runner.StageCompleted -= onCompleted;
+            }
+
+            int leftBehind = 0;
+            foreach (WorldInteractable thing in Object.FindObjectsByType<WorldInteractable>())
+            {
+                if (thing.gameObject.scene == left)
+                {
+                    leftBehind++;
+                    if (thing.isActiveAndEnabled)
+                    {
+                        _violations.Add($"{thing.name} from the stage left behind can still be opened");
+                    }
+                }
+            }
+
+            Assert.That(leftBehind, Is.GreaterThan(0), "The stage left behind had no chest or shopkeeper, so nothing was tested.");
+
+            var frustum = new Plane[6];
+            bool seenAfterHandOver = false;
+            foreach (ScriptedCommandSource input in _inputs)
+            {
+                input.Set(Vector2.right, CommandButtons.None);
+            }
+
+            for (int guard = 0; guard < 600; guard++)
+            {
+                GeometryUtility.CalculateFrustumPlanes(Camera.main, frustum);
+                bool inView = GeometryUtility.TestPlanesAABB(frustum, drawn);
+                seenAfterHandOver |= inView;
+                if (!left.isLoaded)
+                {
+                    if (inView)
+                    {
+                        _violations.Add($"step {_driver.Frame}: the stage left behind unloaded while the camera still showed it");
+                    }
+
+                    break;
+                }
+
+                yield return null;
+            }
+
+            foreach (ScriptedCommandSource input in _inputs)
+            {
+                input.Release();
+            }
+
+            Assert.That(seenAfterHandOver, Is.True,
+                "The stage left behind was already out of view at the hand-over, so nothing was tested.");
+            Assert.That(_violations, Is.Empty, string.Join("\n", _violations));
+            Assert.That(left.isLoaded, Is.False, "The stage left behind was never unloaded once the camera had passed it.");
+        }
+
         private List<EnemyActor> Enemies()
         {
             var enemies = new List<EnemyActor>();

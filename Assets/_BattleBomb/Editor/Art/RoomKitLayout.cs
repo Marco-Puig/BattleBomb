@@ -19,6 +19,7 @@ namespace BattleBomb.Editor.Art
         [SerializeField] private RoomKitFloor _floor;
         [SerializeField] private RoomKitCard[] _cards = new RoomKitCard[0];
         [SerializeField] private RoomKitEffect[] _effects = new RoomKitEffect[0];
+        [SerializeField] private RoomKitSurround _surround = new RoomKitSurround();
 
         public string Kit => _kit;
         public string ArtFolder => _artFolder;
@@ -28,6 +29,7 @@ namespace BattleBomb.Editor.Art
         public RoomKitFloor Floor => _floor;
         public RoomKitCard[] Cards => _cards ?? new RoomKitCard[0];
         public RoomKitEffect[] Effects => _effects ?? new RoomKitEffect[0];
+        public RoomKitSurround Surround => _surround ?? new RoomKitSurround();
 
         public static RoomKitLayout Parse(string json)
         {
@@ -101,5 +103,38 @@ namespace BattleBomb.Editor.Art
 
         public string Prefab => _prefab;
         public Vector3 Position => new Vector3(_x, _y, _z);
+    }
+
+    /// <summary>The dark the room stands in (tavern pilot T1, frame C's shadowed corners): a backdrop behind every
+    /// card, a ground strip just above the stage's ground and a face over its front edge, so nothing past the
+    /// drawn room shows the bare stage. Spans <c>_left</c>..<c>_right</c> along the room; none when they meet. Its ground
+    /// stops at <c>_groundRight</c> when that comes first: past the stage's exit the ground is the next stage's.</summary>
+    [Serializable]
+    public sealed class RoomKitSurround
+    {
+        [SerializeField] private float _left;
+        [SerializeField] private float _right;
+        [SerializeField] private float _groundRight = float.MaxValue;
+        [SerializeField] private float _back = 4.5f;
+        [SerializeField] private float _height = 30f;
+        [SerializeField] private float _depth = 9f;
+        [SerializeField] private float _drop = 1f;
+        [SerializeField] private string _shadow = "#2E2242";
+        [SerializeField] private string _ground = "#3A2D52";
+
+        public bool Any => _right > _left;
+        public float Width => _right - _left;
+        public float CentreX => (_left + _right) * 0.5f;
+        public float GroundWidth => Mathf.Min(_right, _groundRight) - _left;
+        public float GroundCentreX => (_left + Mathf.Min(_right, _groundRight)) * 0.5f;
+        public float Back => _back;
+        public float Height => _height;
+        public float Depth => _depth;
+        public float Drop => _drop;
+        public Color Shadow => Colour(_shadow);
+        public Color Ground => Colour(_ground);
+
+        private static Color Colour(string html) =>
+            ColorUtility.TryParseHtmlString(html, out Color colour) ? colour : Color.black;
     }
 }

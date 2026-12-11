@@ -793,6 +793,94 @@ namespace BattleBomb.Tests.PlayMode
                 "A on the results screen did not go back to the front door.");
         }
 
+        /// <summary>
+        /// The first thing a player sees is the start of the first stage, so it must be castle, not
+        /// the dark surround behind it: from the spawn, where the camera stops furthest left, every
+        /// point it sees lands on the stage's drawn floor, wall or doorway; and the drawn floor lies
+        /// under every place a player can stand, from the stage's start to its exit. The strip in
+        /// front of the floor's front edge waits on its own art (the floor's lip) and is not judged.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator From_the_spawn_the_camera_sees_the_castle_not_the_void()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return Steps(60);
+
+            Scene stage = SceneManager.GetSceneByName(StageOneScene);
+            var drawn = new List<Renderer>();
+            foreach (GameObject root in stage.GetRootGameObjects())
+            {
+                drawn.AddRange(root.GetComponentsInChildren<Renderer>());
+            }
+
+            const float FloorFront = -4.05f;
+            Camera view = Camera.main;
+            var voids = new List<string>();
+            for (int i = 0; i <= 16; i++)
+            {
+                for (int j = 0; j <= 9; j++)
+                {
+                    Ray ray = view.ViewportPointToRay(new Vector3(i / 16f, j / 9f, 0f));
+                    Renderer first = FirstFlatHit(ray, drawn, out Vector3 at);
+                    if ((first == null || first.name.StartsWith("surround")) && at.z > FloorFront)
+                    {
+                        voids.Add($"{(first != null ? first.name : "nothing")} at ({at.x:F1}, {at.y:F1}, {at.z:F1})");
+                    }
+                }
+            }
+
+            Assert.That(voids, Is.Empty, $"From the spawn the camera sees void at {voids.Count} points, first: {string.Join("; ", voids.GetRange(0, Mathf.Min(6, voids.Count)))}");
+
+            var bare = new List<string>();
+            for (float x = _driver.Bounds.MinX; x <= 40f; x += 0.5f)
+            {
+                for (float z = -3f; z <= 3f; z += 1f)
+                {
+                    Renderer under = FirstFlatHit(new Ray(new Vector3(x, 20f, z), Vector3.down), drawn, out _);
+                    if (under == null || under.name.StartsWith("surround"))
+                    {
+                        bare.Add($"({x:F1}, {z:F0})");
+                    }
+                }
+            }
+
+            Assert.That(bare, Is.Empty, $"No drawn floor under {bare.Count} places a player can stand, first: {string.Join(" ", bare.GetRange(0, Mathf.Min(12, bare.Count)))}");
+        }
+
+        /// <summary>The nearest flat drawing (a card or a floor) a ray meets inside its bounds.</summary>
+        private static Renderer FirstFlatHit(Ray ray, List<Renderer> renderers, out Vector3 at)
+        {
+            Renderer first = null;
+            float nearest = float.MaxValue;
+            at = Vector3.zero;
+            foreach (Renderer renderer in renderers)
+            {
+                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+
+                Bounds bounds = renderer.bounds;
+                Vector3 normal = bounds.size.z < 0.01f ? Vector3.back : bounds.size.y < 0.01f ? Vector3.up : Vector3.zero;
+                if (normal == Vector3.zero || !new Plane(normal, bounds.center).Raycast(ray, out float distance)
+                    || distance >= nearest)
+                {
+                    continue;
+                }
+
+                Vector3 point = ray.GetPoint(distance);
+                bounds.Expand(0.01f);
+                if (bounds.Contains(point))
+                {
+                    first = renderer;
+                    nearest = distance;
+                    at = point;
+                }
+            }
+
+            return first;
+        }
+
         /// <summary>A press while a menu holds the world paused: the step clock is stopped, so it
         /// is paced in rendered frames, during which the menus still sample every player.</summary>
         private IEnumerator TapWhilePaused(CommandButtons button)

@@ -491,6 +491,44 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator A_swing_draws_its_trail_out_to_the_reach_the_simulation_hits_with()
+        {
+            yield return Steps(4);
+            yield return SwingAndCheckTrail(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Light),
+                () => _hostInput.Release());
+            yield return SwingAndCheckTrail(_guestBody, () => _guest.Held = CommandButtons.Light,
+                () => _guest.Held = CommandButtons.None);
+        }
+
+        private IEnumerator SwingAndCheckTrail(CharacterActor player, System.Action press, System.Action release)
+        {
+            int id = player.PlayerId.Value;
+            var trail = player.GetComponentInChildren<BattleBomb.Presentation.Effects.SlashTrail>();
+            Assert.That(trail, Is.Not.Null, $"Player {id} has no sword trail.");
+            Assert.That(trail.Showing, Is.False, $"Player {id}'s trail shows before they swing.");
+
+            press();
+            yield return Until(() => player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Active,
+                $"Player {id} never swung");
+            release();
+            float reach = player.CurrentAttack.ReachX;
+            yield return Until(() => player.CombatPhase != BattleBomb.Core.Combat.AttackPhase.Active,
+                $"Player {id}'s swing never ended");
+
+            Assert.That(trail.Showing, Is.True, $"Player {id} swung and no trail was drawn.");
+            Assert.That(trail.ShownReach, Is.EqualTo(reach).Within(0.05f),
+                $"Player {id}'s trail does not reach where their hit does.");
+            Bounds drawn = trail.GetComponent<Renderer>().bounds;
+            float drawnReach = player.Facing == BattleBomb.Core.Movement.Facing.Left
+                ? player.Position.x - drawn.min.x
+                : drawn.max.x - player.Position.x;
+            Assert.That(drawnReach, Is.EqualTo(reach).Within(0.1f),
+                $"Player {id}'s trail is culled by bounds that stop short of its reach.");
+            yield return Steps(30);
+            Assert.That(trail.Showing, Is.False, $"Player {id}'s trail never faded.");
+        }
+
+        [UnityTest]
         public IEnumerator A_remote_player_two_walks_the_fixture_chapter_to_its_end()
         {
             yield return PushBothRight(() => _runner.StageIndex == 1, 5000, "stage two, through the airlock");

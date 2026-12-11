@@ -77,6 +77,12 @@ namespace BattleBomb.Presentation.Characters
         /// <summary>The weapon's far end, for trails and impacts to follow.</summary>
         public Transform WeaponTip => _weaponTip;
 
+        /// <summary>Where the weapon is held: a trail reaches down toward it.</summary>
+        public Transform WeaponGrip => _weapon;
+
+        /// <summary>The front shoulder the weapon swings round.</summary>
+        public Transform Shoulder => _armFront;
+
         private void Awake()
         {
             _rootRest = _root.localPosition;

@@ -239,7 +239,8 @@ Michael said the tavern "feels a long way from a game ready tavern". There is a 
     the check.
   - 7 of them have a second reason:
     - attached to a prompt: the chest, dummy and barkeep frame cuts, and the candle flame;
-    - still in Unity: the barkeep frame cut, the candle flame and the dust mote;
+    - then still in Unity: the barkeep frame cut, the candle flame and the dust mote (since
+      removed: the frame cut by N4b, e3fa0f2; the two `__proc_v0` files by C1, e03a184);
     - held by a test, the `--sword-standin` CLI and N4: `sword__hand_v0`.
   - Only the melee strip and mask rest on §4 alone. All 8 together are 288 KB.
 - **Removed: duplicated code and text.**
@@ -297,7 +298,7 @@ blocked on the music tool. The terrier redo is out of the queue (parked).
 - **Traps:** non-ASCII text (§, …, ✓) passed through a bash heredoc gets mangled, so use
   Edit/Write for those and set `PYTHONIOENCODING=utf-8` to print them. Importing the tools creates
   `__pycache__`; delete it. MANIFEST.csv notes that contain commas need quotes; check with
-  `csv.reader` (12 columns, 52 rows as of 2026-12-11). If a new folder is missing from `git status`, run
+  `csv.reader` (12 columns, 50 rows as of 2026-12-11, after C1). If a new folder is missing from `git status`, run
   `git check-ignore -v`.
 - **ChatGPT's sheets keep lossy alpha**, WebP or PNG (the sword's PNG had no fully opaque pixel):
   solid paint at 250–254 and specks of 1–3 over the empty background. Run
@@ -635,6 +636,7 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-11 — Overnight CONTINUE, JOB 1: GPT phase "Tavern dressing", steps 44–47 (floor lip, dressing sheet of six, two patron sheets as Michael's DECISION; music now 48–54), with the lip and lantern prep, the dressing cut job, the seated guide and patron skins, 6 tests (30 green); HERO_TEMPLATE §10, manifest (52 rows), pipeline log. DONE sent; JOB 2 (cleanup) next.
 - 2026-12-11 — COMMITTED b7a9ac6 (tavern dressing). JOB 2, the cleanup: nothing deleted (PROVENANCE §4; all 8 stand-ins stay, 7 with a second reason); the fixture prep imports imgprep’s seamless()/brightness() (six drafts byte-identical); the tavern brief’s duplicate style block A is a pointer; PROVENANCE §4, manifest effect/melee note, pipeline log. DONE sent. PREPARE TO COMPACT: lane file current; READY TO COMPACT sent. Idle until the dressing results (Next steps 1) or the sheet A edit (Next steps 2).
 - 2026-12-11 — COMMITTED 88edc77 (cleanup). The orchestrator agrees: PROVENANCE §4 stays as it is, no amendment. Compacting; idle until the dressing results or the sheet A edit.
+- 2026-12-11 — Records after the Builder’s C1 (e03a184): manifest rows pack/world-props and reference/main-character-temp removed, slot ids retired (50 rows, no unclassified row left); low-swordman and effect/tavern notes made current; PROVENANCE §10 marks the three deletions done; effects brief: the tavern stand-ins left Unity (T1/C1), the trail stand-ins never reached it (N6 uses __ai_v1). DONE sent.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

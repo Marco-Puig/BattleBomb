@@ -191,10 +191,13 @@ Three more sheets, for the castle tavern pilot (spec:
   - In the room a candle flame is about 0.25 u tall, about 20 pixels on a 1080p screen.
   - At that size every drawn flame the Builder tried turned into a red speck. What read was a
     script-made teardrop of three flat colours with no outline:
-    `effects/tavern/AI/tavern-candle-flame__proc_v0.png`, copied from Unity.
+    `effects/tavern/AI/tavern-candle-flame__proc_v0.png`, which the Builder made in Unity and
+    copied here.
   - So the prompt asks for that shape: one plump teardrop, a large pale core, one orange edge, and
     no tongues or detail. It attaches the stand-in to show it.
   - As with the dust, whichever reads better in the room wins.
+- **Since T1 (a58316b, 2026-12-11) the game uses the drawn `__ai_v1` flames and speck.** C1
+  (e03a184) took both stand-ins out of Unity; they stay here in ArtSource.
 
 **Files:**
 - `effects/tavern/AI/tavern-<piece>__ai_v1.png`, where the piece is `candle-flame-a`,
@@ -246,8 +249,9 @@ watermark, no border.
 - The game fades the trail's tail itself (step 4), so neither texture fades at its left or right
   end. Both must repeat seamlessly left to right.
 
-**Today:** script-made stand-ins, `effects/melee/AI/melee-slash-strip__proc_v0.png` and
+**The stand-ins:** script-made, `effects/melee/AI/melee-slash-strip__proc_v0.png` and
 `melee-slash-mask__proc_v0.png` (512 × 128 each). The strip's bright edge runs along its bottom.
+They were never in Unity; since N6 (b05197e) the game uses the drawn `__ai_v1` pair.
 
 **Drawn on black, not on a transparent background.**
 - A soft fade is where ChatGPT's transparency is least reliable.

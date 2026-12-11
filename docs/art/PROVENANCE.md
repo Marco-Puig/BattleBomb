@@ -280,14 +280,14 @@ AI draft. The Producer lane fills Steam's content survey from it.
 
 | Under `Assets/_BattleBomb/Art/` | What it is | Provenance | M9 action |
 |---|---|---|---|
-| `Low_Swordman/` | 2D swordman rig plus its `Demo/` | **hand** (Michael: his or his collaborator's own work; the PSD dates from 2017) | **Delete the 4 scripts in `Demo/Scripts/`.** R3 fails on them today, and they are a live August-trap-1 tripwire. |
+| `Low_Swordman/` | 2D swordman rig plus its `Demo/` | **hand** (Michael: his or his collaborator's own work; the PSD dates from 2017) | **Done (C1, e03a184, 2026-12-11):** the whole `Demo/` folder is deleted, its 4 scripts with it, so R3 no longer fails on them. |
 | `Templar Knight/` | Rig: 10 part PNGs, prefab, controller, 3 anims | **hand** (as above; the `.ai` dates from 2017) | Keep. It is the reference for the hero template (step 3). |
 | `Sprites/Characters/Templar Knight/` | Its source: `.ai`, 10 `.eps`, 189 frames, Spriter `.scml` | **hand** | Move it to `ArtSource/_reference/`, because masters do not belong in Unity (§7). |
 | `UI/Items/` | 15 icons: 12 weapons (none wired), leather helmet, health and mana potions (wired to ids 1, 9, 12) | **hand** | Keep |
 | `UI/Frontend/` | Title logo, game icon, "Earth" chapter-select globe | **hand** | Keep |
-| `World/Props/` | Door, Door_Alt, Asteroid | **third-party pack**, name and licence unknown | **Delete them.** No scene, prefab, or asset references them, and art with an unknown licence cannot ship. Stays `unclassified` until then. |
+| `World/Props/` | Door, Door_Alt, Asteroid | **third-party pack**, name and licence unknown | **Deleted (C1, e03a184, 2026-12-11).** Nothing referenced them, and art with an unknown licence cannot ship. The manifest row `pack/world-props` is removed and the slot id retired. |
 | `UI/Fonts/` | Archivo, Passion One, Space Mono | **licensed**, SIL OFL 1.1, licence files present | Done |
-| `AI/maincharactertemp.ai` | **A byte-identical copy of `Templar Knight.ai`** (same checksum and document ID), not a separate drawing | **hand** (the Templar source) | **Delete it as a duplicate.** It also sits in a folder named `AI`, which under this scheme means AI-generated. |
+| `AI/maincharactertemp.ai` | **A byte-identical copy of `Templar Knight.ai`** (same checksum and document ID), not a separate drawing | **hand** (the Templar source) | **Deleted as a duplicate (C1, e03a184, 2026-12-11).** The manifest row `reference/main-character-temp` is removed and the slot id retired. |
 
 This older hand-made art sits outside the `AI/`/`Hand/` folders, so its rows use `path` (§5)
 rather than `hand_path`. It moves into the scheme only if and when it is redrawn or reorganised.

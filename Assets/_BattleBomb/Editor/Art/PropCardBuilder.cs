@@ -12,8 +12,8 @@ namespace BattleBomb.Editor.Art
     /// Gives the chest, the barkeep, and the training dummy their drawings (tavern pilot N3): lit,
     /// alpha-clipped cards standing on the pivots their feel components move. The chest and the dummy
     /// are Art's cut parts on shared canvases, each placed by the canvas point it turns about; the
-    /// barkeep is still the frame cut until his parts are rigged. The old box and capsule stay, as
-    /// shadow casters only (D47). Re-run it when a drawing changes.
+    /// barkeep is a hero-template body (HERO_TEMPLATE §10) on joints his BarkeepLife turns. The old
+    /// box and capsule stay, as shadow casters only (D47). Re-run it when a drawing changes.
     /// </summary>
     public static class PropCardBuilder
     {
@@ -21,7 +21,7 @@ namespace BattleBomb.Editor.Art
         private const string Materials = "Assets/_BattleBomb/Data/Materials/Props";
         private const string ChestArt = "Assets/_BattleBomb/Art/props/chest/AI/chest-";
         private const string DummyArt = "Assets/_BattleBomb/Art/props/training-dummy/AI/training-dummy-";
-        private const string BarkeepArt = "Assets/_BattleBomb/Art/npcs/castle-barkeep/AI/castle-barkeep-framecut__ai_v0.png";
+        private const string BarkeepArt = "Assets/_BattleBomb/Art/npcs/castle-barkeep/AI/castle-barkeep-";
 
         private const float ChestWidth = 1.0f;
         private const float ChestDrawnPixels = 525f;
@@ -32,8 +32,13 @@ namespace BattleBomb.Editor.Art
         private static readonly Vector2 PostFoot = new Vector2(0.505f, 0.079f);
         private const float StrawHeight = 1.1f;
 
-        private const float BarkeepWidth = 1.1f;
-        private const float BarkeepWaist = 1.36f;
+        // H = 1600 px stands 2 u, as a hero does.
+        private const float BarkeepPixel = 2f / 1600f;
+        // A hidden step behind the bar: seen from the camera, the bar's edge crosses his belly.
+        private const float BarkeepStep = 1.12f;
+        private static readonly Vector2 ArmPivot = new Vector2(0.504f, 0.667f);
+        private static readonly Vector2 HandPivot = new Vector2(0.522f, 0.778f);
+        private static readonly Vector2 LegPivot = new Vector2(0.394f, 0.573f);
 
         private const float LayerStep = 0.004f;
         private static readonly Vector2 BottomCentre = new Vector2(0.5f, 0f);
@@ -85,15 +90,73 @@ namespace BattleBomb.Editor.Art
         {
             Edit($"{Prefabs}/Shopkeeper.prefab", root =>
             {
-                ShadowsOnly(root.GetComponent<MeshRenderer>());
+                // He stands on a hidden step behind the bar, so a capsule shadow from the floor would only
+                // land on the counter's lip as a dark blot.
+                root.GetComponent<MeshRenderer>().enabled = false;
                 Transform visual = Fresh(root.transform, "Visual");
                 StandOnTheFloor(visual, root.transform);
                 Transform life = Fresh(visual, "Life");
-                life.localPosition = new Vector3(0f, BarkeepWaist, 0f);
-                life.gameObject.AddComponent<BarkeepLife>();
-                float pixel = BarkeepWidth / RoomKitBuilder.ImportTexture(BarkeepArt, TextureWrapMode.Clamp).width;
-                Card(life, "Card", BarkeepArt, pixel, BottomCentre, 0);
+                life.localPosition = new Vector3(0f, BarkeepStep, 0f);
+                var barkeep = life.gameObject.AddComponent<BarkeepLife>();
+
+                Transform puppet = Joint(life, "Puppet", Vector2.zero);
+                puppet.localScale = new Vector3(-1f, 1f, 1f);
+                Transform hips = Joint(puppet, "Root", new Vector2(0f, 176f));
+                Transform armFront = Joint(hips, "ArmFront", new Vector2(150f, 290f));
+                Transform wristFront = Joint(armFront, "WristFront", new Vector2(0f, -190f));
+                Transform grip = Joint(wristFront, "Grip", new Vector2(-20f, -80f));
+                Transform armBack = Joint(hips, "ArmBack", new Vector2(-165f, 300f));
+                Transform wristBack = Joint(armBack, "WristBack", new Vector2(0f, -190f));
+
+                // §6's layers, with the back arm drawn last: it polishes in front of him (§10).
+                Part(Joint(hips, "BackPiece", new Vector2(-60f, 330f)), "back-piece-default", new Vector2(0.588f, 0.871f), 0);
+                Part(Joint(hips, "LegBack", new Vector2(-75f, -10f)), "leg-back-default", LegPivot, 3);
+                Part(Joint(hips, "LegFront", new Vector2(70f, -10f)), "leg-front-default", LegPivot, 4);
+                Part(hips, "torso-default", new Vector2(0.5f, 0.214f), 5);
+                Part(Joint(hips, "WaistPiece", new Vector2(20f, 20f)), "waist-piece-default", new Vector2(0.455f, 0.701f), 6);
+                Renderer head = Part(Joint(hips, "Neck", new Vector2(0f, 368f)), "head-neutral", new Vector2(0.534f, 0.142f), 7);
+                Part(armFront, "arm-front-default", ArmPivot, 8);
+                Part(grip, "mug", new Vector2(0.30f, 0.50f), 9);
+                Part(wristFront, "hand-front-grip", HandPivot, 10);
+                Part(armBack, "arm-back-default", ArmPivot, 11);
+                Renderer backHand = Part(wristBack, "hand-back-cloth", HandPivot, 12);
+
+                var rig = new SerializedObject(barkeep);
+                rig.FindProperty("_armFront").objectReferenceValue = armFront;
+                rig.FindProperty("_armBack").objectReferenceValue = armBack;
+                rig.FindProperty("_mugGrip").objectReferenceValue = grip;
+                rig.FindProperty("_head").objectReferenceValue = head;
+                rig.FindProperty("_backHand").objectReferenceValue = backHand;
+                rig.FindProperty("_clothHand").objectReferenceValue = BarkeepMaterial("hand-back-cloth");
+                rig.FindProperty("_openHand").objectReferenceValue = BarkeepMaterial("hand-back-open");
+                string[] faces = { "head-neutral", "head-blink", "head-greet", "head-cheer" };
+                SerializedProperty faceArray = rig.FindProperty("_faces");
+                faceArray.arraySize = faces.Length;
+                for (int i = 0; i < faces.Length; i++)
+                {
+                    faceArray.GetArrayElementAtIndex(i).objectReferenceValue = BarkeepMaterial(faces[i]);
+                }
+
+                rig.ApplyModifiedPropertiesWithoutUndo();
             });
+        }
+
+        private static Transform Joint(Transform parent, string name, Vector2 offsetPx)
+        {
+            var joint = new GameObject(name).transform;
+            joint.SetParent(parent, false);
+            joint.localPosition = new Vector3(offsetPx.x * BarkeepPixel, offsetPx.y * BarkeepPixel, 0f);
+            return joint;
+        }
+
+        private static Renderer Part(Transform joint, string drawing, Vector2 pivot, int layer) =>
+            Card(joint, drawing, $"{BarkeepArt}{drawing}__ai_v1.png", BarkeepPixel, pivot, layer);
+
+        private static Material BarkeepMaterial(string drawing)
+        {
+            string art = $"{BarkeepArt}{drawing}__ai_v1.png";
+            return CardMaterial($"{Materials}/{Path.GetFileNameWithoutExtension(art)}.mat",
+                RoomKitBuilder.ImportTexture(art, TextureWrapMode.Clamp));
         }
 
         private static void BuildDummy()

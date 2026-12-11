@@ -115,7 +115,7 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
   or make it its own small item (N2c) if that's cleaner.
 - **Camera:** Michael hasn't picked a distance yet. Keep 10 unless told otherwise.
 
-**RESUME POINT (2026-12-11 night): N3 COMMITTED (1969103); N4 DONE sent (puppet + left-facing fix). Queue, one DONE each, COMMITTED between, no go needed
+**RESUME POINT (2026-12-11 night): N3 COMMITTED (1969103), N4 COMMITTED (c31803d); N4b DONE sent (barkeep puppet, capsule shadow off). N6 drafted (scratchpad drafts/N6, backup docs/team/drafts/overnight-2026-12-04/N6). Queue, one DONE each, COMMITTED between, no go needed
 (Michael asleep): N4 → N4b → N5 → N6 → T1 → C1 → N7 → N8.** If the night runs out, leave everything COMMITTED or
 listed here.
 - **N4b is drafted** (`...\drafts\N4b\apply_n4b.py`, APPLY.md §N4b): the barkeep's 19 parts on the template body,

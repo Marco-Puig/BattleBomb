@@ -54,26 +54,34 @@ def cut_path(err):
     return path, cost[-1].min() / h
 
 
-def loop_cut(a, lo=32, hi=None, feather=2):
+def loop_cut(a, lo=32, hi=None, feather=2, near=8, stretch=16):
     # Makes a left-to-right repeat without ghosting: the image's two ends overlap, and instead of
     # crossfading them it switches from one to the other along the path where they differ least
     # (on stone, the mortar), softened over a couple of pixels. The path keeps clear of the overlap's
     # own edges, where switching would bring the old join back, so the new join is two columns that
     # were already neighbours. Returns the image, the overlap, and how much the two ends differ along
     # the path (mean levels of 255 per channel: 0 is identical).
+    # The overlap is picked by how the ends compare near the path, over its worst stretch of rows:
+    # a path can slip through the one point where two edges cross, leaving half a shape on each
+    # side (a wedge of bracing under the tavern wall's beam, 2026-12-10).
     a = a.astype(float)
     n = a.shape[1]
-    hi = hi or n // 4
+    hi = hi or n // 3
     best = None
     keep = feather + 2
     for b in range(max(lo, 4 * keep), hi + 1, 4):
-        err = np.abs(a[:, :b] - a[:, n - b:])
-        err = err.sum(axis=2) if err.ndim == 3 else err
+        diff = np.abs(a[:, :b] - a[:, n - b:])
+        diff = diff.sum(axis=2) if diff.ndim == 3 else diff
+        err = diff.copy()
         err[:, :keep] = err[:, b - keep:] = np.inf
         path, score = cut_path(err)
-        if best is None or score < best[0]:
-            best = (score, b, path)
-    score, b, path = best
+        cols = np.clip(path[:, None] + np.arange(-near, near + 1)[None, :], 0, b - 1)
+        rows = diff[np.arange(len(path))[:, None], cols].mean(axis=1)
+        k = min(stretch, len(rows))
+        worst = np.convolve(rows, np.ones(k) / k, mode='valid').max()
+        if best is None or worst < best[0]:
+            best = (worst, b, path, score)
+    _, b, path, score = best
     t = np.clip((np.arange(b)[None, :] - path[:, None] + feather) / (2 * feather), 0, 1)
     if a.ndim == 3:
         t = t[..., None]

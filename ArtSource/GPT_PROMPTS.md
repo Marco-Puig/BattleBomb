@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 41 of 50. Next: step 42, Wall extension (landscape 1536×1024)** (Tavern polish (morning batch)).
+**Done: 43 of 50. Next: step 44, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-10.
@@ -51,9 +51,9 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
 - ✓ 40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
 - ✓ 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
-- ▶ 42. Wall extension (landscape 1536×1024)
--   43. The sword (portrait 1024×1536)
--   44. Title theme (`music/title-theme`)
+- ✓ 42. Wall extension (landscape 1536×1024)
+- ✓ 43. The sword (portrait 1024×1536)
+- ▶ 44. Title theme (`music/title-theme`)
 -   45. Checkpoint room (`music/checkpoint-room`)
 -   46. Stage loop (`music/stage-fixture`)
 -   47. Boss loop, placeholder (`music/boss-temp`)
@@ -1293,10 +1293,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
-### ▶ NEXT: 42. Wall extension (landscape 1536×1024)
+### ✓ 42. Wall extension (landscape 1536×1024)
 
 - **Attach:** the back wall, `ArtSource/environments/castle-tavern/AI/castle-tavern-back-wall__ai_v1.png`
-- **Save as:** `wall-extension.png` in `ArtSource/_raw/`
+- **Save as:** `wall-extension.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -1323,10 +1323,10 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 ```
 
-### 43. The sword (portrait 1024×1536)
+### ✓ 43. The sword (portrait 1024×1536)
 
 - **Attach:** (1) the close-up of frame C's sword, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame-sword__ai_v1.png`; (2) the knight's grip hand, `ArtSource/rig/hero-template/AI/hero-template-hand-front-grip__ai_v1.png`
-- **Save as:** `sword.png` in `ArtSource/_raw/`
+- **Save as:** `sword.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/weapons/brief.md`
 
 ```
@@ -1365,7 +1365,7 @@ frame with a clear margin, nothing cropped, no text, no watermark, no border.
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 44. Title theme (`music/title-theme`)
+### ▶ NEXT: 44. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

@@ -372,6 +372,11 @@ shows:
      where they match best. On stone that line runs along the mortar, so every stone stays whole.
    - It prints how much the ends differ along that line, in levels of 255. A few is invisible.
      Above about 10, look at the join, and if it shows, ask for an edit in the same chat.
+   - **How much the ends overlap is chosen by the worst stretch near the line** (2026-12-10). On
+     the drawn stretch, the overlap with the best line ran through the one point where two arch
+     braces crossed, and left a small wedge of bracing hanging under the beam in every copy. The
+     cut now compares the ends within 8 px of the line, over its worst 16 rows, and may overlap
+     up to a third of the width. It picked 472 px, where the braces line up.
 4. saves `AI/castle-tavern-wall-extension__ai_v1.png`, and prints its width in u at the back
    wall's height and the x positions of its cards.
 
@@ -381,8 +386,9 @@ shows:
   prints), with the back wall's `_z` 3.85 and `_bottom` 0:
   - one each side at x = −(6.5 + W/2) and +(6.5 + W/2);
   - a second each side at x = ±(6.5 + 3W/2).
-  - A made-up test gave W = 9.55, so x = ±11.27 and ±20.82. ChatGPT's real stretch will differ;
-    use the printed numbers.
+  - **The drawn stretch (2026-12-10): W = 9.01, so x = ±11.00 and ±20.01** (1064 × 1024 px; its
+    beam already met the back wall's, so it moved 0 px). If it is ever cut again, use the printed
+    numbers.
 - **How many.** One per side covers everything the camera can see in this room. Two per side cover
   distance 22 with the camera aimed anywhere within about 6 u of the room's centre (16:9 and
   21:9).

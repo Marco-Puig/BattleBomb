@@ -56,11 +56,10 @@ step 1 and grows with every brief.
 
 ## Waiting on
 
-- **The rest of Michael's morning batch:** steps 34–41 came in and were cut on 2026-12-10; steps 42
-  (the wall extension) and 43 (the held sword) are still to come. The music is 44–50. **Do nothing
-  until the orchestrator sends CONTINUE**, then follow Next steps 1.
-- **The barkeep's sheet A edit** (recommended in the 2026-12-10 DONE; Michael's call): open eyes on
-  the neutral head, and no sleeve on the torso. Next steps 1 has the line and the recut.
+- **The morning batch is all in and cut** (steps 34–43, 2026-12-10). The music is 44–50.
+- **The barkeep's sheet A edit** (the orchestrator passed it to Michael word for word): open eyes
+  on the neutral head, and no sleeve on the torso. **Do nothing until the orchestrator sends
+  CONTINUE**, then follow Next steps 1.
 - **The World lane's story bible:** for heroes, regions, enemies and bosses. Michael is asking
   Marco whether D56's no-lore rule still stands.
 - **Michael's queue, not to be pressed:**
@@ -69,9 +68,9 @@ step 1 and grows with every brief.
   - **A new pet art direction:** he'll say when.
   - The bible sign-off; the Fire colour change; the HUD additions.
   - Licensed audio vs the public repo (the repo is being moved from Marco to Michael).
-- **Orchestrator address** (changed; as of 2026-12-03):
-  `uds:\\.\pipe\LOCAL\cc-msg-3c0d659fca7b6748ce7c5e1820fc123c` (session "Battlebomb"). If a send
-  fails, run ListAgents and message the non-lane BattleBomb session.
+- **Orchestrator address** (changed; as of 2026-12-10): send to the name `Battlebomb`
+  (`uds:\\.\pipe\LOCAL\cc-msg-773e378a2edaabcff934c80716d360e8`). It restarts and the pipe
+  changes; if a send fails, run ListAgents and message the non-lane BattleBomb session.
 
 ## Current state
 
@@ -159,8 +158,8 @@ briefs and the generator. **COMMITTED 861f49e.**
   dated 2026-12-04; its status stays `briefed`.
 - **Tests:** `test_sword_standin_still_matches_the_committed_file`; 20 green.
 
-**Then the morning batch, steps 34–41 (orchestrator's CONTINUE, 2026-12-10; DONE sent, not yet
-committed):** the orchestrator saved Michael's eight sheets as PNG in the inbox (converted from
+**Then the morning batch, steps 34–41 (orchestrator's CONTINUE, 2026-12-10; COMMITTED
+5441b1a):** the orchestrator saved Michael's eight sheets as PNG in the inbox (converted from
 WebP). 43 pieces were cut, all `__ai_v1`:
 - **Chest:** `props/chest/AI/chest-{closed,base,lid-closed,lid-open,lock}`, 768², hinge pivot
   (0.500, 0.523), the closed chest 525 × 498 px; fits 0.99 and 1.00. The `lock` piece is new: the
@@ -182,6 +181,27 @@ WebP). 43 pieces were cut, all `__ai_v1`:
 - **Records:** 7 manifest rows (effect/tavern and effect/coins are now `ai-draft` with their
   `ai_path`, which covers the tavern's `__proc_v0` stand-ins for R1); the chest brief has the lock;
   a pipeline-log row; GPT_PROMPTS shows 41 of 50.
+
+**Then steps 42 and 43 (orchestrator's CONTINUE, 2026-12-10; DONE sent, not yet committed):**
+- **The wall extension:** `environments/castle-tavern/AI/castle-tavern-wall-extension__ai_v1.png`,
+  1064 × 1024 px, **W = 9.01 u, cards at x ±11.00 and ±20.01** (z 3.85, bottom 0). Its beam
+  already met the back wall's (rows 104–135 in both), and the stone matches.
+  - **`imgprep.loop_cut` changed.** The overlap with the best cut line (384 px) ran through the
+    one point where two arch braces crossed, which left a small wedge of bracing under the beam in
+    every copy. Overlaps are now judged by how the ends compare within 8 px of the line, over its
+    worst 16 rows, up to a third of the width. It picked 472 px, braces lined up, and the ends
+    differ by 2.7 levels along the cut. The new test, `test_loop_cut_keeps_every_brace_whole`, fails
+    on the old code.
+  - **The short stub under the beam** is the back wall's own motif (it hangs in the back wall's
+    middle), so it carries the wall on, not a fault.
+  - Preview (git-ignored): `environments/castle-tavern/AI/_raw/wall-extension-preview.png`, three
+    copies, then the extension either side of the back wall.
+- **The sword:** `weapons/sword/AI/sword__ai_v1.png`, 512 × 1152, pivot (0.500, 0.200) like the
+  stand-in, 100% inside, 950 px long, grip 106 px (knife 93, stand-in 87). The pivot sits mid-grip.
+  Its PNG had lossy alpha too.
+- **Records:** manifest weapon/sword (`ai-draft`, `ai_path` `weapons/sword/AI`; `hand_path` stays
+  while the stand-in is in Unity) and environment/castle-tavern (13 pieces); both briefs; a
+  pipeline-log row; GPT_PROMPTS shows 43 of 50. 24 tests green.
 
 **Earlier (2026-09-24):**
 
@@ -228,10 +248,11 @@ blocked on the music tool. The terrier redo is out of the queue (parked).
   `__pycache__`; delete it. MANIFEST.csv notes that contain commas need quotes; check with
   `csv.reader` (12 columns, 50 rows as of 2026-12-10). If a new folder is missing from `git status`, run
   `git check-ignore -v`.
-- **Sheets converted from WebP** keep lossy alpha: solid paint at 252–254 and specks of 1–3 over
-  the empty background. After converting, run
-  `python ArtSource/_tools/imgprep.py snap-alpha <png>...` on each RGBA sheet before cutting (it
-  fixes them in place and prints the count; an RGB sheet like the trail is left alone).
+- **ChatGPT's sheets keep lossy alpha**, WebP or PNG (the sword's PNG had no fully opaque pixel):
+  solid paint at 250–254 and specks of 1–3 over the empty background. Run
+  `python ArtSource/_tools/imgprep.py snap-alpha <png>...` on every RGBA sheet before cutting (it
+  fixes them in place and prints the count; an RGB sheet like the trail is left alone). Back up
+  the raw first.
 - **Judge a tilt or a fit by measuring, not by eye:** on 2026-12-10 the barkeep's blink head looked
   tilted at review and measured 0°.
 HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved direction; exported
@@ -294,65 +315,51 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 
 ## Next steps
 
-1. **RESUME HERE on the orchestrator's CONTINUE.** Steps 34–41 are cut (2026-12-10, Current
-   state). Still to come: **step 42** (the wall extension), **step 43** (the held sword), and maybe
-   **the barkeep's sheet A edit**. Do whatever has arrived. Run everything from the repo root:
-   1. **Sort:** `PYTHONIOENCODING=utf-8 python ArtSource/make_gpt_prompts.py --sort`. It files
-      `environments/castle-tavern/AI/_raw/wall-extension.png` (42) and `weapons/AI/_raw/sword.png`
-      (43); GPT_PROMPTS should then show them done.
-      - **The sort keeps the extension, and the cutters read only `.png`.** Convert any `.webp` or
-        `.jpg` to a `.png` of the same name with PIL, then run
-        `python ArtSource/_tools/imgprep.py snap-alpha <png>` on it (Tools and workflow, Traps).
-      - **The sheet A edit is saved by hand**, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png`
-        (back up the old one in the scratchpad first). The edit line for Michael, in the same chat
-        as sheet A: "Keep everything exactly the same, same parts, sizes and places; change only
-        two things: give the head open eyes with the same warm closed-mouth smile, and remove the
-        cream sleeve drawn on the left side of the torso, so the torso has no arm on it." If the
-        blink head then no longer matches, redo sheet B's blink in its chat: "Keep everything; make
-        only the blink head match the new neutral head exactly, with the eyes closed."
-   2. **Review** each sheet against bible §10 and its prompt. A failing sheet goes back to Michael
-      with an edit line for the same chat; don't cut it.
-   3. **Cut:**
-      - wall extension: `python ArtSource/environments/castle-tavern/prepare.py wall-extension`
-        (only that piece; the plain run also redoes the floor and the back wall);
-      - sword: `python ArtSource/cut_sheets.py weapons/sword` (`weapons` alone also recuts the
-        knife sheet, harmlessly);
-      - barkeep, after the edit: `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`
-        (it recuts all 19 parts; only the sheet A ones should change).
+1. **RESUME HERE on the orchestrator's CONTINUE: the barkeep's sheet A edit.** Steps 34–43 are
+   all cut (Current state). Run everything from the repo root:
+   1. **File it.** The edit is saved by hand, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png` (or
+      the orchestrator saves it there). Back up the old one in the scratchpad first. If it arrives
+      as `.webp` or `.jpg`, convert it to a `.png` of the same name with PIL. Then run
+      `python ArtSource/_tools/imgprep.py snap-alpha
+      ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (Traps).
+      - The edit line Michael has, for sheet A's own chat: "Keep everything exactly the same, same
+        parts, sizes and places; change only two things: give the head open eyes with the same warm
+        closed-mouth smile, and remove the cream sleeve drawn on the left side of the torso, so the
+        torso has no arm on it."
+   2. **Review** it against the prompt (brief, sheet A): open eyes, a closed-mouth smile, a torso
+      with no arm or sleeve on it, and every other part unchanged. If it fails, an edit line for
+      the same chat goes back to Michael; don't cut it.
+   3. **Cut:** `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`. It recuts all 19
+      parts; only the sheet A ones should change (compare MD5s before and after for sheets B and C).
    4. **Check:**
-      - The wall extension: its printed "differ by" should be a few levels; above about 10, look
-        at the join, which is easiest seen by putting two copies side by side. Also check that the
-        beam shift it prints is small (tens of px at most) and that the beam meets the back wall's
-        beam when the two are placed side by side.
-      - The sword: 100% inside the canvas, a grip near 93 px wide, and no "upside down" line. Put
-        a mark on the pivot (0.5, 0.2) and check it sits mid-grip.
-      - The barkeep: `npcs/castle-barkeep/AI/_raw/assembled-preview.png`, 0% clipped; measure the
-        new neutral against the blink (IoU of the outlines, and any tilt), don't eyeball it.
-   5. **Report for the Builder (via the orchestrator):**
-      - the wall extension's width W in u and its cards' x positions, both as the prep prints
-        them (brief §9 has the layout note);
-      - the sword's canvas 512 × 1152 and pivot (0.500, 0.200), and its grip width as printed;
-        the Templar stand-in can then leave Unity (PROVENANCE §4);
-      - for the barkeep, which files changed (same names, same canvases and pivots);
-      - the paths of every new `__ai_v1` file.
-   6. **Records:**
-      - in `docs/art/MANIFEST.csv`: weapon/sword (status `ai-draft`, `ai_path` `weapons/sword/AI`,
-        keeping `hand_path` while the stand-in is in Unity, date, ai_tool),
-        and add the wall extension to environment/castle-tavern's piece list and date; for the
-        barkeep edit, update its notes (the two faults fixed);
-      - a pipeline-log row (time taken, ChatGPT tries, what went wrong);
-      - this file.
+      - `npcs/castle-barkeep/AI/_raw/assembled-preview.png`, with 0% clipped.
+      - Measure the new neutral head against the blink head: the IoU of their outlines and any
+        tilt (`Image.rotate` over ±16°). The old pair measured 0.969 at 0°. If they no longer
+        match, redo sheet B's blink in its own chat: "Keep everything; make only the blink head
+        match the new neutral head exactly, with the eyes closed."
+      - Put the back arm in front of the torso (the idle) and check no second sleeve shows.
+   5. **Report for the Builder (via the orchestrator):** which files changed. Names, canvases and
+      pivots stay the same (HERO_TEMPLATE §4), so it is a straight file swap.
+   6. **Records:** npc/castle-barkeep's manifest notes (the two faults fixed, the date); a
+      pipeline-log row (time taken, ChatGPT tries, what went wrong); this file.
    7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider`, run from the scratchpad
-      (22 green); delete any `__pycache__`; `git status` shows only lane paths (not
+      (24 green); delete any `__pycache__`; `git status` shows only lane paths (not
       `docs/art/pilot/`, which is never committed).
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
-     orchestrator; `castle-tavern/prepare.py --unity` is the orchestrator's or Builder's to run.
+     orchestrator; the Builder copies them in.
 2. Music, pets and the World bible, as in Waiting on. For pets, bring Michael a few concrete
    options, each with a style reference, then a new pet brief; the terrier gets `__ai_v2`.
 
 ## Answers and decisions
 
+- 2026-12-10 (Art lane, the wall extension and the sword):
+  - **The cut was fixed rather than the drawing edited.** The wedge under the beam came from
+    `loop_cut`, not from ChatGPT, so `loop_cut` now judges overlaps by their worst stretch near
+    the line. The wall extension is the only thing it cuts, so nothing committed changes.
+  - **The stub under the beam stays:** the back wall has the same one in its middle.
+  - **The sword passes as drawn.** It is chunkier than the stand-in, as the prompt asked
+    ("short, broad and chunky"), and its 106 px grip is close to the knife's 93.
 - 2026-12-10 (Art lane, the morning batch cut):
   - **All eight sheets were cut, the barkeep included.** His two faults (closed eyes on the
     neutral head, a sleeve on the torso) don't stop him working standing still, so the Builder gets
@@ -531,6 +538,8 @@ HUD canvas: https://claude.ai/artifact/Uk3zqg3FFVMfyH9JPDiaRj (approved directio
 - 2026-12-04 — COMMITTED 4d11d7b (held sword). Sword stand-in `weapons/sword/Hand/sword__hand_v0.png` made from the Templar sword through the sword cut (`--sword-standin`), with a regression test (20 green); manifest hand_path, PROVENANCE §4, brief and log updated; DONE sent.
 - 2026-12-04 — COMMITTED 2134fe1 (sword stand-in). The effect/tavern R1 gap is to be fixed with the morning batch (`ai_path` covers the `__proc` stand-ins); added to Next steps 1.6. READY TO COMPACT stands; idle until CONTINUE.
 - 2026-12-10 — CONTINUE (morning batch 34–41 delivered): 8 sheets sorted, alpha-snapped (new `imgprep.py snap-alpha`), reviewed and cut into 43 `__ai_v1` pieces; chest `lock` piece and dummy gap split added (22 green); manifest (7 rows, effect/tavern R1 covered), pipeline log, chest brief; barkeep sheet A edit recommended. DONE sent; 42 and 43 still to come.
+- 2026-12-10 — COMMITTED 5441b1a (morning batch cut). The sheet A edit goes to Michael word for word; the Builder report waits in builder.md. READY TO COMPACT acknowledged; idle until CONTINUE (step 42, 43 or the sheet A edit).
+- 2026-12-10 — CONTINUE (steps 42, 43): wall extension prepared (W 9.01 u, x ±11.00/±20.01) after fixing loop_cut's overlap choice (a wedge of bracing under the beam; new test, 24 green); sword cut (grip 106 px, same canvas and pivot as the stand-in); manifest, both briefs, pipeline log. DONE sent; next is the barkeep sheet A edit.
 - 2026-09-25 — PREPARE TO COMPACT: lane file brought up to date (GPT progress, tools, traps, address); READY TO COMPACT sent.
 - 2026-09-24 — COMMITTED 2813733 (fixture v2, terrier parked); D16 marks pets provisional (2832ea3). Idle.
 - 2026-09-24 — Round 2 in: storybook fixture v2 prepared (clean repeat joins); terrier redo parked, pet direction to be redone; DONE sent.

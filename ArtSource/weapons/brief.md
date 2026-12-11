@@ -74,6 +74,11 @@ sword (the box 468, 668 to 612, 822 of frame C, enlarged 4×).
   out the same.
 - Its grip is 87 px wide at the pivot.
 
+**The drawn sword (2026-12-10, GPT step 43):** `sword__ai_v1`, 100% inside its canvas, 950 px
+long, grip 106 px wide at the pivot. Short, broad and chunky as asked: the guard is 0.36 of its
+length, the blade 0.63, with a round gold pommel. The pivot sits mid-grip. Its PNG had lossy alpha
+like a WebP's, so it went through `imgprep.py snap-alpha` before the cut.
+
 **The cut (Art lane, ready 2026-12-04, tested on made-up swords and on the Templar sword):**
 `python ArtSource/cut_sheets.py weapons/sword`. (`weapons` alone also cuts the knife sheet again;
 its three pieces come out byte-identical.) It:

@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 import imgprep
 
@@ -62,6 +63,36 @@ def test_loop_cut_switches_ends_instead_of_ghosting_them():
     head, tail, joined = a[:, :b], a[:, n - b:], out[:, :b]
     mixed = (np.abs(joined - head).max(axis=2) > 1) & (np.abs(joined - tail).max(axis=2) > 1)
     assert mixed.sum(axis=1).max() <= 4
+
+
+BRACE = (240, 120, 30)
+
+
+def timbered(period, w=600, h=240, top=60):
+    # Bricks under a beam hung with slanting braces. The brace spacing doesn't divide the width, so
+    # the two ends' braces only line up at some overlaps, as on the tavern wall extension.
+    from PIL import Image, ImageDraw
+    img = Image.fromarray(bricks(3, h, w).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, w, 20], fill=BRACE)
+    d.rectangle([0, 21, w, top], fill=(40, 30, 60))
+    for x in range(10, w, period):
+        d.polygon([(x, 21), (x + 14, 21), (x + 40, top), (x + 26, top)], fill=BRACE)
+        d.polygon([(x + 60, 21), (x + 74, 21), (x + 48, top), (x + 34, top)], fill=BRACE)
+    return np.array(img).astype(float)
+
+
+@pytest.mark.parametrize('period', [103, 109])
+def test_loop_cut_keeps_every_brace_whole(period):
+    from scipy import ndimage
+    out, _, _ = imgprep.loop_cut(timbered(period))
+    band = np.all(np.abs(out[22:60] - BRACE) < 30, axis=2)
+    twice = np.concatenate([band, band], axis=1)
+    lab, n = ndimage.label(twice)
+    sizes = ndimage.sum(twice, lab, range(1, n + 1))
+    cut_off = set(lab[:, 0]) | set(lab[:, -1])
+    whole = [s for i, s in enumerate(sizes) if i + 1 not in cut_off]
+    assert min(whole) >= 0.85 * max(whole), 'a brace was cut in two at the join'
 
 
 def test_snap_alpha_fixes_webp_alpha_and_keeps_soft_edges():

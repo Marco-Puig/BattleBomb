@@ -153,12 +153,29 @@ instead.
     after, and says so at the handshake.
   - Screenshot: `docs/art/pilot/n5-room-b-heavy.png`.
 
+- b05197e: **N6, sword trails.** EditMode 891, PlayMode 139.
+  - A swing draws your drawn slash as a pale arc out to exactly where the hit lands (further for
+    a heavy), gone in about a tenth of a second, and mirrored when facing left.
+  - The orange attack box is retired (decision 4).
+  - **Bug fixed before you'd see it:** the trail would have vanished whenever the knight's shoulder
+    was off screen.
+  - Screenshots: `docs/art/pilot/n6-trail-*.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N6: sword trails** (both seats, then as the online guest)
+1. A light swing draws a pale arc from overhead down to the blade, out to where the hit lands, and
+   it's gone in about a tenth of a second.
+2. A heavy swing's arc is longer, out to its farther reach.
+3. Facing left mirrors it exactly.
+4. Casting draws no trail; neither does being knocked down.
+5. The orange box is gone, and the swing is no harder to read without it.
+6. The guest sees the same trails.
 
 **N5: hits** (both seats, then as the online guest)
 1. Light hits pop a small spark that springs up and is gone within about a quarter of a second,

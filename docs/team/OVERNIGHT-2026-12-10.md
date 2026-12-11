@@ -84,14 +84,15 @@ Done (outside the game's assets, so safe while Unity was busy):
 - **CLAUDE.md's branch section** corrected: it still said `Redo` was current and `main` was the 2019
   project.
 
-Queued for the Builder (inside `Assets/`, which needs Unity to recompile and re-test). A reference
-sweep found **nothing** pointing at any of them:
-- `Art/AI/maincharactertemp.ai`: a byte-identical duplicate of the Templar .ai master.
+Inside the game's assets (the Builder, C1, e03a184): **830 files deleted**, each checked first so that
+nothing in the game pointed at it. EditMode 894, PlayMode 140 after.
+- `Art/AI/maincharactertemp.ai`: a byte-identical duplicate of the Templar Illustrator master.
 - `Art/World/Props`: the unidentified third-party pack (door, alt door, asteroid), unused.
-- `Art/Low_Swordman/Demo`: 814 files of the old pack's demo, including the 4 stray scripts that once
-  crashed the editor. The swordman art itself stays.
-- The stand-ins once your art replaces them: the frame C cut-outs, the script-made flame, dust and
-  trail, and test-run leftovers.
+- `Art/Low_Swordman/Demo`: the old pack's 814-file demo, including the 4 stray scripts that once
+  crashed the editor. That kind of crash can no longer happen: no script is left outside the
+  game's own code folders. The swordman's art itself stays.
+- The two script-made tavern stand-ins (candle flame, dust), unused since T1. Their originals stay
+  in `ArtSource/`.
 
 Art lane's side (`ArtSource/`, `docs/art/`), 88edc77: **nothing deleted, deliberately.** The art
 rules (PROVENANCE §4) keep old drafts so a redraw can go back to them, and seven of the eight
@@ -176,6 +177,8 @@ instead.
     will close it; I left the shared sky alone, since changing it would change every stage.
   - Screenshots: `docs/art/pilot/t1-room-a.png` and `t1-room-b.png` (final),
     `t1-candles-before-after.png`, `t1-handover-seam-stage2.png`.
+
+- e03a184: **C1, the cleanup inside the game's assets** (above).
 
 ## Other updates
 

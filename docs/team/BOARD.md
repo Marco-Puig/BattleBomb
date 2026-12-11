@@ -299,13 +299,9 @@ Into M8's plan (Netcode designs them; they are online blockers, not bugs today):
 ## M9 backlog — for whoever builds the art pipeline
 
 From the Art lane's provenance spec (`docs/art/PROVENANCE.md` §§8, 10):
-- **Four `.cs` files are still in `Art/Low_Swordman/Demo/Scripts/`** — the August trap that took the
-  editor down once; the M9 enforcement test fails on them. Remove them (after a GUID reference sweep).
-- **Delete `Art/AI/maincharactertemp.ai`** — a byte-identical copy of
-  `Sprites/Characters/Templar Knight/AI/Templar Knight.ai`, sitting in a folder whose name now means
-  AI-generated (D55).
-- **Delete `Art/World/Props/`** (Door, Door_Alt, Asteroid) — a third-party pack with no known name
-  or licence, referenced by nothing. Confirm with a GUID reference sweep before deleting.
+- ~~The four `.cs` files in `Art/Low_Swordman/Demo/Scripts/`, `Art/AI/maincharactertemp.ai`, and
+  `Art/World/Props/`~~ **Done 2026-12-11 in e03a184 (C1):** each GUID-swept to zero outside references,
+  then deleted; the whole `Demo/` went with its scripts, and Assembly-CSharp no longer exists.
 
 From the Art lane's bible (`docs/art/ART_BIBLE.md` §§3, 5) — both wait on Michael's sign-off:
 - **Fire's element colour** `#FF7326` → `#FF4A1C` in `Data/Elements/Fire.asset`, so it no longer

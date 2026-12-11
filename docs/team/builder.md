@@ -115,9 +115,24 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
   or make it its own small item (N2c) if that's cleaner.
 - **Camera:** Michael hasn't picked a distance yet. Keep 10 unless told otherwise.
 
-**RESUME POINT (2026-12-11): N3 DONE sent, waiting for COMMITTED; then N4 → N4b → N5 with no go between.**
-Gates for N3: EditMode 860/860, PlayMode 137/137 async. Don't touch N3's paths until COMMITTED. Before each run, tell
-the orchestrator roughly how long it holds the editor, and send a line when Unity is free.
+**RESUME POINT (2026-12-11 night): N3 COMMITTED (1969103); N4 DONE sent (puppet + left-facing fix). Queue, one DONE each, COMMITTED between, no go needed
+(Michael asleep): N4 → N4b → N5 → N6 → T1 → C1 → N7 → N8.** If the night runs out, leave everything COMMITTED or
+listed here.
+- **N4b is drafted** (`...\drafts\N4b\apply_n4b.py`, APPLY.md §N4b): the barkeep's 19 parts on the template body,
+  `Core/Feel/BarkeepMood` (5 EditMode tests, checked offline with dotnet), BarkeepLife extended (compiles against
+  the real assemblies), a hidden step of 1.12 u to confirm live. Previews in `N4b\preview\`.
+- **N6:** sword trails from `effects/melee/AI/melee-slash-strip__ai_v1` and `-mask__ai_v1`, not the __proc_v0 ones.
+- **T1, close the room** (judge from Room A and Room B, against frame C): no grey past the floor or at the top
+  corners. Try (a) Ground plus the camera background tinted the room's shadow purple, and (b) a dark backdrop card
+  plus a ground strip; pick one with both shots. Gameplay's sky is global, so prefer per-stage or per-kit. Trim the
+  exit overhang (back wall to 41.5, right door frame to 42.4, exit at 40). Swap the flame to
+  tavern-candle-flame-a/b and the dust to tavern-dust-mote __ai_v1 (use b for variety), unless they read worse.
+  No bloom, vignette, grade or fog. The floor lip and dressing wait for Art and the morning.
+- **C1, cleanup in Assets:** `Art/AI/maincharactertemp.ai` (a duplicate), `Art/World/` (unused third-party),
+  `Art/Low_Swordman/Demo/` (814 files; keep the swordman outside Demo), and the stand-ins replaced by then. Re-run
+  the GUID sweep first, delete folder .metas too, recompile, run both suites, and list deletions by folder with
+  counts.
+- **N7** (Fire's cast with weight), **N8** (Ice's spike wave; art in d4be285 and 5441b1a).
 1. **Done:** N2b COMMITTED (56e2d72). N3 applied and live-checked; shots in `docs/art/pilot/n3-*.png` (uncommitted).
    Found live: URP Lit ignores the renderer's receiveShadows, so cards took shadows (their own proxy's too) and drew
    at half brightness. `PropCardBuilder.CardMaterial` now turns Receive Shadows off on the material (draft and backup

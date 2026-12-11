@@ -19,6 +19,9 @@ namespace BattleBomb.Presentation.Characters
         [Tooltip("Renderer to tint. Leave empty to use the first one below this object.")]
         [SerializeField] private Renderer _renderer;
 
+        [Tooltip("Further renderers tinted with it: every part of a puppet.")]
+        [SerializeField] private Renderer[] _parts = new Renderer[0];
+
         [SerializeField] private float _flashSeconds = 0.12f;
 
         private MaterialPropertyBlock _block;
@@ -91,6 +94,13 @@ namespace BattleBomb.Presentation.Characters
 
             _block.SetColor(BaseColor, color);
             _renderer.SetPropertyBlock(_block);
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                if (_parts[i] != null)
+                {
+                    _parts[i].SetPropertyBlock(_block);
+                }
+            }
         }
     }
 }

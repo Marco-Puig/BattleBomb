@@ -464,6 +464,33 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Every_player_is_drawn_by_a_puppet_that_faces_their_way()
+        {
+            yield return Steps(4);
+            yield return WalkHostTo(_host.Position + Vector3.left * 1.5f);
+            IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
+            Assert.That(players.Count, Is.EqualTo(2), "This check needs both players.");
+            Assert.That(_host.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Left),
+                "The host never turned left, so no left-facing puppet was looked at.");
+            Vector3 view = Camera.main.transform.forward;
+            foreach (CharacterActor player in players)
+            {
+                int id = player.PlayerId.Value;
+                var puppet = player.GetComponentInChildren<BattleBomb.Presentation.Characters.HeroPuppet>();
+                Assert.That(puppet, Is.Not.Null, $"Player {id} has no puppet.");
+                Assert.That(puppet.WeaponTip, Is.Not.Null, "The puppet does not expose its weapon tip.");
+                float facing = player.Facing == BattleBomb.Core.Movement.Facing.Left ? -1f : 1f;
+                Assert.That((puppet.WeaponTip.position.x - player.Position.x) * facing, Is.GreaterThan(0f),
+                    $"Player {id}'s sword is drawn behind them.");
+                foreach (Renderer card in puppet.GetComponentsInChildren<Renderer>())
+                {
+                    Assert.That(Vector3.Dot(card.transform.forward, view), Is.GreaterThan(0f),
+                        $"Player {id}'s {card.name} is turned away from the camera.");
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator A_remote_player_two_walks_the_fixture_chapter_to_its_end()
         {
             yield return PushBothRight(() => _runner.StageIndex == 1, 5000, "stage two, through the airlock");

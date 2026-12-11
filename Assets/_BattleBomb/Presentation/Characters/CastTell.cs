@@ -12,7 +12,9 @@ namespace BattleBomb.Presentation.Characters
     /// puff, drawn in the element's own colour so a new element looks like itself with no code
     /// change (D38). Shapes only — the real art arrives with the roster. A signature line whose
     /// element has drawn art among this object's children (<see cref="LineEruptionFx"/>) is drawn
-    /// with that instead. Observational: it reads the actor's combat state and never writes a thing.
+    /// with that instead, and one whose element is drawn as a wave riding its bolt
+    /// (<see cref="SpikeWaveFx"/>) is left to the wave. Observational: it reads the actor's combat
+    /// state and never writes a thing.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CastTell : MonoBehaviour
@@ -36,6 +38,7 @@ namespace BattleBomb.Presentation.Characters
         private MaterialPropertyBlock _block;
         private Material _material;
         private LineEruptionFx[] _lines;
+        private SpikeWaveFx[] _waves;
 
         private void OnEnable()
         {
@@ -46,6 +49,7 @@ namespace BattleBomb.Presentation.Characters
 
             _block = new MaterialPropertyBlock();
             _lines = GetComponentsInChildren<LineEruptionFx>(true);
+            _waves = GetComponentsInChildren<SpikeWaveFx>(true);
             if (_driver != null)
             {
                 _driver.Stepped += OnStepped;
@@ -86,6 +90,11 @@ namespace BattleBomb.Presentation.Characters
 
         private void Spawn(CharacterActor player, MagicCastKind kind)
         {
+            if (kind == MagicCastKind.Splash && DrawnAsAWave(player))
+            {
+                return;
+            }
+
             AttackTuning cast = player.CurrentCastTuning;
             LineEruptionFx line = kind == MagicCastKind.Splash && !cast.IsRadial ? LineFor(player) : null;
             if (line != null)
@@ -147,6 +156,19 @@ namespace BattleBomb.Presentation.Characters
             }
 
             return null;
+        }
+
+        private bool DrawnAsAWave(CharacterActor player)
+        {
+            for (int i = 0; i < _waves.Length; i++)
+            {
+                if (_waves[i] != null && _waves[i].Draws(player.Element))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void LateUpdate()

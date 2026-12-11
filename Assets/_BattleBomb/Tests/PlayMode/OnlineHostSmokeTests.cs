@@ -1,10 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
@@ -588,6 +591,191 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(furthest, Is.InRange(reach - 0.5f, reach),
                 $"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
             yield return Steps(45);
+        }
+
+        [UnityTest]
+        public IEnumerator Ices_wave_runs_spikes_along_the_ground_to_its_hit_and_bursts_there()
+        {
+            yield return Steps(4);
+            TrainingDummy dummy = null;
+            foreach (TrainingDummy candidate in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
+            {
+                if (dummy == null || Mathf.Abs(candidate.Position.x - 11f) < Mathf.Abs(dummy.Position.x - 11f))
+                {
+                    dummy = candidate;
+                }
+            }
+
+            Assert.That(dummy, Is.Not.Null, "Stage one has no dummy for the wave to hit.");
+            var made = new List<CharacterDefinition> { MakeIce(_host), MakeIce(_guestBody) };
+            try
+            {
+                yield return CastAndCheckIceWave(_host, _guestBody, dummy,
+                    () => _hostInput.Set(Vector2.zero, CommandButtons.Magic), () => _hostInput.Release());
+                yield return CastAndCheckIceWave(_guestBody, _host, dummy,
+                    () => _guest.Held = CommandButtons.Magic, () => _guest.Held = CommandButtons.None);
+            }
+            finally
+            {
+                foreach (CharacterDefinition definition in made)
+                {
+                    Object.Destroy(definition);
+                }
+            }
+        }
+
+        /// <summary>One player casts Ice's bolt at a dummy five and a half units down their lane, and the
+        /// wave is checked beat by beat: spikes behind the edge, growing toward the dummy, with smaller
+        /// ones fanned at the sides and no ball drawn; at the hit a cluster, pale cracks and chunks; then
+        /// the melt into shards and the snow that lingers.</summary>
+        private IEnumerator CastAndCheckIceWave(
+            CharacterActor caster, CharacterActor other, TrainingDummy dummy, System.Action press, System.Action release)
+        {
+            int id = caster.PlayerId.Value;
+            var wave = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.SpikeWaveFx>();
+            Assert.That(wave, Is.Not.Null, "The scene has nothing to draw Ice's wave with.");
+            Assert.That(wave.Draws(caster.Element), Is.True, $"Nothing draws Player {id}'s ice wave.");
+            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
+            var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
+            foreach (ParticleSystem part in wave.GetComponentsInChildren<ParticleSystem>())
+            {
+                part.Clear();
+            }
+
+            float lane = dummy.Position.z;
+            Place(caster, new Vector3(dummy.Position.x - 5.5f, 0f, lane));
+            Place(other, new Vector3(dummy.Position.x - 7f, 0f, lane + 3f));
+            yield return Steps(2);
+            Assert.That(caster.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Right), $"Player {id} is not facing the dummy.");
+
+            HitEvent? landed = null;
+            void Record(HitEvent hit)
+            {
+                if (hit.Attacker == caster && hit.Target == dummy)
+                {
+                    landed = hit;
+                }
+            }
+
+            _driver.HitLanded += Record;
+            try
+            {
+                press();
+                yield return Until(() => BoltOf(caster) != null, $"Player {id}'s cast never loosed its bolt");
+                release();
+                float from = caster.Position.x;
+                Assert.That(tells.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
+                    $"Player {id}'s ice cast was drawn as the placeholder box as well.");
+
+                var spikes = new List<ParticleSystem.Particle>();
+                int mostSides = 0;
+                for (int guard = 0; guard < FrameCeiling && landed == null && BoltOf(caster) != null; guard++)
+                {
+                    Assert.That(System.Array.Exists(balls.GetComponentsInChildren<MeshRenderer>(), drawn => drawn.name.StartsWith("Bolt")),
+                        Is.False, $"Player {id}'s ice bolt was drawn as a ball as well as a wave.");
+                    ProjectileState bolt = BoltOf(caster).Value;
+                    float edge = bolt.Position.x + bolt.Velocity.x * _driver.Alpha * _driver.StepDuration;
+                    spikes = Alive(Part(wave, "Spikes"));
+                    foreach (ParticleSystem.Particle spike in spikes)
+                    {
+                        Assert.That(spike.position.y, Is.EqualTo(0f).Within(0.05f), $"Player {id}'s spike is not on the ground.");
+                        Assert.That(spike.position.z, Is.EqualTo(lane).Within(0.6f), $"Player {id}'s spike left their lane.");
+                        Assert.That(spike.position.x, Is.InRange(from - 0.1f, edge + 0.3f),
+                            $"Player {id}'s spike at {spike.position.x:F2} is not between them ({from:F2}) and the edge ({edge:F2}).");
+                    }
+
+                    mostSides = Mathf.Max(mostSides, Alive(Part(wave, "SideSpikes")).Count);
+                    yield return null;
+                }
+
+                yield return Until(() => landed != null, $"Player {id}'s bolt never hit the dummy");
+                Assert.That(spikes.Count, Is.GreaterThanOrEqualTo(5), $"Player {id}'s wave popped only {spikes.Count} spikes.");
+                Assert.That(mostSides, Is.GreaterThanOrEqualTo(2), $"Player {id}'s wave fanned only {mostSides} side spikes.");
+                spikes.Sort((a, b) => a.position.x.CompareTo(b.position.x));
+                Assert.That(spikes[spikes.Count - 1].startSize3D.y, Is.GreaterThan(1.5f * spikes[0].startSize3D.y),
+                    $"Player {id}'s spikes do not grow toward the dummy: {spikes[0].startSize3D.y:F2} by them, {spikes[spikes.Count - 1].startSize3D.y:F2} by the dummy.");
+
+                float hitX = landed.Value.Position.x;
+                yield return Steps(3);
+                Assert.That(Alive(Part(wave, "Cluster")).Exists(c => Mathf.Abs(c.position.x - hitX) < 0.6f), Is.True,
+                    $"Player {id}'s wave burst no cluster at its hit.");
+                Assert.That(Alive(Part(wave, "Cracks")).Exists(c => Mathf.Abs(c.position.x - hitX) < 0.8f && c.position.y < 0.05f), Is.True,
+                    $"Player {id}'s wave cracked no ground at its hit.");
+                Assert.That(Alive(Part(wave, "Chunks")).Count, Is.GreaterThanOrEqualTo(3), $"Player {id}'s hit kicked up no chunks.");
+
+                int mostShards = 0;
+                int mostSnow = 0;
+                for (int step = 0; step < 90; step += 3)
+                {
+                    yield return Steps(3);
+                    mostShards = Mathf.Max(mostShards, Alive(Part(wave, "Shards")).Count);
+                    mostSnow = Mathf.Max(mostSnow, Alive(Part(wave, "Snow")).Count);
+                }
+
+                Assert.That(mostShards, Is.GreaterThanOrEqualTo(3), $"Player {id}'s spikes never broke into shards.");
+                Assert.That(mostSnow, Is.GreaterThanOrEqualTo(3), $"No snow lingered after Player {id}'s wave.");
+                yield return Steps(150);
+                foreach (ParticleSystem part in wave.GetComponentsInChildren<ParticleSystem>())
+                {
+                    Assert.That(part.particleCount, Is.Zero, $"Player {id}'s wave left {part.name} behind for good.");
+                }
+            }
+            finally
+            {
+                _driver.HitLanded -= Record;
+            }
+        }
+
+        /// <summary>A copy of the player's character whose element is Ice, worn from now on.</summary>
+        private static CharacterDefinition MakeIce(CharacterActor player)
+        {
+            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var worn = (CharacterDefinition)typeof(CharacterActor).GetField("_definition", Hidden).GetValue(player);
+            ElementDefinition ice = System.Array.Find(
+                Resources.FindObjectsOfTypeAll<ElementDefinition>(), element => element.name == "Ice");
+            Assert.That(ice, Is.Not.Null, "Ice's element is not loaded.");
+            CharacterDefinition copy = Object.Instantiate(worn);
+            typeof(CharacterDefinition).GetField("_element", Hidden).SetValue(copy, ice);
+            typeof(CharacterActor).GetMethod("SetDefinition", Hidden).Invoke(player, new object[] { copy });
+            Assert.That(player.Element, Is.EqualTo(ice.Id), "The player did not take Ice on.");
+            return copy;
+        }
+
+        private static void Place(CharacterActor player, Vector3 at) =>
+            typeof(CharacterActor).GetMethod("PlaceAt", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(player, new object[] { at });
+
+        private ProjectileState? BoltOf(CharacterActor caster)
+        {
+            foreach (ProjectileState projectile in _driver.Projectiles)
+            {
+                if (projectile.OwnerPlayerId == caster.PlayerId.Value && projectile.Element == caster.Element)
+                {
+                    return projectile;
+                }
+            }
+
+            return null;
+        }
+
+        private static ParticleSystem Part(Component wave, string name)
+        {
+            Transform part = wave.transform.Find(name);
+            Assert.That(part, Is.Not.Null, $"The ice wave has no {name}.");
+            return part.GetComponent<ParticleSystem>();
+        }
+
+        private static List<ParticleSystem.Particle> Alive(ParticleSystem system)
+        {
+            var buffer = new ParticleSystem.Particle[system.main.maxParticles];
+            int alive = system.GetParticles(buffer);
+            var particles = new List<ParticleSystem.Particle>(alive);
+            for (int i = 0; i < alive; i++)
+            {
+                particles.Add(buffer[i]);
+            }
+
+            return particles;
         }
 
         [UnityTest]

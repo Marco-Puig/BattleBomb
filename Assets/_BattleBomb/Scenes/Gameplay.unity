@@ -469,6 +469,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 703429011}
+  - {fileID: 1401119894}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &869505447
@@ -716,6 +717,68 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b71a7486b8988741b33c4c83e202b71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Characters.CharacterActor
+--- !u!1001 &1401119893
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 868317174}
+    m_Modifications:
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6271755460168757423, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+      propertyPath: m_Name
+      value: IceWave
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+--- !u!4 &1401119894 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 615096679568003218, guid: 2f6a6bc7452673d4cb3af24550eb2d0d, type: 3}
+  m_PrefabInstance: {fileID: 1401119893}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1619851940
 GameObject:
   m_ObjectHideFlags: 0

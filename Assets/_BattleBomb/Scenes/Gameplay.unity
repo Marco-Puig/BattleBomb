@@ -832,7 +832,7 @@ MonoBehaviour:
   _camera: {fileID: 1778134441}
   _damping: 0.15
   _offsetDirection: {x: 0, y: 0.45, z: -1}
-  _baseDistance: 14
+  _baseDistance: 10
   _minDistance: 10
   _maxDistance: 22
   _comfortWidth: 8

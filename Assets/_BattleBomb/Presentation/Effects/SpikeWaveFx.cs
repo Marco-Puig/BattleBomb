@@ -12,8 +12,9 @@ namespace BattleBomb.Presentation.Effects
     /// beats). The simulation's bolt is the wave's leading edge: sparkles gather in the hand through
     /// the windup and burst out on the cast; spikes pop up behind the edge as it travels, bigger the
     /// nearer it is to the target ahead in its lane, with smaller ones fanned at the sides; the hit
-    /// nearest the edge bursts a cluster, tall enough to reach a target off the ground, with pale
-    /// cracks and kicked-up chunks; everything melts from the top and breaks into shards, and snow,
+    /// nearest the edge builds a cluster up in stages, tall enough to reach a target off the ground,
+    /// with pale cracks spreading from it and kicked-up chunks; everything melts from the top and
+    /// breaks into shards, and snow,
     /// mist and sparkles linger. The flash and shake stay ImpactFx's, on a crit only. Which element it
     /// draws is authored on the prefab. It reads only replicated state, the projectile list, the
     /// players and the hit event, so a guest draws it too.
@@ -58,6 +59,9 @@ namespace BattleBomb.Presentation.Effects
         [Tooltip("The cluster's drawing's height at the hit; it erupts that much taller again for a target off the ground.")]
         [SerializeField] private float _clusterHeight = 2.8f;
 
+        [Tooltip("Seconds between the cluster's stages: a small piece, a bigger one, then the whole.")]
+        [SerializeField] private float _clusterStage = 0.08f;
+
         [Tooltip("Seconds after a spike, and after the cluster, pops that it breaks into shards.")]
         [SerializeField] private float _spikeBreaks = 0.5f;
         [SerializeField] private float _clusterBreaks = 0.75f;
@@ -71,6 +75,7 @@ namespace BattleBomb.Presentation.Effects
 
         private readonly List<Wave> _waves = new List<Wave>();
         private readonly List<Breakup> _breakups = new List<Breakup>();
+        private readonly List<Stage> _stages = new List<Stage>();
 
         private sealed class Wave
         {
@@ -90,6 +95,13 @@ namespace BattleBomb.Presentation.Effects
             public int Shards;
             public float Due;
             public bool Lingers;
+        }
+
+        private struct Stage
+        {
+            public Vector3 At;
+            public Vector3 Size;
+            public float Due;
         }
 
         public bool Draws(ElementId element) => _element != null && _element.Id == element;
@@ -119,6 +131,7 @@ namespace BattleBomb.Presentation.Effects
 
             _waves.Clear();
             _breakups.Clear();
+            _stages.Clear();
         }
 
         private void LateUpdate()
@@ -131,6 +144,7 @@ namespace BattleBomb.Presentation.Effects
             float now = Time.time;
             Gather();
             Follow(now);
+            Build(now);
             BreakUp(now);
         }
 
@@ -367,12 +381,9 @@ namespace BattleBomb.Presentation.Effects
             var ground = new Vector3(at.x, 0f, at.z);
             float height = _clusterHeight + Mathf.Max(0f, at.y);
             Vector3 front = ground + new Vector3(0f, 0f, -0.25f);
-            _cluster.Emit(new ParticleSystem.EmitParams
-            {
-                position = front,
-                startSize3D = new Vector3(height * 2f, height, 1f),
-                applyShapeToPosition = false,
-            }, 1);
+            _stages.Add(new Stage { At = front + new Vector3(-0.35f, 0f, 0.06f), Size = new Vector3(height * 1.1f, height * 0.55f, 1f), Due = now });
+            _stages.Add(new Stage { At = front + new Vector3(0.4f, 0f, 0.03f), Size = new Vector3(height * 1.5f, height * 0.75f, 1f), Due = now + _clusterStage });
+            _stages.Add(new Stage { At = front, Size = new Vector3(height * 2f, height, 1f), Due = now + 2f * _clusterStage });
             _cracks.Emit(new ParticleSystem.EmitParams
             {
                 position = ground + Vector3.up * 0.015f,
@@ -402,6 +413,26 @@ namespace BattleBomb.Presentation.Effects
             }
 
             _breakups.Add(new Breakup { At = front, Height = height, Shards = 7, Due = now + _clusterBreaks, Lingers = true });
+        }
+
+        /// <summary>Beat 6's cluster, a stage at a time: each piece erupts as it comes due.</summary>
+        private void Build(float now)
+        {
+            for (int i = _stages.Count - 1; i >= 0; i--)
+            {
+                if (_stages[i].Due > now)
+                {
+                    continue;
+                }
+
+                _cluster.Emit(new ParticleSystem.EmitParams
+                {
+                    position = _stages[i].At,
+                    startSize3D = _stages[i].Size,
+                    applyShapeToPosition = false,
+                }, 1);
+                _stages.RemoveAt(i);
+            }
         }
 
         /// <summary>Beats 7 and 8: each spike, melting, breaks into shards; the cluster leaves snow, mist and sparkles.</summary>

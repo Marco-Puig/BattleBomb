@@ -146,11 +146,23 @@ DONE's paths, red-first, two players, tavern shots at the game camera:
   straight behind the head). Red: mutation run 7 expected failures; PlayMode old pose 0.76 tall/wide. Tests SwingKindTests (8),
   SwingStrokeTests (8), SlashArcTests +4, PlayMode A_lights_trail_is_flat_and_a_heavys_is_tall (host + guest; heavy > 0.6 and > 3x the
   player's own light). EditMode 914/914, PlayMode 153/153; stills p3-*.png + p3-sheet.png; backup drafts/overnight-2026-12-04/P3.
-  Next after COMMITTED: P4.
+  **P3 COMMITTED (7e0c6c6).**
 - **P4, living magic:** a shared, mobile-viable living-sprite piece. Fire: the line grows over 0.25–0.3 s; each flame lives 0.6–0.8 s, cycles
   tongues a/b/c every 0.05–0.08 s with flips, sway and jitter, then dies into embers; fire-flame-burst at the hand. Ice: spikes erupt
   0→1.15→1 in 0.1 s, staggered; the crack is revealed outward; the cluster builds in stages; shards tumble; puffs and snowflakes move.
   No bloom. Frames: p4-fire-NN.png and p4-ice-NN.png (about 8 at 30 fps). If a flame still reads stiff, say so (plan B is an Art loop sheet).
+  **DONE sent:** Presentation/Effects/LivingSprite.shader (BattleBomb/LivingSprite: unlit, alpha blend, one texture sample; all motion in the
+  vertex stage from particle Center/StableRandom/AgePercent streams: frame strip at a per-particle rate with random mirror, rooted or drifting
+  sway, scale jitter, decaying shake, tumble; a fragment reveal from the middle out). CastFxBuilder.Living makes the materials and sets the
+  streams; TongueStrip packs tongues a/b/c base-aligned into Data/Materials/Effects/Cast/fire-tongues__strip.png. Fire: _runSeconds 0.28,
+  tongues and beds 0.6-0.8 s (rise from 0, burn rooted, die to 0.15), tongues cycle at 12.5-20 fps; embers rise (gravity -0.08) from each
+  flame every ~0.09 s while it burns plus 3 as it dies; Burst system (fire-flame-burst) at the hand on Play. Ice: spikes 0->1.15@0.09->1@0.155
+  of 0.65 s (~0.1 s) with shake, side spikes 0.08 later; crack reveal 0.25 of 1.6 s; cluster in 3 stages 0.08 s apart; chunks/shards
+  tumble; frost eases out and drifts; snow sways. Red tests: Fires_line (run 0.08 s, life 0.54-0.63, 0 of 21 embers rising, no burst),
+  A_burning_flame_keeps_changing_while_the_line_holds_still (0 of 1641 pixels changed), Ices_wave (cluster 1/1, crack 62->164 px).
+  EditMode 914/914, PlayMode 153/154 then the one failure (A_sale_throws_coins..., coins moved 0.135 < 0.2) passed alone and in its fixture
+  22/22: a timing flake, not P4. Frames docs/art/pilot/p4-fire-01..08 (0.10-0.33 s), p4-ice-01..08 (0.33-0.57 s), p4-fire-sheet,
+  p4-ice-sheet; backup drafts/overnight-2026-12-04/P4.
 - **P5, only if P4 goes well:** Earth's and Air's signature casts the same way (ArtSource/effects/earth and air). Send a one-line plan first.
 On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then resume the queue above.
 *(History below this line is the night's working notes, kept for reference.)*

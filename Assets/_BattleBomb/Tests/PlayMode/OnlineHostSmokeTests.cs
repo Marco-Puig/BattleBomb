@@ -672,25 +672,161 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(firstWindup, Is.LessThan(0.25f), $"Player {id}'s windup did not start at its beginning.");
             Assert.That(lastWindup, Is.GreaterThan(0.75f), $"Player {id}'s windup never neared its release.");
 
-            yield return Steps(12);
-            Assert.That(tells.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
-                $"Player {id}'s fire line was drawn as the placeholder box as well.");
+            float released = Time.time;
+            Vector3 feet = player.Position;
+            ParticleSystem burst = line.transform.Find("Burst")?.GetComponent<ParticleSystem>();
+            ParticleSystem embers = line.transform.Find("Embers").GetComponent<ParticleSystem>();
             var drawn = new ParticleSystem.Particle[tongues.main.maxParticles];
-            int alive = tongues.GetParticles(drawn);
-            Assert.That(alive, Is.GreaterThanOrEqualTo(5), $"Player {id}'s line erupted only {alive} tongues.");
+            int most = 0;
             float nearest = float.MaxValue;
             float furthest = float.MinValue;
-            for (int i = 0; i < alive; i++)
+            float firstFlame = -1f;
+            float lastFlame = -1f;
+            float shortest = float.MaxValue;
+            float longest = 0f;
+            bool burstInHand = false;
+            for (int guard = 0; guard < LoadFrameCeiling && Time.time - released < 0.6f; guard++)
             {
-                float forward = (drawn[i].position.x - from) * facing;
-                nearest = Mathf.Min(nearest, forward);
-                furthest = Mathf.Max(furthest, forward);
+                yield return null;
+                float since = Time.time - released;
+                int alive = tongues.GetParticles(drawn);
+                most = Mathf.Max(most, alive);
+                for (int i = 0; i < alive; i++)
+                {
+                    float forward = (drawn[i].position.x - from) * facing;
+                    nearest = Mathf.Min(nearest, forward);
+                    furthest = Mathf.Max(furthest, forward);
+                    shortest = Mathf.Min(shortest, drawn[i].startLifetime);
+                    longest = Mathf.Max(longest, drawn[i].startLifetime);
+                }
+
+                if (alive > 0 && firstFlame < 0f)
+                {
+                    firstFlame = since;
+                }
+
+                if (lastFlame < 0f && furthest >= reach - 0.5f)
+                {
+                    lastFlame = since;
+                }
+
+                foreach (ParticleSystem.Particle flash in burst != null ? Alive(burst) : new List<ParticleSystem.Particle>())
+                {
+                    float up = flash.position.y - feet.y;
+                    float ahead = (flash.position.x - feet.x) * facing;
+                    burstInHand |= since < 0.2f && up > 0.4f && up < 1.4f && ahead > -0.1f && ahead < 1f;
+                }
             }
 
-            Assert.That(nearest, Is.GreaterThan(0f), $"Player {id}'s line erupted behind them.");
-            Assert.That(furthest, Is.InRange(reach - 0.5f, reach),
-                $"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
-            yield return Steps(45);
+            List<ParticleSystem.Particle> sparks = Alive(embers);
+            int rising = sparks.FindAll(spark => spark.totalVelocity.y > 0f).Count;
+            var wrong = new List<string>();
+            if (tells.GetComponentsInChildren<MeshRenderer>().Length > 0)
+            {
+                wrong.Add($"Player {id}'s fire line was drawn as the placeholder box as well.");
+            }
+
+            if (most < 5)
+            {
+                wrong.Add($"Player {id}'s line erupted only {most} tongues.");
+            }
+
+            if (nearest <= 0f)
+            {
+                wrong.Add($"Player {id}'s line erupted behind them.");
+            }
+
+            if (furthest < reach - 0.5f || furthest > reach)
+            {
+                wrong.Add($"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
+            }
+
+            if (lastFlame - firstFlame < 0.2f || lastFlame - firstFlame > 0.4f)
+            {
+                wrong.Add($"Player {id}'s line ran out to its end in {lastFlame - firstFlame:F2} s, not as a wave over a quarter second.");
+            }
+
+            if (shortest < 0.599f || longest > 0.801f)
+            {
+                wrong.Add($"Player {id}'s flames each live {shortest:F2}–{longest:F2} s, not 0.6–0.8.");
+            }
+
+            if (sparks.Count < 4)
+            {
+                wrong.Add($"Player {id}'s line has only {sparks.Count} embers in the air while it burns.");
+            }
+
+            if (rising < Mathf.CeilToInt(0.75f * sparks.Count))
+            {
+                wrong.Add($"Only {rising} of the {sparks.Count} embers over Player {id}'s burning line are rising.");
+            }
+
+            if (!burstInHand)
+            {
+                wrong.Add($"Nothing burst from Player {id}'s hand as the fire left it.");
+            }
+
+            Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
+            yield return Steps(90);
+        }
+
+        /// <summary>
+        /// A burning flame is alive (Michael, 2026-12-11): with the line held still, its flames are
+        /// drawn differently from one moment to the next, cycling their drawings and swaying.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator A_burning_flame_keeps_changing_while_the_line_holds_still()
+        {
+            yield return Steps(4);
+            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
+            var line = tells.GetComponentInChildren<BattleBomb.Presentation.Effects.LineEruptionFx>();
+            ParticleSystem tongues = line.transform.Find("Tongues").GetComponent<ParticleSystem>();
+            tongues.Clear();
+            _hostInput.Set(Vector2.zero, CommandButtons.Magic);
+            yield return Until(() => _host.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash,
+                "The host's cast was never released");
+            _hostInput.Release();
+            yield return Steps(24);
+            Assert.That(tongues.particleCount, Is.GreaterThanOrEqualTo(5), "The host's line is not burning.");
+
+            tongues.Pause();
+            try
+            {
+                Transform eye = Camera.main.transform;
+                Vector3 at = eye.position;
+                Quaternion facing = eye.rotation;
+                Color[] before = DrawAlone(tongues, at, facing);
+                float from = Time.time;
+                yield return UntilFrames(() => Time.time - from >= 0.09f, "Time stood still");
+                Color[] after = DrawAlone(tongues, at, facing);
+
+                int drawn = 0;
+                int changed = 0;
+                for (int i = 0; i < before.Length; i++)
+                {
+                    if (Mathf.Max(before[i].maxColorComponent, after[i].maxColorComponent) < 0.1f)
+                    {
+                        continue;
+                    }
+
+                    drawn++;
+                    Color gap = before[i] - after[i];
+                    if (Mathf.Abs(gap.r) + Mathf.Abs(gap.g) + Mathf.Abs(gap.b) > 0.3f)
+                    {
+                        changed++;
+                    }
+                }
+
+                Assert.That(drawn, Is.GreaterThan(800), "The host's flames cover almost nothing.");
+                Assert.That(changed, Is.GreaterThan(drawn / 4),
+                    $"Only {changed} of the {drawn} pixels the flames cover changed in 0.09 s: they are drawn as stills.");
+            }
+            finally
+            {
+                tongues.Play();
+            }
+
+            yield return Steps(60);
         }
 
         [UnityTest]
@@ -711,9 +847,9 @@ namespace BattleBomb.Tests.PlayMode
             try
             {
                 yield return CastAndCheckIceWave(_host, _guestBody, dummy,
-                    () => _hostInput.Set(Vector2.zero, CommandButtons.Magic), () => _hostInput.Release());
+                    () => _hostInput.Set(Vector2.zero, CommandButtons.Magic), () => _hostInput.Release(), true);
                 yield return CastAndCheckIceWave(_guestBody, _host, dummy,
-                    () => _guest.Held = CommandButtons.Magic, () => _guest.Held = CommandButtons.None);
+                    () => _guest.Held = CommandButtons.Magic, () => _guest.Held = CommandButtons.None, false);
             }
             finally
             {
@@ -726,10 +862,11 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>One player casts Ice's bolt at a dummy five and a half units down their lane, and the
         /// wave is checked beat by beat: spikes behind the edge, growing toward the dummy, with smaller
-        /// ones fanned at the sides and no ball drawn; at the hit a cluster, pale cracks and chunks; then
-        /// the melt into shards and the snow that lingers.</summary>
-        private IEnumerator CastAndCheckIceWave(
-            CharacterActor caster, CharacterActor other, TrainingDummy dummy, System.Action press, System.Action release)
+        /// ones fanned at the sides and no ball drawn; at the hit a cluster that builds up in stages, pale
+        /// cracks that spread out from the hit, and chunks; then the melt into shards and the snow that
+        /// lingers.</summary>
+        private IEnumerator CastAndCheckIceWave(CharacterActor caster, CharacterActor other, TrainingDummy dummy,
+            System.Action press, System.Action release, bool lookAtCrack)
         {
             int id = caster.PlayerId.Value;
             var wave = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.SpikeWaveFx>();
@@ -803,17 +940,55 @@ namespace BattleBomb.Tests.PlayMode
                     $"Player {id}'s wave cracked no ground at its hit.");
                 Assert.That(Alive(Part(wave, "Chunks")).Count, Is.GreaterThanOrEqualTo(3), $"Player {id}'s hit kicked up no chunks.");
 
+                ParticleSystem cracks = Part(wave, "Cracks");
+                Transform eye = Camera.main.transform;
+                Vector3 at = eye.position;
+                Quaternion facing = eye.rotation;
+                int crackEarly = lookAtCrack ? Covered(DrawAlone(cracks, at, facing)) : 0;
+                int crackLate = -1;
+                int firstClusters = Alive(Part(wave, "Cluster")).Count;
+                int mostClusters = firstClusters;
                 int mostShards = 0;
                 int mostSnow = 0;
                 for (int step = 0; step < 90; step += 3)
                 {
                     yield return Steps(3);
+                    mostClusters = Mathf.Max(mostClusters, Alive(Part(wave, "Cluster")).Count);
                     mostShards = Mathf.Max(mostShards, Alive(Part(wave, "Shards")).Count);
                     mostSnow = Mathf.Max(mostSnow, Alive(Part(wave, "Snow")).Count);
+                    if (lookAtCrack && crackLate < 0 && step >= 27)
+                    {
+                        crackLate = Covered(DrawAlone(cracks, at, facing));
+                    }
                 }
 
-                Assert.That(mostShards, Is.GreaterThanOrEqualTo(3), $"Player {id}'s spikes never broke into shards.");
-                Assert.That(mostSnow, Is.GreaterThanOrEqualTo(3), $"No snow lingered after Player {id}'s wave.");
+                var wrong = new List<string>();
+                if (mostShards < 3)
+                {
+                    wrong.Add($"Player {id}'s spikes never broke into shards.");
+                }
+
+                if (mostSnow < 3)
+                {
+                    wrong.Add($"No snow lingered after Player {id}'s wave.");
+                }
+
+                if (firstClusters >= mostClusters || mostClusters < 3)
+                {
+                    wrong.Add($"Player {id}'s cluster stood {firstClusters} piece(s) just after the hit and {mostClusters} at most: it did not build up in stages.");
+                }
+
+                if (lookAtCrack && crackLate <= 400)
+                {
+                    wrong.Add($"Player {id}'s crack covers almost nothing.");
+                }
+
+                if (lookAtCrack && crackEarly >= crackLate / 5)
+                {
+                    wrong.Add($"Player {id}'s crack covered {crackEarly} pixels just after the hit and {crackLate} later: it appeared rather than spreading out from the hit.");
+                }
+
+                Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
                 yield return Steps(150);
                 foreach (ParticleSystem part in wave.GetComponentsInChildren<ParticleSystem>())
                 {
@@ -856,6 +1031,59 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             return null;
+        }
+
+        private const int Alone = 31;
+
+        /// <summary>One effect drawn alone, against black, from a view held fixed, so only the effect can change.</summary>
+        private static Color[] DrawAlone(Component part, Vector3 at, Quaternion facing)
+        {
+            const int Width = 960;
+            const int Height = 540;
+            int layer = part.gameObject.layer;
+            var eye = new GameObject("Drawn alone");
+            RenderTexture target = RenderTexture.GetTemporary(Width, Height, 24);
+            RenderTexture before = RenderTexture.active;
+            var read = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+            try
+            {
+                part.gameObject.layer = Alone;
+                Camera view = eye.AddComponent<Camera>();
+                view.CopyFrom(Camera.main);
+                view.transform.SetPositionAndRotation(at, facing);
+                view.cullingMask = 1 << Alone;
+                view.clearFlags = CameraClearFlags.SolidColor;
+                view.backgroundColor = Color.black;
+                view.targetTexture = target;
+                view.Render();
+                view.targetTexture = null;
+                RenderTexture.active = target;
+                read.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                read.Apply();
+                return read.GetPixels();
+            }
+            finally
+            {
+                part.gameObject.layer = layer;
+                RenderTexture.active = before;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(read);
+                Object.Destroy(eye);
+            }
+        }
+
+        private static int Covered(Color[] pixels)
+        {
+            int covered = 0;
+            foreach (Color pixel in pixels)
+            {
+                if (pixel.maxColorComponent > 0.1f)
+                {
+                    covered++;
+                }
+            }
+
+            return covered;
         }
 
         private static ParticleSystem Part(Component wave, string name)

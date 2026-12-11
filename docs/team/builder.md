@@ -58,6 +58,55 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
 **104: COMMITTED `fae4157` (2026-12-03).** Final gates: EditMode 847/847, PlayMode 136/136, live check passed (see
 "104 FINISHED" below). The board carries its deferred items (`addea7b`).
 
+**INBOX FROM THE ORCHESTRATOR (2026-12-10): read before the RESUME POINT.**
+- **Unity was closed during a week's pause.** A fresh editor clears the bridge wedge from 2026-12-04, and the modal
+  dialog is gone: Michael clicked **Save**, harmless, since Gameplay.unity's only diff is still `_baseDistance` 14 → 10.
+  Resume at N2b's gates.
+- **The real art is cut (5441b1a).** Michael delivered GPT 34–41. The Art lane's report follows; every path is under
+  `ArtSource/…/AI/`, and its Unity target is the same relative path under `Assets/_BattleBomb/Art/` (PROVENANCE §7).
+  Copy PNGs only, never a .meta. Fold these into N3 (and N5/N6/N8 where they belong) in place of the stand-ins.
+  - **Chest** (`props/chest/AI/`), every piece on 768×768:
+    - Files: chest-closed, chest-base, chest-lid-closed, chest-lid-open, chest-lock (`__ai_v1`).
+    - The chest stands bottom-centre; the closed chest is 525×498 px.
+    - Both lids share the hinge pivot (0.500, 0.523), as fractions from the bottom-left.
+    - Sort, back to front: lid-open, base, lid-closed, lock.
+    - The lock moves with the box, not the lid. It can stay visible with the lid open, because there it matches the
+      box pixel for pixel.
+    - chest-closed__ai_v0 (the frame C stand-in) goes once these are in.
+  - **Dummy** (`props/training-dummy/AI/`):
+    - training-dummy-whole, -stand and -body on 768×1024, standing bottom-centre (the whole is 627×870 px).
+    - The body's wobble pivot at the post foot is (0.505, 0.079).
+    - Sort: the body behind the stand.
+    - Straw a/b/c on 256×256, centred.
+    - Rock now moves to the post foot, as your N3 decision planned.
+  - **Barkeep** (`npcs/castle-barkeep/AI/castle-barkeep-*__ai_v1`): 19 parts on the knight's HERO_TEMPLATE §4
+    canvases and pivots. Layers per §6.
+    - Heads neutral/greet/cheer/blink: 1440×1280 (0.534, 0.142).
+    - Torso: 544×576 (0.500, 0.214).
+    - Arms front/back: 352×448 (0.504, 0.667).
+    - Hands front open/fist/grip and back open/fist/grip/cloth: 320×320 (0.522, 0.778).
+    - Legs: 320×384 (0.394, 0.573).
+    - Towel (back-piece): 512×512 (0.588, 0.871), layer 0.
+    - Apron skirt (waist-piece): 448×224 (0.455, 0.701), layer 6.
+    - Mug: 384×320 (0.30, 0.50) on the handle bar, held in the front grip hand at layer 9, under hand-front at 10.
+    - Polishing draws the back arm and hand in front of the torso.
+    - **Sheet A is being redone:** the neutral head's eyes and the drawn-on sleeve. When it lands, it re-cuts to the
+      same names, canvases and pivots, so it's a file swap.
+    - Remember the hidden step behind the bar (about 0.5 u; the bar is 1.49 u since N2).
+  - **Tavern** (`effects/tavern/AI/`), 256×256:
+    - tavern-candle-flame-a (straight), -b (bent right), tavern-dust-mote (soft).
+    - The __proc_v0 stand-ins may stay until swapped.
+  - **Coins** (`effects/coins/AI/`), 256×256: coins-coin, coins-coin-edge.
+  - **Ice** (`effects/ice/AI/`):
+    - ice-spike-a 512×1024; ice-spike-b and -c 512×512; ice-spike-cluster 1024×512; ice-ice-chunk 256×256;
+      ice-floor-crack 1024×512.
+    - The spikes are outlined; the crack is not.
+  - **Trail** (`effects/melee/AI/`):
+    - melee-slash-strip__ai_v1 (512×128 RGBA) and melee-slash-mask__ai_v1 (512×128 greyscale L).
+    - Both are bright along the bottom (leading) edge, like the __proc_v0 stand-ins, so no flip is needed.
+- **The sword** is still `weapons/sword/Hand/sword__hand_v0.png`; GPT 43 isn't in yet.
+- **Camera:** Michael hasn't picked a distance yet. Keep 10 unless told otherwise.
+
 **RESUME POINT (at compact, 2026-12-04): BLOCKED on Michael.**
 N2 is COMMITTED (8977a20). N2b is on disk but not yet sent as DONE. Unity is stuck behind a modal "Scene(s) Have Been
 Modified" dialog, so the bridge times out until he clicks. It came up because I edited Gameplay.unity and saved it in

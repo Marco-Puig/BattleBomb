@@ -46,8 +46,8 @@ address (the address changes when this app restarts).
   per-step checklists).
 - **Committed tonight:** N3 1969103, N4 c31803d, N4b e3fa0f2, N5 0826a08 (protocol 10), N6 b05197e,
   T1 a58316b, C1 e03a184 (830 deletions); Art: prompts 44–48 b7a9ac6 + the arch 55b2c42, cleanup 88edc77, records 4c81681. Builder also: N7 728170f, T2 29a1c7b.
-- **Builder:** working on N7 (Fire's cast with weight), then N8 (Ice's spike wave). Its RESUME POINT
-  in builder.md carries the queue.
+- **Builder:** the overnight queue is complete (N8 5a0ce32, N9 0161164, N11 5c1a6dd, N10 fce9ce6 after the
+  above); compacting. Next work waits on Michael's GPT 44–48, the barkeep sheet A re-cut and a sound library.
 - **Art:** idle, READY TO COMPACT. Next: Michael's GPT steps 44–48 (lip, dressing, arch, patrons as a
   decision), then the barkeep sheet A edit. One uncommitted log line in art.md rides with its next
   hand-in.

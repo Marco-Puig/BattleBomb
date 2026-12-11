@@ -9,6 +9,27 @@ Michael, going to bed:
 
 Every decision below can be undone; say the word and it goes back.
 
+## Start here (morning, 2026-12-11)
+
+**Everything planned got done, plus four more steps.** All committed and pushed. The last gates:
+EditMode 894/894 and PlayMode 150/150, every PlayMode run with two players and the online guest.
+
+1. **Look first:** `docs/art/pilot/n4b-room-b.png` (the whole tavern, the game camera),
+   `t1-room-b.png` (no grey), `t2-before-spawn.png` against `t2-spawn.png` (the start of the
+   stage, before and after), `n5-room-b-heavy.png`, `n6-trail-heavy.png`, `n7-leap-room-a.png`,
+   `n8-burst-room-a.png`, `n11-coins-sale.png`.
+2. **Then play it** with the checklists at the bottom (fast motion is yours to judge). Three
+   questions in them want your answer: the fire windup lean (too much?), the coin arc on a buy seen
+   from the front, and whether a grunt's white windup and a dying grunt's grey are easy to tell
+   apart at full speed.
+3. **Your list:**
+   - **ChatGPT steps 44–48** (`ArtSource/GPT_PROMPTS.md`, 44 is NEXT): the floor's front edge, the
+     room clutter, the entrance arch, and the two customers (47–48, only if you want them).
+   - **The barkeep sheet A edit** (open eyes, no stray sleeve), as given before.
+   - **A sound library:** the game has no sound at all yet; it's the biggest gap left (below).
+   - **The camera distance:** 10 is in; 12 is the middle option; shots in `docs/art/pilot/n2b-*`.
+   - **`origin/Redo` on GitHub:** fully merged; delete it or keep it.
+
 ## The plan for the night
 
 Why the tavern feels far off: what you played was the room with capsules in it. Your drawn chest,
@@ -27,7 +48,9 @@ closes the room in.
 | T2 | The castle carried across the whole first stage, so the start isn't a dark void (added mid-night) |
 | N7, N8 | Fire's cast with weight; Ice's spike wave (its art is ready) |
 | N9 | An emptied dummy shown with a pale wash instead of going dark (if time) |
-| N11, N10 | Coins that pop and spin on every sale at the barkeep (art already drawn); then the same pale wash for a downed knight and a dying enemy |
+| N11, N10 | Coins that pop and spin on every sale at the barkeep (art already drawn); then the same pale wash for a downed knight and a dying enemy (added at the end) |
+
+**All of it is done.** The commit list is below, step by step.
 
 ## Decisions made tonight
 
@@ -230,12 +253,28 @@ instead.
     game's own timing allows.
   - Screenshots: `docs/art/pilot/n11-coins-sale.png`, `n11-coins-purchase.png`.
 
+- fce9ce6: **N10, a downed knight and a dying enemy go pale, not dark.** EditMode 894, PlayMode 150.
+  - A downed knight lies pale grey until revived; a dying grunt or elite (and the elite's armour
+    plate) goes pale grey for its short death beat, after the killing hit's red flash. Both used to
+    read as dark holes in the floor. The same screen-pixel test guards them.
+  - Screenshots: `docs/art/pilot/n10-hero-downed.png`, `n10-enemy-dying-elite.png`,
+    `n10-enemy-dying-grunt.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**N10: down and dying** (two players, an arena with enemies)
+1. Down your partner: the knight goes pale grey on the floor, never dark. Revive them: normal colours
+   return.
+2. Kill a grunt: the last hit flashes red for an instant, then the body goes pale grey and vanishes.
+3. Kill an elite: its armour plate goes grey with the body.
+4. **A grunt winding up (white) and a grunt dying (grey): easy to tell apart at full speed?** If not,
+   the fix is the windup colour.
+5. Hit flashes on a live knight and a live enemy look as before.
 
 **N11: coins** (at the barkeep)
 1. Sell something. Coins pop off the counter and rain down in front of you, flicking thin as they

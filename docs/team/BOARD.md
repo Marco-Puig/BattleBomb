@@ -11,7 +11,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | working (overnight 2026-12-10/11) | N3 → N4 → N4b → N5 → N6 → T1 (close the room) → C1 (Assets cleanup) → N7 → N8; report `docs/team/OVERNIGHT-2026-12-10.md` | — |
+| Builder | Builder | idle, compacting (2026-12-11) | Overnight queue complete: N3–N11, T1, T2, C1 (last fce9ce6); EditMode 894, PlayMode 150 | Michael: GPT 44–48 then their cut and placement; barkeep sheet A re-cut; a sound library |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** protocol is version 10 since 0826a08 (N5: HitRecord gains HitstopSteps, one byte; the codec round-trip and handshake tests cover it) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
 | Art | Art | idle, READY TO COMPACT | Dressing prompts 44–48 committed (b7a9ac6; the entrance arch 46 in 55b2c42); cleanup 88edc77; records 4c81681 | Michael: GPT steps 44–48 (47–48 optional) and the barkeep sheet A edit |

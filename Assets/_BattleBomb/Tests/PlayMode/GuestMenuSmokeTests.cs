@@ -172,6 +172,53 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator A_sale_the_host_answers_throws_coins_on_the_guests_display_and_leaves_none()
+        {
+            // The shopkeeper is a prop the launch stage places, so the shop opens once the guest has streamed it.
+            const int ShopOpensAt = Start + 100;
+            const int SoldAt = ShopOpensAt + 40;
+            List<(int, byte[])> extra = Bags();
+            var writer = new NetWriter();
+            StageCodec.WriteLoad(writer, new LoadStageMessage(0, true, 0f, -1));
+            extra.Add((Start - LoadMargin, writer.ToArray()));
+            extra.Add((ShopOpensAt, Events(writer, ReplicatedEvent.OfScreen(1, (int)InteractionKind.Shopkeeper, true).At(ShopOpensAt))));
+            var sold = new Inventory();
+            sold.Add(Knife(), 99);
+            writer.Reset();
+            ParticipantCodec.Write(writer, 1, GuestRevision + 1, true, SaveMapper.Participant(
+                sold.Sack, new Wallet(160), new CharacterState(ElementId.None, XpLedger.Fresh, sold), withSack: true));
+            extra.Add((SoldAt, writer.ToArray()));
+            yield return Join(Recording(extra));
+            StageRunner runner = Object.FindAnyObjectByType<StageRunner>();
+            yield return AdvanceUntil(() => runner.IsStageLoaded, "The guest never streamed the launch stage.");
+            Assert.That(_guest.RenderFrame, Is.LessThan(ShopOpensAt), "The stage arrived after the shop opened, so the case proves nothing.");
+            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out InteractionKind kind) && kind == InteractionKind.Shopkeeper,
+                "The guest's shop never opened.");
+
+            Assert.That(_driver.TryGetOpenInteractable(1, out WorldInteractable shop), Is.True, "The guest's shop opened on no shopkeeper.");
+            Transform sales = shop.transform.Find("Sales");
+            Assert.That(sales, Is.Not.Null, "The guest's shopkeeper throws no coins.");
+            ParticleSystem[] coins = sales.GetComponentsInChildren<ParticleSystem>();
+            Assert.That(CoinsDrawn(coins), Is.Zero, "Coins flew before anything was sold.");
+
+            yield return AdvanceUntil(() => _driver.InventoryOf(1).Wallet.Balance == 160, "The host's answer never reached the guest.");
+            int most = 0;
+            for (float waited = 0f; waited < 0.6f; waited += Time.deltaTime)
+            {
+                yield return null;
+                most = Mathf.Max(most, CoinsDrawn(coins));
+            }
+
+            Assert.That(most, Is.GreaterThanOrEqualTo(3), "The host's answer to a sale threw no coins on the guest's display.");
+            for (float waited = 0f; waited < 3f && CoinsDrawn(coins) > 0; waited += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.That(CoinsDrawn(coins), Is.Zero, "The guest's coins are still lying around after 3 s.");
+        }
+
+        [UnityTest]
         public IEnumerator A_screen_the_host_closes_closes_on_the_guest()
         {
             var extra = ChestOpens();
@@ -598,6 +645,14 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>Both players' inventories, then the guest's chest opening.</summary>
         private static List<(int, byte[])> ChestOpens()
         {
+            List<(int, byte[])> extra = Bags();
+            extra.Add((OpenAt, Events(new NetWriter(), ReplicatedEvent.OfScreen(1, (int)InteractionKind.Chest, true).At(OpenAt))));
+            return extra;
+        }
+
+        /// <summary>Both players' inventories: the guest's two knives and 100 coins, the host's knife worn.</summary>
+        private static List<(int, byte[])> Bags()
+        {
             var extra = new List<(int, byte[])>();
             var writer = new NetWriter();
 
@@ -617,9 +672,18 @@ namespace BattleBomb.Tests.PlayMode
             writer.Reset();
             ParticipantCodec.Write(writer, 0, 3, false, host);
             extra.Add((Start + 10, writer.ToArray()));
-
-            extra.Add((OpenAt, Events(writer, ReplicatedEvent.OfScreen(1, (int)InteractionKind.Chest, true).At(OpenAt))));
             return extra;
+        }
+
+        private static int CoinsDrawn(ParticleSystem[] systems)
+        {
+            int drawn = 0;
+            for (int i = 0; i < systems.Length; i++)
+            {
+                drawn += systems[i].particleCount;
+            }
+
+            return drawn;
         }
 
         /// <summary>A launch, both players standing still in a snapshot every second step, and the extras — merged

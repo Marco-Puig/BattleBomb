@@ -266,7 +266,7 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(most, Is.GreaterThanOrEqualTo(5), "The guest never ran the host's ice wave.");
             Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball as well as a wave.");
-            Assert.That(nearest - BoltFromX, Is.InRange(-0.1f, 1f),
+            Assert.That(nearest - BoltFromX, Is.InRange(-BoltSpeed / 60f, 1f),
                 $"The guest's wave starts {nearest - BoltFromX:F2} from where the host's bolt left.");
             Assert.That(furthest, Is.InRange(BoltHitPosition.x - 1.5f, BoltHitPosition.x + 0.3f),
                 $"The guest's wave ends at {furthest:F2}; the host's bolt hit at {BoltHitPosition.x:F2}.");

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Feel;
 using BattleBomb.Gameplay.Characters;
-using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
@@ -11,8 +10,7 @@ namespace BattleBomb.Presentation.World
     /// <summary>
     /// Keeps the barkeep alive behind his bar: he breathes and polishes a mug, blinks, waves and
     /// hops to greet a player who comes within reach, and cheers and bounces when a player at his
-    /// counter buys or sells. A sale is read as the wallet changing while that player has this shop
-    /// open, which works the same for a couch seat, the host, and a guest. Observes only.
+    /// counter buys or sells, as his shop's <see cref="ShopSales"/> reports it. Observes only.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BarkeepLife : MonoBehaviour
@@ -70,9 +68,8 @@ namespace BattleBomb.Presentation.World
         [SerializeField] private Vector2 _blinkGap = new Vector2(2.5f, 5f);
 
         private readonly HashSet<int> _inReach = new HashSet<int>();
-        private readonly Dictionary<int, int> _balanceSeen = new Dictionary<int, int>();
-        private readonly List<int> _changed = new List<int>();
         private WorldInteractable _shop;
+        private ShopSales _sales;
         private Spring _lift = Spring.At(0f);
         private Spring _armBackAngle;
         private BarkeepMood _mood;
@@ -96,46 +93,31 @@ namespace BattleBomb.Presentation.World
             _polish = Random.value;
             _armBackAngle = Spring.At(_polishAngle);
             _mood = BarkeepMood.Calm(NextBlinkGap());
-            if (_driver != null)
+            _sales = _shop != null ? _shop.GetComponentInChildren<ShopSales>(true) : null;
+            if (_sales != null)
             {
-                _driver.ScreenChanged += OnScreenChanged;
+                _sales.Sold += OnSold;
             }
         }
 
         private void OnDisable()
         {
-            if (_driver != null)
+            if (_sales != null)
             {
-                _driver.ScreenChanged -= OnScreenChanged;
+                _sales.Sold -= OnSold;
             }
 
             _inReach.Clear();
-            _balanceSeen.Clear();
             _lift = Spring.At(0f);
             transform.localPosition = _restPosition;
             transform.localScale = _restScale;
             Pose(_holdAngle, _polishAngle, BarkeepFace.Neutral, false);
         }
 
-        private void OnScreenChanged(int player, InteractionKind kind, bool open)
+        private void OnSold(int player, int change)
         {
-            if (kind != InteractionKind.Shopkeeper)
-            {
-                return;
-            }
-
-            if (open && _driver.TryGetOpenInteractable(player, out WorldInteractable source) && source == _shop)
-            {
-                PlayerInventory inventory = _driver.InventoryOf(player);
-                if (inventory != null)
-                {
-                    _balanceSeen[player] = inventory.Wallet.Balance;
-                }
-            }
-            else if (!open)
-            {
-                _balanceSeen.Remove(player);
-            }
+            _lift = _lift.Kicked(_saleBounce);
+            _mood = _mood.Sold(_cheerSeconds);
         }
 
         private void LateUpdate()
@@ -146,7 +128,6 @@ namespace BattleBomb.Presentation.World
             }
 
             WatchReach();
-            WatchSales();
 
             float dt = Time.deltaTime;
             _lift = _lift.Step(0f, _stiffness, _damping, dt);
@@ -217,26 +198,6 @@ namespace BattleBomb.Presentation.World
                 {
                     _inReach.Remove(id);
                 }
-            }
-        }
-
-        private void WatchSales()
-        {
-            _changed.Clear();
-            foreach (KeyValuePair<int, int> seen in _balanceSeen)
-            {
-                PlayerInventory inventory = _driver.InventoryOf(seen.Key);
-                if (inventory != null && inventory.Wallet.Balance != seen.Value)
-                {
-                    _changed.Add(seen.Key);
-                }
-            }
-
-            for (int i = 0; i < _changed.Count; i++)
-            {
-                _balanceSeen[_changed[i]] = _driver.InventoryOf(_changed[i]).Wallet.Balance;
-                _lift = _lift.Kicked(_saleBounce);
-                _mood = _mood.Sold(_cheerSeconds);
             }
         }
     }

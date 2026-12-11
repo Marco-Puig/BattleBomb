@@ -51,6 +51,7 @@ namespace BattleBomb.Tests.PlayMode
         private StageRunner _runner;
         private CharacterActor _player;
         private PlayerInventory _bag;
+        private readonly ParticleSystem.Particle[] _coin = new ParticleSystem.Particle[128];
         private ScriptedCommandSource _input;
 
         [UnitySetUp]
@@ -352,6 +353,52 @@ namespace BattleBomb.Tests.PlayMode
             _driver.CloseScreen(one);
             Assert.That(_driver.RackFor(two), Is.EqualTo(twos), "Player 1 leaving the shop took Player 2's rack.");
             _driver.CloseScreen(two);
+        }
+
+        /// <summary>
+        /// N11: a sale throws coins from the shopkeeper's counter to the player, a purchase throws
+        /// them back, and nothing is left lying around after either. Read off the drawn coins, the
+        /// way a player sees them. The shop is brought to the player, since only a player within its
+        /// reach keeps its screen open.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator A_sale_throws_coins_across_the_counter_and_leaves_none_behind()
+        {
+            yield return TakeAKnife();
+            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "This needs the partner.");
+
+            WorldInteractable shop = null;
+            foreach (WorldInteractable candidate in Object.FindObjectsByType<WorldInteractable>(FindObjectsInactive.Exclude))
+            {
+                if (candidate.Kind == InteractionKind.Shopkeeper)
+                {
+                    shop = candidate;
+                }
+            }
+
+            Assert.That(shop, Is.Not.Null, "The scene has no shopkeeper.");
+            Transform sales = shop.transform.Find("Sales");
+            Assert.That(sales, Is.Not.Null, "The shopkeeper throws no coins.");
+            ParticleSystem[] coins = sales.GetComponentsInChildren<ParticleSystem>();
+            Assert.That(coins, Is.Not.Empty, "The shopkeeper's coins have nothing to draw them.");
+
+            _bag.GrantCoins(100000);
+            shop.transform.position = new Vector3(_player.Position.x + 1f, shop.transform.position.y, _player.Position.z + 0.9f);
+            int id = _player.PlayerId.Value;
+            _driver.OpenScreen(id, InteractionKind.Shopkeeper, shop);
+            yield return null;
+
+            RequestOutcome outcome = default;
+            _driver.RequestsFor(id).Send(PlayerRequest.Sell(0), answer => outcome = answer);
+            Assert.That(outcome.Ok, Is.True, $"The sale was refused: {outcome.Refusal}.");
+            yield return CoinsFly(coins, shop.Position, _player.Position, "A sale's coins");
+            yield return CoinsGone(coins, "a sale");
+
+            _driver.RequestsFor(id).Send(PlayerRequest.Buy(0), answer => outcome = answer);
+            Assert.That(outcome.Ok, Is.True, $"The purchase was refused: {outcome.Refusal}.");
+            yield return CoinsFly(coins, _player.Position, shop.Position, "A purchase's coins");
+            yield return CoinsGone(coins, "a purchase");
+            _driver.CloseScreen(id);
         }
 
         [UnityTest]
@@ -705,6 +752,75 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _bag.Inventory.SlotsUsed > before, "the knife was never taken");
             Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(1),
                 "The sack did not start empty, so the knife is not the only item in cell 0.");
+        }
+
+        /// <summary>Waits for a burst, then checks its coins travel from one end of the counter toward the other.</summary>
+        private IEnumerator CoinsFly(ParticleSystem[] coins, Vector3 from, Vector3 to, string what)
+        {
+            Vector3 start = Vector3.zero;
+            for (float waited = 0f; waited < 0.5f && !MeanCoin(coins, out start); waited += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            int thrown = CoinsDrawn(coins);
+            for (float waited = 0f; waited < 0.45f; waited += Time.deltaTime)
+            {
+                yield return null;
+                thrown = Mathf.Max(thrown, CoinsDrawn(coins));
+            }
+
+            Assert.That(thrown, Is.GreaterThanOrEqualTo(3), $"{what} drew at most {thrown} coins at once.");
+            Assert.That(MeanCoin(coins, out Vector3 later), Is.True, $"{what} were gone within 0.45 s.");
+            Vector3 way = to - from;
+            way.y = 0f;
+            Vector3 moved = later - start;
+            moved.y = 0f;
+            Assert.That(Vector3.Dot(moved, way.normalized), Is.GreaterThan(0.2f),
+                $"{what} did not fly from {from} toward {to}: they moved {moved}.");
+        }
+
+        private IEnumerator CoinsGone(ParticleSystem[] coins, string what)
+        {
+            for (float waited = 0f; waited < 3f && CoinsDrawn(coins) > 0; waited += Time.deltaTime)
+            {
+                yield return null;
+            }
+
+            Assert.That(CoinsDrawn(coins), Is.Zero, $"{CoinsDrawn(coins)} of {what}'s coins are still lying around after 3 s.");
+        }
+
+        private static int CoinsDrawn(ParticleSystem[] coins)
+        {
+            int drawn = 0;
+            foreach (ParticleSystem system in coins)
+            {
+                drawn += system.particleCount;
+            }
+
+            return drawn;
+        }
+
+        private bool MeanCoin(ParticleSystem[] coins, out Vector3 mean)
+        {
+            mean = Vector3.zero;
+            int drawn = 0;
+            foreach (ParticleSystem system in coins)
+            {
+                int count = system.GetParticles(_coin);
+                for (int i = 0; i < count; i++)
+                {
+                    mean += _coin[i].position;
+                    drawn++;
+                }
+            }
+
+            if (drawn > 0)
+            {
+                mean /= drawn;
+            }
+
+            return drawn > 0;
         }
 
         private static Button FindCloseButton()

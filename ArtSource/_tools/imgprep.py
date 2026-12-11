@@ -10,6 +10,18 @@ def brightness(rgb):
     return (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) * 100
 
 
+def snap_alpha(a, clear=3, solid=250):
+    # Lossy WebP leaves solid paint at alpha 252-254 and specks of 1-3 across the empty background,
+    # and both survive a conversion to PNG. Snaps them back to 255 and 0; true soft edges, in
+    # between, are kept. Returns the image and how many pixels changed.
+    out = a.copy()
+    alpha = out[..., 3]
+    changed = int(((alpha > 0) & (alpha <= clear)).sum() + ((alpha >= solid) & (alpha < 255)).sum())
+    alpha[alpha <= clear] = 0
+    alpha[alpha >= solid] = 255
+    return out, changed
+
+
 def seamless(a, axis, b=None):
     n = a.shape[axis]
     b = b or int(n * BAND)
@@ -77,3 +89,19 @@ def level_floor(a, max_p95=84.0):
 def floor_report(a):
     l = brightness(a)
     return l.mean(), np.percentile(l, 5), np.percentile(l, 95), l.min()
+
+
+if __name__ == '__main__':
+    # python ArtSource/_tools/imgprep.py snap-alpha <png>...   fix sheets converted from WebP, in place
+    import sys
+    from PIL import Image
+    if sys.argv[1:2] != ['snap-alpha']:
+        raise SystemExit('usage: imgprep.py snap-alpha <png>...')
+    for path in sys.argv[2:]:
+        img = Image.open(path)
+        if img.mode != 'RGBA':
+            print('%s: no alpha, left alone' % path)
+            continue
+        fixed, changed = snap_alpha(np.array(img))
+        Image.fromarray(fixed).save(path)
+        print('%s: %d pixels snapped' % (path, changed))

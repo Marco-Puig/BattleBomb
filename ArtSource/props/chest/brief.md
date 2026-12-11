@@ -36,8 +36,14 @@ plus either lid, placed at the same spot, make the whole chest.
 - The chest stands on the bottom centre of the canvas, which is its pivot.
 - The two lids share a second pivot at the hinge: the middle of the box's top back edge. The cut
   reports it as a fraction of the canvas.
-- Files: `AI/chest-<piece>__ai_v1.png`, where the piece is `closed`, `base`, `lid-closed` or
-  `lid-open`.
+- Files: `AI/chest-<piece>__ai_v1.png`, where the piece is `closed`, `base`, `lid-closed`,
+  `lid-open` or `lock`.
+- **The lock** (added 2026-12-10, when the sheet came in): the drawn lock plate sits on the box
+  but reaches up over the closed lid's lower band, so a lid drawn in front of the box hid the
+  plate's top half. The cut finds the part of the box that matches the whole chest where the
+  closed lid doesn't, near the middle, and saves it as `lock`, on the same canvas and spot. It is
+  drawn in front of the closed lid. With the lid open the box shows the whole plate itself, so
+  the lock can stay on or be hidden.
 - **How it is cut** (ready 2026-12-03, tested on made-up sheets): save the sheet as
   `AI/_raw/chest.png`, then run `python ArtSource/cut_sheets.py props/chest`.
   - All four pieces are scaled to the closed chest's width. The closed chest fills about 70% of the
@@ -46,7 +52,8 @@ plus either lid, placed at the same spot, make the whole chest.
     cut prints how well they match (1.00 is exact); below 0.85 it says to check the preview.
   - The hinge is the box's back top edge, measured near its sides, where the coins can't reach.
     The open lid stands on it, overlapping it by a hair so no gap shows.
-  - **Sort order:** the open lid goes behind the box, and the closed lid in front of it.
+  - **Sort order:** the open lid goes behind the box, the closed lid in front of it, and the
+    lock in front of both.
   - Preview: `AI/_raw/chest-preview.png` shows the closed chest, the box with the closed lid, and
     the box with the open lid, with the hinge marked.
 

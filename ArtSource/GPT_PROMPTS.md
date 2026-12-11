@@ -5,10 +5,10 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 33 of 50. Next: step 34, Chest sheet (landscape 1536×1024)** (Tavern polish (morning batch)).
+**Done: 41 of 50. Next: step 42, Wall extension (landscape 1536×1024)** (Tavern polish (morning batch)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
-ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-04.
+ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-10.
 
 - ✓ 1. SF1: the character style (the one that matters most)
 - ✓ 2. SF2: the same style in action
@@ -43,15 +43,15 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 31. Furniture sheet A (landscape 1536×1024)
 - ✓ 32. Furniture sheet B (landscape 1536×1024)
 - ✓ 33. Door frames (square 1024×1024)
-- ▶ 34. Chest sheet (landscape 1536×1024)
--   35. Training dummy sheet (landscape 1536×1024)
--   36. Barkeep sheet A: the 8 base parts (portrait 1024×1536)
--   37. Barkeep sheet B: the 7 variants (portrait 1024×1536)
--   38. Barkeep sheet C: the towel, the apron skirt, the mug and the cloth (landscape 1536×1024)
--   39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
--   40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
--   41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
--   42. Wall extension (landscape 1536×1024)
+- ✓ 34. Chest sheet (landscape 1536×1024)
+- ✓ 35. Training dummy sheet (landscape 1536×1024)
+- ✓ 36. Barkeep sheet A: the 8 base parts (portrait 1024×1536)
+- ✓ 37. Barkeep sheet B: the 7 variants (portrait 1024×1536)
+- ✓ 38. Barkeep sheet C: the towel, the apron skirt, the mug and the cloth (landscape 1536×1024)
+- ✓ 39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
+- ✓ 40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
+- ✓ 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
+- ▶ 42. Wall extension (landscape 1536×1024)
 -   43. The sword (portrait 1024×1536)
 -   44. Title theme (`music/title-theme`)
 -   45. Checkpoint room (`music/checkpoint-room`)
@@ -996,10 +996,10 @@ watermark, no border.
 
 *Polish the tavern now, trim later (Michael, 2026-12-03). The chest, the dummy and the barkeep come first, because their animation waits on them. Run the three barkeep sheets in one chat.*
 
-### ▶ NEXT: 34. Chest sheet (landscape 1536×1024)
+### ✓ 34. Chest sheet (landscape 1536×1024)
 
 - **Attach:** (1) the chest's stand-in, `ArtSource/props/chest/AI/chest-closed__ai_v0.png` (a close-up cut from frame C); (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
-- **Save as:** `chest.png` in `ArtSource/_raw/`
+- **Save as:** `chest.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/props/chest/brief.md`
 
 ```
@@ -1034,10 +1034,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
-### 35. Training dummy sheet (landscape 1536×1024)
+### ✓ 35. Training dummy sheet (landscape 1536×1024)
 
 - **Attach:** (1) the dummy's stand-in, `ArtSource/props/training-dummy/AI/training-dummy-framecut__ai_v0.png` (a close-up cut from frame C); (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
-- **Save as:** `dummy.png` in `ArtSource/_raw/`
+- **Save as:** `dummy.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/props/training-dummy/brief.md`
 
 ```
@@ -1069,10 +1069,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
-### 36. Barkeep sheet A: the 8 base parts (portrait 1024×1536)
+### ✓ 36. Barkeep sheet A: the 8 base parts (portrait 1024×1536)
 
 - **Attach:** (1) his stand-in, `ArtSource/npcs/castle-barkeep/AI/castle-barkeep-framecut__ai_v0.png` (his look, cut from frame C); (2) the knight's parts sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come apart, and their sizes); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`
-- **Save as:** `barkeep-a.png` in `ArtSource/_raw/`
+- **Save as:** `barkeep-a.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
 
 ```
@@ -1121,10 +1121,10 @@ visible, every part whole with a clear margin, nothing cropped, no text, no labe
 no border.
 ```
 
-### 37. Barkeep sheet B: the 7 variants (portrait 1024×1536)
+### ✓ 37. Barkeep sheet B: the 7 variants (portrait 1024×1536)
 
 - **Attach:** (1) your approved barkeep sheet A; (2) the knight's variants sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Use the same chat as sheet A.
-- **Save as:** `barkeep-b.png` in `ArtSource/_raw/`
+- **Save as:** `barkeep-b.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
 
 ```
@@ -1164,10 +1164,10 @@ visible, every part whole with a clear margin, nothing cropped, no text, no labe
 no border.
 ```
 
-### 38. Barkeep sheet C: the towel, the apron skirt, the mug and the cloth (landscape 1536×1024)
+### ✓ 38. Barkeep sheet C: the towel, the apron skirt, the mug and the cloth (landscape 1536×1024)
 
 - **Attach:** your approved barkeep sheet A. Use the same chat.
-- **Save as:** `barkeep-c.png` in `ArtSource/_raw/`
+- **Save as:** `barkeep-c.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
 
 ```
@@ -1202,10 +1202,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
-### 39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
+### ✓ 39. Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
 
 - **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`; (3) the candle flame stand-in, `ArtSource/effects/tavern/AI/tavern-candle-flame__proc_v0.png`
-- **Save as:** `tavern.png` in `ArtSource/_raw/`
+- **Save as:** `tavern.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1235,10 +1235,10 @@ Output: a single image, landscape 1536x1024, transparent background, no text, no
 watermark, no border.
 ```
 
-### 40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
+### ✓ 40. Sword trail: the strip and the mask (`effect/melee`, round 2, 2 textures)
 
 - **Attach:** your approved melee sheet, `ArtSource/effects/AI/_raw/melee.png` (for the colour of its slash arcs)
-- **Save as:** `trail.png` in `ArtSource/_raw/`
+- **Save as:** `trail.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1263,10 +1263,10 @@ Output: a single image, landscape 1536x1024, pure black background (not transpar
 labels, no watermark, no border.
 ```
 
-### 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
+### ✓ 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
 
 - **Attach:** (1) your approved ice sheet, `ArtSource/effects/AI/_raw/ice.png`; (2) your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`
-- **Save as:** `ice-spikes.png` in `ArtSource/_raw/`
+- **Save as:** `ice-spikes.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1293,7 +1293,7 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
-### 42. Wall extension (landscape 1536×1024)
+### ▶ NEXT: 42. Wall extension (landscape 1536×1024)
 
 - **Attach:** the back wall, `ArtSource/environments/castle-tavern/AI/castle-tavern-back-wall__ai_v1.png`
 - **Save as:** `wall-extension.png` in `ArtSource/_raw/`

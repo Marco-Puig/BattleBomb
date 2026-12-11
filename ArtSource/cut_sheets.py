@@ -124,18 +124,31 @@ def box_gap(box, y, x):
     return (dx * dx + dy * dy) ** 0.5
 
 
-def cut(sheet, cols, rows, names, rects=None):
+def gap_bounds(ink, rows):
+    # For a sheet whose drawings sit low or high in their cells: the rows are split at the middles
+    # of the widest empty horizontal bands between them, not at equal heights.
+    empty = np.nonzero(~ink.any(axis=1))[0]
+    bands = [r for r in np.split(empty, np.nonzero(np.diff(empty) > 1)[0] + 1)
+             if len(r) and r[0] > 0 and r[-1] < len(ink) - 1]
+    if len(bands) < rows - 1:
+        return None
+    return sorted((r[0] + r[-1]) / 2 for r in sorted(bands, key=len)[len(bands) - (rows - 1):])
+
+
+def cut(sheet, cols, rows, names, rects=None, gaps=False):
     rgba = np.array(Image.open(sheet).convert('RGBA'))
     h, w = rgba.shape[:2]
     ink = rgba[:, :, 3] > 8
     lab, n = ndimage.label(ink, structure=np.ones((3, 3)))
     sizes = ndimage.sum(ink, lab, range(1, n + 1))
     centres = ndimage.center_of_mass(ink, lab, range(1, n + 1))
+    bounds = gap_bounds(ink, rows) if gaps else None
     cells = {}
     for i, (size, (cy, cx)) in enumerate(zip(sizes, centres)):
         if size < 30:
             continue
-        cell = min(int(cy / (h / rows)), rows - 1) * cols + min(int(cx / (w / cols)), cols - 1)
+        row = sum(cy >= b for b in bounds) if bounds else min(int(cy / (h / rows)), rows - 1)
+        cell = row * cols + min(int(cx / (w / cols)), cols - 1)
         cells.setdefault(cell, []).append(i + 1)
     rects = rects or {}
     named = {c: ndimage.find_objects(np.isin(lab, cells[c]).astype(int))[0]
@@ -311,11 +324,16 @@ def place_chest(sheet, root=ROOT):
         canvas = Image.new('RGBA', (c, c), (0, 0, 0, 0))
         put(canvas, scaled(src[name], norm[name] * s), c / 2 + (x - W / 2) * s, c - (H - y) * s)
         canvases[name] = canvas
+    lock = chest_lock(canvases)
+    if lock is not None:
+        canvases['lock'] = lock
     save_set(root, CHEST, canvases)
     hx, hy = c / 2 + (bx + p['base'].width / 2 - W / 2) * s, c - (H - hinge) * s
     hinge_pivot = (hx / c, 1 - hy / c)
     shut = canvases['base'].copy()
     shut.alpha_composite(canvases['lid-closed'])
+    if lock is not None:
+        shut.alpha_composite(lock)
     opened = canvases['lid-open'].copy()
     opened.alpha_composite(canvases['base'])
     preview(os.path.join(root, 'props/chest/AI/_raw/chest-preview.png'),
@@ -324,8 +342,41 @@ def place_chest(sheet, root=ROOT):
           % (round(W * s), round(H * s), c, c, *hinge_pivot))
     print('                 fits the closed chest: base %.2f, closed lid %.2f (1.00 = exact)%s'
           % (base_iou, lid_iou, '' if min(base_iou, lid_iou) >= 0.85 else '  ! check the preview'))
-    print('                 sort order: the open lid behind the box, the closed lid in front of it')
-    return {'hinge': hinge_pivot, 'base_iou': base_iou, 'lid_iou': lid_iou, 'scale': s}
+    print('                 sort order: the open lid behind the box, the closed lid in front of it%s'
+          % (', the lock in front of both' if lock is not None else ''))
+    if lock is not None:
+        x0, y0, x1, y1 = lock.getchannel('A').getbbox()
+        print('                 lock: the part of the box drawn over the closed lid, x %d-%d, y %d-%d on the canvas'
+              % (x0, x1 - 1, y0, y1 - 1))
+    return {'hinge': hinge_pivot, 'base_iou': base_iou, 'lid_iou': lid_iou, 'scale': s, 'lock': lock is not None}
+
+
+def chest_lock(canvases, differ=60):
+    # The lock plate is on the box, but it overlaps the closed lid's lower edge, so a lid drawn in front
+    # of the box hides its top. The lock piece is the part of the box that matches the whole chest
+    # where the lid does not, near the middle where the plate sits; it is drawn in front of the lid.
+    whole, box, lid = (np.array(canvases[n]).astype(int) for n in ('closed', 'base', 'lid-closed'))
+    both = (box[..., 3] > 128) & (lid[..., 3] > 128) & (whole[..., 3] > 128)
+    near_box = np.abs(box[..., :3] - whole[..., :3]).sum(axis=2)
+    near_lid = np.abs(lid[..., :3] - whole[..., :3]).sum(axis=2)
+    front = both & (near_lid > near_box + differ)
+    xs = np.nonzero(whole[..., 3] > 128)[1]
+    if not front.any() or not len(xs):
+        return None
+    middle, half = (xs.min() + xs.max()) / 2, (xs.max() - xs.min()) / 2
+    core = ndimage.binary_opening(front, iterations=2)
+    lab, n = ndimage.label(core)
+    centres = ndimage.center_of_mass(core, lab, range(1, n + 1))
+    central = [i + 1 for i, (cy, cx) in enumerate(centres) if abs(cx - middle) < 0.2 * half]
+    if not central:
+        return None
+    whole_parts, _ = ndimage.label(front)
+    hit = np.unique(whole_parts[np.isin(lab, central)])
+    keep = ndimage.binary_fill_holes(np.isin(whole_parts, hit[hit > 0]))
+    keep = ndimage.binary_dilation(keep, iterations=2) & (box[..., 3] > 0)
+    out = box.copy()
+    out[~keep] = 0
+    return Image.fromarray(out.astype(np.uint8))
 
 
 # The dummy: the stand and the body (props/training-dummy/brief.md). Both go on one 768 x 1024 canvas,
@@ -343,7 +394,7 @@ def row_widths(m):
 
 
 def place_dummy(sheet, root=ROOT):
-    pieces, warnings = cut(sheet, 3, 2, ['whole', 'stand', 'body', 'straw-a', 'straw-b', 'straw-c'])
+    pieces, warnings = cut(sheet, 3, 2, ['whole', 'stand', 'body', 'straw-a', 'straw-b', 'straw-c'], gaps=True)
     for w in warnings:
         print('   ! ' + w)
     if not all(n in pieces for n in ('whole', 'stand', 'body')):

@@ -62,3 +62,12 @@ def test_loop_cut_switches_ends_instead_of_ghosting_them():
     head, tail, joined = a[:, :b], a[:, n - b:], out[:, :b]
     mixed = (np.abs(joined - head).max(axis=2) > 1) & (np.abs(joined - tail).max(axis=2) > 1)
     assert mixed.sum(axis=1).max() <= 4
+
+
+def test_snap_alpha_fixes_webp_alpha_and_keeps_soft_edges():
+    a = np.zeros((1, 6, 4), np.uint8)
+    a[0, :, 3] = [0, 1, 3, 120, 252, 254]
+    out, changed = imgprep.snap_alpha(a)
+    assert list(out[0, :, 3]) == [0, 0, 0, 120, 255, 255]
+    assert changed == 4
+    assert list(a[0, :, 3]) == [0, 1, 3, 120, 252, 254], 'the input was changed'

@@ -230,21 +230,37 @@ def test_tavern_coins_and_ice_jobs(tmp_path):
 LID, BOX, WOOD, STRAW = (175, 100, 60, 255), (150, 80, 50, 255), (140, 90, 50, 255), (225, 185, 70, 255)
 
 
+PLATE = (240, 200, 60, 255)
+
+
 def chest_sheet(path):
+    # The lock plate sits on the box but overlaps the closed lid's lower band, as on the real chest.
+    # The feet make the box's height unambiguous when it is slid over the whole chest.
+    def plate(d, cx, top, k):
+        d.rectangle([cx - 30 * k, top, cx + 30 * k, top + 75 * k], fill=PLATE, outline=INK, width=5)
+
+    def feet(d, cx, top, k):
+        for x0 in (cx - 170 * k, cx + 130 * k):
+            d.rectangle([x0, top, x0 + 40 * k, top + 20 * k], fill=BOX, outline=INK, width=6)
+
     def closed(d, cx, cy):
-        d.rectangle([cx - 170, cy - 33, cx + 170, cy + 127], fill=BOX, outline=INK, width=6)
-        d.chord([cx - 170, cy - 150, cx + 170, cy + 90], 180, 360, fill=LID, outline=INK, width=6)
+        d.rectangle([cx - 170, cy - 20, cx + 170, cy + 100], fill=BOX, outline=INK, width=6)
+        feet(d, cx, cy + 100, 1)
+        d.chord([cx - 170, cy - 140, cx + 170, cy + 60], 180, 360, fill=LID, outline=INK, width=6)
+        d.rectangle([cx - 170, cy - 45, cx + 170, cy - 5], fill=LID, outline=INK, width=6)
+        plate(d, cx, cy - 35, 1)
 
     def base(d, cx, cy):
         k = 1.2
-        d.rectangle([cx - 170 * k, cy - 80 * k, cx + 170 * k, cy + 80 * k], fill=BOX, outline=INK, width=6)
-        d.rectangle([cx - 150 * k, cy - 70 * k, cx + 150 * k, cy - 40 * k], fill=(90, 50, 30, 255))
-        for dx in (-40, 0, 40):
-            d.ellipse([cx + dx * k - 18, cy - 62 * k, cx + dx * k + 18, cy - 62 * k + 36], fill=GOLD, outline=INK, width=3)
+        d.rectangle([cx - 170 * k, cy - 70 * k, cx + 170 * k, cy + 50 * k], fill=BOX, outline=INK, width=6)
+        feet(d, cx, cy + 50 * k, k)
+        d.rectangle([cx - 150 * k, cy - 60 * k, cx + 150 * k, cy - 40 * k], fill=(90, 50, 30, 255))
+        plate(d, cx, cy - 85 * k, k)
 
     def lid_closed(d, cx, cy):
         k = 0.9
-        d.chord([cx - 170 * k, cy - 60 * k, cx + 170 * k, cy + 180 * k], 180, 360, fill=LID, outline=INK, width=6)
+        d.chord([cx - 170 * k, cy - 100 * k, cx + 170 * k, cy + 100 * k], 180, 360, fill=LID, outline=INK, width=6)
+        d.rectangle([cx - 170 * k, cy - 5 * k, cx + 170 * k, cy + 35 * k], fill=LID, outline=INK, width=6)
 
     def lid_open(d, cx, cy):
         k = 1.1
@@ -271,13 +287,27 @@ def test_chest_pieces_line_up_on_one_canvas(tmp_path):
     report = cs.place_chest(str(tmp_path / 'props/chest/AI/_raw/chest.png'), str(tmp_path))
     hinge_row = 768 * (1 - report['hinge'][1])
     assert abs(report['hinge'][0] - 0.5) < 0.01
-    assert abs(rows_of(solid(out['base'])).min() - hinge_row) <= 2
+    base = solid(out['base'])
+    side = cols_of(base).min() + (cols_of(base).max() - cols_of(base).min()) // 10
+    assert abs(np.argmax(base[:, side]) - hinge_row) <= 2, 'the hinge is not on the box\'s back top edge'
     lid_bottom = rows_of(solid(out['lid-open'])).max()
     assert hinge_row <= lid_bottom <= hinge_row + 0.04 * (xs.max() - xs.min())
     assert report['base_iou'] > 0.9 and report['lid_iou'] > 0.9
 
+    lock = Image.open(tmp_path / 'props/chest/AI/chest-lock__ai_v1.png')
+    assert report['lock'] and lock.size == (768, 768)
 
-def dummy_sheet(path):
+    def plate_px(*names):
+        img = Image.new('RGBA', (768, 768))
+        for n in names:
+            img.alpha_composite(out[n] if n in out else lock)
+        return (np.abs(np.array(img).astype(int)[:, :, :3] - PLATE[:3]).sum(axis=2) < 30).sum()
+    on_box = plate_px('base')
+    assert plate_px('base', 'lid-closed') < on_box * 0.8, 'the closed lid should hide part of the plate'
+    assert plate_px('base', 'lid-closed', 'lock') >= on_box * 0.97, 'the lock does not restore the plate'
+
+
+def dummy_sheet(path, stand_drop=60):
     def stand(d, cx, bottom, k):
         d.rectangle([cx - 12 * k, bottom - 70 * k, cx + 12 * k, bottom - 20 * k], fill=WOOD, outline=INK, width=5)
         d.ellipse([cx - 80 * k, bottom - 40 * k, cx + 80 * k, bottom], fill=WOOD, outline=INK, width=5)
@@ -299,12 +329,15 @@ def dummy_sheet(path):
         return lambda d, cx, cy: d.line([(cx - 40, cy + dx), (cx + 40, cy - dx)], fill=STRAW, width=8)
 
     grid_sheet(path, (1536, 1024), 3, 2, [
-        whole, lambda d, cx, cy: stand(d, cx, cy + 60, 1.3), lambda d, cx, cy: body(d, cx, cy - 160, 0.85),
+        whole, lambda d, cx, cy: stand(d, cx, cy + stand_drop, 1.3), lambda d, cx, cy: body(d, cx, cy - 160, 0.85),
         straw(10), straw(-20), straw(30)])
 
 
-def test_dummy_pieces_line_up_on_one_canvas(tmp_path):
-    dummy_sheet(tmp_path / 'props/training-dummy/AI/_raw/dummy.png')
+# 330: the stand drawn low, level with the whole dummy's base, so its centre is in the sheet's lower
+# half (as ChatGPT drew it, 2026-12-10).
+@pytest.mark.parametrize('stand_drop', [60, 330])
+def test_dummy_pieces_line_up_on_one_canvas(tmp_path, stand_drop):
+    dummy_sheet(tmp_path / 'props/training-dummy/AI/_raw/dummy.png', stand_drop)
     cs.run('props/training-dummy', root=str(tmp_path))
     out = {n: Image.open(tmp_path / ('props/training-dummy/AI/training-dummy-%s__ai_v1.png' % n))
            for n in ('whole', 'stand', 'body', 'straw-a', 'straw-b', 'straw-c')}

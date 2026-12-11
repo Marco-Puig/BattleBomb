@@ -191,12 +191,27 @@ instead.
     The online guest sees the same.
   - Screenshots: `docs/art/pilot/n7-*.png`.
 
+- 29a1c7b: **T2, the castle across the whole first stage.** EditMode 894, PlayMode 143.
+  - Before, the camera at the spawn saw only a dark void: the tavern's floor and wall covered just
+    the last room. Now the tavern floor runs from the start to the exit, the plain stone wall runs
+    behind all of it, and an arch marks the entrance.
+  - A new test looks out from the spawn and fails if any part of the view lands on the void, and
+    checks there's floor under every spot a player can stand.
+  - The entrance is two of the tavern's door frames standing together, which reads as an "M".
+    A proper entrance drawing goes with your morning prompts.
+  - Screenshots: `docs/art/pilot/t2-before-spawn.png` (the void), then `t2-spawn.png`,
+    `t2-room-a.png`, `t2-mid-arena-1.png`, `t2-room-b-door.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**T2: the first stage** (two players)
+1. From the very start, no dark void anywhere: floor under you, wall behind, an arch at the left.
+2. Walk the whole stage to the tavern: the floor and wall never break or show a seam.
 
 **N7: Fire's cast** (as the Fire hero, both seats, then as the online guest)
 1. Press Magic. The knight sinks and leans back with the free hand drawn back, then snaps forward on

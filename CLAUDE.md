@@ -19,10 +19,11 @@ without saying which one and why.
 
 ## Branches
 
-- **`Redo`** — current work. The Unity 6 rebuild. This is where everything happens.
-- **`main`** — the 2019 project, frozen at `12039a6`. **Reference only.** Never copy a file forward
-  without rewriting it to the architecture rules; the patterns it demonstrates are largely the ones
-  those rules exist to prevent.
+- **`main`**: current work, the Unity 6 rebuild. `Redo`, where the rebuild began, is merged into it
+  and retired. Its local branch was deleted on 2026-12-10, and `origin/Redo` still exists on GitHub.
+- **The 2019 project** is commit `12039a6`, in `main`'s history. **Reference only.** Never copy a file
+  forward without rewriting it to the architecture rules; the patterns it demonstrates are largely the
+  ones those rules exist to prevent.
 
 ---
 

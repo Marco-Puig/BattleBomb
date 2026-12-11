@@ -11,10 +11,10 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 
 | Lane | Session | Status | Working on | Waiting on |
 |---|---|---|---|---|
-| Builder | Builder | not running (2026-12-10) | Resume per builder.md: N2b gates (camera 14 → 10, still uncommitted in Gameplay.unity), then N3 → N4 → N5 | Michael: open Unity, then the orchestrator wakes the Builder |
+| Builder | Builder | working (overnight 2026-12-10/11) | N3 → N4 → N4b → N5 → N6 → T1 (close the room) → C1 (Assets cleanup) → N7 → N8; report `docs/team/OVERNIGHT-2026-12-10.md` | — |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** N5 takes the protocol to version 10 (HitRecord gains HitstopSteps, one byte) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
-| Art | Art | idle — READY TO COMPACT (2026-12-10) | Morning batch cut (5441b1a). On CONTINUE: step 42, step 43 or the barkeep sheet A edit | Michael: GPT 42–43 and the sheet A edit |
+| Art | Art | working (overnight 2026-12-10/11) | Tavern dressing prompts (floor lip, dressing sheet, patrons as a decision), then ArtSource/docs/art cleanup | Michael: the barkeep sheet A edit; the new prompts |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies
@@ -32,10 +32,9 @@ go to the address a message came from.
 
 What is waiting on Michael, in priority order.
 
-0. ~~In Unity, click Don't Save~~ **Done (2026-12-04):** Michael clicked Save by accident. Harmless: the scene's only change is still the camera.
-0b. **Read the overnight report:** `docs/team/OVERNIGHT-2026-12-03.md`. Decisions 1–9 can each be undone;
-   the biggest is the camera moving closer (decision 8). Its screenshots are in `docs/art/pilot/`. Then the
-   tavern in Unity with a real-time checklist.
+0. **Read the overnight report:** `docs/team/OVERNIGHT-2026-12-10.md`, then play the tavern with its checklist.
+0b. **Camera distance:** pick from `docs/art/pilot/n2b-camera-14/10/9.png` (10 is in; 12 is the middle option).
+0c. **`origin/Redo`** is fully merged into `main`; the local branch is deleted. Delete it on GitHub too? (Public, on Marco's account.)
 
 **Marco has stepped back from building (2026-12-03).** AI takes over the build. He is still glad
 to test. Items 1–4 come from that and from Michael's art direction of the same day.
@@ -383,6 +382,9 @@ None.
 
 ## Log
 
+- 2026-12-11 — Overnight push 2: N2b committed (56e2d72); cleanup outside Assets (1.8 GB worktree, local Redo,
+  brainstorm scratch, old screenshots; CLAUDE.md branches fixed); Builder queue N3–N8 with T1 and C1; Art: dressing
+  prompts and an ArtSource cleanup. Report: docs/team/OVERNIGHT-2026-12-10.md.
 - 2026-12-10 — Morning batch cut, 43 pieces (5441b1a); the Art report is in builder.md's inbox (68a666d). Art READY TO COMPACT.
 - 2026-12-10 — Back after a week's pause (usage limit). Michael delivered GPT 34–41; the orchestrator saved them to
   ArtSource/_raw/ as PNG and sent Art CONTINUE. Unity closed; Builder waits for it.

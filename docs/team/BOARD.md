@@ -14,7 +14,7 @@ who holds the sim, what is waiting on whom. Rules: `docs/team/PROTOCOL.md`.
 | Builder | Builder | working (overnight 2026-12-10/11) | N3 → N4 → N4b → N5 → N6 → T1 (close the room) → C1 (Assets cleanup) → N7 → N8; report `docs/team/OVERNIGHT-2026-12-10.md` | — |
 | Netcode | Netcode | idle — ready to compact; on call for the Builder | — | **On wake:** protocol is version 10 since 0826a08 (N5: HitRecord gains HitstopSteps, one byte; the codec round-trip and handshake tests cover it) |
 | World | World | idle — ready to compact | The story session: Q1 answered (artifact open); at Q2b (tone); 10 drafts to choose from | Michael (Marco has stepped back from building but still tests, 2026-12-03) |
-| Art | Art | idle, READY TO COMPACT | Dressing prompts 44–47 committed (b7a9ac6); ArtSource cleanup committed (88edc77) | Michael: GPT steps 44–47 and the barkeep sheet A edit |
+| Art | Art | idle, READY TO COMPACT | Dressing prompts 44–48 committed (b7a9ac6; the entrance arch 46 in 55b2c42); cleanup 88edc77; records 4c81681 | Michael: GPT steps 44–48 (47–48 optional) and the barkeep sheet A edit |
 | Producer | — | starts at M9 | — | — |
 
 *Session* is the name each lane shows in `ListAgents`. Michael renames sessions freely, so replies

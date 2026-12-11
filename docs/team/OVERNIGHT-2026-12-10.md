@@ -115,8 +115,7 @@ instead.
     fell on them. They now show at their drawn colour.
   - Screenshots: `docs/art/pilot/n3-*.png`.
 
-- b7a9ac6: **your next ChatGPT prompts, steps 44–47** (the phase "Tavern dressing"; the music
-  moves to 48–54). `ArtSource/GPT_PROMPTS.md` shows 44 as NEXT.
+- b7a9ac6: **your next ChatGPT prompts, steps 44–48** (the phase "Tavern dressing"). `ArtSource/GPT_PROMPTS.md` shows 44 as NEXT.
   - **44, the floor's front lip:** the thick wooden edge from frame C, so no grey shows under the
     floor. Its bottom quarter is one flat dark purple that the game carries on down, because the
     camera sees anything from 0.4 u under the floor (close) to 8 u (fully zoomed out).
@@ -125,8 +124,12 @@ instead.
     the plain wall past the left door, which is the wall you see most. The rug is drawn from
     straight above on purpose, because the game tilts it onto the floor; drawn at an angle it
     would be squashed twice.
-  - **46–47, two customers sitting at the table, if you want them (your call):** an old fellow
+  - **46, the entrance arch** (added after T2, 55b2c42): an open stone archway with a dark passage
+    inside, for the stage's start, replacing the two door frames that read as an "M". It has its
+    own sheet so it's drawn as sharply as the door frames, because it's the first thing you see.
+  - **47–48, two customers sitting at the table, if you want them (your call):** an old fellow
     and a stout woman with mugs. No names and no story. Skip both steps to leave them out.
+  - The music moved to 49–55.
 
 - 88edc77: the Art lane's cleanup (above).
 - c31803d: **N4, the knights are your drawn puppets holding your sword.** EditMode 868, PlayMode 138.

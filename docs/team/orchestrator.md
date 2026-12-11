@@ -45,16 +45,16 @@ address (the address changes when this app restarts).
   `docs/team/OVERNIGHT-2026-12-10.md` (decisions 1–4, the game-ready gap list, cleanup, commits,
   per-step checklists).
 - **Committed tonight:** N3 1969103, N4 c31803d, N4b e3fa0f2, N5 0826a08 (protocol 10), N6 b05197e,
-  T1 a58316b, C1 e03a184 (830 deletions); Art: prompts 44–47 b7a9ac6, cleanup 88edc77, records 4c81681.
+  T1 a58316b, C1 e03a184 (830 deletions); Art: prompts 44–48 b7a9ac6 + the arch 55b2c42, cleanup 88edc77, records 4c81681. Builder also: N7 728170f, T2 29a1c7b.
 - **Builder:** working on N7 (Fire's cast with weight), then N8 (Ice's spike wave). Its RESUME POINT
   in builder.md carries the queue.
-- **Art:** idle, READY TO COMPACT. Next: Michael's GPT steps 44–47 (lip, dressing, patrons as a
+- **Art:** idle, READY TO COMPACT. Next: Michael's GPT steps 44–48 (lip, dressing, arch, patrons as a
   decision), then the barkeep sheet A edit. One uncommitted log line in art.md rides with its next
   hand-in.
 - **Decided tonight:** ImpactFx joins the scene's allowed roots; the old stage stays drawn until the
   local camera has passed it (sim hand-over unchanged; carries out D48); AttackTelegraph retired;
   the stage 2 sky seam is left for that fixture stage's own art (no global sky change).
-- **For Michael in the morning:** the report; a sound library choice (no clips exist); GPT 44–47
+- **For Michael in the morning:** the report; a sound library choice (no clips exist); GPT 44–48
   (46–47 are his call); the barkeep sheet A edit; the camera distance (10 in, 12 offered);
   `origin/Redo` on GitHub, delete or keep.
 - **Lane addresses change on every restart:** send to the session id when a pipe address fails

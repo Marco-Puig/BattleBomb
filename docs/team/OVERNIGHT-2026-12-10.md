@@ -161,12 +161,36 @@ instead.
     was off screen.
   - Screenshots: `docs/art/pilot/n6-trail-*.png`.
 
+- a58316b: **T1, the room closed in.** EditMode 894, PlayMode 140.
+  - **No grey around the tavern.** The room has its own dark purple surround, sampled from frame
+    C's shadowed corners, with a dark floor strip that still shows the characters' shadows. I tried
+    two ways; tinting the shared ground failed in Room B, where the next stage's ground shows past
+    the door.
+  - **The previous room no longer vanishes on screen** (decision 3). Measured with two players: it
+    now goes 4 seconds after you cross, once the camera has passed it. Its chest and barkeep stop
+    working the moment you cross, as before.
+  - **Your drawn candle flames and dust** replace the stand-ins; they read better against frame C.
+    The bent flame is on the right-hand sconce.
+  - **Known, test stage only:** walking on into stage 2 (the test stage that never ships), there's
+    a seam where the tavern's dark ends and the default bright sky begins. That stage's own art
+    will close it; I left the shared sky alone, since changing it would change every stage.
+  - Screenshots: `docs/art/pilot/t1-room-a.png` and `t1-room-b.png` (final),
+    `t1-candles-before-after.png`, `t1-handover-seam-stage2.png`.
+
 ## Other updates
 
 - **Unity's command-line tool** updated 1.0.1 → 1.3.0, as you approved. The editor connection was
   unaffected. The new version is used the next time Claude reconnects to Unity.
 
 ## Your play checklist (fast motion, your eyes)
+
+**T1: the room** (couch, two players)
+1. No grey shows anywhere around the tavern, in Room A or Room B, including at the doors.
+2. The candle flames flicker; the one on the right wall leans.
+3. Walk both players out of Room B: the room behind you stays in place and is never seen to
+   vanish.
+4. Once you've crossed, the old room's chest and barkeep can't be used (you can't walk back
+   anyway).
 
 **N6: sword trails** (both seats, then as the online guest)
 1. A light swing draws a pale arc from overhead down to the blade, out to where the hit lands, and

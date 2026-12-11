@@ -287,10 +287,10 @@ namespace BattleBomb.Editor.Art
             return renderer;
         }
 
-        /// <summary>Emission on and black, so HitFlash can wash an emptied dummy pale. URP keeps the
-        /// keyword only on a material flagged emissive, and marks a baked one with black emission as
-        /// black, so the flag is realtime.</summary>
-        private static void Washable(Material material)
+        /// <summary>Emission on and black, so an emptied dummy, a downed hero or a dying enemy can be
+        /// washed pale. URP keeps the keyword only on a material flagged emissive, and marks a baked one
+        /// with black emission as black, so the flag is realtime.</summary>
+        internal static void Washable(Material material)
         {
             material.SetColor("_EmissionColor", Color.black);
             material.EnableKeyword("_EMISSION");

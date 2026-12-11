@@ -5,10 +5,10 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Characters
 {
     /// <summary>
-    /// Blinks the body red when the simulation reports a hit on it, holds a downed player grey, and
-    /// washes an emptied dummy pale until it refills: most of its drawing is traded for a pale glow,
-    /// so it reads as drained without going dark in the play band (ART_BIBLE §4). The wash needs the
-    /// body's material to have emission on. Observes <c>HitLanded</c>; never writes gameplay state.
+    /// Blinks the body red when the simulation reports a hit on it, and washes a downed player or an
+    /// emptied dummy pale until they are up or refilled: most of the drawing is traded for a pale glow,
+    /// so it reads as out without going dark in the play band (ART_BIBLE §4). The wash needs the
+    /// body's materials to have emission on. Observes <c>HitLanded</c>; never writes gameplay state.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HitFlash : MonoBehaviour
@@ -27,11 +27,11 @@ namespace BattleBomb.Presentation.Characters
 
         [SerializeField] private float _flashSeconds = 0.12f;
 
-        [Tooltip("How much of its own drawing an emptied dummy keeps; the rest is the wash.")]
+        [Tooltip("How much of its own drawing a downed player or an emptied dummy keeps; the rest is the wash.")]
         [Range(0f, 1f)]
         [SerializeField] private float _emptiedKeeps = 0.4f;
 
-        [Tooltip("The pale colour an emptied dummy is washed toward.")]
+        [Tooltip("The pale colour a downed player or an emptied dummy is washed toward.")]
         [SerializeField] private Color _emptiedWash = new Color(0.9f, 0.92f, 0.96f);
 
         private MaterialPropertyBlock _block;
@@ -91,15 +91,12 @@ namespace BattleBomb.Presentation.Characters
 
             Color color = _restColor;
             Color glow = Color.black;
-            if (_body is TrainingDummy dummy && dummy.IsDepleted)
+            if ((_body is TrainingDummy dummy && dummy.IsDepleted)
+                || (_body is CharacterActor player && player.Condition.IsDown))
             {
                 color = new Color(
                     _restColor.r * _emptiedKeeps, _restColor.g * _emptiedKeeps, _restColor.b * _emptiedKeeps, _restColor.a);
                 glow = _emptiedWash * (1f - _emptiedKeeps);
-            }
-            else if (_body is CharacterActor player && player.Condition.IsDown)
-            {
-                color = new Color(0.32f, 0.32f, 0.32f);
             }
 
             if (Time.time < _flashUntil)

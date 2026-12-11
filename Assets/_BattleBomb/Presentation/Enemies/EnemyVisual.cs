@@ -11,16 +11,17 @@ namespace BattleBomb.Presentation.Enemies
     /// The enemy body: an interpolated follow of the simulated actor, a per-archetype placeholder
     /// silhouette (shape and colour, abstract by design — region skins arrive with the story), and
     /// the telegraph tell ramping the body toward its warning colour through the windup. This is
-    /// the sole writer of the renderer's tint — rest colour, telegraph ramp, hit flash, and
-    /// depleted grey compose in one place, because two tint writers on one renderer flicker (the
-    /// ChargeTell lesson). Reads simulation state, never writes it (§3).
+    /// the sole writer of the renderer's tint — rest colour, telegraph ramp, hit flash, and the
+    /// dying wash compose in one place, because two tint writers on one renderer flicker (the
+    /// ChargeTell lesson). A dying body is washed pale, never darkened (ART_BIBLE §4), which needs
+    /// its material to have emission on. Reads simulation state, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyVisual : MonoBehaviour
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         private static readonly Color FlashColor = new Color(1f, 0.25f, 0.2f);
-        private static readonly Color DepletedColor = new Color(0.32f, 0.32f, 0.32f);
 
         [Tooltip("Enemy this visual follows. Leave empty to find one on a parent.")]
         [SerializeField] private EnemyActor _enemy;
@@ -29,6 +30,13 @@ namespace BattleBomb.Presentation.Enemies
         [SerializeField] private SimulationDriver _driver;
 
         [SerializeField] private float _flashSeconds = 0.12f;
+
+        [Tooltip("How much of its own colour a dying body keeps; the rest is the wash.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _dyingKeeps = 0.4f;
+
+        [Tooltip("The pale colour a dying body is washed toward.")]
+        [SerializeField] private Color _dyingWash = new Color(0.9f, 0.92f, 0.96f);
 
         private MeshFilter _filter;
         private Renderer _renderer;
@@ -128,20 +136,28 @@ namespace BattleBomb.Presentation.Enemies
                 }
             }
 
+            Color glow = Color.black;
             if (_enemy.IsDepleted)
             {
-                color = DepletedColor;
+                color = Kept(_restColor);
+                glow = Wash();
             }
 
             if (Time.time < _flashUntil)
             {
                 color = FlashColor;
+                glow = Color.black;
             }
 
             _block.SetColor(BaseColor, color);
+            _block.SetColor(EmissionColor, glow);
             _renderer.SetPropertyBlock(_block);
             UpdateEliteArmor();
         }
+
+        private Color Kept(Color rest) => new Color(rest.r * _dyingKeeps, rest.g * _dyingKeeps, rest.b * _dyingKeeps, rest.a);
+
+        private Color Wash() => _dyingWash * (1f - _dyingKeeps);
 
         /// <summary>
         /// D22's promise made visible: an elite wears armor tinted the quality colour of the
@@ -164,18 +180,22 @@ namespace BattleBomb.Presentation.Enemies
                 _armor.transform.localScale = new Vector3(1.25f, 0.55f, 1.25f);
                 _armor.transform.localPosition = new Vector3(0f, 0.15f, 0f);
                 _armorRenderer = _armor.GetComponent<Renderer>();
+                _armorRenderer.sharedMaterial = _renderer.sharedMaterial;
                 _armorBlock = new MaterialPropertyBlock();
             }
 
             Color plate = _enemy.CarriedDrop.IsEmpty
                 ? Color.gray
                 : QualityColors.For(_enemy.CarriedDrop.Quality);
+            Color glow = Color.black;
             if (_enemy.IsDepleted)
             {
-                plate = DepletedColor;
+                plate = Kept(plate);
+                glow = Wash();
             }
 
             _armorBlock.SetColor(BaseColor, plate);
+            _armorBlock.SetColor(EmissionColor, glow);
             _armorRenderer.SetPropertyBlock(_armorBlock);
         }
 

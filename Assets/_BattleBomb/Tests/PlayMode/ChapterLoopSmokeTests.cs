@@ -918,6 +918,141 @@ namespace BattleBomb.Tests.PlayMode
                 $"An emptied dummy keeps its colour ({colourEmptied:F2} against {colourFull:F2}), so it does not read as empty.");
         }
 
+        [UnityTest]
+        public IEnumerator A_downed_hero_is_washed_pale_and_never_drawn_dark()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            _driver.DebugDownPlayer(_partner.PlayerId.Value);
+            yield return Steps(15);
+            Assert.That(_partner.Condition.IsDown, Is.True, "Player two would not stay down.");
+
+            var flash = _partner.GetComponentInChildren<BattleBomb.Presentation.Characters.HitFlash>();
+            Assert.That(flash, Is.Not.Null, "Player two has nothing to tint them.");
+            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var body = new List<Renderer> { (Renderer)typeof(BattleBomb.Presentation.Characters.HitFlash).GetField("_renderer", Hidden).GetValue(flash) };
+            body.AddRange((Renderer[])typeof(BattleBomb.Presentation.Characters.HitFlash).GetField("_parts", Hidden).GetValue(flash));
+            AssertWashedPale(body, new MaterialPropertyBlock(), "A downed hero");
+        }
+
+        [UnityTest]
+        public IEnumerator A_dying_enemy_is_washed_pale_and_never_drawn_dark()
+        {
+            // The suite's arenas are quiet, so the enemy is spawned by hand: one grunt, ahead of player one.
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            BattleBomb.Gameplay.Data.EnemyDefinition grunt = System.Array.Find(
+                Resources.FindObjectsOfTypeAll<BattleBomb.Gameplay.Data.EnemyDefinition>(), d => d.name == "Grunt");
+            Assert.That(grunt, Is.Not.Null, "The chapter's roster has no grunt to spawn.");
+            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var spawner = Object.FindAnyObjectByType<BattleBomb.Gameplay.Combat.EnemySpawner>();
+            var at = new List<Vector3> { _player.Position + new Vector3(3f, 0f, 0f) };
+            typeof(BattleBomb.Gameplay.Combat.EnemySpawner).GetMethod("SpawnWave", Hidden)
+                .Invoke(spawner, new object[] { grunt, 1, at, 1f, 1f, -1, -1 });
+            EnemyActor enemy = null;
+            yield return Until(() => (enemy = EnemyInView()) != null, "the spawned grunt never came into view");
+            yield return Steps(5);
+
+            var visual = enemy.GetComponentInChildren<BattleBomb.Presentation.Enemies.EnemyVisual>();
+            Assert.That(visual, Is.Not.Null, "The enemy has nothing to draw it.");
+            typeof(EnemyActor).GetField("_health", Hidden).SetValue(enemy, Health.FromValues(enemy.Health.Max, 0f));
+            yield return null;
+            Assert.That(enemy.IsDepleted, Is.True, "The enemy did not die.");
+
+            var rest = new MaterialPropertyBlock();
+            rest.SetColor("_BaseColor", (Color)typeof(BattleBomb.Presentation.Enemies.EnemyVisual).GetField("_restColor", Hidden).GetValue(visual));
+            rest.SetColor("_EmissionColor", Color.black);
+            AssertWashedPale(new List<Renderer> { visual.GetComponent<Renderer>() }, rest, "A dying enemy");
+        }
+
+        private EnemyActor EnemyInView()
+        {
+            EnemyActor nearest = null;
+            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsSortMode.None))
+            {
+                Vector3 seen = Camera.main.WorldToViewportPoint(enemy.Position + Vector3.up);
+                if (enemy.IsDepleted || seen.z <= 0f || seen.x < 0.15f || seen.x > 0.85f || seen.y < 0.15f || seen.y > 0.85f)
+                {
+                    continue;
+                }
+
+                if (nearest == null || Mathf.Abs(enemy.Position.x - _player.Position.x) < Mathf.Abs(nearest.Position.x - _player.Position.x))
+                {
+                    nearest = enemy;
+                }
+            }
+
+            return nearest;
+        }
+
+        /// <summary>
+        /// Three pictures in one frame, so the pose cannot change between them: the body as drawn, the body
+        /// drawn at rest, and no body. The body's pixels must be no darker washed than at rest, put no more
+        /// of them below 45%, and lose most of their colour.
+        /// </summary>
+        private static void AssertWashedPale(List<Renderer> body, MaterialPropertyBlock rest, string what)
+        {
+            Color[] washed = Shot();
+            var drawnWith = new MaterialPropertyBlock[body.Count];
+            for (int i = 0; i < body.Count; i++)
+            {
+                drawnWith[i] = new MaterialPropertyBlock();
+                body[i].GetPropertyBlock(drawnWith[i]);
+                body[i].SetPropertyBlock(rest);
+            }
+
+            Color[] atRest = Shot();
+            for (int i = 0; i < body.Count; i++)
+            {
+                body[i].enabled = false;
+            }
+
+            Color[] bare = Shot();
+            for (int i = 0; i < body.Count; i++)
+            {
+                body[i].enabled = true;
+                body[i].SetPropertyBlock(drawnWith[i]);
+            }
+
+            int drawn = 0;
+            int darkRest = 0;
+            int darkWashed = 0;
+            float lightRest = 0f;
+            float lightWashed = 0f;
+            float colourRest = 0f;
+            float colourWashed = 0f;
+            for (int i = 0; i < atRest.Length; i++)
+            {
+                Color a = atRest[i];
+                Color b = bare[i];
+                if (Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)) < 0.06f)
+                {
+                    continue;
+                }
+
+                Color w = washed[i];
+                drawn++;
+                lightRest += a.grayscale;
+                lightWashed += w.grayscale;
+                colourRest += a.maxColorComponent - Mathf.Min(a.r, a.g, a.b);
+                colourWashed += w.maxColorComponent - Mathf.Min(w.r, w.g, w.b);
+                darkRest += a.grayscale < 0.45f ? 1 : 0;
+                darkWashed += w.grayscale < 0.45f ? 1 : 0;
+            }
+
+            Assert.That(drawn, Is.GreaterThan(150), $"The game camera draws only {drawn} pixels of {what.ToLowerInvariant()}.");
+            lightRest /= drawn;
+            lightWashed /= drawn;
+            colourRest /= drawn;
+            colourWashed /= drawn;
+            Assert.That(lightWashed, Is.GreaterThanOrEqualTo(lightRest),
+                $"{what} is drawn darker than at rest: {lightWashed:F2} against {lightRest:F2}.");
+            Assert.That(darkWashed, Is.LessThanOrEqualTo(darkRest),
+                $"{what} has {darkWashed - darkRest} more of its {drawn} pixels below 45% than at rest.");
+            Assert.That(colourWashed, Is.LessThan(colourRest * 0.6f),
+                $"{what} keeps its colour ({colourWashed:F2} against {colourRest:F2}), so it does not read as out.");
+        }
+
         /// <summary>What the game camera draws this frame.</summary>
         private static Color[] Shot()
         {

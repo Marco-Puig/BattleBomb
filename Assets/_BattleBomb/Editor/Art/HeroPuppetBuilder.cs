@@ -129,7 +129,7 @@ namespace BattleBomb.Editor.Art
                 (0.5f - pivot.x) * size.x, (0.5f - pivot.y) * size.y, -layer * LayerStep);
             quad.transform.localScale = new Vector3(size.x, size.y, 1f);
             var renderer = quad.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = PropCardBuilder.CardMaterial($"{Materials}/{materialName}.mat", texture);
+            renderer.sharedMaterial = Washable($"{Materials}/{materialName}.mat", texture);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             return renderer;
@@ -141,8 +141,16 @@ namespace BattleBomb.Editor.Art
             for (int i = 0; i < drawings.Length; i++)
             {
                 Texture2D texture = RoomKitBuilder.ImportTexture(Parts + drawings[i] + "__ai_v1.png", TextureWrapMode.Clamp);
-                array.GetArrayElementAtIndex(i).objectReferenceValue = PropCardBuilder.CardMaterial($"{Materials}/hero-{drawings[i]}.mat", texture);
+                array.GetArrayElementAtIndex(i).objectReferenceValue = Washable($"{Materials}/hero-{drawings[i]}.mat", texture);
             }
+        }
+
+        /// <summary>A part's card material, with emission on so HitFlash can wash a downed hero pale.</summary>
+        private static Material Washable(string path, Texture2D texture)
+        {
+            Material material = PropCardBuilder.CardMaterial(path, texture);
+            PropCardBuilder.Washable(material);
+            return material;
         }
     }
 }

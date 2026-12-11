@@ -1,3 +1,4 @@
+using BattleBomb.Core.Spatial;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.World.Markers
@@ -34,6 +35,9 @@ namespace BattleBomb.Gameplay.World.Markers
 
         /// <summary>Exclusive upper edge — whatever starts here owns x = MaxX, not this room.</summary>
         public float MaxX => transform.position.x + Mathf.Abs(_halfWidth);
+
+        /// <summary>The room's own floor: a dummy placed here is held inside it, whichever arena is being fought.</summary>
+        public ArenaBounds Bounds => new ArenaBounds(MinX, MaxX, transform.position.y);
 
         public Vector3 ChestPosition => transform.position + _chestOffset;
 

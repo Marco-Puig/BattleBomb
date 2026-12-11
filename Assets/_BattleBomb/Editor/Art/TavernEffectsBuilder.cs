@@ -210,7 +210,7 @@ namespace BattleBomb.Editor.Art
             colour.color = gradient;
         }
 
-        private static ParticleSystem Emitter(Transform parent, string name, Material material, ParticleSystemRenderMode mode)
+        internal static ParticleSystem Emitter(Transform parent, string name, Material material, ParticleSystemRenderMode mode)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);

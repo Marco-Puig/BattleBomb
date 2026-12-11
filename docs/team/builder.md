@@ -115,10 +115,13 @@ play on a real save until 102. **102: COMMITTED `39746c9` (2026-09-27).** Final 
   or make it its own small item (N2c) if that's cleaner.
 - **Camera:** Michael hasn't picked a distance yet. Keep 10 unless told otherwise.
 
-**RESUME POINT (2026-12-10): N2b COMMITTED (56e2d72); N3 next, waiting on the orchestrator's go.**
-Gates for N2b: EditMode 855/855, PlayMode 136/136 async. Michael is playing the tavern between items. Before each
-run, tell the orchestrator roughly how long it holds the editor, and send a line when Unity is free.
-1. **Done:** the modal is gone (Michael clicked Save, harmless), the bridge answers, and N2b's DONE was sent.
+**RESUME POINT (2026-12-11): N3 DONE sent, waiting for COMMITTED; then N4 → N4b → N5 with no go between.**
+Gates for N3: EditMode 860/860, PlayMode 137/137 async. Don't touch N3's paths until COMMITTED. Before each run, tell
+the orchestrator roughly how long it holds the editor, and send a line when Unity is free.
+1. **Done:** N2b COMMITTED (56e2d72). N3 applied and live-checked; shots in `docs/art/pilot/n3-*.png` (uncommitted).
+   Found live: URP Lit ignores the renderer's receiveShadows, so cards took shadows (their own proxy's too) and drew
+   at half brightness. `PropCardBuilder.CardMaterial` now turns Receive Shadows off on the material (draft and backup
+   synced). `capture_game_view` refuses `..` in `save_path`: capture inline, then copy the tool-results PNG.
 2. **N3 is reworked for the real art (5441b1a, d4be285)** and re-dry-run clean, N3 → N5, on 2026-12-10:
    - **Chest:** base, lid-closed, lock, and lid-open under a `Hinge` at (0.500, 0.523). The open lid flips up from
      0.2 of its height while anyone has the chest open (k 550, c 24, kick 4: peak 1.11 at about 0.14 s). Lids switch

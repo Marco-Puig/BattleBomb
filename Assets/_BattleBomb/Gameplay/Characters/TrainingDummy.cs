@@ -31,6 +31,8 @@ namespace BattleBomb.Gameplay.Characters
         private Health _health;
         private int _hitstopSteps;
         private int _respawnIn;
+        private ArenaBounds _home;
+        private bool _hasHome;
 
         public Component Body => this;
         public Vector3 Position => _state.Position;
@@ -48,10 +50,14 @@ namespace BattleBomb.Gameplay.Characters
         /// taken in between must not name them as the new stage's.</summary>
         public int StageIndex { get; private set; } = -1;
 
-        internal void SetPlace(int stageIndex, int propIndex)
+        /// <summary>Names the dummy and keeps it inside the room it was placed in: stepped against the
+        /// live arena's walls instead, a dummy in a later room is dragged to that arena's edge.</summary>
+        internal void SetPlace(int stageIndex, int propIndex, in ArenaBounds home)
         {
             StageIndex = stageIndex;
             PropIndex = propIndex;
+            _home = home;
+            _hasHome = true;
         }
 
         internal void Step(int frame, in ArenaBounds bounds, float dt)
@@ -72,7 +78,7 @@ namespace BattleBomb.Gameplay.Characters
                 }
             }
 
-            _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _tuning, bounds, dt);
+            _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _tuning, _hasHome ? _home : bounds, dt);
             transform.position = _state.Position;
         }
 

@@ -435,6 +435,35 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Every_placed_dummy_stands_where_its_room_put_it()
+        {
+            yield return Steps(4);
+            var homes = new List<float>();
+            foreach (CheckpointRoomMarker room in Object.FindObjectsByType<CheckpointRoomMarker>(FindObjectsInactive.Exclude))
+            {
+                homes.Add(room.DummyPosition.x);
+            }
+
+            var standing = new List<float>();
+            foreach (TrainingDummy dummy in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
+            {
+                if (dummy.PropIndex < 0)
+                {
+                    continue;
+                }
+
+                float x = dummy.Position.x;
+                Assert.That(homes.Exists(home => Mathf.Abs(home - x) < 0.05f), Is.True,
+                    $"A dummy stands at x {x:0.00}, where no room put one.");
+                Assert.That(standing.Exists(other => Mathf.Abs(other - x) < 0.05f), Is.False,
+                    $"Two dummies stand on the same spot, x {x:0.00}.");
+                standing.Add(x);
+            }
+
+            Assert.That(standing.Count, Is.GreaterThan(1), "The launch stage needs two dummies for this check.");
+        }
+
+        [UnityTest]
         public IEnumerator A_remote_player_two_walks_the_fixture_chapter_to_its_end()
         {
             yield return PushBothRight(() => _runner.StageIndex == 1, 5000, "stage two, through the airlock");

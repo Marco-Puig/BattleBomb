@@ -1195,10 +1195,10 @@ namespace BattleBomb.Gameplay.Simulation
             {
                 EnemyActor enemy = _dying[d];
                 EnemySpec spec = enemy.Spec;
-                EnemyDied?.Invoke(new EnemyDeath(spec.Rank, spec.XpReward, enemy.IsElite, enemy.Position));
+                EnemyDied?.Invoke(new EnemyDeath(spec.Rank, enemy.IsElite, enemy.Position));
 
                 // The kill's XP (task 48, planning decision 3): every living player earns the
-                // full reward — co-op never punishes the reviver. Downed players earn nothing.
+                // full reward, times its tier's — co-op never punishes the reviver. Downed players earn nothing.
                 IReadOnlyList<CharacterActor> earners = Characters.Ordered;
                 for (int p = 0; p < earners.Count; p++)
                 {
@@ -1210,7 +1210,7 @@ namespace BattleBomb.Gameplay.Simulation
                     PlayerInventory ledger = earners[p].GetComponent<PlayerInventory>();
                     if (ledger != null)
                     {
-                        ledger.Earn(spec.XpReward);
+                        ledger.Earn(spec.XpReward * Encounter.XpMultiplier);
                     }
                 }
 
@@ -1767,7 +1767,8 @@ namespace BattleBomb.Gameplay.Simulation
 
         /// <summary>
         /// A projectile cast's bolt (D46 — Ice): fired straight down the caster's lane, never
-        /// aimed across depth, so free depth crossing stays the bow's identity (§2.2). The bolt
+        /// aimed across depth, so free depth crossing stays the bow's identity (§2.2), and out to
+        /// the cast's reach, the furthest point it can hit. The bolt
         /// carries the caster's element, which is also how impact pricing knows it is magic.
         /// </summary>
         internal void SpawnCastBolt(CharacterActor caster, in AttackTuning cast, float speed)
@@ -1776,7 +1777,7 @@ namespace BattleBomb.Gameplay.Simulation
             Vector3 target = caster.Position + new Vector3(sign * PlayerShotAimRangeX, 0f, 0f);
             _projectiles.Add(ProjectileState.Fired(
                 caster.Position, target, speed, cast.Damage, caster.Element,
-                ProjectileLifeSteps, caster.PlayerId.Value));
+                ProjectileSimulation.LifeSteps(cast.ReachX, ProjectileRadius, speed, StepDuration), caster.PlayerId.Value));
         }
 
         private void StepProjectiles(IReadOnlyList<CharacterActor> players, float dt)

@@ -32,7 +32,7 @@ namespace BattleBomb.Gameplay.Items
         [SerializeField] private float _xpExponent = 1.5f;
 
         [Tooltip("Each prestige cycle multiplies every level's price by this.")]
-        [SerializeField] private float _prestigeCostMultiplier = 1.25f;
+        [SerializeField] private float _prestigeCostMultiplier = 1.5f;
 
         [SerializeField] private int _maxLevel = 99;
         [SerializeField] private int _pointsPerLevel = 1;

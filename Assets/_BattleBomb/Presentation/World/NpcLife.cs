@@ -14,7 +14,7 @@ namespace BattleBomb.Presentation.World
     /// stands in no shop, sways and sips, and cheers for any shop in their stage. Observes only.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class TavernLife : MonoBehaviour
+    public sealed class NpcLife : MonoBehaviour
     {
         [Tooltip("Driver whose players and screens are observed. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
@@ -46,10 +46,10 @@ namespace BattleBomb.Presentation.World
         [SerializeField] private Renderer _head;
         [SerializeField] private Renderer _backHand;
 
-        [Tooltip("Neutral, blink, greet, cheer: TavernFace's order. An empty one keeps the face before it.")]
+        [Tooltip("Neutral, blink, greet, cheer: NpcFace's order. An empty one keeps the face before it.")]
         [SerializeField] private Material[] _faces = new Material[4];
 
-        [Tooltip("Where the mug arm goes in each mood, in TavernFace's order. The barkeep holds his across his chest, where the rag can reach it.")]
+        [Tooltip("Where the mug arm goes in each mood, in NpcFace's order. The barkeep holds his across his chest, where the rag can reach it.")]
         [SerializeField] private float[] _mugAngles = { -60f, -60f, -60f, -60f };
 
         [SerializeField] private Material _clothHand;
@@ -80,7 +80,7 @@ namespace BattleBomb.Presentation.World
         private Spring _lift = Spring.At(0f);
         private Spring _armFrontAngle;
         private Spring _armBackAngle;
-        private TavernMood _mood;
+        private NpcMood _mood;
         private Vector3 _restPosition;
         private Vector3 _restScale;
         private float _breath;
@@ -101,7 +101,7 @@ namespace BattleBomb.Presentation.World
             _polish = Random.value;
             _armFrontAngle = Spring.At(_mugAngles[0]);
             _armBackAngle = Spring.At(_polishAngle);
-            _mood = TavernMood.Calm(NextBlinkGap());
+            _mood = NpcMood.Calm(NextBlinkGap());
             if (_driver != null)
             {
                 _driver.ScreenChanged += OnScreenChanged;
@@ -121,7 +121,7 @@ namespace BattleBomb.Presentation.World
             transform.localPosition = _restPosition;
             transform.localScale = _restScale;
             transform.localRotation = Quaternion.identity;
-            Pose(_mugAngles[0], _polishAngle, TavernFace.Neutral, false);
+            Pose(_mugAngles[0], _polishAngle, NpcFace.Neutral, false);
         }
 
         /// <summary>A shop's screen opened. The barkeep listens for sales at his own; a patron at any in their stage.</summary>
@@ -183,7 +183,7 @@ namespace BattleBomb.Presentation.World
             Pose(_armFrontAngle.Value - (waving ? 0f : rub * _holdSwing), _armBackAngle.Value, _mood.Face, waving);
         }
 
-        private void Pose(float front, float back, TavernFace face, bool waving)
+        private void Pose(float front, float back, NpcFace face, bool waving)
         {
             if (_armFront == null || _armBack == null || _mugGrip == null || _head == null || _backHand == null)
             {

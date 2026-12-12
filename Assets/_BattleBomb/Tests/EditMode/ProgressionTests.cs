@@ -29,9 +29,8 @@ namespace BattleBomb.Tests.EditMode
         {
             Assert.That(Curve.XpToNext(1, 0), Is.EqualTo(40f).Within(1e-3f));
             Assert.That(Curve.XpToNext(4, 0), Is.EqualTo(320f).Within(1e-3f), "4^1.5 is 8");
-            Assert.That(Curve.XpToNext(1, 1), Is.EqualTo(50f).Within(1e-3f),
-                "the second cycle costs a quarter more");
-            Assert.That(Curve.XpToNext(1, 2), Is.EqualTo(62.5f).Within(1e-3f));
+            Assert.That(Curve.XpToNext(1, 1), Is.EqualTo(60f).Within(1e-3f), "half as much again each cycle");
+            Assert.That(Curve.XpToNext(1, 2), Is.EqualTo(90f).Within(1e-3f));
         }
 
         [Test]

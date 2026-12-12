@@ -14,6 +14,11 @@ namespace BattleBomb.Core.Combat
             p.Position + p.Velocity * dt, p.Velocity, p.Damage, p.Element, p.LifeSteps - 1,
             p.OwnerPlayerId);
 
+        /// <summary>The life that lets a bolt hit out to <paramref name="reach"/> from where it was fired, and no
+        /// further. The step that spends the last of it removes the bolt before it can hit.</summary>
+        public static int LifeSteps(float reach, float radius, float speed, float dt) =>
+            Mathf.FloorToInt(Mathf.Max(0f, reach - radius) / (speed * dt)) + 1;
+
         /// <summary>
         /// The nearest target within <paramref name="radius"/> of the projectile, or −1. The test
         /// is spherical on purpose: a bolt flies at its firing height, so jumping over it works.

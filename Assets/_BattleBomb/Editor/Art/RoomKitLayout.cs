@@ -19,7 +19,7 @@ namespace BattleBomb.Editor.Art
         [SerializeField] private RoomKitCard _floor;
         [SerializeField] private RoomKitCard[] _cards = new RoomKitCard[0];
         [SerializeField] private RoomKitEffect[] _effects = new RoomKitEffect[0];
-        [SerializeField] private RoomKitEffect[] _seats = new RoomKitEffect[0];
+        [SerializeField] private RoomKitEffect[] _npcs = new RoomKitEffect[0];
         [SerializeField] private RoomKitSurround _surround = new RoomKitSurround();
 
         public string Kit => _kit;
@@ -30,7 +30,7 @@ namespace BattleBomb.Editor.Art
         public RoomKitCard Floor => _floor;
         public RoomKitCard[] Cards => _cards ?? new RoomKitCard[0];
         public RoomKitEffect[] Effects => _effects ?? new RoomKitEffect[0];
-        public RoomKitEffect[] Seats => _seats ?? new RoomKitEffect[0];
+        public RoomKitEffect[] Npcs => _npcs ?? new RoomKitEffect[0];
         public RoomKitSurround Surround => _surround ?? new RoomKitSurround();
 
         public static RoomKitLayout Parse(string json)

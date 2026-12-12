@@ -17,3 +17,4 @@ MonoBehaviour:
   _damageMultiplier: 1
   _levelBump: 0
   _lootMultiplier: 1
+  _xpMultiplier: 1

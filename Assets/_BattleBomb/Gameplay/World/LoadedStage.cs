@@ -24,7 +24,7 @@ namespace BattleBomb.Gameplay.World
     {
         private readonly List<ArenaMarker> _arenas = new List<ArenaMarker>();
         private readonly List<CheckpointRoomMarker> _rooms = new List<CheckpointRoomMarker>();
-        private readonly List<SeatMarker> _seats = new List<SeatMarker>();
+        private readonly List<NpcMarker> _npcs = new List<NpcMarker>();
         private readonly List<GameObject> _props = new List<GameObject>();
 
         /// <summary>
@@ -159,9 +159,9 @@ namespace BattleBomb.Gameplay.World
                 }
             }
 
-            foreach (SeatMarker seat in _seats)
+            foreach (NpcMarker npc in _npcs)
             {
-                Place(seat.Sitter, seat.transform.position);
+                Place(npc.Npc, npc.transform.position);
             }
         }
 
@@ -197,7 +197,7 @@ namespace BattleBomb.Gameplay.World
 
             _arenas.Clear();
             _rooms.Clear();
-            _seats.Clear();
+            _npcs.Clear();
             Exit = null;
             Spawn = null;
             IsReady = false;
@@ -253,7 +253,7 @@ namespace BattleBomb.Gameplay.World
             _props.Clear();
             _arenas.Clear();
             _rooms.Clear();
-            _seats.Clear();
+            _npcs.Clear();
             Exit = null;
             Spawn = null;
             IsReady = false;
@@ -277,12 +277,12 @@ namespace BattleBomb.Gameplay.World
         {
             _arenas.Clear();
             _rooms.Clear();
-            _seats.Clear();
+            _npcs.Clear();
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 _arenas.AddRange(root.GetComponentsInChildren<ArenaMarker>(true));
                 _rooms.AddRange(root.GetComponentsInChildren<CheckpointRoomMarker>(true));
-                _seats.AddRange(root.GetComponentsInChildren<SeatMarker>(true));
+                _npcs.AddRange(root.GetComponentsInChildren<NpcMarker>(true));
             }
 
             _arenas.Sort((a, b) => a.Index.CompareTo(b.Index));

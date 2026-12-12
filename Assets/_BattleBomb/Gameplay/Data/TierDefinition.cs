@@ -12,11 +12,12 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private float _damageMultiplier = 1f;
         [SerializeField] private int _levelBump;
         [SerializeField] private float _lootMultiplier = 1f;
+        [SerializeField] private float _xpMultiplier = 1f;
 
         public string DisplayName => _displayName;
 
         public TierSpec ToRuntime() =>
-            new TierSpec(_displayName, _healthMultiplier, _damageMultiplier, _levelBump, _lootMultiplier);
+            new TierSpec(_displayName, _healthMultiplier, _damageMultiplier, _levelBump, _lootMultiplier, _xpMultiplier);
 
         public static TierSpec[] ToRuntime(TierDefinition[] definitions)
         {

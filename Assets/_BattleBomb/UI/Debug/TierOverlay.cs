@@ -91,7 +91,7 @@ namespace BattleBomb.UI.Debug
             GUI.Box(new Rect(12f, _top, BoxWidth, height), GUIContent.none);
             Row(0, "TIER (dev) — " + (tier.Name.Length > 0 ? tier.Name : "?"));
             Row(1, $"Tier row: HP x{tier.HealthMultiplier:0.##}  DMG x{tier.DamageMultiplier:0.##}"
-                + $"  +{tier.LevelBump} lv  loot x{tier.LootMultiplier:0.##}");
+                + $"  +{tier.LevelBump} lv  loot x{tier.LootMultiplier:0.##}  XP x{tier.XpMultiplier:0.##}");
 
             if (!running)
             {

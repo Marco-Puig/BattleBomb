@@ -1991,7 +1991,7 @@ GameObject:
   - component: {fileID: 133857209719247437}
   - component: {fileID: 5878238369671367600}
   m_Layer: 0
-  m_Name: Seat CastlePatron1
+  m_Name: Npc CastlePatron1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2023,8 +2023,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06008afedcc296b498da32497dd081d4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.SeatMarker
-  _sitter: {fileID: 3853037421074870172, guid: c62fcb173e66cc040ba44f4f13f7aaf8, type: 3}
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.NpcMarker
+  _npc: {fileID: 3853037421074870172, guid: c62fcb173e66cc040ba44f4f13f7aaf8, type: 3}
 --- !u!1 &6344205717951593447
 GameObject:
   m_ObjectHideFlags: 0
@@ -2735,7 +2735,7 @@ GameObject:
   - component: {fileID: 8486265454385334452}
   - component: {fileID: 205545646913049611}
   m_Layer: 0
-  m_Name: Seat CastlePatron2
+  m_Name: Npc CastlePatron2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2767,8 +2767,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06008afedcc296b498da32497dd081d4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.SeatMarker
-  _sitter: {fileID: 5051470455464559827, guid: 39b0364dc8c0f8944999cf48b443f3ce, type: 3}
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.NpcMarker
+  _npc: {fileID: 5051470455464559827, guid: 39b0364dc8c0f8944999cf48b443f3ce, type: 3}
 --- !u!1001 &1223254142656583326
 PrefabInstance:
   m_ObjectHideFlags: 0

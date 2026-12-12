@@ -13,7 +13,7 @@ namespace BattleBomb.Editor.Art
     /// lit, alpha-clipped cards standing on the pivots their feel components move. The chest and the
     /// dummy are Art's cut parts on shared canvases, each placed by the canvas point it turns about;
     /// the barkeep and the patrons are hero-template bodies (HERO_TEMPLATE §10) on joints their
-    /// TavernLife turns. The old box and capsule stay, as shadow casters only (D47). Re-run it when a
+    /// NpcLife turns. The old box and capsule stay, as shadow casters only (D47). Re-run it when a
     /// drawing changes.
     /// </summary>
     public static class PropCardBuilder
@@ -100,7 +100,7 @@ namespace BattleBomb.Editor.Art
                 StandOnTheFloor(visual, root.transform);
                 Transform life = Fresh(visual, "Life");
                 life.localPosition = new Vector3(0f, BarkeepStep, 0f);
-                var barkeep = life.gameObject.AddComponent<TavernLife>();
+                var barkeep = life.gameObject.AddComponent<NpcLife>();
 
                 // His back arm is drawn last: it polishes in front of him (§10).
                 Transform hips = Body(barkeep, Barkeep, true, 11, "hand-back-cloth", "head-neutral", "head-blink", "head-greet", "head-cheer");
@@ -122,7 +122,7 @@ namespace BattleBomb.Editor.Art
         {
             TavernEffectsBuilder.SavePrefab($"{Prefabs}/RoomKits/{prefab}.prefab", root =>
             {
-                var patron = root.AddComponent<TavernLife>();
+                var patron = root.AddComponent<NpcLife>();
                 Body(patron, skin, facesLeft, 1, "hand-back-open", "head-neutral", null, null, "head-cheer");
 
                 var life = new SerializedObject(patron);
@@ -148,7 +148,7 @@ namespace BattleBomb.Editor.Art
         /// <summary>What every body in the tavern shares: a torso, a head and two arms on §3's joints in
         /// §6's layers, the barkeep's mug in the front hand, and the life that moves them. A null face is
         /// one this skin has no drawing for. Returns the hips, for the parts only one of them has.</summary>
-        private static Transform Body(TavernLife life, string skin, bool facesLeft, int backArmLayer, string backHand, params string[] faces)
+        private static Transform Body(NpcLife life, string skin, bool facesLeft, int backArmLayer, string backHand, params string[] faces)
         {
             Transform puppet = Joint(life.transform, "Puppet", Vector2.zero);
             puppet.localScale = new Vector3(facesLeft ? -1f : 1f, 1f, 1f);

@@ -1,8 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Progression;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
@@ -165,7 +168,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Every_corpse_whose_beat_ends_in_a_step_is_settled_in_that_step_in_order()
+        public IEnumerator Every_corpse_whose_beat_ends_in_a_step_is_settled_in_that_step_in_order_and_pays_both_players()
         {
             yield return Until(() => Living().Count >= 3, "no wave of three ever spawned");
 
@@ -174,10 +177,15 @@ namespace BattleBomb.Tests.PlayMode
             MethodInfo deplete = typeof(EnemyActor).GetMethod(
                 "ApplyStatusDamage", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(deplete, Is.Not.Null, "EnemyActor has no ApplyStatusDamage to deplete it with.");
+            float owed = 0f;
             foreach (EnemyActor enemy in doomed)
             {
                 deplete.Invoke(enemy, new object[] { 1e6f });
+                owed += 1.5f * enemy.Spec.XpReward;
             }
+
+            typeof(SimulationDriver).GetMethod("SetEncounter", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(_driver, new object[] { EncounterInputs.From(TierSpec.Defaults[1], _runner.Run.Spec) });
 
             var settled = new List<EnemyActor>();
             var steps = new List<int>();
@@ -220,6 +228,10 @@ namespace BattleBomb.Tests.PlayMode
                 "the enemy behind each despawned corpse.");
             Assert.That(settled, Is.EqualTo(doomed),
                 "The corpses were not settled in registry order, so the loot stream drew out of order.");
+            List<PlayerInventory> bags = new List<CharacterActor>(_driver.Characters.Ordered)
+                .ConvertAll(player => player.GetComponent<PlayerInventory>());
+            XpLedger paid = XpLedger.Fresh.Earn(owed, bags[0].Curve);
+            Assert.That(bags.ConvertAll(bag => bag.Ledger), Is.EqualTo(new[] { paid, paid }), "Hard pays each player 1.5 times the XP.");
         }
 
         [UnityTest]

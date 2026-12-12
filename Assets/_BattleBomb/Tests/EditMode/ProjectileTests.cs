@@ -92,19 +92,23 @@ namespace BattleBomb.Tests.EditMode
                 "The bolt flies at firing height â€” jump is the defence (D26).");
         }
 
-        [Test]
-        public void Life_runs_out_and_the_bolt_expires()
+        [TestCase(0f)]
+        [TestCase(1.5f)]
+        public void A_cast_bolt_hits_out_to_the_reach_its_gear_gives_it_then_expires(float magicRange)
         {
+            float reach = MagicKit.Default.ScaledByGear(0f, magicRange).Splash.Attack.ReachX;
+            int life = ProjectileSimulation.LifeSteps(reach, Radius, 14f, Dt);
             ProjectileState p = ProjectileState.Fired(
-                Vector3.zero, Vector3.right, speed: 8f, damage: 5f, ElementId.None, lifeSteps: 3);
+                Vector3.zero, Vector3.right, speed: 14f, damage: 5f, ElementId.None, life);
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 1; i < life; i++)
             {
-                Assert.That(p.IsExpired, Is.False, $"Still flying at step {i}.");
                 p = ProjectileSimulation.Step(p, Dt);
+                Assert.That(p.IsExpired, Is.False, $"Still flying at step {i}.");
             }
 
-            Assert.That(p.IsExpired, Is.True);
+            Assert.That(p.Position.x + Radius, Is.InRange(reach - 14f * Dt, reach));
+            Assert.That(ProjectileSimulation.Step(p, Dt).IsExpired, Is.True);
         }
 
         [Test]

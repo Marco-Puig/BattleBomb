@@ -60,6 +60,7 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(ice.SignatureCast.Delivery, Is.EqualTo(CastDelivery.Projectile));
             Assert.That(ice.SignatureCast.ProjectileSpeed, Is.EqualTo(14f));
+            Assert.That(ice.SignatureCast.Attack.ReachX, Is.EqualTo(8f));
             Assert.That(ice.SignatureCast.Attack.Damage, Is.EqualTo(10f), "Low on purpose.");
             Assert.That(ice.SignatureCast.ManaCost, Is.EqualTo(15));
             Assert.That(ice.Status.Name, Is.EqualTo("Chill"));

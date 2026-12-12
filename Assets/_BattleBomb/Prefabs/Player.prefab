@@ -1101,7 +1101,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Items.PlayerInventory
   _xpBase: 40
   _xpExponent: 1.5
-  _prestigeCostMultiplier: 1.25
+  _prestigeCostMultiplier: 1.5
   _maxLevel: 99
   _pointsPerLevel: 1
   _driver: {fileID: 0}

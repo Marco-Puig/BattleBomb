@@ -502,7 +502,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7311bf4c5679b564bb353440818500c9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.World.TavernLife
+  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.World.NpcLife
   _driver: {fileID: 0}
   _breathDepth: 0.018
   _breathSeconds: 2.8

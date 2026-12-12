@@ -15,6 +15,7 @@ namespace BattleBomb.Core.Chapters
         public readonly float LootDifficulty;
         public readonly float HealthMultiplier;
         public readonly float DamageMultiplier;
+        public readonly float XpMultiplier;
         public readonly ElementalMultipliers Climate;
 
         public EncounterInputs(
@@ -23,6 +24,7 @@ namespace BattleBomb.Core.Chapters
             float lootDifficulty,
             float healthMultiplier,
             float damageMultiplier,
+            float xpMultiplier,
             in ElementalMultipliers climate)
         {
             LevelStamp = levelStamp < 1 ? 1 : levelStamp;
@@ -30,11 +32,12 @@ namespace BattleBomb.Core.Chapters
             LootDifficulty = lootDifficulty < 0f ? 0f : lootDifficulty;
             HealthMultiplier = healthMultiplier <= 0f ? 1f : healthMultiplier;
             DamageMultiplier = damageMultiplier <= 0f ? 1f : damageMultiplier;
+            XpMultiplier = xpMultiplier <= 0f ? 1f : xpMultiplier;
             Climate = climate;
         }
 
         /// <summary>The bare test scene's numbers: level 1, the M6 loot dial of 2, no climate.</summary>
-        public static EncounterInputs Default => new EncounterInputs(1, 2f, 1f, 1f, 1f, ElementalMultipliers.Neutral);
+        public static EncounterInputs Default => new EncounterInputs(1, 2f, 1f, 1f, 1f, 1f, ElementalMultipliers.Neutral);
 
         public static EncounterInputs From(in TierSpec tier, in StageSpec stage) => new EncounterInputs(
             stage.LevelStamp + tier.LevelBump,
@@ -42,6 +45,7 @@ namespace BattleBomb.Core.Chapters
             tier.LootMultiplier,
             tier.HealthMultiplier,
             tier.DamageMultiplier,
+            tier.XpMultiplier,
             stage.Climate);
     }
 }

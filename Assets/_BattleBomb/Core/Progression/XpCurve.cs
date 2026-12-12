@@ -33,7 +33,7 @@ namespace BattleBomb.Core.Progression
         public static XpCurve Default => new XpCurve(
             baseXp: 40f,
             levelExponent: 1.5f,
-            prestigeCostMultiplier: 1.25f,
+            prestigeCostMultiplier: 1.5f,
             maxLevel: 99,
             pointsPerLevel: 1);
     }

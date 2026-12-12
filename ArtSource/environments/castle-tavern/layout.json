@@ -42,7 +42,7 @@
     { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": 0.0, "_y": 4.6, "_z": 3.8 },
     { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": 4.65, "_y": 4.6, "_z": 3.8 }
   ],
-  "_seats": [
+  "_npcs": [
     { "_prefab": "Assets/_BattleBomb/Prefabs/RoomKits/CastlePatron1.prefab", "_x": -0.45, "_y": 0.93, "_z": 3.42 },
     { "_prefab": "Assets/_BattleBomb/Prefabs/RoomKits/CastlePatron2.prefab", "_x": 1.45, "_y": 0.93, "_z": 3.42 }
   ]

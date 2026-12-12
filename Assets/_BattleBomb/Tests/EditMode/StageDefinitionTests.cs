@@ -81,6 +81,7 @@ namespace BattleBomb.Tests.EditMode
                 Assert.That(spec.DamageMultiplier, Is.EqualTo(paper.DamageMultiplier).Within(0.001f));
                 Assert.That(spec.LevelBump, Is.EqualTo(paper.LevelBump));
                 Assert.That(spec.LootMultiplier, Is.EqualTo(paper.LootMultiplier).Within(0.001f));
+                Assert.That(spec.XpMultiplier, Is.EqualTo(paper.XpMultiplier).Within(0.001f));
             }
         }
     }

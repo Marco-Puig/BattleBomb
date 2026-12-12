@@ -76,21 +76,21 @@ namespace BattleBomb.Editor.Art
                     placed.transform.localPosition = effect.Position;
                 }
 
-                foreach (RoomKitEffect sitter in layout.Seats)
+                foreach (RoomKitEffect npc in layout.Npcs)
                 {
-                    GameObject prefab = PrefabOf(sitter);
-                    var seat = new GameObject("Seat " + prefab.name);
-                    seat.transform.SetParent(root.transform, false);
-                    seat.transform.localPosition = sitter.Position;
-                    var marker = new SerializedObject(seat.AddComponent<SeatMarker>());
-                    marker.FindProperty("_sitter").objectReferenceValue = prefab;
+                    GameObject prefab = PrefabOf(npc);
+                    var stand = new GameObject("Npc " + prefab.name);
+                    stand.transform.SetParent(root.transform, false);
+                    stand.transform.localPosition = npc.Position;
+                    var marker = new SerializedObject(stand.AddComponent<NpcMarker>());
+                    marker.FindProperty("_npc").objectReferenceValue = prefab;
                     marker.ApplyModifiedPropertiesWithoutUndo();
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, layout.PrefabPath, out bool saved);
                 AssetDatabase.SaveAssets();
                 return saved
-                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects, {layout.Seats.Length} seats -> {layout.PrefabPath}"
+                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects, {layout.Npcs.Length} people -> {layout.PrefabPath}"
                     : $"{layout.Kit}: FAILED to save {layout.PrefabPath}";
             }
             finally

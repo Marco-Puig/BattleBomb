@@ -26,7 +26,7 @@ MonoBehaviour:
     _activeSteps: 1
     _recoverySteps: 14
     _damage: 10
-    _reachX: 0.5
+    _reachX: 8
     _depthTolerance: 0.9
     _lungeDistance: 0
     _maxTargets: 1

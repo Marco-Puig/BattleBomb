@@ -602,6 +602,18 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator Ices_wave_runs_spikes_along_the_ground_to_its_hit_and_bursts_there()
         {
             yield return Steps(4);
+            TrainingDummy dummy = DummyAhead();
+            yield return Wearing("Ice", BothCast());
+
+            IEnumerator BothCast()
+            {
+                yield return CastAndCheckIceWave(_host, _guestBody, dummy);
+                yield return CastAndCheckIceWave(_guestBody, _host, dummy);
+            }
+        }
+
+        private static TrainingDummy DummyAhead()
+        {
             TrainingDummy dummy = null;
             foreach (TrainingDummy candidate in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
             {
@@ -612,13 +624,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(dummy, Is.Not.Null, "Stage one has no dummy for the wave to hit.");
-            yield return Wearing("Ice", BothCast());
-
-            IEnumerator BothCast()
-            {
-                yield return CastAndCheckIceWave(_host, _guestBody, dummy);
-                yield return CastAndCheckIceWave(_guestBody, _host, dummy);
-            }
+            return dummy;
         }
 
         /// <summary>One player casts Ice's bolt at a dummy five and a half units down their lane, checked beat by beat:
@@ -703,6 +709,43 @@ namespace BattleBomb.Tests.PlayMode
 
         [UnityTest]
         public IEnumerator Airs_gust_sweeps_out_to_the_reach_and_lifts_skyward() => CastBothWays("Air", CastAndCheckAirGust);
+
+        /// <summary>Gear's spell damage shows in a signature, Ice's finish included: more pieces in its row, and those that
+        /// stand a fifth taller, but a row that ends where it did.</summary>
+        [UnityTest]
+        public IEnumerator Spell_damage_from_gear_fills_a_signature_out_and_never_past_its_reach(
+            [Values("Fire", "Earth", "Air", "Ice")] string element)
+        {
+            yield return Steps(4);
+            Cast plain = new Cast(), full = new Cast();
+            string[] standing = GuestReplicaSmokeTests.Standing[element];
+            yield return Wearing(element, WithoutAndWith());
+            Assert.That(full.Wrong, Is.Empty, string.Join(" ", full.Wrong));
+            Assert.That(full.Of(standing[0]).Count, Is.GreaterThan(1.2f * plain.Of(standing[0]).Count), $"Full power adds no {standing[0]}.");
+            Assert.That(Gain(standing[0], piece => piece.Furthest), Is.EqualTo(1f).Within(0.12f), $"Full power moved the end of {element}'s row.");
+            foreach (string part in standing)
+            {
+                float taller = element == "Air" ? 1f : 1.2f;
+                Assert.That(Gain(part, piece => piece.Size), Is.EqualTo(taller).Within(0.03f), $"Full power drew {part} the wrong height.");
+            }
+
+            float Gain(string part, System.Converter<Piece, float> of) => Most(full, part, of) / Most(plain, part, of);
+            float Most(Cast cast, string part, System.Converter<Piece, float> of) => Mathf.Max(cast.Of(part).ConvertAll(of).ToArray());
+
+            IEnumerator WithoutAndWith()
+            {
+                const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+                foreach (Cast cast in new[] { plain, full })
+                {
+                    Place(_host, DummyAhead().Position + new Vector3(-4f, 0f, 0f));
+                    Place(_guestBody, _host.Position + new Vector3(-3f, 0f, 3f));
+                    yield return Steps(2);
+                    yield return WatchSignature(cast, _host, standing, standing[0], 0f, standing[0], element == "Ice" ? "Frost" : "Burst");
+                    var magic = (MagicKit)typeof(CharacterActor).GetField("_magic", Hidden).GetValue(_host);
+                    typeof(CharacterActor).GetField("_activeMagic", Hidden).SetValue(_host, magic.ScaledByGear(1000f, 0f));
+                }
+            }
+        }
 
         /// <summary>The host casts wearing <paramref name="element"/> facing right, then the guest's body turns and
         /// casts it facing left; <paramref name="check"/> watches each cast.</summary>
@@ -865,7 +908,7 @@ namespace BattleBomb.Tests.PlayMode
                                 Furthest = forward,
                                 Depth = particle.position.z - feet.z,
                                 Floor = particle.position.y - feet.y,
-                                Size = particle.startSize,
+                                Size = particle.startSize3D.y,
                                 Width = particle.startSize3D.x * facing,
                                 First = size,
                                 Life = particle.startLifetime,

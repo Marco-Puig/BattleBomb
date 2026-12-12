@@ -153,7 +153,7 @@ namespace BattleBomb.Core.Stats
         }
 
         /// <summary>A total that always buys more, each point less than the last, and never passes the ceiling.</summary>
-        private static float Slowing(float total, float ceiling, float scale) =>
+        public static float Slowing(float total, float ceiling, float scale) =>
             ceiling * (1f - Mathf.Exp(-total / scale));
 
         /// <summary>

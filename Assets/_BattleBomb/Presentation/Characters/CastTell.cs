@@ -86,7 +86,7 @@ namespace BattleBomb.Presentation.Characters
                 AttackTuning cast = player.CurrentCastTuning;
                 if (signature != null && now == MagicCastKind.Splash && !cast.IsRadial)
                 {
-                    signature.Play(id, player.Position, facing, cast.ReachX);
+                    signature.Play(id, player.Position, facing, cast);
                 }
                 else
                 {

@@ -49,9 +49,9 @@ namespace BattleBomb.Tests.PlayMode
         private const float TeleportJump = 10f;
         private const float Tolerance = 0.05f;
 
-        /// <summary>Player 1's fire line, as the host's combat would carry it.</summary>
+        /// <summary>Player 1's fire line, as the host's combat would carry it: all but Fire's own 22 damage is gear's.</summary>
         private static readonly AttackTuning FireLine = new AttackTuning(
-            startupSteps: 10, activeSteps: 4, recoverySteps: 16, damage: 22f, reachX: 3.2f, depthTolerance: 0.9f,
+            startupSteps: 10, activeSteps: 4, recoverySteps: 16, damage: 522f, reachX: 3.2f, depthTolerance: 0.9f,
             lungeDistance: 0f, maxTargets: 3, knockbackSpeed: 4f, launchSpeed: 0f, hitstopSteps: 2, moveSpeedScale: 0.4f);
 
         /// <summary>Player 1's ice bolt, as the host's projectiles would carry it: Ice's id, Ice's damage.</summary>
@@ -166,7 +166,8 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>The same recorded cast, with the guest's Player 1 wearing each element in turn: the guest draws
-        /// that element's signature from where the host released it out to the reach the host's cast carried.</summary>
+        /// that element's signature, filled out by the damage the host's cast carried, from where the host released it out
+        /// to the reach it carried.</summary>
         [UnityTest]
         public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Earth", "Air", "Ice")] string element)
         {
@@ -209,7 +210,7 @@ namespace BattleBomb.Tests.PlayMode
 
                 float released = PlayerX(0, CastAt + FireLine.StartupSteps);
                 Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball.");
-                Assert.That(most, Is.GreaterThanOrEqualTo(5), $"The guest never drew the host's cast as {element}'s signature.");
+                Assert.That(most, Is.GreaterThanOrEqualTo(element == "Ice" ? 10 : 8), $"The guest never drew the host's cast as {element}'s signature at full power.");
                 Assert.That(nearest - released, Is.InRange(0f, 0.8f),
                     $"The guest's {element} signature starts {nearest - released:F2} from where the host released it.");
                 Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.6f, FireLine.ReachX + 0.3f),
@@ -221,7 +222,7 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        private static readonly Dictionary<string, string[]> Standing = new Dictionary<string, string[]>
+        internal static readonly Dictionary<string, string[]> Standing = new Dictionary<string, string[]>
         {
             ["Fire"] = new[] { "Tongues" },
             ["Earth"] = new[] { "Rocks", "Crest", "Spire" },

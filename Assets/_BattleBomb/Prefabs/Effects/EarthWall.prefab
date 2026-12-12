@@ -29935,7 +29935,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 128
+    maxNumParticles: 192
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -34247,6 +34247,7 @@ MonoBehaviour:
     Life: {x: 0.32, y: 0.32}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 388790885457935429}
     Starts: 0
@@ -34273,6 +34274,7 @@ MonoBehaviour:
     Life: {x: 0.728, y: 0.84000003}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0.4, y: 0.2, z: 0}
   - Systems:
     - {fileID: 7482525893419281000}
     Starts: 0
@@ -34299,6 +34301,7 @@ MonoBehaviour:
     Life: {x: 0.728, y: 0.84000003}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0.4, y: 0.2, z: 0}
   - Systems:
     - {fileID: 3758077352047944612}
     Starts: 0
@@ -34325,6 +34328,7 @@ MonoBehaviour:
     Life: {x: 0.65, y: 0.75}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0.4, y: 0.2, z: 0}
   - Systems:
     - {fileID: 2995799417290756629}
     Starts: 0
@@ -34351,6 +34355,7 @@ MonoBehaviour:
     Life: {x: 0.5525, y: 0.63750005}
     Turned: {x: 8, y: 16}
     Spin: 0
+    Gains: {x: 0.4, y: 0.2, z: 0}
   - Systems:
     - {fileID: 2995799417290756629}
     Starts: 0
@@ -34377,6 +34382,7 @@ MonoBehaviour:
     Life: {x: 0.5525, y: 0.63750005}
     Turned: {x: -16, y: -8}
     Spin: 0
+    Gains: {x: 0.4, y: 0.2, z: 0}
   - Systems:
     - {fileID: 2831946770238452888}
     Starts: 4
@@ -34403,6 +34409,7 @@ MonoBehaviour:
     Life: {x: 0.55, y: 0.8}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
   - Systems:
     - {fileID: 2831946770238452888}
     Starts: 4
@@ -34429,6 +34436,7 @@ MonoBehaviour:
     Life: {x: 0.55, y: 0.8}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
   - Systems:
     - {fileID: 5469764577604984323}
     Starts: 4
@@ -34455,6 +34463,7 @@ MonoBehaviour:
     Life: {x: 0.5, y: 0.7}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 5469764577604984323}
     Starts: 4
@@ -34481,3 +34490,4 @@ MonoBehaviour:
     Life: {x: 0.7, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}

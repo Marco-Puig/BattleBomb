@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Simulation;
@@ -12,8 +13,8 @@ namespace BattleBomb.Presentation.Effects
     /// <summary>
     /// An element's signature cast, played from the cues on its prefab, so another element's look is data. A cue throws
     /// pieces from its particle systems when something starts it: a step of the windup, the cast, its bolt passing, its
-    /// hit, or another cue's piece. <see cref="Characters.CastTell"/> plays it and the driver raises its hits, both from
-    /// replicated state, so a guest draws it too. While a screen pauses the world it holds still, drawn and to come.
+    /// hit, or another cue's piece; spell damage from gear adds its gains. <see cref="Characters.CastTell"/> plays it and the
+    /// driver raises its hits, all replicated, so a guest draws it too. While a screen pauses the world it holds still.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SignatureFx : HitObserver
@@ -60,7 +61,12 @@ namespace BattleBomb.Presentation.Effects
             /// <summary>Degrees it starts turned by, and degrees a second it turns the caster's way.</summary>
             public Vector2 Turned;
             public float Spin;
+            /// <summary>The shares it gains at full power: pieces, their height, and their speed upward.</summary>
+            public Vector3 Gains;
         }
+
+        /// <summary>The spell damage from gear that brings a cast 63% of the way to full power; each point adds less than the last.</summary>
+        private const float PowerScale = 40f;
 
         /// <summary>How tall a hit on the ground counts as: one in the air is that much taller.</summary>
         private const float HitHeight = 2.8f;
@@ -79,7 +85,7 @@ namespace BattleBomb.Presentation.Effects
         private readonly List<Piece> _pieces = new List<Piece>();
         private readonly List<Cast> _bolts = new List<Cast>();
         private readonly List<HitEvent> _hits = new List<HitEvent>();
-        private float _boltSpeed;
+        private MagicCast _signature;
         private float _clock;
         private bool _held;
 
@@ -88,7 +94,7 @@ namespace BattleBomb.Presentation.Effects
             public int Owner;
             public Vector3 Feet;
             public float Facing = 1f;
-            public float Reach, Began;
+            public float Reach, Began, Power;
         }
 
         /// <summary>A piece to come, from the place and height of what started it.</summary>
@@ -114,18 +120,19 @@ namespace BattleBomb.Presentation.Effects
             return null;
         }
 
-        private void Awake() => _boltSpeed = _element.ToRuntime().SignatureCast.ProjectileSpeed;
+        private void Awake() => _signature = _element.ToRuntime().SignatureCast;
 
         /// <summary>One step of a caster's windup.</summary>
         public void WindUp(Vector3 feet, float facing) => Begin(Start.Windup, new Cast { Facing = facing }, feet, 0f, 0f, _clock);
 
-        /// <summary>Starts the cast at a player's feet, reaching <paramref name="reach"/> units their way.</summary>
-        public void Play(int owner, Vector3 feet, float facing, float reach)
+        /// <summary>Starts the cast at a player's feet, out to its reach. Its power is the damage it has over the element's own.</summary>
+        public void Play(int owner, Vector3 feet, float facing, in AttackTuning attack)
         {
-            var cast = new Cast { Owner = owner, Feet = feet, Facing = facing, Reach = reach, Began = _clock };
+            float power = StatSheet.Slowing(Mathf.Max(0f, attack.Damage - _signature.Attack.Damage), 1f, PowerScale);
+            var cast = new Cast { Owner = owner, Feet = feet, Facing = facing, Reach = attack.ReachX, Began = _clock, Power = power };
             Begin(Start.Cast, cast, feet, 0f, 0f, _clock);
             Begin(Start.Bolt, cast, new Vector3(feet.x, 0f, feet.z), 0f, 0f, _clock);
-            _bolts.RemoveAll(bolt => _boltSpeed == 0f || Flown(bolt) > bolt.Reach + HitReach);
+            _bolts.RemoveAll(bolt => _signature.ProjectileSpeed == 0f || Flown(bolt) > bolt.Reach + HitReach);
             _bolts.Add(cast);
         }
 
@@ -176,7 +183,7 @@ namespace BattleBomb.Presentation.Effects
             }
         }
 
-        private float Flown(Cast bolt) => (_clock - bolt.Began) * _boltSpeed;
+        private float Flown(Cast bolt) => (_clock - bolt.Began) * _signature.ProjectileSpeed;
 
         /// <summary>A hit is its attacker's nearest bolt's, if one is near: that bolt's row ends, and the hit's pieces begin.</summary>
         private void Land(in HitEvent hit)
@@ -203,7 +210,7 @@ namespace BattleBomb.Presentation.Effects
             {
                 _bolts.Remove(hitter);
                 _pieces.RemoveAll(piece => piece.Cast == hitter && piece.Cue.Starts == Start.Bolt);
-                Begin(Start.Hit, new Cast(), new Vector3(at.x, 0f, at.z), HitHeight + Mathf.Max(0f, at.y), 0f, _clock);
+                Begin(Start.Hit, new Cast { Power = hitter.Power }, new Vector3(at.x, 0f, at.z), HitHeight + Mathf.Max(0f, at.y), 0f, _clock);
             }
         }
 
@@ -224,11 +231,12 @@ namespace BattleBomb.Presentation.Effects
                     _pieces.Add(piece);
                 }
 
-                for (int i = 0; i < cue.Count; i++)
+                int count = Mathf.RoundToInt(cue.Count * (1f + cue.Gains.x * cast.Power));
+                for (int i = 0; i < count; i++)
                 {
-                    piece.Along = i / Mathf.Max(1f, cue.Count - 1f);
+                    piece.Along = i / Mathf.Max(1f, count - 1f);
                     piece.Due = now + cue.Share * life + Mathf.Lerp(cue.Due.x, cue.Due.y, piece.Along)
-                        + (start == Start.Bolt ? Row(cue.First, cue.Last, piece) / _boltSpeed : 0f);
+                        + (start == Start.Bolt ? Row(cue.First, cue.Last, piece) / _signature.ProjectileSpeed : 0f);
                     _pieces.Add(piece);
                 }
             }
@@ -244,6 +252,8 @@ namespace BattleBomb.Presentation.Effects
             float life = Random.Range(cue.Life.x, cue.Life.y);
             Vector3 stray = Between(cue.Least + cue.Tall.x * piece.Height * Vector3.up, cue.Most + cue.Tall.y * piece.Height * Vector3.up);
             Vector3 speed = Between(cue.Slowest, cue.Fastest) + Row(cue.FirstSpeed, cue.LastSpeed, piece) * Vector3.right;
+            float taller = 1f + cue.Gains.y * piece.Cast.Power;
+            speed.y *= 1f + cue.Gains.z * piece.Cast.Power;
             if (cue.Gathers > 0f)
             {
                 Vector3 away = Random.insideUnitSphere * cue.Gathers;
@@ -260,7 +270,7 @@ namespace BattleBomb.Presentation.Effects
             };
             if (cue.Wide > 0f)
             {
-                emit.startSize3D = new Vector3((cue.Faces ? facing : 1f) * cue.Wide * size, size, 1f);
+                emit.startSize3D = new Vector3((cue.Faces ? facing : 1f) * cue.Wide * size, taller * size, 1f);
                 emit.angularVelocity = facing * cue.Spin;
             }
             else if (size > 0f)
@@ -275,6 +285,12 @@ namespace BattleBomb.Presentation.Effects
 
             foreach (ParticleSystem system in cue.Systems)
             {
+                if (cue.Wide == 0f && taller > 1f)
+                {
+                    emit.startSize3D = size > 0f ? new Vector3(size, taller * size, 1f)
+                        : new Vector3(system.main.startSize.Evaluate(0f, Random.value), taller * system.main.startSizeY.constant, 1f);
+                }
+
                 system.Emit(emit, 1);
             }
 

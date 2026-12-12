@@ -28,6 +28,11 @@ namespace BattleBomb.Editor.Art
         private static readonly Vector3 Hand = V(0.35f, 0.9f, -0.3f);
         private static readonly Vector3 IceHand = V(0.35f, 0.9f, -0.1f);
 
+        /// <summary>What a cue gains at full power: more pieces, taller ones, or a throw that leaves faster.</summary>
+        private static readonly Vector3 More = new Vector3(0.4f, 0f, 0f);
+        private static readonly Vector3 Taller = new Vector3(0f, 0.2f, 0f);
+        private static readonly Vector3 Faster = new Vector3(0f, 0f, 0.3f);
+
         /// <summary>Seconds after Ice's hit that its finish breaks up.</summary>
         private static readonly Vector2 Melted = Vector2.one * 0.75f;
 
@@ -39,7 +44,7 @@ namespace BattleBomb.Editor.Art
             public Cue[] Cues = new Cue[0];
             public Material Material;
             public int Order;
-            public int Max = 96;
+            public int Max = 160;
             public Vector2 Life = Vector2.one * 5f;
             public Vector2 Size = Vector2.one;
             /// <summary>Its pieces are given a width and a height, not one size.</summary>
@@ -69,7 +74,8 @@ namespace BattleBomb.Editor.Art
             RoomKitBuilder.EnsureFolder(MaterialFolder);
             // A flame is a bed and a tongue thrown together, the line of them running out as a wave.
             Save("FireLine", "Fire", FireLine(new Cue { Stands = true, Count = 7, Due = new Vector2(0f, 0.28f),
-                First = new Vector2(0f, 0.3f), Last = new Vector2(1f, -0.3f), Least = V(-0.12f, 0f, -0.45f), Most = V(0.12f, 0f, -0.15f) }));
+                First = new Vector2(0f, 0.3f), Last = new Vector2(1f, -0.3f), Least = V(-0.12f, 0f, -0.45f), Most = V(0.12f, 0f, -0.15f),
+                Gains = More + Taller }));
             Save("IceWave", "Ice", IceWave());
             Save("EarthWall", "Earth", EarthWall());
             Save("AirGust", "Air", AirGust());
@@ -100,13 +106,13 @@ namespace BattleBomb.Editor.Art
             // Sparks rising off a flame the whole time it burns, and more as it dies down, shrinking as they fade.
             new Layer
             {
-                Name = "Embers", Order = 2, Max = 192, Life = new Vector2(0.6f, 1f), Size = new Vector2(0.08f, 0.15f), Turned = AnyWay,
+                Name = "Embers", Order = 2, Max = 448, Life = new Vector2(0.6f, 1f), Size = new Vector2(0.08f, 0.15f), Turned = AnyWay,
                 Spin = new Vector2(-3f, 3f), Gravity = -0.08f, Width = AnimationCurve.Linear(0f, 1f, 1f, 0.4f), Fade = new Vector2(0.05f, 0.55f),
                 Material = Living("fire-ember", Art("fire-ember"), sway: new Vector4(0.08f, 0f, 1.1f, 0f), tumble: 1.2f),
                 Cues = new[] { new Cue { Starts = Start.Piece, Count = 0, Every = new Vector2(0.063f, 0.117f), Least = V(-0.2f, 0.35f, -0.05f),
-                    Most = V(0.2f, 0.9f, -0.05f), Slowest = V(-0.2f, 0.9f, -0.2f), Fastest = V(0.5f, 1.7f, 0.2f) },
+                    Most = V(0.2f, 0.9f, -0.05f), Slowest = V(-0.2f, 0.9f, -0.2f), Fastest = V(0.5f, 1.7f, 0.2f), Gains = Faster },
                     new Cue { Starts = Start.Piece, Share = 1f, Count = 3, Least = V(-0.3f, 0.05f, -0.05f), Most = V(0.3f, 0.3f, -0.05f),
-                    Slowest = V(-0.3f, 0.5f, -0.2f), Fastest = V(0.3f, 1.1f, 0.2f) } },
+                    Slowest = V(-0.3f, 0.5f, -0.2f), Fastest = V(0.3f, 1.1f, 0.2f), Gains = Faster } },
             },
             Burst(3, Living("fire-burst", Art("fire-flame-burst"), rate: Vector2.one * 14f, flip: true, jitter: new Vector2(0.1f, 4f))),
         };
@@ -129,7 +135,7 @@ namespace BattleBomb.Editor.Art
                 Material = Living("ice-spike", Art("ice-spike-a"), shake: new Vector3(0.035f, 22f, 0.35f)),
                 Cues = new[] { new Cue { Starts = Start.Bolt, Stands = true, Count = 16, First = new Vector2(0f, 0.45f), Last = new Vector2(1f, -0.8f),
                     Least = V(-0.05f, 0f, -0.08f), Most = V(0.05f, 0f, 0.08f), Size = new Vector2(0.9f, 2.5f), Grows = Growth.Target, Wide = 0.5f,
-                    Turned = new Vector2(-6f, 6f) } },
+                    Turned = new Vector2(-6f, 6f), Gains = More + Taller } },
             },
             // The small ones come a beat after the spike they flank, one to each side.
             new Layer
@@ -139,27 +145,28 @@ namespace BattleBomb.Editor.Art
                 Height = Curve(0f, 0f, 0.08f, 0f, 0.08f + 0.09f, 1.15f, 0.08f + 0.155f, 1f, 0.7f, 1f, 1f, 0f),
                 Material = Living("ice-side-spike", Art("ice-spike-b"), shake: new Vector3(0.03f, 24f, 0.45f)),
                 Cues = new[] { -0.35f, 0.35f }.Select(side => new Cue { Starts = Start.Piece, Least = V(-0.15f, 0f, side), Most = V(0f, 0f, side),
-                    Size = new Vector2(0.44f, 0.605f), Scaled = true, Turned = new Vector2(-10f, 10f) }).ToArray(),
+                    Size = new Vector2(0.44f, 0.605f), Scaled = true, Turned = new Vector2(-10f, 10f), Gains = Taller }).ToArray(),
             },
             // The big finish around the target, one piece a stage, each erupting, holding and melting like a spike.
             new Layer
             {
-                Name = "Cluster", Max = 8, Life = Vector2.one, Sized3D = true, Pivot = 0.5f, Fade = new Vector2(0f, 0.85f),
+                Name = "Cluster", Max = 24, Life = Vector2.one, Sized3D = true, Pivot = 0.5f, Fade = new Vector2(0f, 0.85f),
                 Width = Curve(0f, 0.6f, 0.06f, 1.1f, 0.1f, 1f, 0.75f, 1f, 1f, 0.7f),
                 Height = Curve(0f, 0f, 0.06f, 1.15f, 0.1f, 1f, 0.75f, 1f, 1f, 0f),
                 Material = Living("ice-cluster", Art("ice-spike-cluster"), shake: new Vector3(0.05f, 18f, 0.3f)),
                 Cues = new[] { V(-0.35f, 0.55f, -0.19f), V(0.4f, 0.75f, -0.22f), V(0f, 1f, -0.25f) }.Select((piece, i) => new Cue { Starts = Start.Hit,
                     Due = Vector2.one * 0.08f * i, Least = V(piece.x, 0f, piece.z), Most = V(piece.x, 0f, piece.z), Size = Vector2.one * piece.y,
-                    Scaled = true, Wide = 2f }).ToArray(),
+                    Scaled = true, Wide = 2f, Gains = Taller }).ToArray(),
             },
             Debris("Chunks", 1, 0.55f, 0.8f, 2f, Living("ice-chunk", Art("ice-ice-chunk"), tumble: 1.2f), new Cue { Starts = Start.Hit, Count = 6,
-                Least = V(0f, 0.2f, 0f), Most = V(0f, 0.2f, 0f), Slowest = V(-2.5f, 2.5f, -0.8f), Fastest = V(2.5f, 4.5f, 0.8f) }),
+                Least = V(0f, 0.2f, 0f), Most = V(0f, 0.2f, 0f), Slowest = V(-2.5f, 2.5f, -0.8f), Fastest = V(2.5f, 4.5f, 0.8f),
+                Gains = More + Faster }),
             // A spike breaks into two as it melts, the finish into seven.
             Debris("Shards", 1, 0.45f, 0.7f, 1.6f, Living("ice-shard", Art("ice-shard-a"), tumble: 1.6f), new[] { Start.Piece, Start.Hit }.Select(
                 start => new Cue { Starts = start, Count = start == Start.Hit ? 7 : 2, Share = 0.5f / 0.65f, Tall = new Vector2(0.2f, 0.6f),
                 Due = start == Start.Hit ? Melted : Vector2.zero, Least = V(0f, 0f, start == Start.Hit ? -0.25f : 0f),
                 Most = V(0f, 0f, start == Start.Hit ? -0.25f : 0f), Slowest = V(-1.6f, 1f, -0.5f), Fastest = V(1.6f, 3f, 0.5f),
-                Size = new Vector2(0.12f, 0.2f), Scaled = true }).ToArray()),
+                Size = new Vector2(0.12f, 0.2f), Scaled = true, Gains = start == Start.Hit ? More + Faster : Faster }).ToArray()),
             // Mist: a soft puff that swells fast, then slower, drifting as it fades.
             new Layer
             {
@@ -178,7 +185,7 @@ namespace BattleBomb.Editor.Art
                 Name = "Snow", Order = 1, Life = new Vector2(1.2f, 1.8f), Size = new Vector2(0.12f, 0.22f), Turned = AnyWay, Spin = new Vector2(-2f, 2f),
                 Fade = new Vector2(0.15f, 0.6f), Material = Living("ice-snow", Art("ice-snowflake"), sway: new Vector4(0.15f, 0f, 0.7f, 0f)),
                 Cues = new[] { new Cue { Starts = Start.Hit, Count = 10, Due = Melted, Least = V(-1.2f, 0.8f, -0.65f), Most = V(1.2f, 0.4f, 0.15f),
-                    Tall = Vector2.up, Slowest = V(-0.2f, -0.6f, 0f), Fastest = V(0.2f, -0.3f, 0f) } },
+                    Tall = Vector2.up, Slowest = V(-0.2f, -0.6f, 0f), Fastest = V(0.2f, -0.3f, 0f), Gains = More } },
             },
             // Tiny twinkles, each swelling in and shrinking away: into the hand as it winds up, out of it, and over the finish.
             new Layer
@@ -205,10 +212,11 @@ namespace BattleBomb.Editor.Art
                 Width = Curve(0f, 0.7f, 0.1f, 0.9f, 0.16f, 1.06f, 0.22f, 1f, 0.6f, 1f, 1f, 1.15f),
                 Height = Curve(0f, 0f, 0.1f, 1.15f, 0.16f, 0.94f, 0.22f, 1f, 0.6f, 1f, 1f, 0f),
             };
-            // Stones growing from the first to the last, each standing for a rock's time or a share of it.
+            // Stones growing from the first to the last, each standing for a rock's time or a share of it. One alone stays one.
             Cue Stones(int count, float due, float last, Vector2 from, Vector2 to, Vector3 least, Vector3 most, float small, float big, float stands) =>
                 new Cue { Stands = true, Count = count, Due = new Vector2(due, last), First = from, Last = to, Least = least, Most = most,
-                    Size = new Vector2(small, big), Grows = Growth.Row, Life = new Vector2(0.65f, 0.75f) * stands };
+                    Size = new Vector2(small, big), Grows = Growth.Row, Life = new Vector2(0.65f, 0.75f) * stands,
+                    Gains = More + Taller };
             // Small rocks in front of the wall, leaning one way and the other by turns.
             Cue Side(int count, float due, float last, Vector2 from, Vector2 to, float small, float big, float lean)
             {
@@ -233,9 +241,9 @@ namespace BattleBomb.Editor.Art
                 // Kicked up as a stone erupts, and broken off as it crumbles.
                 Debris("Pebbles", 3, 0.55f, 0.8f, 1.2f, Living("earth-pebble", Art("earth-pebble"), tumble: 1.5f),
                     new Cue { Starts = Start.Piece, Count = 2, Least = V(-0.2f, 0.15f, -0.05f), Most = V(0.2f, 0.15f, -0.05f),
-                    Slowest = V(-0.6f, 2.4f, -0.4f), Fastest = V(1.2f, 3.8f, 0.4f) },
+                    Slowest = V(-0.6f, 2.4f, -0.4f), Fastest = V(1.2f, 3.8f, 0.4f), Gains = Faster },
                     new Cue { Starts = Start.Piece, Count = 3, Share = 0.6f, Least = V(-0.3f, 0f, -0.05f), Most = V(0.3f, 0f, -0.05f),
-                    Tall = new Vector2(0.2f, 0.5f), Slowest = V(-1f, 1.2f, -0.3f), Fastest = V(1f, 2.4f, 0.3f) }),
+                    Tall = new Vector2(0.2f, 0.5f), Slowest = V(-1f, 1.2f, -0.3f), Fastest = V(1f, 2.4f, 0.3f), Gains = Faster }),
                 // Pale dust: a puff that swells fast, then slower, drifting up as it fades.
                 new Layer
                 {
@@ -256,9 +264,10 @@ namespace BattleBomb.Editor.Art
             // the gust, and three go up with the lift.
             Layer leaves = Debris("Leaves", 3, 1f, 1.4f, 0.25f, Living("air-leaf", Art("air-leaf"), tumble: 1.2f),
                 new Cue { Count = 4, Due = new Vector2(0.06f, 0.15f), First = new Vector2(0f, 0.96f), Last = new Vector2(0.6f, 0.03f),
-                    Least = V(-0.2f, 0.05f, -0.5f), Most = V(0.2f, 0.05f, -0.1f), Slowest = V(1.5f, 2.4f, -0.3f), Fastest = V(3f, 3.4f, 0.3f) },
+                    Least = V(-0.2f, 0.05f, -0.5f), Most = V(0.2f, 0.05f, -0.1f), Slowest = V(1.5f, 2.4f, -0.3f), Fastest = V(3f, 3.4f, 0.3f),
+                    Gains = More + Faster },
                 new Cue { Count = 3, Due = Vector2.one * 0.12f, First = Vector2.right, Last = Vector2.right, Least = V(-0.6f, 0.1f, -0.5f),
-                    Most = V(-0.1f, 0.1f, -0.1f), Slowest = V(-0.5f, 3.5f, -0.3f), Fastest = V(1f, 4.8f, 0.3f) });
+                    Most = V(-0.1f, 0.1f, -0.1f), Slowest = V(-0.5f, 3.5f, -0.3f), Fastest = V(1f, 4.8f, 0.3f), Gains = More + Faster });
             leaves.Size = new Vector2(0.2f, 0.32f);
             leaves.Spin = new Vector2(-3f, 3f);
             leaves.Drag = 2f;
@@ -278,7 +287,7 @@ namespace BattleBomb.Editor.Art
                     Cues = new[] { new Cue { Count = 4, Due = new Vector2(0f, 0.09f), First = new Vector2(0f, 0.6f), Last = new Vector2(0f, 0.6f),
                         FirstSpeed = new Vector2(0f, 0.6f) / carry, LastSpeed = new Vector2(1f, -0.95f) / carry, Least = V(0f, 0.45f, -0.4f),
                         Most = V(0f, 0.95f, -0.2f), Slowest = V(0f, 0.3f, 0f), Fastest = V(0f, 0.3f, 0f), Size = new Vector2(1.05f, 1.7f),
-                        Grows = Growth.Row, Wide = 1f, Faces = true, Spin = -45f } },
+                        Grows = Growth.Row, Wide = 1f, Faces = true, Spin = -45f, Gains = More } },
                 },
                 // Each line streaks past, stretching out and thinning as it fades.
                 new Layer
@@ -287,7 +296,7 @@ namespace BattleBomb.Editor.Art
                     Width = Curve(0f, 0.5f, 0.4f, 1.1f, 1f, 1.4f), Height = AnimationCurve.Linear(0f, 1f, 1f, 0.4f),
                     Material = Living("air-line", Art("air-speed-line")),
                     Cues = new[] { new Cue { Count = 3, Due = new Vector2(0f, 0.05f), Least = V(0.2f, 0.25f, -0.65f), Most = V(0.5f, 1.1f, -0.65f),
-                        Slowest = V(11f, 0f, 0f), Fastest = V(14f, 0f, 0f), Size = Vector2.one * 0.7f, Wide = 2f, Faces = true } },
+                        Slowest = V(11f, 0f, 0f), Fastest = V(14f, 0f, 0f), Size = Vector2.one * 0.7f, Wide = 2f, Faces = true, Gains = More } },
                 },
                 // The lift at the reach: two pieces that rise faster as they go, opening out as they fade.
                 new Layer
@@ -321,7 +330,7 @@ namespace BattleBomb.Editor.Art
         /// <summary>Bits thrown up and out, spinning and tumbling, falling and fading.</summary>
         private static Layer Debris(string name, int order, float shortest, float longest, float gravity, Material material, params Cue[] cues) => new Layer
         {
-            Name = name, Order = order, Max = 128, Life = new Vector2(shortest, longest), Size = new Vector2(0.16f, 0.28f), Turned = AnyWay,
+            Name = name, Order = order, Max = 192, Life = new Vector2(shortest, longest), Size = new Vector2(0.16f, 0.28f), Turned = AnyWay,
             Spin = new Vector2(-8f, 8f), Gravity = gravity, Fade = new Vector2(0f, 0.7f), Material = material, Cues = cues,
         };
 

@@ -604,7 +604,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 96
+    maxNumParticles: 160
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -5440,7 +5440,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 8
+    maxNumParticles: 24
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 1
     rotation3D: 0
@@ -14707,6 +14707,7 @@ MonoBehaviour:
     Life: {x: 1.6, y: 1.6}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 5304803438309591023}
     Starts: 2
@@ -14733,6 +14734,7 @@ MonoBehaviour:
     Life: {x: 0.65, y: 0.65}
     Turned: {x: -6, y: 6}
     Spin: 0
+    Gains: {x: 0.4, y: 0.2, z: 0}
   - Systems:
     - {fileID: 2002583521880189045}
     Starts: 4
@@ -14759,6 +14761,7 @@ MonoBehaviour:
     Life: {x: 0.55, y: 0.55}
     Turned: {x: -10, y: 10}
     Spin: 0
+    Gains: {x: 0, y: 0.2, z: 0}
   - Systems:
     - {fileID: 2002583521880189045}
     Starts: 4
@@ -14785,6 +14788,7 @@ MonoBehaviour:
     Life: {x: 0.55, y: 0.55}
     Turned: {x: -10, y: 10}
     Spin: 0
+    Gains: {x: 0, y: 0.2, z: 0}
   - Systems:
     - {fileID: 7202323472906103732}
     Starts: 3
@@ -14811,6 +14815,7 @@ MonoBehaviour:
     Life: {x: 1, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0.2, z: 0}
   - Systems:
     - {fileID: 7202323472906103732}
     Starts: 3
@@ -14837,6 +14842,7 @@ MonoBehaviour:
     Life: {x: 1, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0.2, z: 0}
   - Systems:
     - {fileID: 7202323472906103732}
     Starts: 3
@@ -14863,6 +14869,7 @@ MonoBehaviour:
     Life: {x: 1, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0.2, z: 0}
   - Systems:
     - {fileID: 7395043773506570003}
     Starts: 3
@@ -14889,6 +14896,7 @@ MonoBehaviour:
     Life: {x: 0.55, y: 0.8}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0.4, y: 0, z: 0.3}
   - Systems:
     - {fileID: 2812612667357369625}
     Starts: 4
@@ -14915,6 +14923,7 @@ MonoBehaviour:
     Life: {x: 0.45, y: 0.7}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
   - Systems:
     - {fileID: 2812612667357369625}
     Starts: 3
@@ -14941,6 +14950,7 @@ MonoBehaviour:
     Life: {x: 0.45, y: 0.7}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0.4, y: 0, z: 0.3}
   - Systems:
     - {fileID: 206049833720869669}
     Starts: 0
@@ -14967,6 +14977,7 @@ MonoBehaviour:
     Life: {x: 0.9, y: 1.3}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 206049833720869669}
     Starts: 3
@@ -14993,6 +15004,7 @@ MonoBehaviour:
     Life: {x: 0.9, y: 1.3}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 206049833720869669}
     Starts: 3
@@ -15019,6 +15031,7 @@ MonoBehaviour:
     Life: {x: 0.9, y: 1.3}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 1600835468396671454}
     Starts: 3
@@ -15045,6 +15058,7 @@ MonoBehaviour:
     Life: {x: 1.2, y: 1.8}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0.4, y: 0, z: 0}
   - Systems:
     - {fileID: 7526911021882438200}
     Starts: 1
@@ -15071,6 +15085,7 @@ MonoBehaviour:
     Life: {x: 0.15, y: 0.15}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 7526911021882438200}
     Starts: 0
@@ -15097,6 +15112,7 @@ MonoBehaviour:
     Life: {x: 0.25, y: 0.4}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
   - Systems:
     - {fileID: 7526911021882438200}
     Starts: 3
@@ -15123,6 +15139,7 @@ MonoBehaviour:
     Life: {x: 0.5, y: 0.9}
     Turned: {x: 0, y: 0}
     Spin: 0
+    Gains: {x: 0, y: 0, z: 0}
 --- !u!1 &7000413164071837638
 GameObject:
   m_ObjectHideFlags: 0
@@ -15727,7 +15744,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 128
+    maxNumParticles: 192
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -25399,7 +25416,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 96
+    maxNumParticles: 160
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -30244,7 +30261,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 96
+    maxNumParticles: 160
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -39988,7 +40005,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 128
+    maxNumParticles: 192
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0

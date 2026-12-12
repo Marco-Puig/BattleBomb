@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | D63's intensity curve, then Fire's evolutions, then the lean sweep's batch 5 (`docs/team/lean-sweep.md`) | — |
+| Builder | working | Fire's evolutions (D63), then the lean sweep's batch 5 (`docs/team/lean-sweep.md`) | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -46,6 +46,8 @@ What is waiting on Michael, in priority order.
      beside loot and a chest: does it take the loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
+   - Cast each element with no Magic Damage gear, then with a lot: the second is fuller and taller, reaches exactly
+     as far as it hits, and you can still find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
 2. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
    Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
@@ -131,9 +133,8 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 
 ## M9 backlog
 
-- **Spell evolutions need a wire change:** a guest isn't told a partner's weapon rank, so it can't pick
-  the partner's look. One byte on the player's snapshot (protocol 12), built with the evolutions. Reach
-  and damage already travel with the swing, so D63's two curves need nothing.
+- **Spell evolutions need no wire change:** the host sends a partner's worn gear, rank included, whenever it
+  changes (`PlayerInventory.ApplyMirror`), so a guest can pick the partner's look.
 - **Fire's looks, from the Art lane:** the kits are `ArtSource/effects/fire-2` and `fire-3`, with look I's
   piece names after the prefix. Bed pivot (flame-tongue-c's base): 0.28 look I, 0.31 II, 0.27 III;
   crown 0.33. Crown: once, at the line's far end, at most 0.25 s, about 2.2 u wide; it must not hide a

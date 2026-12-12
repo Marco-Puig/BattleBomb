@@ -14,11 +14,12 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-11)
 
-**Michael ran GPT steps 44–50, and all seven sheets are filed.** The tavern's five (44–48) are cut and
-handed in. Fire's two are next: Next steps 1.
-- **D63, spells that evolve:** Michael ran Fire's prompts after reading the looks, so Fire goes ahead. The
-  unlock ranks and the other three elements still wait on Michael.
-- **Ice, Earth and Air get no prompts** until Michael has seen Fire's looks in the game.
+**Idle until the barkeep's sheet A edit arrives** (Next steps 1), or Michael has seen Fire's looks in the
+game. All seven sheets from GPT steps 44–50 are cut; the Builder puts them in the game.
+- **D63, spells that evolve:** Fire's looks go ahead. The unlock ranks and the other three elements' looks
+  are still proposals (EFFECTS "Evolutions").
+- **Ice, Earth and Air get no prompts** until Michael has seen Fire's looks in the game. Then write theirs
+  as Fire's are in the effects brief: attach the look before it, and judge at gameplay size.
 
 ## The rules of this lane
 
@@ -35,7 +36,7 @@ handed in. Fire's two are next: Next steps 1.
 
 ## Waiting on
 
-- **Michael:** the barkeep's sheet A edit (Next steps 2).
+- **Michael:** the barkeep's sheet A edit (Next steps 1).
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
@@ -58,14 +59,7 @@ handed in. Fire's two are next: Next steps 1.
 
 ## Next steps
 
-1. **Fire's looks II and III (GPT steps 49–50):** the sheets are filed and their alpha is snapped.
-   - `python ArtSource/cut_sheets.py effects/fire-2`, then `effects/fire-3`. Plain `effects/fire` recuts all
-     three kits.
-   - Measure each tongue's colours against look I's, then look at all three at gameplay size on the
-     tavern's orange floor. Correct the brief's target if it was wrong; no re-roll on the number alone.
-   - **Records:** the two manifest rows to `ai-draft` with their `ai_path`, EFFECTS' approval line, and a
-     pipeline-log row. **For the Builder:** the pieces and their canvases.
-2. **On the orchestrator's CONTINUE: the barkeep's sheet A edit.** Run everything from the
+1. **On the orchestrator's CONTINUE: the barkeep's sheet A edit.** Run everything from the
    repo root:
    1. **File it.** The edit is saved by hand, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png` (or
       the orchestrator saves it there). Back up the old one in the scratchpad first. If it arrives
@@ -98,5 +92,5 @@ handed in. Fire's two are next: Next steps 1.
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
      orchestrator; the Builder copies them in.
-3. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
+2. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
    pet brief. The terrier gets `__ai_v2`.

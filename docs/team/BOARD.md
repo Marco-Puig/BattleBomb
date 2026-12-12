@@ -12,7 +12,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 | Builder | working | The lean sweep (`docs/team/lean-sweep.md`) batch 1, then D63's reach curve, then the tavern dressing and patrons, then batches 2–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | working | Michael's sheets 44–50: the tavern dressing and patrons, then Fire's looks II and III | Michael: the barkeep sheet A edit |
+| Art | idle | All seven sheets (GPT 44–50) are cut | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -126,6 +126,11 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 - **Spell evolutions need a wire change:** a guest isn't told a partner's weapon rank, so it can't pick
   the partner's look. One byte on the player's snapshot (protocol 12), built with the evolutions. Reach
   and damage already travel with the swing, so D63's two curves need nothing.
+- **Fire's looks, from the Art lane:** the kits are `ArtSource/effects/fire-2` and `fire-3`, with look I's
+  piece names after the prefix. Bed pivot (flame-tongue-c's base): 0.28 look I, 0.31 II, 0.27 III;
+  crown 0.33. Crown: once, at the line's far end, at most 0.25 s, about 2.2 u wide; it must not hide a
+  player standing there for longer. Look III's tongues stand wider apart, and its second wave starts
+  as the first dies.
 - **Fire's element colour** `#FF7326` → `#FF4A1C` in `Data/Elements/Fire.asset`, on Michael's word.
 - **The HUD plan inherits** the approved mockups in `design/hud-menus/` and the additions in Michael's
   queue (item 10).

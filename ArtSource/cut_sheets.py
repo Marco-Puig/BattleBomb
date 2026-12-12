@@ -51,9 +51,10 @@ KITS = {
     'feedback': (5, 1, ['levelup-burst', 'sparkle-rise', 'heart', 'heart-pulse', 'fizzle-puff']),
 }
 
-# Soft glows that bleed across grid lines are cut by measured rectangles (x0, y0, x1, y1) instead.
+# Soft glows and loose sparks that cross grid lines are cut by measured rectangles (x0, y0, x1, y1) instead.
 RECTS = {
     'effects/loot': {'glow-ring': (0, 540, 505, 800), 'glow-beam': (505, 40, 800, 800)},
+    'effects/fire-3': {'flame-lick-b': (740, 600, 1060, 910), 'flame-crown': (1080, 590, 1530, 950)},
 }
 
 JOBS = [('effects/' + kit, 'effects/AI/_raw/%s.png' % kit, cols, rows, names,

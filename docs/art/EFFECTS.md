@@ -154,7 +154,8 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 ## Evolutions (D63): a better weapon, a grown spell
 
-**A proposal: Michael has not approved it yet.** The equipped weapon's quality rank picks the look:
+**Fire's looks go ahead:** Michael ran their prompts after reading this. The ranks, and the other three
+elements' looks, are still proposals. The equipped weapon's quality rank picks the look:
 
 | Look | Lowest rank | Ordinary enemies' drops this good or better (Normal), test stage 1 / stage 2 |
 |---|---|---|
@@ -180,7 +181,7 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 | | Look II adds | Look III adds |
 |---|---|---|
-| **Fire** | **Hotter.** Cores twice as big; tongues fork into hooked tips. *Layer:* licks, small curls torn off the tips, rising. | **Twin flames.** Tongues twist in pairs around one pale core, with deep red flames behind. *Crown:* a fan of five tall flames at the line's far end. *Second wave:* a low row of flames runs the line as the first dies. |
+| **Fire** | **Hotter.** Bigger pale cores; tongues fork into hooked tips. *Layer:* licks, small curls torn off the tips, rising. | **Twin flames.** Tongues twist in pairs around one pale core, with deep red flames behind. *Crown:* a fan of five tall flames at the line's far end. *Second wave:* a low row of flames runs the line as the first dies. |
 | **Ice** | **Sharper.** Clear crystals with frost-white tips, some double-pointed. *Layer:* needle frost between the spikes, so the wave is one unbroken ridge. | **A breaking wave.** Spikes curve toward the target. *Crown:* the cluster opens in two tiers like a flower, low in front so the target still shows. *Second wave:* short spikes chase the first. |
 | **Earth** | **Denser.** Rough rocks become square-cut columns with pale sand bands. *Layer:* a skirt of rubble along the wall's foot. | **A rampart.** Columns lock into one stepped wall with pale ore seams. *Crown:* a split slab thrusts up through the middle. *Second wave:* a lower row rises behind the wall. |
 | **Air** | **Stronger.** Swooshes double into paired ribbons with more teal-grey edge. *Layer:* small curls peel off them, carrying more leaves. | **A whirlwind.** More teal-grey again, never more white, so it reads on a bright sky. *Crown:* three stacked spirals, widening upward, where the targets lift. *Second wave:* a thinner gust follows. |

@@ -42,8 +42,14 @@ watermark, no border.
 flames, and licks that tear off the tips.
 - **Pieces 1–5 replace look I's, so they keep its poses and proportions.** The game swaps the whole
   set, and the line keeps its length and height.
-- **The check after cutting:** pale core is 30–40% of each tongue (look I's is 13–20%), and deep red
-  stays at 20% or more. Without it, the fire disappears on the tavern's orange floor.
+- **The check after cutting:** each tongue has more pale core than look I's, and more deep red along its
+  outer edge, so it stands out on the tavern's orange floor. Look at it there, at gameplay size.
+
+| Tongues a / b / c | Look I | Look II | Look III |
+|---|---|---|---|
+| Pale core, of the whole tongue | 13 / 19 / 20% | 22 / 23 / 28% | 22 / 21 / 19% |
+| Deep red, of its outer edge | 27 / 26 / 26% | 46 / 36 / 30% | 54 / 35 / 38% |
+
 
 **Files:** save the sheet as `fire-2.png`. The pieces are `effects/fire-2/AI/fire-2-<piece>__ai_v1.png`:
 `flame-tongue-a`, `-b`, `-c`, `flame-burst`, `ember`, `flame-lick-a`, `flame-lick-b`.
@@ -76,8 +82,10 @@ watermark, no border.
 
 **What:** Fire's cast at look III's rank: twin flames, and a crown that bursts at the line's far end.
 The second wave reuses piece 3, so it needs no drawing of its own.
-- **Pieces 1–5 keep look I's poses and proportions,** as in look II, with the same check after
-  cutting.
+- **Pieces 1–5 keep look I's poses and proportions,** as in look II. It is told apart by its twist and
+  its crown, not by a hotter core.
+- **The twist blurs when the flames overlap** at gameplay size, so look III's line wants its tongues
+  spaced wider than look I's.
 - **The crown is the only tall piece.** It shows for 0.25 s at most, so it can be the boldest shape.
 
 **Files:** save the sheet as `fire-3.png`. The pieces are named like look II's, plus `flame-crown`.

@@ -34,15 +34,8 @@ namespace BattleBomb.UI.Combat
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
-            if (_camera == null)
-            {
-                _camera = Camera.main;
-            }
+            _driver = SimulationDriver.Find(_driver);
+            _camera = _camera != null ? _camera : Camera.main;
         }
 
         private void OnGUI()
@@ -58,17 +51,7 @@ namespace BattleBomb.UI.Combat
                 return;
             }
 
-            if (_style == null)
-            {
-                _style = new GUIStyle(GUI.skin.label)
-                {
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleCenter,
-                    richText = true,
-                };
-            }
-
-            _style.fontSize = Mathf.Max(8, _fontSize);
+            HudText.Size(ref _style, _fontSize);
 
             IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
             DrawCapRefusals(players);
@@ -94,18 +77,16 @@ namespace BattleBomb.UI.Combat
                 float x = screen.x - 120f;
                 float y = Screen.height - screen.y - (_lines.Count + 1) * lineHeight;
 
-                DrawLine(new Rect(x, y, 240f, lineHeight + 2f),
-                    item.DisplayName, QualityColors.For(item.Quality));
+                HudText.Draw(new Rect(x, y, 240f, lineHeight + 2f), item.DisplayName, _style, QualityColors.For(item.Quality));
                 y += lineHeight + 2f;
                 for (int line = 0; line < _lines.Count; line++)
                 {
-                    DrawLine(new Rect(x, y, 240f, lineHeight), _lines[line],
-                        new Color(0.92f, 0.92f, 0.92f));
+                    HudText.Draw(new Rect(x, y, 240f, lineHeight), _lines[line], _style, new Color(0.92f, 0.92f, 0.92f));
                     y += lineHeight;
                 }
 
                 string grab = PromptRow.Inline(_driver.Players.FamilyOf(over.PlayerId), PromptKey.Light);
-                DrawLine(new Rect(x, y, 240f, lineHeight), $"{grab} to grab", new Color(0.65f, 0.65f, 0.65f));
+                HudText.Draw(new Rect(x, y, 240f, lineHeight), $"{grab} to grab", _style, new Color(0.65f, 0.65f, 0.65f));
             }
         }
 
@@ -134,16 +115,15 @@ namespace BattleBomb.UI.Combat
                 int previous = _style.fontSize;
 
                 _style.fontSize = Mathf.Max(20, _fontSize * 3);
-                DrawLine(new Rect(screen.x - 60f, Screen.height - screen.y - 40f, 120f, 44f),
-                    "✕", refused);
+                HudText.Draw(new Rect(screen.x - 60f, Screen.height - screen.y - 40f, 120f, 44f), "✕", _style, refused);
 
                 _style.fontSize = Mathf.Max(10, _fontSize + 2);
                 // A guest holds its own sack only (D61): its partner's is the host's.
                 PlayerInventory bag = players[i].GetComponent<PlayerInventory>();
                 if (bag != null && (!_driver.IsReplica || _driver.Players.IsLocal(players[i].PlayerId)))
                 {
-                    DrawLine(new Rect(screen.x - 80f, Screen.height - screen.y + 6f, 160f, 22f),
-                        $"{bag.Inventory.SlotsUsed}/{bag.Inventory.Rules.Capacity}", refused);
+                    HudText.Draw(new Rect(screen.x - 80f, Screen.height - screen.y + 6f, 160f, 22f),
+                        $"{bag.Inventory.SlotsUsed}/{bag.Inventory.Rules.Capacity}", _style, refused);
                 }
 
                 _style.fontSize = previous;
@@ -169,14 +149,6 @@ namespace BattleBomb.UI.Combat
             }
 
             return null;
-        }
-
-        private void DrawLine(Rect rect, string text, Color color)
-        {
-            _style.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
-            GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), PromptRow.Plain(text), _style);
-            _style.normal.textColor = color;
-            GUI.Label(rect, text, _style);
         }
     }
 }

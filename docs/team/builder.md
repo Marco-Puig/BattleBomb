@@ -14,21 +14,21 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Sweep batch 2b, the displays' duplicates, is next.** Batch 2a is built and reported; start 2b on its `COMMITTED`.
-Scope, limit and the saved-value comparison are in `lean-sweep.md`. Batch 3's Part 0 goes with 2b's `DONE`.
+**Sweep batch 3, unused code, is next.** Batch 2b is built and reported, and batch 3's Part 0 went with its `DONE`.
+Start 3 on `COMMITTED` and the answer to that Part 0.
 
-The scripts that each hold a moved field are `HitFlash` and `DummyRock` (Dummy.prefab), `EnemyVisual`
-(Enemy.prefab), `HeroPuppet` and `HitFlash` (Player.prefab), `ImpactFx` (its own prefab) and `DamageNumbers`
-(Gameplay.unity). Record their saved values before the first edit.
-
-`fight.cs` in the session's scratch folder records the scripted two-player fight in play mode, and
-`fight-before1.txt` is what it must match. Use it again for any change to the simulation.
+The session's scratch folder holds three recorders, each naming its files by the word in `fight-tag.txt`:
+- `saved.cs` (edit mode, Gameplay open) lists every saved value of our components in prefabs and the scene.
+- `shots.cs` (play mode) takes ten stills of the hits, health bars, loot card, revive marker, sack and shop.
+  Two runs of the same code match pixel for pixel, apart from one cyan square while a shader compiles.
+- `fight.cs` (play mode) records a scripted two-player fight, and `fight-before1.txt` is what it must match. Run it
+  before and after 4b (identical), D63b and D63c (different only where meant).
 
 Looking through the sack while down (D64) is deferred: build none of it.
 
 The queue after it, one `DONE` each:
 
-1. **Sweep batches 2, 3 and 4** (`lean-sweep.md`). Batch 4 draws Ice's wave out to the cast's reach, like the
+1. **Sweep batches 3 and 4** (`lean-sweep.md`). Batch 4 draws Ice's wave out to the cast's reach, like the
    other three. Its Part 0 is approved, and its limit and rulings are in `lean-sweep.md`. Two `DONE`s: 4a is the builder alone, with the four prefabs compared before and after; 4b is
    the one `SignatureFx`. Record every element's casts with today's code before 4b replaces it, Ice's also from
    the air, turned or hit mid-cast, and cast by both players at once. Check first whether Unity's sub-emitters

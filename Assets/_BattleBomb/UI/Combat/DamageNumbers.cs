@@ -11,11 +11,8 @@ namespace BattleBomb.UI.Combat
     /// shoves resolve no damage and therefore show nothing (D21). Purely observational.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class DamageNumbers : MonoBehaviour
+    public sealed class DamageNumbers : HitObserver
     {
-        [Tooltip("Driver whose hits are observed. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
-
         [Tooltip("Camera used to project hit positions. Leave empty to use the main camera.")]
         [SerializeField] private Camera _camera;
 
@@ -37,35 +34,22 @@ namespace BattleBomb.UI.Combat
         private readonly List<Entry> _entries = new List<Entry>();
         private GUIStyle _style;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
+            base.OnEnable();
             if (_camera == null)
             {
                 _camera = Camera.main;
             }
-
-            if (_driver != null)
-            {
-                _driver.HitLanded += OnHit;
-            }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (_driver != null)
-            {
-                _driver.HitLanded -= OnHit;
-            }
-
+            base.OnDisable();
             _entries.Clear();
         }
 
-        private void OnHit(HitEvent hit)
+        protected override void OnHit(HitEvent hit)
         {
             if (hit.Damage <= 0f)
             {
@@ -87,15 +71,6 @@ namespace BattleBomb.UI.Combat
             if (_camera == null || _entries.Count == 0)
             {
                 return;
-            }
-
-            if (_style == null)
-            {
-                _style = new GUIStyle(GUI.skin.label)
-                {
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleCenter,
-                };
             }
 
             for (int i = _entries.Count - 1; i >= 0; i--)
@@ -120,20 +95,17 @@ namespace BattleBomb.UI.Combat
                 // A tick is small and quiet: the same information, styled so it never competes
                 // with the strike that started it.
                 float scale = crit ? 1.4f : (overTime ? 0.7f : 1f);
-                _style.fontSize = Mathf.Max(8, Mathf.RoundToInt(_fontSize * scale));
+                HudText.Size(ref _style, Mathf.RoundToInt(_fontSize * scale));
 
                 float alpha = 1f - age / _lifetimeSeconds;
-                string text = _entries[i].Amount.ToString();
                 Rect rect = new Rect(screen.x - 60f, Screen.height - screen.y - 20f, 120f, 40f);
 
-                _style.normal.textColor = new Color(0f, 0f, 0f, alpha);
-                GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), text, _style);
-                _style.normal.textColor = crit
+                Color color = crit
                     ? new Color(1f, 0.45f, 0.15f, alpha)
                     : overTime
                         ? new Color(1f, 0.62f, 0.30f, alpha * 0.85f)
                         : new Color(1f, 0.93f, 0.35f, alpha);
-                GUI.Label(rect, text, _style);
+                HudText.Draw(rect, _entries[i].Amount.ToString(), _style, color, drop: 2f, shade: alpha);
             }
         }
     }

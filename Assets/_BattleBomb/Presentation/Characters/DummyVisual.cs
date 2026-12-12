@@ -24,10 +24,7 @@ namespace BattleBomb.Presentation.Characters
                 _dummy = GetComponentInParent<TrainingDummy>();
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_dummy == null || _driver == null)
             {

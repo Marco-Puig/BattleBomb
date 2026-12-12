@@ -417,6 +417,16 @@ namespace BattleBomb.UI.Chest
             rect.offsetMax = Vector2.zero;
         }
 
+        /// <summary>Pins a rect to its parent's top right corner, measured in from that corner.</summary>
+        internal static void PinRight(RectTransform rect, float x, float y, float width, float height)
+        {
+            Pin(rect, 0f, y, width, height);
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-x, -y);
+        }
+
         /// <summary>
         /// Stretches a rect but insets it only on the left and right. Single-line labels in short
         /// rows need this: <see cref="Label"/> truncates vertically, so padding the top and bottom

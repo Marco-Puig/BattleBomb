@@ -11,13 +11,10 @@ namespace BattleBomb.Presentation.Characters
     /// body's materials to have emission on. Observes <c>HitLanded</c>; never writes gameplay state.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class HitFlash : MonoBehaviour
+    public sealed class HitFlash : HitObserver
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
-
-        [Tooltip("Driver whose hits are observed. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
 
         [Tooltip("Renderer to tint. Leave empty to use the first one below this object.")]
         [SerializeField] private Renderer _renderer;
@@ -39,13 +36,9 @@ namespace BattleBomb.Presentation.Characters
         private Color _restColor = Color.white;
         private float _flashUntil;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
+            base.OnEnable();
             if (_renderer == null)
             {
                 _renderer = GetComponentInChildren<Renderer>();
@@ -59,22 +52,9 @@ namespace BattleBomb.Presentation.Characters
             {
                 _restColor = _renderer.sharedMaterial.GetColor(BaseColor);
             }
-
-            if (_driver != null)
-            {
-                _driver.HitLanded += OnHit;
-            }
         }
 
-        private void OnDisable()
-        {
-            if (_driver != null)
-            {
-                _driver.HitLanded -= OnHit;
-            }
-        }
-
-        private void OnHit(HitEvent hit)
+        protected override void OnHit(HitEvent hit)
         {
             if (_body != null && hit.Target == _body)
             {

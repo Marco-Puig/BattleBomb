@@ -32,10 +32,7 @@ namespace BattleBomb.Presentation.World
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             _shop = GetComponentInParent<WorldInteractable>();
             if (_driver != null)

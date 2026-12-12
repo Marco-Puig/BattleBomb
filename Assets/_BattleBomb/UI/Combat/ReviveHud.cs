@@ -30,15 +30,8 @@ namespace BattleBomb.UI.Combat
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
-            if (_camera == null)
-            {
-                _camera = Camera.main;
-            }
+            _driver = SimulationDriver.Find(_driver);
+            _camera = _camera != null ? _camera : Camera.main;
         }
 
         private void OnGUI()
@@ -54,17 +47,7 @@ namespace BattleBomb.UI.Combat
                 return;
             }
 
-            if (_style == null)
-            {
-                _style = new GUIStyle(GUI.skin.label)
-                {
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleCenter,
-                    richText = true,
-                };
-            }
-
-            _style.fontSize = Mathf.Max(8, _fontSize);
+            HudText.Size(ref _style, _fontSize);
 
             for (int i = 0; i < players.Count; i++)
             {
@@ -82,7 +65,7 @@ namespace BattleBomb.UI.Combat
                 Rect rect = new Rect(screen.x - 110f, Screen.height - screen.y - 22f, 220f, 26f);
                 string beat = PromptRow.Inline(FamilyOfReviver(players, i), PromptKey.Light);
                 string label = $"P{players[i].PlayerId.Value + 1} DOWN — {beat} on the beat";
-                DrawLabel(rect, label, new Color(1f, 0.4f, 0.35f));
+                HudText.Draw(rect, label, _style, new Color(1f, 0.4f, 0.35f));
 
                 CharacterActor reviver = ChannellingRescuerOf(players, i);
                 if (reviver != null)
@@ -114,7 +97,7 @@ namespace BattleBomb.UI.Combat
                 Rect banner = new Rect(0f, Screen.height * 0.4f, Screen.width, 40f);
                 int size = _style.fontSize;
                 _style.fontSize = size * 2;
-                DrawLabel(banner, "WIPED OUT", new Color(1f, 0.35f, 0.3f));
+                HudText.Draw(banner, "WIPED OUT", _style, new Color(1f, 0.35f, 0.3f));
                 _style.fontSize = size;
             }
         }
@@ -144,14 +127,6 @@ namespace BattleBomb.UI.Combat
             }
 
             return InputFamily.Keyboard;
-        }
-
-        private void DrawLabel(Rect rect, string text, Color color)
-        {
-            _style.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
-            GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), PromptRow.Plain(text), _style);
-            _style.normal.textColor = color;
-            GUI.Label(rect, text, _style);
         }
     }
 }

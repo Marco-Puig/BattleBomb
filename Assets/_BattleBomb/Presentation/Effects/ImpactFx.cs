@@ -15,12 +15,9 @@ namespace BattleBomb.Presentation.Effects
     /// </summary>
     [DefaultExecutionOrder(1000)]
     [DisallowMultipleComponent]
-    public sealed class ImpactFx : MonoBehaviour
+    public sealed class ImpactFx : HitObserver
     {
         private const int PoolSize = 16;
-
-        [Tooltip("Driver whose hits are observed. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
 
         [Tooltip("Spark drawings in SparkKind order: light, heavy, crit, dust, pinprick.")]
         [SerializeField] private Material[] _sparks = new Material[5];
@@ -50,30 +47,13 @@ namespace BattleBomb.Presentation.Effects
             public float Size;
         }
 
-        private void OnEnable()
+        protected override void OnDisable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
-            if (_driver != null)
-            {
-                _driver.HitLanded += OnHit;
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (_driver != null)
-            {
-                _driver.HitLanded -= OnHit;
-            }
-
+            base.OnDisable();
             Unshake();
         }
 
-        private void OnHit(HitEvent hit)
+        protected override void OnHit(HitEvent hit)
         {
             SparkKind kind = ImpactCurve.SparkFor(hit.HitstopSteps, hit.IsCrit, hit.IsPartner, hit.IsDamageOverTime);
             bool atFeet = kind == SparkKind.Dust;

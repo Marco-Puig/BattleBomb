@@ -53,10 +53,7 @@ namespace BattleBomb.Gameplay.Session
                 return;
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_session.Seeds.HasValue && _driver != null)
             {
@@ -139,10 +136,7 @@ namespace BattleBomb.Gameplay.Session
                 return;
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_stash == null)
             {

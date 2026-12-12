@@ -64,10 +64,7 @@ namespace BattleBomb.UI.Chest
         {
             UiBuild.UseFonts(_displayFont, _uiFont, _monoFont);
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_driver == null)
             {

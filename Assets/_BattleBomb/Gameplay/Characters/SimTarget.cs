@@ -56,10 +56,7 @@ namespace BattleBomb.Gameplay.Characters
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_driver == null)
             {

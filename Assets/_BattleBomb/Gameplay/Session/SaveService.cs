@@ -261,10 +261,7 @@ namespace BattleBomb.Gameplay.Session
         private void OnEnable()
         {
             _session = GameSession.Find();
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_runner == null)
             {

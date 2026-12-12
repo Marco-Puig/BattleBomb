@@ -120,9 +120,9 @@ namespace BattleBomb.UI.Chest
             _chipRow.sizeDelta = new Vector2(textWidth, ChipHeight);
             _chipRow.anchoredPosition = new Vector2(textLeft, -(rankTop + RankHeight + 2f));
 
-            PinRight(_coin.rectTransform, PadX + 74f, pad + 6f, 12f, 12f);
-            PinRight(_price.rectTransform, PadX, pad, PriceWidth - 24f, 26f);
-            PinRight(_afford.rectTransform, PadX, pad + 30f, PriceWidth - 8f, 15f);
+            UiBuild.PinRight(_coin.rectTransform, PadX + 74f, pad + 6f, 12f, 12f);
+            UiBuild.PinRight(_price.rectTransform, PadX, pad, PriceWidth - 24f, 26f);
+            UiBuild.PinRight(_afford.rectTransform, PadX, pad + 30f, PriceWidth - 8f, 15f);
         }
 
         internal void SetActive(bool on) => _root.gameObject.SetActive(on);
@@ -165,15 +165,6 @@ namespace BattleBomb.UI.Chest
             _afford.color = canAfford
                 ? new Color(UiBuild.Up.r, UiBuild.Up.g, UiBuild.Up.b, 0.8f)
                 : new Color(UiBuild.Down.r, UiBuild.Down.g, UiBuild.Down.b, 0.8f);
-        }
-
-        private static void PinRight(RectTransform rect, float x, float y, float width, float height)
-        {
-            UiBuild.Pin(rect, 0f, y, width, height);
-            rect.anchorMin = new Vector2(1f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-x, -y);
         }
 
         /// <summary>

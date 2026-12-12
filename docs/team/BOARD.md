@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The lean sweep (`docs/team/lean-sweep.md`) batches 2–4, then D63's intensity curve and Fire's evolutions on the merged signature system, then batch 5 | — |
+| Builder | working | The lean sweep (`docs/team/lean-sweep.md`) batches 3–4, then D63's intensity curve and Fire's evolutions on the merged signature system, then batch 5 | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -147,6 +147,10 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 - **The sack while down (D64, deferred):** sell and sort only, and it closes when a rescue starts.
 - **XP is on placeholder numbers (D24's pace):** set the exponent and base from the real story's XP when
   the first real chapter exists (M10).
+- **A worn piece's active has no way in (D37):** `RequestQuickEquipment` is built and its Core is tested, but
+  no screen calls it. It needs a row on the worn item's menu, and a request kind on the wire for guests.
+- **The compare panel hides three stats:** magic range, weapon infusion and elemental resistance. Its 12
+  places are all taken, so this is a layout choice for the chest's mockup.
 - **Prestige has no way in:** `PlayerInventory.TryPrestige` is built and its Core is tested, but
   nothing calls it (D24).
 

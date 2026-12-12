@@ -155,10 +155,7 @@ namespace BattleBomb.Gameplay.Combat
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<Simulation.SimulationDriver>();
-            }
+            _driver = Simulation.SimulationDriver.Find(_driver);
 
             if (_driver == null)
             {

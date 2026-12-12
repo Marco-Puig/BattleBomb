@@ -61,10 +61,7 @@ namespace BattleBomb.UI.Frontend
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_runner == null)
             {

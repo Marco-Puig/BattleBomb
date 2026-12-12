@@ -36,13 +36,7 @@ namespace BattleBomb.Presentation.Enemies
         private MaterialPropertyBlock _tintBlock;
         private SpikeWaveFx[] _waves;
 
-        private void OnEnable()
-        {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-        }
+        private void OnEnable() => _driver = SimulationDriver.Find(_driver);
 
         private void OnDisable()
         {

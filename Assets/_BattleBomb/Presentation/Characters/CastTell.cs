@@ -42,10 +42,7 @@ namespace BattleBomb.Presentation.Characters
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             _block = new MaterialPropertyBlock();
             _signatures = GetComponentsInChildren<SignatureFx>(true);

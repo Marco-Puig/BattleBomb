@@ -27,13 +27,7 @@ namespace BattleBomb.UI.Combat
 
         private GUIStyle _style;
 
-        private void OnEnable()
-        {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-        }
+        private void OnEnable() => _driver = SimulationDriver.Find(_driver);
 
         private void OnGUI()
         {
@@ -48,16 +42,7 @@ namespace BattleBomb.UI.Combat
                 return;
             }
 
-            if (_style == null)
-            {
-                _style = new GUIStyle(GUI.skin.label)
-                {
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleLeft,
-                };
-            }
-
-            _style.fontSize = Mathf.Max(8, _fontSize);
+            HudText.Size(ref _style, _fontSize, TextAnchor.MiddleLeft);
 
             float x = (Screen.width - _barWidth) * 0.5f;
             for (int i = 0; i < players.Count; i++)
@@ -153,10 +138,8 @@ namespace BattleBomb.UI.Combat
                         : $"   potion x{potions}";
                 }
 
-                _style.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
-                GUI.Label(new Rect(back.x + 9f, back.y + 1f, back.width, back.height), label, _style);
-                _style.normal.textColor = condition.IsDown ? new Color(1f, 0.45f, 0.4f) : Color.white;
-                GUI.Label(new Rect(back.x + 8f, back.y, back.width, back.height), label, _style);
+                HudText.Draw(new Rect(back.x + 8f, back.y, back.width, back.height), label, _style,
+                    condition.IsDown ? new Color(1f, 0.45f, 0.4f) : Color.white);
             }
         }
     }

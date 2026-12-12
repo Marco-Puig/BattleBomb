@@ -131,7 +131,7 @@ namespace BattleBomb.UI.Chest
             _frame.enabled = true;
             _frame.color = new Color(UiBuild.Brass.r, UiBuild.Brass.g, UiBuild.Brass.b, 0.30f);
             _socket.color = UiBuild.Well;
-            Inset(_socket.rectTransform, 2f);
+            UiBuild.Stretch(_socket.rectTransform, 2f);
             _ridge.enabled = false;
             _inner.enabled = false;
             UiBuild.Stretch(_ridge.rectTransform);
@@ -180,7 +180,7 @@ namespace BattleBomb.UI.Chest
             _frame.enabled = true;
             _frame.color = pendingCombine ? UiBuild.Bone : rank;
             _socket.color = UiBuild.Bed;
-            Inset(_socket.rectTransform, border);
+            UiBuild.Stretch(_socket.rectTransform, border);
 
             _ridge.enabled = frame.InnerRidge;
             _inner.enabled = frame.InnerRidge;
@@ -188,8 +188,8 @@ namespace BattleBomb.UI.Chest
             {
                 _ridge.color = rank;
                 _inner.color = UiBuild.Bed;
-                Inset(_ridge.rectTransform, border * 0.45f);
-                Inset(_inner.rectTransform, border * 0.85f);
+                UiBuild.Stretch(_ridge.rectTransform, border * 0.45f);
+                UiBuild.Stretch(_inner.rectTransform, border * 0.85f);
             }
             else
             {
@@ -296,14 +296,6 @@ namespace BattleBomb.UI.Chest
         {
             image.sprite = shape;
             image.type = Image.Type.Simple;
-        }
-
-        private static void Inset(RectTransform rect, float pad)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(pad, pad);
-            rect.offsetMax = new Vector2(-pad, -pad);
         }
 
         /// <summary>Centres a rect at a fraction of its parent.</summary>

@@ -799,6 +799,10 @@ namespace BattleBomb.Gameplay.Simulation
 
         public float StepDuration => _clock?.StepDuration ?? 1f / Mathf.Max(1, _stepsPerSecond);
 
+        /// <summary>The driver a component was wired to, or the one in the scene when it was wired to none.</summary>
+        public static SimulationDriver Find(SimulationDriver wired) =>
+            wired != null ? wired : FindAnyObjectByType<SimulationDriver>();
+
         public bool TryGetCommand(PlayerId playerId, out PlayerCommand command) =>
             _commands.TryGetValue(playerId.Value, out command);
 

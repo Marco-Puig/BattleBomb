@@ -141,8 +141,10 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_hit_is_raised_on_the_guest_when_the_picture_reaches_its_step()
         {
-            var raised = new List<(float Render, HitEvent Hit)>();
-            void Record(HitEvent hit) => raised.Add((_guest.RenderFrame, hit));
+            var impacts = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.ImpactFx>();
+            var raised = new List<(float Render, HitEvent Hit, int Sparks)>();
+            void Record(HitEvent hit) =>
+                raised.Add((_guest.RenderFrame, hit, impacts.GetComponentsInChildren<MeshRenderer>().Length));
             _driver.HitLanded += Record;
             try
             {
@@ -156,6 +158,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(raised.Count, Is.EqualTo(2), "The host's two hits were raised on the guest a different number of times.");
             Assert.That(raised[0].Render, Is.GreaterThanOrEqualTo(HitAt), "The hit was raised before the picture reached its step.");
             Assert.That(raised[0].Render, Is.LessThan(HitAt + 2f), "The hit was raised well after the picture reached its step.");
+            Assert.That(raised[0].Sparks, Is.EqualTo(1), "The hit was raised and no spark answered it.");
             Assert.That(raised[0].Hit.IsPartner, Is.True);
             var attacker = raised[0].Hit.Attacker as CharacterActor;
             var target = raised[0].Hit.Target as CharacterActor;

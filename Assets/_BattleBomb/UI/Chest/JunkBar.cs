@@ -96,12 +96,12 @@ namespace BattleBomb.UI.Chest
             UiBuild.StretchX(_rank.rectTransform, 10f);
             UiBuild.StretchX(_arrows.rectTransform, 10f);
 
-            PinRight(_pieces.rectTransform, PadX, PadY + 6f, TotalsWidth, 15f);
+            UiBuild.PinRight(_pieces.rectTransform, PadX, PadY + 6f, TotalsWidth, 15f);
 
             // The total is right-aligned and the coin is pinned, so a narrow box keeps the two
             // together whether the sweep is worth 0 or 1240.
-            PinRight(_total.rectTransform, PadX, PadY + 26f, 76f, 28f);
-            PinRight(_coin.rectTransform, PadX + 82f, PadY + 33f, 13f, 13f);
+            UiBuild.PinRight(_total.rectTransform, PadX, PadY + 26f, 76f, 28f);
+            UiBuild.PinRight(_coin.rectTransform, PadX + 82f, PadY + 33f, 13f, 13f);
         }
 
         internal void Set(QualityRank below, in JunkSale sale, bool focused)
@@ -125,15 +125,6 @@ namespace BattleBomb.UI.Chest
             Color live = sale.IsEmpty ? UiBuild.Faint : UiBuild.Gold;
             _total.color = live;
             _coin.color = live;
-        }
-
-        private static void PinRight(RectTransform rect, float x, float y, float width, float height)
-        {
-            UiBuild.Pin(rect, 0f, y, width, height);
-            rect.anchorMin = new Vector2(1f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-x, -y);
         }
     }
 }

@@ -11,11 +11,8 @@ namespace BattleBomb.Presentation.Characters
     /// <c>HitLanded</c>; never writes gameplay state.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class DummyRock : MonoBehaviour
+    public sealed class DummyRock : HitObserver
     {
-        [Tooltip("Driver whose hits are observed. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
-
         [Tooltip("Degrees per second a hit tips the dummy with: about 160 rocks it 8 degrees.")]
         [SerializeField] private float _kick = 160f;
 
@@ -33,36 +30,24 @@ namespace BattleBomb.Presentation.Characters
         private Quaternion _rest;
         private Vector3 _restScale;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
+            base.OnEnable();
             _dummy = GetComponentInParent<TrainingDummy>();
             _rest = transform.localRotation;
             _restScale = transform.localScale;
-            if (_driver != null)
-            {
-                _driver.HitLanded += OnHit;
-            }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            if (_driver != null)
-            {
-                _driver.HitLanded -= OnHit;
-            }
-
+            base.OnDisable();
             _angle = Spring.At(0f);
             _punch = Spring.At(1f);
             transform.localRotation = _rest;
             transform.localScale = _restScale;
         }
 
-        private void OnHit(HitEvent hit)
+        protected override void OnHit(HitEvent hit)
         {
             if (_dummy == null || hit.Target != _dummy)
             {

@@ -980,10 +980,7 @@ namespace BattleBomb.Gameplay.Characters
                 _spawnCaptured = true;
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_driver == null)
             {

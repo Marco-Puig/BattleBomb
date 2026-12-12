@@ -1,7 +1,8 @@
 # The one-time lean sweep
 
 Michael's lean rule (CLAUDE.md, "Lean codebase") asks for one sweep of the existing code. The
-inventory is mechanical: `python scripts/find_duplicates.py` (10 pairs left after batch 2a; `HitRecord`/`HitEvent` stay two, because Core can't hold live components) and
+inventory is mechanical: `python scripts/find_duplicates.py` (2 pairs left; `HitRecord`/`HitEvent` stay two,
+because Core can't hold live components) and
 `python scripts/find_unused.py`. Judge only what they flag, plus rule 6's one known structural case.
 Each batch is its own DONE:
 - both test modes green and a short smoke run;
@@ -11,15 +12,10 @@ Each batch is its own DONE:
 
 Behaviour must not change. Each batch's limit is added lines; past it, stop and report.
 
-**Batch 2b: the displays' duplicates** (180 added, and more removed than added). One `SimulationDriver.Find` for every "find the driver" block, one
-`HitObserver` for the displays that listen for hits, and one copy each of the HUDs' text drawing,
-`PinRight` and `Inset`. `SpikeWaveFx` waits for 4b, which deletes it.
-
-**Batch 3: unused code** (limit 200).
-- Delete `ChestScreen`'s `Abbreviate`, `DetailFor`, `LabelFor` and `AppendStat`.
-- `PlayerInventory.RequestQuickEquipment` is unused. If D37's quick-use slot has another way in,
-  delete it; if not, it is unbuilt, so say so.
-- `TryPrestige` stays: prestige is locked (D24), and its missing way in is on the M9 backlog.
+**Batch 3: unused code** (10 added). Part 0 approved 2026-12-11.
+- Delete `ChestScreen`'s `Abbreviate`, `DetailFor`, `AppendStat` and `LabelFor`, and the text builder only they use.
+- The item menu's row says "Unlock" on a locked item, as `LabelFor` did.
+- `RequestQuickEquipment` (D37) and `TryPrestige` (D24) stay: both are unbuilt, not unused, and on the M9 backlog.
 
 **Batch 4: one signature-cast system** (rule 6). Part 0 approved 2026-12-11; after D63a-2, as two DONEs.
 - **4a, the builder:** `CastFxBuilder`'s 17 makers become one. The four prefabs come out identical.

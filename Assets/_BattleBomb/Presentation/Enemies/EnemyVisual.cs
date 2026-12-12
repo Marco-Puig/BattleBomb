@@ -17,7 +17,7 @@ namespace BattleBomb.Presentation.Enemies
     /// its material to have emission on. Reads simulation state, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class EnemyVisual : MonoBehaviour
+    public sealed class EnemyVisual : HitObserver
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
@@ -25,9 +25,6 @@ namespace BattleBomb.Presentation.Enemies
 
         [Tooltip("Enemy this visual follows. Leave empty to find one on a parent.")]
         [SerializeField] private EnemyActor _enemy;
-
-        [Tooltip("Driver whose interpolation and hits are read. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
 
         [SerializeField] private float _flashSeconds = 0.12f;
 
@@ -55,36 +52,20 @@ namespace BattleBomb.Presentation.Enemies
         private float _windupSwell;
         private float _flashUntil;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
+            base.OnEnable();
             if (_enemy == null)
             {
                 _enemy = GetComponentInParent<EnemyActor>();
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
             _filter = GetComponent<MeshFilter>();
             _renderer = GetComponent<Renderer>();
             _block = new MaterialPropertyBlock();
-            if (_driver != null)
-            {
-                _driver.HitLanded += OnHit;
-            }
         }
 
-        private void OnDisable()
-        {
-            if (_driver != null)
-            {
-                _driver.HitLanded -= OnHit;
-            }
-        }
-
-        private void OnHit(HitEvent hit)
+        protected override void OnHit(HitEvent hit)
         {
             if (_enemy != null && hit.Target == (Component)_enemy)
             {

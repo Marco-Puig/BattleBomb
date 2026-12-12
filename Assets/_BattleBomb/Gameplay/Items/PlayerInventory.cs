@@ -125,10 +125,7 @@ namespace BattleBomb.Gameplay.Items
                 _ledger = XpLedger.Fresh;
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             Stash.Changed += OnStashChanged;
         }

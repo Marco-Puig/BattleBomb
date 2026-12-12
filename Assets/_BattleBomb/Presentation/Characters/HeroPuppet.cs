@@ -18,16 +18,13 @@ namespace BattleBomb.Presentation.Characters
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(100)]
-    public sealed class HeroPuppet : MonoBehaviour
+    public sealed class HeroPuppet : HitObserver
     {
         private const float WeaponRest = -20f;
         private const float StarsLift = 0.4f;
 
         [Tooltip("Character this puppet draws. Leave empty to find one on a parent.")]
         [SerializeField] private CharacterActor _actor;
-
-        [Tooltip("Driver whose hits are observed. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
 
         [SerializeField] private Transform _lean;
         [SerializeField] private Transform _root;
@@ -111,34 +108,18 @@ namespace BattleBomb.Presentation.Characters
             }
         }
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
+            base.OnEnable();
             if (_actor == null)
             {
                 _actor = GetComponentInParent<CharacterActor>();
             }
 
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
             _lastPosition = transform.position;
-            if (_driver != null)
-            {
-                _driver.HitLanded += OnHit;
-            }
         }
 
-        private void OnDisable()
-        {
-            if (_driver != null)
-            {
-                _driver.HitLanded -= OnHit;
-            }
-        }
-
-        private void OnHit(HitEvent hit)
+        protected override void OnHit(HitEvent hit)
         {
             if (_actor == null || hit.Target != _actor)
             {

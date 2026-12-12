@@ -78,10 +78,7 @@ namespace BattleBomb.Presentation.Cameras
 
         private void OnEnable()
         {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
+            _driver = SimulationDriver.Find(_driver);
 
             if (_camera == null)
             {

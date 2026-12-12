@@ -992,13 +992,16 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_downed_hero_is_washed_pale_and_never_drawn_dark()
+        public IEnumerator A_downed_hero_is_washed_pale_and_sees_stars_until_the_revive()
         {
             yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            int Stars(CharacterActor who) => System.Array.Find(
+                who.GetComponentsInChildren<ParticleSystem>(true), system => system.name == "KoStars").particleCount;
             _driver.DebugDownPlayer(_partner.PlayerId.Value);
             yield return Steps(15);
             Assert.That(_partner.Condition.IsDown, Is.True, "Player two would not stay down.");
+            Assert.That(new[] { Stars(_player), Stars(_partner) }, Is.EqualTo(new[] { 0, 3 }), "Three stars circle the downed player alone (D64).");
 
             var flash = _partner.GetComponentInChildren<BattleBomb.Presentation.Characters.HitFlash>();
             Assert.That(flash, Is.Not.Null, "Player two has nothing to tint them.");
@@ -1006,6 +1009,16 @@ namespace BattleBomb.Tests.PlayMode
             var body = new List<Renderer> { (Renderer)typeof(BattleBomb.Presentation.Characters.HitFlash).GetField("_renderer", Hidden).GetValue(flash) };
             body.AddRange((Renderer[])typeof(BattleBomb.Presentation.Characters.HitFlash).GetField("_parts", Hidden).GetValue(flash));
             AssertWashedPale(body, new MaterialPropertyBlock(), "A downed hero");
+
+            yield return WalkTo(_partner.Position + Vector3.left, "their downed partner");
+            for (int press = 0; press < 40 && _partner.Condition.IsDown; press++)
+            {
+                yield return Press(CommandButtons.Light);
+                yield return Steps(15);
+            }
+
+            Assert.That(_partner.Condition.IsDown, Is.False, "Player one never revived their partner.");
+            Assert.That(Stars(_partner), Is.Zero, "The stars outlasted the revive.");
         }
 
         [UnityTest]

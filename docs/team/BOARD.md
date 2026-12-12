@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Ice's reach, the 50% prestige cost and XP per tier (D63, D24), then T4, the downed player's stars (D64), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
+| Builder | working | The lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | working | The prompt for the downed player's star (D64) | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
+| Art | working | Taking the drawn stars off the knocked-out head, now that the game circles real ones | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -29,7 +29,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **The playtest answers (2026-12-11).** He played T3 and gave no notes yet. BattleBomb → Dev → Element in play mode
+1. **The playtest answers (2026-12-11).** He played T3 and gave no notes yet; Ice's reach (does 8 feel long enough?) and the downed stars came after. BattleBomb → Dev → Element in play mode
    sets either player to any element.
    - Tavern: do the patrons sway, sip and cheer a sale well? Any gap along the floor's front edge, flicker
      on the rug, or anything that hides a player?

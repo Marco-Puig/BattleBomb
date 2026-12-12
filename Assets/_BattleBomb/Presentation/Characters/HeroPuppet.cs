@@ -21,6 +21,7 @@ namespace BattleBomb.Presentation.Characters
     public sealed class HeroPuppet : MonoBehaviour
     {
         private const float WeaponRest = -20f;
+        private const float StarsLift = 0.4f;
 
         [Tooltip("Character this puppet draws. Leave empty to find one on a parent.")]
         [SerializeField] private CharacterActor _actor;
@@ -39,6 +40,9 @@ namespace BattleBomb.Presentation.Characters
 
         [SerializeField] private Renderer _head;
         [SerializeField] private Renderer _freeHand;
+
+        [Tooltip("The ring of stars round the head, shown while the player is down (D64).")]
+        [SerializeField] private GameObject _koStars;
 
         [Tooltip("Head drawings in HeadLabel order: neutral, attack, hurt, ko.")]
         [SerializeField] private Material[] _heads = new Material[4];
@@ -172,6 +176,7 @@ namespace BattleBomb.Presentation.Characters
             _stride = (_stride + speed * dt / _strideLength * Mathf.PI * 2f) % (Mathf.PI * 2f);
             _breath = (_breath + dt) % 2.4f;
             float swing = Mathf.Sin(_stride) * _run;
+            float sway = Mathf.Sin(_breath / 2.4f * Mathf.PI * 2f);
 
             float lean = -6f * _run;
             float armFront = -25f * swing;
@@ -255,7 +260,7 @@ namespace BattleBomb.Presentation.Characters
 
             if (down)
             {
-                lean = 90f;
+                lean = 56f + 4f * sway;
                 armFront = 40f;
                 armBack = -40f;
                 legFront = 0f;
@@ -300,7 +305,7 @@ namespace BattleBomb.Presentation.Characters
             }
 
             float air = grounded ? 1f : 1f + Mathf.Clamp(_velocity.y * 0.03f, -0.08f, 0.12f);
-            float breath = 1f + 0.012f * Mathf.Sin(_breath / 2.4f * Mathf.PI * 2f) * (1f - _run);
+            float breath = 1f + 0.012f * sway * (1f - _run);
             float tall = Mathf.Max(0.3f, _height.Value * air * breath);
             float facing = _actor.Facing == Facing.Left ? -1f : 1f;
 
@@ -315,6 +320,8 @@ namespace BattleBomb.Presentation.Characters
             _legBack.localRotation = Quaternion.Euler(0f, 0f, _legBackAngle.Value);
             _weapon.localRotation = Quaternion.Euler(0f, 0f, _weaponAngle.Value);
 
+            _koStars.transform.position = _head.transform.position + Vector3.up * StarsLift;
+            _koStars.SetActive(down);
             Show(HeroExpression.Head(phase, casting, hurt, down), HeroExpression.FreeHand(phase, casting, down));
         }
 

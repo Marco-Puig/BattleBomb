@@ -14,11 +14,12 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**D63a-2 and the Npc rename: `DONE` sent,** waiting for `COMMITTED`. Don't touch their paths until then.
+**T4, a downed player's stars (D64): `DONE` sent,** waiting for `COMMITTED`. Don't touch its paths until then.
+Looking through the sack while down is deferred: build none of it.
 
 The queue after it, one `DONE` each:
 
-1. **Sweep batch 1b** (`lean-sweep.md`, limit 400): the repeated test setup blocks.
+1. **Sweep batch 1b** (`lean-sweep.md`, limit 400): the repeated test setup blocks. Its Part 0 is sent.
 2. **Sweep batches 2, 3 and 4** (`lean-sweep.md`). Batch 4 draws Ice's wave out to the cast's reach, like the
    other three. Its Part 0 is approved, and its limit and rulings are in `lean-sweep.md`. Two `DONE`s: 4a is the builder alone, with the four prefabs compared before and after; 4b is
    the one `SignatureFx`. Record every element's casts with today's code before 4b replaces it, Ice's also from

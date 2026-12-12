@@ -17,6 +17,7 @@ namespace BattleBomb.Editor.Art
         private const string Prefab = "Assets/_BattleBomb/Prefabs/Player.prefab";
         private const string Parts = "Assets/_BattleBomb/Art/rig/hero-template/AI/hero-template-";
         private const string Sword = "Assets/_BattleBomb/Art/weapons/sword/AI/sword__ai_v1.png";
+        private const string KoStar = "Assets/_BattleBomb/Art/effects/feedback/AI/feedback-ko-star__ai_v1.png";
         private const string Materials = "Assets/_BattleBomb/Data/Materials/Hero";
 
         // The template is drawn at H = 1600 px; the hero stands as tall as the 2-unit capsule.
@@ -81,6 +82,7 @@ namespace BattleBomb.Editor.Art
                 rig.FindProperty("_weaponTip").objectReferenceValue = tip;
                 rig.FindProperty("_head").objectReferenceValue = head;
                 rig.FindProperty("_freeHand").objectReferenceValue = freeHand;
+                rig.FindProperty("_koStars").objectReferenceValue = KoStars(puppet);
                 Fill(rig.FindProperty("_heads"), "head-neutral", "head-attack", "head-hurt", "head-ko");
                 Fill(rig.FindProperty("_freeHands"), "hand-back-open", "hand-back-fist", "hand-back-grip");
                 rig.ApplyModifiedPropertiesWithoutUndo();
@@ -104,6 +106,41 @@ namespace BattleBomb.Editor.Art
 
             AssetDatabase.SaveAssets();
             return $"Hero puppet: {cards.Count + 1} cards on the player prefab.";
+        }
+
+        /// <summary>Three stars on a level ring (D64). Each outlives its lap by a few frames, under the star that takes
+        /// its place, so the ring never blinks. Each rocks and never spins: its highlight is drawn in.</summary>
+        private static GameObject KoStars(Transform puppet)
+        {
+            const float Lap = 1.8f;
+            ParticleSystem stars = TavernEffectsBuilder.Emitter(puppet, "KoStars", TavernEffectsBuilder.TransparentMaterial(
+                $"{Materials}/ko-star.mat", RoomKitBuilder.ImportTexture(KoStar, TextureWrapMode.Clamp)), ParticleSystemRenderMode.Billboard);
+            stars.GetComponent<ParticleSystemRenderer>().pivot = new Vector3(0f, 0.04f, 0f);
+            ParticleSystem.MainModule main = stars.main;
+            main.prewarm = false;
+            main.scalingMode = ParticleSystemScalingMode.Local;
+            main.duration = Lap;
+            main.startLifetime = Lap + 0.06f;
+            main.startSpeed = 0f;
+            main.startSize = 0.47f;
+            ParticleSystem.EmissionModule emission = stars.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 3) });
+            ParticleSystem.ShapeModule ring = stars.shape;
+            ring.shapeType = ParticleSystemShapeType.Circle;
+            ring.arcMode = ParticleSystemShapeMultiModeValue.BurstSpread;
+            ring.radius = 0.75f;
+            ring.radiusThickness = 0f;
+            ring.rotation = new Vector3(90f, 0f, 0f);
+            ParticleSystem.VelocityOverLifetimeModule circling = stars.velocityOverLifetime;
+            circling.enabled = true;
+            circling.orbitalY = Mathf.PI * 2f / Lap;
+            ParticleSystem.RotationOverLifetimeModule rocking = stars.rotationOverLifetime;
+            rocking.enabled = true;
+            rocking.z = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 1f), new Keyframe(0.5f, -1f), new Keyframe(1f, 1f)));
+            stars.gameObject.SetActive(false);
+            return stars.gameObject;
         }
 
         private static Transform Joint(Transform parent, string name, Vector2 offsetPx)

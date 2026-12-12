@@ -46,9 +46,7 @@ text, no labels, no watermark, no border.
 
 ## The sword (portrait 1024×1536)
 
-**What (the orchestrator, 2026-12-04):** the Builder's hero puppet (N4) needs a sword in hand.
-§9 had only the knife and the bow, so for now he holds the Templar Knight's old `Sword.png`, a
-hand-made stand-in that goes once this sword is cut (PROVENANCE §4). This is the sword the blue
+**What (the orchestrator, 2026-12-04):** the sword in the hero puppet's hand. It is the one the blue
 knight holds in tavern frame C, drawn to the template.
 - **No sword item exists yet.** The Hunting Knife (id 7) is the only sword-class item, so the
   slot is `weapon/sword` for now. When a sword item is defined, the slot takes its id: one
@@ -70,8 +68,6 @@ sword (the box 468, 668 to 612, 822 of frame C, enlarged 4×).
 **The stand-in (2026-12-04):** `weapons/sword/Hand/sword__hand_v0.png`.
 - It is the Templar sword turned to point up and put through this same cut, so it has the same
   canvas and pivot. Swapping in `__ai_v1` is a straight file swap.
-- Remake it with `python ArtSource/cut_sheets.py --sword-standin`. A test checks it still comes
-  out the same.
 - Its grip is 87 px wide at the pivot.
 
 **The drawn sword (2026-12-10, GPT step 43):** `sword__ai_v1`, 100% inside its canvas, 950 px
@@ -79,7 +75,7 @@ long, grip 106 px wide at the pivot. Short, broad and chunky as asked: the guard
 length, the blade 0.63, with a round gold pommel. The pivot sits mid-grip. Its PNG had lossy alpha
 like a WebP's, so it went through `imgprep.py snap-alpha` before the cut.
 
-**The cut (Art lane, ready 2026-12-04, tested on made-up swords and on the Templar sword):**
+**The cut (Art lane, ready 2026-12-04, tested on made-up swords):**
 `python ArtSource/cut_sheets.py weapons/sword`. (`weapons` alone also cuts the knife sheet again;
 its three pieces come out byte-identical.) It:
 1. scales the sword to 960 px long and stands it on its canvas with the grip's centre on the pivot;

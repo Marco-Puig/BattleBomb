@@ -14,7 +14,12 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Sweep batch 1b, the repeated test setup blocks: `DONE` sent,** waiting for `COMMITTED`. Don't touch its paths until then.
+**Art's clean-up of `Assets/` is checked and reported:** both gates green, nothing missing. Waiting for `COMMITTED`.
+
+**Next: sweep batch 2,** approved as two `DONE`s, with their scope and limits in `lean-sweep.md`: 2a the
+simulation's duplicates, then 2b the displays'. Start 2a once Art's clean-up is `COMMITTED`. Before 2a changes
+any code, record a scripted two-player fight step by step, to compare with the same fight after it.
+
 Looking through the sack while down (D64) is deferred: build none of it.
 
 The queue after it, one `DONE` each:

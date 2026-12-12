@@ -109,16 +109,9 @@ strokes, it is Hand.
   - A stand-in sits in the folder of the version it stands in for, and its filename says who made
     it.
   - **Old hand-made art can stand in too, temporarily.** It is named the same way, under `Hand/`.
-    For example, the Templar Knight's `Sword.png` (hand, §10) was in the hero puppet's hand from
-    2026-12-04. `weapons/sword/AI/sword__ai_v1.png`, cut on 2026-12-10, replaces it (the Builder's
-    N4).
-    - It is `weapons/sword/Hand/sword__hand_v0.png`, made by `cut_sheets.py --sword-standin`. That
-      turns the Templar sword to point up and puts it through the sword's own cut. It is on the
-      same canvas, with the same pivot, as `__ai_v1`, so the swap changes nothing else.
-    - Its manifest row's `hand_path` holds only this stand-in. That keeps it covered by R1 (§8)
-      while it is in Unity. The row is `ai-draft` now that `__ai_v1` exists.
-    - Once `__ai_v1` is in Unity, the stand-in is removed from Unity. The original stays in
-      `Templar Knight/`.
+    For example, `weapons/sword/Hand/sword__hand_v0.png` is the Templar Knight's sword, turned to point
+    up on `sword__ai_v1`'s canvas and pivot. It was in the hero puppet's hand until that was cut.
+    - The row's `hand_path` holds only this stand-in. The row is `ai-draft`, because `__ai_v1` is current.
   - **A replaced stand-in leaves Unity but stays in `ArtSource/`,** like any old version.
     - Several are attached to the prompts that replaced them as close-ups: the chest, dummy and
       barkeep frame cuts, and the candle flame. An edit in the same chat, or a rerun, needs them.
@@ -280,14 +273,13 @@ AI draft. The Producer lane fills Steam's content survey from it.
 
 | Under `Assets/_BattleBomb/Art/` | What it is | Provenance | M9 action |
 |---|---|---|---|
-| `Low_Swordman/` | 2D swordman rig plus its `Demo/` | **hand** (Michael: his or his collaborator's own work; the PSD dates from 2017) | **Done (C1, e03a184, 2026-12-11):** the whole `Demo/` folder is deleted, its 4 scripts with it, so R3 no longer fails on them. |
-| `Templar Knight/` | Rig: 10 part PNGs, prefab, controller, 3 anims | **hand** (as above; the `.ai` dates from 2017) | Keep. It is the reference for the hero template (step 3). |
-| `Sprites/Characters/Templar Knight/` | Its source: `.ai`, 10 `.eps`, 189 frames, Spriter `.scml` | **hand** | Move it to `ArtSource/_reference/`, because masters do not belong in Unity (§7). |
+| Templar Knight, in `ArtSource/reference/templar-knight/` | `.ai`, 10 `.eps`, 189 frames, the parts and their Spriter `.scml` | **hand** (Michael's own or a collaborator's work; the `.ai` dates from 2017) | Keep, outside Unity: the reference for the heroes' line weight and proportions. |
 | `UI/Items/` | 15 icons: 12 weapons (none wired), leather helmet, health and mana potions (wired to ids 1, 9, 12) | **hand** | Keep |
-| `UI/Frontend/` | Title logo, game icon, "Earth" chapter-select globe | **hand** | Keep |
+| `UI/Frontend/` | Title logo, game icon | **hand** | Keep |
 | `World/Props/` | Door, Door_Alt, Asteroid | **third-party pack**, name and licence unknown | **Deleted (C1, e03a184, 2026-12-11).** Nothing referenced them, and art with an unknown licence cannot ship. The manifest row `pack/world-props` is removed and the slot id retired. |
 | `UI/Fonts/` | Archivo, Passion One, Space Mono | **licensed**, SIL OFL 1.1, licence files present | Done |
 | `AI/maincharactertemp.ai` | **A byte-identical copy of `Templar Knight.ai`** (same checksum and document ID), not a separate drawing | **hand** (the Templar source) | **Deleted as a duplicate (C1, e03a184, 2026-12-11).** The manifest row `reference/main-character-temp` is removed and the slot id retired. |
 
 This older hand-made art sits outside the `AI/`/`Hand/` folders, so its rows use `path` (§5)
-rather than `hand_path`. It moves into the scheme only if and when it is redrawn or reorganised.
+rather than `hand_path`. The Templar Knight is the exception: R6 looks for `path` in Unity and
+`hand_path` in `ArtSource/`, where it lives. The rest moves into the scheme only if and when it is redrawn or reorganised.

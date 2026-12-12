@@ -21,7 +21,7 @@ drafted. They never ship, and they invent nothing. The only character is the Tem
 ## SF1: the character style (the one that matters most)
 
 **Tests:** line weight, flat colour with one shadow tone, top-down light, big-head proportions.
-**Attach:** `Assets/_BattleBomb/Art/Sprites/Characters/Templar Knight/PNG/PNG Sequences/Idle/Idle_000.png`
+**Attach:** `ArtSource/reference/templar-knight/PNG/PNG Sequences/Idle/Idle_000.png`
 
 ```
 Redraw the knight in the attached image as new game art. Keep his design AND his proportions

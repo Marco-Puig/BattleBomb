@@ -11,18 +11,15 @@ Each batch is its own DONE:
 
 Behaviour must not change. Each batch's limit is added lines; past it, stop and report.
 
-**Batch 2: runtime duplicates** (limit 400). Each pair below is judged and then merged, or left with
-a one-line reason:
-- `EnemyActor`/`TrainingDummy` `OnEnable`/`OnDisable`, and `ApplySeparation` (`CharacterActor`/`EnemyActor`);
-- `CharacterActor.PhaseLootGrab`/`PhaseInteract`;
-- the three transports' `TryReceive`;
-- `HitRecord` (Core) against `HitEvent` (Gameplay): one struct or two?
-- `LootHud`/`ReviveHud` `OnEnable` and `DrawLine`/`DrawLabel`;
-- `JunkBar`/`RackRow` `PinRight`, and `ItemCell.Inset`/`UiBuild.Stretch`;
-- `Online_the_hosts_menu_stands_the_host_still_and_the_world_runs_on` passes with the host's controls
-  disconnected: close the menu with the stick still held and check that the host walks (about 5 lines);
-- the driver hook-ups repeated in `ImpactFx`/`SpikeWaveFx`, `HeroPuppet`/`HitFlash`/`EnemyVisual`
-  and `ProjectileVisuals`/`PlayerHealthBars`.
+**Batch 2: runtime duplicates.** Part 0 approved 2026-12-11, as two DONEs. Each removes more than it adds.
+- **2a, the simulation** (190 added). Enemies and dummies share one base class, `SimTarget`, which replaces
+  `ISimTarget`. One copy each of the nudge, the knockback launch, the teleport check, the claim on Light and
+  the transports' `TryReceive`. `HitRecord` and `HitEvent` stay two: Core can't hold live components.
+  Also `Online_the_hosts_menu_stands_the_host_still_and_the_world_runs_on`, which passes with the host's
+  controls disconnected: close the menu with the stick held and check that the host walks.
+- **2b, the displays** (180 added). One `SimulationDriver.Find` for every "find the driver" block, one
+  `HitObserver` for the displays that listen for hits, and one copy each of the HUDs' text drawing,
+  `PinRight` and `Inset`. `SpikeWaveFx` waits for 4b, which deletes it.
 
 **Batch 3: unused code** (limit 200).
 - Delete `ChestScreen`'s `Abbreviate`, `DetailFor`, `LabelFor` and `AppendStat`.
@@ -42,13 +39,6 @@ a one-line reason:
 - Remove dated notes ("Michael, 2026-…"), task and handoff references ("HANDOFF-M8 Task 99"), and
   any "used to" or "no longer" history.
 - D-number references stay: they point at the authority, not at the past.
-
-**Batch 6: assets** (Art lane, with the manifest).
-- `find_unused.py`'s asset list: `Art/Low_Swordman`'s remaining controllers, prefab, psd and shield;
-  `Art/Sprites/Characters/Templar Knight` (source art kept on purpose under D16; it belongs in
-  `ArtSource/`, out of Unity's import); the cut hand poses and `fire-spark` that no puppet uses;
-  `ChapterSelect_Earth.png`.
-- The fonts are a false positive: code finds them by name.
 
 **Docs** (orchestrator). Delete each plan, handoff and pass sheet when its work closes. Lane files trim to
 open work at each lane's next wake.

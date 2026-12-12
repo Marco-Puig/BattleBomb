@@ -48,12 +48,12 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   Michael saved in `ArtSource/_raw/`.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
-- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (33
+- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (32
   green). Delete any `__pycache__`.
 - **ChatGPT's sheets keep lossy alpha:** run `python ArtSource/_tools/imgprep.py snap-alpha <png>` on
   every RGBA sheet before cutting. It rewrites the file, so back up the raw in the scratchpad first.
 - **Judge a tilt, a fit or a colour by measuring, not by eye.**
-- **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns, 52 rows).
+- **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns, 50 rows).
 - **A new folder missing from `git status`:** run `git check-ignore -v`.
 
 ## Next steps
@@ -86,7 +86,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
    6. **Records:** npc/castle-barkeep's manifest notes (the two faults fixed, the date); a
       pipeline-log row (time taken, ChatGPT tries, what went wrong); this file.
    7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider`, run from the scratchpad
-      (33 green); delete any `__pycache__`; `git status` shows only lane paths (not
+      (32 green); delete any `__pycache__`; `git status` shows only lane paths (not
       `docs/art/pilot/`, which is never committed).
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the

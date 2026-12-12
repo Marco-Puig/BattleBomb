@@ -87,7 +87,7 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ### ✓ 1. SF1: the character style (the one that matters most)
 
-- **Attach:** `Assets/_BattleBomb/Art/Sprites/Characters/Templar Knight/PNG/PNG Sequences/Idle/Idle_000.png`
+- **Attach:** `ArtSource/reference/templar-knight/PNG/PNG Sequences/Idle/Idle_000.png`
 - **Save as:** `sf1.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/_style/brief.md`
 

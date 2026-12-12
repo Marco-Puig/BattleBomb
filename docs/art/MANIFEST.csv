@@ -1,16 +1,14 @@
 slot,asset,category,status,ai_path,hand_path,path,licence,ai_tool,date,brief,notes
 font/archivo,Archivo,font,licensed,,,UI/Fonts/Archivo-Variable.ttf,SIL OFL 1.1 — UI/Fonts/OFL-Archivo.txt,,,,
-font/passion-one,Passion One,font,licensed,,,UI/Fonts/PassionOne-Black.ttf;UI/Fonts/PassionOne-Bold.ttf;UI/Fonts/PassionOne-Regular.ttf,SIL OFL 1.1 — UI/Fonts/OFL-PassionOne.txt,,,,
+font/passion-one,Passion One,font,licensed,,,UI/Fonts/PassionOne-Bold.ttf;UI/Fonts/PassionOne-Regular.ttf,SIL OFL 1.1 — UI/Fonts/OFL-PassionOne.txt,,,,
 font/space-mono,Space Mono,font,licensed,,,UI/Fonts/SpaceMono-Bold.ttf;UI/Fonts/SpaceMono-Regular.ttf,SIL OFL 1.1 — UI/Fonts/OFL-SpaceMono.txt,,,,
 item-icon/1,Leather Helmet icon,item-icon,hand-final,,,UI/Items/Armor/Leather_Helmet.png,,,,,Wired to item id 1. Hand (Michael 2026-09-24).
 item-icon/9,Health potion icon,item-icon,hand-final,,,UI/Items/Consumables/HealthPotion.png,,,,,Wired to item id 9. Hand (Michael 2026-09-24).
 item-icon/12,Mana potion icon,item-icon,hand-final,,,UI/Items/Consumables/ManaPotion.png,,,,,Wired to item id 12. Hand (Michael 2026-09-24).
 pack/weapon-icons,Weapon icons (12 unwired),pack,hand-final,,,UI/Items/Weapons,,,,,Twelve sword and staff icons; none wired to an item yet. Hand (Michael 2026-09-24).
-pack/low-swordman,Low Swordman 2D rig,pack,hand-final,,,Low_Swordman,,,,,"Hand (Michael 2026-09-24: own or collaborator's work; PSD metadata dates 2017-10-31). Its Demo/ folder (814 files, with the 4 .cs files R3 flagged) was deleted in C1 (e03a184, 2026-12-11)."
-pack/templar-knight,Templar Knight rig and source,pack,hand-final,,,Templar Knight;Sprites/Characters/Templar Knight,,,,,Hand (Michael 2026-09-24: own or collaborator's work; .ai metadata dates 2017-10-20). Reference for the hero template. Move the source to ArtSource/_reference/ at M9.
+reference/templar-knight,Templar Knight source art,reference,hand-final,,reference/templar-knight,,,,2017-10-20,,"Hand (Michael 2026-09-24: own or collaborator's work; dated by the .ai's metadata). The reference for the heroes' line weight and proportions. Never in Unity."
 ui/title,Title logo,ui,hand-final,,,UI/Frontend/Title.png,,,,,Hand (Michael 2026-09-24).
 ui/game-icon,Game icon,ui,hand-final,,,UI/Frontend/Icon.png,,,,,Hand (Michael 2026-09-24).
-ui/chapter-select-earth,Chapter-select globe (Earth),ui,hand-final,,,UI/Frontend/ChapterSelect_Earth.png,,,,,Hand (Michael 2026-09-24).
 rig/hero-template,Hero template (knight test skin),rig,ai-draft,rig/hero-template/AI,,,,ChatGPT images,2026-09-24,rig/hero-template/brief.md,"Stand-in skin for building the rig at M9, not one of the four heroes. 15 parts cut by cut_parts.py from sheet-a/b; each part fitted to its template size (the sheet drew the body too big for Templar proportions). head-ko: cut_parts.py clears its two drawn stars and motion line since 2026-12-11; the game circles its own (D64)."
 item-icon/2,Leather Chestplate icon,item-icon,ai-draft,icons/items/leather-chestplate/AI,,,,ChatGPT images,2026-09-24,icons/items/brief.md,Wired to item id 2 once imported. Cut by cut_sheets.py.
 item-icon/3,Leather Boots icon,item-icon,ai-draft,icons/items/leather-boots/AI,,,,ChatGPT images,2026-09-24,icons/items/brief.md,Wired to item id 3 once imported. Cut by cut_sheets.py.

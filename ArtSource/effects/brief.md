@@ -423,3 +423,20 @@ snow on the ground, no dark marks.
 Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
+
+## KO star (`effect/feedback`, round 2, 1 piece)
+
+**What:** the star that circles a downed player's head (D64), only 21–46 pixels wide on a 1080p screen. A
+thicker outline than the heart's eats the gold at that size. **File:** `feedback-ko-star__ai_v1.png`.
+
+**Attach:** the heart, `ArtSource/effects/feedback/AI/feedback-heart__ai_v1.png`
+
+```
+One chunky cartoon star, the kind that circles a knocked-out hero's head. Draw it in exactly the style of
+the attached heart: same outline weight, flat colour, one hard-edged darker shade, a small white highlight.
+Five short, fat points of equal size with rounded tips, one pointing straight up, seen flat from the front.
+Plump like a toy, never thin or spiky: it is shown very small. Bright gold (#FFDD57), darker gold (#D9961E)
+along the lower right edges, near-black (#1A1917) outline. No face, glow, sparkles, motion lines or shadow.
+Output: one square 1024x1024 image, transparent background, a single star, centred and filling about 80% of
+it, nothing cropped, no gradients, no text, no watermark, no border.
+```

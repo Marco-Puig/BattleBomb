@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 50 of 57. Next: step 51, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
+**Done: 50 of 58. Next: step 58, KO star (`effect/feedback`, round 2, 1 piece)** (Downed players (D64)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
@@ -60,7 +60,8 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 48. Patron 2 sheet (portrait 1024×1536)
 - ✓ 49. Fire, look II (`effect/fire-2`, 7 pieces)
 - ✓ 50. Fire, look III (`effect/fire-3`, 8 pieces)
-- ▶ 51. Title theme (`music/title-theme`)
+- ▶ 58. KO star (`effect/feedback`, round 2, 1 piece)
+-   51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
 -   54. Boss loop, placeholder (`music/boss-temp`)
@@ -1650,11 +1651,31 @@ watermark, no border.
 
 ---
 
+## Downed players (D64)
+
+### ▶ NEXT: 58. KO star (`effect/feedback`, round 2, 1 piece)
+
+- **Attach:** the heart, `ArtSource/effects/feedback/AI/feedback-heart__ai_v1.png`
+- **Save as:** `ko-star.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+One chunky cartoon star, the kind that circles a knocked-out hero's head. Draw it in exactly the style of
+the attached heart: same outline weight, flat colour, one hard-edged darker shade, a small white highlight.
+Five short, fat points of equal size with rounded tips, one pointing straight up, seen flat from the front.
+Plump like a toy, never thin or spiky: it is shown very small. Bright gold (#FFDD57), darker gold (#D9961E)
+along the lower right edges, near-black (#1A1917) outline. No face, glow, sparkles, motion lines or shadow.
+Output: one square 1024x1024 image, transparent background, a single star, centred and filling about 80% of
+it, nothing cropped, no gradients, no text, no watermark, no border.
+```
+
+---
+
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### ▶ NEXT: 51. Title theme (`music/title-theme`)
+### 51. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

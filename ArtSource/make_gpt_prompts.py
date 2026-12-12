@@ -115,6 +115,9 @@ PHASES = [
         ('audio/music/brief.md', 'Sting: wipe', 'nothing', 'ArtSource/audio/music/sting-wipe/AI/_raw/'),
         ('audio/music/brief.md', 'Sting: level up', 'nothing', 'ArtSource/audio/music/sting-level-up/AI/_raw/'),
     ]),
+    ('Downed players (D64)', '', [
+        ('effects/brief.md', 'KO star', None, RAW.format('effects', 'ko-star.png')),
+    ]),
 ]
 
 
@@ -196,7 +199,9 @@ for title, note, entries in PHASES:
         steps.append((title, note, brief, full_heading, body, attach_override, save_as, is_done(save_as)))
 
 done_count = sum(1 for st in steps if st[7])
-next_index = next((i for i, st in enumerate(steps) if not st[7]), None)
+# A phase on hold is listed last, and every step keeps its number.
+order = sorted(range(len(steps)), key=lambda i: 'on hold' in steps[i][0])
+next_index = next((i for i in order if not steps[i][7]), None)
 if next_index is None:
     where = '**All %d steps are done.**' % len(steps)
 else:
@@ -218,7 +223,8 @@ out = [
         datetime.date.today().isoformat()),
     '',
 ]
-for i, st in enumerate(steps):
+for i in order:
+    st = steps[i]
     mark = '✓' if st[7] else ('▶' if i == next_index else ' ')
     out.append('- %s %d. %s' % (mark, i + 1, st[3]))
 out += [
@@ -235,7 +241,8 @@ out += [
     '',
 ]
 current_phase = None
-for i, (title, note, brief, full_heading, body, attach_override, save_as, done) in enumerate(steps):
+for i in order:
+    title, note, brief, full_heading, body, attach_override, save_as, done = steps[i]
     if title != current_phase:
         current_phase = title
         out += ['---', '', '## ' + title, '']

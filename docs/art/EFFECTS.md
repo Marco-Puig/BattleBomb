@@ -210,6 +210,7 @@ adds the new pieces. Fire is first; the others wait until Michael has seen it in
 | **Drop glow** (GAME_DESIGN §5.4) | A soft ring of light on the ground under the item, plus a **vertical beam** at the top of the ladder. Faint at low ranks, a real light source at the top. | **Greyscale drawings, tinted at runtime by `QualityColors`**, so one texture serves every rank. The pop and bounce are motion, not art. |
 | **Level-up** | A bright starburst around the hero, then rising sparkles | About 1 s. Not a ring-and-beam. |
 | **Revive heartbeat** (D31) | A heart above the downed partner, beating every 45 steps (0.75 s). A press **on the beat** gives a big, bright pulse; a **rushed** press a small, dim one. Silence dims the heart. | The heart has an outline (it is a solid object); the pulses are light. |
+| **KO stars** (D64) | Chunky gold stars circle a downed player's head until the revive, on every display | One outlined drawing, about a fifth of a hero's height. The game sets the number, the circling and the spin. |
 | **Mana fizzle** (D39: an empty pool) | A sputter of grey-lilac smoke at the casting hand | About 0.3 s |
 
 ---

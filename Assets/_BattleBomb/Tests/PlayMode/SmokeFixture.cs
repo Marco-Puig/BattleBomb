@@ -10,6 +10,7 @@ using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
+using BattleBomb.Presentation.Effects;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
@@ -167,6 +168,14 @@ namespace BattleBomb.Tests.PlayMode
             {
                 device.enabled = false;
             }
+        }
+
+        /// <summary>What draws this player's signature cast.</summary>
+        protected static SignatureFx FxOf(CharacterActor player)
+        {
+            SignatureFx fx = SignatureFx.For(Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude), player.Element);
+            Assert.That(fx, Is.Not.Null, $"Nothing draws Player {player.PlayerId.Value}'s signature cast.");
+            return fx;
         }
 
         protected static int Cheering()

@@ -549,9 +549,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_burning_flame_keeps_changing_while_the_line_holds_still()
         {
             yield return Steps(4);
-            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
-            var line = tells.GetComponentInChildren<BattleBomb.Presentation.Effects.LineEruptionFx>();
-            ParticleSystem tongues = line.transform.Find("Tongues").GetComponent<ParticleSystem>();
+            ParticleSystem tongues = Part(FxOf(_host), "Tongues");
             tongues.Clear();
             _hostInput.Set(Vector2.zero, CommandButtons.Magic);
             yield return Until(() => _host.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash,
@@ -618,149 +616,83 @@ namespace BattleBomb.Tests.PlayMode
 
             IEnumerator BothCast()
             {
-                yield return CastAndCheckIceWave(_host, _guestBody, dummy, true);
-                yield return CastAndCheckIceWave(_guestBody, _host, dummy, false);
+                yield return CastAndCheckIceWave(_host, _guestBody, dummy);
+                yield return CastAndCheckIceWave(_guestBody, _host, dummy);
             }
         }
 
-        /// <summary>One player casts Ice's bolt at a dummy five and a half units down their lane, and the
-        /// wave is checked beat by beat: spikes behind the edge, growing toward the dummy, with smaller
-        /// ones fanned at the sides and no ball drawn; at the hit a cluster that builds up in stages, pale
-        /// cracks that spread out from the hit, and chunks; then the melt into shards and the snow that
-        /// lingers.</summary>
-        private IEnumerator CastAndCheckIceWave(CharacterActor caster, CharacterActor other, TrainingDummy dummy, bool lookAtCrack)
+        /// <summary>One player casts Ice's bolt at a dummy five and a half units down their lane, checked beat by beat:
+        /// spikes run along the ground with the bolt, growing toward the dummy, with smaller ones fanned at the sides and no
+        /// ball drawn; at the hit a cluster builds up in stages, with chunks and pale cracks that spread out from it; then
+        /// it all breaks into shards, and snow lingers.</summary>
+        private IEnumerator CastAndCheckIceWave(CharacterActor caster, CharacterActor other, TrainingDummy dummy)
         {
-            int id = caster.PlayerId.Value;
-            var wave = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.SpikeWaveFx>();
-            Assert.That(wave, Is.Not.Null, "The scene has nothing to draw Ice's wave with.");
-            Assert.That(wave.Draws(caster.Element), Is.True, $"Nothing draws Player {id}'s ice wave.");
-            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
+            Place(caster, dummy.Position + new Vector3(-5.5f, 0f, 0f));
+            Place(other, dummy.Position + new Vector3(-7f, 0f, 3f));
+            yield return Steps(2);
+            Assert.That(caster.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Right), $"Player {caster.PlayerId.Value} is not facing the dummy.");
+
             var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
-            foreach (ParticleSystem part in wave.GetComponentsInChildren<ParticleSystem>())
+            ParticleSystem cracks = Part(FxOf(caster), "Cracks");
+            Transform eye = Camera.main.transform;
+            bool ball = false;
+            int hitAt = int.MinValue;
+            float hit = 0f;
+            Vector3 at = default;
+            Quaternion facing = default;
+            int crackEarly = 0;
+            int crackLate = 0;
+            void Record(HitEvent landed)
             {
-                part.Clear();
+                if (landed.Attacker == caster && landed.Target == dummy)
+                {
+                    (hitAt, hit, at, facing) = (_driver.Frame, landed.Position.x - caster.Position.x, eye.position, eye.rotation);
+                }
             }
 
-            float lane = dummy.Position.z;
-            Place(caster, new Vector3(dummy.Position.x - 5.5f, 0f, lane));
-            Place(other, new Vector3(dummy.Position.x - 7f, 0f, lane + 3f));
-            yield return Steps(2);
-            Assert.That(caster.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Right), $"Player {id} is not facing the dummy.");
-
-            HitEvent? landed = null;
-            void Record(HitEvent hit)
+            void Look(int frame)
             {
-                if (hit.Attacker == caster && hit.Target == dummy)
-                {
-                    landed = hit;
-                }
+                ball |= System.Array.Exists(balls.GetComponentsInChildren<MeshRenderer>(), drawn => drawn.name.StartsWith("Bolt"));
+                crackEarly = frame == hitAt + 1 ? Covered(DrawAlone(cracks, at, facing)) : crackEarly;
+                crackLate = frame == hitAt + 30 ? Covered(DrawAlone(cracks, at, facing)) : crackLate;
             }
 
             _driver.HitLanded += Record;
-            try
+            _driver.Stepped += Look;
+            var cast = new Cast();
+            yield return WatchSignature(cast, caster, new[] { "Spikes", "SideSpikes", "Cluster", "Cracks", "Shards" }, "Chunks", 0.8f, "Snow", "Frost");
+            _driver.HitLanded -= Record;
+            _driver.Stepped -= Look;
+
+            int id = cast.Id;
+            List<Piece> spikes = cast.Of("Spikes");
+            List<Piece> cluster = cast.Of("Cluster");
+            Assert.That(hitAt, Is.Positive, $"Player {id}'s bolt never hit the dummy.");
+            Assert.That(ball, Is.False, $"Player {id}'s ice bolt was drawn as a ball as well as a wave.");
+            Assert.That(spikes.Count, Is.GreaterThanOrEqualTo(5), $"Player {id}'s wave popped only {spikes.Count} spikes.");
+            Assert.That(cast.Of("SideSpikes").Count, Is.GreaterThanOrEqualTo(2), $"Player {id}'s wave fanned too few side spikes.");
+            foreach (Piece spike in spikes)
             {
-                Hold(caster, CommandButtons.Magic);
-                yield return Until(() => BoltOf(caster) != null, $"Player {id}'s cast never loosed its bolt");
-                Hold(caster, CommandButtons.None);
-                float from = caster.Position.x;
-                Assert.That(tells.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
-                    $"Player {id}'s ice cast was drawn as the placeholder box as well.");
-
-                var spikes = new List<ParticleSystem.Particle>();
-                int mostSides = 0;
-                for (int guard = 0; guard < FrameCeiling && landed == null && BoltOf(caster) != null; guard++)
-                {
-                    Assert.That(System.Array.Exists(balls.GetComponentsInChildren<MeshRenderer>(), drawn => drawn.name.StartsWith("Bolt")),
-                        Is.False, $"Player {id}'s ice bolt was drawn as a ball as well as a wave.");
-                    ProjectileState bolt = BoltOf(caster).Value;
-                    float edge = bolt.Position.x + bolt.Velocity.x * _driver.Alpha * _driver.StepDuration;
-                    spikes = Alive(Part(wave, "Spikes"));
-                    foreach (ParticleSystem.Particle spike in spikes)
-                    {
-                        Assert.That(spike.position.y, Is.EqualTo(0f).Within(0.05f), $"Player {id}'s spike is not on the ground.");
-                        Assert.That(spike.position.z, Is.EqualTo(lane).Within(0.6f), $"Player {id}'s spike left their lane.");
-                        Assert.That(spike.position.x, Is.InRange(from - 0.1f, edge + 0.3f),
-                            $"Player {id}'s spike at {spike.position.x:F2} is not between them ({from:F2}) and the edge ({edge:F2}).");
-                    }
-
-                    mostSides = Mathf.Max(mostSides, Alive(Part(wave, "SideSpikes")).Count);
-                    yield return null;
-                }
-
-                yield return Until(() => landed != null, $"Player {id}'s bolt never hit the dummy");
-                Assert.That(spikes.Count, Is.GreaterThanOrEqualTo(5), $"Player {id}'s wave popped only {spikes.Count} spikes.");
-                Assert.That(mostSides, Is.GreaterThanOrEqualTo(2), $"Player {id}'s wave fanned only {mostSides} side spikes.");
-                spikes.Sort((a, b) => a.position.x.CompareTo(b.position.x));
-                Assert.That(spikes[spikes.Count - 1].startSize3D.y, Is.GreaterThan(1.5f * spikes[0].startSize3D.y),
-                    $"Player {id}'s spikes do not grow toward the dummy: {spikes[0].startSize3D.y:F2} by them, {spikes[spikes.Count - 1].startSize3D.y:F2} by the dummy.");
-
-                float hitX = landed.Value.Position.x;
-                yield return Steps(3);
-                Assert.That(Alive(Part(wave, "Cluster")).Exists(c => Mathf.Abs(c.position.x - hitX) < 0.6f), Is.True,
-                    $"Player {id}'s wave burst no cluster at its hit.");
-                Assert.That(Alive(Part(wave, "Cracks")).Exists(c => Mathf.Abs(c.position.x - hitX) < 0.8f && c.position.y < 0.05f), Is.True,
-                    $"Player {id}'s wave cracked no ground at its hit.");
-                Assert.That(Alive(Part(wave, "Chunks")).Count, Is.GreaterThanOrEqualTo(3), $"Player {id}'s hit kicked up no chunks.");
-
-                ParticleSystem cracks = Part(wave, "Cracks");
-                Transform eye = Camera.main.transform;
-                Vector3 at = eye.position;
-                Quaternion facing = eye.rotation;
-                int crackEarly = lookAtCrack ? Covered(DrawAlone(cracks, at, facing)) : 0;
-                int crackLate = -1;
-                int firstClusters = Alive(Part(wave, "Cluster")).Count;
-                int mostClusters = firstClusters;
-                int mostShards = 0;
-                int mostSnow = 0;
-                for (int step = 0; step < 90; step += 3)
-                {
-                    yield return Steps(3);
-                    mostClusters = Mathf.Max(mostClusters, Alive(Part(wave, "Cluster")).Count);
-                    mostShards = Mathf.Max(mostShards, Alive(Part(wave, "Shards")).Count);
-                    mostSnow = Mathf.Max(mostSnow, Alive(Part(wave, "Snow")).Count);
-                    if (lookAtCrack && crackLate < 0 && step >= 27)
-                    {
-                        crackLate = Covered(DrawAlone(cracks, at, facing));
-                    }
-                }
-
-                var wrong = new List<string>();
-                if (mostShards < 3)
-                {
-                    wrong.Add($"Player {id}'s spikes never broke into shards.");
-                }
-
-                if (mostSnow < 3)
-                {
-                    wrong.Add($"No snow lingered after Player {id}'s wave.");
-                }
-
-                if (firstClusters >= mostClusters || mostClusters < 3)
-                {
-                    wrong.Add($"Player {id}'s cluster stood {firstClusters} piece(s) just after the hit and {mostClusters} at most: it did not build up in stages.");
-                }
-
-                if (lookAtCrack && crackLate <= 400)
-                {
-                    wrong.Add($"Player {id}'s crack covers almost nothing.");
-                }
-
-                if (lookAtCrack && crackEarly >= crackLate / 5)
-                {
-                    wrong.Add($"Player {id}'s crack covered {crackEarly} pixels just after the hit and {crackLate} later: it appeared rather than spreading out from the hit.");
-                }
-
-                Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
-                yield return Steps(150);
-                foreach (ParticleSystem part in wave.GetComponentsInChildren<ParticleSystem>())
-                {
-                    Assert.That(part.particleCount, Is.Zero, $"Player {id}'s wave left {part.name} behind for good.");
-                }
+                Assert.That(spike.Floor, Is.EqualTo(0f).Within(0.05f), $"Player {id}'s spike is not on the ground.");
+                Assert.That(spike.Depth, Is.EqualTo(0f).Within(0.6f), $"Player {id}'s spike left their lane.");
+                Assert.That(spike.Forward, Is.InRange(14f * (spike.Born - 0.1f) - 0.3f, 14f * (spike.Born + 0.05f) + 0.3f),
+                    $"Player {id}'s spike {spike.Forward:F2} out at {spike.Born:F2} s does not run with their bolt.");
             }
-            finally
-            {
-                _driver.HitLanded -= Record;
-            }
+
+            spikes.Sort((a, b) => a.Forward.CompareTo(b.Forward));
+            Assert.That(spikes[0].Forward, Is.InRange(0f, 1f), $"Player {id}'s wave does not start by them.");
+            Assert.That(spikes[spikes.Count - 1].Forward, Is.InRange(hit - 1.5f, hit + 0.3f), $"Player {id}'s wave does not end at its hit.");
+            Assert.That(spikes[spikes.Count - 1].Most, Is.GreaterThan(1.5f * spikes[0].Most), $"Player {id}'s spikes do not grow toward the dummy.");
+            Assert.That(cluster.FindAll(piece => Mathf.Abs(piece.Forward - hit) < 0.6f).Count, Is.EqualTo(3), $"Player {id}'s wave burst no cluster at its hit.");
+            Assert.That(cluster.Exists(piece => piece.Born > cluster[0].Born + 0.1f), Is.True, $"Player {id}'s cluster did not build up in stages.");
+            Assert.That(cast.Of("Cracks").Exists(crack => Mathf.Abs(crack.Forward - hit) < 0.8f && crack.Floor < 0.05f), Is.True,
+                $"Player {id}'s wave cracked no ground at its hit.");
+            Assert.That(crackLate, Is.GreaterThan(400), $"Player {id}'s crack covers almost nothing.");
+            Assert.That(crackEarly, Is.InRange(1, crackLate / 5), $"Player {id}'s crack appeared rather than spreading out from the hit.");
+            Assert.That(cast.Kicked, Is.GreaterThanOrEqualTo(3), $"Player {id}'s hit kicked up no chunks.");
+            Assert.That(cast.Of("Shards").Count, Is.GreaterThanOrEqualTo(3), $"Player {id}'s spikes never broke into shards.");
+            Assert.That(cast.Lingered && cast.MostLingering >= 3, Is.True, $"No snow lingered after Player {id}'s wave.");
+            Assert.That(cast.Wrong, Is.Empty, string.Join(" ", cast.Wrong));
         }
 
         [UnityTest]
@@ -869,15 +801,14 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>One player casts their signature, watched until all of it has gone: every <paramref name="tracked"/>
         /// piece as it moves and grows; the <paramref name="debris"/> kicked up within <paramref name="kickedWithin"/>
         /// seconds and how much of it ever falls; whether <paramref name="lingers"/> stays after the tracked pieces have
-        /// gone. Every signature must wind up in full, burst from the hand, draw no placeholder box and leave nothing behind.</summary>
-        private IEnumerator WatchSignature(Cast cast, CharacterActor player, string[] tracked, string debris, float kickedWithin, string lingers)
+        /// gone. Every signature must wind up in full, send its <paramref name="burst"/> from the hand, draw no placeholder box and leave nothing behind.</summary>
+        private IEnumerator WatchSignature(Cast cast, CharacterActor player, string[] tracked, string debris, float kickedWithin, string lingers,
+            string burst = "Burst")
         {
             int id = cast.Id = player.PlayerId.Value;
             var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
             Assert.That(tells, Is.Not.Null, "The scene has no cast tells.");
-            var fx = System.Array.Find(tells.GetComponentsInChildren<BattleBomb.Presentation.Effects.SignatureFx>(),
-                each => each.Draws(player.Element));
-            Assert.That(fx, Is.Not.Null, $"Nothing draws Player {id}'s signature cast.");
+            BattleBomb.Presentation.Effects.SignatureFx fx = FxOf(player);
             foreach (ParticleSystem part in fx.GetComponentsInChildren<ParticleSystem>())
             {
                 part.Clear();
@@ -912,7 +843,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             bool burstInHand = false;
-            for (int guard = 0; guard < PatienceFrames && Time.time - released < 2.5f; guard++)
+            for (int guard = 0; guard < PatienceFrames && Time.time - released < 3.2f; guard++)
             {
                 yield return null;
                 float since = Time.time - released;
@@ -959,7 +890,7 @@ namespace BattleBomb.Tests.PlayMode
                 int left = Part(fx, lingers).particleCount;
                 cast.MostLingering = Mathf.Max(cast.MostLingering, left);
                 cast.Lingered |= drawn == 0 && cast.Pieces[tracked[0]].Count > 0 && left > 0;
-                foreach (ParticleSystem.Particle flash in Alive(Part(fx, "Burst")))
+                foreach (ParticleSystem.Particle flash in Alive(Part(fx, burst)))
                 {
                     float above = flash.position.y - feet.y;
                     float ahead = (flash.position.x - feet.x) * facing;
@@ -1280,19 +1211,6 @@ namespace BattleBomb.Tests.PlayMode
         private static void Place(CharacterActor player, Vector3 at) =>
             typeof(CharacterActor).GetMethod("PlaceAt", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(player, new object[] { at });
-
-        private ProjectileState? BoltOf(CharacterActor caster)
-        {
-            foreach (ProjectileState projectile in _driver.Projectiles)
-            {
-                if (projectile.OwnerPlayerId == caster.PlayerId.Value && projectile.Element == caster.Element)
-                {
-                    return projectile;
-                }
-            }
-
-            return null;
-        }
 
         private const int Alone = 31;
 

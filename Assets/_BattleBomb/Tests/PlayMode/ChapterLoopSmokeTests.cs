@@ -172,9 +172,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_player.Element.Value, Is.EqualTo(3), "The dev switch did not put Player 1 in Earth.");
             Assert.That(_partner.Element, Is.EqualTo(worn), "Switching Player 1 changed Player 2 as well.");
 
-            var wall = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.RockWallFx>();
-            Assert.That(wall, Is.Not.Null, "The machine has nothing to draw Earth's wall with.");
-            ParticleSystem rocks = wall.transform.Find("Rocks").GetComponent<ParticleSystem>();
+            ParticleSystem rocks = FxOf(_player).transform.Find("Rocks").GetComponent<ParticleSystem>();
             yield return Press(CommandButtons.Magic);
             yield return Until(() => rocks.particleCount > 0, "Player 1 cast after the switch and no earth wall rose");
 

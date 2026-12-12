@@ -11,9 +11,9 @@ namespace BattleBomb.Presentation.Enemies
     /// projectile's depth is combat information (D14), and the blob is where that truth lives on
     /// screen. The bolt itself renders raised to chest height while the simulation flies at foot
     /// height, so jumping still clears what the eye tracks. Bolt size scales with damage: the
-    /// caster's slow artillery visibly outweighs the archer's poke. A bolt a wave draws
-    /// (<see cref="SpikeWaveFx"/>) is left to it, ball and blob both: the wave runs on the ground
-    /// in the bolt's lane, so it carries the depth itself. Reads the driver's list and owns only
+    /// caster's slow artillery visibly outweighs the archer's poke. A player's bolt whose element has a
+    /// drawn signature (<see cref="SignatureFx"/>) is left to it, ball and blob both: its row runs on the
+    /// ground in the bolt's lane, so it carries the depth itself. Reads the driver's list and owns only
     /// its own pool (§3).
     /// </summary>
     [DisallowMultipleComponent]
@@ -34,7 +34,7 @@ namespace BattleBomb.Presentation.Enemies
         private readonly List<Transform> _blobs = new List<Transform>();
         private readonly List<bool> _tintedAsArrow = new List<bool>();
         private MaterialPropertyBlock _tintBlock;
-        private SpikeWaveFx[] _waves;
+        private SignatureFx[] _signatures;
 
         private void OnEnable() => _driver = SimulationDriver.Find(_driver);
 
@@ -66,7 +66,7 @@ namespace BattleBomb.Presentation.Enemies
             }
 
             IReadOnlyList<ProjectileState> projectiles = _driver.Projectiles;
-            _waves ??= FindObjectsByType<SpikeWaveFx>(FindObjectsInactive.Exclude);
+            _signatures ??= FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude);
             while (_bolts.Count < projectiles.Count)
             {
                 _bolts.Add(CreateBall("Bolt", BoltColor));
@@ -78,7 +78,8 @@ namespace BattleBomb.Presentation.Enemies
             float lead = _driver.Alpha * _driver.StepDuration;
             for (int i = 0; i < _bolts.Count; i++)
             {
-                bool live = i < projectiles.Count && !DrawnByAWave(projectiles[i]);
+                bool live = i < projectiles.Count
+                    && !(projectiles[i].FromPlayer && SignatureFx.For(_signatures, projectiles[i].Element) != null);
                 if (_bolts[i].gameObject.activeSelf != live)
                 {
                     _bolts[i].gameObject.SetActive(live);
@@ -107,19 +108,6 @@ namespace BattleBomb.Presentation.Enemies
                 _blobs[i].position = new Vector3(at.x, 0.03f, at.z);
                 _blobs[i].localScale = new Vector3(size * 1.2f, 0.02f, size * 1.2f);
             }
-        }
-
-        private bool DrawnByAWave(in ProjectileState projectile)
-        {
-            for (int i = 0; i < _waves.Length; i++)
-            {
-                if (_waves[i] != null && _waves[i].Draws(projectile))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private Transform CreateBall(string name, Color color)

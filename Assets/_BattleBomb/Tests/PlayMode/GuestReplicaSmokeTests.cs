@@ -24,7 +24,7 @@ namespace BattleBomb.Tests.PlayMode
     /// A real guest machine fed a hand-built host (Task 93, ahead of Task 95's recorded one): a launch,
     /// snapshots in which two players and an enemy move on known straight paths, and a few events — two
     /// drops announced while the guest is still loading, one of them later taken away, a partner
-    /// hit, Player 1 casting Fire's line, and Player 2's ice bolt flying and then hitting. The picture
+    /// hit, and Player 1 casting, with the bolt that leaves them if the cast is Ice's, and its hit. The picture
     /// must follow the snapshots; a drop stays until a DropRemoved says otherwise, because snapshots
     /// carry no drops at all.
     /// </summary>
@@ -41,11 +41,10 @@ namespace BattleBomb.Tests.PlayMode
         private const int RemovedDrop = 2;
         private const int RemovedAt = Start + 60;
         private const int HitAt = Start + 90;
-        private const int CastAt = Start + 30;
         private const int TeleportAt = Start + 150;
         private const int BoltAt = Start + 170;
-        private const int BoltHitAt = Start + 200;
-        private const float BoltFromX = 0f;
+        private const int BoltHitAt = Start + 180;
+        private const int CastAt = BoltAt - 10;
         private const float BoltSpeed = 14f;
         private const float TeleportJump = 10f;
         private const float Tolerance = 0.05f;
@@ -55,10 +54,10 @@ namespace BattleBomb.Tests.PlayMode
             startupSteps: 10, activeSteps: 4, recoverySteps: 16, damage: 22f, reachX: 3.2f, depthTolerance: 0.9f,
             lungeDistance: 0f, maxTargets: 3, knockbackSpeed: 4f, launchSpeed: 0f, hitstopSteps: 2, moveSpeedScale: 0.4f);
 
-        /// <summary>Player 2's ice bolt, as the host's projectiles would carry it: Ice's id, Ice's damage.</summary>
+        /// <summary>Player 1's ice bolt, as the host's projectiles would carry it: Ice's id, Ice's damage.</summary>
         private static readonly ElementId IceBolt = new ElementId(2);
 
-        /// <summary>Where the enemy stood, as the host's hit names it, when Player 2's bolt hit it.</summary>
+        /// <summary>Where the enemy stood, as the host's hit names it, when Player 1's bolt hit it.</summary>
         private static readonly Vector3 BoltHitPosition = new Vector3(BoltX(BoltHitAt) + 0.4f, 0f, 0f);
 
         /// <summary>The seat a guest plays in — the one NetGuest sends for.</summary>
@@ -169,7 +168,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>The same recorded cast, with the guest's Player 1 wearing each element in turn: the guest draws
         /// that element's signature from where the host released it out to the reach the host's cast carried.</summary>
         [UnityTest]
-        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Earth", "Air")] string element)
+        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Earth", "Air", "Ice")] string element)
         {
             for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
             {
@@ -182,9 +181,9 @@ namespace BattleBomb.Tests.PlayMode
             CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, element);
             try
             {
-                var fx = System.Array.Find(Object.FindObjectsByType<BattleBomb.Presentation.Effects.SignatureFx>(FindObjectsInactive.Exclude),
-                    each => each.Draws(caster.Element));
-                Assert.That(fx, Is.Not.Null, $"The guest's scene has nothing to draw {element}'s signature with.");
+                BattleBomb.Presentation.Effects.SignatureFx fx = FxOf(caster);
+                var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
+                bool ball = false;
                 var drawn = new ParticleSystem.Particle[128];
                 float nearest = float.MaxValue;
                 float furthest = float.MinValue;
@@ -192,6 +191,7 @@ namespace BattleBomb.Tests.PlayMode
                 for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
                 {
                     yield return null;
+                    ball |= System.Array.Exists(balls.GetComponentsInChildren<MeshRenderer>(), each => each.name.StartsWith("Bolt"));
                     int standing = 0;
                     foreach (string part in Standing[element])
                     {
@@ -208,6 +208,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 float released = PlayerX(0, CastAt + FireLine.StartupSteps);
+                Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball.");
                 Assert.That(most, Is.GreaterThanOrEqualTo(5), $"The guest never drew the host's cast as {element}'s signature.");
                 Assert.That(nearest - released, Is.InRange(0f, 0.8f),
                     $"The guest's {element} signature starts {nearest - released:F2} from where the host released it.");
@@ -225,6 +226,7 @@ namespace BattleBomb.Tests.PlayMode
             ["Fire"] = new[] { "Tongues" },
             ["Earth"] = new[] { "Rocks", "Crest", "Spire" },
             ["Air"] = new[] { "Swooshes", "Spiral", "Crescent" },
+            ["Ice"] = new[] { "Spikes", "Cluster" },
         };
 
         /// <summary>A guest draws what the host sends, so the dev element switch does nothing to either of its players.</summary>
@@ -250,49 +252,6 @@ namespace BattleBomb.Tests.PlayMode
             Assert.Ignore("The dev element switch is an editor menu.");
             yield break;
 #endif
-        }
-
-        [UnityTest]
-        public IEnumerator The_guest_runs_the_hosts_ice_wave_and_bursts_it_where_the_host_hit()
-        {
-            var wave = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.SpikeWaveFx>();
-            Assert.That(wave, Is.Not.Null, "The guest's scene has nothing to draw Ice's wave with.");
-            var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
-            ParticleSystem spikes = wave.transform.Find("Spikes").GetComponent<ParticleSystem>();
-            ParticleSystem cluster = wave.transform.Find("Cluster").GetComponent<ParticleSystem>();
-            var drawn = new ParticleSystem.Particle[Mathf.Max(spikes.main.maxParticles, cluster.main.maxParticles)];
-            float nearest = float.MaxValue;
-            float furthest = float.MinValue;
-            int most = 0;
-            bool burst = false;
-            bool ball = false;
-            for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
-            {
-                yield return null;
-                ball |= _driver.Projectiles.Count > 0 && System.Array.Exists(
-                    balls.GetComponentsInChildren<MeshRenderer>(), drawn => drawn.name.StartsWith("Bolt"));
-                int alive = spikes.GetParticles(drawn);
-                most = Mathf.Max(most, alive);
-                for (int i = 0; i < alive; i++)
-                {
-                    nearest = Mathf.Min(nearest, drawn[i].position.x);
-                    furthest = Mathf.Max(furthest, drawn[i].position.x);
-                }
-
-                int clusters = cluster.GetParticles(drawn);
-                for (int i = 0; i < clusters; i++)
-                {
-                    burst |= Mathf.Abs(drawn[i].position.x - BoltHitPosition.x) < 0.6f;
-                }
-            }
-
-            Assert.That(most, Is.GreaterThanOrEqualTo(5), "The guest never ran the host's ice wave.");
-            Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball as well as a wave.");
-            Assert.That(nearest - BoltFromX, Is.InRange(-BoltSpeed / 60f, 1f),
-                $"The guest's wave starts {nearest - BoltFromX:F2} from where the host's bolt left.");
-            Assert.That(furthest, Is.InRange(BoltHitPosition.x - 1.5f, BoltHitPosition.x + 0.3f),
-                $"The guest's wave ends at {furthest:F2}; the host's bolt hit at {BoltHitPosition.x:F2}.");
-            Assert.That(burst, Is.True, "The guest burst no cluster where the host's bolt hit.");
         }
 
         [UnityTest]
@@ -595,13 +554,13 @@ namespace BattleBomb.Tests.PlayMode
         private static float EnemyX(float frame) =>
             4f + (frame - Start) * 0.05f + (frame >= TeleportAt ? TeleportJump : 0f);
 
-        private static float BoltX(int frame) => BoltFromX + (frame - BoltAt) * BoltSpeed / 60f;
+        private static float BoltX(int frame) => PlayerX(0, BoltAt) + (frame - BoltAt) * BoltSpeed / 60f;
 
         /// <summary>
         /// What a host would have sent, in the order it would have sent it: the launch; both drops
         /// announced at once, so they arrive while the guest is still loading (and must be held); a
         /// snapshot every second step, which never names either drop — snapshots carry no drops; the
-        /// removal of the other; a partner hit; and Player 2's ice bolt, then its hit.
+        /// removal of the other; a partner hit; and Player 1's cast, with an ice bolt, then its hit.
         /// </summary>
         private static List<(int Frame, byte[] Payload)> Recording()
         {
@@ -631,7 +590,7 @@ namespace BattleBomb.Tests.PlayMode
                 if (frame == BoltHitAt)
                 {
                     recording.Add((frame, Events(writer, ReplicatedEvent.OfHit(new HitRecord(
-                        EntityRef.Player(1), EntityRef.Enemy(EnemyNetId), 10f, BoltHitPosition, false, false, false, 2)).At(frame))));
+                        EntityRef.Player(0), EntityRef.Enemy(EnemyNetId), 10f, BoltHitPosition, false, false, false, 2)).At(frame))));
                 }
 
                 var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
@@ -640,7 +599,7 @@ namespace BattleBomb.Tests.PlayMode
                 if (frame >= BoltAt && frame < BoltHitAt)
                 {
                     world.Projectiles.Add(new ProjectileState(
-                        new Vector3(BoltX(frame), 0f, 0f), new Vector3(BoltSpeed, 0f, 0f), 10f, IceBolt, 240 - (frame - BoltAt), 1));
+                        new Vector3(BoltX(frame), 0f, 0f), new Vector3(BoltSpeed, 0f, 0f), 10f, IceBolt, 240 - (frame - BoltAt), 0));
                 }
 
                 world.Enemies.Add(new EnemySnapshot(

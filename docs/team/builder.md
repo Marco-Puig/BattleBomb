@@ -14,33 +14,33 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Sweep batch 4b, the one `SignatureFx`, is next.** 4a (the builder) is built and reported, with the 4b plan in
-its `DONE`; start 4b on its `COMMITTED` and the plan's answer. Extend `casts.cs` and record today's casts first.
+**Sweep batch 4b, the one `SignatureFx`, is built and green**, but adds 609 lines against a limit of 425, so it
+lands only on the orchestrator's yes. Its report went out with D63b's Part 0. Start D63b on 4b's `COMMITTED` and
+the Part 0's answers.
 
-The session's scratch folder holds four recorders, each naming its files by the word in `fight-tag.txt`:
+The session's scratch folder holds five recorders, each naming its files by the word in `fight-tag.txt`:
 - `saved.cs` (edit mode, Gameplay open) lists every saved value of our components in prefabs and the scene.
 - `shots.cs` (play mode) takes fourteen stills of the hits, health bars, loot card, revive marker, sack, shop and
   item menu. Two runs of the same code match pixel for pixel, apart from one cyan square while a shader compiles.
 - `fight.cs` (play mode) records a scripted two-player fight, and `fight-before1.txt` is what it must match. Run it
-  before and after 4b (identical), D63b and D63c (different only where meant).
+  before and after D63b and D63c (different only where meant).
 - `casts.cs` (play mode) casts each element once at a dummy, lists every piece it draws, and takes five stills of
   each. Two runs of the same code match exactly: `castcmp.py a1 <tag>` compares against today's.
+- `many.cs` (play mode) records 20 casts an element and 8 of each odd Ice case, by both players, both ways, with
+  stills. `many.py new4 <tag>` compares piece counts, places, speeds, sizes and lives; `new4` is 4b's. Enter play
+  mode afresh for each run: a second run in one session hides the hit sparks from its stills.
 
 Looking through the sack while down (D64) is deferred: build none of it.
 
 The queue after it, one `DONE` each:
 
-1. **Sweep batch 4b** (`lean-sweep.md` holds its limit and rulings). It draws Ice's wave out to the cast's
-   reach, like the other three. Record every element's casts with today's code first, Ice's also from the air,
-   turned or hit mid-cast, and cast by both players at once. Every layer field must be used by one of today's
-   layers; `ProjectileVisuals` still hides a bolt that a wave draws. Unity's sub-emitters were tried and don't
-   fit: they can't lean a piece the caster's way, start it at a share of its parent's height, or wait for a
-   share of its parent's life.
-2. **D63b, power you can see** (Part 0 first): more, taller and faster pieces as spell power grows, on the
-   same kind of capped curve (`StatSheet.Slowing`). It must not bury the screen in co-op, and must stay mobile-viable.
-3. **D63c, Fire's evolutions.** The wire change it needs (a partner's weapon rank, protocol 12) and the
+1. **D63b, power you can see** (Part 0 sent): more and taller pieces, and bits thrown higher, as gear adds spell
+   damage. The power is the cast's damage less the element's own, which a guest already has, on
+   `StatSheet.Slowing`; with none, today's look exactly. Width, timing and rows stay, so it never shows more than
+   it hits. It must not bury the screen in co-op, and must stay mobile-viable.
+2. **D63c, Fire's evolutions** (Part 0 first). The wire change it needs (a partner's weapon rank, protocol 12) and the
    look II and III notes are on the board's M9 backlog.
-4. **Sweep batch 5** (comments). Batch 6 is the Art lane's.
+3. **Sweep batch 5** (comments). Batch 6 is the Art lane's.
 
 **Waiting on Michael:** the playtest answers and the barkeep's sheet A edit (both in the board's queue).
 When sheet A lands it re-cuts to the same names, canvases and pivots, so it is a file swap.

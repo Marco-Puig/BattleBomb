@@ -11,10 +11,8 @@ namespace BattleBomb.Presentation.Characters
     /// Placeholder cast VFX (M5): the splash's line erupting ahead, the aura's ring, and the leap's
     /// puff, drawn in the element's own colour so a new element looks like itself with no code
     /// change (D38). Shapes only — the real art arrives with the roster. A signature cast whose
-    /// element has drawn art among this object's children (<see cref="SignatureFx"/>: Fire's line,
-    /// Earth's wall, Air's gust) is drawn with that instead, and one whose element is drawn as a wave riding its bolt
-    /// (<see cref="SpikeWaveFx"/>) is left to the wave. Observational: it reads the actor's combat
-    /// state and never writes a thing.
+    /// element has drawn art among this object's children (<see cref="SignatureFx"/>) is drawn with that instead,
+    /// from its windup on. Observational: it reads the actor's combat state and never writes a thing.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CastTell : MonoBehaviour
@@ -38,7 +36,6 @@ namespace BattleBomb.Presentation.Characters
         private MaterialPropertyBlock _block;
         private Material _material;
         private SignatureFx[] _signatures;
-        private SpikeWaveFx[] _waves;
 
         private void OnEnable()
         {
@@ -46,7 +43,6 @@ namespace BattleBomb.Presentation.Characters
 
             _block = new MaterialPropertyBlock();
             _signatures = GetComponentsInChildren<SignatureFx>(true);
-            _waves = GetComponentsInChildren<SpikeWaveFx>(true);
             if (_driver != null)
             {
                 _driver.Stepped += OnStepped;
@@ -62,8 +58,8 @@ namespace BattleBomb.Presentation.Characters
         }
 
         /// <summary>
-        /// Watches every player for a cast that has just entered its active phase — the frame the
-        /// spell exists — and puffs a shape where it resolves.
+        /// Watches every player for a signature winding up, and for a cast that has just entered its active
+        /// phase — the frame the spell exists — and puffs a shape where it resolves.
         /// </summary>
         private void OnStepped(int frame)
         {
@@ -75,53 +71,40 @@ namespace BattleBomb.Presentation.Characters
                 MagicCastKind now = player.ActiveCast;
                 _casting.TryGetValue(id, out MagicCastKind previous);
                 _casting[id] = now;
+                float facing = player.Facing == Core.Movement.Facing.Right ? 1f : -1f;
+                SignatureFx signature = SignatureFx.For(_signatures, player.Element);
+                if (signature != null && player.CastInHand == MagicCastKind.Splash && player.CombatPhase == AttackPhase.Startup)
+                {
+                    signature.WindUp(player.Position, facing);
+                }
 
                 if (now == MagicCastKind.None || now == previous)
                 {
                     continue;
                 }
 
-                Spawn(player, now);
+                AttackTuning cast = player.CurrentCastTuning;
+                if (signature != null && now == MagicCastKind.Splash && !cast.IsRadial)
+                {
+                    signature.Play(id, player.Position, facing, cast.ReachX);
+                }
+                else
+                {
+                    Spawn(player, cast, facing);
+                }
             }
         }
 
-        private void Spawn(CharacterActor player, MagicCastKind kind)
+        private void Spawn(CharacterActor player, in AttackTuning cast, float facing)
         {
-            if (kind == MagicCastKind.Splash && DrawnAsAWave(player))
-            {
-                return;
-            }
-
-            AttackTuning cast = player.CurrentCastTuning;
-            SignatureFx signature = kind == MagicCastKind.Splash && !cast.IsRadial ? SignatureFor(player) : null;
-            if (signature != null)
-            {
-                signature.Play(player.Position, player.Facing == Core.Movement.Facing.Right ? 1f : -1f, cast.ReachX);
-                return;
-            }
-
-            Vector3 centre = player.Position + Vector3.up * 0.6f;
-            Vector3 scale;
-
-            if (cast.IsRadial)
-            {
-                scale = new Vector3(cast.ReachX * 2f, 0.5f, cast.ReachX * 2f);
-            }
-            else
-            {
-                float facing = player.Facing == Core.Movement.Facing.Right ? 1f : -1f;
-                centre += new Vector3(facing * cast.ReachX * 0.5f, 0f, 0f);
-                scale = new Vector3(cast.ReachX, 0.9f, cast.DepthTolerance * 2f);
-            }
-
             GameObject body = GameObject.CreatePrimitive(
                 cast.IsRadial ? PrimitiveType.Cylinder : PrimitiveType.Cube);
             Destroy(body.GetComponent<Collider>());
             body.transform.SetParent(transform, false);
-            body.transform.position = centre;
+            body.transform.position = player.Position + new Vector3(cast.IsRadial ? 0f : facing * cast.ReachX * 0.5f, 0.6f, 0f);
             body.transform.localScale = cast.IsRadial
-                ? new Vector3(scale.x, 0.05f, scale.z)
-                : scale;
+                ? new Vector3(cast.ReachX * 2f, 0.05f, cast.ReachX * 2f)
+                : new Vector3(cast.ReachX, 0.9f, cast.DepthTolerance * 2f);
 
             Renderer skin = body.GetComponent<Renderer>();
             if (_material == null)
@@ -140,32 +123,6 @@ namespace BattleBomb.Presentation.Characters
 
             _block.SetColor(BaseColor, _driver.ColorOf(player.Element));
             skin.SetPropertyBlock(_block);
-        }
-
-        private SignatureFx SignatureFor(CharacterActor player)
-        {
-            for (int i = 0; i < _signatures.Length; i++)
-            {
-                if (_signatures[i] != null && _signatures[i].Draws(player.Element))
-                {
-                    return _signatures[i];
-                }
-            }
-
-            return null;
-        }
-
-        private bool DrawnAsAWave(CharacterActor player)
-        {
-            for (int i = 0; i < _waves.Length; i++)
-            {
-                if (_waves[i] != null && _waves[i].Draws(player.Element))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private void LateUpdate()

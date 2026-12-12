@@ -2,9 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
@@ -247,6 +249,67 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(heldAt, Is.GreaterThanOrEqualTo(0), "No step ran — the case proves nothing.");
             Assert.That(stepped, Is.EqualTo(new List<int> { heldAt }),
                 "Steps ran after a menu paused the world inside the frame's first step.");
+        }
+
+        /// <summary>A menu that stops the world holds a cast's effect still: nothing new appears under it and no drawn
+        /// piece ages, and once it closes the rest arrive, as many pieces in all as a cast nothing interrupts.</summary>
+        [UnityTest]
+        public IEnumerator A_cast_holds_still_under_a_menu_and_finishes_after_it()
+        {
+            CharacterDefinition worn = OnlineHostSmokeTests.Wear(_player, "Earth");
+            ParticleSystem[] parts = FxOf(_player).GetComponentsInChildren<ParticleSystem>();
+            var pieces = new ParticleSystem.Particle[128];
+            var seen = new HashSet<(ParticleSystem, uint)>();
+            float Watch()
+            {
+                float left = 0f;
+                foreach (ParticleSystem part in parts)
+                {
+                    for (int i = part.GetParticles(pieces) - 1; i >= 0; i--)
+                    {
+                        seen.Add((part, pieces[i].randomSeed));
+                        left += pieces[i].remainingLifetime;
+                    }
+                }
+
+                return left;
+            }
+
+            IEnumerator WatchFor(int steps)
+            {
+                int end = _driver.Frame + steps;
+                return UntilFrames(() => Watch() >= 0f && _driver.Frame >= end, "The world stood still");
+            }
+
+            var thrown = new List<int>();
+            foreach (bool menu in new[] { false, true })
+            {
+                seen.Clear();
+                _input.Set(Vector2.zero, CommandButtons.Magic);
+                yield return Until(() => _player.ActiveCast == MagicCastKind.Splash, "The cast was never released");
+                _input.Release();
+                yield return WatchFor(3);
+                if (menu)
+                {
+                    _driver.HoldMenuPause(true);
+                    yield return null;
+                    yield return null;
+                    float left = Watch();
+                    int drawn = seen.Count;
+                    Assert.That(drawn, Is.InRange(1, thrown[0] - 1), "The menu did not open with pieces both drawn and to come.");
+                    float from = Time.time;
+                    yield return UntilFrames(() => Time.time - from > 0.5f, "Time stood still");
+                    Assert.That(Watch(), Is.EqualTo(left).Within(0.001f), "The cast's pieces aged under the menu.");
+                    Assert.That(seen.Count, Is.EqualTo(drawn), "The cast threw more pieces under the menu.");
+                    _driver.HoldMenuPause(false);
+                }
+
+                yield return WatchFor(120);
+                thrown.Add(seen.Count);
+            }
+
+            Object.Destroy(worn);
+            Assert.That(thrown[1], Is.EqualTo(thrown[0]), "The cast a menu interrupted threw a different number of pieces.");
         }
 
         [UnityTest]

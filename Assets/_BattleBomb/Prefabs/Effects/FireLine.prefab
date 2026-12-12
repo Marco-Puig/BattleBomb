@@ -14616,7 +14616,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 716427489043673039}
-  - component: {fileID: 7621491764234597706}
+  - component: {fileID: 4488181487720798223}
   m_Layer: 0
   m_Name: FireLine
   m_TagString: Untagged
@@ -14643,7 +14643,7 @@ Transform:
   - {fileID: 1007086919408060911}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7621491764234597706
+--- !u!114 &4488181487720798223
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -14652,23 +14652,117 @@ MonoBehaviour:
   m_GameObject: {fileID: 7403097827471618601}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3259149f0263edd43946c6f107f4a5b2, type: 3}
+  m_Script: {fileID: 11500000, guid: f4401fd72406bd648b315b7beae9781d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.LineEruptionFx
+  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.SignatureFx
+  _driver: {fileID: 0}
   _element: {fileID: 11400000, guid: c4e227b8d9270d14086365c05b1fda4f, type: 2}
-  _beds: {fileID: 4808588916276594117}
-  _tongues: {fileID: 5329673186914774757}
-  _embers: {fileID: 6962823821993635203}
-  _burst: {fileID: 735465589218177515}
-  _count: 7
-  _inset: 0.3
-  _runSeconds: 0.28
-  _burns: {x: 0.6, y: 0.8}
-  _emberEvery: 0.09
-  _scatter: {x: 0.12, y: 0.15}
-  _embersAtDeath: 3
-  _hand: {x: 0.35, y: 0.9, z: -0.3}
-  _forward: 0.3
+  _cues:
+  - Systems:
+    - {fileID: 4808588916276594117}
+    - {fileID: 5329673186914774757}
+    Starts: 0
+    Stands: 1
+    Count: 7
+    Due: {x: 0, y: 0.28}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0.3}
+    Last: {x: 1, y: -0.3}
+    Least: {x: -0.12, y: 0, z: -0.45}
+    Most: {x: 0.12, y: 0, z: -0.15}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.6, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 6962823821993635203}
+    Starts: 4
+    Stands: 0
+    Count: 0
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0.063, y: 0.117}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.2, y: 0.35, z: -0.05}
+    Most: {x: 0.2, y: 0.9, z: -0.05}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -0.2, y: 0.9, z: -0.2}
+    Fastest: {x: 0.5, y: 1.7, z: 0.2}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.6, y: 1}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 6962823821993635203}
+    Starts: 4
+    Stands: 0
+    Count: 3
+    Due: {x: 0, y: 0}
+    Share: 1
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.3, y: 0.05, z: -0.05}
+    Most: {x: 0.3, y: 0.3, z: -0.05}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -0.3, y: 0.5, z: -0.2}
+    Fastest: {x: 0.3, y: 1.1, z: 0.2}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.6, y: 1}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 735465589218177515}
+    Starts: 0
+    Stands: 0
+    Count: 1
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: 0.35, y: 0.9, z: -0.3}
+    Most: {x: 0.35, y: 0.9, z: -0.3}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0.8, y: 0, z: 0}
+    Fastest: {x: 0.8, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.32, y: 0.32}
+    Turned: {x: 0, y: 0}
+    Spin: 0
 --- !u!1 &8737616010582436668
 GameObject:
   m_ObjectHideFlags: 0

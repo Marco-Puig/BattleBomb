@@ -34176,7 +34176,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6243692350433949496}
-  - component: {fileID: 3232646089636013002}
+  - component: {fileID: 6566653002388281758}
   m_Layer: 0
   m_Name: EarthWall
   m_TagString: Untagged
@@ -34206,7 +34206,7 @@ Transform:
   - {fileID: 3882882205166785623}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3232646089636013002
+--- !u!114 &6566653002388281758
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -34215,30 +34215,269 @@ MonoBehaviour:
   m_GameObject: {fileID: 9186543876618994334}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ffad00b7384431b499028e3c5536aaeb, type: 3}
+  m_Script: {fileID: 11500000, guid: f4401fd72406bd648b315b7beae9781d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.RockWallFx
+  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.SignatureFx
+  _driver: {fileID: 0}
   _element: {fileID: 11400000, guid: f415c5a4300d7aa468c4507a9f849015, type: 2}
-  _burst: {fileID: 8106750783407773225}
-  _rocks: {fileID: 3758077352047944612}
-  _crest: {fileID: 7482525893419281000}
-  _spire: {fileID: 388790885457935429}
-  _sideRocks: {fileID: 2995799417290756629}
-  _pebbles: {fileID: 2831946770238452888}
-  _dust: {fileID: 5469764577604984323}
-  _count: 4
-  _inset: 0.65
-  _crestInset: {x: 0.35, y: 0.1}
-  _rockSize: {x: 0.9, y: 1.3}
-  _crestSize: {x: 1.9, y: 2.1}
-  _sides: 3
-  _sideScale: 0.5
-  _sideDepth: 0.45
-  _runSeconds: 0.1
-  _stands: {x: 0.65, y: 0.75}
-  _crumblesAt: 0.6
-  _pebbleCounts: {x: 2, y: 3}
-  _dustCrumbled: 1
-  _scatter: {x: 0.08, y: 0.1}
-  _hand: {x: 0.35, y: 0.9, z: -0.3}
-  _forward: 0.3
+  _cues:
+  - Systems:
+    - {fileID: 8106750783407773225}
+    Starts: 0
+    Stands: 0
+    Count: 1
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: 0.35, y: 0.9, z: -0.3}
+    Most: {x: 0.35, y: 0.9, z: -0.3}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0.8, y: 0, z: 0}
+    Fastest: {x: 0.8, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.32, y: 0.32}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 388790885457935429}
+    Starts: 0
+    Stands: 1
+    Count: 1
+    Due: {x: 0.1, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 1, y: -0.1}
+    Last: {x: 0, y: 0}
+    Least: {x: 0, y: 0, z: -0.18}
+    Most: {x: 0, y: 0, z: -0.18}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 2.1, y: 0}
+    Grows: 1
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.728, y: 0.84000003}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 7482525893419281000}
+    Starts: 0
+    Stands: 1
+    Count: 1
+    Due: {x: 0.085, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 1, y: -0.35}
+    Last: {x: 0, y: 0}
+    Least: {x: 0, y: 0, z: -0.3}
+    Most: {x: 0, y: 0, z: -0.3}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 1.9, y: 0}
+    Grows: 1
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.728, y: 0.84000003}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 3758077352047944612}
+    Starts: 0
+    Stands: 1
+    Count: 4
+    Due: {x: 0, y: 0.08}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0.65}
+    Last: {x: 1, y: -0.55}
+    Least: {x: -0.08, y: 0, z: -0.4}
+    Most: {x: 0.08, y: 0, z: -0.2}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.9, y: 1.3}
+    Grows: 1
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.65, y: 0.75}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 2995799417290756629}
+    Starts: 0
+    Stands: 1
+    Count: 2
+    Due: {x: 0.0567, y: 0.1233}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0.16666667, y: 0.4833}
+    Last: {x: 0.8333333, y: -0.1833}
+    Least: {x: -0.08, y: 0, z: -0.85}
+    Most: {x: 0.08, y: 0, z: -0.75}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.4833, y: 0.6167}
+    Grows: 1
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.5525, y: 0.63750005}
+    Turned: {x: 8, y: 16}
+    Spin: 0
+  - Systems:
+    - {fileID: 2995799417290756629}
+    Starts: 0
+    Stands: 1
+    Count: 1
+    Due: {x: 0.09, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0.5, y: 0.15}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.08, y: 0, z: -0.85}
+    Most: {x: 0.08, y: 0, z: -0.75}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.55, y: 0}
+    Grows: 1
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.5525, y: 0.63750005}
+    Turned: {x: -16, y: -8}
+    Spin: 0
+  - Systems:
+    - {fileID: 2831946770238452888}
+    Starts: 4
+    Stands: 0
+    Count: 2
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.2, y: 0.15, z: -0.05}
+    Most: {x: 0.2, y: 0.15, z: -0.05}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -0.6, y: 2.4, z: -0.4}
+    Fastest: {x: 1.2, y: 3.8, z: 0.4}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.55, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 2831946770238452888}
+    Starts: 4
+    Stands: 0
+    Count: 3
+    Due: {x: 0, y: 0}
+    Share: 0.6
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.3, y: 0, z: -0.05}
+    Most: {x: 0.3, y: 0, z: -0.05}
+    Tall: {x: 0.2, y: 0.5}
+    Gathers: 0
+    Slowest: {x: -1, y: 1.2, z: -0.3}
+    Fastest: {x: 1, y: 2.4, z: 0.3}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0, y: 0}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.55, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 5469764577604984323}
+    Starts: 4
+    Stands: 0
+    Count: 1
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.15, y: 0.2, z: -0.1}
+    Most: {x: 0.15, y: 0.2, z: -0.1}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -0.3, y: 0.15, z: 0}
+    Fastest: {x: 0.3, y: 0.35, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.4, y: 0.4}
+    Grows: 0
+    Scaled: 1
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.5, y: 0.7}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+  - Systems:
+    - {fileID: 5469764577604984323}
+    Starts: 4
+    Stands: 0
+    Count: 1
+    Due: {x: 0, y: 0}
+    Share: 0.6
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.3, y: 0.25, z: -0.1}
+    Most: {x: 0.3, y: 0.4, z: -0.1}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -0.3, y: 0.15, z: 0}
+    Fastest: {x: 0.3, y: 0.35, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.45, y: 0.6}
+    Grows: 0
+    Scaled: 1
+    Wide: 0
+    Faces: 0
+    Life: {x: 0.7, y: 1}
+    Turned: {x: 0, y: 0}
+    Spin: 0

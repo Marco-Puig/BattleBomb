@@ -7,7 +7,7 @@ Shader "BattleBomb/LivingSprite"
         _Frames("Frames across the drawing", Float) = 1
         _FrameRate("Frames per second, slowest and fastest", Vector) = (0, 0, 0, 0)
         _Flip("Mirrored at random each frame (0 or 1)", Float) = 0
-        _Sway("Sway: width, waves up the sprite, waves per second, bend (1 rooted at its base, 0 drifting whole)", Vector) = (0, 1, 1, 1)
+        _Sway("Sway: width, sways per second", Vector) = (0, 0, 0, 0)
         _Jitter("Scale jitter: amount, cycles per second", Vector) = (0, 0, 0, 0)
         _Shake("Shake: width, shakes per second, still by this share of its life", Vector) = (0, 0, 0, 0)
         _Tumble("Tumble: turns per second", Float) = 0
@@ -93,8 +93,7 @@ Shader "BattleBomb/LivingSprite"
 
                 d += right * across * slim + up * uv.y * stretch * 2.0 * abs(tall);
 
-                float rooted = lerp(1.0, uv.y * uv.y, _Sway.w);
-                float sway = _Sway.x * rooted * sin(TWO_PI * (uv.y * _Sway.y * _Sway.w - _Sway.z * t + seed));
+                float sway = _Sway.x * sin(TWO_PI * (seed - _Sway.y * t));
                 float shake = _Shake.x * saturate(1.0 - age / max(_Shake.z, 0.0001))
                     * sin(TWO_PI * (_Shake.y * t + seed * 5.0));
                 float3 positionOS = centre + d + right * (sway + shake);

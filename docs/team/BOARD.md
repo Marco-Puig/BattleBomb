@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Fire drawn alive: the burst and the rush replace the cast's still flames | — |
+| Builder | idle, ready to compact | Next: Fire's floor mark, sparks and blue looks | Michael: his yes on the evolutions |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle, out of usage for now | Next: Fire's blue looks by script, and the floor-mark prompt | Michael: his yes on the evolutions, and the barkeep fix's file |
@@ -45,6 +45,9 @@ What is waiting on Michael, in priority order.
      beside loot and a chest: does it take the loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
+   - Fire (Player 1, then Player 2): is it one live fire with no repeating picture? Does the rush leave the feet
+     and arrive with the bursts, as one wave? Does it die away cleanly? As good facing left? With both players
+     casting together, can you each still follow your own hero?
    - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
      chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with
      none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still

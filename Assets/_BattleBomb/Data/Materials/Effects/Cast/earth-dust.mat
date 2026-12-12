@@ -38,6 +38,6 @@ Material:
     - _FrameRate: {r: 0, g: 0, b: 0, a: 0}
     - _Jitter: {r: 0, g: 0, b: 0, a: 0}
     - _Shake: {r: 0, g: 0, b: 0, a: 0}
-    - _Sway: {r: 0.05, g: 0, b: 0.5, a: 0}
+    - _Sway: {r: 0.05, g: 0.5, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -13,14 +13,15 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Nothing is planned for this lane until Michael has played.** Looking through the sack while down (D64) is deferred:
-build none of it.
+**Fire's cast plays drawn frames** (bursts and a ground rush). Michael judges its motion next. Nothing else is planned
+until they have played. Looking through the sack while down (D64) is deferred: build none of it.
 
 **Waiting on Michael:**
 - The playtest answers and the barkeep's sheet A edit, both in the board's queue. Sheet A re-cuts to the same names,
   canvases and pivots, so it is a file swap.
 - The ranks that bring Fire's looks II and III: `_from` on `FireLine2.prefab` and `FireLine3.prefab`, set by the
-  `Save` lines in `CastFxBuilder.Rebuild`. Change both places.
+  `Save` lines in `CastFxBuilder.Rebuild`. Change both places. Both play look I's sheets until their own are drawn:
+  the same frames in other colours, named `<look>-blast` and `<look>-rush`, passed to `FireLine`.
 - **Task 105** is Michael and Marco's sitting, on `QUIET`. What to confirm and close out is on the board.
 
 **Recorders,** in the session's scratch folder while it lasts, each naming its files by the word in `fight-tag.txt`:
@@ -28,8 +29,8 @@ build none of it.
 - `many.cs` records 20 casts an element by both players, both ways. `many.py new4 <tag>` compares two runs.
   `cast-power.txt` is the spell damage both players' gear adds and `cast-rank.txt` the rank of the plain knife they
   hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
-- `stress.cs` counts the most pieces alive under non-stop casting. `looks.cs` and `looks.py` make the sheets of Fire's
-  looks.
+- `stress.cs` counts the most pieces alive under non-stop casting. `alive/record.cs` and `alive/final.py` make the
+  sheet of Fire's cast.
 
 ---
 
@@ -67,6 +68,8 @@ build none of it.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.
 - **A particle's height curve is in world units** once width and height have their own curves: its start size
   multiplies the width alone, unless it is given both.
+- **`VerticalBillboard` draws a particle about 0.7 of its size.** To stand one upright at true size, use a plain
+  billboard with its alignment set to `World`.
 - **A test can see several steps in one render frame.** Record per-step facts from `Stepped`, never from
   `Frame` read between yields.
 

@@ -220,7 +220,7 @@ namespace BattleBomb.Tests.PlayMode
 
                 float released = PlayerX(0, CastAt + FireLine.StartupSteps);
                 Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball.");
-                Assert.That(most, Is.GreaterThanOrEqualTo(element == "Ice" ? 10 : look == "Fire3" ? 7 : 8), $"The guest never drew the host's cast as {element}'s signature at full power.");
+                Assert.That(most, Is.GreaterThanOrEqualTo(element == "Ice" ? 10 : element == "Fire" ? 5 : 8), $"The guest never drew the host's cast as {element}'s signature at full power.");
                 Assert.That(nearest - released, Is.InRange(0f, 0.8f),
                     $"The guest's {element} signature starts {nearest - released:F2} from where the host released it.");
                 Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.6f, FireLine.ReachX + 0.3f),
@@ -234,7 +234,7 @@ namespace BattleBomb.Tests.PlayMode
 
         internal static readonly Dictionary<string, string[]> Standing = new Dictionary<string, string[]>
         {
-            ["Fire"] = new[] { "Tongues" },
+            ["Fire"] = new[] { "Blasts", "Rush" },
             ["Earth"] = new[] { "Rocks", "Crest", "Spire" },
             ["Air"] = new[] { "Swooshes", "Spiral", "Crescent" },
             ["Ice"] = new[] { "Spikes", "Cluster" },

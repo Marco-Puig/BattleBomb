@@ -100,13 +100,6 @@ What this changes:
 - **A projectile gets a trail along its flight path,** such as an arrow. Nothing
   swings, so there is no tip to trace.
 
-### Fire's cast is not a fireball
-
-Michael's fireball tips still apply to Fire's ground line of flames:
-- the caster leans back through the 10-step windup and forward on release;
-- embers spray out and fall;
-- targets are pushed back (the cast's knockback is already 4).
-
 ---
 
 ## 1. The approach: a sprite kit that Unity animates
@@ -179,8 +172,7 @@ and still proposals: on the test stages' loot both looks arrive within the first
 
 **One drawing does the work of three.** A look's colours are swapped by script on look I's frames, and a floor
 mark is one drawing in three flat tones (edge, middle, cracks) that the game recolours as it cools. Mock-up:
-`docs/art/pilot/fire-evolutions.gif`. Fire's earlier looks (licks, twin flames, the crown, the second wave) go when
-these land.
+`docs/art/pilot/fire-evolutions.gif`. In the game, looks II and III play look I's sheets until theirs are made.
 
 ---
 
@@ -215,8 +207,7 @@ One slot per kit, because a kit is redrawn together (PROVENANCE §5). Files:
 
 | Slot | Pieces |
 |---|---|
-| `effect/fire` | flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · burn-flame · spark · blast and rush (8 frames each) |
-| `effect/fire-2` · `effect/fire-3` | the cast's looks II and III: flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · flame-lick-a · flame-lick-b, and for III flame-crown |
+| `effect/fire` | the cast: blast · rush (8 frames each) · ember. The hearth: flame-tongue-a · flame-tongue-c · burn-flame · ember. Unused yet: spark |
 | `effect/ice` | spike-a · spike-b · spike-c · spike-cluster · floor-crack (pale) · ice-chunk · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
 | `effect/earth` | rock-a · rock-b · rock-c · pillar-a · pillar-b · dust-puff · pebble · spark |
 | `effect/air` | swoosh-a · swoosh-b · swoosh-c · spiral · leaf · speed-line · spark |
@@ -231,6 +222,8 @@ game uses them:
 - **`effect/melee`'s five arcs** (`melee-arc-level`, `-down`, `-up`, `-heavy` and `-launcher`,
   `__ai_v1`). Tip-traced trails replace them ("Weapon trails"), textured by `slash-strip` and
   `slash-mask`.
+- **`effect/fire`'s flame-tongue-b and flame-burst, `effect/fire-2` and `effect/fire-3`.** Fire's cast is drawn
+  alive now (§1).
 - **`effect/ice`'s bolt** (`ice-bolt__ai_v1`). Ice's cast is a spike wave now (D46 amended).
 
 **Canvas sizes** (transparent; the piece fills about 85%):

@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: fire-2-burst
+  m_Name: fire-blast
   m_Shader: {fileID: 4800000, guid: c273360c4e05070439c667d4d882af98, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,19 +24,19 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: c02a1fbd602d4dc40af40e113727a3bd, type: 3}
+        m_Texture: {fileID: 2800000, guid: 3b57646d5d31e874fbd1ae13d2ca8ff9, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Flip: 1
+    - _Flip: 0
     - _Frames: 1
     - _Reveal: 0
     - _Tumble: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _FrameRate: {r: 14, g: 14, b: 0, a: 0}
-    - _Jitter: {r: 0.1, g: 4, b: 0, a: 0}
+    - _FrameRate: {r: 0, g: 0, b: 0, a: 0}
+    - _Jitter: {r: 0, g: 0, b: 0, a: 0}
     - _Shake: {r: 0, g: 0, b: 0, a: 0}
     - _Sway: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

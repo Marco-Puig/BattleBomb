@@ -542,59 +542,39 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// A burning flame is alive: with the line held still, its flames are
-        /// drawn differently from one moment to the next, cycling their drawings and swaying.
+        /// A burning flame is alive: standing where it is, it is drawn differently from one moment to the next.
         /// </summary>
         [UnityTest]
-        public IEnumerator A_burning_flame_keeps_changing_while_the_line_holds_still()
+        public IEnumerator A_burning_flame_keeps_changing_where_it_stands()
         {
             yield return Steps(4);
-            ParticleSystem tongues = Part(FxOf(_host), "Tongues");
-            tongues.Clear();
+            ParticleSystem blasts = Part(FxOf(_host), "Blasts");
+            blasts.Clear();
             _hostInput.Set(Vector2.zero, CommandButtons.Magic);
             yield return Until(() => _host.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash,
                 "The host's cast was never released");
             _hostInput.Release();
             yield return Steps(24);
-            Assert.That(tongues.particleCount, Is.GreaterThanOrEqualTo(5), "The host's line is not burning.");
+            Assert.That(blasts.particleCount, Is.GreaterThanOrEqualTo(3), "The host's line is not burning.");
 
-            tongues.Pause();
-            try
+            Transform eye = Camera.main.transform;
+            Vector3 at = eye.position;
+            Quaternion facing = eye.rotation;
+            Color[] before = DrawAlone(blasts, at, facing);
+            float from = Time.time;
+            yield return UntilFrames(() => Time.time - from >= 0.09f, "Time stood still");
+            Color[] after = DrawAlone(blasts, at, facing);
+
+            var changes = new Color[before.Length];
+            for (int i = 0; i < before.Length; i++)
             {
-                Transform eye = Camera.main.transform;
-                Vector3 at = eye.position;
-                Quaternion facing = eye.rotation;
-                Color[] before = DrawAlone(tongues, at, facing);
-                float from = Time.time;
-                yield return UntilFrames(() => Time.time - from >= 0.09f, "Time stood still");
-                Color[] after = DrawAlone(tongues, at, facing);
-
-                int drawn = 0;
-                int changed = 0;
-                for (int i = 0; i < before.Length; i++)
-                {
-                    if (Mathf.Max(before[i].maxColorComponent, after[i].maxColorComponent) < 0.1f)
-                    {
-                        continue;
-                    }
-
-                    drawn++;
-                    Color gap = before[i] - after[i];
-                    if (Mathf.Abs(gap.r) + Mathf.Abs(gap.g) + Mathf.Abs(gap.b) > 0.3f)
-                    {
-                        changed++;
-                    }
-                }
-
-                Assert.That(drawn, Is.GreaterThan(800), "The host's flames cover almost nothing.");
-                Assert.That(changed, Is.GreaterThan(drawn / 4),
-                    $"Only {changed} of the {drawn} pixels the flames cover changed in 0.09 s: they are drawn as stills.");
-            }
-            finally
-            {
-                tongues.Play();
+                Color gap = before[i] - after[i];
+                changes[i] = Color.white * ((Mathf.Abs(gap.r) + Mathf.Abs(gap.g) + Mathf.Abs(gap.b)) / 3f);
             }
 
+            Assert.That(Covered(after), Is.GreaterThan(800), "The host's flames cover almost nothing.");
+            Assert.That(Covered(changes), Is.GreaterThan(Covered(after) / 4),
+                $"Only {Covered(changes)} of the {Covered(after)} pixels the flames cover changed in 0.09 s: they are drawn as stills.");
             yield return Steps(60);
         }
 
@@ -701,7 +681,8 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(cast.Wrong, Is.Empty, string.Join(" ", cast.Wrong));
         }
 
-        /// <summary>Each of Fire's looks, with the best weapon that still draws it: every one runs as far, and as fast.</summary>
+        /// <summary>Each of Fire's looks, with the best weapon that still draws it, the last with all the range gear can give:
+        /// every one runs out to its cast's reach, as fast.</summary>
         [UnityTest]
         public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with([Values("FireLine", "FireLine2", "FireLine3")] string look) =>
             CastBothWays("Fire", player =>
@@ -710,6 +691,7 @@ namespace BattleBomb.Tests.PlayMode
                 bag.Take(KnifeFor(player, look));
                 bag.RequestEquip(bag.Inventory.Items.Count - 1);
                 Assert.That(FxOf(player).name, Is.EqualTo(look), $"A {player.WeaponRank} knife draws Fire in another look.");
+                Empower(player, 0f, look == "FireLine3" ? 3f : 0f);
                 return CastAndCheckFireLine(player);
             });
 
@@ -743,17 +725,23 @@ namespace BattleBomb.Tests.PlayMode
 
             IEnumerator WithoutAndWith()
             {
-                const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
                 foreach (Cast cast in new[] { plain, full })
                 {
                     Place(_host, DummyAhead().Position + new Vector3(-4f, 0f, 0f));
                     Place(_guestBody, _host.Position + new Vector3(-3f, 0f, 3f));
                     yield return Steps(2);
-                    yield return WatchSignature(cast, _host, standing, standing[0], 0f, standing[0], element == "Ice" ? "Frost" : "Burst");
-                    var magic = (MagicKit)typeof(CharacterActor).GetField("_magic", Hidden).GetValue(_host);
-                    typeof(CharacterActor).GetField("_activeMagic", Hidden).SetValue(_host, magic.ScaledByGear(1000f, 0f));
+                    yield return WatchSignature(cast, _host, standing, standing[0], 0f, standing[0], element == "Ice" ? "Frost" : element == "Fire" ? null : "Burst");
+                    Empower(_host, 1000f, 0f);
                 }
             }
+        }
+
+        /// <summary>Gives a player's casts this much more damage and range, as gear would.</summary>
+        private static void Empower(CharacterActor player, float damage, float range)
+        {
+            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            var magic = (MagicKit)typeof(CharacterActor).GetField("_magic", Hidden).GetValue(player);
+            typeof(CharacterActor).GetField("_activeMagic", Hidden).SetValue(player, magic.ScaledByGear(damage, range));
         }
 
         /// <summary>The host casts wearing <paramref name="element"/> facing right, then the guest's body turns and
@@ -853,7 +841,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>One player casts their signature, watched until all of it has gone: every <paramref name="tracked"/>
         /// piece as it moves and grows; the <paramref name="debris"/> kicked up within <paramref name="kickedWithin"/>
         /// seconds and how much of it ever falls; whether <paramref name="lingers"/> stays after the tracked pieces have
-        /// gone. Every signature must wind up in full, send its <paramref name="burst"/> from the hand, draw no placeholder box and leave nothing behind.</summary>
+        /// gone. Every signature must wind up in full, send its <paramref name="burst"/>, if it has one, from the hand, draw no placeholder box and leave nothing behind.</summary>
         private IEnumerator WatchSignature(Cast cast, CharacterActor player, string[] tracked, string debris, float kickedWithin, string lingers,
             string burst = "Burst")
         {
@@ -894,7 +882,7 @@ namespace BattleBomb.Tests.PlayMode
                 cast.Pieces[name] = new Dictionary<uint, Piece>();
             }
 
-            bool burstInHand = false;
+            bool burstInHand = burst == null;
             for (int guard = 0; guard < PatienceFrames && Time.time - released < 3.2f; guard++)
             {
                 yield return null;
@@ -942,7 +930,7 @@ namespace BattleBomb.Tests.PlayMode
                 int left = Part(fx, lingers).particleCount;
                 cast.MostLingering = Mathf.Max(cast.MostLingering, left);
                 cast.Lingered |= drawn == 0 && cast.Pieces[tracked[0]].Count > 0 && left > 0;
-                foreach (ParticleSystem.Particle flash in Alive(Part(fx, burst)))
+                foreach (ParticleSystem.Particle flash in burst == null ? new List<ParticleSystem.Particle>() : Alive(Part(fx, burst)))
                 {
                     float above = flash.position.y - feet.y;
                     float ahead = (flash.position.x - feet.x) * facing;
@@ -969,25 +957,26 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        /// <summary>One player casts Fire's line, checked beat by beat: tongues erupt from just ahead of the caster out
-        /// to the cast's reach as a wave, each burning for its moment, with embers rising off them.</summary>
+        /// <summary>One player casts Fire's line, checked beat by beat: bursts erupt from just ahead of the caster out to the
+        /// cast's reach as a wave, each living its one life, behind a rush as long as the reach, with embers rising off them.</summary>
         private IEnumerator CastAndCheckFireLine(CharacterActor player)
         {
             var cast = new Cast();
-            yield return WatchSignature(cast, player, new[] { "Tongues" }, "Embers", 0.6f, "Embers");
+            yield return WatchSignature(cast, player, new[] { "Blasts", "Rush" }, "Embers", 0.6f, "Embers", burst: null);
             int id = cast.Id;
             float reach = cast.Reach;
             List<string> wrong = cast.Wrong;
-            List<Piece> tongues = cast.Of("Tongues");
-            if (tongues.Count < 5)
+            List<Piece> blasts = cast.Of("Blasts");
+            List<Piece> rush = cast.Of("Rush");
+            if (blasts.Count < 3 || rush.Count != 1)
             {
-                wrong.Add($"Player {id}'s line erupted only {tongues.Count} tongues.");
+                wrong.Add($"Player {id}'s line erupted {blasts.Count} bursts and {rush.Count} rushes.");
             }
             else
             {
-                tongues.Sort((a, b) => a.Forward.CompareTo(b.Forward));
-                float furthest = tongues[tongues.Count - 1].Furthest;
-                if (tongues[0].Forward <= 0f)
+                blasts.Sort((a, b) => a.Forward.CompareTo(b.Forward));
+                float furthest = blasts[blasts.Count - 1].Furthest;
+                if (blasts[0].Forward <= 0f)
                 {
                     wrong.Add($"Player {id}'s line erupted behind them.");
                 }
@@ -997,15 +986,22 @@ namespace BattleBomb.Tests.PlayMode
                     wrong.Add($"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
                 }
 
-                float ran = tongues[tongues.Count - 1].Born - tongues[0].Born;
-                if (ran < 0.2f || ran > 0.4f)
+                // The drawing fills 684 of its 768 pixels, and its width is negative when it faces the wrong way.
+                float half = rush[0].Width * 342f / 768f;
+                if (Mathf.Abs(rush[0].Forward - half) > 0.05f || rush[0].Forward + half < reach || rush[0].Forward + half > reach + 0.3f)
                 {
-                    wrong.Add($"Player {id}'s line ran out to its end in {ran:F2} s, not as a wave over a quarter second.");
+                    wrong.Add($"Player {id}'s rush runs from {rush[0].Forward - half:F2} to {rush[0].Forward + half:F2}; their cast hits to {reach:F2}.");
                 }
 
-                if (tongues.Exists(tongue => tongue.Life < 0.599f || tongue.Life > 0.801f))
+                float ran = blasts[blasts.Count - 1].Born - blasts[0].Born;
+                if (ran < 0.15f || ran > 0.3f)
                 {
-                    wrong.Add($"Player {id}'s flames do not each live 0.6-0.8 s.");
+                    wrong.Add($"Player {id}'s line ran out to its end in {ran:F2} s, not as a wave over a fifth of a second.");
+                }
+
+                if (blasts.Exists(blast => Mathf.Abs(blast.Gone - blast.Born - 0.6f) > 0.1f))
+                {
+                    wrong.Add($"Player {id}'s bursts do not each live 0.6 s.");
                 }
             }
 

@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: fire-2-lick
+  m_Name: fire-rush
   m_Shader: {fileID: 4800000, guid: c273360c4e05070439c667d4d882af98, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,13 +24,13 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 3e72a480f231cb7419300335b16644b6, type: 3}
+        m_Texture: {fileID: 2800000, guid: c9950c7a976cada4a824de441c28c156, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Flip: 1
-    - _Frames: 2
+    - _Flip: 0
+    - _Frames: 1
     - _Reveal: 0
     - _Tumble: 0
     m_Colors:
@@ -38,6 +38,6 @@ Material:
     - _FrameRate: {r: 0, g: 0, b: 0, a: 0}
     - _Jitter: {r: 0, g: 0, b: 0, a: 0}
     - _Shake: {r: 0, g: 0, b: 0, a: 0}
-    - _Sway: {r: 0.06, g: 0, b: 1.5, a: 0}
+    - _Sway: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

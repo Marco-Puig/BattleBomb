@@ -55,9 +55,10 @@ namespace BattleBomb.Presentation.Effects
             public Growth Grows;
             /// <summary>Its size is a share of its starter's height.</summary>
             public bool Scaled;
-            /// <summary>Width for each unit of height, for a system given both; mirrored for a caster facing left if it Faces.</summary>
+            /// <summary>Width for each unit of height, or of the cast's reach if it Spans, for a system given both; mirrored for a
+            /// caster facing left if it Faces, and every other piece of the row if it Alternates.</summary>
             public float Wide;
-            public bool Faces;
+            public bool Spans, Faces, Alternates;
             public Vector2 Life;
             /// <summary>Degrees it starts turned by, and degrees a second it turns the caster's way.</summary>
             public Vector2 Turned;
@@ -107,6 +108,7 @@ namespace BattleBomb.Presentation.Effects
             public Cast Cast;
             public Vector3 From;
             public float Height, Along, Due;
+            public bool Mirrored;
         }
 
         /// <summary>The one of these that draws an element's signature cast with this good a weapon, or null when none does.</summary>
@@ -240,6 +242,7 @@ namespace BattleBomb.Presentation.Effects
                 for (int i = 0; i < count; i++)
                 {
                     piece.Along = i / Mathf.Max(1f, count - 1f);
+                    piece.Mirrored = cue.Alternates && i % 2 == 1;
                     piece.Due = now + cue.Share * life + Mathf.Lerp(cue.Due.x, cue.Due.y, piece.Along)
                         + (start == Start.Bolt ? Row(cue.First, cue.Last, piece) / _signature.ProjectileSpeed : 0f);
                     _pieces.Add(piece);
@@ -275,7 +278,8 @@ namespace BattleBomb.Presentation.Effects
             };
             if (cue.Wide > 0f)
             {
-                emit.startSize3D = new Vector3((cue.Faces ? facing : 1f) * cue.Wide * size, taller * size, 1f);
+                float way = (cue.Faces ? facing : 1f) * (piece.Mirrored ? -1f : 1f);
+                emit.startSize3D = new Vector3(way * cue.Wide * (cue.Spans ? piece.Cast.Reach : size), taller * size, 1f);
                 emit.angularVelocity = facing * cue.Spin;
             }
             else if (size > 0f)

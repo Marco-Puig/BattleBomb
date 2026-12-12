@@ -14704,7 +14704,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 2
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 1.6, y: 1.6}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14731,7 +14733,9 @@ MonoBehaviour:
     Grows: 2
     Scaled: 0
     Wide: 0.5
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.65, y: 0.65}
     Turned: {x: -6, y: 6}
     Spin: 0
@@ -14758,7 +14762,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.55, y: 0.55}
     Turned: {x: -10, y: 10}
     Spin: 0
@@ -14785,7 +14791,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.55, y: 0.55}
     Turned: {x: -10, y: 10}
     Spin: 0
@@ -14812,7 +14820,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 2
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 1, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14839,7 +14849,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 2
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 1, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14866,7 +14878,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 2
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 1, y: 1}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14893,7 +14907,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.55, y: 0.8}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14920,7 +14936,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.45, y: 0.7}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14947,7 +14965,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 1
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.45, y: 0.7}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -14974,7 +14994,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.9, y: 1.3}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -15001,7 +15023,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.9, y: 1.3}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -15028,7 +15052,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.9, y: 1.3}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -15055,7 +15081,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 1.2, y: 1.8}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -15082,7 +15110,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.15, y: 0.15}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -15109,7 +15139,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.25, y: 0.4}
     Turned: {x: 0, y: 0}
     Spin: 0
@@ -15136,7 +15168,9 @@ MonoBehaviour:
     Grows: 0
     Scaled: 0
     Wide: 0
+    Spans: 0
     Faces: 0
+    Alternates: 0
     Life: {x: 0.5, y: 0.9}
     Turned: {x: 0, y: 0}
     Spin: 0

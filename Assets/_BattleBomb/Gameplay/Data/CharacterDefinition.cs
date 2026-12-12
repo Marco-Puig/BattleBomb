@@ -105,6 +105,12 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("Damage multiplier a critical hit starts from; crit-damage affixes add to it.")]
         [SerializeField] private float _baseCritDamageMultiplier = 1.5f;
 
+        [Tooltip("The most reach Magic Range can ever add to a cast (D63), in units.")]
+        [SerializeField] private float _magicRangeCeiling = 3f;
+
+        [Tooltip("How slowly Magic Range nears its ceiling: this much of it buys about 63% of the way.")]
+        [SerializeField] private float _magicRangeScale = 2.1f;
+
         [Tooltip("Steps the quick-use slot rests after firing (D37).")]
         [SerializeField] private int _quickUseCooldownSteps = 180;
 
@@ -215,7 +221,9 @@ namespace BattleBomb.Gameplay.Data
             _slowResistCap,
             _defenceCap,
             _slowPerWeight,
-            _baseCritDamageMultiplier);
+            _baseCritDamageMultiplier,
+            _magicRangeCeiling,
+            _magicRangeScale);
 
         public MovementTuning ToRuntime() => new MovementTuning(
             _maxSpeed,

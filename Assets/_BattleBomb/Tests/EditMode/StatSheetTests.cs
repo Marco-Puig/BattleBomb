@@ -166,6 +166,29 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(sheet.LifeSteal, Is.EqualTo(1f));
         }
 
+        private static float ReachFrom(float magicRange) =>
+            Build(BaseStats.Zero, new GearContribution(magicRange: magicRange)).MagicRange;
+
+        [Test]
+        public void Magic_range_always_reaches_further_by_less_each_time_up_to_a_ceiling()
+        {
+            Assert.That(ReachFrom(0f), Is.Zero);
+
+            float step = float.MaxValue;
+            for (float range = 0.5f; range <= 12f; range += 0.5f)
+            {
+                float next = ReachFrom(range) - ReachFrom(range - 0.5f);
+                Assert.That(next, Is.GreaterThan(0f).And.LessThan(step), $"the half point that makes {range}");
+                step = next;
+            }
+
+            Assert.That(ReachFrom(1000f), Is.EqualTo(Tuning.MagicRangeCeiling).Within(1e-4f));
+        }
+
+        [Test]
+        public void One_affix_of_magic_range_reaches_at_least_as_far_as_it_says([Values(0.5f, 1f, 1.5f)] float roll) =>
+            Assert.That(ReachFrom(roll), Is.InRange(roll, roll + 0.2f));
+
         [Test]
         public void Swing_speed_stacks_and_never_collapses()
         {

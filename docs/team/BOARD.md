@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | D63's reach curve, then the tavern dressing and patrons (art in 183aa55), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
+| Builder | working | T3: the tavern dressing and patrons (art in 183aa55), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | All seven sheets (GPT 44–50) are cut | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -43,6 +43,8 @@ What is waiting on Michael, in priority order.
    Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
    in the first chapter), and the other three elements' looks in `docs/art/EFFECTS.md`, "Evolutions",
    whose prompts wait until Michael has seen Fire's in the game.
+   - **Magic Range does nothing for Ice's main cast:** it already flies 56 u, far past the screen. Give
+     Ice something for the stat (recommended: a wider spike wave), or leave it as Ice's trade (D46)?
 4. **The barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the torso. Save
    into `ArtSource/_raw/` and tell the orchestrator.
 5. **Sound.**

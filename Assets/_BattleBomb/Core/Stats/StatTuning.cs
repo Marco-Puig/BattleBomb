@@ -21,6 +21,12 @@ namespace BattleBomb.Core.Stats
         public readonly float SlowPerWeight;
         public readonly float BaseCritDamageMultiplier;
 
+        /// <summary>The most reach Magic Range can ever add to a cast (D63), in units.</summary>
+        public readonly float MagicRangeCeiling;
+
+        /// <summary>How slowly Magic Range nears that ceiling: this much of it buys about 63% of the way.</summary>
+        public readonly float MagicRangeScale;
+
         /// <summary>The most any build resists one element (D40) — never immunity, so a hostile
         /// region always costs you something and gear is an answer rather than an off-switch.</summary>
         public readonly float ElementalResistCap;
@@ -40,6 +46,8 @@ namespace BattleBomb.Core.Stats
             float defenceCap,
             float slowPerWeight,
             float baseCritDamageMultiplier,
+            float magicRangeCeiling,
+            float magicRangeScale,
             float elementalResistCap = 0.75f)
         {
             ElementalResistCap = elementalResistCap;
@@ -57,6 +65,8 @@ namespace BattleBomb.Core.Stats
             DefenceCap = defenceCap;
             SlowPerWeight = slowPerWeight;
             BaseCritDamageMultiplier = baseCritDamageMultiplier;
+            MagicRangeCeiling = magicRangeCeiling;
+            MagicRangeScale = magicRangeScale;
         }
 
         public static StatTuning Default => new StatTuning(
@@ -74,6 +84,8 @@ namespace BattleBomb.Core.Stats
             defenceCap: 0.70f,
             slowPerWeight: 0.012f,
             baseCritDamageMultiplier: 1.5f,
+            magicRangeCeiling: 3f,
+            magicRangeScale: 2.1f,
             elementalResistCap: 0.75f);
     }
 }

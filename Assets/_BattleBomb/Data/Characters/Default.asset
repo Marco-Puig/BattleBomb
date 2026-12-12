@@ -47,6 +47,8 @@ MonoBehaviour:
   _defenceCap: 0.7
   _slowPerWeight: 0.012
   _baseCritDamageMultiplier: 1.5
+  _magicRangeCeiling: 3
+  _magicRangeScale: 2.1
   _quickUseCooldownSteps: 180
   _element: {fileID: 11400000, guid: c4e227b8d9270d14086365c05b1fda4f, type: 2}
   _splashManaCost: 20

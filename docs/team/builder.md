@@ -14,20 +14,28 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Sweep batch 1 (the test helpers): DONE sent,** waiting for `COMMITTED`. Don't touch its paths until then.
+**D63a (the reach curve): DONE sent,** waiting for `COMMITTED`. Don't touch its paths until then. Magic Range
+goes through `StatSheet.Slowing` with `_magicRangeCeiling` 3 and `_magicRangeScale` 2.1 on the character asset;
+D63b's intensity curve should reuse that function.
 
 The queue after it, one `DONE` each:
 
-1. **D63a, the reach curve** (limit 120 changed lines with tests; tests no larger than the code).
-   - Today `MagicKit.ScaledByGear` → `Boosted` (`Core/Combat/MagicKit.cs`) adds the summed Magic Range
-     straight to the splash length and aura radius. One affix rolls 0.5–1.5.
-   - One Core function: zero at zero, always rising, each step smaller, never above an authored ceiling
-     (suggested: `ceiling × (1 − e^(−stat / scale))`). Ceiling and scale sit on a tuning asset the kit
-     already reads.
-   - Match today's reach at about one affix, so nothing gets shorter. State the numbers chosen.
-   - Red-first EditMode tests in the nearest MagicKit or stat test class. Check that a guest draws the
-     capped reach.
-2. **The tavern's dressing and patrons.** The art is cut (183aa55); the orchestrator sends the brief.
+1. **T3, the tavern's dressing and patrons** (limit 250 changed .cs lines, tests no larger than the code; Part 0
+   first). The art is in 183aa55.
+   - Placements: `ArtSource/environments/castle-tavern/brief.md` (floor lip, dressing table, entrance arch) and
+     `ArtSource/npcs/castle-patrons/brief.md` ("For the Builder: where they sit"). Target picture:
+     `ArtSource/environments/castle-tavern/AI/_raw/dressing-preview.png`. Confirm both in Game view captures.
+   - Copy in: `python ArtSource/environments/castle-tavern/prepare.py rug --unity` for the room; the patrons' PNGs
+     by hand.
+   - Cards go through RoomKitLayout/RoomKitBuilder and PropCardBuilder as data. Patrons are HeroPuppetBuilder skins;
+     if they need more life than BarkeepLife gives, generalise it.
+   - The entrance arch replaces both entrance-frame cards: delete them. The floor lip replaces the bare edge, with
+     the plain #240F3F quad below it; no line or gap at distance 10 or 22.
+   - Patrons are presentation only, seated, back arm always down: idle sway, a sip now and then, a cheer on the
+     barkeep's "sold!". A guest sees the same, with nothing new on the wire. No names, no lines (D56).
+   - Nothing in front of the play band hides a player; the rug lies flat and still takes shadows.
+   - Hand in captures of the hearth end, the bar end and the stage's start at 10 and 22, and Michael's checklist.
+2. **Sweep batch 1b** (`lean-sweep.md`, limit 400): the repeated test setup blocks.
 3. **Sweep batches 2, 3 and 4** (`lean-sweep.md`). Batch 4 starts with its Part 0, which sets its limit.
    Ice joins `SignatureFx` there, and `CastAndCheckIceWave` joins `WatchSignature`.
 4. **D63b, power you can see** (Part 0 first): more, taller and faster pieces as spell power grows, on the

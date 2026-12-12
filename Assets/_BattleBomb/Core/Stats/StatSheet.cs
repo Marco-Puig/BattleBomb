@@ -32,7 +32,7 @@ namespace BattleBomb.Core.Stats
         /// <summary>Flat damage every cast gains from gear (D39) — the whole caster build.</summary>
         public readonly float MagicDamage;
 
-        /// <summary>Units every cast's reach gains from gear.</summary>
+        /// <summary>Units every cast's reach gains from gear: the worn Magic Range on its slowing curve (D63).</summary>
         public readonly float MagicRange;
 
         /// <summary>What incoming elements are worth against this build (D40), 1 being neutral.</summary>
@@ -148,9 +148,13 @@ namespace BattleBomb.Core.Stats
                 lifeSteal: Mathf.Clamp01(lifeSteal),
                 knockbackMultiplier: 1f + knockbackBonus,
                 magicDamage: Mathf.Max(0f, magicDamage),
-                magicRange: Mathf.Max(0f, magicRange),
+                magicRange: Slowing(Mathf.Max(0f, magicRange), tuning.MagicRangeCeiling, tuning.MagicRangeScale),
                 elementalResistance: BuildResistance(elementalResistances, tuning.ElementalResistCap));
         }
+
+        /// <summary>A total that always buys more, each point less than the last, and never passes the ceiling.</summary>
+        private static float Slowing(float total, float ceiling, float scale) =>
+            ceiling * (1f - Mathf.Exp(-total / scale));
 
         /// <summary>
         /// Sums the reductions each element collected across the whole loadout, caps them so no

@@ -14,11 +14,9 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-12)
 
-**Idle until the usage limit resets.** The fire burst and rush are cut (`cut_sheets.py`, `place_frames`), checked
-moving and committed. Next is whichever comes first:
-- **Michael's yes on the evolutions** (EFFECTS "Evolutions", `docs/art/pilot/fire-evolutions.gif`): a script that
-  swaps the fire frames' colours for looks II and III, and one floor-mark prompt. Then Ice, Earth and Air.
-- **Michael's barkeep fix** (GPT step 61; Next steps 1).
+**Next: cut the floor marks and the lightning** (GPT steps 62–63) when Michael saves them. The evolutions are approved:
+five looks for each spell (EFFECTS "Evolutions"), coloured by `ArtSource/evolve_casts.py` from look 1's drawings. The
+barkeep fix is cut.
 
 ## The rules of this lane
 
@@ -35,7 +33,7 @@ moving and committed. Next is whichever comes first:
 
 ## Waiting on
 
-- **Michael:** GPT step 61.
+- **Michael:** GPT steps 62–63.
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
@@ -48,7 +46,7 @@ moving and committed. Next is whichever comes first:
   Michael saved in `ArtSource/_raw/`.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
-- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (32
+- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (34
   green). Delete any `__pycache__`.
 - **ChatGPT's sheets keep lossy alpha:** run `python ArtSource/_tools/imgprep.py snap-alpha <png>` on
   every RGBA sheet before cutting. It rewrites the file, so back up the raw in the scratchpad first.
@@ -58,32 +56,12 @@ moving and committed. Next is whichever comes first:
 
 ## Next steps
 
-1. **When it arrives: the barkeep fix.** Run everything from the repo root:
-   1. **File it:** `--sort` files `barkeep-a-fix.png` beside the sheet it replaces. Back up
-      `npcs/castle-barkeep/AI/_raw/barkeep-a.png` in the scratchpad, then copy the fix over it (a `.webp` or
-      `.jpg` through PIL). Then run `python ArtSource/_tools/imgprep.py snap-alpha
-      ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (Traps).
-   2. **Review** it against the prompt (brief, sheet A): open eyes, a closed-mouth smile, a torso
-      with no arm or sleeve on it, and every other part unchanged. If it fails, an edit line for
-      the same chat goes back to Michael; don't cut it.
-   3. **Cut:** `python ArtSource/rig/hero-template/cut_parts.py castle-barkeep`. It recuts all 19
-      parts; only the sheet A ones should change (compare MD5s before and after for sheets B and C).
-   4. **Check:**
-      - `npcs/castle-barkeep/AI/_raw/assembled-preview.png`, with 0% clipped.
-      - Measure the new neutral head against the blink head: the IoU of their outlines and any
-        tilt (`Image.rotate` over ±16°). The old pair measured 0.969 at 0°. If they no longer
-        match, redo sheet B's blink in its own chat: "Keep everything; make only the blink head
-        match the new neutral head exactly, with the eyes closed."
-      - Put the back arm in front of the torso (the idle) and check no second sleeve shows.
-   5. **Report for the Builder (via the orchestrator):** which files changed. Names, canvases and
-      pivots stay the same (HERO_TEMPLATE §4), so it is a straight file swap.
-   6. **Records:** npc/castle-barkeep's manifest notes (the two faults fixed, the date); a
-      pipeline-log row (time taken, ChatGPT tries, what went wrong); this file.
-   7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider`, run from the scratchpad
-      (32 green); delete any `__pycache__`; `git status` shows only lane paths (not
-      `docs/art/pilot/`, which is never committed).
-   8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
-   - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
-     orchestrator; the Builder copies them in.
+1. **When they arrive:** `--sort`, back up and `snap-alpha` each sheet, then add its job to `cut_sheets.py`.
+   - **Floor marks** (4 rows): `effects/<kit>/AI/<kit>-floor-mark__ai_v1.png` for fire, ice, earth and air, all at one
+     scale, centred. Check there are only three greys, with no crack thinner than 8 px, and look at each one squashed to
+     40% of its height, in Fire's colours.
+   - **Lightning** (3x2): `air-bolt-a`, `-b`, `-c`, `air-arc-a`, `-b`, `air-static`. Check them at gameplay size on the
+     tavern's floor, its wall and the pale wind.
+   - **Report the paths to the orchestrator;** the Builder copies them into Unity.
 2. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
    pet brief. The terrier gets `__ai_v2`.

@@ -147,32 +147,41 @@ before the last has gone, so no two match at any moment, and they break up into 
 
 ## Evolutions (D63): a better weapon, a grown spell
 
-**Fire's row is Michael's (2026-12-12). The other three rows are proposals that wait for his yes.** The equipped
-weapon's quality rank picks the look: I for any weapon, II from Shiny, III from Legendary. The ranks are data,
-and still proposals: on the test stages' loot both looks arrive within the first chapter.
+**Five looks for each spell, all four rows approved by Michael (2026-12-12).** The equipped weapon's quality rank
+picks the look, a new one every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is about 1.7
+times better loot each time (the ladder's scores). The ranks are data.
 
 **Every spell grows in the same three ways, and never in move, timing, hits or reach:**
-- **The floor remembers it** for 3–4 seconds. Each look's mark starts hotter and cools through the marks of the
-  looks before it.
+- **The floor remembers it** for 3–4 seconds. A stronger look's mark starts hotter, then cools through the weaker ones.
 - **Pieces fly out in every direction:** none, then some, then many.
-- **A second colour creeps in:** none, then one piece close to the caster, then all through it.
+- **A second colour creeps in:** one piece near the caster, then every piece, then all through it.
 
-| | Look I | Look II | Look III |
-|---|---|---|---|
-| **Fire: hotter** | Charred floor | Sparks; one blue-tipped burst; a glowing burnt floor, then charred | Blue throughout; a white-hot floor, then glowing, then charred |
-| **Ice: colder** | A frosted path | Splinters; one spike with a violet heart; slick blue ice, then frost | Violet hearts throughout; mirror-white ice, then blue ice, then frost |
-| **Earth: richer** | Cracked, dusty ground | Stone chips; one rock with an emerald crystal; cracks that shine green, then plain | Crystals throughout; small crystals stand along the cracks, then shining cracks, then plain |
-| **Air: stormier** | A swept swirl of dust and leaves | Leaves and wisps; one gust that crackles with lightning; static on the swirl, then plain | Lightning throughout; bright lightning branches on the floor, then static, then plain |
+| Look | What is new | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
+|---|---|---|---|---|---|
+| **1** | The floor mark | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl of dust and leaves |
+| **2** Rusty | Pieces fly out | Sparks | Splinters | Stone chips | Leaves and wisps |
+| **3** Clean | The second colour, once; a stronger floor | One blue-tipped burst; a glowing burnt floor | One spike with a violet heart; slick blue ice | One rock with an emerald crystal; the cracks shine green | One gust crackles with lightning; static on the swirl |
+| **4** Pristine | The second colour on every piece; twice the pieces; the floor holds longer | Every burst blue-tipped | A violet heart in every spike | A crystal in every rock | Lightning in every gust |
+| **5** Mythical | The second colour throughout; the strongest floor | Blue throughout, blue sparks; a white-hot floor | Violet throughout; mirror-white ice | Crystals throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
 
 **Rules for a floor mark:**
-- **It is only for show.** It never hurts anyone, so it cools fast: hot for under a second, glowing for about one.
+- **It is only for show.** It never hurts anyone, so it cools fast: hot for under a second, glowing for one or two.
 - **Shadows fall on it** (D14), and no part larger than a crack is darker than 40% brightness. Measured on the
   tavern floor: a shadow stays half as bright as the ground around it on all three of Fire's marks.
 - **It is flat colour with a ragged edge:** no glow, no bloom, never a ring.
+- **One drawing is every stage of it:** three greys, light edge, mid inside, dark cracks. The game swaps each grey for
+  a colour and moves the colours as it cools. Fire's, edge / inside / cracks: charred `#CE7A3C` `#B46E42` `#9C5C38`,
+  glowing `#CE682C` `#C4421E` `#FFCE60`, white-hot `#FF9630` `#FFE28C` `#FFFFF4`.
 
-**One drawing does the work of three.** A look's colours are swapped by script on look I's frames, and a floor
-mark is one drawing in three flat tones (edge, middle, cracks) that the game recolours as it cools. Mock-up:
-`docs/art/pilot/fire-evolutions.gif`. In the game, looks II and III play look I's sheets until theirs are made.
+**The second colour needs no new drawings,** except Air's lightning: `ArtSource/evolve_casts.py` colours look 1's.
+
+| Kit | One piece, then every piece (looks 3, 4) | Throughout (look 5) |
+|---|---|---|
+| `effect/fire` | blast-tips | blast-blue · rush-blue · ember-blue |
+| `effect/ice` | spike-a-heart · spike-b-heart · spike-cluster-heart | the same three `-violet` · shard-a-violet |
+| `effect/earth` | rock-a-vein · rock-b-vein · pillar-a-vein · pillar-b-vein | the same four `-emerald` · rock-c-emerald · pebble-emerald |
+
+Mock-ups: `docs/art/pilot/fire-five-looks.gif` and `five-looks-each-spell.png`.
 
 ---
 

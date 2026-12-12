@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 53 of 61. Next: step 61, Barkeep fix: open eyes, and no sleeve on the torso** (The barkeep).
+**Done: 54 of 63. Next: step 62, Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)** (Every spell evolves (D63)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-12.
@@ -63,7 +63,9 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 58. KO star (`effect/feedback`, round 2, 1 piece)
 - ✓ 59. Fire burst, drawn alive (`effect/fire`, round 2, 8 frames)
 - ✓ 60. Fire rush, drawn alive (`effect/fire`, round 2, 8 frames)
-- ▶ 61. Barkeep fix: open eyes, and no sleeve on the torso
+- ✓ 61. Barkeep fix: open eyes, and no sleeve on the torso
+- ▶ 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
+-   63. Lightning (`effect/air`, round 2, 6 pieces)
 -   51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
@@ -1783,16 +1785,91 @@ numbers, no labels, no watermark, no border.
 
 ## The barkeep
 
-### ▶ NEXT: 61. Barkeep fix: open eyes, and no sleeve on the torso
+### ✓ 61. Barkeep fix: open eyes, and no sleeve on the torso
 
 - **Attach:** nothing, if you send it in the chat that drew barkeep sheet A. In a new chat, attach `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png`
-- **Save as:** `barkeep-a-fix.png` in `ArtSource/_raw/`
+- **Save as:** `barkeep-a-fix.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
 
 ```
 Keep everything exactly the same, same parts, sizes and places; change only two things: give the
 head open eyes with the same warm closed-mouth smile, and remove the cream sleeve drawn on the left
 side of the torso, so the torso has no arm on it.
+```
+
+---
+
+## Every spell evolves (D63)
+
+*The last drawings the five looks need; the rest is made from what you have. Use a new chat for each. The floor marks are grey on purpose.*
+
+### ▶ NEXT: 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
+
+- **Attach:** the fire burst you approved, `ArtSource/effects/AI/_raw/fire-blast.png`
+- **Save as:** `floor-marks.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+Four marks that magic spells leave behind on a floor, for a side-scrolling action game. Each one is seen
+from directly above, like a flat decal. The attached image gives only the finish: big, chunky, flat
+shapes with crisp edges. Do not copy its fire, its smoke or its colours.
+
+Layout: one column of four equal wide cells, one mark in each cell. Every mark is a long patch, about
+two and a half times as wide as it is tall, and fills most of its cell, with clear empty space all round
+it. No mark touches another.
+
+Use exactly three flat greys, because the game recolours them later:
+- light grey (#D0D0D0): the outer edge of the patch, an uneven band all the way round
+- mid grey (#8A8A8A): the inside of the patch
+- dark grey (#3C3C3C): the cracks and lines drawn on the inside, never touching the outer edge
+
+(1) Burnt floor: fire raced over it from left to right. The edge is ragged, with big uneven bites and a
+few thick hooked licks that point right. The inside is broken into about twelve large uneven plates by a
+network of thick cracks, like dried mud.
+(2) Frozen floor: a path of ice. The edge is made of big pointed frost feathers and angular corners. The
+inside is smooth, crossed by only five or six long, straight cracks that meet at sharp angles.
+(3) Cracked earth: the edge is made of broken, angular slabs, with a few loose chips of light grey just
+outside it. One very thick crack zigzags along the whole inside from left to right, with short, thick
+side cracks branching off it.
+(4) Swept floor: wind curled over it. The patch is made of long curved sweeps that flow from the left and
+wrap into one loose spiral at the right end. Four or five thick curved lines follow the sweeps, and a few
+simple leaf shapes of light grey lie along the edge.
+
+The cracks and lines are thick and bold, at least as thick as a finger on this page, because the game
+shows each mark small and squashed flat. Few big shapes, never fine detail. Each outline is uneven and
+natural: never a neat oval, never a ring, never a rectangle.
+Style: flat solid shapes with clean hard edges, no outline, no gradients, no shading, no texture, no
+glow, no shadow, no perspective. No other colours.
+
+Output: a single image, portrait 1024x1536, transparent background, every mark whole with a clear margin,
+no grid lines, no text, no numbers, no labels, no watermark, no border.
+```
+
+### 63. Lightning (`effect/air`, round 2, 6 pieces)
+
+- **Attach:** your approved air sheet, `ArtSource/effects/AI/_raw/air.png`
+- **Save as:** `lightning.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sheet of separate lightning pieces for a side-scrolling action game. They crackle inside the wind in the
+attached image, so they must look drawn by the same hand: bold, flat, chunky shapes. A 3x2 grid of equal
+cells, one piece per cell, each piece centred with clear empty space around it, no piece touching another.
+Top row, three clearly different bolts, each running from the top left to the bottom right of its cell:
+(1) a fat zigzag bolt with four sharp bends and one short branch; (2) a longer, thinner zigzag with six
+bends of uneven length and two branches; (3) a short, very fat bolt with two bends, split into a fork.
+Bottom row: (4) an arc of lightning, bent like the letter C, jagged all along, as if it hugs a ball of
+wind; (5) a second, smaller arc, bent the other way, with one branch; (6) static: five short, separate
+jagged sparks, scattered.
+Every piece tapers to a sharp point at each end. Few big bends, never thin, hairy or finely branched lines.
+Colours, flat and solid: strong yellow (#FFD21F) bodies, with a thin pale yellow (#FFF6C2) streak along the
+middle of the fattest parts, and a clear deep teal (#2E6E73) edge along the lower and left sides, about a
+quarter as thick as the bolt, so it stands out on both an orange floor and pale wind. No other colours.
+Style: flat graphic shapes with clean hard edges, no black outline, no gradients, no glow, no halo, no
+blur. No wind, no clouds, no leaves, no ground.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear margin,
+no grid lines, no text, no numbers, no labels, no watermark, no border.
 ```
 
 ---

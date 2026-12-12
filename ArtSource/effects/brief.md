@@ -122,7 +122,7 @@ watermark, no border.
 The game plays it three or four times down the cast's line, each a beat after the last.
 - **Cut by the grid, never piece by piece:** every frame keeps the sheet's scale and ground line.
 - **Check it playing at 15 frames a second,** at gameplay size, on the tavern floor and against its wall.
-- **Looks II and III wait:** their own bursts are asked for once Michael likes this one moving.
+- **The stronger looks** are these frames in other colours (`ArtSource/evolve_casts.py`).
 
 **Files:** save the sheet as `fire-blast.png`.
 
@@ -535,6 +535,83 @@ snow on the ground, no dark marks.
 
 Output: a single image, landscape 1536x1024, transparent background, every piece whole with a
 clear margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+## Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
+
+**What:** the mark each cast leaves on the floor for 3–4 seconds (EFFECTS "Evolutions"). **It is drawn in three greys
+on purpose:** the game swaps each grey for a colour, so one drawing is every stage from white-hot to charred.
+- **The game lays it flat,** which squashes it to about 40% of its height on screen. Thin lines vanish.
+
+**Files:** save the sheet as `floor-marks.png`. The pieces are `effects/<kit>/AI/<kit>-floor-mark__ai_v1.png`.
+
+**Attach:** the fire burst you approved, `ArtSource/effects/AI/_raw/fire-blast.png`
+
+```
+Four marks that magic spells leave behind on a floor, for a side-scrolling action game. Each one is seen
+from directly above, like a flat decal. The attached image gives only the finish: big, chunky, flat
+shapes with crisp edges. Do not copy its fire, its smoke or its colours.
+
+Layout: one column of four equal wide cells, one mark in each cell. Every mark is a long patch, about
+two and a half times as wide as it is tall, and fills most of its cell, with clear empty space all round
+it. No mark touches another.
+
+Use exactly three flat greys, because the game recolours them later:
+- light grey (#D0D0D0): the outer edge of the patch, an uneven band all the way round
+- mid grey (#8A8A8A): the inside of the patch
+- dark grey (#3C3C3C): the cracks and lines drawn on the inside, never touching the outer edge
+
+(1) Burnt floor: fire raced over it from left to right. The edge is ragged, with big uneven bites and a
+few thick hooked licks that point right. The inside is broken into about twelve large uneven plates by a
+network of thick cracks, like dried mud.
+(2) Frozen floor: a path of ice. The edge is made of big pointed frost feathers and angular corners. The
+inside is smooth, crossed by only five or six long, straight cracks that meet at sharp angles.
+(3) Cracked earth: the edge is made of broken, angular slabs, with a few loose chips of light grey just
+outside it. One very thick crack zigzags along the whole inside from left to right, with short, thick
+side cracks branching off it.
+(4) Swept floor: wind curled over it. The patch is made of long curved sweeps that flow from the left and
+wrap into one loose spiral at the right end. Four or five thick curved lines follow the sweeps, and a few
+simple leaf shapes of light grey lie along the edge.
+
+The cracks and lines are thick and bold, at least as thick as a finger on this page, because the game
+shows each mark small and squashed flat. Few big shapes, never fine detail. Each outline is uneven and
+natural: never a neat oval, never a ring, never a rectangle.
+Style: flat solid shapes with clean hard edges, no outline, no gradients, no shading, no texture, no
+glow, no shadow, no perspective. No other colours.
+
+Output: a single image, portrait 1024x1536, transparent background, every mark whole with a clear margin,
+no grid lines, no text, no numbers, no labels, no watermark, no border.
+```
+
+## Lightning (`effect/air`, round 2, 6 pieces)
+
+**What:** Air's second colour (EFFECTS "Evolutions"). A crackle is different bolts shown for a blink each, so they
+must not look alike. Yellow is weak on the orange floor and on the pale wind: the dark edge carries it.
+
+**Files:** save the sheet as `lightning.png`. The pieces are `effects/air/AI/air-<piece>__ai_v1.png`: `bolt-a`,
+`bolt-b`, `bolt-c`, `arc-a`, `arc-b`, `static`.
+
+**Attach:** your approved air sheet, `ArtSource/effects/AI/_raw/air.png`
+
+```
+A sheet of separate lightning pieces for a side-scrolling action game. They crackle inside the wind in the
+attached image, so they must look drawn by the same hand: bold, flat, chunky shapes. A 3x2 grid of equal
+cells, one piece per cell, each piece centred with clear empty space around it, no piece touching another.
+Top row, three clearly different bolts, each running from the top left to the bottom right of its cell:
+(1) a fat zigzag bolt with four sharp bends and one short branch; (2) a longer, thinner zigzag with six
+bends of uneven length and two branches; (3) a short, very fat bolt with two bends, split into a fork.
+Bottom row: (4) an arc of lightning, bent like the letter C, jagged all along, as if it hugs a ball of
+wind; (5) a second, smaller arc, bent the other way, with one branch; (6) static: five short, separate
+jagged sparks, scattered.
+Every piece tapers to a sharp point at each end. Few big bends, never thin, hairy or finely branched lines.
+Colours, flat and solid: strong yellow (#FFD21F) bodies, with a thin pale yellow (#FFF6C2) streak along the
+middle of the fattest parts, and a clear deep teal (#2E6E73) edge along the lower and left sides, about a
+quarter as thick as the bolt, so it stands out on both an orange floor and pale wind. No other colours.
+Style: flat graphic shapes with clean hard edges, no black outline, no gradients, no glow, no halo, no
+blur. No wind, no clouds, no leaves, no ground.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear margin,
+no grid lines, no text, no numbers, no labels, no watermark, no border.
 ```
 
 ## KO star (`effect/feedback`, round 2, 1 piece)

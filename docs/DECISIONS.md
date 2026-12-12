@@ -1605,8 +1605,8 @@ across signals.
   grows, each step smaller than the last, up to a ceiling. It must never bury the screen in co-op
   or choke a phone.
 - **Spells evolve.** The same signature cast takes new looks at quality ranks of the equipped
-  weapon: about three per element to start, the thresholds authored as data. Finding a better
-  weapon is when the spell changes. Each look is new drawn art (ChatGPT prompts), Fire first.
+  weapon: five per element (amended 2026-12-12, from three), the thresholds authored as data. Finding a
+  better weapon is when the spell changes. The looks: `docs/art/EFFECTS.md`, "Evolutions". Fire first.
 - **Damage numbers** (D20) already climb without limit; no change.
 - **Glow stays open.** The approved style has no glow or bloom (ART_BIBLE §9), and that stands
   today. Michael wants to stay open to glowing effects later, so it is not rejected: revisit at the

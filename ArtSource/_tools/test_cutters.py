@@ -14,6 +14,7 @@ sys.path.insert(0, ART)
 sys.path.insert(0, os.path.join(ART, 'rig', 'hero-template'))
 import cut_parts as cp  # noqa: E402
 import cut_sheets as cs  # noqa: E402
+import evolve_casts as ev  # noqa: E402
 
 g = cp.g
 spec = importlib.util.spec_from_file_location('trail_prepare', os.path.join(ART, 'effects', 'melee', 'prepare.py'))
@@ -259,6 +260,24 @@ LID, BOX, WOOD, STRAW = (175, 100, 60, 255), (150, 80, 50, 255), (140, 90, 50, 2
 
 
 PLATE = (240, 200, 60, 255)
+
+
+def test_a_stronger_look_changes_a_drawings_colours_and_never_its_shape():
+    img = Image.new('RGBA', (200, 200))
+    d = ImageDraw.Draw(img)
+    d.ellipse((20, 20, 180, 180), fill=(255, 74, 28, 255))
+    d.ellipse((70, 110, 130, 170), fill=(255, 241, 176, 255))
+    tips = ev.blue(np.array(img).astype(float), tip=0.6)
+    for y, colour in ((40, ev.BLUE[ev.RED]), (95, (255, 74, 28)), (140, (255, 241, 176))):
+        assert np.allclose(tips[y, 100, :3], colour, atol=2)
+
+    stones = Image.new('RGBA', (200, 200))
+    d = ImageDraw.Draw(stones)
+    for box, width in (((10, 60, 110, 190), 8), ((110, 120, 190, 190), 8)):
+        d.rectangle(box, fill=(140, 107, 64, 255), outline=INK, width=width)
+    gem = ev.emerald(np.array(stones).astype(float), [1])
+    assert np.allclose(gem[120, 60, :3], (140, 107, 64), atol=2) and gem[155, 150, 1] > 1.5 * gem[155, 150, 0]
+    assert np.array_equal(gem[..., 3], np.array(stones)[..., 3]) and np.array_equal(tips[..., 3], np.array(img)[..., 3])
 
 
 def chest_sheet(path):

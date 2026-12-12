@@ -127,6 +127,11 @@ PHASES = [
     ('The barkeep', '', [
         ('npcs/castle-barkeep/brief.md', 'Barkeep fix', None, RAW.format('npcs/castle-barkeep', 'barkeep-a-fix.png')),
     ]),
+    ('Every spell evolves (D63)', 'The last drawings the five looks need; the rest is made from what you have. '
+     'Use a new chat for each. The floor marks are grey on purpose.', [
+        ('effects/brief.md', 'Floor marks', None, RAW.format('effects', 'floor-marks.png')),
+        ('effects/brief.md', 'Lightning', None, RAW.format('effects', 'lightning.png')),
+    ]),
 ]
 
 

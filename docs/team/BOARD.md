@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | idle, ready to compact | Next: Fire's floor mark, sparks and blue looks | Michael: his yes on the evolutions |
+| Builder | working | Fire's five looks, then Ice's and Earth's, and the barkeep's two new parts | The floor marks (Michael, then Art) |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle, out of usage for now | Next: Fire's blue looks by script, and the floor-mark prompt | Michael: his yes on the evolutions, and the barkeep fix's file |
+| Art | idle, ready to compact | Next: cut the floor marks and the lightning | Michael: GPT steps 62–63 |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -45,19 +45,15 @@ What is waiting on Michael, in priority order.
      beside loot and a chest: does it take the loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
-   - Fire (Player 1, then Player 2): is it one live fire with no repeating picture? Does the rush leave the feet
-     and arrive with the bursts, as one wave? Does it die away cleanly? As good facing left? With both players
-     casting together, can you each still follow your own hero?
+   - Fire, both players casting together: can you each still follow your own hero?
    - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
      chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with
      none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
      find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **The barkeep fix's original file:** saved from ChatGPT as `ArtSource/_raw/barkeep-a-fix.png`. The edit is
-   right, but the copy pasted in chat lost its transparency.
-3. **Spell evolutions (D63, `docs/art/EFFECTS.md` "Evolutions"):** a yes on Fire's three looks and the other
-   elements' rows. Are Shiny and Legendary the right ranks (`_from` on each prefab, and the `Save` lines in
-   `CastFxBuilder.Rebuild`)? On the test stages' loot numbers both arrive in the first chapter.
+2. **Two drawings (GPT steps 62–63):** the floor marks and Air's lightning, into `ArtSource/_raw/`.
+3. **Spell evolutions:** do new looks at Rusty, Clean, Pristine and Mythical come at the right times? On the test
+   stages' loot numbers, all but Mythical arrive in the first chapter.
 4. **Sound.**
    - Pick a sound-effect library; downloads need your word.
    - Licensed audio against the public repo (`docs/art/AUDIO.md` §1): most licences forbid

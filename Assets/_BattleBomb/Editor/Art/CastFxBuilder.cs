@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using BattleBomb.Core.Items;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Presentation.Effects;
 using UnityEditor;
@@ -56,6 +58,7 @@ namespace BattleBomb.Editor.Art
             public AnimationCurve Speed;
             /// <summary>Its size over its life, or its width alone where it has a <see cref="Height"/>.</summary>
             public AnimationCurve Width;
+            /// <summary>Its height over its life, in world units unless <see cref="Sized3D"/>: Size does not reach it.</summary>
             public AnimationCurve Height;
             /// <summary>The shares of its life by which it has faded in and from which it fades out: none, no fade.</summary>
             public Vector2 Fade;
@@ -72,25 +75,32 @@ namespace BattleBomb.Editor.Art
         {
             AssetDatabase.Refresh();
             RoomKitBuilder.EnsureFolder(MaterialFolder);
-            // A flame is a bed and a tongue thrown together, the line of them running out as a wave.
-            Save("FireLine", "Fire", FireLine(new Cue { Stands = true, Count = 7, Due = new Vector2(0f, 0.28f),
-                First = new Vector2(0f, 0.3f), Last = new Vector2(1f, -0.3f), Least = V(-0.12f, 0f, -0.45f), Most = V(0.12f, 0f, -0.15f),
-                Gains = More + Taller }));
+            Save("FireLine", "Fire", FireLine("fire", Flames(7), 0.28f));
+            Save("FireLine2", "Fire", FireLine("fire-2", Flames(7), 0.31f, Licks("fire-2")), QualityRank.Shiny);
+            Save("FireLine3", "Fire", FireLine("fire-3", Flames(5), 0.27f, Licks("fire-3"), Crown(), SecondWave()), QualityRank.Legendary);
             Save("IceWave", "Ice", IceWave());
             Save("EarthWall", "Earth", EarthWall());
             Save("AirGust", "Air", AirGust());
             AssetDatabase.SaveAssets();
         }
 
-        private static Layer[] FireLine(Cue flames) => new[]
+        /// <summary>A flame is a bed and a tongue thrown together, the line of them running out as a wave.</summary>
+        private static Cue Flames(int count) => new Cue { Stands = true, Count = count, Due = new Vector2(0f, 0.28f), Gains = More + Taller,
+            First = new Vector2(0f, 0.3f), Last = new Vector2(1f, -0.3f), Least = V(-0.12f, 0f, -0.45f), Most = V(0.12f, 0f, -0.15f) };
+
+        private static Material Bed(string look) => Living($"{look}-bed", Art($"{look}-flame-tongue-c"), rate: new Vector2(8f, 12f), flip: true,
+            sway: new Vector4(0.04f, 0.8f, 1.2f, 1f), jitter: new Vector2(0.06f, 2f));
+
+        /// <summary>Fire in one of its looks: the drawings are the look's, its bed's base is this far below its middle, and
+        /// the layers besides are its own.</summary>
+        private static Layer[] FireLine(string look, Cue flames, float bed, params Layer[] own) => new[]
         {
             // The wide low flame each tongue stands in: it rises flat out of the floor, burns, and sinks back.
             new Layer
             {
-                Name = "Beds", Cues = new[] { flames }, Life = new Vector2(0.6f, 0.8f), Size = new Vector2(1.05f, 1.25f), Pivot = 0.28f, Fade = new Vector2(0.04f, 0.65f),
+                Name = "Beds", Cues = new[] { flames }, Life = new Vector2(0.6f, 0.8f), Size = new Vector2(1.05f, 1.25f), Pivot = bed, Fade = new Vector2(0.04f, 0.65f),
                 Width = Curve(0f, 0.6f, 0.15f, 1.15f, 1f, 1f), Height = Curve(0f, 0f, 0.15f, 0.95f, 0.6f, 0.8f, 1f, 0.2f),
-                Material = Living("fire-bed", Art("fire-flame-tongue-c"), rate: new Vector2(8f, 12f), flip: true,
-                    sway: new Vector4(0.04f, 0.8f, 1.2f, 1f), jitter: new Vector2(0.06f, 2f)),
+                Material = Bed(look),
             },
             // The tall flame: it rises out of nothing, burns rooted where it stands, then dies down short.
             new Layer
@@ -100,7 +110,7 @@ namespace BattleBomb.Editor.Art
                 Pivot = 0.41f, Fade = new Vector2(0.05f, 0.7f),
                 Width = Curve(0f, 0.5f, 0.15f, 1.05f, 0.3f, 1f, 0.75f, 0.95f, 1f, 0.5f),
                 Height = Curve(0f, 0f, 0.18f, 1.1f, 0.3f, 1f, 0.7f, 0.95f, 1f, 0.15f),
-                Material = Living("fire-tongue", Strip("fire-tongues", 46, "fire-flame-tongue-a", "fire-flame-tongue-b", "fire-flame-tongue-c"),
+                Material = Living($"{look}-tongue", Strip($"{look}-tongues", 46, $"{look}-flame-tongue-a", $"{look}-flame-tongue-b", $"{look}-flame-tongue-c"),
                     frames: 3f, rate: new Vector2(12.5f, 20f), flip: true, sway: new Vector4(0.07f, 1.2f, 2.2f, 1f), jitter: new Vector2(0.08f, 2.5f)),
             },
             // Sparks rising off a flame the whole time it burns, and more as it dies down, shrinking as they fade.
@@ -108,13 +118,42 @@ namespace BattleBomb.Editor.Art
             {
                 Name = "Embers", Order = 2, Max = 448, Life = new Vector2(0.6f, 1f), Size = new Vector2(0.08f, 0.15f), Turned = AnyWay,
                 Spin = new Vector2(-3f, 3f), Gravity = -0.08f, Width = AnimationCurve.Linear(0f, 1f, 1f, 0.4f), Fade = new Vector2(0.05f, 0.55f),
-                Material = Living("fire-ember", Art("fire-ember"), sway: new Vector4(0.08f, 0f, 1.1f, 0f), tumble: 1.2f),
+                Material = Living($"{look}-ember", Art($"{look}-ember"), sway: new Vector4(0.08f, 0f, 1.1f, 0f), tumble: 1.2f),
                 Cues = new[] { new Cue { Starts = Start.Piece, Count = 0, Every = new Vector2(0.063f, 0.117f), Least = V(-0.2f, 0.35f, -0.05f),
                     Most = V(0.2f, 0.9f, -0.05f), Slowest = V(-0.2f, 0.9f, -0.2f), Fastest = V(0.5f, 1.7f, 0.2f), Gains = Faster },
                     new Cue { Starts = Start.Piece, Share = 1f, Count = 3, Least = V(-0.3f, 0.05f, -0.05f), Most = V(0.3f, 0.3f, -0.05f),
                     Slowest = V(-0.3f, 0.5f, -0.2f), Fastest = V(0.3f, 1.1f, 0.2f), Gains = Faster } },
             },
-            Burst(3, Living("fire-burst", Art("fire-flame-burst"), rate: Vector2.one * 14f, flip: true, jitter: new Vector2(0.1f, 4f))),
+            Burst(3, Living($"{look}-burst", Art($"{look}-flame-burst"), rate: Vector2.one * 14f, flip: true, jitter: new Vector2(0.1f, 4f))),
+        }.Concat(own).ToArray();
+
+        /// <summary>A small curl torn off each flame's tip, rising as it burns out.</summary>
+        private static Layer Licks(string look) => new Layer
+        {
+            Name = "Licks", Order = 2, Life = new Vector2(0.3f, 0.45f), Size = new Vector2(0.7f, 0.95f), Turned = new Vector2(-0.4f, 0.4f),
+            Width = Curve(0f, 0.5f, 0.2f, 1f, 1f, 0.4f), Fade = new Vector2(0.1f, 0.6f),
+            Material = Living($"{look}-lick", Strip($"{look}-licks", 149, $"{look}-flame-lick-a", $"{look}-flame-lick-b"), frames: 2f, flip: true,
+                sway: new Vector4(0.06f, 0f, 1.5f, 0f)),
+            Cues = new[] { new Cue { Starts = Start.Piece, Share = 0.45f, Least = V(-0.1f, 0.65f, -0.05f), Most = V(0.1f, 0.85f, -0.05f),
+                Slowest = V(-0.1f, 0.7f, 0f), Fastest = V(0.4f, 1f, 0f), Gains = Faster } },
+        };
+
+        /// <summary>One fan of tall flames as the line's last flame rises, its far edge at the reach, behind whoever stands there.</summary>
+        private static Layer Crown() => new Layer
+        {
+            Name = "Crown", Order = -1, Max = 8, Life = Vector2.one * 0.25f, Size = Vector2.one * 2.6f, Pivot = 0.33f, Fade = new Vector2(0.1f, 0.7f),
+            Width = Curve(0f, 0.5f, 0.35f, 1f, 1f, 0.9f), Height = Curve(0f, 0f, 0.35f, 2.7f, 0.6f, 2.6f, 1f, 0.8f),
+            Material = Living("fire-3-crown", Art("fire-3-flame-crown"), sway: new Vector4(0.06f, 1f, 2f, 1f)),
+            Cues = new[] { new Cue { Due = Vector2.one * 0.28f, First = new Vector2(1f, -1.1f), Least = V(0f, 0f, 0.5f), Most = V(0f, 0f, 0.5f) } },
+        };
+
+        /// <summary>Low flames that run the line as its first ones die.</summary>
+        private static Layer SecondWave() => new Layer
+        {
+            Name = "Wave", Life = Vector2.one * 0.3f, Size = new Vector2(0.85f, 1f), Pivot = 0.27f, Fade = new Vector2(0.05f, 0.6f), Material = Bed("fire-3"),
+            Width = Curve(0f, 0.6f, 0.3f, 1.1f, 1f, 1f), Height = Curve(0f, 0f, 0.3f, 0.8f, 1f, 0.1f),
+            Cues = new[] { new Cue { Count = 5, Due = new Vector2(0.6f, 0.78f), First = new Vector2(0f, 0.55f), Last = new Vector2(1f, -0.55f),
+                Least = V(-0.1f, 0f, -0.45f), Most = V(0.1f, 0f, -0.15f), Gains = More + Taller } },
         };
 
         private static Layer[] IceWave() => new[]
@@ -336,12 +375,13 @@ namespace BattleBomb.Editor.Art
 
         /// <summary>Saves an element's effect: a system a layer, and the cues that throw from them, in the layers' order.
         /// A cue that gives its pieces no life has its layer's.</summary>
-        private static void Save(string prefab, string element, Layer[] layers) =>
+        private static void Save(string prefab, string element, Layer[] layers, QualityRank from = QualityRank.Nothing) =>
             TavernEffectsBuilder.SavePrefab($"Assets/_BattleBomb/Prefabs/Effects/{prefab}.prefab", root =>
             {
                 var fx = new SerializedObject(root.AddComponent<SignatureFx>());
                 fx.FindProperty("_element").objectReferenceValue =
                     AssetDatabase.LoadAssetAtPath<ElementDefinition>($"Assets/_BattleBomb/Data/Elements/{element}.asset");
+                fx.FindProperty("_from").intValue = (int)from;
                 foreach (Layer layer in layers)
                 {
                     ParticleSystem system = Make(root.transform, layer);
@@ -366,7 +406,7 @@ namespace BattleBomb.Editor.Art
         private static Vector3 V(float along, float up, float across) => new Vector3(along, up, across);
 
         private static string ArtPath(string drawing) =>
-            $"Assets/_BattleBomb/Art/effects/{drawing.Substring(0, drawing.IndexOf('-'))}/AI/{drawing}__ai_v1.png";
+            $"Assets/_BattleBomb/Art/effects/{Regex.Match(drawing, "^[a-z]+(-[0-9])?").Value}/AI/{drawing}__ai_v1.png";
 
         private static Texture2D Art(string drawing) => Texture(ArtPath(drawing));
 

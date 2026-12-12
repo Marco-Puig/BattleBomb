@@ -14,33 +14,34 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**D63b, power you can see, is built and green** and waits for its `COMMITTED`. Its report went out with D63c's
-Part 0. Start D63c on that `COMMITTED` and the Part 0's answers.
+**D63c, Fire's evolutions, is built and green** and waits for its `COMMITTED`. Its report went out with batch 5's
+Part 0. Start batch 5 on that `COMMITTED` and the Part 0's answers.
 
 The session's scratch folder holds these recorders, the first five naming their files by the word in `fight-tag.txt`:
 - `saved.cs` (edit mode, Gameplay open) lists every saved value of our components in prefabs and the scene.
 - `shots.cs` (play mode) takes fourteen stills of the hits, health bars, loot card, revive marker, sack, shop and
   item menu. Two runs of the same code match pixel for pixel, apart from one cyan square while a shader compiles.
-- `fight.cs` (play mode) records a scripted two-player fight, and `fight-before1.txt` is what it must match. Run it
-  before and after D63c (different only where meant).
+- `fight.cs` (play mode) records a scripted two-player fight, and `fight-before1.txt` is what it must match.
 - `casts.cs` (play mode) casts each element once at a dummy, lists every piece it draws, and takes five stills of
   each. Two runs of the same code match exactly: `castcmp.py a1 <tag>` compares against today's.
 - `many.cs` (play mode) records 20 casts an element and 8 of each odd Ice case, by both players, both ways, with
   stills. `many.py new4 <tag>` compares piece counts, places, speeds, sizes and lives; `new4` is 4b's. Enter play
-  mode afresh for each run: a second run in one session hides the hit sparks from its stills. `cast-power.txt` is
-  the spell damage both players' gear adds: delete it, or make it 0, for none.
+  mode afresh for each run and start it at once: a session that has sat a while lands some pieces a frame later.
+  `cast-power.txt` is the spell damage both players' gear adds and `cast-rank.txt` the rank of the plain knife they
+  hold: 0 for none.
 - `stress.cs` (play mode) has both players cast without a pause, and writes the most pieces each layer had alive to
-  `stress.txt`. `power-stills2.cs` takes stills of two casts into a group, and of Ice's hit on an enemy winding up.
+  `stress.txt`. `looks.cs` takes stills of Fire's three looks, alone, into a group, and over each enemy
+  winding up, and `looks.py` lays them out.
 
 Looking through the sack while down (D64) is deferred: build none of it.
 
 The queue after it, one `DONE` each:
 
-1. **D63c, Fire's evolutions** (Part 0 sent). It needs no wire change: a guest already keeps a copy of its partner's
-   worn gear (`PlayerInventory.ApplyMirror`), rank and all. The look II and III notes are on the board's M9 backlog.
-2. **Sweep batch 5** (comments). Batch 6 is the Art lane's.
+1. **Sweep batch 5** (comments, Part 0 sent). Batch 6 is the Art lane's.
 
-**Waiting on Michael:** the playtest answers and the barkeep's sheet A edit (both in the board's queue).
+**Waiting on Michael:** the playtest answers and the barkeep's sheet A edit (both in the board's queue), and the
+ranks that bring Fire's looks II and III: `_from` on `FireLine2.prefab` and `FireLine3.prefab`, set by the `Save`
+lines in `CastFxBuilder.Rebuild`.
 When sheet A lands it re-cuts to the same names, canvases and pivots, so it is a file swap.
 
 **Task 105** is Michael and Marco's sitting, on `QUIET`. What to confirm and close out is on the board.
@@ -79,6 +80,8 @@ When sheet A lands it re-cuts to the same names, canvases and pivots, so it is a
 - **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a lit card takes its own
   proxy's shadow.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.
+- **A particle's height curve is in world units** once width and height have their own curves: its start size
+  multiplies the width alone, unless it is given both.
 - **A test can see several steps in one render frame.** Record per-step facts from `Stepped`, never from
   `Frame` read between yields.
 

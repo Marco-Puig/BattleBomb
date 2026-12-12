@@ -192,6 +192,9 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The worn weapon's class — a bow turns chain Lights into shots (D34).</summary>
         public WeaponClass WeaponClass => _weaponClass;
 
+        /// <summary>How good the weapon in hand is: Nothing for none.</summary>
+        public QualityRank WeaponRank { get; private set; }
+
         /// <summary>Arrow flight speed, from the worn bow's roll.</summary>
         internal float ShotSpeed => _shotSpeed;
 
@@ -859,6 +862,7 @@ namespace BattleBomb.Gameplay.Characters
                 : 1f;
             ItemInstance weapon = _bag != null ? _bag.Inventory.Loadout.Weapon : default;
             _weaponClass = weapon.IsEmpty ? WeaponClass.None : weapon.WeaponClass;
+            WeaponRank = weapon.Quality;
             _shotSpeed = weapon.ShotSpeed > 0f ? weapon.ShotSpeed : 12f;
             _activeKit = _kit.ScaledBySwingSpeed(_sheet.SwingSpeedMultiplier);
             _activeMagic = _magic.ScaledByGear(_sheet.MagicDamage, _sheet.MagicRange);

@@ -588,14 +588,7 @@ namespace BattleBomb.Tests.PlayMode
             ParticipantCodec.Write(writer, 1, GuestRevision, true, guest);
             extra.Add((Start + 10, writer.ToArray()));
 
-            var hostBag = new Inventory();
-            hostBag.Add(Knife(), 99);
-            hostBag.TryEquip(0, 99);
-            SaveGame host = SaveMapper.Participant(
-                hostBag.Sack, Wallet.Empty, new CharacterState(ElementId.None, XpLedger.Fresh, hostBag), withSack: false);
-            writer.Reset();
-            ParticipantCodec.Write(writer, 0, 3, false, host);
-            extra.Add((Start + 10, writer.ToArray()));
+            extra.Add((Start + 10, PartnerWearing(Knife())));
             return extra;
         }
 

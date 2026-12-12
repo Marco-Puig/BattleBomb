@@ -1,6 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
+using BattleBomb.Core.Combat;
+using BattleBomb.Core.Items;
+using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Progression;
+using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Net;
@@ -173,9 +178,34 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>What draws this player's signature cast.</summary>
         protected static SignatureFx FxOf(CharacterActor player)
         {
-            SignatureFx fx = SignatureFx.For(Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude), player.Element);
+            SignatureFx fx = SignatureFx.For(Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude), player.Element, player.WeaponRank);
             Assert.That(fx, Is.Not.Null, $"Nothing draws Player {player.PlayerId.Value}'s signature cast.");
             return fx;
+        }
+
+        /// <summary>A plain knife of the best rank that still draws this player's signature in the look named.</summary>
+        protected static ItemInstance KnifeFor(CharacterActor player, string look)
+        {
+            SignatureFx[] all = Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude);
+            var rank = (QualityRank)(QualityTable.RankCount - 1);
+            while (rank > QualityRank.Nothing && SignatureFx.For(all, player.Element, rank).name != look)
+            {
+                rank--;
+            }
+
+            return new ItemInstance(new ItemIdentity(7, "Knife", ItemSlot.Weapon, WeaponClass.Sword), rank, default, null, requiredLevel: 1);
+        }
+
+        /// <summary>What a host sends a guest when Player 1, its partner, puts this on.</summary>
+        protected static byte[] PartnerWearing(in ItemInstance item)
+        {
+            var bag = new Inventory();
+            bag.Add(item, 99);
+            bag.TryEquip(0, 99);
+            var writer = new NetWriter();
+            ParticipantCodec.Write(writer, 0, 3, false, SaveMapper.Participant(
+                bag.Sack, Wallet.Empty, new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: false));
+            return writer.ToArray();
         }
 
         protected static int Cheering()

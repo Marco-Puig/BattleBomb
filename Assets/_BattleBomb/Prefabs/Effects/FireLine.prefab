@@ -14657,6 +14657,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.SignatureFx
   _driver: {fileID: 0}
   _element: {fileID: 11400000, guid: c4e227b8d9270d14086365c05b1fda4f, type: 2}
+  _from: 0
   _cues:
   - Systems:
     - {fileID: 4808588916276594117}

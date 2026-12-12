@@ -701,8 +701,17 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(cast.Wrong, Is.Empty, string.Join(" ", cast.Wrong));
         }
 
+        /// <summary>Each of Fire's looks, with the best weapon that still draws it: every one runs as far, and as fast.</summary>
         [UnityTest]
-        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with() => CastBothWays("Fire", CastAndCheckFireLine);
+        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with([Values("FireLine", "FireLine2", "FireLine3")] string look) =>
+            CastBothWays("Fire", player =>
+            {
+                var bag = player.GetComponent<BattleBomb.Gameplay.Items.PlayerInventory>();
+                bag.Take(KnifeFor(player, look));
+                bag.RequestEquip(bag.Inventory.Items.Count - 1);
+                Assert.That(FxOf(player).name, Is.EqualTo(look), $"A {player.WeaponRank} knife draws Fire in another look.");
+                return CastAndCheckFireLine(player);
+            });
 
         [UnityTest]
         public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust() => CastBothWays("Earth", CastAndCheckEarthWall);

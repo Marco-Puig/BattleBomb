@@ -72,7 +72,7 @@ namespace BattleBomb.Presentation.Characters
                 _casting.TryGetValue(id, out MagicCastKind previous);
                 _casting[id] = now;
                 float facing = player.Facing == Core.Movement.Facing.Right ? 1f : -1f;
-                SignatureFx signature = SignatureFx.For(_signatures, player.Element);
+                SignatureFx signature = SignatureFx.For(_signatures, player.Element, player.WeaponRank);
                 if (signature != null && player.CastInHand == MagicCastKind.Splash && player.CombatPhase == AttackPhase.Startup)
                 {
                     signature.WindUp(player.Position, facing);

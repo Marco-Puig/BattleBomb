@@ -167,10 +167,12 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>The same recorded cast, with the guest's Player 1 wearing each element in turn: the guest draws
         /// that element's signature, filled out by the damage the host's cast carried, from where the host released it out
-        /// to the reach it carried.</summary>
+        /// to the reach it carried. Fire's later looks come with the weapon the host last said its player wears: look II with
+        /// the first copy of their gear, look III when they change it in play.</summary>
         [UnityTest]
-        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Earth", "Air", "Ice")] string element)
+        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Fire2", "Fire3", "Earth", "Air", "Ice")] string look)
         {
+            string element = look.TrimEnd('2', '3');
             for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
             {
                 yield return null;
@@ -182,6 +184,14 @@ namespace BattleBomb.Tests.PlayMode
             CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, element);
             try
             {
+                string[] looks = look == "Fire2" ? new[] { "FireLine2" } : look == "Fire3" ? new[] { "FireLine2", "FireLine3" } : new string[0];
+                foreach (string next in looks)
+                {
+                    _playback.Deliver(PartnerWearing(KnifeFor(caster, next)));
+                    yield return UntilFrames(() => FxOf(caster).name == next, $"the partner's new knife never brought {next}");
+                }
+
+                Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), "The guest drew the cast before the partner's knife came.");
                 BattleBomb.Presentation.Effects.SignatureFx fx = FxOf(caster);
                 var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
                 bool ball = false;
@@ -210,7 +220,7 @@ namespace BattleBomb.Tests.PlayMode
 
                 float released = PlayerX(0, CastAt + FireLine.StartupSteps);
                 Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball.");
-                Assert.That(most, Is.GreaterThanOrEqualTo(element == "Ice" ? 10 : 8), $"The guest never drew the host's cast as {element}'s signature at full power.");
+                Assert.That(most, Is.GreaterThanOrEqualTo(element == "Ice" ? 10 : look == "Fire3" ? 7 : 8), $"The guest never drew the host's cast as {element}'s signature at full power.");
                 Assert.That(nearest - released, Is.InRange(0f, 0.8f),
                     $"The guest's {element} signature starts {nearest - released:F2} from where the host released it.");
                 Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.6f, FireLine.ReachX + 0.3f),

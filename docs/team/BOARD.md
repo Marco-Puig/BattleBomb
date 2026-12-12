@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Fire's evolutions (D63), then the lean sweep's batch 5 (`docs/team/lean-sweep.md`) | — |
+| Builder | working | The lean sweep's batch 5, comments (`docs/team/lean-sweep.md`) | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
+| Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and his word on Fire's looks (then Ice, Earth and Air's prompts) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -46,13 +46,17 @@ What is waiting on Michael, in priority order.
      beside loot and a chest: does it take the loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
-   - Cast each element with no Magic Damage gear, then with a lot: the second is fuller and taller, reaches exactly
-     as far as it hits, and you can still find both heroes and the enemies in it.
+   - Fire's looks: set Player 1 to Fire, press Escape (Start), and in the settings choose "[ DEBUG ] grant test
+     loot, coin and XP" once. At a chest, wear the Shiny knife and cast, then the Legendary one. Does each look
+     read as a step up? Does the tall fan land as a finish, and the low second wave as part of the same cast?
+   - Then wear the other four Legendary pieces for a lot of Magic Damage. Cast each element with
+     none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
+     find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
-   Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
-   in the first chapter), and the other three elements' looks in `docs/art/EFFECTS.md`, "Evolutions",
-   whose prompts wait until Michael has seen Fire's in the game.
+2. **Spell evolutions (D63):** Fire's looks II and III are in the game, at Shiny and Legendary (`_from` on each
+   prefab, and the `Save` lines in `CastFxBuilder.Rebuild`). On the test stages' loot numbers both arrive in the
+   first chapter. Open: are those the right ranks, and may Ice, Earth and Air's looks go ahead
+   (`docs/art/EFFECTS.md`, "Evolutions")?
 3. **The barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the torso. Save
    into `ArtSource/_raw/` and tell the orchestrator.
 4. **Sound.**
@@ -133,13 +137,6 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 
 ## M9 backlog
 
-- **Spell evolutions need no wire change:** the host sends a partner's worn gear, rank included, whenever it
-  changes (`PlayerInventory.ApplyMirror`), so a guest can pick the partner's look.
-- **Fire's looks, from the Art lane:** the kits are `ArtSource/effects/fire-2` and `fire-3`, with look I's
-  piece names after the prefix. Bed pivot (flame-tongue-c's base): 0.28 look I, 0.31 II, 0.27 III;
-  crown 0.33. Crown: once, at the line's far end, at most 0.25 s, about 2.2 u wide; it must not hide a
-  player standing there for longer. Look III's tongues stand wider apart, and its second wave starts
-  as the first dies.
 - **Fire's element colour** `#FF7326` → `#FF4A1C` in `Data/Elements/Fire.asset`, on Michael's word.
 - **The HUD plan inherits** the approved mockups in `design/hud-menus/` and the additions in Michael's
   queue (item 9).

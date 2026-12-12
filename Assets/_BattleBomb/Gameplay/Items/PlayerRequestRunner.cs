@@ -157,6 +157,18 @@ namespace BattleBomb.Gameplay.Items
                 }
             }
 
+            // And a Legendary knife, armour and trinket with Magic Damage on each, rolled until they have it.
+            foreach (int definition in new[] { 7, 1, 2, 3, 13 })
+            {
+                ItemInstance item = default;
+                for (int tries = 0; tries < 60 && !System.Array.Exists(item.Affixes ?? new AffixRoll[0], affix => affix.Id == AffixId.MagicDamage); tries++)
+                {
+                    item = driver.RollDebugItem(definition, DebugGrantLegendary);
+                }
+
+                bag.Take(item);
+            }
+
             bag.GrantCoins(5000);
             bag.Earn(2000f);
             return RequestOutcome.Done();
@@ -168,6 +180,7 @@ namespace BattleBomb.Gameplay.Items
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Mid-ladder, so a feel judgement is never about an absurd item.</summary>
         private const float DebugGrantQuality = 2.2f;
+        private const float DebugGrantLegendary = 4f;
 #endif
     }
 }

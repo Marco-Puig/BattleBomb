@@ -154,8 +154,8 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 ## Evolutions (D63): a better weapon, a grown spell
 
-**Fire's looks go ahead:** Michael ran their prompts after reading this. The ranks, and the other three
-elements' looks, are still proposals. The equipped weapon's quality rank picks the look:
+**Fire's looks are in the game.** The ranks, and the other three elements' looks, are still proposals.
+The equipped weapon's quality rank picks the look:
 
 | Look | Lowest rank | Ordinary enemies' drops this good or better (Normal), test stage 1 / stage 2 |
 |---|---|---|

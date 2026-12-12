@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Items;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
@@ -80,6 +81,8 @@ namespace BattleBomb.Presentation.Effects
 
         [Tooltip("The element whose signature this draws.")]
         [SerializeField] private ElementDefinition _element;
+        [Tooltip("The lowest weapon rank that draws it in this look. Of an element's looks, the highest reached plays.")]
+        [SerializeField] private QualityRank _from;
         [SerializeField] private Cue[] _cues = new Cue[0];
 
         private readonly List<Piece> _pieces = new List<Piece>();
@@ -106,18 +109,20 @@ namespace BattleBomb.Presentation.Effects
             public float Height, Along, Due;
         }
 
-        /// <summary>The one of these that draws an element's signature, or null when none does.</summary>
-        public static SignatureFx For(SignatureFx[] among, ElementId element)
+        /// <summary>The one of these that draws an element's signature cast with this good a weapon, or null when none does.</summary>
+        public static SignatureFx For(SignatureFx[] among, ElementId element, QualityRank weapon = QualityRank.Nothing)
         {
+            SignatureFx best = null;
             foreach (SignatureFx fx in among)
             {
-                if (fx != null && fx._element != null && fx._element.Id == element)
+                if (fx != null && fx._element != null && fx._element.Id == element && fx._from <= weapon
+                    && (best == null || fx._from > best._from))
                 {
-                    return fx;
+                    best = fx;
                 }
             }
 
-            return null;
+            return best;
         }
 
         private void Awake() => _signature = _element.ToRuntime().SignatureCast;

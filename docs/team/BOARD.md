@@ -37,8 +37,9 @@ What is waiting on Michael, in priority order.
      closing dust too much? Is Fire's windup lean too much?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
-2. **The prestige badge's pace (D24, amended):** 30 evolutions over ten prestiges is three per
-   prestige (levels 1, 34 and 67), then a background and a restart. Is that the pace he means?
+2. **How long should the first prestige take?** Each one costs 25% more, so 30 hours for the first
+   (recommended) puts the first background near 1,000 hours and the second near 10,000. At today's
+   placeholder numbers it is 1.54M XP, about 154,000 grunts: far too slow. Tuned once real stages exist.
 3. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
    Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
    in the first chapter), and the other three elements' looks in `docs/art/EFFECTS.md`, "Evolutions",

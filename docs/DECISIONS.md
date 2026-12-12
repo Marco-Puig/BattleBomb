@@ -570,9 +570,11 @@ Defenders** — both cap levels; BattleBomb never does.
 - The per-cycle reward is deliberately small: *"only the most dedicated players should be
   noticeably stronger."* The badge, not the stat total, is the main flex — and power growth stays
   arithmetic, so enemies and endless mode remain balanceable forever.
-- **Amended (Michael, 2026-12-11): the badge evolves, like Halo MCC's tours.** One super simple badge
-  with about 30 evolutions. After ten prestiges it gains a background and its evolutions start over,
-  and so on, as MCC runs 12 tours of 30 ranks.
+- **Amended (Michael, 2026-12-11): the badge evolves, like Halo MCC's tours, without an end.** One super
+  simple badge with 30 evolutions: ten emblems, one per prestige, each with one, two, then three dots
+  (levels 1, 34 and 67). After ten prestiges it gains a background and starts over, and every ten more
+  bring a new background, forever. Each prestige costs more than the last, so "hopefully no one gets
+  to the end". Backgrounds are a few shapes tinted in code, so going on forever needs no more art.
 - **Rejected:** one infinite ladder with doubling XP per level — after a handful of doublings a
   level takes orders of magnitude longer, and a bar that never visibly moves feels capped, which
   defeats the differentiator.

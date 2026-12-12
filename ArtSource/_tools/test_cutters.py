@@ -254,6 +254,17 @@ def test_fire_frames_share_one_scale_and_one_ground_line(tmp_path):
     assert len(set(lefts[:6])) == 1 and [x - lefts[0] for x in lefts[6:]] == [20, 200]
 
 
+def test_floor_marks_come_out_in_the_three_greys_the_game_reads(tmp_path):
+    def mark(d, cx, cy):
+        for w, h, v in ((400, 120, 192), (360, 80, 132), (300, 15, 71)):
+            d.rectangle([cx - w, cy - h, cx + w, cy + h], fill=(v, v, v, 255))
+    grid_sheet(tmp_path / 'effects/AI/_raw/floor-marks.png', (1024, 1536), 1, 4, [mark] * 4)
+    cs.run('effects/floor-marks', root=str(tmp_path))
+    for kit in ('fire', 'ice', 'earth', 'air'):
+        a = np.array(Image.open(tmp_path / ('effects/%s/AI/%s-floor-mark__ai_v1.png' % (kit, kit))))
+        assert a.shape == (384, 1024, 4) and [a[y, 512, 0] for y in (192, 140, 85)] == [0, 128, 255]
+
+
 # --- cut_sheets: the chest and the dummy ---------------------------------------------------------
 
 LID, BOX, WOOD, STRAW = (175, 100, 60, 255), (150, 80, 50, 255), (140, 90, 50, 255), (225, 185, 70, 255)

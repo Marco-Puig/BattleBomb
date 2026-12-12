@@ -71,6 +71,9 @@ JOBS += [
     ('effects/ice-spikes', 'effects/AI/_raw/ice-spikes.png', 3, 2,
      ['spike-a', 'spike-b', 'spike-c', 'spike-cluster', 'ice-chunk', 'floor-crack'],
      'effects/ice/AI/ice-{}__ai_v1.png', effect_canvas),
+    ('effects/lightning', 'effects/AI/_raw/lightning.png', 3, 2,
+     ['bolt-a', 'bolt-b', 'bolt-c', 'arc-a', 'arc-b', 'static'],
+     'effects/air/AI/air-{}__ai_v1.png', effect_canvas),
     ('effects/ko-star', 'effects/AI/_raw/ko-star.png', 1, 1, ['ko-star'],
      'effects/feedback/AI/feedback-{}__ai_v1.png', effect_canvas),
 ]
@@ -458,7 +461,8 @@ def place_dummy(sheet, root=ROOT):
 
 # Effects drawn as the frames of one life: (columns, rows, how many frames stand on the ground before the
 # rest lift off it, how many line up on their left ends).
-FRAMES = {'fire-blast': (4, 2, 5, 0), 'fire-rush': (2, 4, 8, 6)}
+FRAMES = {'fire-blast': (4, 2, 5, 0), 'fire-rush': (2, 4, 8, 6),
+          'air-whirl': (4, 2, 3, 0), 'air-rush': (2, 4, 4, 6)}
 GROUND, MARGIN = 16, 12
 
 
@@ -488,9 +492,24 @@ def place_frames(sheet, root=ROOT):
         ''.join('\n   ! ' + w for w in warnings)))
 
 
+# The floor marks' greys as ChatGPT drew them (cracks, inside, edge) and as the game reads them: 0, half, 1.
+MARK_GREYS, MARK_LEVELS = [70, 72, 130, 134, 190, 192], [0, 0, 128, 128, 255, 255]
+
+
+def place_marks(sheet, root=ROOT):
+    # One mark a spell, laid flat by the game, which swaps each of its three greys for a colour.
+    pieces, warnings = cut(sheet, 1, 4, ['fire', 'ice', 'earth', 'air'])
+    for kit, piece in pieces.items():
+        a = np.array(on_canvas(piece, (1024, 384), 0.94))
+        a[..., :3] = np.interp(a[..., :3].mean(-1), MARK_GREYS, MARK_LEVELS).round()[..., None]
+        save_set(root, 'effects/%s/AI/%s-{}__ai_v1.png' % (kit, kit), {'floor-mark': Image.fromarray(a)})
+    print('effects/floor-marks %d pieces%s' % (len(pieces), ''.join('\n   ! ' + w for w in warnings)))
+
+
 PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
           ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
 PLACED += [('effects/' + name, 'effects/AI/_raw/%s.png' % name, place_frames) for name in FRAMES]
+PLACED += [('effects/floor-marks', 'effects/AI/_raw/floor-marks.png', place_marks)]
 
 
 def place_weapons(sheet, cols, names, root=ROOT):

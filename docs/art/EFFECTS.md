@@ -170,8 +170,14 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is abo
   tavern floor: a shadow stays half as bright as the ground around it on all three of Fire's marks.
 - **It is flat colour with a ragged edge:** no glow, no bloom, never a ring.
 - **One drawing is every stage of it:** three greys, light edge, mid inside, dark cracks. The game swaps each grey for
-  a colour and moves the colours as it cools. Fire's, edge / inside / cracks: charred `#CE7A3C` `#B46E42` `#9C5C38`,
-  glowing `#CE682C` `#C4421E` `#FFCE60`, white-hot `#FF9630` `#FFE28C` `#FFFFF4`.
+  a colour and moves the colours as it cools. The files hold them as white, half grey and black.
+
+| Edge / inside / cracks | Looks 1, 2 (and every mark's end) | Looks 3, 4 start at | Look 5 starts at |
+|---|---|---|---|
+| Fire | `#CE7A3C` `#B46E42` `#9C5C38` | `#CE682C` `#C4421E` `#FFCE60` | `#FF9630` `#FFE28C` `#FFFFF4` |
+| Ice | `#E4F6FF` `#BFE4F5` `#8CC6E4` | `#D4F1FF` `#8CCBEE` `#F2FCFF` | `#FFFFFF` `#D6F2FF` `#7FB8E8` |
+| Earth | `#D9A066` `#BE7F4A` `#9A623A` | `#D9A066` `#B87A46` `#3FD37A` | `#E0AC72` `#B87A46` `#7DF0A8` |
+| Air | `#F2C08C` `#E4A468` `#F7DDBB` | `#F5CFA2` `#DDA26E` `#E6FBFF` | `#FFE08A` `#D99E6C` `#FFC928` |
 
 **The second colour needs no new drawings,** except Air's lightning: `ArtSource/evolve_casts.py` colours look 1's.
 
@@ -181,8 +187,9 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is abo
 | `effect/ice` | spike-a-heart · spike-b-heart | the same, and spike-cluster-heart |
 | `effect/earth` | rock-a-gem · pillar-a-gem (emerald) · rock-b-gem · pillar-b-gem (ruby) · pebble-emerald · pebble-ruby | rock-a · rock-b · rock-c · pillar-a · pillar-b, all `-gems` · pebble-diamond |
 
-**Air is to be drawn alive, as Fire is** (GPT steps 64–65): its swooshes repeat and have leaves painted in.
-Mock-ups: `docs/art/pilot/fire-five-looks.gif` and `five-looks-each-spell.png`.
+**Air is drawn alive, as Fire is:** `air-whirl` and `air-rush` replace the swooshes and the spiral. Its lightning is
+`bolt-a/b/c`, `arc-a/b` and `static`: a different one every 4 ticks over a whirl, with gaps, never the same twice running.
+Mock-ups: `docs/art/pilot/fire-five-looks.gif`, `air-five-looks.gif` and `five-looks-each-spell.png`.
 
 ---
 

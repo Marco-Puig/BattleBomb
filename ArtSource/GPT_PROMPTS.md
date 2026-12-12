@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 54 of 65. Next: step 62, Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)** (Every spell evolves (D63)).
+**Done: 58 of 65. Next: step 51, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-12.
@@ -64,11 +64,11 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 59. Fire burst, drawn alive (`effect/fire`, round 2, 8 frames)
 - ✓ 60. Fire rush, drawn alive (`effect/fire`, round 2, 8 frames)
 - ✓ 61. Barkeep fix: open eyes, and no sleeve on the torso
-- ▶ 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
--   63. Lightning (`effect/air`, round 2, 6 pieces)
--   64. Wind whirl, drawn alive (`effect/air`, round 2, 8 frames)
--   65. Wind rush, drawn alive (`effect/air`, round 2, 8 frames)
--   51. Title theme (`music/title-theme`)
+- ✓ 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
+- ✓ 63. Lightning (`effect/air`, round 2, 6 pieces)
+- ✓ 64. Wind whirl, drawn alive (`effect/air`, round 2, 8 frames)
+- ✓ 65. Wind rush, drawn alive (`effect/air`, round 2, 8 frames)
+- ▶ 51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
 -   54. Boss loop, placeholder (`music/boss-temp`)
@@ -1805,10 +1805,10 @@ side of the torso, so the torso has no arm on it.
 
 *The last drawings the five looks need; the rest is made from what you have. Use a new chat for each, but run the two wind sheets in one. The floor marks are grey on purpose.*
 
-### ▶ NEXT: 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
+### ✓ 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
 
 - **Attach:** the fire burst you approved, `ArtSource/effects/AI/_raw/fire-blast.png`
-- **Save as:** `floor-marks.png` in `ArtSource/_raw/`
+- **Save as:** `floor-marks.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1846,10 +1846,10 @@ Output: a single image, portrait 1024x1536, transparent background, every mark w
 no grid lines, no text, no numbers, no labels, no watermark, no border.
 ```
 
-### 63. Lightning (`effect/air`, round 2, 6 pieces)
+### ✓ 63. Lightning (`effect/air`, round 2, 6 pieces)
 
 - **Attach:** your approved air sheet, `ArtSource/effects/AI/_raw/air.png`
-- **Save as:** `lightning.png` in `ArtSource/_raw/`
+- **Save as:** `lightning.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1873,10 +1873,10 @@ Output: a single image, landscape 1536x1024, transparent background, every piece
 no grid lines, no text, no numbers, no labels, no watermark, no border.
 ```
 
-### 64. Wind whirl, drawn alive (`effect/air`, round 2, 8 frames)
+### ✓ 64. Wind whirl, drawn alive (`effect/air`, round 2, 8 frames)
 
 - **Attach:** (1) the fire burst you approved, `ArtSource/effects/AI/_raw/fire-blast.png`; (2) your approved air sheet, `ArtSource/effects/AI/_raw/air.png`
-- **Save as:** `air-whirl.png` in `ArtSource/_raw/`
+- **Save as:** `air-whirl.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1922,10 +1922,10 @@ Output: a single image, landscape 1536x1024, transparent background, no grid lin
 labels, no watermark, no border.
 ```
 
-### 65. Wind rush, drawn alive (`effect/air`, round 2, 8 frames)
+### ✓ 65. Wind rush, drawn alive (`effect/air`, round 2, 8 frames)
 
 - **Attach:** the whirl you approved in the step before, `air-whirl.png`
-- **Save as:** `air-rush.png` in `ArtSource/_raw/`
+- **Save as:** `air-rush.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1966,7 +1966,7 @@ labels, no watermark, no border.
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 51. Title theme (`music/title-theme`)
+### ▶ NEXT: 51. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

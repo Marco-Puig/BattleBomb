@@ -200,35 +200,66 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(target != null && target.PlayerId.Value == 1, Is.True, "The hit's target is not the guest's Player 2.");
         }
 
+        /// <summary>The same recorded cast, with the guest's Player 1 wearing each element in turn: the guest draws
+        /// that element's signature from where the host released it out to the reach the host's cast carried.</summary>
         [UnityTest]
-        public IEnumerator The_guest_draws_the_hosts_fire_line_where_the_host_cast_it()
+        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Earth", "Air")] string element)
         {
-            var line = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.LineEruptionFx>();
-            Assert.That(line, Is.Not.Null, "The guest's scene has nothing to draw a fire line with.");
-            ParticleSystem tongues = line.transform.Find("Tongues").GetComponent<ParticleSystem>();
-            var drawn = new ParticleSystem.Particle[tongues.main.maxParticles];
-            float nearest = float.MaxValue;
-            float furthest = float.MinValue;
-            int most = 0;
-            for (int guard = 0; guard < 6000 && !Finished(); guard++)
+            for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
             {
                 yield return null;
-                int alive = tongues.GetParticles(drawn);
-                most = Mathf.Max(most, alive);
-                for (int i = 0; i < alive; i++)
-                {
-                    nearest = Mathf.Min(nearest, drawn[i].position.x);
-                    furthest = Mathf.Max(furthest, drawn[i].position.x);
-                }
             }
 
-            float released = PlayerX(0, CastAt + FireLine.StartupSteps);
-            Assert.That(most, Is.GreaterThanOrEqualTo(5), "The guest never drew the host's fire line.");
-            Assert.That(nearest - released, Is.InRange(0f, 0.8f),
-                $"The guest's fire line starts {nearest - released:F2} from where the host released it.");
-            Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.8f, FireLine.ReachX + 0.3f),
-                $"The guest's fire line ends {furthest - released:F2} out; the host's hits to {FireLine.ReachX:F2}.");
+            CharacterActor caster = _driver.Characters.Ordered[0];
+            Assert.That(caster.PlayerId.Value, Is.EqualTo(0), "The guest's first player is not Player 1.");
+            Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), $"The guest drew the cast before Player 1 could wear {element}.");
+            CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, element);
+            try
+            {
+                var fx = System.Array.Find(Object.FindObjectsByType<BattleBomb.Presentation.Effects.SignatureFx>(FindObjectsInactive.Exclude),
+                    each => each.Draws(caster.Element));
+                Assert.That(fx, Is.Not.Null, $"The guest's scene has nothing to draw {element}'s signature with.");
+                var drawn = new ParticleSystem.Particle[128];
+                float nearest = float.MaxValue;
+                float furthest = float.MinValue;
+                int most = 0;
+                for (int guard = 0; guard < 6000 && !Finished(); guard++)
+                {
+                    yield return null;
+                    int standing = 0;
+                    foreach (string part in Standing[element])
+                    {
+                        int alive = fx.transform.Find(part).GetComponent<ParticleSystem>().GetParticles(drawn);
+                        standing += alive;
+                        for (int i = 0; i < alive; i++)
+                        {
+                            nearest = Mathf.Min(nearest, drawn[i].position.x);
+                            furthest = Mathf.Max(furthest, drawn[i].position.x);
+                        }
+                    }
+
+                    most = Mathf.Max(most, standing);
+                }
+
+                float released = PlayerX(0, CastAt + FireLine.StartupSteps);
+                Assert.That(most, Is.GreaterThanOrEqualTo(5), $"The guest never drew the host's cast as {element}'s signature.");
+                Assert.That(nearest - released, Is.InRange(0f, 0.8f),
+                    $"The guest's {element} signature starts {nearest - released:F2} from where the host released it.");
+                Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.6f, FireLine.ReachX + 0.3f),
+                    $"The guest's {element} signature ends {furthest - released:F2} out; the host's cast hits to {FireLine.ReachX:F2}.");
+            }
+            finally
+            {
+                Object.Destroy(worn);
+            }
         }
+
+        private static readonly Dictionary<string, string[]> Standing = new Dictionary<string, string[]>
+        {
+            ["Fire"] = new[] { "Tongues" },
+            ["Earth"] = new[] { "Rocks", "Crest", "Spire" },
+            ["Air"] = new[] { "Swooshes", "Spiral", "Crescent" },
+        };
 
         /// <summary>A guest draws what the host sends, so the dev element switch does nothing to either of its players.</summary>
         [UnityTest]
@@ -253,60 +284,6 @@ namespace BattleBomb.Tests.PlayMode
             Assert.Ignore("The dev element switch is an editor menu.");
             yield break;
 #endif
-        }
-
-        /// <summary>The same recorded cast, with the guest's Player 1 wearing Earth: the guest raises the wall from
-        /// where the host released it out to the reach the host's cast carried.</summary>
-        [UnityTest]
-        public IEnumerator The_guest_raises_an_earth_casters_wall_where_the_host_cast_it()
-        {
-            var wall = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.RockWallFx>();
-            Assert.That(wall, Is.Not.Null, "The guest's scene has nothing to draw Earth's wall with.");
-            for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
-            {
-                yield return null;
-            }
-
-            CharacterActor caster = _driver.Characters.Ordered[0];
-            Assert.That(caster.PlayerId.Value, Is.EqualTo(0), "The guest's first player is not Player 1.");
-            Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), "The guest drew the cast before Player 1 could wear Earth.");
-            CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, "Earth");
-            try
-            {
-                var parts = new[] { "Rocks", "Crest", "Spire" };
-                var drawn = new ParticleSystem.Particle[64];
-                float nearest = float.MaxValue;
-                float furthest = float.MinValue;
-                int most = 0;
-                for (int guard = 0; guard < 6000 && !Finished(); guard++)
-                {
-                    yield return null;
-                    int standing = 0;
-                    foreach (string part in parts)
-                    {
-                        int alive = wall.transform.Find(part).GetComponent<ParticleSystem>().GetParticles(drawn);
-                        standing += alive;
-                        for (int i = 0; i < alive; i++)
-                        {
-                            nearest = Mathf.Min(nearest, drawn[i].position.x);
-                            furthest = Mathf.Max(furthest, drawn[i].position.x);
-                        }
-                    }
-
-                    most = Mathf.Max(most, standing);
-                }
-
-                float released = PlayerX(0, CastAt + FireLine.StartupSteps);
-                Assert.That(most, Is.GreaterThanOrEqualTo(5), "The guest never raised the host's earth wall.");
-                Assert.That(nearest - released, Is.InRange(0f, 1f),
-                    $"The guest's wall starts {nearest - released:F2} from where the host released it.");
-                Assert.That(furthest - released, Is.InRange(FireLine.ReachX - 0.6f, FireLine.ReachX + 0.3f),
-                    $"The guest's wall ends {furthest - released:F2} out; the host's cast hits to {FireLine.ReachX:F2}.");
-            }
-            finally
-            {
-                Object.Destroy(worn);
-            }
         }
 
         [UnityTest]

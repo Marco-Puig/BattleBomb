@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using BattleBomb.Core.Combat;
-using BattleBomb.Gameplay.Data;
 using UnityEngine;
 
 namespace BattleBomb.Presentation.Effects
@@ -16,10 +14,6 @@ namespace BattleBomb.Presentation.Effects
     [DisallowMultipleComponent]
     public sealed class RockWallFx : SignatureFx
     {
-        [Tooltip("The element whose signature this draws.")]
-        [SerializeField] private ElementDefinition _element;
-
-        [SerializeField] private ParticleSystem _burst;
         [SerializeField] private ParticleSystem _rocks;
         [SerializeField] private ParticleSystem _crest;
         [SerializeField] private ParticleSystem _spire;
@@ -65,12 +59,6 @@ namespace BattleBomb.Presentation.Effects
         [Tooltip("How far each rock may stray from its even place, along the wall and across it.")]
         [SerializeField] private Vector2 _scatter = new Vector2(0.08f, 0.1f);
 
-        [Tooltip("Where the hand is against the caster's feet, facing right.")]
-        [SerializeField] private Vector3 _hand = new Vector3(0.35f, 0.9f, -0.3f);
-
-        [Tooltip("How far toward the camera the wall is drawn, so it reads over the cards it hits.")]
-        [SerializeField] private float _forward = 0.3f;
-
         private readonly List<Rock> _standing = new List<Rock>();
 
         private struct Rock
@@ -85,17 +73,10 @@ namespace BattleBomb.Presentation.Effects
             public bool Risen;
         }
 
-        public override bool Draws(ElementId element) => _element != null && _element.Id == element;
-
         public override void Play(Vector3 feet, float facing, float reach)
         {
             float now = Time.time;
-            _burst.Emit(new ParticleSystem.EmitParams
-            {
-                position = feet + new Vector3(facing * _hand.x, _hand.y, _hand.z),
-                velocity = new Vector3(facing * 0.8f, 0f, 0f),
-                applyShapeToPosition = false,
-            }, 1);
+            Burst(feet, facing);
 
             float crest = Mathf.Max(_inset, reach - _crestInset.x);
             float lastRock = Mathf.Max(_inset, crest - 0.2f);
@@ -124,7 +105,7 @@ namespace BattleBomb.Presentation.Effects
             _standing.Add(new Rock
             {
                 System = system,
-                At = feet + new Vector3(facing * along, 0f, across - _forward),
+                At = Ahead(feet, facing, along, 0f, across),
                 Facing = facing,
                 Size = size,
                 Lean = lean,

@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using BattleBomb.Core.Combat;
-using BattleBomb.Gameplay.Data;
 using UnityEngine;
 
 namespace BattleBomb.Presentation.Effects
@@ -16,13 +14,9 @@ namespace BattleBomb.Presentation.Effects
     [DisallowMultipleComponent]
     public sealed class LineEruptionFx : SignatureFx
     {
-        [Tooltip("The element whose signature line this draws.")]
-        [SerializeField] private ElementDefinition _element;
-
         [SerializeField] private ParticleSystem _beds;
         [SerializeField] private ParticleSystem _tongues;
         [SerializeField] private ParticleSystem _embers;
-        [SerializeField] private ParticleSystem _burst;
 
         [Tooltip("Flames along one line.")]
         [SerializeField] private int _count = 7;
@@ -45,12 +39,6 @@ namespace BattleBomb.Presentation.Effects
         [Tooltip("Embers a flame leaves as it dies down.")]
         [SerializeField] private int _embersAtDeath = 3;
 
-        [Tooltip("Where the hand is against the caster's feet, facing right.")]
-        [SerializeField] private Vector3 _hand = new Vector3(0.35f, 0.9f, -0.3f);
-
-        [Tooltip("How far toward the camera the line is drawn, so it reads over the cards it hits.")]
-        [SerializeField] private float _forward = 0.3f;
-
         private readonly List<Flame> _flames = new List<Flame>();
 
         private struct Flame
@@ -63,21 +51,10 @@ namespace BattleBomb.Presentation.Effects
             public float NextEmber;
         }
 
-        public override bool Draws(ElementId element) => _element != null && _element.Id == element;
-
-        /// <summary>Starts a line at a caster's feet, running <paramref name="reach"/> units their way.</summary>
         public override void Play(Vector3 feet, float facing, float reach)
         {
             float now = Time.time;
-            if (_burst != null)
-            {
-                _burst.Emit(new ParticleSystem.EmitParams
-                {
-                    position = feet + new Vector3(facing * _hand.x, _hand.y, _hand.z),
-                    velocity = new Vector3(facing * 0.8f, 0f, 0f),
-                    applyShapeToPosition = false,
-                }, 1);
-            }
+            Burst(feet, facing);
 
             float span = Mathf.Max(0f, reach - 2f * _inset);
             for (int i = 0; i < _count; i++)
@@ -87,7 +64,7 @@ namespace BattleBomb.Presentation.Effects
                 float across = Random.Range(-_scatter.y, _scatter.y);
                 _flames.Add(new Flame
                 {
-                    At = feet + new Vector3(facing * along, 0f, across - _forward),
+                    At = Ahead(feet, facing, along, 0f, across),
                     Facing = facing,
                     Due = now + _runSeconds * t,
                     Life = Random.Range(_burns.x, _burns.y),

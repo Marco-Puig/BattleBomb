@@ -1002,16 +1002,27 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust()
+        public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust() => CastBothWays("Earth", CastAndCheckEarthWall);
+
+        [UnityTest]
+        public IEnumerator Airs_gust_sweeps_out_to_the_reach_and_lifts_skyward() => CastBothWays("Air", CastAndCheckAirGust);
+
+        /// <summary>The host casts wearing <paramref name="element"/> facing right, then the guest's body turns and
+        /// casts it facing left; <paramref name="check"/> watches each cast.</summary>
+        private IEnumerator CastBothWays(string element, System.Func<CharacterActor, System.Action, System.Action, IEnumerator> check)
         {
             yield return Steps(4);
-            var made = new List<CharacterDefinition> { Wear(_host, "Earth"), Wear(_guestBody, "Earth") };
+            var made = new List<CharacterDefinition> { Wear(_host, element), Wear(_guestBody, element) };
             try
             {
-                yield return CastAndCheckEarthWall(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Magic),
-                    () => _hostInput.Release());
-                yield return CastAndCheckEarthWall(_guestBody, () => _guest.Held = CommandButtons.Magic,
-                    () => _guest.Held = CommandButtons.None);
+                yield return check(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Magic), () => _hostInput.Release());
+                _guest.Move = Vector2.left;
+                yield return Steps(8);
+                _guest.Move = Vector2.zero;
+                yield return Steps(4);
+                Assert.That(_guestBody.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Left),
+                    "The guest's body never turned to cast the other way.");
+                yield return check(_guestBody, () => _guest.Held = CommandButtons.Magic, () => _guest.Held = CommandButtons.None);
             }
             finally
             {
@@ -1022,31 +1033,62 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
+        /// <summary>One drawn piece of a signature, from the frame it appears to the frame it goes: where it first is
+        /// along the caster's way, across the lane and above their feet, and its drawn height first, at most and last.</summary>
         private sealed class Piece
         {
             public float Born;
             public float Gone;
             public float Forward;
+            public float Furthest;
             public float Depth;
             public float Floor;
+            public float Height;
             public float Size;
+            public float Width;
             public float First;
             public float Most;
             public float Last;
         }
 
-        /// <summary>One player casts Earth's wall, checked beat by beat: chips burst from the hand; rocks erupt out of
-        /// the floor from the caster out to the cast's reach, growing toward it, up to a crest of pillars taller than
-        /// any rock, with smaller rocks fanned out in front; pebbles are kicked up and fall; then every piece
-        /// crumbles back into the floor, and pale dust lingers after the wall is gone.</summary>
-        private IEnumerator CastAndCheckEarthWall(CharacterActor player, System.Action press, System.Action release)
+        /// <summary>What one signature cast drew.</summary>
+        private sealed class Cast
         {
-            int id = player.PlayerId.Value;
+            public int Id;
+            public float Reach;
+            public int Kicked;
+            public int Falling;
+            public int MostLingering;
+            public bool Lingered;
+            public readonly Dictionary<string, Dictionary<uint, Piece>> Pieces = new Dictionary<string, Dictionary<uint, Piece>>();
+            public readonly List<string> Wrong = new List<string>();
+
+            public List<Piece> Of(params string[] names)
+            {
+                var all = new List<Piece>();
+                foreach (string name in names)
+                {
+                    all.AddRange(Pieces[name].Values);
+                }
+
+                return all;
+            }
+        }
+
+        /// <summary>One player casts their signature, watched until all of it has gone: every <paramref name="tracked"/>
+        /// piece as it moves and grows; the <paramref name="debris"/> kicked up within <paramref name="kickedWithin"/>
+        /// seconds and how much of it ever falls; whether <paramref name="lingers"/> stays after the tracked pieces have
+        /// gone. Every signature must burst from the hand, draw no placeholder box and leave nothing behind.</summary>
+        private IEnumerator WatchSignature(Cast cast, CharacterActor player, System.Action press, System.Action release,
+            string[] tracked, string debris, float kickedWithin, string lingers)
+        {
+            int id = cast.Id = player.PlayerId.Value;
             var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
             Assert.That(tells, Is.Not.Null, "The scene has no cast tells.");
-            var wall = tells.GetComponentInChildren<BattleBomb.Presentation.Effects.RockWallFx>();
-            Assert.That(wall != null && wall.Draws(player.Element), Is.True, $"Nothing draws Player {id}'s earth wall.");
-            foreach (ParticleSystem part in wall.GetComponentsInChildren<ParticleSystem>())
+            var fx = System.Array.Find(tells.GetComponentsInChildren<BattleBomb.Presentation.Effects.SignatureFx>(),
+                each => each.Draws(player.Element));
+            Assert.That(fx, Is.Not.Null, $"Nothing draws Player {id}'s signature cast.");
+            foreach (ParticleSystem part in fx.GetComponentsInChildren<ParticleSystem>())
             {
                 part.Clear();
             }
@@ -1056,68 +1098,62 @@ namespace BattleBomb.Tests.PlayMode
                 $"Player {id}'s cast was never released");
             release();
             float released = Time.time;
-            float reach = player.CurrentCastTuning.ReachX;
+            cast.Reach = player.CurrentCastTuning.ReachX;
             Vector3 feet = player.Position;
             float facing = player.Facing == BattleBomb.Core.Movement.Facing.Left ? -1f : 1f;
-            string[] standing = { "Rocks", "Crest", "Spire", "SideRocks" };
-            var pieces = new Dictionary<string, Dictionary<uint, Piece>>();
-            foreach (string name in standing)
+            foreach (string name in tracked)
             {
-                pieces[name] = new Dictionary<uint, Piece>();
+                cast.Pieces[name] = new Dictionary<uint, Piece>();
             }
 
-            ParticleSystem pebbles = Part(wall, "Pebbles");
-            ParticleSystem dust = Part(wall, "Dust");
-            ParticleSystem burst = Part(wall, "Burst");
-            int kicked = 0;
-            int falling = 0;
-            int mostDust = 0;
-            bool lingered = false;
             bool burstInHand = false;
             for (int guard = 0; guard < LoadFrameCeiling && Time.time - released < 2.5f; guard++)
             {
                 yield return null;
-                float now = Time.time;
-                float since = now - released;
-                int up = 0;
-                foreach (string name in standing)
+                float since = Time.time - released;
+                int drawn = 0;
+                foreach (string name in tracked)
                 {
-                    ParticleSystem system = Part(wall, name);
-                    foreach (ParticleSystem.Particle drawn in Alive(system))
+                    ParticleSystem system = Part(fx, name);
+                    foreach (ParticleSystem.Particle particle in Alive(system))
                     {
-                        up++;
-                        float height = drawn.GetCurrentSize3D(system).y;
-                        if (!pieces[name].TryGetValue(drawn.randomSeed, out Piece piece))
+                        drawn++;
+                        float forward = (particle.position.x - feet.x) * facing;
+                        float size = particle.GetCurrentSize3D(system).y;
+                        if (!cast.Pieces[name].TryGetValue(particle.randomSeed, out Piece piece))
                         {
-                            piece = new Piece
+                            piece = cast.Pieces[name][particle.randomSeed] = new Piece
                             {
                                 Born = since,
-                                Forward = (drawn.position.x - feet.x) * facing,
-                                Depth = drawn.position.z - feet.z,
-                                Floor = drawn.position.y - feet.y,
-                                Size = drawn.startSize,
-                                First = height,
+                                Forward = forward,
+                                Furthest = forward,
+                                Depth = particle.position.z - feet.z,
+                                Floor = particle.position.y - feet.y,
+                                Size = particle.startSize,
+                                Width = particle.startSize3D.x * facing,
+                                First = size,
                             };
-                            pieces[name][drawn.randomSeed] = piece;
                         }
 
                         piece.Gone = since;
-                        piece.Most = Mathf.Max(piece.Most, height);
-                        piece.Last = height;
+                        piece.Furthest = Mathf.Max(piece.Furthest, forward);
+                        piece.Height = particle.position.y - feet.y;
+                        piece.Most = Mathf.Max(piece.Most, size);
+                        piece.Last = size;
                     }
                 }
 
-                List<ParticleSystem.Particle> thrown = Alive(pebbles);
-                if (since < 0.35f)
+                List<ParticleSystem.Particle> thrown = Alive(Part(fx, debris));
+                if (since < kickedWithin)
                 {
-                    kicked = Mathf.Max(kicked, thrown.Count);
+                    cast.Kicked = Mathf.Max(cast.Kicked, thrown.Count);
                 }
 
-                falling = Mathf.Max(falling, thrown.FindAll(pebble => pebble.totalVelocity.y < 0f).Count);
-                int puffs = dust.particleCount;
-                mostDust = Mathf.Max(mostDust, puffs);
-                lingered |= up == 0 && pieces["Rocks"].Count > 0 && puffs > 0;
-                foreach (ParticleSystem.Particle flash in Alive(burst))
+                cast.Falling = Mathf.Max(cast.Falling, thrown.FindAll(each => each.totalVelocity.y < 0f).Count);
+                int left = Part(fx, lingers).particleCount;
+                cast.MostLingering = Mathf.Max(cast.MostLingering, left);
+                cast.Lingered |= drawn == 0 && cast.Pieces[tracked[0]].Count > 0 && left > 0;
+                foreach (ParticleSystem.Particle flash in Alive(Part(fx, "Burst")))
                 {
                     float above = flash.position.y - feet.y;
                     float ahead = (flash.position.x - feet.x) * facing;
@@ -1125,22 +1161,46 @@ namespace BattleBomb.Tests.PlayMode
                 }
             }
 
-            var wrong = new List<string>();
             if (tells.GetComponentsInChildren<MeshRenderer>().Length > 0)
             {
-                wrong.Add($"Player {id}'s earth wall was drawn as the placeholder box as well.");
+                cast.Wrong.Add($"Player {id}'s {fx.name} was drawn as the placeholder box as well.");
             }
 
-            var rocks = new List<Piece>(pieces["Rocks"].Values);
-            var crest = new List<Piece>(pieces["Crest"].Values);
-            crest.AddRange(pieces["Spire"].Values);
-            var sides = new List<Piece>(pieces["SideRocks"].Values);
-            var wallPieces = new List<Piece>(rocks);
-            wallPieces.AddRange(crest);
-            if (rocks.Count < 4 || pieces["Crest"].Count < 1 || pieces["Spire"].Count < 1 || sides.Count < 2)
+            if (!burstInHand)
             {
-                wrong.Add($"Player {id}'s wall stood {rocks.Count} rocks, {pieces["Crest"].Count} crest, "
-                    + $"{pieces["Spire"].Count} spire and {sides.Count} side rocks.");
+                cast.Wrong.Add($"Nothing burst from Player {id}'s hand as their {fx.name} left it.");
+            }
+
+            foreach (ParticleSystem part in fx.GetComponentsInChildren<ParticleSystem>())
+            {
+                if (part.particleCount > 0)
+                {
+                    cast.Wrong.Add($"Player {id}'s {fx.name} left {part.name} behind for good.");
+                }
+            }
+        }
+
+        /// <summary>One player casts Earth's wall, checked beat by beat: chips burst from the hand; rocks erupt out of
+        /// the floor from the caster out to the cast's reach, growing toward it, up to a crest of pillars taller than
+        /// any rock, with smaller rocks fanned out in front; pebbles are kicked up and fall; then every piece
+        /// crumbles back into the floor, and pale dust lingers after the wall is gone.</summary>
+        private IEnumerator CastAndCheckEarthWall(CharacterActor player, System.Action press, System.Action release)
+        {
+            var cast = new Cast();
+            yield return WatchSignature(cast, player, press, release, new[] { "Rocks", "Crest", "Spire", "SideRocks" },
+                "Pebbles", 0.35f, "Dust");
+            int id = cast.Id;
+            float reach = cast.Reach;
+            List<string> wrong = cast.Wrong;
+            List<Piece> rocks = cast.Of("Rocks");
+            List<Piece> crest = cast.Of("Crest", "Spire");
+            List<Piece> sides = cast.Of("SideRocks");
+            List<Piece> wallPieces = cast.Of("Rocks", "Crest", "Spire");
+            int crests = cast.Pieces["Crest"].Count;
+            int spires = cast.Pieces["Spire"].Count;
+            if (rocks.Count < 4 || crests < 1 || spires < 1 || sides.Count < 2)
+            {
+                wrong.Add($"Player {id}'s wall stood {rocks.Count} rocks, {crests} crest, {spires} spire and {sides.Count} side rocks.");
             }
             else
             {
@@ -1214,32 +1274,128 @@ namespace BattleBomb.Tests.PlayMode
                 }
             }
 
-            if (kicked < 4)
+            if (cast.Kicked < 4)
             {
-                wrong.Add($"Player {id}'s wall kicked up only {kicked} pebbles as it rose.");
+                wrong.Add($"Player {id}'s wall kicked up only {cast.Kicked} pebbles as it rose.");
             }
 
-            if (falling < 3)
+            if (cast.Falling < 3)
             {
-                wrong.Add($"At most {falling} of Player {id}'s pebbles were ever falling.");
+                wrong.Add($"At most {cast.Falling} of Player {id}'s pebbles were ever falling.");
             }
 
-            if (mostDust < 4 || !lingered)
+            if (cast.MostLingering < 4 || !cast.Lingered)
             {
-                wrong.Add($"Player {id}'s wall raised {mostDust} dust puffs at most, and {(lingered ? "some" : "none")} lingered after it.");
+                wrong.Add($"Player {id}'s wall raised {cast.MostLingering} dust puffs at most, and {(cast.Lingered ? "some" : "none")} lingered after it.");
             }
 
-            if (!burstInHand)
-            {
-                wrong.Add($"Nothing burst from Player {id}'s hand as the earth left it.");
-            }
+            Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
+            yield return Steps(30);
+        }
 
-            foreach (ParticleSystem part in wall.GetComponentsInChildren<ParticleSystem>())
+        /// <summary>One player casts Air's gust, checked beat by beat: wind bursts from the hand; swooshes set off from
+        /// the caster within a beat and sweep out along the lane to the cast's reach, each later one bigger, curling up
+        /// as they go; speed lines streak past in front; at the reach a spiral and a crescent rise skyward; leaves are
+        /// kicked up and flutter down after the gust has gone. Every piece is drawn facing the caster's way.</summary>
+        private IEnumerator CastAndCheckAirGust(CharacterActor player, System.Action press, System.Action release)
+        {
+            var cast = new Cast();
+            string[] tracked = { "Swooshes", "Lines", "Spiral", "Crescent" };
+            yield return WatchSignature(cast, player, press, release, tracked, "Leaves", 0.4f, "Leaves");
+            int id = cast.Id;
+            float reach = cast.Reach;
+            List<string> wrong = cast.Wrong;
+            foreach (string name in tracked)
             {
-                if (part.particleCount > 0)
+                if (cast.Of(name).Exists(piece => piece.Width < 0f))
                 {
-                    wrong.Add($"Player {id}'s wall left {part.name} behind for good.");
+                    wrong.Add($"Player {id}'s {name} were drawn facing away from their cast.");
                 }
+            }
+
+            List<Piece> swooshes = cast.Of("Swooshes");
+            List<Piece> lift = cast.Of("Spiral", "Crescent");
+            List<Piece> lines = cast.Of("Lines");
+            int spirals = cast.Pieces["Spiral"].Count;
+            int crescents = cast.Pieces["Crescent"].Count;
+            if (swooshes.Count < 4 || spirals < 1 || crescents < 1 || lines.Count < 2)
+            {
+                wrong.Add($"Player {id}'s gust blew {swooshes.Count} swooshes, {lines.Count} speed lines, {spirals} spiral and {crescents} crescent.");
+            }
+            else
+            {
+                swooshes.Sort((a, b) => a.Born.CompareTo(b.Born));
+                float nearest = float.MaxValue;
+                float furthest = float.MinValue;
+                foreach (Piece swoosh in swooshes)
+                {
+                    nearest = Mathf.Min(nearest, swoosh.Forward);
+                    furthest = Mathf.Max(furthest, swoosh.Furthest);
+                    if (swoosh.Furthest - swoosh.Forward < 0.5f)
+                    {
+                        wrong.Add($"Player {id}'s swoosh moved {swoosh.Furthest - swoosh.Forward:F2} forward: it did not sweep.");
+                    }
+
+                    if (swoosh.Height < swoosh.Floor + 0.1f)
+                    {
+                        wrong.Add($"Player {id}'s swoosh went from {swoosh.Floor:F2} to {swoosh.Height:F2} high: it did not curl up.");
+                    }
+                }
+
+                if (nearest < 0f || nearest > 1f)
+                {
+                    wrong.Add($"Player {id}'s gust set off {nearest:F2} ahead of them, not from their hand.");
+                }
+
+                if (swooshes[swooshes.Count - 1].Born > 0.15f)
+                {
+                    wrong.Add($"Player {id}'s last swoosh set off {swooshes[swooshes.Count - 1].Born:F2} s after the cast, not at once.");
+                }
+
+                if (furthest < reach - 0.6f || furthest > reach + 0.3f)
+                {
+                    wrong.Add($"Player {id}'s gust sweeps {furthest:F2} out; their cast hits to {reach:F2}.");
+                }
+
+                if (Mathf.Abs(swooshes[swooshes.Count - 1].Width) < 1.3f * Mathf.Abs(swooshes[0].Width))
+                {
+                    wrong.Add($"Player {id}'s swooshes do not grow: {Mathf.Abs(swooshes[0].Width):F2} first, "
+                        + $"{Mathf.Abs(swooshes[swooshes.Count - 1].Width):F2} last.");
+                }
+
+                foreach (Piece rising in lift)
+                {
+                    if (rising.Forward < reach - 0.8f || rising.Forward > reach + 0.3f)
+                    {
+                        wrong.Add($"Player {id}'s lift rose {rising.Forward:F2} out; their cast hits to {reach:F2}.");
+                    }
+
+                    if (rising.Height < rising.Floor + 0.4f)
+                    {
+                        wrong.Add($"Player {id}'s lift went from {rising.Floor:F2} to {rising.Height:F2} high: it did not rise skyward.");
+                    }
+                }
+
+                float lane = swooshes[0].Depth;
+                if (lines.FindAll(line => line.Depth < lane - 0.1f && line.Furthest - line.Forward > 0.8f).Count < 2)
+                {
+                    wrong.Add($"Player {id}'s speed lines did not streak past in front of the gust.");
+                }
+            }
+
+            if (cast.Kicked < 4)
+            {
+                wrong.Add($"Player {id}'s gust kicked up only {cast.Kicked} leaves.");
+            }
+
+            if (cast.Falling < 3)
+            {
+                wrong.Add($"At most {cast.Falling} of Player {id}'s leaves were ever falling.");
+            }
+
+            if (!cast.Lingered)
+            {
+                wrong.Add($"No leaves of Player {id}'s gust lingered after it.");
             }
 
             Assert.That(wrong, Is.Empty, string.Join(" ", wrong));

@@ -200,7 +200,34 @@ DONE's paths, red-first, two players, tavern shots at the game camera:
     alone, the store's file is byte-identical after a save, P1 back to Fire) and GuestReplicaSmokeTests.On_a_guest_the_dev_
     element_switch_does_nothing; red "no menu named ...". Both shown to bite: without the hold the file gains _elementId 3,
     without the guest skip the guest's own player turns Earth. EditMode 914/914, PlayMode 158/158. Backup
-    drafts/overnight-2026-12-04/P5-dev-switch. **DONE sent.** Next: Air, plan in scratchpad p5/air-plan.md.
+    drafts/overnight-2026-12-04/P5-dev-switch. **Dev switch COMMITTED (9805933).**
+  - **Air, the gust:** AirGustFx (a third SignatureFx) on AirGust.prefab under Cast Tells, mapped to Air.asset as data. On release:
+    a spark burst at the hand and 3 speed lines streaking past (behind the caster's depth); 4 swooshes (air-swooshes__strip, swoosh-a/c,
+    jittered) set off from 0.6 u within 0.09 s and sweep to rests spread from 1.2 u to the reach, slowing on a speed curve and rising
+    as they go, curling, growing wide, then stretching long and thin as they fade; each kicks a leaf. At the reach the gust lifts:
+    a spiral and a crescent (swoosh-b) rise skyward with 3 leaves that flutter down after (drag, slow tumble). Facing is drawn by
+    mirroring: a left-facing caster's pieces get a negative startSize3D.x (verified in play mode). CastFxBuilder.BuildAirGust (also in
+    Rebuild cast effects). Tuned after one look: moved off the caster (start 0.35 -> 0.6), swooshes and leaves larger. Red-first:
+    Airs_gust_sweeps_out_to_the_reach_and_lifts_skyward (host right, guest body left; red "Nothing draws Player 0's air gust"; shown
+    to bite: unmirrored swooshes fail "drawn facing away from their cast") and the guest replica's The_guest_sweeps_an_air_casters_
+    gust_where_the_host_cast_it (shown to bite: with Earth worn it fails "never blew", 0 pieces). Frames docs/art/pilot/p5-air-01..08
+    (0.00-0.90 s, captured with the dev switch) and p5-air-sheet. EditMode 914/914, PlayMode 160/160. First DONE withdrawn: the
+    orchestrator's reuse rules (no copies, Part 0, <=450 changed .cs lines, tests <= code, no drafts backups) arrived as it went.
+  - **Air Part 0.** Exists: SignatureFx (abstract Draws/Play); LineEruptionFx and RockWallFx each declare _element+Draws, _burst
+    and its emit from the hand, _hand, _forward and the feet+(facing*along, up, across-_forward) placement, and each keeps its own
+    list of pieces due in Update; Build{Fire,Ice,Earth} each repeat the preview-scene/save boilerplate; CastAndCheckEarthWall and the
+    Fire and Earth guest tests are the shapes Air copied. Reuse/merge: SignatureFx takes _element+Draws, _burst+Burst(), _hand,
+    _forward+Ahead() and Later() (emit after a delay); Fire and Earth drop their copies; Air uses them and keeps no list of its own.
+    CastFxBuilder gets one Save<T>() for the boilerplate, used by all four. Tests: one WatchSignature() and CastBothWays() shared by
+    Earth and Air (Earth gains a left-facing cast); Fire, Earth and Air guest tests become one test over [Values]. Delete: Air's
+    Gust/Queue/Update, the copies above, the two old guest tests. Expected net: Effects about +120, Editor/Art about +70,
+    Tests/PlayMode about -30. Left for the sweep: Fire's host test helper, SpikeWaveFx, Rock's and Line's piece lists.
+  - **Air, built to Part 0:** as planned. Later() is a coroutine, so it works under Rock's and Line's own Updates. Rebuilding with
+    Save<T> left IceWave and every material byte-identical; FireLine and EarthWall only reorder the four fields now on the base
+    (same values). Bites: unmirrored swooshes fail "Player 1's Swooshes were drawn facing away"; Ahead at a quarter of its
+    distance fails all three guest cases ("ends 0.67/0.73/2.35 out") and the Air host test. Net vs HEAD: Effects +126 (174/-48),
+    Characters 0, Editor/Art +61 (165/-104), Tests/PlayMode +133 (279/-146): +320 net, 619 added, 299 removed. Frames re-captured.
+    EditMode 914/914, PlayMode 160/160. **DONE sent**, line count put to the orchestrator.
 On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then resume the queue above.
 *(History below this line is the night's working notes, kept for reference.)*
 - **N4b is drafted** (`...\drafts\N4b\apply_n4b.py`, APPLY.md §N4b): the barkeep's 19 parts on the template body,

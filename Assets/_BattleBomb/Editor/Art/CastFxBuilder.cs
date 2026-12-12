@@ -11,11 +11,11 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Builds the signature casts' effects: Fire's line (tavern pilot N7), a burst at the hand, flame
-    /// beds and tongues that rise along it and burn, and embers that rise from them; Ice's wave
-    /// (N8), spikes, side spikes, the cluster, pale cracks, chunks, shards, frost, snow and sparkles;
-    /// and Earth's wall (P5), chips at the hand, rocks, the crest and spire, side rocks, pebbles and dust.
-    /// Almost all are drawn with the living-sprite shader (playtest P4), which keeps them moving on
+    /// Builds the signature casts' effects: Fire's line, a burst at the hand, flame beds and tongues that
+    /// rise along it and burn, and embers that rise from them; Ice's wave, spikes, side spikes, the cluster,
+    /// pale cracks, chunks, shards, frost, snow and sparkles; Earth's wall, chips at the hand, rocks, the crest
+    /// and spire, side rocks, pebbles and dust; and Air's gust, sparks at the hand, swooshes, speed lines,
+    /// the spiral and crescent of its lift, and leaves. Almost all are drawn with the living-sprite shader, which keeps them moving on
     /// the GPU alone: a flame cycles its three drawings and sways, a spike or a rock shakes as it lands, a
     /// crack spreads from its middle, a shard or a pebble tumbles, snow and dust drift. Every system only ever emits when told,
     /// in world space, so one instance of each under the Gameplay scene's cast tells draws every caster's.
@@ -35,95 +35,51 @@ namespace BattleBomb.Editor.Art
         private const string Earth = "Assets/_BattleBomb/Art/effects/earth/AI/";
         private const string EarthElement = "Assets/_BattleBomb/Data/Elements/Earth.asset";
         private const string RockStripPath = MaterialFolder + "/earth-rocks__strip.png";
+        public const string AirGustPath = "Assets/_BattleBomb/Prefabs/Effects/AirGust.prefab";
+        private const string Air = "Assets/_BattleBomb/Art/effects/air/AI/";
+        private const string AirElement = "Assets/_BattleBomb/Data/Elements/Air.asset";
+        private const string SwooshStripPath = MaterialFolder + "/air-swooshes__strip.png";
 
         [MenuItem("BattleBomb/Art/Rebuild cast effects")]
-        private static void Rebuild() => Debug.Log(BuildFireLine() + "; " + BuildIceWave() + "; " + BuildEarthWall());
+        private static void Rebuild() =>
+            Debug.Log(BuildFireLine() + "; " + BuildIceWave() + "; " + BuildEarthWall() + "; " + BuildAirGust());
 
-        public static string BuildFireLine()
+        public static string BuildFireLine() => Save<LineEruptionFx>("Fire's line", FireLinePath, FireElement, (root, fx) =>
         {
-            AssetDatabase.Refresh();
-            RoomKitBuilder.EnsureFolder(MaterialFolder);
-            Material bed = Living("fire-bed", Art(Fire + "fire-flame-tongue-c__ai_v1.png"),
-                rate: new Vector2(8f, 12f), flip: true, sway: new Vector4(0.04f, 0.8f, 1.2f, 1f), jitter: new Vector2(0.06f, 2f));
-            Material tongue = Living("fire-tongue", TongueStrip(), frames: 3f,
-                rate: new Vector2(12.5f, 20f), flip: true, sway: new Vector4(0.07f, 1.2f, 2.2f, 1f), jitter: new Vector2(0.08f, 2.5f));
-            Material ember = Living("fire-ember", Art(Fire + "fire-ember__ai_v1.png"),
-                sway: new Vector4(0.08f, 0f, 1.1f, 0f), tumble: 1.2f);
-            Material burst = Living("fire-burst", Art(Fire + "fire-flame-burst__ai_v1.png"),
-                rate: new Vector2(14f, 14f), flip: true, jitter: new Vector2(0.1f, 4f));
+            fx.FindProperty("_beds").objectReferenceValue = Beds(root, Living("fire-bed",
+                Art(Fire + "fire-flame-tongue-c__ai_v1.png"), rate: new Vector2(8f, 12f), flip: true,
+                sway: new Vector4(0.04f, 0.8f, 1.2f, 1f), jitter: new Vector2(0.06f, 2f)));
+            fx.FindProperty("_tongues").objectReferenceValue = Tongues(root, Living("fire-tongue", TongueStrip(), frames: 3f,
+                rate: new Vector2(12.5f, 20f), flip: true, sway: new Vector4(0.07f, 1.2f, 2.2f, 1f), jitter: new Vector2(0.08f, 2.5f)));
+            fx.FindProperty("_embers").objectReferenceValue = Embers(root, Living("fire-ember", Art(Fire + "fire-ember__ai_v1.png"),
+                sway: new Vector4(0.08f, 0f, 1.1f, 0f), tumble: 1.2f));
+            fx.FindProperty("_burst").objectReferenceValue = Burst(root, Living("fire-burst",
+                Art(Fire + "fire-flame-burst__ai_v1.png"), rate: new Vector2(14f, 14f), flip: true, jitter: new Vector2(0.1f, 4f)));
+        });
 
-            Scene stage = EditorSceneManager.NewPreviewScene();
-            try
-            {
-                var root = new GameObject("FireLine");
-                SceneManager.MoveGameObjectToScene(root, stage);
-                ParticleSystem beds = Beds(root.transform, bed);
-                ParticleSystem tongues = Tongues(root.transform, tongue);
-                ParticleSystem embers = Embers(root.transform, ember);
-                ParticleSystem bursts = Burst(root.transform, burst);
-
-                var fx = new SerializedObject(root.AddComponent<LineEruptionFx>());
-                fx.FindProperty("_element").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ElementDefinition>(FireElement);
-                fx.FindProperty("_beds").objectReferenceValue = beds;
-                fx.FindProperty("_tongues").objectReferenceValue = tongues;
-                fx.FindProperty("_embers").objectReferenceValue = embers;
-                fx.FindProperty("_burst").objectReferenceValue = bursts;
-                fx.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(root, FireLinePath, out bool saved);
-                AssetDatabase.SaveAssets();
-                return saved ? $"Fire's line -> {FireLinePath}" : $"FAILED to save {FireLinePath}";
-            }
-            finally
-            {
-                EditorSceneManager.ClosePreviewScene(stage);
-            }
-        }
-
-        public static string BuildIceWave()
+        public static string BuildIceWave() => Save<SpikeWaveFx>("Ice's wave", IceWavePath, IceElement, (root, fx) =>
         {
-            AssetDatabase.Refresh();
-            RoomKitBuilder.EnsureFolder(MaterialFolder);
-            Scene stage = EditorSceneManager.NewPreviewScene();
-            try
-            {
-                var root = new GameObject("IceWave");
-                SceneManager.MoveGameObjectToScene(root, stage);
-                var fx = new SerializedObject(root.AddComponent<SpikeWaveFx>());
-                fx.FindProperty("_element").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ElementDefinition>(IceElement);
-                fx.FindProperty("_cracks").objectReferenceValue = Cracks(root.transform,
-                    Living("ice-crack", Art(Ice + "ice-floor-crack__ai_v1.png"), reveal: 0.25f));
-                fx.FindProperty("_spikes").objectReferenceValue = Spikes(root.transform, "Spikes",
-                    Living("ice-spike", Art(Ice + "ice-spike-a__ai_v1.png"), shake: new Vector3(0.035f, 22f, 0.35f)), 0.65f, true);
-                fx.FindProperty("_sideSpikes").objectReferenceValue = Spikes(root.transform, "SideSpikes",
-                    Living("ice-side-spike", Art(Ice + "ice-spike-b__ai_v1.png"), shake: new Vector3(0.03f, 24f, 0.45f)), 0.55f, false);
-                fx.FindProperty("_cluster").objectReferenceValue = Cluster(root.transform,
-                    Living("ice-cluster", Art(Ice + "ice-spike-cluster__ai_v1.png"), shake: new Vector3(0.05f, 18f, 0.3f)));
-                fx.FindProperty("_chunks").objectReferenceValue = Debris(root.transform, "Chunks",
-                    Living("ice-chunk", Art(Ice + "ice-ice-chunk__ai_v1.png"), tumble: 1.2f), new Vector2(0.55f, 0.8f), 2f);
-                fx.FindProperty("_shards").objectReferenceValue = Debris(root.transform, "Shards",
-                    Living("ice-shard", Art(Ice + "ice-shard-a__ai_v1.png"), tumble: 1.6f), new Vector2(0.45f, 0.7f), 1.6f);
-                fx.FindProperty("_frost").objectReferenceValue = Frost(root.transform,
-                    Living("ice-frost", Art(Ice + "ice-frost-puff__ai_v1.png"), sway: new Vector4(0.05f, 0f, 0.5f, 0f)));
-                fx.FindProperty("_snow").objectReferenceValue = Snow(root.transform,
-                    Living("ice-snow", Art(Ice + "ice-snowflake__ai_v1.png"), sway: new Vector4(0.15f, 0f, 0.7f, 0f)));
-                fx.FindProperty("_sparkles").objectReferenceValue = Sparkles(root.transform, Drawing("ice-sparkle", Ice + "ice-spark__ai_v1.png"));
-                fx.ApplyModifiedPropertiesWithoutUndo();
+            fx.FindProperty("_cracks").objectReferenceValue = Cracks(root,
+                Living("ice-crack", Art(Ice + "ice-floor-crack__ai_v1.png"), reveal: 0.25f));
+            fx.FindProperty("_spikes").objectReferenceValue = Spikes(root, "Spikes",
+                Living("ice-spike", Art(Ice + "ice-spike-a__ai_v1.png"), shake: new Vector3(0.035f, 22f, 0.35f)), 0.65f, true);
+            fx.FindProperty("_sideSpikes").objectReferenceValue = Spikes(root, "SideSpikes",
+                Living("ice-side-spike", Art(Ice + "ice-spike-b__ai_v1.png"), shake: new Vector3(0.03f, 24f, 0.45f)), 0.55f, false);
+            fx.FindProperty("_cluster").objectReferenceValue = Cluster(root,
+                Living("ice-cluster", Art(Ice + "ice-spike-cluster__ai_v1.png"), shake: new Vector3(0.05f, 18f, 0.3f)));
+            fx.FindProperty("_chunks").objectReferenceValue = Debris(root, "Chunks",
+                Living("ice-chunk", Art(Ice + "ice-ice-chunk__ai_v1.png"), tumble: 1.2f), new Vector2(0.55f, 0.8f), 2f);
+            fx.FindProperty("_shards").objectReferenceValue = Debris(root, "Shards",
+                Living("ice-shard", Art(Ice + "ice-shard-a__ai_v1.png"), tumble: 1.6f), new Vector2(0.45f, 0.7f), 1.6f);
+            fx.FindProperty("_frost").objectReferenceValue = Frost(root,
+                Living("ice-frost", Art(Ice + "ice-frost-puff__ai_v1.png"), sway: new Vector4(0.05f, 0f, 0.5f, 0f)));
+            fx.FindProperty("_snow").objectReferenceValue = Snow(root,
+                Living("ice-snow", Art(Ice + "ice-snowflake__ai_v1.png"), sway: new Vector4(0.15f, 0f, 0.7f, 0f)));
+            fx.FindProperty("_sparkles").objectReferenceValue = Sparkles(root, Drawing("ice-sparkle", Ice + "ice-spark__ai_v1.png"));
+        });
 
-                PrefabUtility.SaveAsPrefabAsset(root, IceWavePath, out bool saved);
-                AssetDatabase.SaveAssets();
-                return saved ? $"Ice's wave -> {IceWavePath}" : $"FAILED to save {IceWavePath}";
-            }
-            finally
-            {
-                EditorSceneManager.ClosePreviewScene(stage);
-            }
-        }
-
-        public static string BuildEarthWall()
+        public static string BuildEarthWall() => Save<RockWallFx>("Earth's wall", EarthWallPath, EarthElement, (root, fx) =>
         {
-            AssetDatabase.Refresh();
-            RoomKitBuilder.EnsureFolder(MaterialFolder);
             Material rock = Living("earth-rock", Strip(RockStripPath, new[]
                 {
                     Earth + "earth-rock-a__ai_v1.png", Earth + "earth-rock-b__ai_v1.png", Earth + "earth-rock-c__ai_v1.png",
@@ -133,28 +89,68 @@ namespace BattleBomb.Editor.Art
             Material chips = Living("earth-chips", Art(Earth + "earth-spark__ai_v1.png"), rate: new Vector2(12f, 12f), flip: true);
             Material pebble = Living("earth-pebble", Art(Earth + "earth-pebble__ai_v1.png"), tumble: 1.5f);
             Material dust = Living("earth-dust", Art(Earth + "earth-dust-puff__ai_v1.png"), sway: new Vector4(0.05f, 0f, 0.5f, 0f));
+            fx.FindProperty("_burst").objectReferenceValue = Chips(root, chips);
+            fx.FindProperty("_spire").objectReferenceValue = Stone(root, "Spire", spire, 0, 0.5f - 39f / 512f);
+            fx.FindProperty("_crest").objectReferenceValue = Stone(root, "Crest", crest, 1, 0.5f - 70f / 512f);
+            fx.FindProperty("_rocks").objectReferenceValue = Stone(root, "Rocks", rock, 2, 0.5f - 4f / 512f);
+            fx.FindProperty("_sideRocks").objectReferenceValue = Stone(root, "SideRocks", rock, 3, 0.5f - 4f / 512f);
+            ParticleSystem pebbles = Debris(root, "Pebbles", pebble, new Vector2(0.55f, 0.8f), 1.2f);
+            pebbles.GetComponent<ParticleSystemRenderer>().sortingOrder = 3;
+            fx.FindProperty("_pebbles").objectReferenceValue = pebbles;
+            fx.FindProperty("_dust").objectReferenceValue = Dust(root, dust);
+        });
 
+        public static string BuildAirGust() => Save<AirGustFx>("Air's gust", AirGustPath, AirElement, (root, fx) =>
+        {
+            Material swoosh = Living("air-swoosh", Strip(SwooshStripPath, new[]
+                {
+                    Air + "air-swoosh-a__ai_v1.png", Air + "air-swoosh-c__ai_v1.png",
+                }, 76), frames: 2f, jitter: new Vector2(0.05f, 5f));
+            fx.FindProperty("_burst").objectReferenceValue = Burst(root, Living("air-spark", Art(Air + "air-spark__ai_v1.png")));
+            fx.FindProperty("_swooshes").objectReferenceValue = Swooshes(root, swoosh);
+            fx.FindProperty("_lines").objectReferenceValue = Lines(root, Living("air-line", Art(Air + "air-speed-line__ai_v1.png")));
+            fx.FindProperty("_spiral").objectReferenceValue = Rising(root, "Spiral", Living("air-spiral", Art(Air + "air-spiral__ai_v1.png")),
+                0.6f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.2f, 1.05f), new Keyframe(1f, 1.35f)),
+                new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.2f, 1.05f), new Keyframe(1f, 1.35f)));
+            fx.FindProperty("_crescent").objectReferenceValue = Rising(root, "Crescent",
+                Living("air-crescent", Art(Air + "air-swoosh-b__ai_v1.png")), 0.42f,
+                new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.2f, 1f), new Keyframe(1f, 0.75f)),
+                new AnimationCurve(new Keyframe(0f, 0.4f), new Keyframe(0.2f, 1.1f), new Keyframe(1f, 1.5f)));
+            ParticleSystem leaves = Debris(root, "Leaves", Living("air-leaf", Art(Air + "air-leaf__ai_v1.png"), tumble: 1.2f),
+                new Vector2(1f, 1.4f), 0.25f);
+            ParticleSystem.MainModule leafMain = leaves.main;
+            leafMain.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.32f);
+            ParticleSystem.RotationOverLifetimeModule flutter = leaves.rotationOverLifetime;
+            flutter.z = new ParticleSystem.MinMaxCurve(-3f, 3f);
+            ParticleSystem.LimitVelocityOverLifetimeModule drag = leaves.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.limit = 100f;
+            drag.drag = 2f;
+            drag.multiplyDragByParticleSize = false;
+            drag.multiplyDragByParticleVelocity = false;
+            leaves.GetComponent<ParticleSystemRenderer>().sortingOrder = 3;
+            fx.FindProperty("_leaves").objectReferenceValue = leaves;
+        });
+
+        /// <summary>Builds an effect's prefab in a preview scene: <paramref name="fill"/> makes its materials and
+        /// systems under the root and sets the component's fields; the element it draws is set here.</summary>
+        private static string Save<T>(string what, string path, string element, System.Action<Transform, SerializedObject> fill)
+            where T : MonoBehaviour
+        {
+            AssetDatabase.Refresh();
+            RoomKitBuilder.EnsureFolder(MaterialFolder);
             Scene stage = EditorSceneManager.NewPreviewScene();
             try
             {
-                var root = new GameObject("EarthWall");
+                var root = new GameObject(Path.GetFileNameWithoutExtension(path));
                 SceneManager.MoveGameObjectToScene(root, stage);
-                var fx = new SerializedObject(root.AddComponent<RockWallFx>());
-                fx.FindProperty("_element").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ElementDefinition>(EarthElement);
-                fx.FindProperty("_burst").objectReferenceValue = Chips(root.transform, chips);
-                fx.FindProperty("_spire").objectReferenceValue = Stone(root.transform, "Spire", spire, 0, 0.5f - 39f / 512f);
-                fx.FindProperty("_crest").objectReferenceValue = Stone(root.transform, "Crest", crest, 1, 0.5f - 70f / 512f);
-                fx.FindProperty("_rocks").objectReferenceValue = Stone(root.transform, "Rocks", rock, 2, 0.5f - 4f / 512f);
-                fx.FindProperty("_sideRocks").objectReferenceValue = Stone(root.transform, "SideRocks", rock, 3, 0.5f - 4f / 512f);
-                ParticleSystem pebbles = Debris(root.transform, "Pebbles", pebble, new Vector2(0.55f, 0.8f), 1.2f);
-                pebbles.GetComponent<ParticleSystemRenderer>().sortingOrder = 3;
-                fx.FindProperty("_pebbles").objectReferenceValue = pebbles;
-                fx.FindProperty("_dust").objectReferenceValue = Dust(root.transform, dust);
+                var fx = new SerializedObject(root.AddComponent<T>());
+                fx.FindProperty("_element").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ElementDefinition>(element);
+                fill(root.transform, fx);
                 fx.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(root, EarthWallPath, out bool saved);
+                PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
                 AssetDatabase.SaveAssets();
-                return saved ? $"Earth's wall -> {EarthWallPath}" : $"FAILED to save {EarthWallPath}";
+                return saved ? $"{what} -> {path}" : $"FAILED to save {path}";
             }
             finally
             {
@@ -522,6 +518,71 @@ namespace BattleBomb.Editor.Art
                 new Keyframe(0f, 0.5f), new Keyframe(0.25f, 1.05f), new Keyframe(1f, 1.3f)));
             TavernEffectsBuilder.Fade(dust, 0.1f, 0.3f, 0.7f);
             return dust;
+        }
+
+        /// <summary>A swoosh of wind: it sets off fast and grows, slows as it reaches its rest (it curls up with the lift
+        /// and spin the gust gives it), then stretches long and thin as it fades.</summary>
+        private static ParticleSystem Swooshes(Transform parent, Material material)
+        {
+            ParticleSystem swooshes = OnCall(parent, "Swooshes", material, 2);
+            ParticleSystem.MainModule main = swooshes.main;
+            main.startLifetime = 0.45f;
+            main.startSize3D = true;
+            main.gravityModifier = -0.35f;
+            main.maxParticles = 64;
+            ParticleSystem.VelocityOverLifetimeModule velocity = swooshes.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.speedModifier = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 1f), new Keyframe(0.35f, 0.9f), new Keyframe(0.6f, 0.25f), new Keyframe(1f, 0.1f)));
+            ParticleSystem.SizeOverLifetimeModule size = swooshes.sizeOverLifetime;
+            size.enabled = true;
+            size.separateAxes = true;
+            size.x = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.55f), new Keyframe(0.25f, 1f), new Keyframe(0.7f, 1.1f), new Keyframe(1f, 1.5f)));
+            size.y = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.6f), new Keyframe(0.25f, 1f), new Keyframe(0.7f, 0.9f), new Keyframe(1f, 0.35f)));
+            size.z = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Constant(0f, 1f, 1f));
+            TavernEffectsBuilder.Fade(swooshes, 0.04f, 0.6f);
+            return swooshes;
+        }
+
+        /// <summary>Speed lines: each streaks past, stretching out and thinning as it fades.</summary>
+        private static ParticleSystem Lines(Transform parent, Material material)
+        {
+            ParticleSystem lines = OnCall(parent, "Lines", material, 4);
+            ParticleSystem.MainModule main = lines.main;
+            main.startLifetime = 0.2f;
+            main.startSize3D = true;
+            main.maxParticles = 32;
+            ParticleSystem.SizeOverLifetimeModule size = lines.sizeOverLifetime;
+            size.enabled = true;
+            size.separateAxes = true;
+            size.x = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 0.5f), new Keyframe(0.4f, 1.1f), new Keyframe(1f, 1.4f)));
+            size.y = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.4f));
+            size.z = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Constant(0f, 1f, 1f));
+            TavernEffectsBuilder.Fade(lines, 0.05f, 0.4f);
+            return lines;
+        }
+
+        /// <summary>The lift at the reach: a piece that rises skyward faster as it goes, opening out as it fades.</summary>
+        private static ParticleSystem Rising(Transform parent, string name, Material material, float life, AnimationCurve width,
+            AnimationCurve height)
+        {
+            ParticleSystem rising = OnCall(parent, name, material, 1);
+            ParticleSystem.MainModule main = rising.main;
+            main.startLifetime = life;
+            main.startSize3D = true;
+            main.gravityModifier = -0.3f;
+            main.maxParticles = 8;
+            ParticleSystem.SizeOverLifetimeModule size = rising.sizeOverLifetime;
+            size.enabled = true;
+            size.separateAxes = true;
+            size.x = new ParticleSystem.MinMaxCurve(1f, width);
+            size.y = new ParticleSystem.MinMaxCurve(1f, height);
+            size.z = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Constant(0f, 1f, 1f));
+            TavernEffectsBuilder.Fade(rising, 0.03f, 0.5f);
+            return rising;
         }
 
         /// <summary>Tiny twinkles: each swells in and shrinks away.</summary>

@@ -12,7 +12,7 @@ namespace BattleBomb.Presentation.Characters
     /// puff, drawn in the element's own colour so a new element looks like itself with no code
     /// change (D38). Shapes only — the real art arrives with the roster. A signature cast whose
     /// element has drawn art among this object's children (<see cref="SignatureFx"/>: Fire's line,
-    /// Earth's wall) is drawn with that instead, and one whose element is drawn as a wave riding its bolt
+    /// Earth's wall, Air's gust) is drawn with that instead, and one whose element is drawn as a wave riding its bolt
     /// (<see cref="SpikeWaveFx"/>) is left to the wave. Observational: it reads the actor's combat
     /// state and never writes a thing.
     /// </summary>

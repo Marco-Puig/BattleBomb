@@ -1620,16 +1620,15 @@ across signals.
 
 ---
 
-## D64 — Down is not idle: stars, and a look in the sack · **Locked** *(extends D42, D53)*
+## D64 — A downed player sees stars; selling while down comes later · **Locked** *(refines D53)*
 
 Directed by Michael (2026-12-11): a downed player "shouldn't just turn grey and be still. I think they
-should get stars above their head spinning. While dead they should be allowed to view their inventory."
+should get stars above their head spinning."
 
-- **Stars circle a downed player's head** until they are revived, on every display.
-- **A downed player may open their inventory where they fell, to look only.** Equipping, selling, upgrading
-  and spending points still need a chest, so D42's reason for sealing the sack stands.
-- **A rescue comes first:** the screen closes when a partner starts the revive. On the couch it covers half
-  the display, and the body and its heartbeat have to be seen.
+- **Stars circle a downed player's head** until the revive, on every display. They do nothing else yet.
+- **Deferred: the sack while down, to sell and sort only.** Wanted, but not worth designing something new
+  for yet. Equipping, upgrading and combining stay at chests and checkpoint rooms (D42), never here. When
+  it is built, the screen must close as a rescue starts: on the couch it covers half the display.
 
 ---
 

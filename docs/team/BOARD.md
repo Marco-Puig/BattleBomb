@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Ice's reach, the 50% prestige cost and XP per tier (D63, D24), then T4, stars and the sack while downed (D64), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
+| Builder | working | Ice's reach, the 50% prestige cost and XP per tier (D63, D24), then T4, the downed player's stars (D64), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | working | The prompt for the downed player's star (D64) | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -141,6 +141,7 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
   bar hangs ~12 px into the pad's right margin.
 - **The prestige badge (D24, amended 2026-12-11):** built with the HUD and the way in below. A guest needs
   the partner's level and prestige count on the wire to draw theirs; add them with the weapon-rank byte.
+- **The sack while down (D64, deferred):** sell and sort only, and it closes when a rescue starts.
 - **XP is on placeholder numbers (D24's pace):** set the exponent and base from the real story's XP when
   the first real chapter exists (M10).
 - **Prestige has no way in:** `PlayerInventory.TryPrestige` is built and its Core is tested, but

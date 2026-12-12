@@ -14,26 +14,28 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Sweep batch 4a, the builder's 17 makers into one, is next.** Batch 3 is built and reported; start 4a on its
-`COMMITTED`. Record the four signature prefabs' values before the first edit.
+**Sweep batch 4b, the one `SignatureFx`, is next.** 4a (the builder) is built and reported, with the 4b plan in
+its `DONE`; start 4b on its `COMMITTED` and the plan's answer. Extend `casts.cs` and record today's casts first.
 
-The session's scratch folder holds three recorders, each naming its files by the word in `fight-tag.txt`:
+The session's scratch folder holds four recorders, each naming its files by the word in `fight-tag.txt`:
 - `saved.cs` (edit mode, Gameplay open) lists every saved value of our components in prefabs and the scene.
 - `shots.cs` (play mode) takes fourteen stills of the hits, health bars, loot card, revive marker, sack, shop and
   item menu. Two runs of the same code match pixel for pixel, apart from one cyan square while a shader compiles.
 - `fight.cs` (play mode) records a scripted two-player fight, and `fight-before1.txt` is what it must match. Run it
   before and after 4b (identical), D63b and D63c (different only where meant).
+- `casts.cs` (play mode) casts each element once at a dummy, lists every piece it draws, and takes five stills of
+  each. Two runs of the same code match exactly: `castcmp.py a1 <tag>` compares against today's.
 
 Looking through the sack while down (D64) is deferred: build none of it.
 
 The queue after it, one `DONE` each:
 
-1. **Sweep batch 4** (`lean-sweep.md`). It draws Ice's wave out to the cast's reach, like the
-   other three. Its Part 0 is approved, and its limit and rulings are in `lean-sweep.md`. Two `DONE`s: 4a is the builder alone, with the four prefabs compared before and after; 4b is
-   the one `SignatureFx`. Record every element's casts with today's code before 4b replaces it, Ice's also from
-   the air, turned or hit mid-cast, and cast by both players at once. Check first whether Unity's sub-emitters
-   can start a piece's pebbles or shards as it rises and breaks; every layer field must be used by one of
-   today's 36 layers; `ProjectileVisuals` still hides a bolt that a wave draws.
+1. **Sweep batch 4b** (`lean-sweep.md` holds its limit and rulings). It draws Ice's wave out to the cast's
+   reach, like the other three. Record every element's casts with today's code first, Ice's also from the air,
+   turned or hit mid-cast, and cast by both players at once. Every layer field must be used by one of today's
+   layers; `ProjectileVisuals` still hides a bolt that a wave draws. Unity's sub-emitters were tried and don't
+   fit: they can't lean a piece the caster's way, start it at a share of its parent's height, or wait for a
+   share of its parent's life.
 2. **D63b, power you can see** (Part 0 first): more, taller and faster pieces as spell power grows, on the
    same kind of capped curve (`StatSheet.Slowing`). It must not bury the screen in co-op, and must stay mobile-viable.
 3. **D63c, Fire's evolutions.** The wire change it needs (a partner's weapon rank, protocol 12) and the

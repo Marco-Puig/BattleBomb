@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 50 of 58. Next: step 58, KO star (`effect/feedback`, round 2, 1 piece)** (Downed players (D64)).
+**Done: 51 of 58. Next: step 51, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
@@ -60,8 +60,8 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 48. Patron 2 sheet (portrait 1024×1536)
 - ✓ 49. Fire, look II (`effect/fire-2`, 7 pieces)
 - ✓ 50. Fire, look III (`effect/fire-3`, 8 pieces)
-- ▶ 58. KO star (`effect/feedback`, round 2, 1 piece)
--   51. Title theme (`music/title-theme`)
+- ✓ 58. KO star (`effect/feedback`, round 2, 1 piece)
+- ▶ 51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
 -   54. Boss loop, placeholder (`music/boss-temp`)
@@ -1653,10 +1653,10 @@ watermark, no border.
 
 ## Downed players (D64)
 
-### ▶ NEXT: 58. KO star (`effect/feedback`, round 2, 1 piece)
+### ✓ 58. KO star (`effect/feedback`, round 2, 1 piece)
 
 - **Attach:** the heart, `ArtSource/effects/feedback/AI/feedback-heart__ai_v1.png`
-- **Save as:** `ko-star.png` in `ArtSource/_raw/`
+- **Save as:** `ko-star.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1675,7 +1675,7 @@ it, nothing cropped, no gradients, no text, no watermark, no border.
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 51. Title theme (`music/title-theme`)
+### ▶ NEXT: 51. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

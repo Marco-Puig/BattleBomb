@@ -229,7 +229,7 @@ One slot per kit, because a kit is redrawn together (PROVENANCE §5). Files:
 | `effect/air` | swoosh-a · swoosh-b · swoosh-c · spiral · leaf · speed-line · spark |
 | `effect/melee` | slash-strip · slash-mask · hit-light · hit-heavy · hit-crit · dust-a · dust-b |
 | `effect/loot` | glow-ring · glow-beam · sparkle-a · sparkle-b *(greyscale)* |
-| `effect/feedback` | levelup-burst · sparkle-rise · heart · heart-pulse · fizzle-puff |
+| `effect/feedback` | levelup-burst · sparkle-rise · heart · heart-pulse · fizzle-puff · ko-star |
 | `effect/tavern` | candle-flame-a · candle-flame-b · dust-mote *(the castle tavern's room life; the hearth reuses `effect/fire`)* |
 | `effect/coins` | coin · coin-edge *(a sale's coins: they pop up and fall, spinning; every shop uses them)* |
 
@@ -242,7 +242,7 @@ game uses them:
 
 **Canvas sizes** (transparent; the piece fills about 85%):
 - **256 × 256:** small particles: ember, snowflake, leaf, pebble, sparkles, sparks, hits, the ice
-  chunk, the flame licks, the candle flames, the dust mote and the coins.
+  chunk, the flame licks, the candle flames, the dust mote, the coins and the KO star.
 - **1024 × 512:** long horizontal pieces: the speed line, the spike cluster and the floor crack.
 - **512 × 1024:** tall pieces: the glow beam and spike-a.
 - **512 × 128:** the slash strip and its mask. They are tiling textures: no margin, and they

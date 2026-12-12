@@ -17,7 +17,7 @@ FILL = 0.85
 
 SMALL = {'ember', 'snowflake', 'leaf', 'pebble', 'sparkle-a', 'sparkle-b', 'spark',
          'hit-light', 'hit-heavy', 'hit-crit', 'flame-lick-a', 'flame-lick-b',
-         'candle-flame-a', 'candle-flame-b', 'dust-mote', 'coin', 'coin-edge', 'ice-chunk'}
+         'candle-flame-a', 'candle-flame-b', 'dust-mote', 'coin', 'coin-edge', 'ice-chunk', 'ko-star'}
 LONG = {'bolt', 'arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher', 'speed-line',
         'spike-cluster', 'floor-crack'}
 TALL = {'glow-beam', 'spike-a'}
@@ -72,6 +72,8 @@ JOBS += [
     ('effects/ice-spikes', 'effects/AI/_raw/ice-spikes.png', 3, 2,
      ['spike-a', 'spike-b', 'spike-c', 'spike-cluster', 'ice-chunk', 'floor-crack'],
      'effects/ice/AI/ice-{}__ai_v1.png', effect_canvas),
+    ('effects/ko-star', 'effects/AI/_raw/ko-star.png', 1, 1, ['ko-star'],
+     'effects/feedback/AI/feedback-{}__ai_v1.png', effect_canvas),
 ]
 
 # 'skip' marks a cell that was drawn only for reference: cut, then thrown away.

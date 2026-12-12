@@ -14,8 +14,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-11)
 
-**Waiting on Michael's KO star (GPT step 58, D64):** snap its alpha, cut it, add it to EFFECTS §6 and the
-manifest, and tell the orchestrator. After that, idle until Next steps 1 or Fire has been seen in the game.
+**Idle until the barkeep's sheet A edit arrives** (Next steps 1), or Michael has seen Fire's looks in the game.
 - **D63, spells that evolve:** Fire's looks go ahead. The unlock ranks and the other three elements' looks
   are still proposals (EFFECTS "Evolutions").
 - **Ice, Earth and Air get no prompts** until Michael has seen Fire's looks in the game. Then write theirs
@@ -36,7 +35,7 @@ manifest, and tell the orchestrator. After that, idle until Next steps 1 or Fire
 
 ## Waiting on
 
-- **Michael:** the KO star (GPT step 58), and the barkeep's sheet A edit (Next steps 1).
+- **Michael:** the barkeep's sheet A edit (Next steps 1).
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and

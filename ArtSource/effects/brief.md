@@ -1,7 +1,8 @@
 # Brief: effect kits (`effect/<kit>`)
 
 **What:** the drawings every effect is built from. Unity animates them (`docs/art/EFFECTS.md`
-§1), so each prompt asks for **separate still pieces on one sheet**, never animation frames.
+§1), so each prompt asks for **separate still pieces on one sheet**. Fire's burst and rush are the
+exception: frames of one life.
 What each effect does, how long it lasts, and its rules: `docs/art/EFFECTS.md`.
 
 **Before you start:** SF5 (the four casts) must be approved. The element kits attach it.
@@ -113,6 +114,118 @@ shade, no gradients, no glow, no halo, no smoke, nothing on the ground.
 
 Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
 watermark, no border.
+```
+
+## Fire burst, drawn alive (`effect/fire`, round 2, 8 frames)
+
+**What:** one burst of fire drawn at eight moments of its life, so it changes shape as it burns (EFFECTS §1).
+The game plays it three or four times down the cast's line, each a beat after the last.
+- **Cut by the grid, never piece by piece:** every frame keeps the sheet's scale and ground line.
+- **Check it playing at 15 frames a second,** at gameplay size, on the tavern floor and against its wall.
+- **Looks II and III wait:** their own bursts are asked for once Michael likes this one moving.
+
+**Files:** save the sheet as `fire-blast.png`.
+
+**Attach, in this order:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) your
+approved knight, `ArtSource/_style/AI/_raw/sf1.png`
+
+```
+A sprite sheet for a side-scrolling action game: one burst of fire, drawn eight times as it is born,
+burns and dies. A 4x2 grid of equal cells, read left to right, top row first. It is the same single
+burst a moment later each time, so each drawing grows out of the one before it, but its outline is
+different in every drawing.
+
+The first attached image gives only the colours and the flat, crisp finish: do not copy its shapes.
+The second attached image is the hero who casts it: the fire must look drawn by the same hand, with
+shapes as big, simple and chunky as his.
+
+The wildness comes from one big, lopsided, billowing shape that rolls, curls and tears apart. Fat
+round lobes tumble over each other, with a few thick hooked curls whipping off them. Never a row of
+separate pointed tongues, never a campfire, never a neat teardrop, never lots of small detail.
+
+Top row:
+(1) Born: a small, tight ball of fire, nearly all pale core, with two short hooked tips. It is about
+a third as wide as the cell.
+(2) Swelling: a fat, round ball, twice as big, half of it pale core, with three thick curls whipping
+off the top and the right.
+(3) At its biggest: it nearly fills the cell, lopsided and bulging to the right, with heavy lobes
+rolling over each other. The first two or three round holes open on its left side, showing dark
+smoke inside.
+(4) Burning through: just as big, but the holes have grown and joined. Thick curling bands of fire
+wrap around round balls of dark smoke. The pale core is left only on the right side.
+Bottom row:
+(5) More smoke than fire: a cluster of round, dark smoke balls of different sizes, with fat crescents
+of flame hugging their top and right edges, and one curl of flame torn off and flying up.
+(6) Smoke: the cluster has lifted clear of the ground. Only three or four thin crescents of flame are
+left on it, with a few round ember dots around it.
+(7) Breaking up: five or six separate round smoke puffs, big and small, drifting up and apart, with a
+few ember dots.
+(8) Almost gone: three or four small smoke puffs, far apart, and two ember dots.
+
+Placement: the burst stands on the same invisible ground line, near the bottom of every cell, and on
+the same centre line. All eight drawings share one scale: do not enlarge the small ones. Nothing
+touches or crosses into the next cell.
+
+Colours, flat and solid: red-orange (#FF4A1C) fire, pale yellow-white (#FFF1B0) core with a thin
+band of amber (#FFB84C) around it, deep red (#9E1B0F) shade on the fire's lower left; smoke in dark
+warm brown (#3B2226) with one darker shade (#2A181B). No other colours, no grey, no pure black.
+Style: bold flat graphic shapes with clean hard edges, no outline, no gradients, no glow, no halo, no
+blur, no texture. Nothing is see-through: the burst disappears by breaking into smaller pieces, never
+by fading. No ground, no shadow on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no grid lines, no text, no
+numbers, no labels, no watermark, no border.
+```
+
+## Fire rush, drawn alive (`effect/fire`, round 2, 8 frames)
+
+**What:** the low flame that races along the ground under the bursts and ties them into one fire.
+Without it, the bursts are a row of balls. It shows the cast's reach, 3.2 u, so its longest frames fill the cell.
+- **Cut and checked as the burst is,** then together with it.
+
+**Files:** save the sheet as `fire-rush.png`.
+
+**Attach:** the burst you approved in the step before, `fire-blast.png`
+
+```
+A second sprite sheet, in exactly the style, colours, chunkiness and finish of the attached fire
+burst, and part of the same spell: one low rush of fire that races along the ground from left to
+right, drawn eight times as it is born, burns and dies. A grid of 2 columns and 4 rows of equal wide
+cells, read left to right, then down. It is the same single rush a moment later each time, so each
+drawing grows out of the one before it, but its outline is different in every drawing.
+
+It is one long, smooth, heavy shape, like a wave of liquid fire with a fat round front. Never a row
+of separate pointed flames, never a fence of tongues, never lots of small detail.
+
+(1) Born: a short, fat blob of fire at the far left of the cell, nearly all pale core, with a round
+nose pointing right. It is about a quarter as long as the cell.
+(2) Stretching: long, low and smooth, reaching half-way across, with a heavy round front and one
+thick curl whipping off its back.
+(3) Full length: it reaches almost to the right end of the cell. The front is the tallest part, and a
+long ribbon of pale core runs through it. The first dark holes open in its tail.
+(4) The front rears up into a thick curling crest, hooked forward like a breaking wave. Behind it,
+bands of fire wrap around round balls of dark smoke.
+(5) The crest curls right over. The tail is now a low row of smoke balls of very different sizes, with
+fat crescents of flame on their tops.
+(6) The crest is only a big open crescent of flame around dark smoke. The rest is smoke that has
+lifted off the ground, with a few thin crescents of flame and round ember dots.
+(7) Breaking up: seven or eight separate round smoke puffs, big and small, unevenly spaced, drifting
+up, with a few ember dots.
+(8) Almost gone: four small smoke puffs, far apart, and two ember dots.
+
+Placement: the left end stays at the same spot near the left edge of every cell, and the flat bottom
+of the fire sits on the same invisible ground line near the bottom of every cell. All eight drawings
+share one scale: do not enlarge the small ones. Nothing touches or crosses into the next cell.
+
+Colours, flat and solid, as in the attached image: red-orange (#FF4A1C) fire, pale yellow-white
+(#FFF1B0) core with a thin band of amber (#FFB84C) around it, deep red (#9E1B0F) shade; smoke in dark
+warm brown (#3B2226) with one darker shade (#2A181B). No other colours, no grey, no pure black.
+Style: bold flat graphic shapes with clean hard edges, no outline, no gradients, no glow, no halo, no
+blur, no texture. Nothing is see-through: the rush disappears by breaking into smaller pieces, never
+by fading. No ground, no shadow on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no grid lines, no text, no
+numbers, no labels, no watermark, no border.
 ```
 
 ## Ice (`effect/ice`, 8 pieces)

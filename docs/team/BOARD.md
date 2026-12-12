@@ -12,7 +12,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 | Builder | idle, ready to compact | Nothing planned until Michael has played | Michael: the play session (queue item 1) |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle, ready to compact | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and his word on Fire's looks (then Ice, Earth and Air's prompts) |
+| Art | idle, ready to compact | Nothing until one of the next column's arrives | Michael: GPT steps 59–61 (the fire burst, the fire rush, the barkeep fix) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -38,27 +38,25 @@ What is waiting on Michael, in priority order.
      on the rug, or anything that hides a player?
    - Heads: 85% is in. Enough, or 75% with a smaller sword? Keep the barkeep at full size?
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
-   - Magic: do the flames read alive or as flicker (plan B: a ChatGPT flame-loop sheet)? Is Earth's
-     closing dust too much? Is Fire's windup lean too much?
+   - Magic: is Earth's closing dust too much? Is Fire's windup lean too much?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
    - Hits: do swings, casts, arrows, item bursts and lunges (ground and air) feel the same as before? And Light
      beside loot and a chest: does it take the loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
-   - Fire's looks: set Player 1 to Fire, press Escape (Start), and in the settings choose "[ DEBUG ] grant test
-     loot, coin and XP" once. At a chest, wear the Shiny knife and cast, then the Legendary one. Does each look
-     read as a step up? Does the tall fan land as a finish, and the low second wave as part of the same cast?
-   - Then wear the other four Legendary pieces for a lot of Magic Damage. Cast each element with
+   - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
+     chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with
      none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
      find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **Spell evolutions (D63):** Fire's looks II and III are in the game, at Shiny and Legendary (`_from` on each
-   prefab, and the `Save` lines in `CastFxBuilder.Rebuild`). On the test stages' loot numbers both arrive in the
-   first chapter. Open: are those the right ranks, and may Ice, Earth and Air's looks go ahead
-   (`docs/art/EFFECTS.md`, "Evolutions")?
-3. **The barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the torso. Save
-   into `ArtSource/_raw/` and tell the orchestrator.
+2. **Three images to generate: steps 59–61 of `ArtSource/GPT_PROMPTS.md`.** Fire looks better, but "still looks
+   like a bunch of repeating images" (2026-12-12), so its burst and ground rush are now drawn at eight moments
+   each, then the barkeep fix. After the fire sheets: Art cuts them, the Builder plays them in look I, Michael
+   judges it moving, then looks II and III, then the other elements.
+3. **Spell evolutions (D63):** are Shiny and Legendary the right ranks for looks II and III (`_from` on each
+   prefab, and the `Save` lines in `CastFxBuilder.Rebuild`)? On the test stages' loot numbers both arrive in the
+   first chapter.
 4. **Sound.**
    - Pick a sound-effect library; downloads need your word.
    - Licensed audio against the public repo (`docs/art/AUDIO.md` §1): most licences forbid

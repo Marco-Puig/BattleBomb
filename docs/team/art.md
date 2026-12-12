@@ -14,13 +14,15 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-12)
 
-**Idle.** Next is whichever comes first:
-- **Michael's yes on Fire's looks II and III** (in the game since eba43f5): write Ice, Earth and Air's prompts
-  from EFFECTS "Evolutions". No prompts before that yes. Follow the effects brief's two Fire sections: attach
-  the look before it, and judge at gameplay size.
+**Idle.** Michael (2026-12-12): Fire looks better, but "still looks like a bunch of repeating images". Next is
+whichever comes first:
+- **The fire burst and rush** (GPT steps 59–60, EFFECTS §1). Review against the prompts, then teach
+  `cut_sheets.py` to cut frames by the grid at one scale, and play them at 15 a second before handing over.
+- **Michael's yes on that fire moving in the game:** write looks II and III's bursts the same way, then Ice,
+  Earth and Air's prompts from EFFECTS "Evolutions". No prompts before that yes.
   - **Give the Builder each crown's height as well as its width.** An effect layer's height is in world units
     and doesn't follow its size (`CastFxBuilder`), so Fire's crown first came out squashed.
-- **Michael's barkeep sheet A edit** (Next steps 1).
+- **Michael's barkeep fix** (GPT step 61; Next steps 1).
 
 ## The rules of this lane
 
@@ -37,7 +39,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Waiting on
 
-- **Michael:** a word on Fire's looks, and the barkeep's sheet A edit.
+- **Michael:** GPT steps 59–61.
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
@@ -60,17 +62,11 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Next steps
 
-1. **When it arrives: the barkeep's sheet A edit.** Run everything from the
-   repo root:
-   1. **File it by hand:** it arrives as `ArtSource/_raw/barkeep-a.png`, and `--sort` skips a sheet that is
-      already filed. Back up `npcs/castle-barkeep/AI/_raw/barkeep-a.png` in the scratchpad, then replace it. If it arrives
-      as `.webp` or `.jpg`, convert it to a `.png` of the same name with PIL. Then run
-      `python ArtSource/_tools/imgprep.py snap-alpha
+1. **When it arrives: the barkeep fix.** Run everything from the repo root:
+   1. **File it:** `--sort` files `barkeep-a-fix.png` beside the sheet it replaces. Back up
+      `npcs/castle-barkeep/AI/_raw/barkeep-a.png` in the scratchpad, then copy the fix over it (a `.webp` or
+      `.jpg` through PIL). Then run `python ArtSource/_tools/imgprep.py snap-alpha
       ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (Traps).
-      - The edit line Michael has, for sheet A's own chat: "Keep everything exactly the same, same
-        parts, sizes and places; change only two things: give the head open eyes with the same warm
-        closed-mouth smile, and remove the cream sleeve drawn on the left side of the torso, so the
-        torso has no arm on it."
    2. **Review** it against the prompt (brief, sheet A): open eyes, a closed-mouth smile, a torso
       with no arm or sleeve on it, and every other part unchanged. If it fails, an edit line for
       the same chat goes back to Michael; don't cut it.

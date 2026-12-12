@@ -138,6 +138,17 @@ visible, every part whole with a clear margin, nothing cropped, no text, no labe
 no border.
 ```
 
+## Barkeep fix: open eyes, and no sleeve on the torso
+
+**Attach:** nothing, if you send it in the chat that drew barkeep sheet A. In a new chat, attach
+`ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png`
+
+```
+Keep everything exactly the same, same parts, sizes and places; change only two things: give the
+head open eyes with the same warm closed-mouth smile, and remove the cream sleeve drawn on the left
+side of the torso, so the torso has no arm on it.
+```
+
 ## Barkeep sheet B: the 7 variants (portrait 1024×1536)
 
 **Attach, in this order:** (1) your approved barkeep sheet A; (2) the knight's variants sheet,

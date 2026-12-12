@@ -118,6 +118,15 @@ PHASES = [
     ('Downed players (D64)', '', [
         ('effects/brief.md', 'KO star', None, RAW.format('effects', 'ko-star.png')),
     ]),
+    ('Fire that burns wild', 'Run both in one new chat. Judge a sheet as eight moments of one fire: big, changing '
+     'shapes matter more than neat ones. If the fire jumps about, say: "Keep every drawing the same; only put them '
+     'all on one ground line, at one scale."', [
+        ('effects/brief.md', 'Fire burst', None, RAW.format('effects', 'fire-blast.png')),
+        ('effects/brief.md', 'Fire rush', None, RAW.format('effects', 'fire-rush.png')),
+    ]),
+    ('The barkeep', '', [
+        ('npcs/castle-barkeep/brief.md', 'Barkeep fix', None, RAW.format('npcs/castle-barkeep', 'barkeep-a-fix.png')),
+    ]),
 ]
 
 

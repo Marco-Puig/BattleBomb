@@ -5,10 +5,10 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 51 of 58. Next: step 51, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
+**Done: 51 of 61. Next: step 59, Fire burst, drawn alive (`effect/fire`, round 2, 8 frames)** (Fire that burns wild).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
-ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
+ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-12.
 
 - ✓ 1. SF1: the character style (the one that matters most)
 - ✓ 2. SF2: the same style in action
@@ -61,7 +61,10 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 49. Fire, look II (`effect/fire-2`, 7 pieces)
 - ✓ 50. Fire, look III (`effect/fire-3`, 8 pieces)
 - ✓ 58. KO star (`effect/feedback`, round 2, 1 piece)
-- ▶ 51. Title theme (`music/title-theme`)
+- ▶ 59. Fire burst, drawn alive (`effect/fire`, round 2, 8 frames)
+-   60. Fire rush, drawn alive (`effect/fire`, round 2, 8 frames)
+-   61. Barkeep fix: open eyes, and no sleeve on the torso
+-   51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
 -   54. Boss loop, placeholder (`music/boss-temp`)
@@ -1671,11 +1674,134 @@ it, nothing cropped, no gradients, no text, no watermark, no border.
 
 ---
 
+## Fire that burns wild
+
+*Run both in one new chat. Judge a sheet as eight moments of one fire: big, changing shapes matter more than neat ones. If the fire jumps about, say: "Keep every drawing the same; only put them all on one ground line, at one scale."*
+
+### ▶ NEXT: 59. Fire burst, drawn alive (`effect/fire`, round 2, 8 frames)
+
+- **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) your approved knight, `ArtSource/_style/AI/_raw/sf1.png`
+- **Save as:** `fire-blast.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sprite sheet for a side-scrolling action game: one burst of fire, drawn eight times as it is born,
+burns and dies. A 4x2 grid of equal cells, read left to right, top row first. It is the same single
+burst a moment later each time, so each drawing grows out of the one before it, but its outline is
+different in every drawing.
+
+The first attached image gives only the colours and the flat, crisp finish: do not copy its shapes.
+The second attached image is the hero who casts it: the fire must look drawn by the same hand, with
+shapes as big, simple and chunky as his.
+
+The wildness comes from one big, lopsided, billowing shape that rolls, curls and tears apart. Fat
+round lobes tumble over each other, with a few thick hooked curls whipping off them. Never a row of
+separate pointed tongues, never a campfire, never a neat teardrop, never lots of small detail.
+
+Top row:
+(1) Born: a small, tight ball of fire, nearly all pale core, with two short hooked tips. It is about
+a third as wide as the cell.
+(2) Swelling: a fat, round ball, twice as big, half of it pale core, with three thick curls whipping
+off the top and the right.
+(3) At its biggest: it nearly fills the cell, lopsided and bulging to the right, with heavy lobes
+rolling over each other. The first two or three round holes open on its left side, showing dark
+smoke inside.
+(4) Burning through: just as big, but the holes have grown and joined. Thick curling bands of fire
+wrap around round balls of dark smoke. The pale core is left only on the right side.
+Bottom row:
+(5) More smoke than fire: a cluster of round, dark smoke balls of different sizes, with fat crescents
+of flame hugging their top and right edges, and one curl of flame torn off and flying up.
+(6) Smoke: the cluster has lifted clear of the ground. Only three or four thin crescents of flame are
+left on it, with a few round ember dots around it.
+(7) Breaking up: five or six separate round smoke puffs, big and small, drifting up and apart, with a
+few ember dots.
+(8) Almost gone: three or four small smoke puffs, far apart, and two ember dots.
+
+Placement: the burst stands on the same invisible ground line, near the bottom of every cell, and on
+the same centre line. All eight drawings share one scale: do not enlarge the small ones. Nothing
+touches or crosses into the next cell.
+
+Colours, flat and solid: red-orange (#FF4A1C) fire, pale yellow-white (#FFF1B0) core with a thin
+band of amber (#FFB84C) around it, deep red (#9E1B0F) shade on the fire's lower left; smoke in dark
+warm brown (#3B2226) with one darker shade (#2A181B). No other colours, no grey, no pure black.
+Style: bold flat graphic shapes with clean hard edges, no outline, no gradients, no glow, no halo, no
+blur, no texture. Nothing is see-through: the burst disappears by breaking into smaller pieces, never
+by fading. No ground, no shadow on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no grid lines, no text, no
+numbers, no labels, no watermark, no border.
+```
+
+### 60. Fire rush, drawn alive (`effect/fire`, round 2, 8 frames)
+
+- **Attach:** the burst you approved in the step before, `fire-blast.png`
+- **Save as:** `fire-rush.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A second sprite sheet, in exactly the style, colours, chunkiness and finish of the attached fire
+burst, and part of the same spell: one low rush of fire that races along the ground from left to
+right, drawn eight times as it is born, burns and dies. A grid of 2 columns and 4 rows of equal wide
+cells, read left to right, then down. It is the same single rush a moment later each time, so each
+drawing grows out of the one before it, but its outline is different in every drawing.
+
+It is one long, smooth, heavy shape, like a wave of liquid fire with a fat round front. Never a row
+of separate pointed flames, never a fence of tongues, never lots of small detail.
+
+(1) Born: a short, fat blob of fire at the far left of the cell, nearly all pale core, with a round
+nose pointing right. It is about a quarter as long as the cell.
+(2) Stretching: long, low and smooth, reaching half-way across, with a heavy round front and one
+thick curl whipping off its back.
+(3) Full length: it reaches almost to the right end of the cell. The front is the tallest part, and a
+long ribbon of pale core runs through it. The first dark holes open in its tail.
+(4) The front rears up into a thick curling crest, hooked forward like a breaking wave. Behind it,
+bands of fire wrap around round balls of dark smoke.
+(5) The crest curls right over. The tail is now a low row of smoke balls of very different sizes, with
+fat crescents of flame on their tops.
+(6) The crest is only a big open crescent of flame around dark smoke. The rest is smoke that has
+lifted off the ground, with a few thin crescents of flame and round ember dots.
+(7) Breaking up: seven or eight separate round smoke puffs, big and small, unevenly spaced, drifting
+up, with a few ember dots.
+(8) Almost gone: four small smoke puffs, far apart, and two ember dots.
+
+Placement: the left end stays at the same spot near the left edge of every cell, and the flat bottom
+of the fire sits on the same invisible ground line near the bottom of every cell. All eight drawings
+share one scale: do not enlarge the small ones. Nothing touches or crosses into the next cell.
+
+Colours, flat and solid, as in the attached image: red-orange (#FF4A1C) fire, pale yellow-white
+(#FFF1B0) core with a thin band of amber (#FFB84C) around it, deep red (#9E1B0F) shade; smoke in dark
+warm brown (#3B2226) with one darker shade (#2A181B). No other colours, no grey, no pure black.
+Style: bold flat graphic shapes with clean hard edges, no outline, no gradients, no glow, no halo, no
+blur, no texture. Nothing is see-through: the rush disappears by breaking into smaller pieces, never
+by fading. No ground, no shadow on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no grid lines, no text, no
+numbers, no labels, no watermark, no border.
+```
+
+---
+
+## The barkeep
+
+### 61. Barkeep fix: open eyes, and no sleeve on the torso
+
+- **Attach:** nothing, if you send it in the chat that drew barkeep sheet A. In a new chat, attach `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png`
+- **Save as:** `barkeep-a-fix.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/castle-barkeep/brief.md`
+
+```
+Keep everything exactly the same, same parts, sizes and places; change only two things: give the
+head open eyes with the same warm closed-mouth smile, and remove the cream sleeve drawn on the left
+side of the torso, so the torso has no arm on it.
+```
+
+---
+
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### ▶ NEXT: 51. Title theme (`music/title-theme`)
+### 51. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

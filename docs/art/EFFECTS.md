@@ -104,7 +104,6 @@ What this changes:
 
 Michael's fireball tips still apply to Fire's ground line of flames:
 - the caster leans back through the 10-step windup and forward on release;
-- the flame tongues squash before they leap and stretch as they rise;
 - embers spray out and fall;
 - targets are pushed back (the cast's knockback is already 4).
 
@@ -112,13 +111,13 @@ Michael's fireball tips still apply to Fire's ground line of flames:
 
 ## 1. The approach: a sprite kit that Unity animates
 
-ChatGPT draws single, consistent images well. It cannot draw frame-by-frame animation that
-stays consistent from frame to frame. So **every effect is built from a kit of single drawings**
-(flame tongues, ice shards, rocks, swooshes, sparks), and **Unity's particle systems move,
-scale, spin and fade them** (M9's job). A hand redraw replaces the drawings, and the motion
-stays as it is.
+ChatGPT draws single images well, but not a loop that stays the same from frame to frame. So **most
+effects are a kit of single drawings** (shards, rocks, swooshes, sparks) that **Unity's particle
+systems move, scale, spin and fade**. A hand redraw replaces the drawings; the motion stays.
 
-Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs none.
+**Fire is drawn alive instead** (Michael, 2026-12-12: the kit's flames look like repeating images). A
+burst and a ground rush are each drawn at eight moments of one life. Each plays once, the next starting
+before the last has gone, so no two match at any moment, and they break up into smoke, never fade.
 
 ---
 
@@ -130,7 +129,8 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
    nothing else uses a gradient.
 3. **Element effects use their element's palette and shapes** (bible §5).
 4. **Nothing an effect leaves on the ground is darker than the floor, or outlives the effect.**
-   No scorch marks, craters, or dark cracks (bible §4: nothing dark in the play band).
+   No scorch marks, craters, or dark cracks (bible §4: nothing dark in the play band). Fire's smoke
+   is dark, so it lifts off the floor and is gone with the effect.
 5. **No ground effect is a steady ring with a vertical beam.** That shape belongs to loot
    (bible §5). The aura is a ring too, but it is huge, lasts half a second, and is made of
    element pieces. The loot ring is small, steady, and plain light.
@@ -154,7 +154,8 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 ## Evolutions (D63): a better weapon, a grown spell
 
-**Fire's looks are in the game.** The ranks, and the other three elements' looks, are still proposals.
+**Fire's looks are in the game, but look I is being redrawn (§1); II and III follow once Michael likes it.**
+The ranks, and the other three elements' looks, are still proposals.
 The equipped weapon's quality rank picks the look:
 
 | Look | Lowest rank | Ordinary enemies' drops this good or better (Normal), test stage 1 / stage 2 |
@@ -222,7 +223,7 @@ One slot per kit, because a kit is redrawn together (PROVENANCE §5). Files:
 
 | Slot | Pieces |
 |---|---|
-| `effect/fire` | flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · burn-flame · spark |
+| `effect/fire` | flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · burn-flame · spark · blast and rush (8 frames each) |
 | `effect/fire-2` · `effect/fire-3` | the cast's looks II and III: flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · flame-lick-a · flame-lick-b, and for III flame-crown |
 | `effect/ice` | spike-a · spike-b · spike-c · spike-cluster · floor-crack (pale) · ice-chunk · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
 | `effect/earth` | rock-a · rock-b · rock-c · pillar-a · pillar-b · dust-puff · pebble · spark |
@@ -247,7 +248,7 @@ game uses them:
 - **512 × 1024:** tall pieces: the glow beam and spike-a.
 - **512 × 128:** the slash strip and its mask. They are tiling textures: no margin, and they
   repeat seamlessly left to right.
-- **512 × 512:** everything else.
+- **512 × 512:** everything else. Fire's frames keep their grid cell: blast 384 × 512, rush 768 × 256.
 - **Spikes and the cluster stand on the bottom edge of their canvas**, centred left to right. Their
   pivot is the base, where they burst out of the floor.
 

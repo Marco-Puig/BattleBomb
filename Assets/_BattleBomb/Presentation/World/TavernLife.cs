@@ -8,18 +8,22 @@ using UnityEngine;
 namespace BattleBomb.Presentation.World
 {
     /// <summary>
-    /// Keeps the barkeep alive behind his bar: he breathes and polishes a mug, blinks, waves and
-    /// hops to greet a player who comes within reach, and cheers and bounces when a player at his
-    /// counter buys or sells, as his shop's <see cref="ShopSales"/> reports it. Observes only.
+    /// Keeps the tavern's people alive: they breathe, mug in hand, and cheer and bounce when a player
+    /// buys or sells, as the shop's <see cref="ShopSales"/> reports it. The barkeep polishes and
+    /// blinks, and waves and hops to greet a player who comes within his shop's reach. A patron, who
+    /// stands in no shop, sways and sips, and cheers for any shop in their stage. Observes only.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class BarkeepLife : MonoBehaviour
+    public sealed class TavernLife : MonoBehaviour
     {
         [Tooltip("Driver whose players and screens are observed. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
         [SerializeField] private float _breathDepth = 0.018f;
         [SerializeField] private float _breathSeconds = 2.8f;
+
+        [Tooltip("Degrees they rock from side to side as they breathe.")]
+        [SerializeField] private float _sway;
 
         [Tooltip("Upward speed of the greeting hop: about 1.5 lifts him six hundredths of a unit.")]
         [SerializeField] private float _greetHop = 1.5f;
@@ -42,14 +46,15 @@ namespace BattleBomb.Presentation.World
         [SerializeField] private Renderer _head;
         [SerializeField] private Renderer _backHand;
 
-        [Tooltip("Neutral, blink, greet, cheer: BarkeepFace's order.")]
+        [Tooltip("Neutral, blink, greet, cheer: TavernFace's order. An empty one keeps the face before it.")]
         [SerializeField] private Material[] _faces = new Material[4];
+
+        [Tooltip("Where the mug arm goes in each mood, in TavernFace's order. The barkeep holds his across his chest, where the rag can reach it.")]
+        [SerializeField] private float[] _mugAngles = { -60f, -60f, -60f, -60f };
 
         [SerializeField] private Material _clothHand;
         [SerializeField] private Material _openHand;
 
-        [Tooltip("Front arm swung back across his chest, holding the mug where the rag can reach it.")]
-        [SerializeField] private float _holdAngle = -60f;
         [SerializeField] private float _holdSwing = 3f;
         [SerializeField] private float _polishAngle = 60f;
         [SerializeField] private float _polishSwing = 14f;
@@ -62,17 +67,20 @@ namespace BattleBomb.Presentation.World
 
         [SerializeField] private float _greetSeconds = 1.2f;
         [SerializeField] private float _cheerSeconds = 0.9f;
+
+        [Tooltip("How long a blink lasts, or a patron's sip.")]
         [SerializeField] private float _blinkSeconds = 0.12f;
 
-        [Tooltip("Shortest and longest wait between blinks, in seconds.")]
+        [Tooltip("Shortest and longest wait between blinks or sips, in seconds.")]
         [SerializeField] private Vector2 _blinkGap = new Vector2(2.5f, 5f);
 
         private readonly HashSet<int> _inReach = new HashSet<int>();
         private WorldInteractable _shop;
         private ShopSales _sales;
         private Spring _lift = Spring.At(0f);
+        private Spring _armFrontAngle;
         private Spring _armBackAngle;
-        private BarkeepMood _mood;
+        private TavernMood _mood;
         private Vector3 _restPosition;
         private Vector3 _restScale;
         private float _breath;
@@ -91,27 +99,53 @@ namespace BattleBomb.Presentation.World
             _restScale = transform.localScale;
             _breath = Random.value * _breathSeconds;
             _polish = Random.value;
+            _armFrontAngle = Spring.At(_mugAngles[0]);
             _armBackAngle = Spring.At(_polishAngle);
-            _mood = BarkeepMood.Calm(NextBlinkGap());
-            _sales = _shop != null ? _shop.GetComponentInChildren<ShopSales>(true) : null;
-            if (_sales != null)
+            _mood = TavernMood.Calm(NextBlinkGap());
+            if (_driver != null)
             {
-                _sales.Sold += OnSold;
+                _driver.ScreenChanged += OnScreenChanged;
             }
         }
 
         private void OnDisable()
+        {
+            if (_driver != null)
+            {
+                _driver.ScreenChanged -= OnScreenChanged;
+            }
+
+            Listen(null);
+            _inReach.Clear();
+            _lift = Spring.At(0f);
+            transform.localPosition = _restPosition;
+            transform.localScale = _restScale;
+            transform.localRotation = Quaternion.identity;
+            Pose(_mugAngles[0], _polishAngle, TavernFace.Neutral, false);
+        }
+
+        /// <summary>A shop's screen opened. The barkeep listens for sales at his own; a patron at any in their stage.</summary>
+        private void OnScreenChanged(int player, InteractionKind kind, bool open)
+        {
+            if (open && kind == InteractionKind.Shopkeeper && _driver.TryGetOpenInteractable(player, out WorldInteractable shop)
+                && (_shop != null ? shop == _shop : shop.gameObject.scene == gameObject.scene))
+            {
+                Listen(shop.GetComponentInChildren<ShopSales>());
+            }
+        }
+
+        private void Listen(ShopSales sales)
         {
             if (_sales != null)
             {
                 _sales.Sold -= OnSold;
             }
 
-            _inReach.Clear();
-            _lift = Spring.At(0f);
-            transform.localPosition = _restPosition;
-            transform.localScale = _restScale;
-            Pose(_holdAngle, _polishAngle, BarkeepFace.Neutral, false);
+            _sales = sales;
+            if (_sales != null)
+            {
+                _sales.Sold += OnSold;
+            }
         }
 
         private void OnSold(int player, int change)
@@ -122,20 +156,19 @@ namespace BattleBomb.Presentation.World
 
         private void LateUpdate()
         {
-            if (_driver == null || _shop == null)
+            if (_driver != null && _shop != null)
             {
-                return;
+                WatchReach();
             }
-
-            WatchReach();
 
             float dt = Time.deltaTime;
             _lift = _lift.Step(0f, _stiffness, _damping, dt);
             _breath = (_breath + dt) % _breathSeconds;
-            float breath = Mathf.Sin(_breath / _breathSeconds * Mathf.PI * 2f) * _breathDepth;
-            float stretch = 1f + breath + Mathf.Clamp(_lift.Velocity * 0.02f, -0.06f, 0.08f);
+            float breath = Mathf.Sin(_breath / _breathSeconds * Mathf.PI * 2f);
+            float stretch = 1f + breath * _breathDepth + Mathf.Clamp(_lift.Velocity * 0.02f, -0.06f, 0.08f);
             transform.localScale = new Vector3(_restScale.x / Mathf.Sqrt(stretch), _restScale.y * stretch, _restScale.z);
             transform.localPosition = _restPosition + Vector3.up * Mathf.Min(_lift.Value, _maxLift);
+            transform.localRotation = Quaternion.Euler(0f, 0f, breath * _sway);
 
             _mood = _mood.Step(dt, _blinkSeconds, NextBlinkGap());
             _polish = (_polish + dt / _polishSeconds) % 1f;
@@ -146,10 +179,11 @@ namespace BattleBomb.Presentation.World
                 ? _waveAngle + Mathf.Sin(_wave * Mathf.PI * 2f) * _waveSwing
                 : _polishAngle + rub * _polishSwing;
             _armBackAngle = _armBackAngle.Step(target, _armStiffness, _armDamping, dt);
-            Pose(_holdAngle - (waving ? 0f : rub * _holdSwing), _armBackAngle.Value, _mood.Face, waving);
+            _armFrontAngle = _armFrontAngle.Step(_mugAngles[(int)_mood.Face], _armStiffness, _armDamping, dt);
+            Pose(_armFrontAngle.Value - (waving ? 0f : rub * _holdSwing), _armBackAngle.Value, _mood.Face, waving);
         }
 
-        private void Pose(float front, float back, BarkeepFace face, bool waving)
+        private void Pose(float front, float back, TavernFace face, bool waving)
         {
             if (_armFront == null || _armBack == null || _mugGrip == null || _head == null || _backHand == null)
             {

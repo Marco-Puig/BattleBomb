@@ -63,7 +63,7 @@ def pairs(items):
 def main(args):
     staged = "--staged" in args
     items = collect(staged)
-    scope = touched([p for p in git("diff", "--cached", "--name-only").splitlines()
+    scope = touched([p for p in git("diff", "--cached", "--name-only", "--diff-filter=d").splitlines()
                      if p.endswith((".cs", ".py"))]) if staged else None
     found = sorted((p for p in pairs(items)
                     if scope is None or (p[1][0], p[1][1]) in scope or (p[2][0], p[2][1]) in scope),

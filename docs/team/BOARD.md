@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | T3: the tavern dressing and patrons (art in 183aa55), then Ice's reach (D63), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
+| Builder | reading only | Ice's reach, the 50% prestige cost and XP per tier (D63, D24), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | The editor, while Michael plays |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | All seven sheets (GPT 44–50) are cut | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -19,7 +19,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 ## The sim
 
-**Holder:** Builder · **Queue:** empty
+**Holder:** Michael, to play · **Queue:** Builder
 
 ## Quiet
 
@@ -29,8 +29,10 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **The playtest answers (2026-12-11).** Once the Builder frees the editor, BattleBomb → Dev → Element
-   in play mode sets either player to any element.
+1. **The playtest answers (2026-12-11).** The editor is free. BattleBomb → Dev → Element in play mode
+   sets either player to any element.
+   - Tavern: do the patrons sway, sip and cheer a sale well? Any gap along the floor's front edge, flicker
+     on the rug, or anything that hides a player?
    - Heads: 85% is in. Enough, or 75% with a smaller sword? Keep the barkeep at full size?
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
    - Magic: do the flames read alive or as flicker (plan B: a ChatGPT flame-loop sheet)? Is Earth's

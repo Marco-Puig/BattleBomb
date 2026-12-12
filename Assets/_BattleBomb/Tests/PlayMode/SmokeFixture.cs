@@ -22,6 +22,9 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public abstract class SmokeFixture
     {
+        /// <summary>The tavern's people who cheer a sale: the barkeep and his two patrons.</summary>
+        protected const int TavernFolk = 3;
+
         /// <summary>Simulation steps any one wait may take.</summary>
         protected const int PatienceSteps = 3000;
 
@@ -85,6 +88,17 @@ namespace BattleBomb.Tests.PlayMode
             {
                 device.enabled = false;
             }
+        }
+
+        protected static int Cheering()
+        {
+            int cheering = 0;
+            foreach (Renderer face in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                cheering += face.sharedMaterial != null && face.sharedMaterial.name.Contains("head-cheer") ? 1 : 0;
+            }
+
+            return cheering;
         }
 
         protected static bool SceneLoaded(string name)

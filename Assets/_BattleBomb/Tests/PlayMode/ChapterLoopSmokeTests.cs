@@ -890,6 +890,35 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(bare, Is.Empty, $"No drawn floor under {bare.Count} places a player can stand, first: {string.Join(" ", bare.GetRange(0, Mathf.Min(12, bare.Count)))}");
+
+            // Below the floor's front edge, near and at the camera's widest, there is beam and then its dark.
+            var gaps = new List<string>();
+            foreach (float back in new[] { 0f, 12f })
+            {
+                Vector3 eye = view.transform.position - view.transform.forward * back;
+                for (float x = _driver.Bounds.MinX - 8f; x < 39.9f; x += 0.5f)
+                {
+                    for (float y = 0.01f; y > -8f; y -= 0.5f)
+                    {
+                        Renderer edge = FirstFlatHit(new Ray(eye, new Vector3(x, y, FloorFront) - eye), drawn, out _);
+                        if (edge == null || edge.name != (y > -3.45f ? "floor-lip" : "surround-front"))
+                        {
+                            gaps.Add($"{(edge != null ? edge.name : "nothing")} at ({x:F1}, {y:F1})");
+                        }
+                    }
+                }
+            }
+
+            Assert.That(gaps, Is.Empty, $"The floor's edge is open at {gaps.Count} points, first: {string.Join("; ", gaps.GetRange(0, Mathf.Min(6, gaps.Count)))}");
+
+            foreach (string set in new[] { "CastleTavernKit", "CastlePatron1(Clone)", "CastlePatron2(Clone)" })
+            {
+                foreach (MeshRenderer piece in GameObject.Find(set).GetComponentsInChildren<MeshRenderer>())
+                {
+                    Assert.That(piece.bounds.max.y < 0.05f || piece.bounds.min.z > 3f, Is.True,
+                        $"{piece.name} stands where it can hide a player.");
+                }
+            }
         }
 
         [UnityTest]

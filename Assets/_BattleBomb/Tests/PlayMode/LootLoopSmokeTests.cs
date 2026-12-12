@@ -362,7 +362,9 @@ namespace BattleBomb.Tests.PlayMode
             _driver.RequestsFor(id).Send(PlayerRequest.Sell(0), answer => outcome = answer);
             Assert.That(outcome.Ok, Is.True, $"The sale was refused: {outcome.Refusal}.");
             yield return CoinsFly(coins, shop.Position, _player.Position, "A sale's coins");
+            Assert.That(Cheering(), Is.EqualTo(TavernFolk), "Not everyone in the tavern cheered the sale.");
             yield return CoinsGone(coins, "a sale");
+            yield return UntilFrames(() => Cheering() == 0, "The tavern never stopped cheering.");
 
             _driver.RequestsFor(id).Send(PlayerRequest.Buy(0), answer => outcome = answer);
             Assert.That(outcome.Ok, Is.True, $"The purchase was refused: {outcome.Refusal}.");

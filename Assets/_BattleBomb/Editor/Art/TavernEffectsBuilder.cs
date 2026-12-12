@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -36,10 +37,10 @@ namespace BattleBomb.Editor.Art
             Material bent = Particle("candle-flame-bent", Tavern + "tavern-candle-flame-b__ai_v1.png");
             Material mote = Particle("dust-mote", Tavern + "tavern-dust-mote__ai_v1.png");
 
-            Save("HearthFire", root => HearthFire(root, low, upright, single, ember));
-            Save("Candle", root => Candle(root, candle));
-            Save("CandleBent", root => Candle(root, bent));
-            Save("DustMotes", root => DustMotes(root, mote));
+            SavePrefab($"{PrefabFolder}/HearthFire.prefab", root => HearthFire(root, low, upright, single, ember));
+            SavePrefab($"{PrefabFolder}/Candle.prefab", root => Candle(root, candle));
+            SavePrefab($"{PrefabFolder}/CandleBent.prefab", root => Candle(root, bent));
+            SavePrefab($"{PrefabFolder}/DustMotes.prefab", root => DustMotes(root, mote));
             AssetDatabase.SaveAssets();
             return $"Tavern effects: HearthFire, Candle, CandleBent, DustMotes -> {PrefabFolder}";
         }
@@ -265,18 +266,19 @@ namespace BattleBomb.Editor.Art
             return material;
         }
 
-        private static void Save(string name, Action<GameObject> build)
+        /// <summary>Builds a prefab from nothing and saves it over whatever was at <paramref name="path"/>.</summary>
+        internal static void SavePrefab(string path, Action<GameObject> build)
         {
             Scene stage = EditorSceneManager.NewPreviewScene();
             try
             {
-                var root = new GameObject(name);
+                var root = new GameObject(Path.GetFileNameWithoutExtension(path));
                 SceneManager.MoveGameObjectToScene(root, stage);
                 build(root);
-                PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{name}.prefab", out bool saved);
+                PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
                 if (!saved)
                 {
-                    throw new InvalidOperationException($"Could not save {PrefabFolder}/{name}.prefab.");
+                    throw new InvalidOperationException($"Could not save {path}.");
                 }
             }
             finally

@@ -24,6 +24,7 @@ namespace BattleBomb.Gameplay.World
     {
         private readonly List<ArenaMarker> _arenas = new List<ArenaMarker>();
         private readonly List<CheckpointRoomMarker> _rooms = new List<CheckpointRoomMarker>();
+        private readonly List<SeatMarker> _seats = new List<SeatMarker>();
         private readonly List<GameObject> _props = new List<GameObject>();
 
         /// <summary>
@@ -127,7 +128,7 @@ namespace BattleBomb.Gameplay.World
 
         /// <summary>Puts a chest, a dummy, and where the stage asks for one a shopkeeper into
         /// every checkpoint room this stage's arenas call for (D42/D43). The scene says where
-        /// they would go; the stage asset says whether they do.</summary>
+        /// they would go; the stage asset says whether they do. Then everyone with a seat sits down.</summary>
         internal void SpawnProps(GameObject chest, GameObject dummy, GameObject shopkeeper)
         {
             StageSpec spec = Run.Spec;
@@ -156,6 +157,11 @@ namespace BattleBomb.Gameplay.World
                 {
                     Place(shopkeeper, room.ShopkeeperPosition);
                 }
+            }
+
+            foreach (SeatMarker seat in _seats)
+            {
+                Place(seat.Sitter, seat.transform.position);
             }
         }
 
@@ -191,6 +197,7 @@ namespace BattleBomb.Gameplay.World
 
             _arenas.Clear();
             _rooms.Clear();
+            _seats.Clear();
             Exit = null;
             Spawn = null;
             IsReady = false;
@@ -246,6 +253,7 @@ namespace BattleBomb.Gameplay.World
             _props.Clear();
             _arenas.Clear();
             _rooms.Clear();
+            _seats.Clear();
             Exit = null;
             Spawn = null;
             IsReady = false;
@@ -269,10 +277,12 @@ namespace BattleBomb.Gameplay.World
         {
             _arenas.Clear();
             _rooms.Clear();
+            _seats.Clear();
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 _arenas.AddRange(root.GetComponentsInChildren<ArenaMarker>(true));
                 _rooms.AddRange(root.GetComponentsInChildren<CheckpointRoomMarker>(true));
+                _seats.AddRange(root.GetComponentsInChildren<SeatMarker>(true));
             }
 
             _arenas.Sort((a, b) => a.Index.CompareTo(b.Index));

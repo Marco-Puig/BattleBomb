@@ -1,4 +1,5 @@
 using System.IO;
+using BattleBomb.Gameplay.World.Markers;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -36,23 +37,13 @@ namespace BattleBomb.Editor.Art
 
                 foreach (RoomKitCard card in layout.Cards)
                 {
-                    Texture2D texture = ImportTexture(layout.ArtFolder + "/" + card.File, TextureWrapMode.Clamp);
-                    Vector3 scale = RoomKitLayout.CardScale(card.Width, texture.width, texture.height);
-                    GameObject quad = Quad(root.transform, card.Piece,
-                        MaterialFor(layout, card.Piece, texture, true, Vector2.one));
-                    quad.transform.localPosition = RoomKitLayout.CardCentre(card, scale);
-                    quad.transform.localScale = scale;
+                    Place(layout, root.transform, card);
                 }
 
                 string floorNote = string.Empty;
                 if (layout.Floor != null && !string.IsNullOrEmpty(layout.Floor.File))
                 {
-                    Texture2D texture = ImportTexture(layout.ArtFolder + "/" + layout.Floor.File, TextureWrapMode.Repeat);
-                    GameObject floor = Quad(root.transform, "floor",
-                        MaterialFor(layout, "floor", texture, false, RoomKitLayout.FloorTiling(layout.Floor)));
-                    floor.transform.localPosition = new Vector3(layout.Floor.X, 0.002f, layout.Floor.Z);
-                    floor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    floor.transform.localScale = new Vector3(layout.Floor.Width, layout.Floor.Depth, 1f);
+                    Place(layout, root.transform, layout.Floor);
                     floorNote = " and a floor";
                 }
 
@@ -71,30 +62,35 @@ namespace BattleBomb.Editor.Art
                     ground.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                     ground.transform.localScale = new Vector3(surround.GroundWidth, surround.Depth, 1f);
 
-                    GameObject front = Quad(root.transform, "surround-front", shadow);
-                    front.transform.localPosition = new Vector3(surround.GroundCentreX, -surround.Drop * 0.5f, -surround.Depth * 0.5f);
-                    front.transform.localScale = new Vector3(surround.GroundWidth, surround.Drop, 1f);
+                    GameObject front = Quad(root.transform, "surround-front",
+                        FlatMaterial(layout, "surround-front", surround.Front, false));
+                    front.transform.localPosition = new Vector3(surround.GroundCentreX, -surround.FrontDrop * 0.5f, -surround.Depth * 0.5f);
+                    front.transform.localScale = new Vector3(surround.GroundWidth, surround.FrontDrop, 1f);
                     surroundNote = ", a surround";
                 }
 
                 foreach (RoomKitEffect effect in layout.Effects)
                 {
-                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(effect.Prefab);
-                    if (prefab == null)
-                    {
-                        throw new FileNotFoundException(
-                            $"No effect prefab at {effect.Prefab}. Run BattleBomb/Art/Rebuild tavern effects first.", effect.Prefab);
-                    }
-
-                    var placed = (GameObject)PrefabUtility.InstantiatePrefab(prefab, stage);
+                    var placed = (GameObject)PrefabUtility.InstantiatePrefab(PrefabOf(effect), stage);
                     placed.transform.SetParent(root.transform, false);
                     placed.transform.localPosition = effect.Position;
+                }
+
+                foreach (RoomKitEffect sitter in layout.Seats)
+                {
+                    GameObject prefab = PrefabOf(sitter);
+                    var seat = new GameObject("Seat " + prefab.name);
+                    seat.transform.SetParent(root.transform, false);
+                    seat.transform.localPosition = sitter.Position;
+                    var marker = new SerializedObject(seat.AddComponent<SeatMarker>());
+                    marker.FindProperty("_sitter").objectReferenceValue = prefab;
+                    marker.ApplyModifiedPropertiesWithoutUndo();
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, layout.PrefabPath, out bool saved);
                 AssetDatabase.SaveAssets();
                 return saved
-                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects -> {layout.PrefabPath}"
+                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects, {layout.Seats.Length} seats -> {layout.PrefabPath}"
                     : $"{layout.Kit}: FAILED to save {layout.PrefabPath}";
             }
             finally
@@ -103,7 +99,32 @@ namespace BattleBomb.Editor.Art
             }
         }
 
-        internal static Texture2D ImportTexture(string assetPath, TextureWrapMode wrap)
+        private static GameObject PrefabOf(RoomKitEffect effect)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(effect.Prefab);
+            return prefab != null
+                ? prefab
+                : throw new FileNotFoundException(
+                    $"No prefab at {effect.Prefab}. Build it first, from the BattleBomb/Art menu.", effect.Prefab);
+        }
+
+        private static void Place(RoomKitLayout layout, Transform parent, RoomKitCard card)
+        {
+            // An upright drawing repeats along the room only: its top edge must not borrow its bottom's colour.
+            Texture2D texture = ImportTexture($"{layout.ArtFolder}/{card.File}",
+                card.Repeats ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
+                card.Repeats && card.Flat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp);
+            Vector3 scale = RoomKitLayout.CardScale(card, texture.width, texture.height);
+            GameObject quad = Quad(parent, card.Piece, MaterialFor(layout, card.Piece, texture, !card.Repeats,
+                RoomKitLayout.CardTiling(card, scale, texture.width, texture.height)));
+            quad.transform.localPosition = RoomKitLayout.CardCentre(card, scale);
+            quad.transform.localRotation = card.Flat ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
+            quad.transform.localScale = scale;
+        }
+
+        internal static Texture2D ImportTexture(string assetPath, TextureWrapMode wrap) => ImportTexture(assetPath, wrap, wrap);
+
+        private static Texture2D ImportTexture(string assetPath, TextureWrapMode across, TextureWrapMode up)
         {
             if (!(AssetImporter.GetAtPath(assetPath) is TextureImporter importer))
             {
@@ -114,12 +135,13 @@ namespace BattleBomb.Editor.Art
             // A drawing keeps its own size: scaled to a power of two, its width and height would no
             // longer give the card its shape.
             if (importer.textureType != TextureImporterType.Default || !importer.alphaIsTransparency ||
-                importer.wrapMode != wrap || importer.maxTextureSize != 2048 || !importer.mipmapEnabled ||
+                importer.wrapModeU != across || importer.wrapModeV != up || importer.maxTextureSize != 2048 || !importer.mipmapEnabled ||
                 importer.npotScale != TextureImporterNPOTScale.None)
             {
                 importer.textureType = TextureImporterType.Default;
                 importer.alphaIsTransparency = true;
-                importer.wrapMode = wrap;
+                importer.wrapModeU = across;
+                importer.wrapModeV = up;
                 importer.maxTextureSize = 2048;
                 importer.mipmapEnabled = true;
                 importer.npotScale = TextureImporterNPOTScale.None;

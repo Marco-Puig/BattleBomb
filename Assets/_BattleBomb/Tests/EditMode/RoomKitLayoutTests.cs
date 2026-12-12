@@ -10,7 +10,7 @@ namespace BattleBomb.Tests.EditMode
         private const string Json =
             "{\"_kit\":\"TestRoom\",\"_artFolder\":\"Assets/Art/test\",\"_materialFolder\":\"Assets/M/test\"," +
             "\"_prefabPath\":\"Assets/P/TestRoom.prefab\",\"_unlit\":true," +
-            "\"_floor\":{\"_file\":\"floor.png\",\"_width\":10,\"_depth\":6,\"_z\":0,\"_tile\":2.5}," +
+            "\"_floor\":{\"_piece\":\"floor\",\"_file\":\"floor.png\",\"_bottom\":0.25,\"_width\":10,\"_depth\":6,\"_tile\":2.5}," +
             "\"_cards\":[{\"_piece\":\"wall\",\"_file\":\"wall.png\",\"_x\":1.5,\"_bottom\":0.25,\"_z\":3.6,\"_width\":12}]}";
 
         [Test]
@@ -40,9 +40,11 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void A_card_keeps_its_drawings_shape()
         {
-            Vector3 scale = RoomKitLayout.CardScale(12f, 1536, 1024);
+            RoomKitCard wall = RoomKitLayout.Parse(Json).Cards[0];
+            Vector3 scale = RoomKitLayout.CardScale(wall, 1536, 1024);
 
             Assert.That(scale, Is.EqualTo(new Vector3(12f, 8f, 1f)));
+            Assert.That(RoomKitLayout.CardTiling(wall, scale, 1536, 1024), Is.EqualTo(Vector2.one));
         }
 
         [Test]
@@ -56,11 +58,25 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void The_floor_repeats_once_per_tile()
+        public void A_card_with_a_depth_lies_flat_and_repeats_both_ways()
         {
-            RoomKitFloor floor = RoomKitLayout.Parse(Json).Floor;
+            RoomKitCard floor = RoomKitLayout.Parse(Json).Floor;
+            Vector3 scale = RoomKitLayout.CardScale(floor, 1024, 1024);
 
-            Assert.That(RoomKitLayout.FloorTiling(floor), Is.EqualTo(new Vector2(4f, 2.4f)));
+            Assert.That(scale, Is.EqualTo(new Vector3(10f, 6f, 1f)));
+            Assert.That(RoomKitLayout.CardCentre(floor, scale), Is.EqualTo(new Vector3(0f, 0.25f, 0f)));
+            Assert.That(RoomKitLayout.CardTiling(floor, scale, 1024, 1024), Is.EqualTo(new Vector2(4f, 2.4f)));
+        }
+
+        [Test]
+        public void An_upright_card_that_repeats_is_one_drawing_tall()
+        {
+            RoomKitCard lip = RoomKitLayout.Parse(
+                "{\"_kit\":\"TestRoom\",\"_cards\":[{\"_file\":\"lip.png\",\"_width\":20,\"_tile\":5}]}").Cards[0];
+            Vector3 scale = RoomKitLayout.CardScale(lip, 1000, 600);
+
+            Assert.That(scale, Is.EqualTo(new Vector3(20f, 3f, 1f)));
+            Assert.That(RoomKitLayout.CardTiling(lip, scale, 1000, 600), Is.EqualTo(new Vector2(4f, 1f)));
         }
 
         [Test]
@@ -93,13 +109,15 @@ namespace BattleBomb.Tests.EditMode
         {
             RoomKitSurround surround = RoomKitLayout.Parse(
                 "{\"_kit\":\"TestRoom\",\"_surround\":{\"_left\":-30,\"_right\":10,\"_back\":4.5,\"_height\":20,\"_depth\":9," +
-                "\"_drop\":1,\"_shadow\":\"#2E2242\",\"_ground\":\"#3A2D52\"}}").Surround;
+                "\"_drop\":1,\"_frontDrop\":8,\"_shadow\":\"#2E2242\",\"_ground\":\"#3A2D52\"}}").Surround;
 
             Assert.That(surround.Any, Is.True);
             Assert.That(surround.Width, Is.EqualTo(40f));
             Assert.That(surround.CentreX, Is.EqualTo(-10f));
             Assert.That(surround.Back, Is.EqualTo(4.5f));
             Assert.That(surround.Depth, Is.EqualTo(9f));
+            Assert.That(surround.Drop, Is.EqualTo(1f));
+            Assert.That(surround.FrontDrop, Is.EqualTo(8f));
             Assert.That((Color32)surround.Shadow, Is.EqualTo(new Color32(0x2E, 0x22, 0x42, 0xFF)));
             Assert.That((Color32)surround.Ground, Is.EqualTo(new Color32(0x3A, 0x2D, 0x52, 0xFF)));
         }

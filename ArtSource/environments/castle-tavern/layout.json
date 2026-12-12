@@ -4,8 +4,8 @@
   "_materialFolder": "Assets/_BattleBomb/Data/Materials/RoomKits/castle-tavern",
   "_prefabPath": "Assets/_BattleBomb/Prefabs/RoomKits/CastleTavernKit.prefab",
   "_unlit": false,
-  "_floor": { "_file": "castle-tavern-floor__ai_v1.png", "_width": 57.5, "_depth": 7.9, "_x": -23.75, "_z": -0.1, "_tile": 2.5 },
-  "_surround": { "_left": -55, "_right": 17.5, "_groundRight": 5, "_back": 4.5, "_height": 30, "_depth": 9, "_drop": 1, "_shadow": "#2E2242", "_ground": "#3A2D52" },
+  "_floor": { "_piece": "floor", "_file": "castle-tavern-floor__ai_v1.png", "_bottom": 0.002, "_width": 57.5, "_depth": 7.9, "_x": -23.75, "_z": -0.1, "_tile": 2.5 },
+  "_surround": { "_left": -55, "_right": 17.5, "_groundRight": 5, "_back": 4.5, "_height": 30, "_depth": 8.08, "_drop": 1, "_frontDrop": 8.2, "_shadow": "#2E2242", "_ground": "#3A2D52", "_front": "#240F3F" },
   "_cards": [
     { "_piece": "back-wall", "_file": "castle-tavern-back-wall__ai_v1.png", "_x": 0, "_bottom": 0, "_z": 3.85, "_width": 13 },
     { "_piece": "wall-extension-left", "_file": "castle-tavern-wall-extension__ai_v1.png", "_x": -11.0, "_bottom": 0, "_z": 3.85, "_width": 9.01 },
@@ -24,8 +24,14 @@
     { "_piece": "bar-counter", "_file": "castle-tavern-bar-counter__ai_v1.png", "_x": 4.0, "_bottom": 0, "_z": 3.25, "_width": 4.3 },
     { "_piece": "door-frame-left", "_file": "castle-tavern-door-frame-left__ai_v1.png", "_x": -6.3, "_bottom": 0, "_z": 3.75, "_width": 2.2 },
     { "_piece": "door-frame-right", "_file": "castle-tavern-door-frame-right__ai_v1.png", "_x": 6.3, "_bottom": 0, "_z": 3.75, "_width": 2.2 },
-    { "_piece": "entrance-frame-left", "_file": "castle-tavern-door-frame-left__ai_v1.png", "_x": -44.1, "_bottom": 0, "_z": 3.75, "_width": 2.2 },
-    { "_piece": "entrance-frame-right", "_file": "castle-tavern-door-frame-right__ai_v1.png", "_x": -41.9, "_bottom": 0, "_z": 3.75, "_width": 2.2 }
+    { "_piece": "entrance-arch", "_file": "castle-tavern-entrance-arch__ai_v1.png", "_x": -43.0, "_bottom": -0.03, "_z": 3.75, "_width": 4.27 },
+    { "_piece": "crates", "_file": "castle-tavern-crates__ai_v1.png", "_x": -8.5, "_bottom": 0, "_z": 3.4, "_width": 2.2 },
+    { "_piece": "pot-rack", "_file": "castle-tavern-pot-rack__ai_v1.png", "_x": -10.3, "_bottom": 2.2, "_z": 3.8, "_width": 1.6 },
+    { "_piece": "broom", "_file": "castle-tavern-broom__ai_v1.png", "_x": -11.8, "_bottom": 0, "_z": 3.5, "_width": 1.1 },
+    { "_piece": "firewood", "_file": "castle-tavern-firewood__ai_v1.png", "_x": -5.9, "_bottom": 0, "_z": 3.3, "_width": 1.1 },
+    { "_piece": "lantern", "_file": "castle-tavern-lantern__ai_v1.png", "_x": 0.5, "_bottom": 4.0, "_z": 3.7, "_width": 0.8 },
+    { "_piece": "rug", "_file": "castle-tavern-rug__ai_v1.png", "_x": -4.0, "_bottom": 0.005, "_z": 2.1, "_width": 2.8, "_depth": 1.84 },
+    { "_piece": "floor-lip", "_file": "castle-tavern-floor-lip__ai_v1.png", "_x": -23.75, "_bottom": -3.46, "_z": -4.05, "_width": 57.5, "_tile": 4.98 }
   ],
   "_effects": [
     { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/HearthFire.prefab", "_x": -3.97, "_y": 0.68, "_z": 3.55 },
@@ -35,5 +41,9 @@
     { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": -4.62, "_y": 4.6, "_z": 3.8 },
     { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": 0.0, "_y": 4.6, "_z": 3.8 },
     { "_prefab": "Assets/_BattleBomb/Prefabs/Effects/Tavern/DustMotes.prefab", "_x": 4.65, "_y": 4.6, "_z": 3.8 }
+  ],
+  "_seats": [
+    { "_prefab": "Assets/_BattleBomb/Prefabs/RoomKits/CastlePatron1.prefab", "_x": -0.45, "_y": 0.93, "_z": 3.42 },
+    { "_prefab": "Assets/_BattleBomb/Prefabs/RoomKits/CastlePatron2.prefab", "_x": 1.45, "_y": 0.93, "_z": 3.42 }
   ]
 }

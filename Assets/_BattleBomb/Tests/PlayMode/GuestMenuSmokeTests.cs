@@ -171,12 +171,15 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return UntilFrames(() => _driver.InventoryOf(1).Wallet.Balance == 160, "The host's answer never reached the guest.");
             int most = 0;
+            int cheered = 0;
             for (float waited = 0f; waited < 0.6f; waited += Time.deltaTime)
             {
                 yield return null;
                 most = Mathf.Max(most, CoinsDrawn(coins));
+                cheered = Mathf.Max(cheered, Cheering());
             }
 
+            Assert.That(cheered, Is.EqualTo(TavernFolk), "Not everyone in the guest's tavern cheered the sale.");
             Assert.That(most, Is.GreaterThanOrEqualTo(3), "The host's answer to a sale threw no coins on the guest's display.");
             for (float waited = 0f; waited < 3f && CoinsDrawn(coins) > 0; waited += Time.deltaTime)
             {

@@ -45,6 +45,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             typeof(CheckpointRoomMarker),
             typeof(StageExitMarker),
             typeof(PlayerSpawnMarker),
+            typeof(SeatMarker),
         };
 
         private static IEnumerable<string> StageScenes() =>

@@ -159,7 +159,7 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is abo
 | Look | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
 |---|---|---|---|---|
 | **1** | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl; **no leaves** |
-| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | 3 leaves; wisps |
+| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | 3 leaves |
 | **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; one spike with a violet heart; slick blue ice | One rock with an emerald; the cracks shine green | One gust crackles with lightning; static on the swirl |
 | **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes; a violet heart in every spike of the row | **Rubies** join: a gem in every rock, and among the chips | Lightning in every gust; 7 leaves, **the most there are** |
 | **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; violet hearts in the final cluster too, **never all violet**; mirror-white ice | **Diamonds** join: gems throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
@@ -188,7 +188,7 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is abo
 | `effect/earth` | rock-a-gem · pillar-a-gem (emerald) · rock-b-gem · pillar-b-gem (ruby) · pebble-emerald · pebble-ruby | rock-a · rock-b · rock-c · pillar-a · pillar-b, all `-gems` · pebble-diamond |
 
 **Air is drawn alive, as Fire is:** `air-whirl` and `air-rush` replace the swooshes and the spiral. Its lightning is
-`bolt-a/b/c`, `arc-a/b` and `static`: a different one every 4 ticks over a whirl, with gaps, never the same twice running.
+`bolt-a/b/c` and `arc-a/b`, with `static-a` to `-e` flying off: a different one every 4 ticks over a whirl, with gaps, never the same twice running.
 Mock-ups: `docs/art/pilot/fire-five-looks.gif`, `air-five-looks.gif` and `five-looks-each-spell.png`.
 
 ---

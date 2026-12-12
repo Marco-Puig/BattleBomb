@@ -25,7 +25,7 @@ GROUNDED = {'spike-a', 'spike-b', 'spike-c', 'spike-cluster'}
 
 
 def effect_canvas(piece):
-    if piece in SMALL:
+    if piece in SMALL or piece.startswith('static'):
         return 256, 256
     if piece in LONG:
         return 1024, 512
@@ -54,6 +54,8 @@ KITS = {
 RECTS = {
     'effects/loot': {'glow-ring': (0, 540, 505, 800), 'glow-beam': (505, 40, 800, 800)},
     'effects/fire-3': {'flame-lick-b': (740, 600, 1060, 910), 'flame-crown': (1080, 590, 1530, 950)},
+    'effects/lightning': {'static-a': (1073, 595, 1254, 717), 'static-b': (1289, 576, 1465, 746), 'static-c': (1192, 695, 1290, 797),
+                          'static-d': (1072, 797, 1244, 960), 'static-e': (1297, 817, 1472, 911)},
 }
 
 JOBS = [('effects/' + kit, 'effects/AI/_raw/%s.png' % kit, cols, rows, names,
@@ -72,7 +74,7 @@ JOBS += [
      ['spike-a', 'spike-b', 'spike-c', 'spike-cluster', 'ice-chunk', 'floor-crack'],
      'effects/ice/AI/ice-{}__ai_v1.png', effect_canvas),
     ('effects/lightning', 'effects/AI/_raw/lightning.png', 3, 2,
-     ['bolt-a', 'bolt-b', 'bolt-c', 'arc-a', 'arc-b', 'static'],
+     ['bolt-a', 'bolt-b', 'bolt-c', 'arc-a', 'arc-b', 'skip'],
      'effects/air/AI/air-{}__ai_v1.png', effect_canvas),
     ('effects/ko-star', 'effects/AI/_raw/ko-star.png', 1, 1, ['ko-star'],
      'effects/feedback/AI/feedback-{}__ai_v1.png', effect_canvas),

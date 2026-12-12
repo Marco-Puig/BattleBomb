@@ -12,23 +12,19 @@ a milestone finishes when it is right.
 
 ## 1. Where the project stands
 
-**The machine is built; the game is not.** M0–M7 took the rebuild from nothing to a working engine
-in about a week: combat, enemies, gear, elements, the loot loop, the economy, saves, stage
-streaming, tiers, the front door — 626 EditMode and 15 PlayMode tests. UI Pass 01 has since
-rebuilt the chest, the shopkeeper's counter, and the hero panel to the Claude Design mockups.
-
-What a player would actually see is almost all placeholder:
+**The machine is built; most of the game is not.** M0–M7 and Groundwork are done. M8 waits on its
+Plan 2 sitting (Task 105). A pilot tavern, one knight and the four signature casts are drawn and in.
 
 | | Now | Early Access needs |
 |---|---|---|
-| Heroes | 1 (`Default`, a capsule) | 4, one per element, drawn |
+| Heroes | 1 knight, drawn | 4, one per element, drawn |
 | Enemy types | 4 archetypes, primitive shapes | 2 regional families, drawn |
 | Chapters | 1 graybox fixture, 2 stages | 2 authored chapters |
 | Bosses | 0 | 2 |
-| Item templates | 14 | a real catalogue, boss signature items |
-| Art in game | none | all of it |
+| Item templates | 13 | a real catalogue, boss signature items |
+| Art in game | the tavern pilot | all of it |
 | Sound | none — not a single clip | all of it |
-| Online play | none | full online co-op |
+| Online play | two players over our own network layer | full online co-op |
 | Steam | an empty interface | lobbies, invites, cloud saves, achievements, store page |
 
 **What that means for the plan:** code has been the fast part. The slow parts are the ones that
@@ -42,7 +38,7 @@ keeping those moving while the engineering runs ahead of them.
 | | Early Access |
 |---|---|
 | **Platform** | Steam, PC. Steam Deck targeted. Consoles and mobile later (D5). |
-| **Players** | Two (D11), local couch **and online** (D54). How the two mix, and the topology, settle in M8. |
+| **Players** | Two (D11), local couch **and online** (D54). Any mix, one or two PCs (D59). |
 | **Heroes** | Four — Fire, Ice, Earth, Air (D46). |
 | **Story** | Castle Crashers-thin (D56): a goal, four heroes, regions, bosses. |
 | **Chapters** | Two, each with its region, enemy family and boss, on all three tiers (D50). |
@@ -58,7 +54,7 @@ not the current milestone.
 ## 3. The order, and why
 
 ```
-Groundwork → M8 Online co-op → M9 Look & sound → M10 Vertical slice → M11 Endless
+M8 Online co-op → M9 Look & sound → M10 Vertical slice → M11 Endless
            → M12 Chapter 2 → M13 Early Access readiness → launch
 ```
 
@@ -95,59 +91,10 @@ players) → **Michael's checklist pass** for anything fast-moving → close-out
 
 ## 4. Milestones
 
-### Groundwork — before M8 — complete (built 2026-09-25, 56e4be5..527df2b; Michael's pass 2026-09-26)
-
-Small, mostly designed, and blocking nothing but itself.
-
-- **Reconnect the Unity bridge.** It dropped last session. It is the test gate — nothing is done
-  without it.
-- **Input switching and button icons.** Each player's device is detected and published so the UI
-  can observe it (the same shape as the camera fix); prompts show that player's buttons as badges
-  in the design's hint-row style (24px, round for face buttons, rounded-square for Start, coloured
-  per button). About fifteen hardcoded prompt strings across `ChestScreen.Visuals`, `HeroPanel`,
-  `SettingsMenu`, `FrontendFlow`, and `ResultsScreen` move onto it.
-- **The menu button map** — designed 2026-08-23 from Michael's answers; the proposed items were
-  confirmed at kickoff and recorded as **D57**, which is the authority (it amends D17):
-
-  | Role | Gamepad | Keyboard |
-  |---|---|---|
-  | Navigate | Left stick + D-pad | WASD + arrows |
-  | Confirm | A | Enter / Space |
-  | Back | B | Esc — backs out one level; closes the screen from the top level |
-  | Item verb 1 | X — Sell the whole stack; Combine-all mid-pick (nothing at the rack: A buys) | J |
-  | Item verb 2 | Y — Lock | K |
-  | Switch tab / mode | LB / RB | Q / E |
-  | Pause | Start | Esc, outside menus only |
-
-  Two rules come with it: **no two buttons do the same job** (Michael: "we should not make them
-  redundant"), and **X and Y are only ever shortcuts** — every verb they fire stays reachable by
-  choosing the item and then the verb, which is what keeps touch controls possible (D5, D17).
-  This inverts today's menus, where X confirms and Y backs out.
-- **Two known bugs:** a solo player can be labelled "P2" (fix before any name is on screen); in split co-op the filter chips overlap the top grid row by ~10px.
-
-**Done when:** both gates green; Michael's pass on switching keyboard ↔ pad mid-menu, icons
-following each player separately, and two players on different devices at once.
-
 ### M8 — Online co-op
 
-**Designed 2026-09-24** in the Netcode lane's session with Michael — **D58–D62**:
-
-- **D58** — the host's machine runs the one real game; the guest sends button presses and draws
-  what the host sends back. Our own thin layer over a transport seam: Steam (Steamworks.NET) for
-  PC, a free cross-platform transport later for mobile.
-- **D59** — two players in any shape (solo, couch, or one per PC). Friends join at character
-  select **or at a checkpoint room mid-run**; a solo game is open to friends by default.
-- **D60** — nothing pauses online; the host drives the whole-session moments.
-- **D61** — the host holds the guest's gear during a match; the guest keeps loot, XP, and chapter
-  credit. The shopkeeper's rack moves into the simulation.
-- **D62** — the guest's own movement and swings are predicted, the rest arrives a round trip later.
-
-Evidence: `docs/team/netcode/readiness.md`, `docs/team/netcode/options.md`. Spec and plan:
-`docs/HANDOFF-M8.md` and its implementation plan (Netcode lane, in progress).
-
-**Progress:** Stages A–B (the remote controller, the mirror) complete — `5e586a4`..`b87a21d`;
-Michael's pass 2026-09-26 (prediction is a must at Bad). Plan 2 (Stages C–D, Tasks 97–105)
-building; Plan 3 (E–F, 106–114) being written.
+Designed as **D58–D62**; the spec is `docs/HANDOFF-M8.md`. Plan 1 (86–96) passed. Plan 2 (97–105) waits
+on its sitting with Michael and Marco; Plan 3 (106–114) follows.
 
 **Delivers:** a real `IPlatformServices` for Steam, with `NullPlatformServices` still the default
 (rule 6); the host / invite / join flow in the front end, including drop-in at checkpoint rooms
@@ -155,7 +102,7 @@ building; Plan 3 (E–F, 106–114) being written.
 for screens and pause; per-participant saves and the rack in the simulation (D61); Steam Cloud as
 the second `ISaveStore` (D52); PlayMode tests with two networked players.
 
-**Needs from Michael:** the design session (done); **the collaborator as the remote tester** —
+**Needs from Michael:** **the collaborator as the remote tester** —
 there is no second PC; and **the Steamworks account and app ID at M8's close-out** (his choice —
 development runs on Valve's test app 480 until then). Valve's onboarding paperwork can take days,
 so start it early enough that it does not hold up the two-PC pass.
@@ -345,10 +292,7 @@ which reaction pairs exist; are pets beyond stat pets in Early Access.
 
 | Decision | Owner | Needed by |
 |---|---|---|
-| Online at Early Access | Michael | **done** — D54 |
-| The menu map's proposed items (X, Y, LB/RB) | Michael | **done** — D57 |
 | Text rendering: stay on the current legacy text, or move to TextMeshPro (sharper text; the Archivo weights resolve with it) | Claude recommends, Michael agrees | Before M9's HUD rebuild |
-| Topology, how couch and online players mix, join points, online screens and saves | M8 design session | **done** — D58–D62 |
 | The World session | Michael + collaborator | Early M8 ideally; M10 at the latest |
 | The art bible | Michael | M9 |
 | Hero tuning; reaction pairs; boss design | Michael | M10 |
@@ -360,16 +304,15 @@ which reaction pairs exist; are pets beyond stat pets in Early Access.
 
 ## 7. Risks
 
-1. **Online is the biggest and riskiest item.** M8 opens with a design session and proves sync on
-   the graybox fixture before any polish; Steam Playtest brings in a real remote player. Steam's
+1. **Online is the biggest and riskiest item.** M8 proves sync on the fixture chapter before any
+   polish; Steam Playtest brings in a real remote player. Steam's
    Remote Play Together works for free during development as a testing aid.
 2. **The story stays stalled.** The thin story makes it one session, not a script; M8, M9 and
    Endless need none of it; the hard gate at M10 makes a stall visible instead of silent.
 3. **Art is made twice.** Stable slots and one shared rig keep a redraw cheap; redraw in order of
    visibility, not all at once.
 4. **Michael's time to play and judge is the real bottleneck, not code.** Each milestone ends in
-   one checklist pass, as M3–M7 did; Claude verifies the slow, settled states itself. The Unity
-   bridge is the test gate, so reconnecting it comes first.
+   one checklist pass, as M3–M7 did; Claude verifies the slow, settled states itself.
 5. **Scope creep.** Early Access scope is written down (§2); new ideas go to §8.
 
 ---
@@ -387,8 +330,6 @@ consoles and mobile (D5) · localisation.
 
 | Debt | Source | Paid in |
 |---|---|---|
-| Solo player labelled "P2" | M7 | **Paid** — Groundwork (G5, 3e6b3bb) |
-| Split co-op filter chips overlap the grid | UI Pass 01 | **Paid** — Groundwork (G13, 7c3014f) |
 | Archivo 500/600/700 weights missing | UI Pass 01 | With the text-rendering decision |
 | Solo camera `_screenFill` (0.72) puts loadout cells over the character | UI Pass 01 | M9, once real sprite heights exist |
 | The twelve sword PNGs have no weapon | Art import | M9 |
@@ -399,14 +340,3 @@ consoles and mobile (D5) · localisation.
 | `StageRunner` at 739 lines | M7 | Watch — split when M11 adds the generator's path |
 | `EncounterInputs.Default` falls back quietly | M7 | M11, when a second stage source exists |
 | Offered, not actioned: leap lift add-with-cap; magic damage as a percentage; pointer support on dropdown rows | M5–M7 | Feel pass (M9); pointer support in M13 |
-
----
-
-## 10. What to do first
-
-1. ~~**Reopen Unity with the MCP bridge** so the test gate is back.~~ Done.
-2. ~~**Groundwork** — confirm the three proposed menu buttons, then it gets built.~~ Built
-   2026-09-25 (D57); Michael's pass 2026-09-26 (two-controller check carried — one pad on hand).
-3. **Book the World session** with the collaborator — it gates the art.
-4. **Pick an AI image tool** for the drafts, and start thinking about the art bible.
-5. **At M8's close-out:** create the Steamworks account (start the paperwork a few days ahead).

@@ -137,7 +137,7 @@ launch from the main window. Walk both heroes to the first checkpoint room.
   *What the Builder reads:* for each hold, which player's command moved, and whether the main
   window's game heard the key while it wasn't focused (the rig's leak). If the log shows the game
   is at fault, the fix becomes an inserted task before 105 closes.
-- **Groundwork item 7 — two controllers** (`groundwork-pass.md`), if Marco brings a second pad:
+- **Groundwork item 7 — two controllers**, if Marco brings a second pad:
   one window, no Multiplayer Play Mode. Start the title with pad 1; at character select press A on
   pad 2 and Player 2 joins; in game each pad moves only its own hero; B on pad 2 at character
   select leaves.

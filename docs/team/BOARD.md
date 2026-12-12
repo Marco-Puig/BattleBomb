@@ -29,8 +29,11 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **The playtest answers (2026-12-11).** He played T3 and gave no notes yet; Ice's reach (does 8 feel long enough?) and the downed stars came after. BattleBomb → Dev → Element in play mode
-   sets either player to any element.
+1. **One play session, when the Builder and Art have finished everything planned** (Michael's call). This is
+   its checklist; each DONE adds to it. BattleBomb → Dev → Element in play mode sets a player's element.
+   - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
+     stars go on the revive?
+   - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end?
    - Tavern: do the patrons sway, sip and cheer a sale well? Any gap along the floor's front edge, flicker
      on the rug, or anything that hides a player?
    - Heads: 85% is in. Enough, or 75% with a smaller sword? Keep the barkeep at full size?

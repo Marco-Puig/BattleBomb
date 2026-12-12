@@ -55,7 +55,5 @@ a one-line reason:
   `ChapterSelect_Earth.png`.
 - The fonts are a false positive: code finds them by name.
 
-**Docs** (orchestrator).
-- Delete each plan, handoff and pass sheet when its work closes. Next: `ROADMAP.md`'s finished
-  sections.
-- Lane files trim to open work at each lane's next wake.
+**Docs** (orchestrator). Delete each plan, handoff and pass sheet when its work closes. Lane files trim to
+open work at each lane's next wake.

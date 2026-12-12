@@ -1620,6 +1620,19 @@ across signals.
 
 ---
 
+## D64 — Down is not idle: stars, and a look in the sack · **Locked** *(extends D42, D53)*
+
+Directed by Michael (2026-12-11): a downed player "shouldn't just turn grey and be still. I think they
+should get stars above their head spinning. While dead they should be allowed to view their inventory."
+
+- **Stars circle a downed player's head** until they are revived, on every display.
+- **A downed player may open their inventory where they fell, to look only.** Equipping, selling, upgrading
+  and spending points still need a chest, so D42's reason for sealing the sack stands.
+- **A rescue comes first:** the screen closes when a partner starts the revive. On the couch it covers half
+  the display, and the body and its heartbeat have to be seen.
+
+---
+
 ## Open
 
 - **O7 / O8 — resolved 2026-08-18** as D23 (shared free-grab drops) and D25 (partner revive).

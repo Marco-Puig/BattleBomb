@@ -7,9 +7,8 @@ namespace BattleBomb.Core.Combat
     /// Turns a landed hit into consequences, so Gameplay wires rather than decides. Damage runs the
     /// full §4 pipeline; knockback points away from the attacker on X and Z (a shove works in depth
     /// too) and grows with the speed the attacker drove into the target — saturating, so a
-    /// speed-stacked build hits harder but never launches an enemy across the screen (Michael's
-    /// playtest rule). The launcher's <c>LaunchSpeed</c> becomes upward velocity. Partners:
-    /// knockback only (D21).
+    /// speed-stacked build hits harder but never launches an enemy across the screen.
+    /// The launcher's <c>LaunchSpeed</c> becomes upward velocity. Partners: knockback only (D21).
     /// </summary>
     public static class HitApplication
     {

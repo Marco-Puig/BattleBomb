@@ -53,7 +53,7 @@ namespace BattleBomb.Core.Items
         /// <summary>
         /// Consumes both and rolls one replacement. The promotion draw comes first and always
         /// consumes a number, so the stream advances identically whether or not it lands
-        /// (task 41's rule: draw counts never depend on outcomes).
+        /// (draw counts never depend on outcomes).
         /// </summary>
         public static DeterministicRandom Combine(
             in DeterministicRandom rng,

@@ -23,9 +23,9 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// The guest's menus (HANDOFF-M8 Task 99), on a real guest machine fed a hand-built host: the guest's
+    /// The guest's menus, on a real guest machine fed a hand-built host: the guest's
     /// chest and shop open on its own display over the copy of its bag the host sent, an action becomes a
-    /// request that waits for the host, and closing is at once. The host itself is Task 97's, tested from
+    /// request that waits for the host, and closing is at once. The host itself is tested from
     /// the other side in <see cref="OnlineMenuSmokeTests"/>.
     /// </summary>
     public sealed class GuestMenuSmokeTests : SmokeFixture
@@ -278,7 +278,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator The_hosts_chapter_end_closes_the_guests_settings_before_its_results_take_the_screen()
         {
-            // Online the world no longer pauses under the settings (D60), so the chapter can end beneath them.
+            // Online the world does not pause under the settings (D60), so the chapter can end beneath them.
             var extra = new List<(int, byte[])>();
             var writer = new NetWriter();
             SessionCodec.WriteMoment(writer, MomentKind.ChapterCompleted);
@@ -486,7 +486,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_copy_of_the_guests_character_alone_leaves_its_bag_as_it_was()
         {
-            // Task 101a: a kill's XP sends the guest its own character without the sack.
+            // A kill's XP sends the guest its own character without the sack.
             List<(int, byte[])> extra = ChestOpens();
             var writer = new NetWriter();
             ParticipantCodec.Write(writer, 1, GuestRevision + 5, false, SaveMapper.Participant(

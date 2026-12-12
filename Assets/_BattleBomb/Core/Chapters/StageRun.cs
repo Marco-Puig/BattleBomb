@@ -148,7 +148,7 @@ namespace BattleBomb.Core.Chapters
         /// says whether every player is on their feet; Core cannot see players, so the driver has
         /// to tell it (rule 1).
         /// <para>
-        /// D53 splits what used to be one action into two. <em>Entering</em> always works — the
+        /// Two separate actions (D53). <em>Entering</em> always works — the
         /// phase advances, so the chest opens and the airlock streams the stage behind it — because
         /// refusing that would make a stage impossible to leave once a partner died in it.
         /// <em>Banking</em> is the half a body on the floor costs: the room becomes the wipe point

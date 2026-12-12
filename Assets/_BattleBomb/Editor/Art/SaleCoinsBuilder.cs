@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Gives the shopkeeper prefab a sale's coins (tavern pilot N11): a "Sales" child of the shop's
+    /// Gives the shopkeeper prefab a sale's coins: a "Sales" child of the shop's
     /// root holding the ShopSales its keeper and coins listen to, and the coins' two drawings, face
     /// and edge. It hangs off the root, not Visual, because the prop-card build remakes Visual whole.
     /// </summary>

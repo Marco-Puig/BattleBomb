@@ -16,7 +16,7 @@ namespace BattleBomb.Gameplay.Players
         public const string Equipment = "Equipment";
         public const string Jump = "Jump";
 
-        /// <summary>Opens the settings menu (M6) — a system button, not a combat verb.</summary>
+        /// <summary>Opens the settings menu — a system button, not a combat verb.</summary>
         public const string Pause = "Pause";
 
         /// <summary>The menu layer's own map (D57): screens read these, the fight never does.</summary>

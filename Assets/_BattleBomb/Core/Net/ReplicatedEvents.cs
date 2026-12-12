@@ -14,7 +14,7 @@ namespace BattleBomb.Core.Net
         RackChanged = 6,
     }
 
-    /// <summary>A landed hit, with its two parties as entity references (HANDOFF-M8 planning decision 9).</summary>
+    /// <summary>A landed hit, with its two parties as entity references.</summary>
     public readonly struct HitRecord
     {
         public readonly EntityRef Attacker;

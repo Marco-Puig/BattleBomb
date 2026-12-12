@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Builds the tavern's room life (the pilot, spec 2026-12-03 §4) as particle prefabs the room kit places: the
+    /// Builds the tavern's room life as particle prefabs the room kit places: the
     /// hearth's fire, a candle, and dust in the window light. Light and smoke rise or fade; embers fall (EFFECTS
     /// weight rule 3). Every light flickers through a particle Lights module and casts no shadow, so the floor's
     /// darkest thing stays a character's shadow (bible §4). Re-run it to retune; the prefabs keep their GUIDs.

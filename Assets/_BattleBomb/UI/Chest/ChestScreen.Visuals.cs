@@ -10,7 +10,7 @@ namespace BattleBomb.UI.Chest
     /// <summary>
     /// The chest screen's drawing half: builds the UGUI hierarchy once, then repaints it from
     /// simulation state whenever anything moves. Nothing here mutates — every effect went
-    /// through a request first (M6 planning decision 2).
+    /// through a request first.
     /// </summary>
     internal sealed partial class ChestScreen
     {
@@ -116,7 +116,7 @@ namespace BattleBomb.UI.Chest
             gridArea.SetAsLastSibling();
 
             // ── Hero ─────────────────────────────────────────────────────────────────
-            // Not at a shopkeeper (Michael, 2026-08-23). The counter is about their rack, not
+            // Not at a shopkeeper. The counter is about their rack, not
             // about the player's doll, so the free half is left to the world and the camera puts
             // the shopkeeper in it.
             if (!IsShop)
@@ -124,7 +124,7 @@ namespace BattleBomb.UI.Chest
                 _heroRoot = UiBuild.Place(
                     UiBuild.Rect("Hero", root), _split ? 0f : 0.5f, 0f, 1f, 1f);
 
-                // Solo there is deliberately no backdrop at all (Michael, 2026-08-22): the camera
+                // Solo there is deliberately no backdrop at all: the camera
                 // frames the hero to fill this half, so there is little world left to dim and any
                 // scrim would only sit between the player and their own character. Split has no
                 // camera move to show through, so it keeps the board.
@@ -205,8 +205,7 @@ namespace BattleBomb.UI.Chest
             well.anchoredPosition = new Vector2(-28f, -(headTop + 18f));
 
             // Leaving must be reachable by every input the game has: a tap or click on this, B,
-            // Escape, or Start. M6's pass found a screen with no visible way out, which is
-            // the same as having none.
+            // Escape, or Start. A screen with no visible way out is the same as having none.
             Image closeBox = UiBuild.Box("Close", pad, UiBuild.Well);
             closeBox.raycastTarget = true;
             RectTransform close = UiBuild.Pin(closeBox.rectTransform, 0f, headTop, 22f, 22f);
@@ -295,9 +294,8 @@ namespace BattleBomb.UI.Chest
 
         private const float ChipHeight = 30f;
 
-        /// <summary>The room between the chips and the grid's first row. The grid used to start at
-        /// a fixed 128 whatever the chips did, so in couch co-op — chips 42px lower under the tabs —
-        /// their bottom edge ran 10px into the top row.</summary>
+        /// <summary>The room between the chips and the grid's first row. Measured from the
+        /// chips rather than fixed: in couch co-op they sit 42px lower, under the tabs.</summary>
         private const float ChipsToGrid = 32f;
 
         /// <summary>Where the filter chips start: under the head, or under the tabs as well.</summary>
@@ -347,7 +345,7 @@ namespace BattleBomb.UI.Chest
                 }
             }
 
-            // How far down the sack the view is (F5). Drawn only when the sack has more rows than
+            // How far down the sack the view is. Drawn only when the sack has more rows than
             // the grid shows — a player who cannot see the rest has to be told it is there.
             _scrollTrack = UiBuild.Box("ScrollTrack", _gridRoot, UiBuild.Well);
             _scrollThumb = UiBuild.Box("ScrollThumb", _scrollTrack.rectTransform, UiBuild.Brass);
@@ -545,8 +543,7 @@ namespace BattleBomb.UI.Chest
             string tab = TabCaption();
             if (tab.Length > 0)
             {
-                // Gold solo, where the other half is easy to miss: the hero panel went a whole
-                // pass without anyone finding it (Michael, 2026-08-23).
+                // Gold solo, where the other half is easy to miss.
                 _prompts.Add(new Prompt(PromptKey.Tabs, tab, gold: HeroBeside));
             }
 
@@ -707,7 +704,7 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>
         /// The verb list, floated under the selected cell so the menu belongs to the thing it
-        /// acts on rather than to a strip at the bottom of the screen (Michael, M6 pass).
+        /// acts on rather than to a strip at the bottom of the screen.
         /// </summary>
         private void RefreshPopover(int bagIndex)
         {
@@ -747,7 +744,7 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>Where the cursor's cell is drawn: the view has scrolled
-        /// <see cref="ChestNavigation.TopRow"/> rows past the sack's first (F5).</summary>
+        /// <see cref="ChestNavigation.TopRow"/> rows past the sack's first.</summary>
         private Vector2 GridAnchor()
         {
             int cell = Mathf.Clamp(_nav.Cursor - _nav.TopRow * Columns, 0, Mathf.Max(0, _cells.Count - 1));

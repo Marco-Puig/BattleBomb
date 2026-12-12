@@ -9,7 +9,7 @@ namespace BattleBomb.Gameplay.Loot
     /// the driver resolves grabs inside the fixed step, so a simultaneous couch dive has one
     /// deterministic winner.
     ///
-    /// Its presentation is the loop made legible (M6 task 69, Michael's direction): it pops out
+    /// Its presentation is the loop made legible: it pops out
     /// of the corpse with a small arc instead of appearing, and it glows *from beneath* in its
     /// quality colour — subtle at the bottom of the ladder, a real light source at the top — so
     /// a good drop is readable across the arena without a beam announcing it.
@@ -42,7 +42,7 @@ namespace BattleBomb.Gameplay.Loot
 
         public ItemInstance Item => _item;
 
-        /// <summary>This drop's id on the wire, unique for the launch (HANDOFF-M8 planning decision 8).</summary>
+        /// <summary>This drop's id on the wire, unique for the launch.</summary>
         public int NetId { get; private set; }
 
         public Vector3 Position => _rest;
@@ -69,7 +69,7 @@ namespace BattleBomb.Gameplay.Loot
             renderer.SetPropertyBlock(block);
 
             // The glow sits *under* the item, so what the player reads is the ground lighting up
-            // (Michael: "the higher tier items actually look like a source of light").
+            // like a light source.
             var glow = new GameObject("Glow");
             glow.transform.SetParent(root.transform, false);
             glow.transform.localPosition = new Vector3(0f, -RestHeight + 0.08f, 0f);

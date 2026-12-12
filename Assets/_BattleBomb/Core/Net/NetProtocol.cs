@@ -4,22 +4,13 @@ using UnityEngine;
 namespace BattleBomb.Core.Net
 {
     /// <summary>
-    /// The protocol version and HANDOFF-M8's paper numbers, in one place. Tuned live; a change to
+    /// The protocol version and the online paper numbers, in one place. Tuned live; a change to
     /// anything that alters the bytes on the wire bumps <see cref="Version"/> — a new
     /// <c>SaveCodec.CurrentVersion</c> too, since a save rides inside Participant and LobbyPick.
-    /// 3: menu requests (Plan 2, Task 97).
-    /// 4: the guest's screens, racks and inventory (Task 99).
-    /// 5: the host's session moments (Task 100).
-    /// 6: the guest's pick and what it brings (Task 101).
-    /// 7: the host's lobby (Task 102).
-    /// 8: dropping in at a checkpoint room (Task 103).
-    /// 9: the save's closed-to-friends flag, on the wire inside the participant copies (Task 104).
-    /// 10: a hit's hitstop, so a guest's impacts weigh what the host's do (tavern pilot N5).
-    /// 11: the move in flight, so a guest's knight poses each swing as the host's does (playtest P3).
     /// </summary>
     public static class NetProtocol
     {
-        /// <summary>A mismatch refuses the join with a readable reason (planning decision 20).</summary>
+        /// <summary>A mismatch refuses the join with a readable reason.</summary>
         public const int Version = 11;
 
         /// <summary>Each command packet carries this many of the newest commands, so one lost
@@ -38,11 +29,11 @@ namespace BattleBomb.Core.Net
         public const int InputBufferMax = 6;
 
         /// <summary>Steps the buffer may sit above its target before one step merges two, draining
-        /// the lag a stall left behind — slowly, so jitter keeps its cushion. Tuned in Task 96.</summary>
+        /// the lag a stall left behind — slowly, so jitter keeps its cushion.</summary>
         public const int InputBufferDrainSteps = 30;
 
         /// <summary>Steps a silent remote player's last held input is repeated before their body lets
-        /// go: a quarter of a second, well inside the one-second problem banner. Tuned in Task 96.</summary>
+        /// go: a quarter of a second, well inside the one-second problem banner.</summary>
         public const int StarvedRepeatSteps = 15;
 
         /// <summary>How far a replica may move between two drawn steps and still be drawn sliding: past
@@ -55,11 +46,11 @@ namespace BattleBomb.Core.Net
         public const float KeepAliveSeconds = 0.25f;
         public const float ProblemAfterSeconds = 1f;
 
-        /// <summary>Michael's call (design §1): about ten seconds of silence is a drop.</summary>
+        /// <summary>About ten seconds of silence is a drop.</summary>
         public const float DropAfterSeconds = 10f;
 
         /// <summary>How long a refused guest has to read the reason and close before the host drops them. The guest
-        /// closing is what keeps the reason on both screens; dropping at once raced it (Plan 1's lost refusal).</summary>
+        /// closing is what keeps the reason on both screens; dropping at once would race it.</summary>
         public const float RefusalGraceSeconds = 2f;
 
         public const int MaxMessageBytes = 256 * 1024;

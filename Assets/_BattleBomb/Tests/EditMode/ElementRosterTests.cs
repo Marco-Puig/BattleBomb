@@ -6,9 +6,9 @@ using UnityEditor;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The authored roster (D46, task 60C): Fire, Ice, Earth, Air as assets, each element's
+    /// The authored roster (D46): Fire, Ice, Earth, Air as assets, each element's
     /// signature cast pinned at its paper numbers, and the character kit composing the element's
-    /// press with its own aura and leap. These are the values Michael's pass plays against.
+    /// press with its own aura and leap.
     /// </summary>
     public sealed class ElementRosterTests
     {

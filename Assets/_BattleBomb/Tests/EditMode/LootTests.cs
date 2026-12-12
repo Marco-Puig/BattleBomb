@@ -4,9 +4,9 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The D23 drop seam (task 36): the project's first randomness must replay exactly from a
+    /// The D23 drop seam: its randomness must replay exactly from a
     /// seed, and the roll's chance, quality compounding, and stream stability are the contract
-    /// M4/M6 build on.
+    /// item generation builds on.
     /// </summary>
     public sealed class LootTests
     {

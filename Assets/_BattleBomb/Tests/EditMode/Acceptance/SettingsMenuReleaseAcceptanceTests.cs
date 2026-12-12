@@ -4,7 +4,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode.Acceptance
 {
     /// <summary>
-    /// Pre-M8 fix F2: nothing that grants loot, or shows the tier numbers, compiles into a release.
+    /// Nothing that grants loot, or shows the tier numbers, compiles into a release.
     /// The editor always defines <c>UNITY_EDITOR</c>, so no test run ever compiles the release
     /// flavour; this reads the menu's source instead and checks each debug-only member is only ever
     /// mentioned inside a <c>DEVELOPMENT_BUILD || UNITY_EDITOR</c> region.
@@ -22,7 +22,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         public void Every_debug_member_is_inside_a_development_only_region() =>
             AssertDevelopmentOnly(MenuPath, DebugOnly);
 
-        /// <summary>The grant itself moved into the request runner with the settings online (HANDOFF-M8 Task 100),
+        /// <summary>The grant itself is the request runner's,
         /// so a guest's grant runs on the host — and it must stay out of a release there too.</summary>
         [Test]
         public void The_runners_debug_grant_is_inside_a_development_only_region() =>

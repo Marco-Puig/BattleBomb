@@ -2,8 +2,7 @@ namespace BattleBomb.Core.Combat
 {
     /// <summary>
     /// One attack's frame data and consequences, in simulation steps and world units. Authored per
-    /// character (§5); flat <see cref="Damage"/> until M4 derives it from the weapon. All values
-    /// are paper starting points until the M2 tuning session.
+    /// character (§5); <see cref="Damage"/> is flat, and the weapon scales it.
     /// </summary>
     public readonly struct AttackTuning
     {
@@ -21,7 +20,7 @@ namespace BattleBomb.Core.Combat
 
         /// <summary>
         /// Movement speed while this attack whiffs — swings out of lunge range never root
-        /// (directed by Michael in the M2 playtest): 1 leaves movement untouched, Heavies dip
+        /// the attacker: 1 leaves movement untouched, Heavies dip
         /// below it. Irrelevant once a lunge target is picked; the snap owns motion then.
         /// </summary>
         public readonly float MoveSpeedScale;
@@ -43,7 +42,7 @@ namespace BattleBomb.Core.Combat
 
         /// <summary>
         /// Resolves in a circle around the attacker rather than in front of it. The slam is radial
-        /// because it lands (D19); M5's aura is radial without waiting for ground, which is what
+        /// because it lands (D19); a cast can be radial without waiting for ground, which is what
         /// makes the circle magic's answer to depth.
         /// </summary>
         public bool IsRadial => _radial || ResolvesOnLanding;

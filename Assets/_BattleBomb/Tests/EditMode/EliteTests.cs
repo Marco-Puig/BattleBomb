@@ -7,8 +7,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// D22's elites, deferred since M3 and landing with the loot loop they exist to feed: a rare
-    /// spawn modifier, tougher in exactly two ways, always dropping, at a quality bonus.
+    /// D22's elites: a rare spawn modifier, tougher in exactly two ways, always dropping, at a quality bonus.
     /// </summary>
     public sealed class EliteTests
     {

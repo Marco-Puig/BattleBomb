@@ -1,9 +1,7 @@
 namespace BattleBomb.Core.Items
 {
     /// <summary>
-    /// The D35 affix pool. The first block is live in M4; the M5-reserved block generates and
-    /// displays from day one but contributes nothing until M5 wires elements — the same
-    /// shape-exists-early pattern as the damage pipeline.
+    /// The D35 affix pool: the weapon and body affixes, then the magic and element ones from 100.
     /// </summary>
     public enum AffixId
     {

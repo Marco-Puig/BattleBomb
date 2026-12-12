@@ -7,8 +7,7 @@ namespace BattleBomb.Core.Chapters
     /// <summary>
     /// "The game" half of a stage (D48): everything gameplay-relevant, as data. The geometry
     /// scene is a name because Core never loads anything; the Gameplay runner resolves it. The
-    /// three numbers M6 left at scene level — the level stamp (D36), loot progress (D23), and
-    /// the climate (D41) — live here now, per stage.
+    /// level stamp (D36), loot progress (D23) and climate (D41) live here, per stage.
     /// </summary>
     public readonly struct StageSpec
     {

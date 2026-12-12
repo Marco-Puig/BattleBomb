@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The Magic verb (task 55, D39): one button, three casts, mana gating, and the stick read
+    /// The Magic verb (D39): one button, three casts, mana gating, and the stick read
     /// taken at the press rather than at the buffer's mercy.
     /// </summary>
     public sealed class MagicKitTests

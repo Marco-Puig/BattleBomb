@@ -26,11 +26,11 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             "Player 1",
             "Player 2",
             "Debug Overlay",
-            "Enemies",   // M3 (HANDOFF-M3 task 33): the spawner and its brood live under one root
-            "Cast Tells", // M5 (task 57): the cast VFX pool — one host, not one per player
-            "Chest UI",   // M6 (task 67): the host that builds a chest screen per open player
-            "Stage",   // M7 (task 78, D48): the runner that streams stage scenes into the machine
-            "ImpactFx",   // tavern pilot N5: the hit sparks, debris and camera jolt — one host, not one per hit
+            "Enemies",   // the spawner and its brood live under one root
+            "Cast Tells", // the cast VFX pool — one host, not one per player
+            "Chest UI",   // the host that builds a chest screen per open player
+            "Stage",   // D48: the runner that streams stage scenes into the machine
+            "ImpactFx",   // the hit sparks, debris and camera jolt — one host, not one per hit
         };
 
         private Scene _scene;

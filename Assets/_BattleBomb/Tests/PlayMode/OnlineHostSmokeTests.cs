@@ -25,9 +25,9 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// D45's tripwire, online (HANDOFF-M8): the real Gameplay scene hosted, with Player 2 played by a
+    /// D45's tripwire, online: the real Gameplay scene hosted, with Player 2 played by a
     /// headless guest over the loopback transport. It asks whether anything is completely broken —
-    /// never how it feels; that is Michael's, with two editors (Task 96). Paced by
+    /// never how it feels. Paced by
     /// <see cref="SimulationDriver.Frame"/>, as its siblings are, and with a partner in it always.
     /// </summary>
     public sealed class OnlineHostSmokeTests : SmokeFixture
@@ -411,7 +411,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// The knight's head was drawn too big for his body (Michael, 2026-12-11). It is drawn smaller than its
+        /// The knight's head is drawn smaller than its
         /// drawing, against the torso, and shrunk about the neck it hangs from, so it still sits on the shoulders.
         /// Drawn only: the body the simulation hits is not touched.
         /// </summary>
@@ -482,7 +482,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// A light is a level sweep and a heavy an overhead chop (Michael, 2026-12-11): the light's trail is a wide,
+        /// A light is a level sweep and a heavy an overhead chop: the light's trail is a wide,
         /// low crescent at chest height, clear of the floor, and the heavy's a tall half-moon, far taller for its width
         /// than the same player's light, for the player at the host's keyboard and the one playing over the wire alike.
         /// </summary>
@@ -1423,7 +1423,7 @@ namespace BattleBomb.Tests.PlayMode
         }
     }
 
-    /// <summary>The host's first step waits for the guest (HANDOFF-M8 planning decision 10).</summary>
+    /// <summary>The host's first step waits for the guest.</summary>
     public sealed class OnlineLaunchHoldSmokeTests : SmokeFixture
     {
         [UnityTest]

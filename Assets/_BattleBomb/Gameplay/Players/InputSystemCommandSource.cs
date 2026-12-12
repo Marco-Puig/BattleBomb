@@ -12,9 +12,9 @@ namespace BattleBomb.Gameplay.Players
     /// device — everything downstream reads commands (§4, rule 3).
     /// </summary>
     /// <remarks>
-    /// The seat is authored, and it is the player's id. It used to be <c>PlayerInput.playerIndex</c>,
+    /// The seat is authored, and it is the player's id. Never <c>PlayerInput.playerIndex</c>,
     /// which Unity allocates across every PlayerInput alive — including the front door's, which
-    /// claimed indices first — so a solo player could come out labelled "P2" (HANDOFF-M7). Which
+    /// claims indices first — so a solo player could come out labelled "P2". Which
     /// devices the seat owns comes from the session's <see cref="SeatAssignment"/> (D57).
     /// </remarks>
     [DisallowMultipleComponent]
@@ -56,7 +56,7 @@ namespace BattleBomb.Gameplay.Players
         }
 
         /// <summary>
-        /// Online (HANDOFF-M8 planning decision 18): the device rules of one seat, speaking as
+        /// Online: the device rules of one seat, speaking as
         /// another player. The guest's machine gives its one local player seat 0's rule — every
         /// device is theirs — while they are Player 2 in the host's game. Called by the binder
         /// before <c>OnEnable</c> in the usual case; if the source is already awake — a player

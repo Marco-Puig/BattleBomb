@@ -4,7 +4,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The status rulebook (task 52, D40): pricing from the applying hit, the two-way same-element
+    /// The status rulebook (D40): pricing from the applying hit, the two-way same-element
     /// cancel, ticking, renewal, and the clears. Synthetic elements throughout (D38) — nothing
     /// here knows what id 1 is called, so O11 cannot invalidate a single assertion.
     /// </summary>

@@ -8,9 +8,9 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Characters
 {
     /// <summary>
-    /// Placeholder cast VFX (M5): the splash's line erupting ahead, the aura's ring, and the leap's
+    /// Placeholder cast VFX: the splash's line erupting ahead, the aura's ring, and the leap's
     /// puff, drawn in the element's own colour so a new element looks like itself with no code
-    /// change (D38). Shapes only — the real art arrives with the roster. A signature cast whose
+    /// change (D38). Shapes only. A signature cast whose
     /// element has drawn art among this object's children (<see cref="SignatureFx"/>) is drawn with that instead,
     /// from its windup on. Observational: it reads the actor's combat state and never writes a thing.
     /// </summary>

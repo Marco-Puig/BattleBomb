@@ -1,7 +1,7 @@
 namespace BattleBomb.Platform.Net
 {
     /// <summary>
-    /// A made-up connection, for testing feel on one machine (HANDOFF-M8 paper numbers). The round
+    /// A made-up connection, for testing feel on one machine. The round
     /// trip is split evenly each way; jitter is spread either side of it; loss only ever hits the
     /// unreliable channel, because a real reliable channel resends until it arrives.
     /// </summary>

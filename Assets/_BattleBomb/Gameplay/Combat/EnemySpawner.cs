@@ -9,7 +9,7 @@ namespace BattleBomb.Gameplay.Combat
 {
     /// <summary>
     /// Puts enemies into the world when the stage runner says a wave is due (D48) and tracks
-    /// its brood so an attempt reset can clear it (task 35). It decides nothing: what spawns,
+    /// its brood so an attempt reset can clear it. It decides nothing: what spawns,
     /// how many, where, and how tough all arrive as arguments from <see cref="World.StageRunner"/>,
     /// which got them from <see cref="Core.Chapters.StageRun"/> and the tier.
     /// </summary>
@@ -31,7 +31,7 @@ namespace BattleBomb.Gameplay.Combat
 
         /// <summary>
         /// Clears the arena: every enemy still standing goes, and the variation seed starts over.
-        /// Called by the attempt reset (task 35) and by the stage runner at a launch and at every
+        /// Called by the attempt reset and by the stage runner at a launch and at every
         /// airlock hand-over, so the D28 seed is an offset into one stage rather than a counter
         /// that climbs for as long as the machine has been running.
         /// </summary>

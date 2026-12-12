@@ -138,7 +138,7 @@ namespace BattleBomb.Gameplay.Net
                 case NetMessageKind.Participant:
                     ParticipantMessage participant = ParticipantCodec.Read(reader);
                     // A guest dropping in has no body in the world yet (D59): the host's copy of it lands in the bag it
-                    // waits with, or the one whole copy the host sends as it binds them is lost (Task 101a).
+                    // waits with, or the one whole copy the host sends as it binds them is lost.
                     PlayerInventory bag = _driver.InventoryOf(participant.PlayerId);
                     if (bag == null && participant.PlayerId == _local.Value)
                     {
@@ -193,7 +193,7 @@ namespace BattleBomb.Gameplay.Net
             _net.Send(NetChannel.Reliable, _writer);
         }
 
-        /// <summary>A screen or a rack, taken as it arrives (Task 99): menu state, not picture.</summary>
+        /// <summary>A screen or a rack, taken as it arrives: menu state, not picture.</summary>
         private void ApplyMenuState(in ReplicatedEvent e)
         {
             switch (e.Kind)

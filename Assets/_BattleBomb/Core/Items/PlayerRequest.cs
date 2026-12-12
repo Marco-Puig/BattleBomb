@@ -43,7 +43,7 @@ namespace BattleBomb.Core.Items
     }
 
     /// <summary>
-    /// One menu action, as a value (HANDOFF-M8 planning decision 11): who, which verb, up to four
+    /// One menu action, as a value: who, which verb, up to four
     /// integer arguments, the sequence its sender numbered it with, and the sack revision its player
     /// was looking at. The same value runs on the couch at once and crosses the wire from a guest, so a
     /// menu has exactly one way to change anything.

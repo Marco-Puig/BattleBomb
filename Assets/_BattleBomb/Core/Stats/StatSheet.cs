@@ -66,7 +66,7 @@ namespace BattleBomb.Core.Stats
         /// <summary>Move speed with the weight slow applied through slow resistance.</summary>
         public float NetMoveSpeedMultiplier => MoveSpeedMultiplier * (1f - SlowedBy(WeightSlow));
 
-        /// <summary>How much of a raw slow actually lands after resistance (M5's slows reuse this).</summary>
+        /// <summary>How much of a raw slow actually lands after resistance (gear weight and status slows alike).</summary>
         public float SlowedBy(float rawSlow) => Mathf.Clamp01(rawSlow) * (1f - SlowResist);
 
         /// <summary>

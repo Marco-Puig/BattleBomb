@@ -3,8 +3,8 @@ using UnityEngine;
 namespace BattleBomb.Core.Stats
 {
     /// <summary>
-    /// The mana pool D32 sizes and D19's Magic will spend in M5 — from M4 it exists, fills from
-    /// gear regen, and shows its shape. A value, like every Core state.
+    /// The mana pool D32 sizes and D19's Magic spends, refilled by gear regen. A value,
+    /// like every Core state.
     /// </summary>
     public readonly struct ManaPool
     {
@@ -23,7 +23,7 @@ namespace BattleBomb.Core.Stats
             return new ManaPool(ceiling, ceiling);
         }
 
-        /// <summary>A pool exactly as another machine had it (M8's wire).</summary>
+        /// <summary>A pool exactly as another machine had it.</summary>
         public static ManaPool FromValues(float max, float current) => new ManaPool(max, current);
 
         public float Fraction => Max > 0f ? Current / Max : 0f;
@@ -32,7 +32,7 @@ namespace BattleBomb.Core.Stats
         public ManaPool Step(float regenPerSecond, float dt) =>
             new ManaPool(Max, Mathf.Min(Max, Current + Mathf.Max(0f, regenPerSecond) * dt));
 
-        /// <summary>M5's casts pull from here; an overdraw simply empties the pool.</summary>
+        /// <summary>Casts pull from here; an overdraw simply empties the pool.</summary>
         public ManaPool Spent(float amount) =>
             new ManaPool(Max, Mathf.Max(0f, Current - Mathf.Max(0f, amount)));
 

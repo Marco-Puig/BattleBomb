@@ -22,9 +22,9 @@ namespace BattleBomb.Gameplay.Net
     /// guest's commands into their <see cref="RemoteCommandSource"/>, and sends the world back — a
     /// snapshot every second step and the step's events on the reliable channel (D58). Added by the
     /// binder whenever the machine boots as a host — with a guest connected, or open to one who drops in
-    /// later (Task 103). It reads the simulation after each step and never writes to it, apart from
-    /// queueing the guest's menu requests for the step's first phase (Task 97), binding a late guest
-    /// (Task 103) and, while a guest is in the world, the launch hold and the airlock's wait for them (Task 94).
+    /// later. It reads the simulation after each step and never writes to it, apart from
+    /// queueing the guest's menu requests for the step's first phase, binding a late guest
+    /// and, while a guest is in the world, the launch hold and the airlock's wait for them.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class NetHost : MonoBehaviour
@@ -38,7 +38,7 @@ namespace BattleBomb.Gameplay.Net
         private readonly Dictionary<int, Watched> _watched = new Dictionary<int, Watched>();
         private readonly List<int> _unwatch = new List<int>();
 
-        /// <summary>A player whose inventory the guest keeps a copy of (Task 99).</summary>
+        /// <summary>A player whose inventory the guest keeps a copy of.</summary>
         private sealed class Watched
         {
             internal CharacterActor Actor;
@@ -62,7 +62,7 @@ namespace BattleBomb.Gameplay.Net
         private RemoteCommandSource _remote;
         private SessionBinder _binder;
 
-        /// <summary>A guest is in the world — bound at the launch, or late at a checkpoint room (Task 103).</summary>
+        /// <summary>A guest is in the world — bound at the launch, or late at a checkpoint room.</summary>
         private bool _bound;
 
         /// <summary>The guest has been sent a run to load. Until then it hears only the lobby.</summary>
@@ -142,7 +142,7 @@ namespace BattleBomb.Gameplay.Net
         }
 
         /// <summary>
-        /// A guest dropping in (D59, planning decision 17). Once they are ready, the first checkpoint room the run
+        /// A guest dropping in (D59). Once they are ready, the first checkpoint room the run
         /// stands in sends them the run to load — the stage under the players and the one behind the airlock. Once
         /// they have loaded both, and the run is still in a checkpoint room, they stand up there; if the run walked
         /// on meanwhile, the stages it streams reach them as they would a bound guest, and the next room binds them.
@@ -199,9 +199,9 @@ namespace BattleBomb.Gameplay.Net
         }
 
         /// <summary>
-        /// The guest stands up in the room (Task 103), and is told everything a snapshot never carries before the first
+        /// The guest stands up in the room, and is told everything a snapshot never carries before the first
         /// snapshot with them in it: every drop on the ground, every open screen and its rack, and — forced — both
-        /// players' inventories (the board's baseline item).
+        /// players' inventories.
         /// </summary>
         private void Bind(Vector3 respawn)
         {
@@ -281,7 +281,7 @@ namespace BattleBomb.Gameplay.Net
 
             if (kind == NetMessageKind.Request)
             {
-                // A guest can only ever act as itself, whatever id it wrote (planning decision 11). Run in
+                // A guest can only ever act as itself, whatever id it wrote. Run in
                 // the next step's first phase, never here: this is the session's pump, outside the step.
                 _driver.QueueRemoteRequest(RequestCodec.ReadRequest(reader).For(_net.GuestPlayerId.Value));
                 return;
@@ -418,7 +418,7 @@ namespace BattleBomb.Gameplay.Net
         }
 
         /// <summary>The guest's whole bag when its sack, coin or auto flags moved since the last whole one, its
-        /// character alone otherwise (Task 101a); the partner's worn gear only. Sent when forced, or when changed and
+        /// character alone otherwise; the partner's worn gear only. Sent when forced, or when changed and
         /// not sent for <see cref="NetProtocol.ParticipantMinSteps"/>.</summary>
         private void FlushParticipants(int frame)
         {
@@ -444,7 +444,7 @@ namespace BattleBomb.Gameplay.Net
             Sack sack = bag.Inventory.Sack;
             (int, int, bool, bool) print = (sack.Revision, bag.Wallet.Balance, sack.AutoEquip, sack.AutoSell);
 
-            // The whole sack travels only when it moved since the last whole copy (Task 101a): a kill's XP sends the
+            // The whole sack travels only when it moved since the last whole copy: a kill's XP sends the
             // character alone. A new watcher's first copy is always whole.
             bool full = playerId == _net.GuestPlayerId.Value && (!watched.HasWhole || watched.WholePrint != print);
             if (full)
@@ -523,7 +523,7 @@ namespace BattleBomb.Gameplay.Net
                 return;
             }
 
-            // Bag first, then what happened, then the answers that read them: one ordered channel (Task 99).
+            // Bag first, then what happened, then the answers that read them: one ordered channel.
             WatchParticipants();
             FlushParticipants(frame);
 
@@ -656,7 +656,7 @@ namespace BattleBomb.Gameplay.Net
                 _driver.HoldForPeer = false;
 
                 // What the guest sent while the host waited was pressed at a world that was not running
-                // (Task 88's review): start from what they send next, not from a second of replay.
+                // — start from what they send next, not from a second of replay.
                 if (_remote != null)
                 {
                     _remote.Stream.Release();
@@ -668,7 +668,7 @@ namespace BattleBomb.Gameplay.Net
 
         /// <summary>
         /// The guest is gone (D61): their body leaves the world with them and the host carries on solo, under solo's rules
-        /// again. The host keeps listening, so a friend — the same one or another — can drop in at the next room (Task 103).
+        /// again. The host keeps listening, so a friend — the same one or another — can drop in at the next room.
         /// </summary>
         private void OnPeerLeft()
         {

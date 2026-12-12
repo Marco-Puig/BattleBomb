@@ -22,7 +22,7 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// D45's tripwire for the menus online (HANDOFF-M8 Stage C): the real Gameplay scene hosted, Player 2 a
+    /// D45's tripwire for the menus online: the real Gameplay scene hosted, Player 2 a
     /// headless guest over the loopback. The guest's menu actions reach the host as requests, run there,
     /// and are answered. Each test starts with Player 2 standing at the first chest.
     /// </summary>
@@ -284,7 +284,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator At_the_chapters_end_the_guest_is_told_and_the_hosts_results_hear_only_the_host()
         {
-            // The guest leans on Jump the whole way: a remote Player 2's held buttons used to hold the host's results shut.
+            // The guest leans on Jump the whole way: a remote Player 2's held buttons must not hold the host's results shut.
             _guest.Held = CommandButtons.Jump;
             StageRunner runner = _runner;
             yield return PushBothRight(() => runner.StageIndex == 1, 5000, "stage two, through the airlock");
@@ -366,7 +366,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator Coins_or_a_flag_that_moved_alone_send_the_guest_its_whole_bag()
         {
-            // A worn piece's upgrade spends coins without the sack moving, and a flag is only a flag (Task 101a).
+            // A worn piece's upgrade spends coins without the sack moving, and a flag is only a flag.
             PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
             yield return Steps(NetProtocol.ParticipantMinSteps + 4);
 
@@ -383,7 +383,7 @@ namespace BattleBomb.Tests.PlayMode
                 "An auto flag that moved alone never reached the guest's whole copy.");
         }
 
-        /// <summary>A copy of the player's bag, whole or of the character alone (Task 101a).</summary>
+        /// <summary>A copy of the player's bag, whole or of the character alone.</summary>
         private static bool IsCopy(byte[] message, int playerId) =>
             IsParticipant(message, playerId, full: true) || IsParticipant(message, playerId, full: false);
 

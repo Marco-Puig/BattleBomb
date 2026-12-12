@@ -20,7 +20,7 @@ namespace BattleBomb.Core.Players
         Jump      = 1 << 4,
 
         /// <summary>
-        /// Opens the settings menu (M6). Not a combat verb — D17's five-button budget is about
+        /// Opens the settings menu. Not a combat verb — D17's five-button budget is about
         /// what the thumb does mid-fight, and every console game has a Start button besides.
         /// It rides the command stream anyway, because rule 3 has no exceptions: devices become
         /// commands in exactly one place.

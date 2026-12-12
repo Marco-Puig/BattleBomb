@@ -12,8 +12,8 @@ namespace BattleBomb.Presentation.Enemies
     /// silhouette (shape and colour, abstract by design — region skins arrive with the story), and
     /// the telegraph tell ramping the body toward its warning colour through the windup. This is
     /// the sole writer of the renderer's tint — rest colour, telegraph ramp, hit flash, and the
-    /// dying wash compose in one place, because two tint writers on one renderer flicker (the
-    /// ChargeTell lesson). A dying body is washed pale, never darkened (ART_BIBLE §4), which needs
+    /// dying wash compose in one place, because two tint writers on one renderer flicker.
+    /// A dying body is washed pale, never darkened (ART_BIBLE §4), which needs
     /// its material to have emission on. Reads simulation state, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]

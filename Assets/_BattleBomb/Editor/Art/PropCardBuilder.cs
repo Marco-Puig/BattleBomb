@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Gives the chest, the tavern's people, and the training dummy their drawings (tavern pilot N3):
+    /// Gives the chest, the tavern's people, and the training dummy their drawings:
     /// lit, alpha-clipped cards standing on the pivots their feel components move. The chest and the
     /// dummy are Art's cut parts on shared canvases, each placed by the canvas point it turns about;
     /// the barkeep and the patrons are hero-template bodies (HERO_TEMPLATE §10) on joints their

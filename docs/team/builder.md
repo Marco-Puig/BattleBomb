@@ -7,44 +7,29 @@ that writes under `Assets/` unless the orchestrator lends it out.
 **Owns:** `Assets/`, `Packages/`, `ProjectSettings/` (while holding the sim) ·
 `ArtSource/environments/castle-tavern/layout.json` · this file.
 
-**Read first (in order):** `CLAUDE.md` · `docs/team/PROTOCOL.md` · `docs/team/BOARD.md` · this file ·
-`docs/team/lean-sweep.md`.
+**Read first (in order):** `CLAUDE.md` · `docs/team/PROTOCOL.md` · `docs/team/BOARD.md` · this file.
 
 ---
 
 ## RESUME POINT
 
-**D63c, Fire's evolutions, is built and green** and waits for its `COMMITTED`. Its report went out with batch 5's
-Part 0. Start batch 5 on that `COMMITTED` and the Part 0's answers.
+**Nothing is planned for this lane until Michael has played.** Looking through the sack while down (D64) is deferred:
+build none of it.
 
-The session's scratch folder holds these recorders, the first five naming their files by the word in `fight-tag.txt`:
-- `saved.cs` (edit mode, Gameplay open) lists every saved value of our components in prefabs and the scene.
-- `shots.cs` (play mode) takes fourteen stills of the hits, health bars, loot card, revive marker, sack, shop and
-  item menu. Two runs of the same code match pixel for pixel, apart from one cyan square while a shader compiles.
-- `fight.cs` (play mode) records a scripted two-player fight, and `fight-before1.txt` is what it must match.
-- `casts.cs` (play mode) casts each element once at a dummy, lists every piece it draws, and takes five stills of
-  each. Two runs of the same code match exactly: `castcmp.py a1 <tag>` compares against today's.
-- `many.cs` (play mode) records 20 casts an element and 8 of each odd Ice case, by both players, both ways, with
-  stills. `many.py new4 <tag>` compares piece counts, places, speeds, sizes and lives; `new4` is 4b's. Enter play
-  mode afresh for each run and start it at once: a session that has sat a while lands some pieces a frame later.
+**Waiting on Michael:**
+- The playtest answers and the barkeep's sheet A edit, both in the board's queue. Sheet A re-cuts to the same names,
+  canvases and pivots, so it is a file swap.
+- The ranks that bring Fire's looks II and III: `_from` on `FireLine2.prefab` and `FireLine3.prefab`, set by the
+  `Save` lines in `CastFxBuilder.Rebuild`. Change both places.
+- **Task 105** is Michael and Marco's sitting, on `QUIET`. What to confirm and close out is on the board.
+
+**Recorders,** in the session's scratch folder while it lasts, each naming its files by the word in `fight-tag.txt`:
+- `fight.cs` records a scripted two-player fight, and `fight-before1.txt` is what it must match.
+- `many.cs` records 20 casts an element by both players, both ways. `many.py new4 <tag>` compares two runs.
   `cast-power.txt` is the spell damage both players' gear adds and `cast-rank.txt` the rank of the plain knife they
-  hold: 0 for none.
-- `stress.cs` (play mode) has both players cast without a pause, and writes the most pieces each layer had alive to
-  `stress.txt`. `looks.cs` takes stills of Fire's three looks, alone, into a group, and over each enemy
-  winding up, and `looks.py` lays them out.
-
-Looking through the sack while down (D64) is deferred: build none of it.
-
-The queue after it, one `DONE` each:
-
-1. **Sweep batch 5** (comments, Part 0 sent). Batch 6 is the Art lane's.
-
-**Waiting on Michael:** the playtest answers and the barkeep's sheet A edit (both in the board's queue), and the
-ranks that bring Fire's looks II and III: `_from` on `FireLine2.prefab` and `FireLine3.prefab`, set by the `Save`
-lines in `CastFxBuilder.Rebuild`.
-When sheet A lands it re-cuts to the same names, canvases and pivots, so it is a file swap.
-
-**Task 105** is Michael and Marco's sitting, on `QUIET`. What to confirm and close out is on the board.
+  hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
+- `stress.cs` counts the most pieces alive under non-stop casting. `looks.cs` and `looks.py` make the sheets of Fire's
+  looks.
 
 ---
 

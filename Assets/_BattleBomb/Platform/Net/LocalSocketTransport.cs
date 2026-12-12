@@ -9,8 +9,8 @@ using BattleBomb.Core.Net;
 namespace BattleBomb.Platform.Net
 {
     /// <summary>
-    /// TCP on localhost, for two editors on one machine under Multiplayer Play Mode (HANDOFF-M8
-    /// planning decision 4). TCP because a development transport gets its reliable channel for
+    /// TCP on localhost, for two editors on one machine under Multiplayer Play Mode.
+    /// TCP because a development transport gets its reliable channel for
     /// free; the unreliable channel rides the same stream, and a <see cref="LagSimulator"/> supplies
     /// the loss a real one would have. Each message is framed as a 4-byte length, a channel byte,
     /// and the payload. One peer at a time: a host accepts the next one only once the last has gone.

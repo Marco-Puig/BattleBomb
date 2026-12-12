@@ -5,10 +5,9 @@ using BattleBomb.Core.Stats;
 namespace BattleBomb.Core.Items
 {
     /// <summary>
-    /// One generated item — rolled values stored, never re-derived (save-shaped for M7). Core
+    /// One generated item — rolled values stored, never re-derived. Core
     /// stats and affixes are immutable from the drop (D35); investment carries the spend flow
-    /// and D43's lock; the required level is D36's gate. Grouped construction is task 61 paying
-    /// the M5 close-out's sixteen-parameter debt.
+    /// and D43's lock; the required level is D36's gate.
     /// </summary>
     public readonly struct ItemInstance
     {

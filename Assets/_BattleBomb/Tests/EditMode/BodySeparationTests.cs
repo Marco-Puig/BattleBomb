@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The soft crowding seam (task 37): gentle, capped, planar, deterministic — and never a
+    /// The soft crowding seam: gentle, capped, planar, deterministic — and never a
     /// cushion against knockback or the launcher.
     /// </summary>
     public sealed class BodySeparationTests

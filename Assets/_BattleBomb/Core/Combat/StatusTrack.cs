@@ -108,7 +108,7 @@ namespace BattleBomb.Core.Combat
         public StatusInstance[] ToArray() =>
             _active.Count == 0 ? System.Array.Empty<StatusInstance>() : _active.ToArray();
 
-        /// <summary>Replaces every mark with another machine's (M8's replica), order kept.</summary>
+        /// <summary>Replaces every mark with another machine's, order kept.</summary>
         public void Restore(IReadOnlyList<StatusInstance> statuses)
         {
             _active.Clear();

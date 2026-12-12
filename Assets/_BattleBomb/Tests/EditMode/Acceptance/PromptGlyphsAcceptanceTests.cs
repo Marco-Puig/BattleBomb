@@ -9,7 +9,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
 {
     /// <summary>
     /// The prompt table and the input asset must agree: a prompt that names a button the asset
-    /// does not bind to that action is a lie on screen. When rebinding arrives (M13) this is the
+    /// does not bind to that action is a lie on screen. Rebinding is not built; once it is, this is the
     /// test that says the table has to become the binding's own display name.
     /// </summary>
     public sealed class PromptGlyphsAcceptanceTests

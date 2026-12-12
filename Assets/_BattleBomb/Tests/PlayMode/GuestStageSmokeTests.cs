@@ -16,7 +16,7 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// A real guest machine fed a hand-built host that streams stages (Task 94): the launch stage, the next
+    /// A real guest machine fed a hand-built host that streams stages: the launch stage, the next
     /// one behind the airlock, and the hand-over — with a dummy in the launch stage named by its stage and
     /// prop index. The second half of the recording is written once the guest has the launch stage, so it
     /// names the dummy and the exit line the guest actually has.

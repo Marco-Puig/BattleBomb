@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// D32's stat language and D35's aggregation rules (task 39): base points, the Speed cap and
+    /// D32's stat language and D35's aggregation rules: base points, the Speed cap and
     /// its over-cap slow-resistance, additive gear stacking, and every clamp — pure math, stepped
     /// by hand against paper tuning.
     /// </summary>

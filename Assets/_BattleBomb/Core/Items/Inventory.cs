@@ -18,11 +18,9 @@ namespace BattleBomb.Core.Items
     }
 
     /// <summary>
-    /// One player's whole item state (task 43, the 2019 antidote): the worn loadout and the
+    /// One player's whole item state: the worn loadout and the
     /// quick-use slot are personal, but since D51 the bag itself is shared storage — a
-    /// <see cref="Core.Items.Sack"/> any number of couch players' inventories can wrap. The
-    /// complete M4 surface is add, equip/unequip with the D36 level lock, quick-slot assign and
-    /// use, the D30 auto-equip flag, and the prestige re-validation — nothing more, by design.
+    /// <see cref="Core.Items.Sack"/> any number of couch players' inventories can wrap.
     /// </summary>
     public sealed class Inventory
     {
@@ -420,8 +418,8 @@ namespace BattleBomb.Core.Items
         /// <summary>
         /// The item at <paramref name="bagIndex"/> and every duplicate it can combine with, in
         /// bag order — the whole of what the chest grid offers while a combine is pending. A
-        /// duplicate is the only pick that can work, so it is the only pick shown (Michael, M7
-        /// pass). An index with nothing to pair with answers with itself alone.
+        /// duplicate is the only pick that can work, so it is the only pick shown. An index
+        /// with nothing to pair with answers with itself alone.
         /// </summary>
         public void CombineChoices(int bagIndex, List<int> into)
         {
@@ -609,7 +607,7 @@ namespace BattleBomb.Core.Items
 
         /// <summary>
         /// D36 at the prestige moment: every worn piece the reset level can no longer carry
-        /// returns to the bag. No grandfather clause (planning decision 8).
+        /// returns to the bag. No grandfather clause.
         /// </summary>
         public int ReturnOverLevelGear(int currentLevel)
         {

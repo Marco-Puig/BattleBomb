@@ -15,8 +15,8 @@ namespace BattleBomb.Gameplay.Session
     /// clean quit. Those five and no others, because the rule the player has to learn is that
     /// losing costs what a wipe costs — a crash between two of these moments must never take
     /// more than dying would. Each of them also moves the story's resume point or its beaten
-    /// tiers, so the gate (D50) advances here too. Without a session — the bare scene, the M6
-    /// smoke suite — there is nothing to save to, and this stays silent.
+    /// tiers, so the gate (D50) advances here too. Without a session — the bare scene, a
+    /// smoke test — there is nothing to save to, and this stays silent.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SaveService : MonoBehaviour
@@ -94,7 +94,7 @@ namespace BattleBomb.Gameplay.Session
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {
-                // Each machine saves only its own players (planning decision 14): online, the partner's are saved on
+                // Each machine saves only its own players: online, the partner's are saved on
                 // their own machine, into their own file. On the couch both are this machine's.
                 if (!_driver.Players.IsLocal(actors[i].PlayerId))
                 {

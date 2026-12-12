@@ -174,10 +174,9 @@ namespace BattleBomb.Core.Saves
 
     /// <summary>
     /// <see cref="BattleBomb.Core.Stats.GearContribution"/>'s fourteen fields, named rather than
-    /// positional (D52 review): a reorder of either this class or <c>GearContribution</c>'s own
+    /// positional (D52): a reorder of either this class or <c>GearContribution</c>'s own
     /// constructor is then a compile error or an obviously wrong name, never a silent transposed
-    /// stat on every saved item. A field JsonUtility cannot find on an older save reads as the
-    /// same 0f a missing array slot used to give.
+    /// stat on every saved item. A field JsonUtility cannot find on an older save reads as 0f.
     /// </summary>
     [Serializable]
     public sealed class GearContributionSave

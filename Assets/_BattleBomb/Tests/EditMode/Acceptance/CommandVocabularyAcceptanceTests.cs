@@ -37,7 +37,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         /// </summary>
         private static readonly string[] SystemButtons =
         {
-            "Pause",      // opens the settings menu (M6)
+            "Pause",      // opens the settings menu
         };
 
         /// <summary>

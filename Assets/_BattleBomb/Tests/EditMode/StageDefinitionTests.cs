@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>The fixture chapter is the machine's proof, so its authoring is checked like
-    /// code: two stages, the shapes Task 78 and the smoke suite rely on, and a runtime struct
+    /// code: two stages, the shapes the smoke suite relies on, and a runtime struct
     /// that carries every field across.</summary>
     public sealed class StageDefinitionTests
     {

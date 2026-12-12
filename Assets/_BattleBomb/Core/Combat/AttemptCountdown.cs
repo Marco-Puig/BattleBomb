@@ -4,8 +4,7 @@ namespace BattleBomb.Core.Combat
 {
     /// <summary>
     /// The attempt-over beat: while every player is down the countdown runs; anyone standing back
-    /// up resets it. Its trigger is the caller's cue for a sandbox reset — deliberately a
-    /// placeholder, because the real run lifecycle is mode-owned and arrives with M7 (D4).
+    /// up resets it. Its trigger is the caller's cue to reset the attempt.
     /// </summary>
     public readonly struct AttemptCountdown
     {

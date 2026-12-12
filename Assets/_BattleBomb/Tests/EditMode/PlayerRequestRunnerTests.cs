@@ -10,7 +10,7 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The one place a request becomes a change (HANDOFF-M8 planning decision 11). The same runner
+    /// The one place a request becomes a change. The same runner
     /// serves the couch, now, and a guest, a round trip later, so its refusals are the host's rules:
     /// no open chest, no inventory verbs; a stale sack, no index verbs; closing and the settings always.
     /// <c>PlayerInventory.OnEnable</c> is fired by reflection, as <see cref="SharedStashWiringTests"/> does.

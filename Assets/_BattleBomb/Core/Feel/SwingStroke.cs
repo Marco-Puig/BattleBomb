@@ -5,7 +5,7 @@ namespace BattleBomb.Core.Feel
 {
     /// <summary>
     /// The path a swing's blade takes round the shoulder, shared by the puppet that poses it and the trail that
-    /// draws it (Michael, 2026-12-11). Angles are <see cref="SlashArc"/>'s, measured round a path of the stroke's
+    /// draws it. Angles are <see cref="SlashArc"/>'s, measured round a path of the stroke's
     /// squash. A light is a level sweep at chest height seen from the side and a little above: it comes round from
     /// behind, dips a little toward the camera, foreshortening as it does, and ends in front; the chain's three
     /// differ in height. A heavy is a round chop from high behind the head down until the blade meets the floor in

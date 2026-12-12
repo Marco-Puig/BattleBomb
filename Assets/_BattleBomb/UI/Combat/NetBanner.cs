@@ -5,9 +5,9 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// One line at the top of the screen when the connection has something to say (HANDOFF-M8 Stage D): a guest
-    /// dropping in waits for a checkpoint room here (Task 103). Placeholder IMGUI like the rest of the HUD — M9's HUD
-    /// replaces its look, not what it says. Installs itself, so no scene carries it; with nothing to say it draws nothing.
+    /// One line at the top of the screen when the connection has something to say: a guest
+    /// dropping in waits for a checkpoint room here. Placeholder IMGUI like the rest of the HUD, whose drawn one is not built yet.
+    /// Installs itself, so no scene carries it; with nothing to say it draws nothing.
     /// </summary>
     public sealed class NetBanner : MonoBehaviour
     {
@@ -42,7 +42,7 @@ namespace BattleBomb.UI.Combat
         {
             get
             {
-                // Looked for at most twice a second, never every frame (Plan 1's note about Find in OnGUI).
+                // Looked for at most twice a second, never every frame: searching the scene is slow.
                 if ((_guest == null || _session == null) && Time.unscaledTime >= _nextLook)
                 {
                     if (_guest == null)
@@ -61,7 +61,7 @@ namespace BattleBomb.UI.Combat
                 NetSession net = _session != null ? _session.Net : null;
                 if (net != null && net.HasProblem)
                 {
-                    // From one second of silence; at ten it is a drop (design §1).
+                    // From one second of silence; at ten it is a drop.
                     return "Connection problem…";
                 }
 

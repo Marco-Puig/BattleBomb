@@ -1,8 +1,8 @@
 namespace BattleBomb.Core.Items
 {
     /// <summary>
-    /// D34's three pet classes. M4 ships StatBoost end to end; Attacker (an ally brain) and
-    /// Unique (bespoke hooks) are data now, behaviour later — their own design moments.
+    /// D34's three pet classes. StatBoost works end to end; Attacker (an ally brain) and
+    /// Unique (bespoke hooks) are data only: their behaviour is not built yet.
     /// </summary>
     public enum PetClass
     {

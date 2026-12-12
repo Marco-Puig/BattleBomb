@@ -13,13 +13,11 @@ namespace BattleBomb.Gameplay.Items
     /// <summary>
     /// One player's bag, loadout, wallet, and ladder place — a thin owner around Core's
     /// <see cref="Core.Items.Inventory"/>, <see cref="XpLedger"/>, and <see cref="Wallet"/>.
-    /// Gameplay owns the state; the rules all live in Core under tests (the 2019 antidote, by
-    /// construction).
+    /// Gameplay owns the state; the rules all live in Core under tests.
     ///
     /// Every mutation the chest screen can ask for is a <c>Request</c> method here, and every one
     /// that changes anything raises <see cref="Changed"/>. The UI sends requests and redraws from
-    /// the event — it never reaches in (M6 planning decision 2, and the M4 close-out's complaint
-    /// about manual RefreshStats choreography).
+    /// the event — it never reaches in.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerInventory : MonoBehaviour
@@ -81,7 +79,7 @@ namespace BattleBomb.Gameplay.Items
         }
 
         /// <summary>
-        /// Online (HANDOFF-M8 planning decision 13): the binder gives a player whose inventory comes from another save
+        /// Online: the binder gives a player whose inventory comes from another save
         /// a stash of their own. Before <c>OnEnable</c> it is simply kept; after, the bag is rebuilt over it — the
         /// binder calls this before anything is restored, so nothing is lost.
         /// </summary>
@@ -106,7 +104,7 @@ namespace BattleBomb.Gameplay.Items
             }
         }
 
-        /// <summary>The guest's copy of its own player has arrived from the host at least once (Task 101) — the
+        /// <summary>The guest's copy of its own player has arrived from the host at least once — the
         /// guest's save may be written from it only after that.</summary>
         internal bool MirroredFromHost { get; private set; }
 
@@ -162,7 +160,7 @@ namespace BattleBomb.Gameplay.Items
             return result;
         }
 
-        /// <summary>A kill's reward (task 48): every living player earns the full amount.</summary>
+        /// <summary>A kill's reward: every living player earns the full amount.</summary>
         public void Earn(float xp)
         {
             _ledger = _ledger.Earn(xp, Curve);
@@ -417,7 +415,7 @@ namespace BattleBomb.Gameplay.Items
         }
 
         /// <summary>
-        /// The guest's copy of this player (D61, HANDOFF-M8 Task 99): what the host holds for them, laid over
+        /// The guest's copy of this player (D61): what the host holds for them, laid over
         /// this machine's copy in one go — worn gear, quick slot and ledger always; the sack, wallet and auto
         /// flags too when <paramref name="full"/> (the guest's own player). The sack takes the host's revision,
         /// so a request sent from it names the sack the host holds. One arrival, one <see cref="Changed"/>.
@@ -458,9 +456,8 @@ namespace BattleBomb.Gameplay.Items
         }
 
         /// <summary>Buying from the shopkeeper (D43): the price leaves the wallet, the item
-        /// lands in the sack — and a sack that refuses it refunds nothing, so the check comes
-        /// first. Internal since the rack moved into the simulation (HANDOFF-M8 planning decision
-        /// 12): only the driver, which holds the rack and prices it, may name an item and a price.</summary>
+        /// lands in the sack — and a sack that refuses it refunds nothing, so the check comes first. Internal:
+        /// only the driver, which holds the rack and prices it, may name an item and a price.</summary>
         internal bool RequestBuy(in ItemInstance item, int price)
         {
             if (item.IsEmpty || price < 0 || !Stash.CanAfford(price) || Inventory.IsFull)

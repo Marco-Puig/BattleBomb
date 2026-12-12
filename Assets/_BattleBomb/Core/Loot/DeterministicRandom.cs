@@ -1,7 +1,7 @@
 namespace BattleBomb.Core.Loot
 {
     /// <summary>
-    /// The project's first randomness (task 36, planning decision 11): a tiny seeded xorshift,
+    /// Randomness for the simulation: a tiny seeded xorshift,
     /// a value like every other Core state — drawing returns the next state, so identical seeds
     /// replay identical streams on every machine (D10). Unity's Random stays forbidden in Core;
     /// Gameplay owns the seed and injects this wherever chance is needed.

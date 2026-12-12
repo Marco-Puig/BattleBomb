@@ -3,7 +3,7 @@ using UnityEngine;
 namespace BattleBomb.Gameplay.Simulation
 {
     /// <summary>
-    /// One enemy's death, announced inside the fixed step (task 36).
+    /// One enemy's death, announced inside the fixed step.
     /// </summary>
     public readonly struct EnemyDeath
     {

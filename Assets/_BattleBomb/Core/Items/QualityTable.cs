@@ -26,8 +26,8 @@ namespace BattleBomb.Core.Items
 
     /// <summary>
     /// The nine authored rows, indexed by <see cref="QualityRank"/>, plus the mapping from
-    /// <c>DropRoll</c>'s continuous quality score onto a rank — M3's tested roll feeds the
-    /// ladder unchanged. Paper values in <see cref="Default"/>; the authoring asset overrides.
+    /// <c>DropRoll</c>'s continuous quality score onto a rank.
+    /// Paper values in <see cref="Default"/>; the authoring asset overrides.
     /// </summary>
     public readonly struct QualityTable
     {

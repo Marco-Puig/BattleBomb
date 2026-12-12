@@ -18,14 +18,11 @@ using UnityEngine.UI;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// D45's tripwire, and the reason it exists: M4 and M5 each shipped a bug that a green
-    /// EditMode suite could not see, because the break was in Gameplay wiring rather than in
-    /// logic. M5's elemental leap was visibly dead in the game while 401 tests passed.
+    /// D45's tripwire, and the reason it exists: a green EditMode suite cannot see a break in Gameplay wiring.
     ///
     /// This boots the real scene and walks the whole loop through the real command pipe — kill,
     /// drop, grab, chest, equip, sell — asserting only that each link actually connects. It is
-    /// not a feel check and never will be; that is Michael's job (his standing rule). It answers
-    /// exactly one question: is anything completely broken?
+    /// not a feel check and never will be. It answers exactly one question: is anything completely broken?
     /// </summary>
     public sealed class LootLoopSmokeTests : SmokeFixture
     {
@@ -347,7 +344,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// N11: a sale throws coins from the shopkeeper's counter to the player, a purchase throws
+        /// A sale throws coins from the shopkeeper's counter to the player, a purchase throws
         /// them back, and nothing is left lying around after either. Read off the drawn coins, the
         /// way a player sees them. The shop is brought to the player, since only a player within its
         /// reach keeps its screen open.
@@ -449,8 +446,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// Every route out of the chest screen, because M6's pass found a screen a player could
-        /// not leave: the logic was fine and nothing had ever exercised it. A menu you can enter
+        /// Every route out of the chest screen. A menu you can enter
         /// and not exit is worse than one that never opens, so every route is pinned.
         /// </summary>
         [UnityTest]
@@ -545,9 +541,8 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// F5: past the fortieth stack the grid scrolls. The cursor's item is drawn — in the last
-        /// row, and only there — its menu opens on it, and X sells exactly it. Before F5 the cursor
-        /// walked into cells that were never drawn and the menu opened on cell 39.
+        /// Past the fortieth stack the grid scrolls. The cursor's item is drawn — in the last
+        /// row, and only there — its menu opens on it, and X sells exactly it.
         /// </summary>
         [UnityTest]
         public IEnumerator Past_the_fifth_row_the_grid_scrolls_and_every_verb_lands_on_what_is_drawn()

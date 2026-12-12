@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// D25's partner revive on D31's heartbeat, and the attempt-over beat (task 35): the timing
+    /// D25's partner revive on D31's heartbeat, and the attempt-over beat: the timing
     /// channel's full rulebook, the accuracy-priced return, and the all-down countdown — every
     /// rule pure and stepped by hand. The beat is 40 here so its centre lands on a whole step.
     /// </summary>

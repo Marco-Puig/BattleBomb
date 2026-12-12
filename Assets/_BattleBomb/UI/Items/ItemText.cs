@@ -6,8 +6,7 @@ using BattleBomb.Core.Stats;
 namespace BattleBomb.UI.Items
 {
     /// <summary>
-    /// Turns one <see cref="ItemInstance"/> into the lines a card prints — the loot panel now,
-    /// the debug equip panel next, M6's real comparison UI eventually. Formatting only; every
+    /// Turns one <see cref="ItemInstance"/> into the lines the loot card prints. Formatting only; every
     /// number is already decided.
     /// </summary>
     public static class ItemText

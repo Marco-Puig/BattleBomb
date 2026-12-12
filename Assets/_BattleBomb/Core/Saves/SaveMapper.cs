@@ -162,7 +162,7 @@ namespace BattleBomb.Core.Saves
             RestoreSack(save, sack, catalog, -1);
 
         /// <summary>As above; <paramref name="revision"/> is the host's number for a guest's copy of its sack
-        /// (HANDOFF-M8 Task 99), and -1 moves the revision on as any other change to the sack does.</summary>
+        /// — and -1 moves the revision on as any other change to the sack does.</summary>
         public static void RestoreSack(SaveGame save, Sack sack, IReadOnlyList<ItemSpec> catalog, int revision)
         {
             sack.Entries.Clear();
@@ -218,7 +218,7 @@ namespace BattleBomb.Core.Saves
         }
 
         /// <summary>Everything worn comes off first, so a restore replaces a loadout rather than adding to it:
-        /// a guest's copy of a player is restored again every time it changes (HANDOFF-M8 Task 99). At a boot
+        /// a guest's copy of a player is restored again every time it changes. At a boot
         /// the loadout is empty, so nothing changes there.</summary>
         private static void ClearLoadout(Loadout loadout)
         {
@@ -234,7 +234,7 @@ namespace BattleBomb.Core.Saves
         }
 
         /// <summary>
-        /// One player as a save of their own (HANDOFF-M8 Task 99): that character and — when
+        /// One player as a save of their own: that character and — when
         /// <paramref name="withSack"/> — the sack, wallet and auto flags they play from. What crosses the wire
         /// for a player online, in the save's own format.
         /// </summary>
@@ -247,7 +247,7 @@ namespace BattleBomb.Core.Saves
         }
 
         /// <summary>
-        /// A player's own save cut down to the hero they chose (HANDOFF-M8 Task 101): the sack, wallet and auto
+        /// A player's own save cut down to the hero they chose: the sack, wallet and auto
         /// flags, and that hero's character if they have ever played it. What a guest brings to the host's game. The
         /// story does not come: the resume point and the unlocks are the guest's own, and stay home.
         /// </summary>

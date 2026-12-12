@@ -28,8 +28,8 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// D59's joins and D61's leaving (HANDOFF-M8 Stage D): the lobby at character select from both sides, a couch
-    /// pair turning a guest away with a reason, and — from Tasks 103 and 104 — dropping in at a checkpoint room and
+    /// D59's joins and D61's leaving: the lobby at character select from both sides, a couch
+    /// pair turning a guest away with a reason, and dropping in at a checkpoint room and
     /// leaving. Host sides use the headless guest over the loopback; guest sides a recording.
     /// </summary>
     public sealed class OnlineJoinSmokeTests : SmokeFixture
@@ -266,7 +266,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_guest_dropping_in_keeps_the_bag_the_host_sent_before_it_appeared()
         {
             // The host sends a late guest's whole bag once, as it binds them — while the guest's own body is still hidden
-            // here (D59). It must land in that hidden bag: every later copy is the character alone (Task 101a).
+            // here (D59). It must land in that hidden bag: every later copy is the character alone.
             const int Start = 1000;
             const int Appear = Start + 80;
             var recording = new List<(int Frame, byte[] Payload)>();
@@ -669,7 +669,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_store.Names(), Is.Empty, "The guest wrote a save on the way out; D61 says a drop costs what a crash does.");
         }
 
-        /// <summary>A host with a guest seated in the lobby, launched together (Task 102's front door).</summary>
+        /// <summary>A host with a guest seated in the lobby, launched together.</summary>
         private IEnumerator LaunchTogether() => LaunchTheHost(players: 2);
 
         [UnityTest]
@@ -803,7 +803,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator Join_local_mid_run_leaves_the_runs_save_where_it_was()
         {
-            // Two editors share one save folder (Task 101): a window that joins plays from a save of its own, swapped in at
+            // Two editors share one save folder: a window that joins plays from a save of its own, swapped in at
             // its front door. Mid-run the save in use is this run's, and swapping it would land the run's autosaves in the
             // other window's file.
             yield return LaunchSolo();

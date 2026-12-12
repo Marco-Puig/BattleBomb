@@ -5,9 +5,8 @@ namespace BattleBomb.Core.Enemies
 {
     /// <summary>
     /// Everything one authored enemy is, as plain data: the brain's tuning, the motor's tuning,
-    /// vitals, resistances (§4 — real authored slots from M3, player-visible when M5 gives
-    /// elements teeth), and the reward inputs D23's drop roll reads (rank; XP is a payload with
-    /// no ladder until M4). ScriptableObject in, this struct out — a new enemy is data (D22).
+    /// vitals, resistances (§4), and the reward inputs D23's drop roll reads
+    /// (rank and XP). ScriptableObject in, this struct out — a new enemy is data (D22).
     /// </summary>
     public readonly struct EnemySpec
     {

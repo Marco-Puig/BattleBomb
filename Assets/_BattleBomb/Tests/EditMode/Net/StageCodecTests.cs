@@ -38,7 +38,7 @@ namespace BattleBomb.Tests.EditMode.Net
             Assert.That(new LoadStageMessage(0, true, 0f, -1).Placed, Is.False, "A launch stage stands as authored.");
             Assert.That(new LoadStageMessage(1, false, 118.5f, -1).Placed, Is.True, "A stage behind the airlock is always placed.");
 
-            // A late guest's launch stage is wherever the host's airlocks slid it (Task 103).
+            // A late guest's launch stage is wherever the host's airlocks slid it.
             var writer = new NetWriter();
             StageCodec.WriteLoad(writer, new LoadStageMessage(1, true, 118.5f, 2, placed: true));
             var reader = new NetReader(writer.ToArray());

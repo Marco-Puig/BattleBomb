@@ -26,8 +26,8 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         /// <summary>GUID of the URP template's input actions asset, which must no longer be referenced.</summary>
         public const string TemplateControlsGuid = "052faaac586de48259a63d0c4782560b";
 
-        /// <summary>The URP template's starter scene. Deleted in M7 (task 80), when the front door
-        /// took index 0 in build settings and the game stopped booting into a template.</summary>
+        /// <summary>The URP template's starter scene. It must not come back: the front door
+        /// has index 0 in build settings.</summary>
         public const string TemplateScenePath = "Assets/Scenes/SampleScene.unity";
 
         /// <summary>GUID of that scene, which must no longer be referenced anywhere.</summary>

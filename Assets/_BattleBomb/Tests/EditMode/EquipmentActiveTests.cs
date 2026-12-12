@@ -7,8 +7,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The first equipment active and the mana potion (task 58). D37 said equipment actives were
-    /// machinery-only until M5 authored one; this is that one, and D19's guards are what these
+    /// An equipment active (D37) and the mana potion. D19's guards are what these
     /// tests are really pinning — derived damage and a real cooldown.
     /// </summary>
     public sealed class EquipmentActiveTests

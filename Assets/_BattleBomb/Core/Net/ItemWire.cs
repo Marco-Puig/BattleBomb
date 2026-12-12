@@ -9,9 +9,8 @@ namespace BattleBomb.Core.Net
 {
     /// <summary>
     /// An item on the wire, as the save already writes it (D52: identity id plus rolled values, never
-    /// by name) — the save's own DTO through <c>JsonUtility</c>, so M8 adds no second item format to
-    /// keep in step. Drops are rare, so the size does not matter; Plan 2's inventory state may want a
-    /// binary form if a full sack turns out heavy.
+    /// by name) — the save's own DTO through <c>JsonUtility</c>, so there is no second item format to
+    /// keep in step. Drops are rare, so the size does not matter.
     /// </summary>
     public static class ItemWire
     {

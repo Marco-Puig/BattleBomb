@@ -5,8 +5,8 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// D33's ladder and the item anatomy (task 40): the table's shape, the score-to-rank
-    /// mapping, the naming rule, and the affix-to-stat mapping with its M5-reserved silence.
+    /// D33's ladder and the item anatomy: the table's shape, the score-to-rank
+    /// mapping, the naming rule, and the affix-to-stat mapping.
     /// </summary>
     public sealed class ItemModelTests
     {

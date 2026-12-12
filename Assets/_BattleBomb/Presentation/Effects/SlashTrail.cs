@@ -8,10 +8,10 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Effects
 {
     /// <summary>
-    /// The sword trail (EFFECTS "Weapon trails", tavern pilot N6). While a swing's hit is live it traces the
+    /// The sword trail (EFFECTS "Weapon trails"). While a swing's hit is live it traces the
     /// puppet's blade round the shoulder and draws a band from the hilt out to the attack's reach, clear at the
     /// tail and solid at the blade, then fades. A light's band is the flat crescent of a level sweep, a heavy's a
-    /// tall half-moon (playtest P3), and where a heavy's blade or a slam lands on the floor it kicks up dust. It
+    /// tall half-moon, and where a heavy's blade or a slam lands on the floor it kicks up dust. It
     /// reads only the actor's replicated state, so an online guest draws the same trail the host does.
     /// </summary>
     [DefaultExecutionOrder(110)]

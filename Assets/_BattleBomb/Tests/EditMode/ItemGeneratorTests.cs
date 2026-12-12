@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The §5.3 generator (task 41): replay determinism, the score-to-rank mapping with the boss
+    /// The §5.3 generator: replay determinism, the score-to-rank mapping with the boss
     /// floor, affix counts and uniqueness, the elite and boss forcings, the level stamp, and the
     /// one-roll defence/weight correlation that makes tanky rolls heavy rolls.
     /// </summary>

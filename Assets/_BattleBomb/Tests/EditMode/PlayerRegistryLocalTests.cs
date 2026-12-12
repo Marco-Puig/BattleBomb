@@ -4,8 +4,8 @@ using NUnit.Framework;
 
 namespace BattleBomb.Tests.EditMode
 {
-    /// <summary>"Local players on this display", never "characters in the world" (HANDOFF-M8 planning decision
-    /// 15): a device, a script or a replay is local; a player whose hands are on another machine is not.</summary>
+    /// <summary>"Local players on this display", never "characters in the world":
+    /// a device, a script or a replay is local; a player whose hands are on another machine is not.</summary>
     public sealed class PlayerRegistryLocalTests
     {
         private sealed class Pad : IPlayerCommandSource

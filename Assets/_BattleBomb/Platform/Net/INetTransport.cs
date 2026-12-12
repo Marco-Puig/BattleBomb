@@ -3,10 +3,10 @@ using System;
 namespace BattleBomb.Platform.Net
 {
     /// <summary>
-    /// Everything the game asks of a network (HANDOFF-M8 planning decision 3). A host listens for
+    /// Everything the game asks of a network. A host listens for
     /// one peer; a guest connects to an address the transport understands. Time is handed in, never
     /// read, so a lag simulator and a test can drive it. Implementations: <see cref="LoopbackTransport"/>
-    /// (tests), <see cref="LocalSocketTransport"/> (two editors), and Steam's (Plan 3).
+    /// (tests) and <see cref="LocalSocketTransport"/> (two editors). Steam's is not built yet.
     /// </summary>
     public interface INetTransport : IDisposable
     {

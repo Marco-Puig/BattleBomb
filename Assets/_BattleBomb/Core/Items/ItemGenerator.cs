@@ -10,8 +10,7 @@ namespace BattleBomb.Core.Items
     /// §5.3's whole pipeline in one pure entry point: score → rank, kind, definition, core stat
     /// roll, affix rolls, level stamp. Deterministic from the injected stream — same seed and
     /// context, same item, on every machine (D10) — and identically callable by story and
-    /// endless (D12). Draw counts vary per item; the replayed sequence is what's deterministic
-    /// (planning decision 1).
+    /// endless (D12). Draw counts vary per item; the replayed sequence is what's deterministic.
     /// </summary>
     public static class ItemGenerator
     {
@@ -68,7 +67,7 @@ namespace BattleBomb.Core.Items
                 }
             }
 
-            // The container is the potency (Michael's mega pass): a Vial heals a sip, an Elixir
+            // The container is the potency: a Vial heals a sip, an Elixir
             // heals most of a pool — the rank's budget scales the effect like any other stat.
             float heal = spec.ConsumableHealFraction > 0f
                 ? Mathf.Clamp01(spec.ConsumableHealFraction * row.StatBudget)

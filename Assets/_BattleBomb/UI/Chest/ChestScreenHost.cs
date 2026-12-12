@@ -42,7 +42,7 @@ namespace BattleBomb.UI.Chest
         internal void RequestClose(int playerId) => _driver?.RequestClose(playerId);
 
         /// <summary>Where this player's menu actions go: here and now on the couch, across the wire on a
-        /// guest (HANDOFF-M8 planning decision 11).</summary>
+        /// guest.</summary>
         internal IPlayerRequests RequestsFor(int playerId) => _driver != null ? _driver.RequestsFor(playerId) : null;
 
         /// <summary>Which button pictures this player's screen shows (D57).</summary>
@@ -130,8 +130,7 @@ namespace BattleBomb.UI.Chest
 
             // Pointer input only. Navigation stays on the command stream — this exists so a
             // click or a touch can hit the close button, which is the route out that does not
-            // require knowing which gamepad button means "back" (D5's mobile viability, and
-            // Michael's M6 pass).
+            // require knowing which gamepad button means "back" (D5's mobile viability).
             go.AddComponent<GraphicRaycaster>();
             EnsureEventSystem();
         }
@@ -190,7 +189,7 @@ namespace BattleBomb.UI.Chest
                 break;
             }
 
-            // A remote player's screen is on their own machine (HANDOFF-M8 planning decision 15): the host holds
+            // A remote player's screen is on their own machine: the host holds
             // it open — that is what keeps their body standing idle — and draws nothing here.
             if (bag == null || !_driver.Players.IsLocal(new PlayerId(playerId)))
             {

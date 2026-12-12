@@ -178,7 +178,7 @@ namespace BattleBomb.UI.Frontend
         /// <summary>Re-read every time the front door comes up, so returning mid-run picks up
         /// whatever the autosave last wrote. The refusal is recorded on the session, not only
         /// logged: a save this build could not read is a file that must not be written over, and
-        /// the autosave (task 81) is what would.</summary>
+        /// the autosave is what would.</summary>
         private void LoadSave()
         {
             _session.LoadFromStore();

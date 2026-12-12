@@ -46,12 +46,7 @@ namespace BattleBomb.Tests.EditMode
         {
             PriceBook book = PriceBook.Default;
 
-            // Halved after Michael's M6 pass ("cut them all by 50%") — the raw ladder is
-            // unchanged, the player's cut of it is not.
-            //
-            // Value doubles per rung, so inserting Clean moved the middle of the ladder: Rusty
-            // dropped a rung and halved, Shiny gained one and doubled. The top is untouched —
-            // Mythical now sits where Godly sat, so the ceiling of the economy did not move.
+            // Value doubles per rung, and the player's cut is half of it.
             Assert.That(book.SellPrice(QualityRank.Rusty, 5), Is.EqualTo(7));
             Assert.That(book.SellPrice(QualityRank.Shiny, 12), Is.EqualTo(71));
             Assert.That(book.SellPrice(QualityRank.Mythical, 60), Is.EqualTo(1306));

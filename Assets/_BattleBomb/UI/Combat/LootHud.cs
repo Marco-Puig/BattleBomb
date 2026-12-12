@@ -91,7 +91,7 @@ namespace BattleBomb.UI.Combat
         }
 
         /// <summary>
-        /// The refused grab (D43), Michael's way round: no running counter cluttering the card,
+        /// The refused grab (D43): no running counter cluttering the card,
         /// just a red X over the drop and the full count flashed once — punishing on purpose, so
         /// it is learned the first time and never allowed to happen again.
         /// </summary>

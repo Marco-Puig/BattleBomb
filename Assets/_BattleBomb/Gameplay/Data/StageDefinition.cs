@@ -29,7 +29,7 @@ namespace BattleBomb.Gameplay.Data
         /// What follows an arena. One authored choice rather than two checkboxes, because
         /// <see cref="ArenaSpec"/> forces a checkpoint whenever there is a shopkeeper — with
         /// two booleans the inspector could show "shopkeeper yes, checkpoint no", which is a
-        /// state that cannot survive <c>ToRuntime</c>. Michael hand-authors every real chapter
+        /// state that cannot survive <c>ToRuntime</c>. Real chapters are authored by hand
         /// (D48), so the authoring surface must not be able to disagree with the struct.
         /// </summary>
         public enum ArenaEnding

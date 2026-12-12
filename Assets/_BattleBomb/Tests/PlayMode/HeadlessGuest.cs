@@ -12,8 +12,7 @@ namespace BattleBomb.Tests.PlayMode
     /// <summary>
     /// A guest with no scene: it speaks the protocol over a transport, sends the stick and buttons a
     /// test sets at the simulation's rate, and keeps every message the host sends. Two Gameplay scenes
-    /// cannot share one process — their wiring finds "the" driver — so the automated guest has none
-    /// (HANDOFF-M8, Testing).
+    /// cannot share one process — their wiring finds "the" driver — so the automated guest has none.
     /// </summary>
     internal sealed class HeadlessGuest : MonoBehaviour
     {
@@ -198,7 +197,7 @@ namespace BattleBomb.Tests.PlayMode
                     }
                     else if (kind == NetMessageKind.Refuse)
                     {
-                        // A real guest closes once it has read the reason (Task 102).
+                        // A real guest closes once it has read the reason.
                         Refusal = HandshakeCodec.ReadRefuse(reader);
                         _transport.Disconnect(_host);
                     }

@@ -15,10 +15,10 @@ namespace BattleBomb.Gameplay.Simulation
         public readonly Vector3 Position;
         public readonly bool IsPartner;
 
-        /// <summary>The combat stream rolled a critical (M4) — presentation may shout about it.</summary>
+        /// <summary>The combat stream rolled a critical — presentation may shout about it.</summary>
         public readonly bool IsCrit;
 
-        /// <summary>A status tick rather than a strike (M5) — no attacker, and styled apart.</summary>
+        /// <summary>A status tick rather than a strike — no attacker, and styled apart.</summary>
         public readonly bool IsDamageOverTime;
 
         /// <summary>Steps the hit froze its parties for: how heavy it was, for impacts to scale by.</summary>

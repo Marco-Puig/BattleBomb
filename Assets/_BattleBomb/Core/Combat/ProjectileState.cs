@@ -18,7 +18,7 @@ namespace BattleBomb.Core.Combat
         /// <summary>Steps left before the projectile despawns unhit.</summary>
         public readonly int LifeSteps;
 
-        /// <summary>The firing player's id, or -1 for an enemy shot (M4's bow). Owner decides
+        /// <summary>The firing player's id, or -1 for an enemy shot. Owner decides
         /// which side the flight tests against — arrows hunt enemies, bolts hunt players.</summary>
         public readonly int OwnerPlayerId;
 

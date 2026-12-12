@@ -1,7 +1,7 @@
 namespace BattleBomb.Core.Items
 {
     /// <summary>
-    /// What kind of thing falls when something drops — authored weights per slot (task 41 paper:
+    /// What kind of thing falls when something drops — authored weights per slot (paper values:
     /// consumables common, armor next, weapons, equipment, pets rarest). Slots absent from the
     /// catalog simply never win; the remaining weights re-normalize by construction.
     /// </summary>

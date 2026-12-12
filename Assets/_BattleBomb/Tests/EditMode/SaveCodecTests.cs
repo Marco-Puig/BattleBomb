@@ -68,13 +68,13 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void A_well_formed_but_contentless_payload_loads_as_an_empty_save()
         {
-            // Known limitation, deliberately kept (M7/D52 review): "{}" is well-formed JSON, so
+            // Known limitation, deliberately kept (D52): "{}" is well-formed JSON, so
             // it decodes Ok as an empty save indistinguishable from a fresh game. The realistic
             // ways a save actually gets damaged already come back malformed and Corrupt (see
             // Garbage_is_refused_with_a_reason), and FileSaveStore's atomic swap closes the
-            // crash window that used to produce a half-written file. Telling "truncated down to
+            // crash window that could produce a half-written file. Telling "truncated down to
             // nothing" apart from "genuinely new" would need a checksum over the payload, which
-            // M7 does not carry — it would cost hand-editing saves during development for a
+            // the save does not carry — it would cost hand-editing saves during development for a
             // threat this project does not yet have. If that judgement turns out wrong, this is
             // the test to change.
             SaveLoad load = SaveCodec.Decode("{}");

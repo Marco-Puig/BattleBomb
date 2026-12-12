@@ -6,9 +6,9 @@ using UnityEngine;
 namespace BattleBomb.UI.Debug
 {
     /// <summary>
-    /// Development only: host or join over the local socket, with a made-up connection (HANDOFF-M8
-    /// Task 90). Two editors under Multiplayer Play Mode: one clicks Host local at the title, the
-    /// other Join local. Not a menu — the real front door is Plan 2's lobby and Plan 3's Steam.
+    /// Development only: host or join over the local socket, with a made-up connection.
+    /// Two editors under Multiplayer Play Mode: one clicks Host local at the title, the
+    /// other Join local. Not a menu — the real front door is the lobby.
     /// Installs itself, so no scene carries it and a release build has none.
     /// </summary>
     public sealed class NetDevOverlay : MonoBehaviour
@@ -110,7 +110,7 @@ namespace BattleBomb.UI.Debug
             if (!_folded && GUILayout.Button(_friends ? "Friends: local socket" : "Friends: off", _style))
             {
                 // D59's open-by-default, on the development transport: every solo launch hosts on the local socket, so
-                // a second editor can drop in (Plan 3's Steam lobby fills the same slot).
+                // a second editor can drop in (Steam's lobby, not built yet, fills the same slot).
                 _friends = !_friends;
                 NetSession.UseLocalFriends(_friends, _lag);
             }
@@ -133,8 +133,8 @@ namespace BattleBomb.UI.Debug
             GUILayout.EndArea();
         }
 
-        /// <summary>Michael's pass (Task 105): this window goes silent for a few seconds, as a pulled cable would — the
-        /// other window shows the banner after one and drops it after ten (design §1).</summary>
+        /// <summary>For testing a drop: this window goes silent for a few seconds, as a pulled cable would — the
+        /// other window shows the banner after one and drops it after ten.</summary>
         private void GoQuietButton(NetSession net, float seconds)
         {
             if (GUILayout.Button($"Go quiet {seconds:0} s", _style))

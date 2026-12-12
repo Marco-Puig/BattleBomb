@@ -10,7 +10,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode.Net
 {
     /// <summary>
-    /// A player's inventory crosses the wire in the save's own format, deflated (HANDOFF-M8 Task 99): a
+    /// A player's inventory crosses the wire in the save's own format, deflated: a
     /// field added to the save travels without a second codec to keep in step. The guest's copy of its
     /// bag, and of its partner's worn gear, is rebuilt from it every time it changes.
     /// </summary>

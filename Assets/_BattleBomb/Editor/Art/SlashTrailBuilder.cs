@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Puts the sword trail (EFFECTS "Weapon trails", tavern pilot N6) on the player prefab: one tileable slash
+    /// Puts the sword trail (EFFECTS "Weapon trails") on the player prefab: one tileable slash
     /// strip under a panning mask, drawn by <see cref="SlashTrail"/> round the puppet's shoulder. Re-run it when
     /// the strip or the mask is redrawn.
     /// </summary>

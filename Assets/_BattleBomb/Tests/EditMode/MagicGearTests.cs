@@ -7,7 +7,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The four sleeping affixes, awake (task 54): magic damage and range reach the sheet,
+    /// The four magic and element affixes: magic damage and range reach the sheet,
     /// elemental resistance aggregates per element and caps, and a weapon's infusion travels to
     /// the hit. Synthetic elements, as everywhere (D38).
     /// </summary>

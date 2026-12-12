@@ -5,7 +5,7 @@ namespace BattleBomb.Core.Net
 {
     /// <summary>
     /// Turns a remote player's arrivals into exactly one <see cref="PlayerCommand"/> per host step
-    /// (HANDOFF-M8 paper numbers): waits until <c>target</c> commands are buffered, then plays one
+    /// — it waits until <c>target</c> commands are buffered, then plays one
     /// per step. Past <c>max</c> deep it plays two in one step, merging their edges so neither press
     /// is lost; held above <c>target</c> for <see cref="NetProtocol.InputBufferDrainSteps"/> it merges
     /// one step, so the lag a stall added drains away. If it runs dry it repeats what was held and
@@ -37,8 +37,7 @@ namespace BattleBomb.Core.Net
 
         /// <summary>The sender's frame of the newest command consumed — played, merged into another step,
         /// or skipped as stale — which is what a snapshot acknowledges. Skipped counts on purpose: the
-        /// host's world will never take such a command later, so the guest must not replay it either
-        /// (Plan 3's replay point).</summary>
+        /// host's world will never take such a command later, so the guest must not replay it either.</summary>
         public int LastConsumedFrame => _buffer.LastTakenFrame;
 
         public int StarvedSteps { get; private set; }

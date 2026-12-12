@@ -114,11 +114,9 @@ namespace BattleBomb.Gameplay.World
         /// clamping players out of the room they are standing in does not walk them anywhere,
         /// it teleports them.
         /// <para>
-        /// It counts the living only. It used to count the downed as well, so that a body lying in
-        /// the room was not dragged through the doorway when the survivor walked out — under D53
-        /// the body is exempt from the clamp outright, so that reason is gone, and keeping it would
-        /// mean one corpse held a room open for the rest of the stage. What is left is the reason
-        /// it was built for: after a wipe the players stand up <em>in</em> this room, and the arena
+        /// It counts the living only. Under D53 a downed body is exempt from the clamp outright, so
+        /// counting one would let a corpse hold a room open for the rest of the stage. After a wipe the
+        /// players stand up <em>in</em> this room, and the arena
         /// ahead's floor would otherwise take them straight back out of it.
         /// </para>
         /// </summary>
@@ -167,8 +165,7 @@ namespace BattleBomb.Gameplay.World
             _current != null && _current.StageIndex == stageIndex ? _current.DummyAt(propIndex) : null;
 
         /// <summary>Raised when the players reach a checkpoint room: stage index, and the arena
-        /// the run's <em>banked</em> checkpoint follows. Intended for the save service to autosave
-        /// on (D52, task 81).
+        /// the run's <em>banked</em> checkpoint follows. The save service autosaves on it (D52).
         /// <para>
         /// The two are the same room whenever the couch is whole. They part under D53: walking in
         /// with a partner down still autosaves — a crash must keep costing exactly what a wipe
@@ -188,7 +185,7 @@ namespace BattleBomb.Gameplay.World
         /// <summary>
         /// Raised when this runner asks for a stage scene — a launch (<c>isLaunch</c>, with its resume
         /// point) or the preload behind the airlock (with the x its first arena is shifted to). The
-        /// host forwards it so the guest streams the same stage at the same place (M8).
+        /// host forwards it so the guest streams the same stage at the same place.
         /// </summary>
         internal event Action<int, bool, float, int> StageLoadRequested;
 
@@ -196,7 +193,7 @@ namespace BattleBomb.Gameplay.World
         internal event Action<int> StageHandedOver;
 
         /// <summary>Online: whether the guest has this stage loaded. Null — offline — is always yes.
-        /// The airlock opens only when both machines have the stage behind it (planning decision 10).</summary>
+        /// The airlock opens only when both machines have the stage behind it.</summary>
         internal Func<int, bool> RemoteStageReady { get; set; }
 
         /// <summary>The guest's runner: it loads what it is told and reports each stage as ready.</summary>
@@ -838,7 +835,7 @@ namespace BattleBomb.Gameplay.World
                 _current = new LoadedStage(
                     definition, new StageRun(definition.ToRuntime(), load.ResumeCheckpointArena), load.StageIndex, _generation);
 
-                // A late guest's launch stage stands where the host's airlocks slid it (Task 103).
+                // A late guest's launch stage stands where the host's airlocks slid it.
                 BeginLoad(_current, load.Placed ? load.FirstArenaMinX : (float?)null);
                 return;
             }
@@ -851,7 +848,7 @@ namespace BattleBomb.Gameplay.World
 
         /// <summary>The host walked through the airlock: the stage behind it becomes the guest's too.</summary>
         /// <returns>False while that stage is still loading here: a guest dropping in can be handed over before its load
-        /// lands (Task 103), and the hand-over waits for it rather than being lost.</returns>
+        /// lands, and the hand-over waits for it rather than being lost.</returns>
         internal bool ReplicaHandOver(int stageIndex)
         {
             if (_next != null && _next.StageIndex == stageIndex && !_next.IsReady)
@@ -874,7 +871,7 @@ namespace BattleBomb.Gameplay.World
             return true;
         }
 
-        /// <summary>The host's chapter ended (HANDOFF-M8 Task 100): the guest's results — and its own save's credit for
+        /// <summary>The host's chapter ended: the guest's results — and its own save's credit for
         /// the chapter — follow it, through the same event the host's own results and save hear.</summary>
         internal void ReplicaChapterCompleted()
         {
@@ -885,7 +882,7 @@ namespace BattleBomb.Gameplay.World
         }
 
         /// <summary>
-        /// Where a late guest starts (D59, HANDOFF-M8 Task 103): the stage under the players as a launch — placed where
+        /// Where a late guest starts (D59): the stage under the players as a launch — placed where
         /// this machine put it, resuming at the room the run is standing in — the stage behind the airlock if one is on
         /// its way, and the room's respawn point for <paramref name="slot"/>. False unless the run is standing in a
         /// checkpoint room: a guest only ever arrives in one.
@@ -967,7 +964,7 @@ namespace BattleBomb.Gameplay.World
             if (_replica)
             {
                 // The guest runs no stage of its own: it takes the chapter and tier the host launched and
-                // waits to be told which stage scenes to stream (planning decision 10).
+                // waits to be told which stage scenes to stream.
                 Session.GameSession launched = Session.GameSession.Find();
                 TierSpec[] tiers = TierDefinition.ToRuntime(_tiers);
                 _chapter = launched != null ? launched.Chapter : null;
@@ -1002,7 +999,7 @@ namespace BattleBomb.Gameplay.World
             }
 
             // Three sources, in order of how much they know. A run already under way (above); the
-            // front door's request, which is what a real boot arrives with (D51, task 80); and the
+            // front door's request, which is what a real boot arrives with (D51); and the
             // authored fallback, which is what pressing Play in this scene with no session gets.
             Session.GameSession session = Session.GameSession.Find();
             if (session != null && session.Chapter != null)

@@ -4,7 +4,7 @@
 Unity editor, keep the shared docs and the board, and get lanes, this one included, ready to
 compact when they are blocked or out of work (PROTOCOL rule 11).
 
-**Owns:** `docs/team/BOARD.md`, `PROTOCOL.md`, `PROMPTS.md`, `lean-sweep.md`, this file · the shared
+**Owns:** `docs/team/BOARD.md`, `PROTOCOL.md`, `PROMPTS.md`, this file · the shared
 docs (`DECISIONS.md`, `GAME_DESIGN.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CLAUDE.md`,
 `HANDOFF-M8.md`) · `scripts/` · git · project memory.
 
@@ -42,8 +42,6 @@ Pipe addresses change on every app restart; send to the session id when a pipe f
 
 ## Current state
 
-- **Builder:** P5 Air, then the lean sweep's batches (`lean-sweep.md`). Michael's playtest polish
-  P1–P5 is otherwise committed (P1 1caa704 … Earth 2344ca0, the dev element switch 9805933).
 - **At 105's DONE:** apply Plan 2's HANDOFF-M8 departures and the ROADMAP line. **At 114:** Plan 3's
   departures, the CLAUDE.md layout line, ARCHITECTURE (Platform/Steam, PlatformRegistry,
   ILobbyService). **Before 109 lands, tell Michael:** Steam in the editor signs in as Spacewar and

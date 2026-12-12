@@ -4,7 +4,7 @@ namespace BattleBomb.Core.Chapters
 {
     /// <summary>
     /// One difficulty row (D50). The player sees the name and nothing else; the numbers are
-    /// a dev overlay. Three rows at launch; a fourth is a row. Paper values from HANDOFF-M7.
+    /// a dev overlay. Three rows at launch; a fourth is a row.
     /// </summary>
     public readonly struct TierSpec
     {

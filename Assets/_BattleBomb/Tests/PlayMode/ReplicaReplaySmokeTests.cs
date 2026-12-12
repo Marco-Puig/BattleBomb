@@ -16,7 +16,7 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// D45's tripwire for the mirror (HANDOFF-M8 Task 95): a hosted fight is recorded — what the host
+    /// D45's tripwire for the mirror: a hosted fight is recorded — what the host
     /// sent and where everything truly was — then replayed into a guest machine, whose picture must
     /// match the truth at the frame it is drawing. Tolerances allow for drawing between snapshots two
     /// steps apart; a forgotten field, a wrong id, or a stuck replica is far outside them.
@@ -29,7 +29,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>The <c>Stepped</c> subscribers a guest is known to carry, each vetted: it either
         /// only reads, or returns early on a replica (the runner). A new one fails this until someone
-        /// decides which it is (HANDOFF-M8 standing watch).</summary>
+        /// decides which it is.</summary>
         private static readonly string[] VettedGuestSubscribers =
         {
             "StageRunner", "ChestScreenHost", "SettingsMenu", "ResultsScreen", "CastTell",

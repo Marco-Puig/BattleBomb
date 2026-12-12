@@ -28,7 +28,7 @@ namespace BattleBomb.Core.Enemies
             QualityBonus = Mathf.Max(1f, qualityBonus);
         }
 
-        /// <summary>HANDOFF-M6's paper numbers: roughly one spawn in twelve.</summary>
+        /// <summary>Paper numbers: roughly one spawn in twelve.</summary>
         public static EliteRules Default => new EliteRules(
             chance: 1f / 12f,
             healthMultiplier: 2.5f,
@@ -37,7 +37,7 @@ namespace BattleBomb.Core.Enemies
 
         /// <summary>
         /// The spawn draw. Always consumes exactly one number so the stream advances identically
-        /// whether or not this spawn came up elite (D10, task 41's rule).
+        /// whether or not this spawn came up elite (D10).
         /// </summary>
         public DeterministicRandom Roll(in DeterministicRandom rng, out bool isElite)
         {

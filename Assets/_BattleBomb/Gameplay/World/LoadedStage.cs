@@ -13,12 +13,9 @@ namespace BattleBomb.Gameplay.World
     /// flow, the markers read out of that scene, and the props placed into it.
     /// </summary>
     /// <remarks>
-    /// Through the airlock (D48) two of these exist at once, and the runner used to hold each
-    /// one as a spread of loose fields plus a lossy copy for the stage ahead. Every hand-over
-    /// bug lived in the gap between those two sets: a flag said "not loaded" while a scene still
-    /// was, a load that finished after its launch was abandoned took over the runner anyway. A
-    /// stage owning its own scene closes the gap by construction — finishing one is swapping an
-    /// object, and unloading cannot skip a scene because there is no flag left to be wrong.
+    /// Through the airlock (D48) two of these exist at once, so each owns its own scene rather
+    /// than being loose fields on the runner: two sets of those can disagree about what is loaded.
+    /// Finishing one is swapping an object, and unloading cannot skip a scene: no flag is left to be wrong.
     /// </remarks>
     internal sealed class LoadedStage
     {

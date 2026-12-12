@@ -5,7 +5,7 @@ namespace BattleBomb.Core.Items
 {
     /// <summary>
     /// Who an item is — the fields that name and classify it, identical between the authored
-    /// spec and the generated instance (task 61: the M5 close-out's constructor regrouping).
+    /// spec and the generated instance.
     /// </summary>
     public readonly struct ItemIdentity
     {

@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The lean sweep's batch 5, comments (`docs/team/lean-sweep.md`) | — |
+| Builder | idle, ready to compact | Nothing planned until Michael has played | Michael: the play session (queue item 1) |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and his word on Fire's looks (then Ice, Earth and Air's prompts) |
@@ -146,7 +146,7 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
   hides it); the strip's right end collides with the hero panel's LEVEL readout; at 16:10 the scroll
   bar hangs ~12 px into the pad's right margin.
 - **The prestige badge (D24, amended 2026-12-11):** built with the HUD and the way in below. A guest needs
-  the partner's level and prestige count on the wire to draw theirs; add them with the weapon-rank byte.
+  the partner's level and prestige count on the wire to draw theirs.
 - **The sack while down (D64, deferred):** sell and sort only, and it closes when a rescue starts.
 - **XP is on placeholder numbers (D24's pace):** set the exponent and base from the real story's XP when
   the first real chapter exists (M10).

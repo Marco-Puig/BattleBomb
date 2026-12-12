@@ -100,7 +100,7 @@ namespace BattleBomb.Core.Net
             WriteUShort((ushort)count);
         }
 
-        /// <summary>Raw bytes behind a 32-bit length — a deflated payload (HANDOFF-M8 Task 99).</summary>
+        /// <summary>Raw bytes behind a 32-bit length — a deflated payload.</summary>
         public void WriteBlob(byte[] bytes)
         {
             byte[] value = bytes ?? Array.Empty<byte>();

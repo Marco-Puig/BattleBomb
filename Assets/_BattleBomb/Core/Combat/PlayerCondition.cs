@@ -1,7 +1,7 @@
 namespace BattleBomb.Core.Combat
 {
     /// <summary>
-    /// A player's hurt state (M3 task 29): health, the stagger that briefly takes control, and the
+    /// A player's hurt state: health, the stagger that briefly takes control, and the
     /// post-hit grace that stops a crowd from stunlocking anyone to death — players get grace,
     /// enemies never do. Depleted health is the downed state (D25): nothing lands, nothing acts,
     /// until a partner revives or the attempt ends. A value, like <c>MotorState</c>.
@@ -49,7 +49,7 @@ namespace BattleBomb.Core.Combat
         public PlayerCondition Revived(float healthFraction, int graceSteps) =>
             new PlayerCondition(Health.Refilled(healthFraction), 0, graceSteps);
 
-        /// <summary>Life steal and potions (M4): a heal touches nothing but the pool — and never
+        /// <summary>Life steal and potions: a heal touches nothing but the pool — and never
         /// stands the downed up; the revive is the only way back (D25).</summary>
         public PlayerCondition Healed(float amount) =>
             IsDown ? this : new PlayerCondition(Health.Healed(amount), StaggerSteps, GraceSteps);

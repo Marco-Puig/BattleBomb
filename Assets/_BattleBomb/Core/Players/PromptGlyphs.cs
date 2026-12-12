@@ -54,7 +54,7 @@ namespace BattleBomb.Core.Players
 
     /// <summary>
     /// The picture for each prompt, per device family (D57; UI Pass 01's hint row). Xbox letters
-    /// on every controller, by Michael's choice (2026-09-24). An acceptance test keeps this in
+    /// on every controller. An acceptance test keeps this in
     /// step with the input asset, so a rebound action cannot quietly go on showing the old button.
     /// </summary>
     public static class PromptGlyphs

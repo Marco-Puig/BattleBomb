@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Builds a room kit prefab from its layout JSON (the tavern pilot, spec 2026-12-03): one
+    /// Builds a room kit prefab from its layout JSON: one
     /// lit, alpha-clipped quad per drawing, plus a tiled floor and the dark it stands in. Re-run it whenever a drawing or
     /// the layout changes; the prefab keeps its GUID, so a placed kit updates in place.
     /// </summary>

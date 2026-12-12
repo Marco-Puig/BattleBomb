@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// Light and heavy swings read differently (Michael, 2026-12-11): a light is a flat sweep from behind round
+    /// Light and heavy swings read differently: a light is a flat sweep from behind round
     /// to in front, a heavy a tall chop from high behind the head to the floor in front.
     /// </summary>
     public sealed class SwingStrokeTests

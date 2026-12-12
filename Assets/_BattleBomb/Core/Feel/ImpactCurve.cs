@@ -12,7 +12,7 @@ namespace BattleBomb.Core.Feel
     }
 
     /// <summary>
-    /// How a landed hit looks (tavern pilot N5): which spark it throws, how much debris, whether the
+    /// How a landed hit looks: which spark it throws, how much debris, whether the
     /// view jolts, and how the spark pops over its short life. Heavier hits freeze longer, so the
     /// hit's hitstop is its weight.
     /// </summary>

@@ -22,7 +22,7 @@ namespace BattleBomb.Core.Combat
             Current = max;
         }
 
-        /// <summary>A pool exactly as another machine had it (M8's wire). No clamping: the host's
+        /// <summary>A pool exactly as another machine had it. No clamping: the host's
         /// numbers are the truth (D58).</summary>
         public static Health FromValues(float max, float current) => new Health(max, current);
 
@@ -43,7 +43,7 @@ namespace BattleBomb.Core.Combat
         public Health Refilled(float fraction) =>
             new Health(Max, Mathf.Clamp01(fraction) * Max);
 
-        /// <summary>Life steal and potions (M4): heals never overfill and never harm.</summary>
+        /// <summary>Life steal and potions: heals never overfill and never harm.</summary>
         public Health Healed(float amount) =>
             amount <= 0f ? this : new Health(Max, Mathf.Min(Max, Current + amount));
 

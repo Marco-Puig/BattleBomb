@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The reaction framework (task 53, D41), proved with synthetic elements while the authored
+    /// The reaction framework (D41), proved with synthetic elements while the authored
     /// table is deliberately empty. Naming these "setup" and "trigger" rather than after any
     /// element is the point: when O11 settles the roster, the pairs become data and not one line
     /// of this changes.

@@ -158,7 +158,7 @@ namespace BattleBomb.UI.Frontend
                 for (int i = 0; i < actors.Count; i++)
                 {
                     // This display's hands only: a remote player's last buttons stay held on the host while their
-                    // own machine shows its own results, and used to hold these shut.
+                    // own machine shows its own results, and would hold these shut.
                     if (!_driver.Players.IsLocal(actors[i].PlayerId))
                     {
                         continue;

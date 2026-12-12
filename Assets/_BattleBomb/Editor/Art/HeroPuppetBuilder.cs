@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Builds the hero puppet into the player prefab (tavern pilot N4): the template's cut-out parts
+    /// Builds the hero puppet into the player prefab: the template's cut-out parts
     /// (HERO_TEMPLATE) as lit, alpha-clipped cards on a joint hierarchy, joints where §3 puts them,
     /// pivots where §4 does, stacked in §6's order a few millimetres apart. The capsule stays as the
     /// shadow caster only (D47). Re-run it when a part's drawing changes.

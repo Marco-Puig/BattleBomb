@@ -80,7 +80,7 @@ namespace BattleBomb.Gameplay.Session
                     continue;
                 }
 
-                // A connected guest's seat is the hero they picked from their own save (D59, Task 101) — over a
+                // A connected guest's seat is the hero they picked from their own save (D59) — over a
                 // local Player 2, because a couch pair and an online guest are never both here. Chosen here and never
                 // written into the session, which outlives the match and would seat it back at the front door.
                 CharacterDefinition definition = hosting && i == net.GuestPlayerId.Value
@@ -104,7 +104,7 @@ namespace BattleBomb.Gameplay.Session
             else if (net != null && net.Role != NetRole.Guest)
             {
                 // Hosting with nobody in yet — open to a friend, or one waiting in their lobby: the host's half comes up
-                // now and binds them late, at a checkpoint room (D59, planning decision 17). Not over a couch Player 2,
+                // now and binds them late, at a checkpoint room (D59). Not over a couch Player 2,
                 // who has the seat for the whole run: then the game is full, whatever the front door last said. Offline
                 // too: the settings row can open a game launched closed, mid-run.
                 int seat = net.GuestPlayerId.Value;
@@ -209,7 +209,7 @@ namespace BattleBomb.Gameplay.Session
             _session.Seats.Follow(FrontendScreen.Title, false, SeatAssignment.NoDevice, SeatAssignment.NoDevice);
             _remoteSeat = slot;
 
-            // The guest plays from their own save (D61, planning decision 13): a stash of their own, beside the
+            // The guest plays from their own save (D61): a stash of their own, beside the
             // couch's one — which is the host's alone now, so it is pinned to the host's seats first: once a
             // second stash exists, a bag's own lookup could find either.
             if (_stash == null)
@@ -278,7 +278,7 @@ namespace BattleBomb.Gameplay.Session
         }
 
         /// <summary>The hero the guest picked, or — before the pick has arrived, which only a hand-driven development
-        /// launch can race — the host's own (Plan 1's stand-in).</summary>
+        /// launch can race — the host's own.</summary>
         private CharacterDefinition GuestDefinition(NetSession net)
         {
             int pick = net.GuestPick;
@@ -312,7 +312,7 @@ namespace BattleBomb.Gameplay.Session
         }
 
         /// <summary>
-        /// A guest dropping in at a checkpoint room (D59, planning decision 17): the second player object wakes as the
+        /// A guest dropping in at a checkpoint room (D59): the second player object wakes as the
         /// guest's hero, takes orders from the wire, gets a stash of its own and the guest's own save, and stands up at
         /// <paramref name="respawn"/> — at full health, with the room as home. Runs from the host's half in <c>Stepped</c>,
         /// after every phase of the step, or on a paused frame — never while a phase walks a registry (the TargetRegistry

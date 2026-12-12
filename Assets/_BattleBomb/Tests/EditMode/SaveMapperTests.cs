@@ -179,11 +179,10 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void Every_gear_stat_survives_ToSave_and_ToInstance_by_name_not_position()
         {
-            // D52 review: ToSave and ToInstance used to line fourteen stats up by array index,
-            // with nothing enforcing the two orderings agree. Reordering either list, or
-            // GearContribution's own constructor, would have passed the rest of the suite while
+            // Mapped by position, nothing would keep the two orderings in step: reordering either list, or
+            // GearContribution's own constructor, would pass the rest of the suite while
             // silently transposing stats on every saved item. Fourteen distinct values, each
-            // asserted by name, is what would have caught it.
+            // asserted by name, is what catches it.
             var original = new ItemInstance(
                 new ItemIdentity(99, "Fourteen Stats", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Godly,
                 new GearContribution(

@@ -66,7 +66,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// Brutes never wait, so the real ceiling a player faces is this plus the brutes.</summary>
         private const int MaxMeleeAttackersPerTarget = 1;
 
-        /// <summary>Steps everyone stays down before the sandbox resets (task 35, paper value).</summary>
+        /// <summary>Steps everyone stays down before the sandbox resets (paper value).</summary>
         private const int AttemptResetBeatSteps = 120;
 
         /// <summary>Planar reach of a grab, and of the drop's inspect panel (D23/D30, paper value).</summary>
@@ -161,7 +161,7 @@ namespace BattleBomb.Gameplay.Simulation
             _encounterSet = true;
         }
 
-        /// <summary>D41's pair table. Empty through M5 — the pairs wait on the roster (O11).</summary>
+        /// <summary>D41's pair table. Empty: no pairs are authored yet.</summary>
         private ReactionTable _reactions = ReactionTable.Empty;
 
         /// <summary>D22's elite modifier, on Core's paper numbers until a chapter authors them.</summary>
@@ -224,8 +224,8 @@ namespace BattleBomb.Gameplay.Simulation
         internal void EnterReplicaMode() => _replica = true;
 
         /// <summary>
-        /// Online, the host's first step waits until the guest has the launch stage loaded (planning
-        /// decision 10): nothing is running yet, so waiting costs nobody anything, and it means the
+        /// Online, the host's first step waits until the guest has the launch stage loaded:
+        /// nothing is running yet, so waiting costs nobody anything, and it means the
         /// guest never arrives in a fight already under way. The host's menus stay live throughout,
         /// so a guest that never finishes loading cannot trap it.
         /// </summary>
@@ -235,16 +235,16 @@ namespace BattleBomb.Gameplay.Simulation
         public event Action<HitEvent> HitLanded;
 
         /// <summary>Raised inside the fixed step when the failed attempt resets the sandbox — the
-        /// spawner answers by restarting its encounter (task 35).</summary>
+        /// spawner answers by restarting its encounter.</summary>
         public event Action AttemptReset;
 
         /// <summary>The attempt-over beat is running: everyone is down, the reset is counting.</summary>
         public bool AttemptEnding => _attempt.StepsAllDown > 0;
 
-        /// <summary>Raised inside the fixed step when an enemy's dying beat ends (task 36).</summary>
+        /// <summary>Raised inside the fixed step when an enemy's dying beat ends.</summary>
         public event Action<EnemyDeath> EnemyDied;
 
-        /// <summary>Raised inside the step when a drop appears — the host sends it, with its item (M8).</summary>
+        /// <summary>Raised inside the step when a drop appears — the host sends it, with its item.</summary>
         internal event Action<DropPickup> PickupSpawned;
 
         /// <summary>Raised inside the step when a drop leaves the world — grabbed, swept, or cleared by a
@@ -253,7 +253,7 @@ namespace BattleBomb.Gameplay.Simulation
         internal event Action<DropPickup> PickupRemoved;
 
         /// <summary>
-        /// Where a player's menu actions go on this machine (HANDOFF-M8 planning decision 11). The guest's
+        /// Where a player's menu actions go on this machine. The guest's
         /// half sets it so its own player's requests cross the wire; null — everywhere else — runs them
         /// here, now.
         /// </summary>
@@ -316,9 +316,9 @@ namespace BattleBomb.Gameplay.Simulation
         internal void DropRemoteRequests() => _remoteRequests.Clear();
 
         /// <summary>
-        /// Debug only: rolls one authored definition at a quality floor, for the equip panel to
+        /// Debug only: rolls one authored definition at a quality floor, for the test grant to
         /// hand over. It draws from its own stream so testing a weapon never shifts the loot the
-        /// fight would have dropped. Dies with the debug panel when M6 builds the real UI.
+        /// fight would have dropped.
         /// </summary>
         public ItemInstance RollDebugItem(int definitionId, float qualityScore)
         {
@@ -337,8 +337,8 @@ namespace BattleBomb.Gameplay.Simulation
         public RunSeeds Seeds { get; private set; }
 
         /// <summary>
-        /// Starts the three streams from this run's seeds (F3). The binder passes the session's —
-        /// drawn fresh at every launch — and M8's host passes its own (D58). Without a call the
+        /// Starts the three streams from this run's seeds. The binder passes the session's —
+        /// drawn fresh at every launch — and a host passes its own (D58). Without a call the
         /// serialized constants run, which is what keeps the sessionless smoke suites deterministic.
         /// Safe before or after <c>OnEnable</c>.
         /// </summary>
@@ -419,7 +419,7 @@ namespace BattleBomb.Gameplay.Simulation
         public const int RackSize = 4;
 
         /// <summary>
-        /// Each player's shopkeeper rack while their shop is open (D43, HANDOFF-M8 planning decision 12):
+        /// Each player's shopkeeper rack while their shop is open (D43):
         /// rolled from the loot stream when the visit opens, emptied slot by slot as it is bought from, gone
         /// when the visit ends. The simulation's, not the screen's — a screen may be rebuilt, and online the
         /// screen is on another machine.
@@ -879,7 +879,7 @@ namespace BattleBomb.Gameplay.Simulation
                 RunStep(frame);
 
                 // A menu opened inside that step stops the world now, not after the frame's other steps have
-                // run under it (G8's review). What the frame had banked is dropped, as the paused branch drops
+                // run under it. What the frame had banked is dropped, as the paused branch drops
                 // time: nothing is owed to a world that was stopped.
                 if (PausedForScreen || HoldForPeer)
                 {
@@ -920,7 +920,7 @@ namespace BattleBomb.Gameplay.Simulation
 
         /// <summary>
         /// What a remote player's menus asked for, run first thing in the host's step — after intent is
-        /// sampled and before anything moves (planning decision 11) — so a sale lands before a grab in the
+        /// sampled and before anything moves — so a sale lands before a grab in the
         /// same step, exactly as the couch's press in the step before would have.
         /// </summary>
         private void ApplyRemoteRequests()
@@ -1129,9 +1129,9 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// The soft crowding pass (task 37): players first, then enemies, both in registry order
-        /// (D10), nudged apart after every motor has stepped. Never a Rigidbody — the M1 seam
-        /// made real. Dummies are tuning props and stay out of it.
+        /// The soft crowding pass: players first, then enemies, both in registry order
+        /// (D10), nudged apart after every motor has stepped. Never a Rigidbody.
+        /// Dummies are tuning props and stay out of it.
         /// </summary>
         private void SeparateBodies(IReadOnlyList<CharacterActor> players, in ArenaBounds bounds)
         {
@@ -1180,8 +1180,8 @@ namespace BattleBomb.Gameplay.Simulation
         /// Ends each finished dying beat: announce the death, roll D23's drop, spawn the token if
         /// it paid out, despawn the corpse. The dead are collected first and settled after: a
         /// <c>Destroy</c> runs <c>OnDisable</c> at once, which leaves <see cref="Targets"/> — the
-        /// very list being walked — so settling mid-walk skipped the enemy behind each corpse to the
-        /// next step (F1). Settled in registry order, so the loot stream draws in that order.
+        /// very list being walked — so settling mid-walk would skip the enemy behind each corpse to the
+        /// next step. Settled in registry order, so the loot stream draws in that order.
         /// </summary>
         private void ResolveDeaths()
         {
@@ -1201,7 +1201,7 @@ namespace BattleBomb.Gameplay.Simulation
                 EnemySpec spec = enemy.Spec;
                 EnemyDied?.Invoke(new EnemyDeath(spec.Rank, enemy.IsElite, enemy.Position));
 
-                // The kill's XP (task 48, planning decision 3): every living player earns the
+                // The kill's XP: every living player earns the
                 // full reward, times its tier's — co-op never punishes the reviver. Downed players earn nothing.
                 IReadOnlyList<CharacterActor> earners = Characters.Ordered;
                 for (int p = 0; p < earners.Count; p++)
@@ -1362,7 +1362,7 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// The attempt-over beat (task 35): everyone down starts the countdown, anyone standing
+        /// The attempt-over beat: everyone down starts the countdown, anyone standing
         /// back up cancels it, and the trigger resets players, bolts, and the encounter together.
         /// </summary>
         private void StepAttemptFlow(IReadOnlyList<CharacterActor> actors)
@@ -1398,8 +1398,8 @@ namespace BattleBomb.Gameplay.Simulation
 
         /// <summary>
         /// The soft lunge's destination for an attack starting this step, if anything qualifies.
-        /// Only enemies — the snap never drags a swing toward the other player (Michael's
-        /// playtest), though a partner naturally in reach is still shoved.
+        /// Only enemies — the snap never drags a swing toward the other player,
+        /// though a partner naturally in reach is still shoved.
         /// </summary>
         internal bool TryPickLungeTarget(CharacterActor attacker, in AttackTuning attack, out Vector3 target)
         {
@@ -1539,7 +1539,7 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// One player hit through the M4 build (D32/D35): a swing's weapon damage scale feeds the
+        /// One player hit through their build (D32/D35): a swing's weapon damage scale feeds the
         /// pipeline's gear slot (a cast's is 1), the combat stream prices the crit — always drawn, so
         /// the stream never depends on the chance — and knockback affixes scale the shove.
         /// </summary>
@@ -1780,7 +1780,7 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// One arrow against the enemy side (task 46): the same spherical flight test bolts use,
+        /// One arrow against the enemy side: the same spherical flight test bolts use,
         /// priced at impact from the shooter's live sheet — scale, crit, steal, knockback — so an
         /// arrow in flight is as honest as a swing. True when the arrow connected.
         /// </summary>
@@ -1901,7 +1901,7 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// A screen the host opened or closed (D42, HANDOFF-M8 Task 99), taken as it arrives. The guest's own
+        /// A screen the host opened or closed (D42), taken as it arrives. The guest's own
         /// chest then opens on the guest's display — the screens listen to <see cref="ScreenChanged"/> — and
         /// what it was opened on is the nearest thing of that kind to the player, which is what the host opened.
         /// </summary>

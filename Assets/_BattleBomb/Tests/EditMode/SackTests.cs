@@ -6,7 +6,7 @@ namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
     /// D43's carry rules: the cap, stacks as slots, locks, the auto-sell setting, and the
-    /// refusal that has no overflow valve. Every edge Michael named is pinned here — a full
+    /// refusal that has no overflow valve. Every edge is pinned here — a full
     /// sack, an all-locked sack, and a stack at its ceiling.
     /// </summary>
     public sealed class SackTests

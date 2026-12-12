@@ -7,7 +7,7 @@ namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
     /// The machine names the move it starts, so the puppet can pose a light, a heavy, a charged release and the
-    /// two aerials differently, and a guest, which only has the state, poses the same (Michael, 2026-12-11).
+    /// two aerials differently, and a guest, which only has the state, poses the same.
     /// </summary>
     public sealed class SwingKindTests
     {

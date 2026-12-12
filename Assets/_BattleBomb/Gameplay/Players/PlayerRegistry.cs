@@ -32,7 +32,7 @@ namespace BattleBomb.Gameplay.Players
         public bool Unregister(PlayerId playerId) => _sources.Remove(playerId.Value);
 
         /// <summary>Removes <paramref name="source"/> — and only it. A source leaving never takes a newer source for the
-        /// same player with it: a guest who rejoins, or a device and the wire swapping on one body (HANDOFF-M8 Task 104).</summary>
+        /// same player with it: a guest who rejoins, or a device and the wire swapping on one body.</summary>
         public bool Unregister(IPlayerCommandSource source)
         {
             if (source == null || !_sources.TryGetValue(source.PlayerId.Value, out IPlayerCommandSource held)
@@ -50,7 +50,7 @@ namespace BattleBomb.Gameplay.Players
         public bool IsRegistered(PlayerId playerId) => _sources.ContainsKey(playerId.Value);
 
         /// <summary>This player's hands are on this machine — a device, a script, a replay — so their menus open
-        /// on this display (HANDOFF-M8 planning decision 15). False for a remote player, and for nobody.</summary>
+        /// on this display. False for a remote player, and for nobody.</summary>
         public bool IsLocal(PlayerId playerId) =>
             _sources.TryGetValue(playerId.Value, out IPlayerCommandSource source) && !(source is IRemotePlayerSource);
 

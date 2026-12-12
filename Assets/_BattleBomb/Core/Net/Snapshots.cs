@@ -8,7 +8,7 @@ using BattleBomb.Core.Stats;
 namespace BattleBomb.Core.Net
 {
     /// <summary>One player as the host simulates them: everything the guest's copy of the actor holds.
-    /// Stats derived from gear never travel — only what they are derived from does (Plan 2).</summary>
+    /// Stats derived from gear never travel — only what they are derived from does.</summary>
     public readonly struct PlayerSnapshot
     {
         public readonly int PlayerId;
@@ -114,7 +114,7 @@ namespace BattleBomb.Core.Net
     {
         public int HostFrame;
 
-        /// <summary>The guest command frame the host had played when this was taken (Plan 3's replay point).</summary>
+        /// <summary>The guest command frame the host had played when this was taken, for prediction (D62, not built yet).</summary>
         public int AckGuestFrame;
 
         public ArenaBounds Bounds = ArenaBounds.Default;

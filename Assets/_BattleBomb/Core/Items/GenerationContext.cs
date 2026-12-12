@@ -4,7 +4,7 @@ using BattleBomb.Core.Combat;
 namespace BattleBomb.Core.Items
 {
     /// <summary>
-    /// Everything one generated drop needs to know (task 41): the quality score straight from
+    /// Everything one generated drop needs to know: the quality score straight from
     /// <c>DropRoll</c>, the progress level for the D36 stamp, the authored catalog and ladder,
     /// and the special-case forcings — a slot for D22's elites, a definition with a quality
     /// floor for D23's bosses.

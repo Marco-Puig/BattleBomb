@@ -31,7 +31,7 @@ namespace BattleBomb.UI.Chest
         /// <summary>The dropdown that opens on the selected item: equip, upgrade, combine, sell, lock.</summary>
         Menu = 3,
 
-        /// <summary>The stat list in the right panel, once "Upgrade" is chosen (Michael, M6 pass).</summary>
+        /// <summary>The stat list in the right panel, once "Upgrade" is chosen.</summary>
         Upgrade = 4,
 
         /// <summary>The shopkeeper's rack, on the shop screen only (D43).</summary>
@@ -41,7 +41,7 @@ namespace BattleBomb.UI.Chest
         Junk = 6,
 
         /// <summary>The worn loadout in the hero panel — where gear is deepened without taking
-        /// it off first (Michael, 2026-08-23).</summary>
+        /// it off first.</summary>
         Loadout = 7,
 
         /// <summary>The four allocatable stats under the loadout.</summary>
@@ -89,8 +89,8 @@ namespace BattleBomb.UI.Chest
         /// are neighbours the cursor can walk between. Solo at a chest, and nowhere else.</summary>
         public readonly bool HeroBeside;
 
-        /// <summary>How many grid rows the screen draws at once; past them the grid scrolls (F5).
-        /// Zero draws every row, which is how every layout built before F5 still reads.</summary>
+        /// <summary>How many grid rows the screen draws at once; past them the grid scrolls.
+        /// Zero draws every row.</summary>
         public readonly int Rows;
 
         public ChestLayout(
@@ -118,9 +118,8 @@ namespace BattleBomb.UI.Chest
 
     /// <summary>
     /// The chest screen's focus machine (D42), lifted out of the MonoBehaviour so every
-    /// transition is a plain method under EditMode tests. M6's one real defect was a screen
-    /// with no way out; this is the object that makes "no way out" a failing test rather than
-    /// a mega-pass discovery. The screen owns the lists; this owns where the cursor is.
+    /// transition is a plain method under EditMode tests: a screen with no way out is a failing
+    /// test. The screen owns the lists; this owns where the cursor is.
     /// </summary>
     public sealed class ChestNavigation
     {
@@ -162,7 +161,7 @@ namespace BattleBomb.UI.Chest
         public int StatCursor { get; private set; }
 
         /// <summary>
-        /// The first grid row the screen draws (F5). The sack holds up to 200 stacks and the grid
+        /// The first grid row the screen draws. The sack holds up to 200 stacks and the grid
         /// draws five rows of eight, so the view scrolls to keep the cursor's row on screen. Held
         /// here rather than in the drawing, so a restyled grid redraws without redoing it.
         /// </summary>
@@ -588,7 +587,7 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>Whether the cursor's cell is one the screen draws. X sells instantly with no
-        /// undo, so X and Y act on nothing else (F5).</summary>
+        /// undo, so X and Y act on nothing else.</summary>
         public bool IsCursorDrawn(in ChestLayout layout)
         {
             if (layout.Rows <= 0)
@@ -618,9 +617,7 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>
         /// The worn slots. Sideways off the left edge is the sack, which is the gesture that makes
-        /// the hero panel reachable at all in solo — before this it could only be entered through
-        /// a tab row that solo does not draw, so worn gear could not be deepened without taking it
-        /// off first (Michael, 2026-08-23).
+        /// the hero panel reachable at all in solo, where no tab row is drawn.
         /// </summary>
         private void MoveInLoadout(int dx, int dy, in ChestLayout layout)
         {

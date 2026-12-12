@@ -6,8 +6,8 @@ using UnityEngine;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The Core pieces task 45 wires into combat: swing speed's kit scaling (planning decision
-    /// 5), the mana pool, and the heal/resize rules on Health and PlayerCondition.
+    /// The Core pieces gear wires into combat: swing speed's kit scaling,
+    /// the mana pool, and the heal/resize rules on Health and PlayerCondition.
     /// </summary>
     public sealed class GearCombatTests
     {

@@ -2,7 +2,7 @@ namespace BattleBomb.Core.Movement
 {
     /// <summary>
     /// Movement feel constants. Authored per character (§5) and consumed by
-    /// <see cref="CharacterMotor"/>; the defaults are paper starting values, set by play from M1 on.
+    /// <see cref="CharacterMotor"/>; the defaults are paper starting values.
     /// </summary>
     public readonly struct MovementTuning
     {

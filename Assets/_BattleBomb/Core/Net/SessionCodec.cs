@@ -6,7 +6,7 @@ namespace BattleBomb.Core.Net
         /// <summary>The chapter is done: the guest's results open and its own save records the credit (D61).</summary>
         ChapterCompleted = 1,
 
-        /// <summary>D52's run moments — the guest writes its own save at each (Task 101). A chest closing needs no
+        /// <summary>D52's run moments — the guest writes its own save at each. A chest closing needs no
         /// moment: the guest's own chest closes on the guest, which saves there and then.</summary>
         CheckpointReached = 2,
         StageCompleted = 3,

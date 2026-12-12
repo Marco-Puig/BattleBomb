@@ -4,7 +4,7 @@ using BattleBomb.Core.Items;
 namespace BattleBomb.Gameplay.Items
 {
     /// <summary>
-    /// Where one player's menu actions go (HANDOFF-M8 planning decision 11). On the couch and on the host
+    /// Where one player's menu actions go. On the couch and on the host
     /// the answer comes inside <see cref="Send"/>; on a guest it comes a round trip later, after the host's
     /// copy of the bag has arrived. A screen writes the code after an action once, in the callback, and it
     /// reads the same both ways.

@@ -16,7 +16,7 @@ namespace BattleBomb.UI.Chest
     /// <summary>
     /// The settings menu's rows, in order, per build flavour. The debug rows come last and exist
     /// only in a development build or the editor — D50's rule for the tier overlay, now the DEBUG
-    /// grant's too (pre-M8 fix F2): a release never offers a row that hands out loot. Last, so the
+    /// grant's too: a release never offers a row that hands out loot. Last, so the
     /// rows both flavours share sit at the same index in both.
     /// </summary>
     public static class SettingsRows

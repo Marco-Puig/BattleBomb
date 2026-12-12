@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// D24's endless ladder (task 42): the curve's price, level-ups with overflow, the wall at
+    /// D24's endless ladder: the curve's price, level-ups with overflow, the wall at
     /// 99, and the prestige reset that banks a permanent point while re-locking everything else.
     /// </summary>
     public sealed class ProgressionTests

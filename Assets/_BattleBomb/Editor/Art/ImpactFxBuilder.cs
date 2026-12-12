@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Builds the hit-impact prefab (tavern pilot N5): the spark drawings as alpha-blended materials
+    /// Builds the hit-impact prefab: the spark drawings as alpha-blended materials
     /// and a debris emitter that only ever bursts. The Gameplay scene holds one instance.
     /// </summary>
     public static class ImpactFxBuilder

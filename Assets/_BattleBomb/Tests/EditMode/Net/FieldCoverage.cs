@@ -9,7 +9,7 @@ namespace BattleBomb.Tests.EditMode.Net
     /// Fills every field of a struct — nested structs and private fields included — with a
     /// distinctive, valid, non-default value by reflection, going around every constructor; and
     /// compares two values field by field. A codec that forgets a field hands back its default, and
-    /// <see cref="AssertSame"/> names the path (HANDOFF-M8 planning decision 2). Across seeds 1–3 every
+    /// <see cref="AssertSame"/> names the path. Across seeds 1–3 every
     /// bool is true in one and false in another, no two bools agree in all three, and two enums of one
     /// type never agree, so a codec that swaps two same-typed fields fails as surely as one that drops one.
     /// </summary>

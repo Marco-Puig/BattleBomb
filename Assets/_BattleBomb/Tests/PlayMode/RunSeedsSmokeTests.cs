@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 
 namespace BattleBomb.Tests.PlayMode
 {
-    /// <summary>Pre-M8 fix F3: a launch rolls its own; a bare machine keeps the authored seeds.</summary>
+    /// <summary>A launch rolls its own; a bare machine keeps the authored seeds.</summary>
     public sealed class RunSeedsSmokeTests : SmokeFixture
     {
         /// <summary>What <c>Gameplay.unity</c> authors on the driver: loot 1, combat 2, spawn 3.</summary>

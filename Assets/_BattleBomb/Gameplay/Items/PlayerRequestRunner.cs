@@ -6,9 +6,9 @@ using BattleBomb.Gameplay.World;
 namespace BattleBomb.Gameplay.Items
 {
     /// <summary>
-    /// The one place a menu action becomes a change (HANDOFF-M8 planning decision 11). Every verb is the
-    /// same <see cref="PlayerInventory"/> call the chest screen made before M8, so the couch is untouched;
-    /// what is added are the host's checks for a request that may have been sent from a stale screen: an
+    /// The one place a menu action becomes a change. Every verb is the
+    /// same <see cref="PlayerInventory"/> call the couch makes, behind
+    /// the host's checks for a request that may have been sent from a stale screen: an
     /// inventory verb needs this player's chest or shop open, and a verb that names a place in the sack
     /// needs the revision its player was looking at.
     /// </summary>
@@ -138,8 +138,8 @@ namespace BattleBomb.Gameplay.Items
         /// <summary>
         /// Debug only, and it dies when real content arrives: one of each starter definition twice, spending money
         /// and XP — combining (D44) needs two identical items, which random drops almost never hand you. Here rather
-        /// than in the settings menu since the settings went online (HANDOFF-M8 Task 100): a guest's grant runs on
-        /// the host, into the guest's own bag. Compiles out of a release (F2), and a release host refuses it.
+        /// than in the settings menu, because a guest's grant runs on
+        /// the host, into the guest's own bag. Compiles out of a release, and a release host refuses it.
         /// </summary>
         private static RequestOutcome DebugGrant(PlayerInventory bag, SimulationDriver driver)
         {

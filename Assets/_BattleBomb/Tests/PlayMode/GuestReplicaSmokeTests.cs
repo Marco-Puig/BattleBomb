@@ -21,7 +21,7 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// A real guest machine fed a hand-built host (Task 93, ahead of Task 95's recorded one): a launch,
+    /// A real guest machine fed a hand-built host: a launch,
     /// snapshots in which two players and an enemy move on known straight paths, and a few events — two
     /// drops announced while the guest is still loading, one of them later taken away, a partner
     /// hit, and Player 1 casting, with the bolt that leaves them if the cast is Ice's, and its hit. The picture

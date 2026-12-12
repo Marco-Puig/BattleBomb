@@ -7,7 +7,7 @@ namespace BattleBomb.Gameplay.Data
     /// <summary>
     /// Authoring format for one element (D38) — the whole reason the roster (O11) is a content
     /// question. A new element is this asset and nothing else: no enum entry, no switch statement,
-    /// no code change anywhere. Status behaviour joins this asset when M5 gives elements teeth.
+    /// no code change anywhere.
     /// </summary>
     [CreateAssetMenu(menuName = "BattleBomb/Element Definition", fileName = "ElementDefinition")]
     public sealed class ElementDefinition : ScriptableObject

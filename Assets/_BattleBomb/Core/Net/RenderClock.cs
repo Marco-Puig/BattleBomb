@@ -4,8 +4,8 @@ using UnityEngine;
 namespace BattleBomb.Core.Net
 {
     /// <summary>
-    /// The host frame the guest draws: <c>delay</c> steps behind the newest snapshot (HANDOFF-M8 paper
-    /// numbers). It advances one step per local step and eases the gap back toward the delay by at
+    /// The host frame the guest draws: <c>delay</c> steps behind the newest snapshot.
+    /// It advances one step per local step and eases the gap back toward the delay by at
     /// most a quarter step per step — invisible — so jitter never shows as a stutter; a long stall
     /// snaps instead of crawling. It never draws past the newest snapshot.
     /// </summary>

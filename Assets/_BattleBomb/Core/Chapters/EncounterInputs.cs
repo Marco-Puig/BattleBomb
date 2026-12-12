@@ -36,7 +36,7 @@ namespace BattleBomb.Core.Chapters
             Climate = climate;
         }
 
-        /// <summary>The bare test scene's numbers: level 1, the M6 loot dial of 2, no climate.</summary>
+        /// <summary>The bare test scene's numbers: level 1, a loot dial of 2, no climate.</summary>
         public static EncounterInputs Default => new EncounterInputs(1, 2f, 1f, 1f, 1f, 1f, ElementalMultipliers.Neutral);
 
         public static EncounterInputs From(in TierSpec tier, in StageSpec stage) => new EncounterInputs(

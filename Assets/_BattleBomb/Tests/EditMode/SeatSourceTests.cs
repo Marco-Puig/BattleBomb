@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The guest's seat (HANDOFF-M8 planning decision 18) decided after its source had already woken — a player object
+    /// The guest's seat decided after its source had already woken — a player object
     /// authored inactive and woken by the binder, or any late change — must be rebuilt for the new seat. Neither
     /// component is <c>[ExecuteAlways]</c>, so <c>OnEnable</c>, <c>OnDisable</c> and the internal <c>UseSeat</c> are
     /// reached by reflection, as <see cref="SharedStashWiringTests"/> does.

@@ -11,8 +11,8 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// The global settings menu (Michael, M6 design session: "All settings will be in a global
-    /// settings menu" — never on the chest screen). Minimal by design: it exists because D30's
+    /// The global settings menu: every setting is here,
+    /// never on the chest screen. Minimal by design: it exists because D30's
     /// auto-equip and D43's auto-sell need a home, and it grows as real settings arrive.
     ///
     /// Opened with Pause by any player, closed the same way. D51 made the couch share one save,
@@ -211,7 +211,7 @@ namespace BattleBomb.UI.Chest
             bool current = autoSell ? _bags[0].Inventory.AutoSell : _bags[0].Inventory.AutoEquip;
             for (int i = 0; i < _bags.Count; i++)
             {
-                // Through each player's requests (HANDOFF-M8 planning decision 11): on the couch it lands now; on a
+                // Through each player's requests: on the couch it lands now; on a
                 // guest the host changes the setting in the guest's own save, and the copy comes back.
                 _driver.RequestsFor(_bagOwners[i]).Send(
                     autoSell ? PlayerRequest.SetAutoSell(!current) : PlayerRequest.SetAutoEquip(!current), null);
@@ -220,8 +220,8 @@ namespace BattleBomb.UI.Chest
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>
-        /// Debug only: every player on this display is handed test loot — the grant itself is the request runner's
-        /// since the settings went online (HANDOFF-M8 Task 100), so a guest's runs on the host, into its own bag.
+        /// Debug only: every player on this display is handed test loot — the grant itself is the request runner's,
+        /// so a guest's runs on the host, into its own bag.
         /// </summary>
         private void GrantTestLoot()
         {
@@ -259,7 +259,7 @@ namespace BattleBomb.UI.Chest
         /// <summary>
         /// On a guest the session's moments are the host's (D60): the row that returns a run to chapter select leaves
         /// the game instead. The host hears it at once and carries on solo (D61); this machine goes back to its own
-        /// front door. Task 101 saves the guest's latest copy of itself on the way out.
+        /// front door. The guest's latest copy of itself is saved on the way out.
         /// </summary>
         private void LeaveTheGame()
         {
@@ -310,7 +310,7 @@ namespace BattleBomb.UI.Chest
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {
-                // This display's players only (HANDOFF-M8 planning decision 15): online, the partner's settings are
+                // This display's players only: online, the partner's settings are
                 // on their own machine and in their own save.
                 if (!_driver.Players.IsLocal(actors[i].PlayerId))
                 {

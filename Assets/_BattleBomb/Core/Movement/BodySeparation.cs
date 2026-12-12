@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BattleBomb.Core.Movement
 {
     /// <summary>
-    /// The soft crowding seam deferred from M1, due now that crowds exist (task 37): overlapping
+    /// Soft crowding: overlapping
     /// bodies push gently apart on X and Z so a group never stacks into one point — never Y, and
     /// never the physics engine. The push is capped low so it reads as crowding, not force, and a
     /// fast-moving body receives no push at all: knockback and the launcher must never feel

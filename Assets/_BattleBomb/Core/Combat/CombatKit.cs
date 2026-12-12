@@ -5,7 +5,7 @@ namespace BattleBomb.Core.Combat
     /// <summary>
     /// A character's authored combo table (D19): the Light chain with its per-position Heavy
     /// enders, the standalone and charged Heavy, and the timing windows. A new combo is a new kit —
-    /// data, never code. The defaults are paper values until the M2 tuning session.
+    /// data, never code.
     /// </summary>
     public sealed class CombatKit
     {
@@ -75,7 +75,7 @@ namespace BattleBomb.Core.Combat
         }
 
         /// <summary>
-        /// The weapon's swing speed applied to the authored frame data (D35, planning decision 5):
+        /// The weapon's swing speed applied to the authored frame data (D35):
         /// every attack's phase counts scale by the inverse multiplier, rounded, never below one
         /// step — the only sanctioned way a stat touches timing. The input windows and the charge
         /// threshold are timing promises and stay authored.

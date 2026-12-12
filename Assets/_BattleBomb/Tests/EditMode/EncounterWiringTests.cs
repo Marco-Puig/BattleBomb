@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The three numbers M6 left on the scene are gone from the driver for good (D48's
+    /// The encounter numbers are the stage's, and the driver holds none of them (D48's
     /// consequence). A fallback field "just in case" is how a stage's authored loot progress
     /// silently loses to a forgotten inspector value — so their absence is asserted.
     /// </summary>

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Effects
 {
     /// <summary>
-    /// The weight of a landed hit (tavern pilot N5): a spark that pops at the target, debris that
+    /// The weight of a landed hit: a spark that pops at the target, debris that
     /// falls, dust for a partner shove, a pinprick for a burn's tick, and a short jolt of the view
     /// for heavy hits and crits. Observes <c>HitLanded</c>, which a guest raises too, so both
     /// machines show the same. Runs after the camera rig, so the jolt rides on its framing and is
@@ -78,7 +78,7 @@ namespace BattleBomb.Presentation.Effects
         }
 
         /// <summary>
-        /// A puff of dust where a blade lands on the floor (playtest P3): the heavy's chop and the slam. Not a hit,
+        /// A puff of dust where a blade lands on the floor: the heavy's chop and the slam. Not a hit,
         /// so no debris and no jolt; <paramref name="feet"/> is the floor point, and the puff sits where a hit's
         /// dust would.
         /// </summary>

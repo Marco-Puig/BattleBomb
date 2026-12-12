@@ -42,7 +42,7 @@ namespace BattleBomb.Core.Net
             && HostReady == other.HostReady && InMatch == other.InMatch;
     }
 
-    /// <summary>The lobby's messages (HANDOFF-M8 Tasks 101–102). Readers take a reader positioned after the kind byte.</summary>
+    /// <summary>The lobby's messages. Readers take a reader positioned after the kind byte.</summary>
     public static class LobbyCodec
     {
         public static void WritePick(NetWriter w, in LobbyPick pick)

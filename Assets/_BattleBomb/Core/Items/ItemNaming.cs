@@ -3,7 +3,7 @@ namespace BattleBomb.Core.Items
     /// <summary>
     /// D33's display rule: the quality prefixes the authored name ("Shiny Leather Chestplate").
     /// Nothing-rank items wear their bare name — "Nothing Hunting Knife" reads like a bug.
-    /// Consumables speak alchemy instead (Michael's mega-pass direction): the rank becomes the
+    /// Consumables speak alchemy instead: the rank becomes the
     /// container — "Vial of Health" up to "Elixir of Health" — so consumable definitions are
     /// named by their essence ("Health"), never "Health Potion".
     /// </summary>

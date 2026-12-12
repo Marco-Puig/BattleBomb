@@ -2,7 +2,7 @@ namespace BattleBomb.Core.Stats
 {
     /// <summary>
     /// One equipped item's resolved stat contribution — core stats and affixes already collapsed
-    /// into plain numbers (D35). Task 40's item model produces these; <see cref="StatSheet"/>
+    /// into plain numbers (D35). The item model produces these; <see cref="StatSheet"/>
     /// consumes them without knowing what an item is.
     /// </summary>
     public readonly struct GearContribution
@@ -20,7 +20,7 @@ namespace BattleBomb.Core.Stats
         public readonly float WeightReduction;
         public readonly float KnockbackBonus;
 
-        /// <summary>Flat damage added to every cast (M5) — magic's answer to weapon damage, and
+        /// <summary>Flat damage added to every cast — magic's answer to weapon damage, and
         /// the only source of it, since Strength never touches magic (D32/D39).</summary>
         public readonly float MagicDamage;
 

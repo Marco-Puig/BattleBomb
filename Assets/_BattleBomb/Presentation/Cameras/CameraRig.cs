@@ -11,7 +11,7 @@ namespace BattleBomb.Presentation.Cameras
     /// Moves the camera toward the frame Core computes. All framing maths lives in
     /// <see cref="CameraFraming"/> — this component only damps and applies it (§3). The camera only
     /// pans and zooms: it always looks straight down the framing axis, so the stage never turns
-    /// while the damped position catches up with the players (D15; Michael, 2026-12-11).
+    /// while the damped position catches up with the players (D15).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CameraRig : MonoBehaviour, IStageView
@@ -155,7 +155,7 @@ namespace BattleBomb.Presentation.Cameras
         }
 
         /// <summary>The one player this display is for — alone, or online where the partner has a display of their own
-        /// (HANDOFF-M8 planning decision 15) — or null on the couch, where the camera belongs to both.</summary>
+        /// — or null on the couch, where the camera belongs to both.</summary>
         private CharacterActor SoleLocalPlayer(IReadOnlyList<CharacterActor> actors)
         {
             if (_driver.Players.LocalCount != 1)
@@ -178,7 +178,7 @@ namespace BattleBomb.Presentation.Cameras
         /// Who the open screen is about. A chest is about the player — the panel beside them is
         /// their sack and their loadout, so they are what the camera holds. A shopkeeper is about
         /// the shopkeeper: the panel is their rack, and framing the player there would fill the
-        /// free half with the one character the screen never mentions (Michael, 2026-08-23).
+        /// free half with the one character the screen never mentions.
         /// </summary>
         private Transform SubjectOf(int playerId, InteractionKind kind, CharacterActor player)
         {

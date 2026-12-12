@@ -108,7 +108,7 @@ namespace BattleBomb.Gameplay.Characters
         /// Names the source this character answers to, overriding the <c>GetComponent</c> lookup in
         /// <c>OnEnable</c>. Online, a player object can carry both a device source (disabled) and a
         /// <see cref="Net.RemoteCommandSource"/>, and <c>GetComponent</c> would return whichever came
-        /// first; the binder decides instead (HANDOFF-M8 planning decision 18).
+        /// first; the binder decides instead.
         /// </summary>
         internal void BindSource(IPlayerCommandSource source)
         {
@@ -125,7 +125,7 @@ namespace BattleBomb.Gameplay.Characters
         public AttackTuning CurrentAttack => _combat.CurrentAttack;
         public PlayerCondition Condition => _condition;
 
-        /// <summary>The revive channel this player is running, for the HUD to draw (task 35).</summary>
+        /// <summary>The revive channel this player is running, for the HUD to draw.</summary>
         public ReviveChannel Revive => _revive;
 
         /// <summary>Channel progress 0–1, for the HUD's bar — it visibly drains in silence.</summary>
@@ -144,7 +144,7 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The aggregated build (D32/D35): base points plus everything worn.</summary>
         public StatSheet Sheet => _sheet;
 
-        /// <summary>The mana pool the sheet sizes; M5's Magic spends it.</summary>
+        /// <summary>The mana pool the sheet sizes; Magic spends it.</summary>
         public ManaPool Mana => _mana;
 
         /// <summary>The character's own element (D38) — what they cast, and what cannot mark them.</summary>
@@ -214,11 +214,11 @@ namespace BattleBomb.Gameplay.Characters
             _previous = _state;
 
             // Staggered or downed, the player's intent goes nowhere — the body still obeys
-            // physics (knockback, gravity), it just takes no orders (task 29).
+            // physics (knockback, gravity), it just takes no orders.
             PlayerCommand effective = _condition.InControl ? command : PlayerCommand.Idle(frame);
             bool frozen = _combat.HitstopSteps > 0;
 
-            // The named phases below are the step's contract, in load-bearing order (task 61):
+            // The named phases below are the step's contract, in load-bearing order:
             // contextual Light resolves revive before grab before swing; the machine always runs
             // so hitstop counts down; a cast's lift lands after BeginAttack so it is the last
             // word on velocity; hit windows resolve only after the body has moved.
@@ -314,7 +314,7 @@ namespace BattleBomb.Gameplay.Characters
             if (quick.Used)
             {
                 // The draught left the sack: whoever watches the bag — a partner's open chest, the host's copy for
-                // a guest (Task 99) — hears it, as every other change to the sack is heard.
+                // a guest — hears it, as every other change to the sack is heard.
                 _bag.Stash.NotifyChanged();
             }
 
@@ -368,9 +368,8 @@ namespace BattleBomb.Gameplay.Characters
 
         /// <summary>
         /// Casts spend and attacks begin. The lift lands *after* BeginAttack, never before:
-        /// starting an attack in the air zeroes vertical speed so the swing hangs (M2's aerial
-        /// rule), and a lunge snap zeroes velocity outright — either would eat the climb the
-        /// leap exists to give (the M5 close-out's one bug).
+        /// starting an attack in the air zeroes vertical speed so the swing hangs (the aerial
+        /// rule), and a lunge snap zeroes velocity outright — either would eat the climb the leap exists to give.
         /// </summary>
         private void PhaseCastAndAttack(in PlayerCommand effective, in CombatStepResult combat)
         {
@@ -451,7 +450,7 @@ namespace BattleBomb.Gameplay.Characters
             }
             else
             {
-                // Out of range nothing roots (Michael's playtest): Lights move freely, Heavies
+                // Out of range nothing roots: Lights move freely, Heavies
                 // and charging at their reduced speed, and an airborne swing hangs — vertical
                 // speed stays zeroed through startup and the hit window, recovery falls normally.
                 // The slam is the exception: it dives instead of hanging.
@@ -506,7 +505,7 @@ namespace BattleBomb.Gameplay.Characters
         internal void ApplyHitstop(int steps) => _combat = _combat.WithHitstop(steps);
 
         /// <summary>
-        /// An enemy's landed hit — the seam M3's enemies call (tasks 31–33). Grace and the downed
+        /// An enemy's landed hit. Grace and the downed
         /// state swallow it whole; otherwise the defence stat shaves the damage (D26/D35), then
         /// damage, stagger, the shove, and the victim's hitstop land together, and a damaging hit
         /// interrupts whatever swing was in flight. Returns what actually landed, so the number
@@ -643,8 +642,7 @@ namespace BattleBomb.Gameplay.Characters
         }
 
         /// <summary>
-        /// The attempt-over sandbox reset (task 35): back to the spawn point, full health, clean
-        /// combat state. A placeholder by design — the run lifecycle is mode-owned (D4, M7).
+        /// The attempt-over reset: back to the spawn point, full health, clean combat state.
         /// </summary>
         internal void ResetForAttempt()
         {
@@ -690,7 +688,7 @@ namespace BattleBomb.Gameplay.Characters
         /// <see cref="ClampFor"/> alone did not cover this, which is the whole reason the guard
         /// exists: the exemption bounds a body's <em>position</em>, so anything handing it velocity
         /// travels straight through the widened box, and the box re-centres on wherever the body
-        /// ended up. Measured before this guard: one Heavy moved a corpse 0.81 units, and enough
+        /// ended up. Without this guard one Heavy moves a corpse 0.81 units, and enough
         /// swings in one direction walk it forward — abandoning a partner made free again, a swing
         /// at a time.
         /// </para>
@@ -720,7 +718,7 @@ namespace BattleBomb.Gameplay.Characters
 
         internal Vector3 Velocity => _state.Velocity;
 
-        /// <summary>The crowding nudge (task 37): position only — velocity is never cushioned.</summary>
+        /// <summary>The crowding nudge: position only — velocity is never cushioned.</summary>
         internal void ApplySeparation(Vector3 push, in ArenaBounds bounds)
         {
             _state = _state.Nudged(push, ClampFor(bounds));
@@ -767,7 +765,7 @@ namespace BattleBomb.Gameplay.Characters
 
                 // Grounded the snap roots; airborne it sheds carried momentum instead, so the
                 // scoot pulls at the grounded rate over the grounded range — consistency over
-                // overshoot (Michael's retest) — while drift-steering and the fall stay live.
+                // overshoot — while drift-steering and the fall stay live.
                 _attackRooted = _state.IsGrounded;
                 velocity = Vector3.zero;
             }
@@ -825,9 +823,7 @@ namespace BattleBomb.Gameplay.Characters
 
         /// <summary>
         /// Rebuilds the cached sheet and everything derived from it — the swing-scaled kit, the
-        /// speed-scaled tuning, the resized pools (planning decision 2: only on loadout or
-        /// allocation changes, never per step). The driver calls it after an auto-equip grab; the
-        /// debug panel after every mutation.
+        /// speed-scaled tuning, the resized pools (only on loadout or allocation changes, never per step).
         /// </summary>
         internal void RefreshStats()
         {
@@ -935,15 +931,15 @@ namespace BattleBomb.Gameplay.Characters
             tuning.JumpBufferSteps);
 
         /// <summary>This player as the host simulates them, for the snapshot (D58). The derived stats
-        /// never travel — only what they are derived from does, in Plan 2's inventory state.</summary>
+        /// never travel — only what they are derived from does.</summary>
         internal PlayerSnapshot CaptureReplica(int openScreen, int grabCount, int refusedSteps) =>
             new PlayerSnapshot(
                 PlayerId.Value, _state, _combat, _condition, _revive, _mana, _leapAvailable,
                 Statuses.ToArray(), openScreen, grabCount, refusedSteps);
 
         /// <summary>
-        /// The guest's copy of this player, set to what the host simulated (D58, HANDOFF-M8 planning
-        /// decision 7). <c>_previous</c> takes the last applied state, so <c>InterpolatedVisual</c>'s
+        /// The guest's copy of this player, set to what the host simulated (D58).
+        /// <c>_previous</c> takes the last applied state, so <c>InterpolatedVisual</c>'s
         /// per-step lerp is exactly as smooth as it is on the host. Never called on a host.
         /// </summary>
         internal void ApplyReplica(in PlayerSnapshot snapshot)
@@ -963,8 +959,8 @@ namespace BattleBomb.Gameplay.Characters
         private void OnEnable()
         {
             // Built in OnEnable, not Awake, so a domain reload mid-play rebuilds everything —
-            // Awake does not re-run after a recompile, and the nulled kit was the M5 close-out's
-            // wrong-turn debugging trap. SimulationDriver made the same move for the same reason.
+            // Awake does not re-run after a recompile, which would leave the kit null.
+            // SimulationDriver does the same for the same reason.
             if (!_sourceBound)
             {
                 _source = GetComponent<IPlayerCommandSource>();
@@ -995,8 +991,7 @@ namespace BattleBomb.Gameplay.Characters
             _bag = GetComponent<PlayerInventory>();
             if (_bag != null)
             {
-                // The sheet rebuilds itself whenever the bag moves (M6 planning decision 2) —
-                // no caller anywhere has to remember to ask.
+                // The sheet rebuilds itself whenever the bag moves — no caller anywhere has to remember to ask.
                 _bag.Changed += RefreshStats;
             }
 

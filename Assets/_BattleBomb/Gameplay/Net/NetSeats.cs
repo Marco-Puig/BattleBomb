@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Gameplay.Net
 {
     /// <summary>
-    /// Who answers to what, online (HANDOFF-M8 planning decision 18). Called by the binder in
+    /// Who answers to what, online. Called by the binder in
     /// <c>Awake</c>, before any player object's sources have enabled, so a disabled device never
     /// registers and a re-seated one builds its controls with the right seat.
     /// </summary>

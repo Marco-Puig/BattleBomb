@@ -4,9 +4,9 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// The chest screen's focus machine, pinned (M6 close-out note 3). Every transition the
+    /// The chest screen's focus machine, pinned. Every transition the
     /// screen can make lives in <see cref="ChestNavigation"/>, so a route a player cannot
-    /// leave — M6's real defect — would fail here before anyone opened the editor.
+    /// leave would fail here before anyone opened the editor.
     /// </summary>
     public sealed class ChestNavigationTests
     {
@@ -25,7 +25,7 @@ namespace BattleBomb.Tests.EditMode
             new ChestLayout(
                 visible, 8, ChestNavigation.FilterCount, 5, 2, stock, true, junkRanks);
 
-        /// <summary>A sack with more stacks than the five drawn rows of eight hold (F5).</summary>
+        /// <summary>A sack with more stacks than the five drawn rows of eight hold.</summary>
         private static ChestLayout Scrolling(int visible) =>
             new ChestLayout(visible, 8, ChestNavigation.FilterCount, 5, 2, 0, false, 0, false, rows: 5);
 
@@ -302,8 +302,8 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void A_shopkeeper_has_no_hero_tab_to_reach()
         {
-            // The counter is about the rack, so the screen never offers the doll (Michael,
-            // 2026-08-23). Reaching it would show a half the shop screen does not build.
+            // The counter is about the rack, so the screen never offers the doll.
+            // Reaching it would show a half the shop screen does not build.
             var nav = new ChestNavigation();
             nav.SetMode(ShopMode.Sell, Shop());
 
@@ -423,8 +423,7 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void Solo_walks_sideways_between_the_sack_and_the_worn_gear()
         {
-            // Before this the hero panel could only be entered through a tab row solo does not
-            // draw, so worn gear could not be deepened at all (Michael, 2026-08-23).
+            // Solo draws no tab row, so this edge is the only way into the hero panel.
             var nav = new ChestNavigation();
             ChestLayout solo = Solo(visible: 12);
 

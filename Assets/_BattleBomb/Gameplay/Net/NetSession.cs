@@ -13,8 +13,8 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.Gameplay.Net
 {
     /// <summary>
-    /// The connection, owned by the object that survives every scene (HANDOFF-M8 planning decision
-    /// 5): the role, the transport, the peer, the handshake, keep-alives and the drop timer. Runs
+    /// The connection, owned by the object that survives every scene:
+    /// the role, the transport, the peer, the handshake, keep-alives and the drop timer. Runs
     /// ahead of the driver each frame so a guest's commands are buffered before the host samples
     /// them. It moves bytes and scenes; it decides nothing about the game — that is
     /// <see cref="NetHost"/> and <see cref="NetGuest"/>, which live in the Gameplay scene.
@@ -112,9 +112,9 @@ namespace BattleBomb.Gameplay.Net
             return ending;
         }
 
-        /// <summary>Where "open to friends" gets its transport (D59): Steam's lobby from Plan 3, the local socket from
-        /// the development panel, and nothing in a build with neither — so nothing opens (rule 6). A factory slot,
-        /// like the planned PlatformRegistry, holding no game state.</summary>
+        /// <summary>Where "open to friends" gets its transport (D59): the local socket from
+        /// the development panel. Empty, nothing opens (rule 6). Steam's lobby is not built
+        /// yet. Holds no game state.</summary>
         public static Func<INetTransport> FriendsTransport { get; set; }
 
         /// <summary>There is somewhere for "open to friends" to open — for the front door and the settings row, which
@@ -130,7 +130,7 @@ namespace BattleBomb.Gameplay.Net
         public bool ClosedToFriends { get; private set; }
 
         /// <summary>
-        /// A game opens to friends, or closes (D59, Task 104). Opening hosts through <see cref="FriendsTransport"/> when
+        /// A game opens to friends, or closes (D59). Opening hosts through <see cref="FriendsTransport"/> when
         /// this machine is offline and there is one; closing turns new friends away and stops listening unless a guest is
         /// already here.
         /// </summary>
@@ -226,12 +226,12 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>The lag profiles the development panel cycles through, by index.</summary>
         public static readonly IReadOnlyList<string> LocalLagNames = Array.AsReadOnly(new[] { "None", "Normal", "Bad" });
 
-        /// <summary>Development: host on this machine's local socket (two editors, HANDOFF-M8 Task 90).</summary>
+        /// <summary>Development: host on this machine's local socket (two editors).</summary>
         public void HostLocal(int lagIndex) =>
             Host(WrapLocal(new LocalSocketTransport(NetProtocol.DevPort), lagIndex));
 
         /// <summary>Two editors on one PC share one save folder: the one that joins plays from a save of its own, or its
-        /// autosaves (Task 101) would land in the host's file. Development only — a real guest is on its own machine.</summary>
+        /// autosaves would land in the host's file. Development only — a real guest is on its own machine.</summary>
         public const string LocalGuestSave = "local-guest";
 
         /// <summary>Development: join a host on this machine's local socket, from the joining editor's own save.</summary>
@@ -330,7 +330,7 @@ namespace BattleBomb.Gameplay.Net
 
             if (!enabled)
             {
-                // Gone quiet (the development panel, Task 105's D4): neither hears nor says anything, as a pulled cable —
+                // Gone quiet (the development panel): neither hears nor says anything, as a pulled cable —
                 // which loses nothing a reliable channel carries: that waits, and goes when the session speaks again.
                 if (channel == NetChannel.Reliable)
                 {
@@ -372,7 +372,7 @@ namespace BattleBomb.Gameplay.Net
 
             if (Now - _lastReceived > NetProtocol.DropAfterSeconds)
             {
-                // About ten seconds of silence is a drop (Michael, design §1). Lost here, by name, so the reason is
+                // About ten seconds of silence is a drop. Lost here, by name, so the reason is
                 // silence and not the "left" the transport's own disconnect would report.
                 _transport.Disconnect(Peer);
                 Lost("went quiet");

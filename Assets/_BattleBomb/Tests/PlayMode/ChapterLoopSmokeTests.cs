@@ -23,17 +23,14 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// D45's second tripwire, this one for M7's wiring: the front door, the stage stream, the
+    /// D45's second tripwire, this one for the chapter's wiring: the front door, the stage stream, the
     /// checkpoint save, the airlock hand-over, the wipe, the resume, and the end of the chapter.
-    /// Like its M6 sibling it asks exactly one question — is anything completely broken? — and it
-    /// is not a feel check and never will be; that is Michael's job, by his standing rule.
+    /// Like its loot-loop sibling it asks exactly one question — is anything completely broken? — and it
+    /// is not a feel check and never will be.
     /// </summary>
     /// <remarks>
-    /// D45 exists because M4 and M5 each shipped a bug a green EditMode suite could not see: the
-    /// break was in Gameplay wiring rather than in logic, and M5's elemental leap was visibly
-    /// dead in the game while 401 tests passed. M7's airlock had the same shape of hole — every
-    /// check of it so far was an agent driving the live game by hand, which does not survive the
-    /// session. This is that check, made permanent.
+    /// A green EditMode suite cannot see a break in Gameplay wiring (D45): a move can be dead in the
+    /// game while every one of its tests passes.
     /// <para>
     /// Two rules the suite lives by. First, it paces by <see cref="SimulationDriver.Frame"/> and
     /// not by render frames: a test run renders far faster than the fixed 60 Hz step, so a button
@@ -52,7 +49,7 @@ namespace BattleBomb.Tests.PlayMode
     {
         /// <summary>
         /// How far a player who was given no orders at all may be found from where they were
-        /// left. Loose enough to absorb the crowding nudge (task 37) two bodies give each other
+        /// left. Loose enough to absorb the crowding nudge two bodies give each other
         /// in passing, and still more than an order of magnitude under either teleport it exists
         /// to catch — both of which moved a player twelve units or more in a single step.
         /// </summary>
@@ -60,7 +57,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>How far player one stops short of a downed partner to swing at them. Inside
         /// Heavy's authored reach so the swing lands, and wider than two <c>PersonalRadius</c> so
-        /// the crowding nudge (task 37) never touches the body a case is measuring.</summary>
+        /// the crowding nudge never touches the body a case is measuring.</summary>
         private const float SwingDistance = 1.4f;
 
         /// <summary>DefaultKit's Heavy reach, named here so a case that must land a swing can say
@@ -247,7 +244,7 @@ namespace BattleBomb.Tests.PlayMode
             // numbers, and the airlock hand-over has set the driver's encounter to match — this
             // reads driver.Encounter directly rather than re-deriving what the wiring was
             // supposed to produce, which is the only thing that actually proves FinishStage
-            // called SetEncounter and not just OnStageReady (task 79).
+            // called SetEncounter and not just OnStageReady.
             StageSpec stage = _runner.Run.Spec;
             Assert.That(stage.Id, Is.EqualTo("fixture-2"), "The hand-over kept the old stage's spec.");
             EncounterInputs effective = _driver.Encounter;
@@ -272,7 +269,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// D49 in Michael's words: "you will respawn at your most recent checkpoint or shopkeeper
+        /// D49: "you will respawn at your most recent checkpoint or shopkeeper
         /// and have a chance to try to upgrade and equip stuff to go again." A run that came back
         /// <see cref="StagePhase.Fighting"/> in the arena past the room would spend that chance
         /// before the players stood up — its waves spawn while they are still in the room, and the
@@ -309,7 +306,7 @@ namespace BattleBomb.Tests.PlayMode
         // ── The couch ────────────────────────────────────────────────────────────────
 
         /// <summary>
-        /// The first of M7's two shipped co-op bugs, made permanent. A player standing still in
+        /// Guards a co-op bug. A player standing still in
         /// the arena was flung to the checkpoint room's edge — about fifteen units, the whole
         /// width of the arena plus the doorway — in a single simulation step, the instant their
         /// partner walked into the room without them.
@@ -360,20 +357,16 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// The second of M7's two shipped co-op bugs. A body on the floor of the checkpoint room
+        /// Guards a second co-op bug. A body on the floor of the checkpoint room
         /// slid out of it on its own — 11.6 to 14.0, through the doorway and into the arena — the
         /// moment the surviving partner walked out, because the check that closes the room behind
         /// them counted only players still standing.
         /// </summary>
         /// <remarks>
-        /// The assertion is unchanged and D53 changed why it holds, which is worth stating because
-        /// the two readings look identical from here. The fix at the time was to hold the room
-        /// inside the clamp until every player had left it, downed included, so that closing it on
-        /// the living could not drag the body through the doorway. D53 exempts a downed body from
-        /// the horizontal clamp outright, so nothing can drag it anywhere and the room no longer
-        /// needs to wait for it — <c>_roomBehind</c> counts the living again, the room closes
+        /// D53 exempts a downed body from the horizontal clamp outright, so nothing can drag it
+        /// anywhere and the room does not wait for it: <c>_roomBehind</c> counts the living, the room closes
         /// behind the survivor, and the body lies there through it. Were the exemption ever lost,
-        /// this case would go red exactly as it did the first time.
+        /// this case would go red.
         /// <para>
         /// The room only becomes "the room behind" on a wipe or a resume — walking forward
         /// through a checkpoint does not open it — so this case has to come through the wipe to
@@ -438,8 +431,7 @@ namespace BattleBomb.Tests.PlayMode
         /// your partner made free again, one swing at a time.
         /// </summary>
         /// <remarks>
-        /// Nothing in either suite swung at a downed body before this, which is exactly why the
-        /// first pass shipped green: every D53 case measured a body nobody touched. So this one
+        /// Every other D53 case measures a body nobody touches. So this one
         /// touches it deliberately, and asserts on both halves — that the swing genuinely landed
         /// (through <see cref="SimulationDriver.HitLanded"/>, so a reach change can never turn
         /// this into a test that passes by missing) and that the body did not move anyway.
@@ -510,7 +502,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// The one Michael called out after playing the machine, made permanent (D53). A downed
+        /// Guards a co-op bug (D53). A downed
         /// partner was dragged forward one arena at a time — instantly, about an arena's width,
         /// with no walk — as the survivor advanced, because the clamp that is the gate was applied
         /// to every body including the ones on the floor.
@@ -788,7 +780,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>
         /// The camera is fixed side-on (D15): it pans and pulls back to keep both players in frame, and
         /// never turns. Aiming it at the frame's focus while its position is still damped toward that
-        /// frame yawed the whole stage a few degrees every time the players walked (Michael, 2026-12-11).
+        /// frame yawed the whole stage a few degrees every time the players walked.
         /// </summary>
         [UnityTest]
         public IEnumerator The_camera_follows_two_players_without_ever_turning()
@@ -1222,7 +1214,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>
         /// Title → characters → chapters → launch, then take the machine over. The screens are
         /// driven through their state machine rather than through the devices: the command pipe
-        /// is proven by the M6 suite and by every walk below, and what is under test here is the
+        /// is proven by the loot-loop suite and by every walk below, and what is under test here is the
         /// front door's own logic and the hand-off it makes to the machine.
         /// </summary>
         /// <param name="players">
@@ -1352,7 +1344,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>
         /// Walks player one across the depth band, out of the lane their partner is standing in.
         /// Two bodies inside <c>BodySeparation.PersonalRadius</c> of each other nudge apart every
-        /// step (task 37), and a nudge is real movement — small, but the two cases above measure
+        /// step, and a nudge is real movement — small, but the two cases above measure
         /// a partner who was told to stand still, and the only honest way to read "they did not
         /// move" is for nothing to have touched them. So player one goes round, not through.
         /// </summary>

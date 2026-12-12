@@ -1,6 +1,6 @@
 namespace BattleBomb.Core.Net
 {
-    /// <summary>The host's 30 Hz picture of the world (HANDOFF-M8 paper numbers). Unreliable: a lost
+    /// <summary>The host's 30 Hz picture of the world. Unreliable: a lost
     /// one is simply replaced by the next.</summary>
     public static class SnapshotCodec
     {

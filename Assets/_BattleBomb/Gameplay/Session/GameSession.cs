@@ -39,12 +39,12 @@ namespace BattleBomb.Gameplay.Session
         public ChapterDefinition[] Chapters { get; set; } = new ChapterDefinition[0];
         public TierDefinition[] Tiers { get; set; } = new TierDefinition[0];
 
-        /// <summary>The front door's roster, so a hero can cross the wire as an index (M8). Set by
+        /// <summary>The front door's roster, so a hero can cross the wire as an index. Set by
         /// <c>FrontendFlow</c> alongside <see cref="Chapters"/> and <see cref="Tiers"/>.</summary>
         public CharacterDefinition[] Roster { get; set; } = new CharacterDefinition[0];
 
         /// <summary>This machine's connection, when there is one. It lives on this object because this
-        /// is the object that survives every scene (HANDOFF-M8 planning decision 5).</summary>
+        /// is the object that survives every scene.</summary>
         public NetSession Net => GetComponent<NetSession>();
 
         public ISaveStore Store { get; set; }
@@ -59,16 +59,15 @@ namespace BattleBomb.Gameplay.Session
         /// which is a fresh game and safe to write over; or a file this build refused — a save
         /// from a newer version, or a corrupt one (D52). Overwriting the second with an empty
         /// save is how a player who once opened the game with a newer build loses everything at
-        /// the next checkpoint, so the autosave (task 81) has to be able to tell them apart.
+        /// the next checkpoint, so the autosave has to be able to tell them apart.
         /// <see cref="SaveLoadReason.Ok"/> means "nothing refused" — including "nothing there".
         /// </summary>
         public SaveLoadReason LoadOutcome { get; set; } = SaveLoadReason.Ok;
 
-        /// <summary>This run's seeds (F3), drawn at every launch so each run rolls its own; null
+        /// <summary>This run's seeds, drawn at every launch so each run rolls its own; null
         /// before the first. Held here so the whole run — every stage, every wipe — uses one set.
         /// Like <see cref="Characters"/>, it does not survive a mid-play domain reload: after a
-        /// script recompile in Play the run rolls the driver's authored constants, as every run
-        /// did before F3. Editor only.</summary>
+        /// script recompile in Play the run rolls the driver's authored constants. Editor only.</summary>
         public RunSeeds? Seeds { get; set; }
 
         /// <summary>Draws a fresh set for a launch. The one place a run's randomness comes from outside

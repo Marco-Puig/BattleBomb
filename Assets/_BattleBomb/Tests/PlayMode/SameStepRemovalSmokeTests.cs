@@ -16,11 +16,11 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// Pre-M8 fix F1's tripwires: whatever the simulation removes is gone from the step it is removed
+    /// Whatever the simulation removes is gone from the step it is removed
     /// in, not from the end of the frame. The driver runs up to five steps a frame; on Unity 6 a
     /// <c>Destroy</c> runs <c>OnDisable</c> — where every actor, dummy and interactable leaves its
     /// registry — at once, though the object itself lingers to the frame's end. These cases pin that:
-    /// if an upgrade ever deferred it again, they go red here instead of as a hitch on M8's host.
+    /// if an upgrade ever deferred it again, they go red here instead of as a hitch on the host.
     /// Every case forces five steps a frame — the life of any machine under 60 fps — and checks from
     /// inside the step.
     /// </summary>

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// A room kit's layout (the tavern pilot, spec 2026-12-03): which drawing stands where. Read
+    /// A room kit's layout: which drawing stands where. Read
     /// from JSON by <see cref="RoomKitBuilder"/>. Positions are relative to the kit's root, which
     /// sits at the checkpoint room's centre; +z is away from the camera.
     /// </summary>
@@ -103,7 +103,7 @@ namespace BattleBomb.Editor.Art
         public Vector3 Position => new Vector3(_x, _y, _z);
     }
 
-    /// <summary>The dark the room stands in (tavern pilot T1, frame C's shadowed corners): a backdrop behind every
+    /// <summary>The dark the room stands in: a backdrop behind every
     /// card, a ground strip just above the stage's ground and a face down its front edge, so nothing past the
     /// drawn room shows the bare stage. Spans <c>_left</c>..<c>_right</c> along the room; none when they meet. Its ground
     /// stops at <c>_groundRight</c> when that comes first: past the stage's exit the ground is the next stage's.</summary>

@@ -24,7 +24,7 @@ namespace BattleBomb.UI.Chest
     /// <summary>
     /// One player's chest screen (D42): the Item Sack's thumbnail grid with the selected item's
     /// detail beside it, and the Hero tab's allocation and worn loadout. Reads simulation state
-    /// and sends requests — it never mutates anything itself (M6 planning decision 2).
+    /// and sends requests — it never mutates anything itself.
     ///
     /// Navigated entirely by <see cref="PlayerCommand"/> through <see cref="MenuPress"/> (D57):
     /// the stick moves, A confirms, B backs out a level and finally closes, Start leaves from
@@ -73,12 +73,11 @@ namespace BattleBomb.UI.Chest
 
         private readonly ChestNavigation _nav = new ChestNavigation();
 
-        /// <summary>This player's menu actions (HANDOFF-M8 planning decision 11) — the screen asks, it never
-        /// calls the bag itself.</summary>
+        /// <summary>This player's menu actions — the screen asks, it never calls the bag itself.</summary>
         private IPlayerRequests _requests;
 
         /// <summary>The sack's revision when the pending combine's pick was made — the pick is a bag index,
-        /// and only a change to the sack can move it (Task 99).</summary>
+        /// and only a change to the sack can move it.</summary>
         private int _combineRevision;
 
         /// <summary>Ignore input until every menu button has been let go at least once.</summary>
@@ -94,7 +93,7 @@ namespace BattleBomb.UI.Chest
         /// <summary>The dropdown's rows for the selected item, rebuilt whenever it changes.</summary>
         private readonly List<ItemAction> _menu = new List<ItemAction>();
 
-        /// <summary>A copy of the simulation's rack for this visit (D43, HANDOFF-M8 planning decision 12),
+        /// <summary>A copy of the simulation's rack for this visit (D43),
         /// taken by <see cref="CollectVisible"/> — empty at a chest.</summary>
         private readonly List<ItemInstance> _stock = new List<ItemInstance>();
 
@@ -197,9 +196,8 @@ namespace BattleBomb.UI.Chest
                 Refresh();
             }
 
-            // The press that opened this screen must not also act inside it. It matters more now
-            // than in M6: the opening press is X, which is Light to the fight and Option — sell —
-            // to this screen.
+            // The press that opened this screen must not also act inside it.
+            // The opening press is X, which is Light to the fight and Option — sell — to this screen.
             if (_swallowUntilRelease)
             {
                 if (MenuPress.AnyHeld(command))
@@ -219,8 +217,8 @@ namespace BattleBomb.UI.Chest
 
             if (press.Pause)
             {
-                // Start leaves from anywhere. Escape now backs out a level at a time, so the pad's
-                // system button is what keeps M6's promise that getting out is never a puzzle.
+                // Start leaves from anywhere. Escape backs out a level at a time, so the pad's
+                // system button is what keeps getting out from ever being a puzzle.
                 Host?.RequestClose(_playerId);
                 return;
             }
@@ -339,7 +337,7 @@ namespace BattleBomb.UI.Chest
         private bool Waiting => _requests != null && _requests.Pending;
 
         /// <summary>
-        /// Hands an action to this player's requests (HANDOFF-M8 planning decision 11) and runs
+        /// Hands an action to this player's requests and runs
         /// <paramref name="answered"/> with what happened. On the couch that is now, inside this call, so
         /// the code after it reads exactly as it did when the screen called the bag itself; on a guest it
         /// is a round trip later, after the host's copy of the bag has arrived — so an answer reads the bag
@@ -372,8 +370,7 @@ namespace BattleBomb.UI.Chest
         /// The bag moved — possibly under the partner's hand (D51), or with the host's copy of it arriving on a
         /// guest. Repaint from the new truth, and drop a combine in progress only if the sack itself moved: the
         /// pick is a bag index, and selling or equipping anything above it slides every index below down one.
-        /// XP from a kill changes the bag's owner, not the sack, and used to cancel the pick for nothing — online
-        /// the host's every kill would have done it to the guest.
+        /// XP from a kill changes the bag's owner, not the sack, so it leaves the pick alone.
         /// </summary>
         internal void OnBagChanged()
         {
@@ -498,7 +495,7 @@ namespace BattleBomb.UI.Chest
 
                 case ItemAction.Upgrade:
                     // Deepening moves to the right panel, where the stats already are — so the
-                    // choice is made looking at the numbers it changes (Michael, M6 pass).
+                    // choice is made looking at the numbers it changes.
                     ItemUpgrade.Targets(item, _upgradeTargets);
                     _nav.OpenUpgrade();
                     return;
@@ -549,7 +546,7 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>
         /// X (D57): the one-press verb for what the cursor is on. Mid-combine it grinds the whole
-        /// pile; on a sack item it sells — instantly, by Michael's choice (2026-09-24), with the
+        /// pile; on a sack item it sells — instantly, with the
         /// lock as the only safety. At the rack A already buys in one press, so X there would be a
         /// second button for the same job, which the map rules out.
         /// </summary>
@@ -571,7 +568,7 @@ namespace BattleBomb.UI.Chest
 
             CollectVisible();
 
-            // Only ever the item drawn under the cursor (F5): X sells instantly with no undo, so a
+            // Only ever the item drawn under the cursor: X sells instantly with no undo, so a
             // cursor the view has not caught up with sells nothing.
             if (_visible.Count == 0 || !_nav.IsCursorDrawn(Layout()))
             {
@@ -610,9 +607,8 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>
-        /// The verbs a worn piece offers. Deepening is the one that matters: gear could only be
-        /// upgraded out of the bag before, so improving something you were wearing meant taking it
-        /// off, upgrading it and putting it back on (Michael, 2026-08-23).
+        /// The verbs a worn piece offers. Deepening is the one that matters: without it, improving
+        /// something you are wearing would mean taking it off, upgrading it and putting it back on.
         /// </summary>
         private void BuildWornMenu(in ItemInstance worn)
         {
@@ -657,7 +653,7 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>Buying from the rack (D43): the screen names the slot and the simulation does the rest —
-        /// the piece, its price, the money and the room (HANDOFF-M8 planning decision 12).</summary>
+        /// the piece, its price, the money and the room.</summary>
         private void RunBuy()
         {
             if (_nav.StockCursor < 0 || _nav.StockCursor >= _stock.Count)
@@ -857,7 +853,7 @@ namespace BattleBomb.UI.Chest
             if (_nav.PendingCombine >= 0 && _nav.PendingCombine < items.Count)
             {
                 // Only duplicates can combine, so only duplicates are shown — the category
-                // filter set aside, since the pick is not a category question (Michael, M7 pass).
+                // filter set aside, since the pick is not a category question.
                 _bag.Inventory.CombineChoices(_nav.PendingCombine, _visible);
                 _nav.ClampCursor(_visible.Count);
                 return;

@@ -13,15 +13,14 @@ namespace BattleBomb.Gameplay.Characters
 {
     /// <summary>
     /// One spawned enemy: the Core brain choosing intent, the same motor players use obeying it
-    /// (D10), and health in the target registry so player attacks find it. The dummy pattern
-    /// promoted. Depleted enemies stand inert until task 36 gives them a real death.
+    /// (D10), and health in the target registry so player attacks find it.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyActor : SimTarget
     {
         private const float TargetSwitchMargin = 1.5f;
 
-        /// <summary>Steps a corpse lingers before despawning (task 36) — the fade is presentation's.</summary>
+        /// <summary>Steps a corpse lingers before despawning — the fade is presentation's.</summary>
         private const int DeathBeatSteps = 45;
 
         [Tooltip("Authored archetype this enemy runs. The spawner assigns it on spawn.")]
@@ -45,8 +44,8 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>D22's rare modifier: tougher, and it drops what it wears.</summary>
         public bool IsElite => _isElite;
 
-        /// <summary>This enemy's id on the wire: unique for the whole launch and never reused
-        /// (HANDOFF-M8 planning decision 8). Zero for an enemy placed by hand in a scene.</summary>
+        /// <summary>This enemy's id on the wire: unique for the whole launch and never reused.
+        /// Zero for an enemy placed by hand in a scene.</summary>
         public int NetId { get; private set; }
 
         /// <summary>The stage and roster slot this enemy was spawned from — how the guest finds the
@@ -67,7 +66,7 @@ namespace BattleBomb.Gameplay.Characters
         public ItemInstance CarriedDrop => _carriedDrop;
         public EnemyPhase Phase => _brain.Phase;
 
-        /// <summary>How far into the telegraph, 0–1 — the tell Presentation ramps on (task 34).</summary>
+        /// <summary>How far into the telegraph, 0–1 — the tell Presentation ramps on.</summary>
         public float TelegraphFraction => _brain.Phase == EnemyPhase.Telegraph
             && _spec.Tuning.Attack.StartupSteps > 0
                 ? Mathf.Clamp01((float)_brain.StepsInPhase / _spec.Tuning.Attack.StartupSteps)
@@ -138,7 +137,7 @@ namespace BattleBomb.Gameplay.Characters
             if (_health.IsDepleted)
             {
                 // The dying beat: still physical, so a killing blow's knockback lands and
-                // settles before the driver despawns the corpse and rolls the drop (task 36).
+                // settles before the driver despawns the corpse and rolls the drop.
                 _depletedSteps += 1;
                 _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _spec.Movement, bounds, dt);
                 transform.position = _state.Position;
@@ -240,7 +239,7 @@ namespace BattleBomb.Gameplay.Characters
 
         internal Vector3 Velocity => _state.Velocity;
 
-        /// <summary>The crowding nudge (task 37): position only — velocity is never cushioned.</summary>
+        /// <summary>The crowding nudge: position only — velocity is never cushioned.</summary>
         internal void ApplySeparation(Vector3 push, in ArenaBounds bounds)
         {
             _state = _state.Nudged(push, bounds);
@@ -249,7 +248,7 @@ namespace BattleBomb.Gameplay.Characters
 
         /// <summary>
         /// True exactly once, when the dying beat has run out — the driver's cue to announce the
-        /// death, roll the drop, and despawn (task 36).
+        /// death, roll the drop, and despawn.
         /// </summary>
         internal bool ConsumeDeath()
         {

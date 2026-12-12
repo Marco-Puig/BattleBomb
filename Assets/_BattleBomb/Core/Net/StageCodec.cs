@@ -3,7 +3,7 @@ namespace BattleBomb.Core.Net
     /// <summary>A stage the guest must load: the launch stage (unload everything first, then load
     /// with its resume point) or the next stage behind the airlock (load beside the current one,
     /// shifted so its first arena begins at the host's exit line). A late guest's launch stage is
-    /// <see cref="Placed"/> too — wherever the host's airlocks slid it (HANDOFF-M8 Task 103).</summary>
+    /// <see cref="Placed"/> too — wherever the host's airlocks slid it.</summary>
     public readonly struct LoadStageMessage
     {
         public readonly int StageIndex;

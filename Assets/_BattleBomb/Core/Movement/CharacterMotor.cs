@@ -7,7 +7,7 @@ namespace BattleBomb.Core.Movement
     /// <summary>
     /// The character motor: a pure function of (state, command, tuning, bounds, dt). There is no
     /// physics engine in the loop — the only collision is the arena clamp and the ground plane.
-    /// Obstacles arrive with M3 through an explicit Core seam, never a Rigidbody (HANDOFF-M1 §4).
+    /// Obstacles are not built; they belong behind an explicit Core seam, never a Rigidbody.
     /// </summary>
     public static class CharacterMotor
     {

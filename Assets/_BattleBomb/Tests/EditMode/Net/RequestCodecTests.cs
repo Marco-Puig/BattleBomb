@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace BattleBomb.Tests.EditMode.Net
 {
-    /// <summary>A menu action and its answer cross the wire whole (HANDOFF-M8 planning decision 11).</summary>
+    /// <summary>A menu action and its answer cross the wire whole.</summary>
     public sealed class RequestCodecTests
     {
         [Test]

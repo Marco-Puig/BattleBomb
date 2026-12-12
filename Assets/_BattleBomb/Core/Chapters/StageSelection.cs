@@ -5,8 +5,8 @@ namespace BattleBomb.Core.Chapters
 {
     /// <summary>
     /// The chapter picker's truth (D48): which chapter and tier are pointed at, whether they
-    /// may launch, and where launching starts. M7 draws this as a list; the map Michael wants
-    /// is another view over the same object.
+    /// may launch, and where launching starts. Drawn as a list; the map, not built
+    /// yet (D48), is another view over the same object.
     /// </summary>
     public sealed class StageSelection
     {

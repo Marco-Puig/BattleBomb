@@ -4,7 +4,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// D46's Core surface (task 60B): the element owns the press cast, hits can stun, casts can
+    /// D46's Core surface: the element owns the press cast, hits can stun, casts can
     /// fire bolts — and none of it is lost in the reconstructions gear and rank scaling perform.
     /// Synthetic values throughout; the four authored elements are pinned at the asset level.
     /// </summary>

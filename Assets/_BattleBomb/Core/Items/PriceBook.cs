@@ -27,11 +27,10 @@ namespace BattleBomb.Core.Items
         public readonly float UpgradeShare;
 
         /// <summary>
-        /// The share of an item's value the player actually receives for it (Michael, after the
-        /// M6 pass: "cut them all by 50%"). Applied to selling alone, deliberately: halving the
+        /// The share of an item's value the player actually receives for it.
+        /// Applied to selling alone, deliberately: halving the
         /// sinks alongside the faucet would shrink every number and change nothing, since the
-        /// grind is set by the ratio between them. Income falls, prices hold, money gets
-        /// scarcer — which is what the instruction was actually asking for.
+        /// grind is set by the ratio between them. Income falls, prices hold, money gets scarcer.
         /// </summary>
         public readonly float SellReturn;
 
@@ -47,7 +46,7 @@ namespace BattleBomb.Core.Items
             SellReturn = Mathf.Clamp(sellReturn, 0.01f, 1f);
         }
 
-        /// <summary>The paper numbers (HANDOFF-M6) — authored data overrides them per scene.</summary>
+        /// <summary>The paper numbers — authored data overrides them per scene.</summary>
         public static PriceBook Default => new PriceBook(
             sellBase: 3f,
             sellRankFactor: 2f,

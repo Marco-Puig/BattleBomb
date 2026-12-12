@@ -7,7 +7,7 @@ using NUnit.Framework;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// HANDOFF-M8 planning decision 11: a request that names a place in the sack carries the revision
+    /// A request that names a place in the sack carries the revision
     /// the player was looking at, and the host refuses one aimed at a sack that has changed since. That
     /// only works if every change to what the sack holds moves the number — and nothing else does.
     /// </summary>

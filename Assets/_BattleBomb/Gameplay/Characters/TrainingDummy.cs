@@ -8,10 +8,10 @@ using UnityEngine;
 namespace BattleBomb.Gameplay.Characters
 {
     /// <summary>
-    /// M2's body to hit: health plus the ordinary character motor stepped with idle commands, so
+    /// A body to hit: health plus the ordinary character motor stepped with idle commands, so
     /// knockback slides, launches, gravity, and arena clamping all reuse motor code. A depleted
     /// dummy stops being a target for a few seconds, then refills — tuning sessions never need a
-    /// scene reload. M3's enemies replace this; the registry and hit flow stay.
+    /// scene reload.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TrainingDummy : SimTarget
@@ -28,7 +28,7 @@ namespace BattleBomb.Gameplay.Characters
         private bool _hasHome;
 
         /// <summary>Which of its stage's props this dummy is — both machines place props from the same
-        /// markers in the same order, so the index names the same dummy on each (planning decision 8).
+        /// markers in the same order, so the index names the same dummy on each.
         /// -1 for a dummy placed by hand in a scene.</summary>
         public int PropIndex { get; private set; } = -1;
 

@@ -7,7 +7,7 @@ namespace BattleBomb.Core.Loot
     {
         public readonly bool Dropped;
 
-        /// <summary>Carried even though nothing consumes it until M4/M6 — the D23 seam's shape.</summary>
+        /// <summary>The score the dropped item is generated from (D23).</summary>
         public readonly float Quality;
 
         public DropDecision(bool dropped, float quality)
@@ -20,8 +20,7 @@ namespace BattleBomb.Core.Loot
     /// <summary>
     /// D23's loot flow as one pure roll per kill: first *whether* — chance scales with the
     /// enemy's rank and clamps — then *quality*, compounding story progress, difficulty, and any
-    /// active multipliers, with the elite bonus on top. The difficulty and progress systems are
-    /// M7's; their slots exist now so nothing is retrofitted. Both draws are always consumed, so
+    /// active multipliers, with the elite bonus on top. Both draws are always consumed, so
     /// the random stream advances identically whether or not anything drops (D10).
     /// </summary>
     public static class DropRoll

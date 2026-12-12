@@ -570,6 +570,9 @@ Defenders** — both cap levels; BattleBomb never does.
 - The per-cycle reward is deliberately small: *"only the most dedicated players should be
   noticeably stronger."* The badge, not the stat total, is the main flex — and power growth stays
   arithmetic, so enemies and endless mode remain balanceable forever.
+- **Amended (Michael, 2026-12-11): the badge evolves, like Halo MCC's tours.** One super simple badge
+  with about 30 evolutions. After ten prestiges it gains a background and its evolutions start over,
+  and so on, as MCC runs 12 tours of 30 ranks.
 - **Rejected:** one infinite ladder with doubling XP per level — after a handful of doublings a
   level takes orders of magnitude longer, and a bar that never visibly moves feels capped, which
   defeats the differentiator.
@@ -1600,8 +1603,10 @@ across signals.
   art bible review or M9's lighting session.
 - **Deferred: outclassing.** Enemies flying further and popping in one hit when a player outclasses
   the content could work. It is not built yet.
-- **Rejected: prestige marks on spells and effects.** Whether D24's own prestige badge stays is
-  asked separately.
+- **Rejected: prestige marks on spells and effects.** Prestige shows on D24's badge instead.
+- **Ice's wave gains range, never width (Michael, 2026-12-11).** Today it flies 56 units, far past the
+  screen, so Magic Range could not show. It gets a reach of its own that the stat extends on the same
+  curve. D46's trade holds: Ice stays by far the longest.
 
 ---
 

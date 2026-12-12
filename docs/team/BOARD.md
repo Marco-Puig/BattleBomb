@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | T3: the tavern dressing and patrons (art in 183aa55), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
+| Builder | working | T3: the tavern dressing and patrons (art in 183aa55), then Ice's reach (D63), then the lean sweep (`docs/team/lean-sweep.md`) batches 1b–4, then D63's intensity curve and Fire's evolutions on the merged signature system | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | All seven sheets (GPT 44–50) are cut | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -37,14 +37,12 @@ What is waiting on Michael, in priority order.
      closing dust too much? Is Fire's windup lean too much?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
-2. **D24's prestige badge:** D63 rejects prestige marks on spells. Does D24's own visible badge
-   ("the badge, not the stat total, is the main flex") go too, or stay?
+2. **The prestige badge's pace (D24, amended):** 30 evolutions over ten prestiges is three per
+   prestige (levels 1, 34 and 67), then a background and a restart. Is that the pace he means?
 3. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
    Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
    in the first chapter), and the other three elements' looks in `docs/art/EFFECTS.md`, "Evolutions",
    whose prompts wait until Michael has seen Fire's in the game.
-   - **Magic Range does nothing for Ice's main cast:** it already flies 56 u, far past the screen. Give
-     Ice something for the stat (recommended: a wider spike wave), or leave it as Ice's trade (D46)?
 4. **The barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the torso. Save
    into `ArtSource/_raw/` and tell the orchestrator.
 5. **Sound.**
@@ -141,6 +139,8 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 - **The chest has no approved mockup.** Settle where the close ✕ lives (in couch co-op the Hero tab
   hides it); the strip's right end collides with the hero panel's LEVEL readout; at 16:10 the scroll
   bar hangs ~12 px into the pad's right margin.
+- **The prestige badge (D24, amended 2026-12-11):** built with the HUD and the way in below. A guest needs
+  the partner's level and prestige count on the wire to draw theirs; add them with the weapon-rank byte.
 - **Prestige has no way in:** `PlayerInventory.TryPrestige` is built and its Core is tested, but
   nothing calls it (D24).
 

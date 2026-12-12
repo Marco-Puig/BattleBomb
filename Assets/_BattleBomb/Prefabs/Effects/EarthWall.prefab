@@ -29935,7 +29935,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 192
+    maxNumParticles: 384
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
@@ -34220,13 +34220,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.SignatureFx
   _driver: {fileID: 0}
   _element: {fileID: 11400000, guid: f415c5a4300d7aa468c4507a9f849015, type: 2}
-  _from: 0
+  _looks: 0000000002000000040000000600000008000000
   _cues:
   - Systems:
     - {fileID: 8106750783407773225}
     Starts: 0
     Stands: 0
     Count: 1
+    Looks: []
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34256,6 +34257,22 @@ MonoBehaviour:
     Starts: 0
     Stands: 1
     Count: 1
+    Looks:
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 2800000, guid: 24a477bfbc8217447a341c335a7ab10e, type: 3}
+      Rest: {fileID: 2800000, guid: 24a477bfbc8217447a341c335a7ab10e, type: 3}
+    - Count: 1
+      First: {fileID: 2800000, guid: 18f37f8378666ec4eac377f30bd7f0a0, type: 3}
+      Rest: {fileID: 2800000, guid: 18f37f8378666ec4eac377f30bd7f0a0, type: 3}
     Due: {x: 0.1, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34285,6 +34302,22 @@ MonoBehaviour:
     Starts: 0
     Stands: 1
     Count: 1
+    Looks:
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 2800000, guid: 62207690a997d5943ac9e0e85888f1fc, type: 3}
+      Rest: {fileID: 2800000, guid: 62207690a997d5943ac9e0e85888f1fc, type: 3}
+    - Count: 1
+      First: {fileID: 2800000, guid: 091a0414cc9f4664db1a89d48b5d2b87, type: 3}
+      Rest: {fileID: 2800000, guid: 091a0414cc9f4664db1a89d48b5d2b87, type: 3}
     Due: {x: 0.085, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34314,6 +34347,22 @@ MonoBehaviour:
     Starts: 0
     Stands: 1
     Count: 4
+    Looks:
+    - Count: 4
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 4
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 4
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 4
+      First: {fileID: 2800000, guid: 9b6ad4279006db948940f0ebd7c45f1b, type: 3}
+      Rest: {fileID: 2800000, guid: 9b6ad4279006db948940f0ebd7c45f1b, type: 3}
+    - Count: 4
+      First: {fileID: 2800000, guid: 09167e8d9f538ed42a05c88b42c3d276, type: 3}
+      Rest: {fileID: 2800000, guid: 09167e8d9f538ed42a05c88b42c3d276, type: 3}
     Due: {x: 0, y: 0.08}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34343,6 +34392,22 @@ MonoBehaviour:
     Starts: 0
     Stands: 1
     Count: 2
+    Looks:
+    - Count: 2
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 2
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 2
+      First: {fileID: 2800000, guid: 0556f56c3e5524d449b39c311aa49340, type: 3}
+      Rest: {fileID: 0}
+    - Count: 2
+      First: {fileID: 2800000, guid: 9b6ad4279006db948940f0ebd7c45f1b, type: 3}
+      Rest: {fileID: 2800000, guid: 9b6ad4279006db948940f0ebd7c45f1b, type: 3}
+    - Count: 2
+      First: {fileID: 2800000, guid: 09167e8d9f538ed42a05c88b42c3d276, type: 3}
+      Rest: {fileID: 2800000, guid: 09167e8d9f538ed42a05c88b42c3d276, type: 3}
     Due: {x: 0.0567, y: 0.1233}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34372,6 +34437,22 @@ MonoBehaviour:
     Starts: 0
     Stands: 1
     Count: 1
+    Looks:
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      First: {fileID: 2800000, guid: 9b6ad4279006db948940f0ebd7c45f1b, type: 3}
+      Rest: {fileID: 2800000, guid: 9b6ad4279006db948940f0ebd7c45f1b, type: 3}
+    - Count: 1
+      First: {fileID: 2800000, guid: 09167e8d9f538ed42a05c88b42c3d276, type: 3}
+      Rest: {fileID: 2800000, guid: 09167e8d9f538ed42a05c88b42c3d276, type: 3}
     Due: {x: 0.09, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34401,6 +34482,7 @@ MonoBehaviour:
     Starts: 4
     Stands: 0
     Count: 2
+    Looks: []
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34430,6 +34512,7 @@ MonoBehaviour:
     Starts: 4
     Stands: 0
     Count: 3
+    Looks: []
     Due: {x: 0, y: 0}
     Share: 0.6
     Every: {x: 0, y: 0}
@@ -34455,10 +34538,191 @@ MonoBehaviour:
     Spin: 0
     Gains: {x: 0, y: 0, z: 0.3}
   - Systems:
+    - {fileID: 2831946770238452888}
+    Starts: 4
+    Stands: 0
+    Count: 1
+    Looks:
+    - Count: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 2
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 2
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 3
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.2, y: 0.2, z: -0.1}
+    Most: {x: 0.2, y: 0.5, z: -0.1}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -4.5, y: 3, z: -1}
+    Fastest: {x: 4.5, y: 7, z: 1}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.45, y: 0.7}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Spans: 0
+    Faces: 0
+    Alternates: 0
+    Life: {x: 0.55, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
+  - Systems:
+    - {fileID: 2831946770238452888}
+    Starts: 4
+    Stands: 0
+    Count: 1
+    Looks:
+    - Count: 0
+      First: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+      Rest: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+      Rest: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+      Rest: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+    - Count: 1
+      First: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+      Rest: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+    - Count: 2
+      First: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+      Rest: {fileID: 2800000, guid: daa670e8fe6a6d541ab61176c2500f4c, type: 3}
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.2, y: 0.2, z: -0.1}
+    Most: {x: 0.2, y: 0.5, z: -0.1}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -4.5, y: 3, z: -1}
+    Fastest: {x: 4.5, y: 7, z: 1}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.45, y: 0.7}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Spans: 0
+    Faces: 0
+    Alternates: 0
+    Life: {x: 0.55, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
+  - Systems:
+    - {fileID: 2831946770238452888}
+    Starts: 4
+    Stands: 0
+    Count: 1
+    Looks:
+    - Count: 0
+      First: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+      Rest: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+      Rest: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+      Rest: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+    - Count: 1
+      First: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+      Rest: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+    - Count: 1
+      First: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+      Rest: {fileID: 2800000, guid: be825f8a23adfa247aa2a5326a139c3e, type: 3}
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.2, y: 0.2, z: -0.1}
+    Most: {x: 0.2, y: 0.5, z: -0.1}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -4.5, y: 3, z: -1}
+    Fastest: {x: 4.5, y: 7, z: 1}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.45, y: 0.7}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Spans: 0
+    Faces: 0
+    Alternates: 0
+    Life: {x: 0.55, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
+  - Systems:
+    - {fileID: 2831946770238452888}
+    Starts: 4
+    Stands: 0
+    Count: 1
+    Looks:
+    - Count: 0
+      First: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+      Rest: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+      Rest: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+      Rest: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+    - Count: 0
+      First: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+      Rest: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+    - Count: 2
+      First: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+      Rest: {fileID: 2800000, guid: 32e670114e89b774da9a41b92aee3302, type: 3}
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: -0.2, y: 0.2, z: -0.1}
+    Most: {x: 0.2, y: 0.5, z: -0.1}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: -4.5, y: 3, z: -1}
+    Fastest: {x: 4.5, y: 7, z: 1}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.45, y: 0.7}
+    Grows: 0
+    Scaled: 0
+    Wide: 0
+    Spans: 0
+    Faces: 0
+    Alternates: 0
+    Life: {x: 0.55, y: 0.8}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+    Gains: {x: 0, y: 0, z: 0.3}
+  - Systems:
     - {fileID: 5469764577604984323}
     Starts: 4
     Stands: 0
     Count: 1
+    Looks: []
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -34488,6 +34752,7 @@ MonoBehaviour:
     Starts: 4
     Stands: 0
     Count: 1
+    Looks: []
     Due: {x: 0, y: 0}
     Share: 0.6
     Every: {x: 0, y: 0}

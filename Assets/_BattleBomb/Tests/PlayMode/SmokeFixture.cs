@@ -178,17 +178,17 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>What draws this player's signature cast.</summary>
         protected static SignatureFx FxOf(CharacterActor player)
         {
-            SignatureFx fx = SignatureFx.For(Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude), player.Element, player.WeaponRank);
+            SignatureFx fx = SignatureFx.For(Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude), player.Element);
             Assert.That(fx, Is.Not.Null, $"Nothing draws Player {player.PlayerId.Value}'s signature cast.");
             return fx;
         }
 
-        /// <summary>A plain knife of the best rank that still draws this player's signature in the look named.</summary>
-        protected static ItemInstance KnifeFor(CharacterActor player, string look)
+        /// <summary>A plain knife of the best rank that still draws this player's signature in the look given.</summary>
+        protected static ItemInstance KnifeFor(CharacterActor player, int look)
         {
-            SignatureFx[] all = Object.FindObjectsByType<SignatureFx>(FindObjectsInactive.Exclude);
+            SignatureFx fx = FxOf(player);
             var rank = (QualityRank)(QualityTable.RankCount - 1);
-            while (rank > QualityRank.Nothing && SignatureFx.For(all, player.Element, rank).name != look)
+            while (rank > QualityRank.Nothing && fx.LookOf(rank) != look)
             {
                 rank--;
             }
@@ -206,6 +206,23 @@ namespace BattleBomb.Tests.PlayMode
             ParticipantCodec.Write(writer, 0, 3, false, SaveMapper.Participant(
                 bag.Sack, Wallet.Empty, new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: false));
             return writer.ToArray();
+        }
+
+        /// <summary>The pieces alive in every system of this name, whatever they are drawn with.</summary>
+        protected static List<ParticleSystem.Particle> Alive(Component fx, string name)
+        {
+            var particles = new List<ParticleSystem.Particle>();
+            foreach (ParticleSystem system in fx.GetComponentsInChildren<ParticleSystem>())
+            {
+                if (system.name == name)
+                {
+                    var buffer = new ParticleSystem.Particle[system.particleCount];
+                    system.GetParticles(buffer);
+                    particles.AddRange(buffer);
+                }
+            }
+
+            return particles;
         }
 
         protected static int Cheering()

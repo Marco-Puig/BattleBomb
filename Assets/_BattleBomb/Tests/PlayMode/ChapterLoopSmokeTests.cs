@@ -178,6 +178,10 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_partner.Element.Value, Is.EqualTo(2), "The dev switch did not put Player 2 in Ice.");
             Assert.That(_player.Element.Value, Is.EqualTo(3), "Switching Player 2 changed Player 1 as well.");
 
+            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem("BattleBomb/Dev/Look/5"), Is.True, "There is no dev switch to look 5.");
+            Assert.That(FxOf(_player).LookOf(_player.WeaponRank), Is.EqualTo(5), "The dev switch brought Player 1 another look.");
+            Assert.That(FxOf(_partner).LookOf(_partner.WeaponRank), Is.EqualTo(5), "The dev switch brought Player 2 another look.");
+
             saves.SaveNow();
             Assert.That(Blob(), Is.EqualTo(before),
                 "A save after the dev switch reached the store, filing a Fire hero as an Earth one.");

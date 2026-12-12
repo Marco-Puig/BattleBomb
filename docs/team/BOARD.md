@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Every spell's five looks: Fire, Ice and Earth, then the floor marks, then Air's new wind | — |
+| Builder | working | The floor marks, then Air's new wind and lightning | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle, ready to compact | — | — |
@@ -45,41 +45,40 @@ What is waiting on Michael, in priority order.
      beside loot and a chest: does it take the loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
-   - Fire, both players casting together: can you each still follow your own hero?
+   - Every spell at looks 1 to 5 (in play, BattleBomb > Dev > Look and Dev > Element): is each step clearly better than
+     the last, and does it come at the right time? With both players casting look 5, can you each still follow your own hero?
    - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
      chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with
      none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
      find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **Spell evolutions:** do new looks at Rusty, Clean, Pristine and Mythical come at the right times? On the test
-   stages' loot numbers, all but Mythical arrive in the first chapter.
-3. **Sound.**
+2. **Sound.**
    - Pick a sound-effect library; downloads need your word.
    - Licensed audio against the public repo (`docs/art/AUDIO.md` §1): most licences forbid
      redistributing raw files. Make the repo private (recommended), git-ignore licensed audio, or
      CC0 only.
    - The music tool waits on the story (AI music ships, disclosed, D55).
-4. **`origin/Redo`** is fully merged into `main`. Delete it on GitHub too?
-5. **The repo is on Marco's GitHub account** (public). Michael is asking him to transfer it; then
+3. **`origin/Redo`** is fully merged into `main`. Delete it on GitHub too?
+4. **The repo is on Marco's GitHub account** (public). Michael is asking him to transfer it; then
    choose public or private.
-6. **The story:** D56 says Michael and his collaborator make every call. Does that stand now Marco has
+5. **The story:** D56 says Michael and his collaborator make every call. Does that stand now Marco has
    stepped back from building, or does Claude propose and Michael pick? The World session waits at Q2b.
-7. *(Small)* **Two couch players on the same hero** share one character save, so the second
+6. *(Small)* **Two couch players on the same hero** share one character save, so the second
    overwrites the first. Stop equal picks at character select, or save per seat?
-8. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
+7. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
    damage-number and controls-view settings; "sack full" on the loot card; white-hot crit numbers;
    Settings and Quit on the title screen.
-9. *(Before M8's end)* **Marco's availability** for Task 105 (the Plan 2 sitting) and Task 113 (the
+8. *(Before M8's end)* **Marco's availability** for Task 105 (the Plan 2 sitting) and Task 113 (the
     two-PC pass, Marco as the remote player). The 105 sitting also covers Groundwork item 7 (two
     controllers).
-10. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
+9. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
     few days ahead.
-11. *(When there is a gap)* **The art bible review** (`docs/art/ART_BIBLE.md`), where glowing effects
+10. *(When there is a gap)* **The art bible review** (`docs/art/ART_BIBLE.md`), where glowing effects
     are revisited (D63 keeps them open), with two proposals:
     Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches Legendary orange), and unlit painted-cel
     sprites rather than normal maps.
-12. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.
-13. *(No rush)* **A real sword item?** The knights hold a sword; the only sword-class item is the
+11. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.
+12. *(No rush)* **A real sword item?** The knights hold a sword; the only sword-class item is the
     Hunting Knife (id 7).
 
 ## M8: what is left

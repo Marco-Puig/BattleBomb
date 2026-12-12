@@ -14,8 +14,9 @@ namespace BattleBomb.Presentation.Effects
     /// <summary>
     /// An element's signature cast, played from the cues on its prefab, so another element's look is data. A cue throws
     /// pieces from its particle systems when something starts it: a step of the windup, the cast, its bolt passing, its
-    /// hit, or another cue's piece; spell damage from gear adds its gains. <see cref="Characters.CastTell"/> plays it and the
-    /// driver raises its hits, all replicated, so a guest draws it too. While a screen pauses the world it holds still.
+    /// hit, or another cue's piece; spell damage from gear adds its gains, and a better weapon brings the cues' later looks.
+    /// <see cref="Characters.CastTell"/> plays it and the driver raises its hits, all replicated, so a guest draws it too.
+    /// While a screen pauses the world it holds still.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SignatureFx : HitObserver
@@ -25,6 +26,15 @@ namespace BattleBomb.Presentation.Effects
 
         /// <summary>What takes a piece from its least size to its most: chance, its place in the row, or the target nearing.</summary>
         public enum Growth { Chance, Row, Target }
+
+        /// <summary>A cue in one of the cast's looks: how many pieces, and the drawing its row's first takes and the rest
+        /// take, the system's own where none is given.</summary>
+        [Serializable]
+        public struct Look
+        {
+            public int Count;
+            public Texture2D First, Rest;
+        }
 
         /// <summary>A row of pieces. Distances run the caster's way, up, then away from the camera; a pair is the least and
         /// the most a piece may have, or its row's first piece and last. A size or a turn left out is the system's own.</summary>
@@ -36,6 +46,8 @@ namespace BattleBomb.Presentation.Effects
             /// <summary>Its pieces set off the Piece cues.</summary>
             public bool Stands;
             public int Count = 1;
+            /// <summary>In place of Count, the cue in each of the cast's looks, its last standing for any after it.</summary>
+            public Look[] Looks = new Look[0];
             /// <summary>Seconds it waits, after this share of the life of the piece it follows.</summary>
             public Vector2 Due;
             public float Share;
@@ -67,6 +79,8 @@ namespace BattleBomb.Presentation.Effects
             public Vector3 Gains;
         }
 
+        private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
+
         /// <summary>The spell damage from gear that brings a cast 63% of the way to full power; each point adds less than the last.</summary>
         private const float PowerScale = 40f;
 
@@ -82,20 +96,21 @@ namespace BattleBomb.Presentation.Effects
 
         [Tooltip("The element whose signature this draws.")]
         [SerializeField] private ElementDefinition _element;
-        [Tooltip("The lowest weapon rank that draws it in this look. Of an element's looks, the highest reached plays.")]
-        [SerializeField] private QualityRank _from;
+        [Tooltip("The lowest weapon rank that brings each of its looks, in order.")]
+        [SerializeField] private QualityRank[] _looks = new QualityRank[0];
         [SerializeField] private Cue[] _cues = new Cue[0];
 
         private readonly List<Piece> _pieces = new List<Piece>();
         private readonly List<Cast> _bolts = new List<Cast>();
         private readonly List<HitEvent> _hits = new List<HitEvent>();
+        private readonly Dictionary<(ParticleSystem, Texture2D), ParticleSystem> _copies = new Dictionary<(ParticleSystem, Texture2D), ParticleSystem>();
         private MagicCast _signature;
         private float _clock;
         private bool _held;
 
         private sealed class Cast
         {
-            public int Owner;
+            public int Owner, Look;
             public Vector3 Feet;
             public float Facing = 1f;
             public float Reach, Began, Power;
@@ -109,34 +124,30 @@ namespace BattleBomb.Presentation.Effects
             public Vector3 From;
             public float Height, Along, Due;
             public bool Mirrored;
+            public Texture2D Drawing;
         }
 
-        /// <summary>The one of these that draws an element's signature cast with this good a weapon, or null when none does.</summary>
-        public static SignatureFx For(SignatureFx[] among, ElementId element, QualityRank weapon = QualityRank.Nothing)
-        {
-            SignatureFx best = null;
-            foreach (SignatureFx fx in among)
-            {
-                if (fx != null && fx._element != null && fx._element.Id == element && fx._from <= weapon
-                    && (best == null || fx._from > best._from))
-                {
-                    best = fx;
-                }
-            }
+        /// <summary>The one of these that draws an element's signature cast, or null when none does.</summary>
+        public static SignatureFx For(SignatureFx[] among, ElementId element) =>
+            Array.Find(among, fx => fx != null && fx._element != null && fx._element.Id == element);
 
-            return best;
-        }
+        /// <summary>The look this good a weapon brings, counted from 1.</summary>
+        public int LookOf(QualityRank weapon) => Array.FindLastIndex(_looks, from => from <= weapon) + 1;
 
         private void Awake() => _signature = _element.ToRuntime().SignatureCast;
 
         /// <summary>One step of a caster's windup.</summary>
         public void WindUp(Vector3 feet, float facing) => Begin(Start.Windup, new Cast { Facing = facing }, feet, 0f, 0f, _clock);
 
-        /// <summary>Starts the cast at a player's feet, out to its reach. Its power is the damage it has over the element's own.</summary>
-        public void Play(int owner, Vector3 feet, float facing, in AttackTuning attack)
+        /// <summary>Starts the cast at a player's feet, out to its reach, in the look of the weapon in hand as it leaves.
+        /// Its power is the damage it has over the element's own.</summary>
+        public void Play(int owner, Vector3 feet, float facing, QualityRank weapon, in AttackTuning attack)
         {
             float power = StatSheet.Slowing(Mathf.Max(0f, attack.Damage - _signature.Attack.Damage), 1f, PowerScale);
-            var cast = new Cast { Owner = owner, Feet = feet, Facing = facing, Reach = attack.ReachX, Began = _clock, Power = power };
+            var cast = new Cast
+            {
+                Owner = owner, Look = LookOf(weapon), Feet = feet, Facing = facing, Reach = attack.ReachX, Began = _clock, Power = power,
+            };
             Begin(Start.Cast, cast, feet, 0f, 0f, _clock);
             Begin(Start.Bolt, cast, new Vector3(feet.x, 0f, feet.z), 0f, 0f, _clock);
             _bolts.RemoveAll(bolt => _signature.ProjectileSpeed == 0f || Flown(bolt) > bolt.Reach + HitReach);
@@ -217,7 +228,7 @@ namespace BattleBomb.Presentation.Effects
             {
                 _bolts.Remove(hitter);
                 _pieces.RemoveAll(piece => piece.Cast == hitter && piece.Cue.Starts == Start.Bolt);
-                Begin(Start.Hit, new Cast { Power = hitter.Power }, new Vector3(at.x, 0f, at.z), HitHeight + Mathf.Max(0f, at.y), 0f, _clock);
+                Begin(Start.Hit, new Cast { Look = hitter.Look, Power = hitter.Power }, new Vector3(at.x, 0f, at.z), HitHeight + Mathf.Max(0f, at.y), 0f, _clock);
             }
         }
 
@@ -231,18 +242,20 @@ namespace BattleBomb.Presentation.Effects
                     continue;
                 }
 
-                var piece = new Piece { Cue = cue, Cast = cast, From = from, Height = height };
+                Look look = cue.Looks.Length == 0 ? new Look { Count = cue.Count } : cue.Looks[Mathf.Clamp(cast.Look, 1, cue.Looks.Length) - 1];
+                var piece = new Piece { Cue = cue, Cast = cast, From = from, Height = height, Drawing = look.Rest };
                 for (float at = Random.Range(0f, cue.Every.y); cue.Every.y > 0f && at < life; at += Random.Range(cue.Every.x, cue.Every.y))
                 {
                     piece.Due = now + at;
                     _pieces.Add(piece);
                 }
 
-                int count = Mathf.RoundToInt(cue.Count * (1f + cue.Gains.x * cast.Power));
+                int count = Mathf.RoundToInt(look.Count * (1f + cue.Gains.x * cast.Power));
                 for (int i = 0; i < count; i++)
                 {
                     piece.Along = i / Mathf.Max(1f, count - 1f);
                     piece.Mirrored = cue.Alternates && i % 2 == 1;
+                    piece.Drawing = i == 0 ? look.First : look.Rest;
                     piece.Due = now + cue.Share * life + Mathf.Lerp(cue.Due.x, cue.Due.y, piece.Along)
                         + (start == Start.Bolt ? Row(cue.First, cue.Last, piece) / _signature.ProjectileSpeed : 0f);
                     _pieces.Add(piece);
@@ -300,13 +313,34 @@ namespace BattleBomb.Presentation.Effects
                         : new Vector3(system.main.startSize.Evaluate(0f, Random.value), taller * system.main.startSizeY.constant, 1f);
                 }
 
-                system.Emit(emit, 1);
+                In(system, piece.Drawing).Emit(emit, 1);
             }
 
             if (cue.Stands)
             {
                 Begin(Start.Piece, piece.Cast, emit.position, size, life, piece.Due);
             }
+        }
+
+        /// <summary>What throws a system's pieces in another drawing: a copy of it, made when a cast first needs it and kept
+        /// for every caster's.</summary>
+        private ParticleSystem In(ParticleSystem system, Texture2D drawing)
+        {
+            if (drawing == null)
+            {
+                return system;
+            }
+
+            if (!_copies.TryGetValue((system, drawing), out ParticleSystem copy))
+            {
+                copy = _copies[(system, drawing)] = Instantiate(system, transform);
+                copy.name = system.name;
+                var block = new MaterialPropertyBlock();
+                block.SetTexture(BaseMap, drawing);
+                copy.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(block);
+            }
+
+            return copy;
         }
 
         /// <summary>0 with nothing ahead in the lane or far from it, 1 right at the nearest target ahead.</summary>

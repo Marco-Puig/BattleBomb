@@ -681,19 +681,60 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(cast.Wrong, Is.Empty, string.Join(" ", cast.Wrong));
         }
 
-        /// <summary>Each of Fire's looks, with the best weapon that still draws it, the last with all the range gear can give:
-        /// every one runs out to its cast's reach, as fast.</summary>
+        /// <summary>Fire's first look, and its last with all the range gear can give: each runs out to its cast's reach, as
+        /// fast.</summary>
         [UnityTest]
-        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with([Values("FireLine", "FireLine2", "FireLine3")] string look) =>
+        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with([Values(1, 5)] int look) =>
             CastBothWays("Fire", player =>
             {
-                var bag = player.GetComponent<BattleBomb.Gameplay.Items.PlayerInventory>();
-                bag.Take(KnifeFor(player, look));
-                bag.RequestEquip(bag.Inventory.Items.Count - 1);
-                Assert.That(FxOf(player).name, Is.EqualTo(look), $"A {player.WeaponRank} knife draws Fire in another look.");
-                Empower(player, 0f, look == "FireLine3" ? 3f : 0f);
+                Arm(player, look);
+                Empower(player, 0f, look == 5 ? 3f : 0f);
                 return CastAndCheckFireLine(player);
             });
+
+        /// <summary>A better weapon brings a spell's next look: its nearest piece in another drawing, then every piece. A cast
+        /// keeps the look it left in when its weapon is changed behind it, and two players share what draws them.</summary>
+        [UnityTest]
+        public IEnumerator A_better_weapon_brings_a_spells_next_look_and_a_cast_keeps_the_one_it_left_in(
+            [Values("Fire", "Ice", "Earth")] string element)
+        {
+            yield return Steps(4);
+            yield return Wearing(element, EveryLook());
+
+            IEnumerator EveryLook()
+            {
+                Component fx = FxOf(_host);
+                string row = element == "Earth" ? "SideRocks" : GuestReplicaSmokeTests.Standing[element][0];
+                int systems = 0;
+                foreach ((CharacterActor player, int look) in new[] { (_host, 1), (_host, 3), (_host, 4), (_host, 5), (_guestBody, 5) })
+                {
+                    Arm(player, look);
+                    Hold(player, CommandButtons.Magic);
+                    yield return Until(() => player.ActiveCast == MagicCastKind.Splash, $"Look {look} was never cast");
+                    Hold(player, CommandButtons.None);
+                    Arm(player, 1);
+                    var all = new Dictionary<uint, float>();
+                    var plain = new HashSet<uint>();
+                    float feet = player.Position.x;
+                    for (float released = Time.time; Time.time - released < 1f;)
+                    {
+                        yield return null;
+                        Alive(fx, row).ForEach(piece => all.TryAdd(piece.randomSeed, Mathf.Abs(piece.position.x - feet)));
+                        Alive(Part(fx, row), row).ForEach(piece => plain.Add(piece.randomSeed));
+                    }
+
+                    var seeds = new List<uint>(all.Keys);
+                    seeds.Sort((a, b) => all[a].CompareTo(all[b]));
+                    Assert.That(seeds.Count, Is.GreaterThanOrEqualTo(3), $"{element} cast no {row}.");
+                    Assert.That(seeds.FindAll(seed => !plain.Contains(seed)).Count, Is.EqualTo(look < 3 ? 0 : look == 3 ? 1 : seeds.Count),
+                        $"{element}'s look {look} drew the wrong number of its {seeds.Count} {row} another way.");
+                    Assert.That(look == 3 && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
+                    int before = systems;
+                    systems = fx.GetComponentsInChildren<ParticleSystem>().Length;
+                    Assert.That(player == _guestBody && systems != before, Is.False, "The second player's look 5 made copies of its own.");
+                }
+            }
+        }
 
         [UnityTest]
         public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust() => CastBothWays("Earth", CastAndCheckEarthWall);
@@ -734,6 +775,15 @@ namespace BattleBomb.Tests.PlayMode
                     Empower(_host, 1000f, 0f);
                 }
             }
+        }
+
+        /// <summary>Puts the best knife that still brings this look in a player's hand.</summary>
+        private static void Arm(CharacterActor player, int look)
+        {
+            var bag = player.GetComponent<BattleBomb.Gameplay.Items.PlayerInventory>();
+            bag.Take(KnifeFor(player, look));
+            bag.RequestEquip(bag.Inventory.Items.Count - 1);
+            Assert.That(FxOf(player).LookOf(player.WeaponRank), Is.EqualTo(look), $"A {player.WeaponRank} knife brings another look.");
         }
 
         /// <summary>Gives a player's casts this much more damage and range, as gear would.</summary>
@@ -891,7 +941,7 @@ namespace BattleBomb.Tests.PlayMode
                 foreach (string name in tracked)
                 {
                     ParticleSystem system = Part(fx, name);
-                    foreach (ParticleSystem.Particle particle in Alive(system))
+                    foreach (ParticleSystem.Particle particle in Alive(fx, name))
                     {
                         drawn++;
                         float forward = (particle.position.x - feet.x) * facing;
@@ -920,17 +970,17 @@ namespace BattleBomb.Tests.PlayMode
                     }
                 }
 
-                List<ParticleSystem.Particle> thrown = Alive(Part(fx, debris));
+                List<ParticleSystem.Particle> thrown = Alive(fx, debris);
                 if (since < kickedWithin)
                 {
                     cast.Kicked = Mathf.Max(cast.Kicked, thrown.Count);
                 }
 
                 cast.Falling = Mathf.Max(cast.Falling, thrown.FindAll(each => each.totalVelocity.y < 0f).Count);
-                int left = Part(fx, lingers).particleCount;
+                int left = Alive(fx, lingers).Count;
                 cast.MostLingering = Mathf.Max(cast.MostLingering, left);
                 cast.Lingered |= drawn == 0 && cast.Pieces[tracked[0]].Count > 0 && left > 0;
-                foreach (ParticleSystem.Particle flash in burst == null ? new List<ParticleSystem.Particle>() : Alive(Part(fx, burst)))
+                foreach (ParticleSystem.Particle flash in burst == null ? new List<ParticleSystem.Particle>() : Alive(fx, burst))
                 {
                     float above = flash.position.y - feet.y;
                     float ahead = (flash.position.x - feet.x) * facing;
@@ -1140,6 +1190,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             var cast = new Cast();
             string[] tracked = { "Swooshes", "Lines", "Spiral", "Crescent" };
+            Arm(player, 4);
             yield return WatchSignature(cast, player, tracked, "Leaves", 0.4f, "Leaves");
             int id = cast.Id;
             float reach = cast.Reach;
@@ -1152,7 +1203,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
             }
 
-            List<Piece> swooshes = cast.Of("Swooshes");
+            List<Piece> swooshes = cast.Of("Swooshes").FindAll(swoosh => swoosh.Size > 1f);
             List<Piece> lift = cast.Of("Spiral", "Crescent");
             List<Piece> lines = cast.Of("Lines");
             int spirals = cast.Pieces["Spiral"].Count;
@@ -1318,19 +1369,6 @@ namespace BattleBomb.Tests.PlayMode
             Transform part = wave.transform.Find(name);
             Assert.That(part, Is.Not.Null, $"{wave.name} has no {name}.");
             return part.GetComponent<ParticleSystem>();
-        }
-
-        private static List<ParticleSystem.Particle> Alive(ParticleSystem system)
-        {
-            var buffer = new ParticleSystem.Particle[system.main.maxParticles];
-            int alive = system.GetParticles(buffer);
-            var particles = new List<ParticleSystem.Particle>(alive);
-            for (int i = 0; i < alive; i++)
-            {
-                particles.Add(buffer[i]);
-            }
-
-            return particles;
         }
 
         [UnityTest]

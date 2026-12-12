@@ -167,12 +167,12 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>The same recorded cast, with the guest's Player 1 wearing each element in turn: the guest draws
         /// that element's signature, filled out by the damage the host's cast carried, from where the host released it out
-        /// to the reach it carried. Fire's later looks come with the weapon the host last said its player wears: look II with
-        /// the first copy of their gear, look III when they change it in play.</summary>
+        /// to the reach it carried. Fire's later looks come with the weapon the host last said its player wears: look 2 with
+        /// the first copy of their gear, look 5 when they change it in play.</summary>
         [UnityTest]
-        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Fire2", "Fire3", "Earth", "Air", "Ice")] string look)
+        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Fire2", "Fire5", "Earth", "Air", "Ice")] string look)
         {
-            string element = look.TrimEnd('2', '3');
+            string element = look.TrimEnd('2', '5');
             for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
             {
                 yield return null;
@@ -184,18 +184,17 @@ namespace BattleBomb.Tests.PlayMode
             CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, element);
             try
             {
-                string[] looks = look == "Fire2" ? new[] { "FireLine2" } : look == "Fire3" ? new[] { "FireLine2", "FireLine3" } : new string[0];
-                foreach (string next in looks)
+                int[] looks = look == "Fire2" ? new[] { 2 } : look == "Fire5" ? new[] { 2, 5 } : new int[0];
+                foreach (int next in looks)
                 {
                     _playback.Deliver(PartnerWearing(KnifeFor(caster, next)));
-                    yield return UntilFrames(() => FxOf(caster).name == next, $"the partner's new knife never brought {next}");
+                    yield return UntilFrames(() => FxOf(caster).LookOf(caster.WeaponRank) == next, $"the partner's new knife never brought look {next}");
                 }
 
                 Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), "The guest drew the cast before the partner's knife came.");
                 BattleBomb.Presentation.Effects.SignatureFx fx = FxOf(caster);
                 var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
                 bool ball = false;
-                var drawn = new ParticleSystem.Particle[128];
                 float nearest = float.MaxValue;
                 float furthest = float.MinValue;
                 int most = 0;
@@ -206,12 +205,11 @@ namespace BattleBomb.Tests.PlayMode
                     int standing = 0;
                     foreach (string part in Standing[element])
                     {
-                        int alive = fx.transform.Find(part).GetComponent<ParticleSystem>().GetParticles(drawn);
-                        standing += alive;
-                        for (int i = 0; i < alive; i++)
+                        foreach (ParticleSystem.Particle piece in Alive(fx, part))
                         {
-                            nearest = Mathf.Min(nearest, drawn[i].position.x);
-                            furthest = Mathf.Max(furthest, drawn[i].position.x);
+                            standing++;
+                            nearest = Mathf.Min(nearest, piece.position.x);
+                            furthest = Mathf.Max(furthest, piece.position.x);
                         }
                     }
 

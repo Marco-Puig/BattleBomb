@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Cue = BattleBomb.Presentation.Effects.SignatureFx.Cue;
 using Growth = BattleBomb.Presentation.Effects.SignatureFx.Growth;
+using Look = BattleBomb.Presentation.Effects.SignatureFx.Look;
 using Start = BattleBomb.Presentation.Effects.SignatureFx.Start;
 
 namespace BattleBomb.Editor.Art
@@ -17,8 +18,8 @@ namespace BattleBomb.Editor.Art
     /// <summary>
     /// Builds the signature casts' effects, one prefab an element, each from a list of layers: a layer is one drawing,
     /// how its pieces live, grow, turn, fall and fade, and the cues that throw them. A flame plays its drawings once, from its
-    /// first moment to its last. Almost all are drawn with the living-sprite shader, which moves the rest on the GPU alone: a
-    /// spike or a rock shakes as it lands, a crack spreads from its middle, a shard or a pebble tumbles, snow and dust
+    /// first moment to its last. A better weapon brings a look with more pieces or other drawings (D63). Almost all are drawn
+    /// with the living-sprite shader, which moves the rest on the GPU alone: a spike or a rock shakes as it lands, a crack spreads from its middle, a shard or a pebble tumbles, snow and dust
     /// drift. Every system only ever emits when told, in world space, so one instance of each under the Gameplay scene's
     /// cast tells draws every caster's.
     /// </summary>
@@ -26,6 +27,10 @@ namespace BattleBomb.Editor.Art
     {
         private const string MaterialFolder = "Assets/_BattleBomb/Data/Materials/Effects/Cast";
         private const string LivingShader = "BattleBomb/LivingSprite";
+
+        /// <summary>The weapon rank that brings each look of a signature cast.</summary>
+        internal static readonly QualityRank[] Looks =
+            { QualityRank.Nothing, QualityRank.Rusty, QualityRank.Clean, QualityRank.Pristine, QualityRank.Mythical };
 
         private static readonly Vector2 AnyWay = new Vector2(0f, Mathf.PI * 2f);
         private static readonly Vector3 Hand = V(0.35f, 0.9f, -0.3f);
@@ -72,6 +77,8 @@ namespace BattleBomb.Editor.Art
             public bool Mirrored;
             /// <summary>It lies on the floor.</summary>
             public bool Flat;
+            /// <summary>Other drawings for looks 3 to 5, the third's for the first piece of its first cue alone: none, its own.</summary>
+            public Texture2D Third, Fourth, Fifth;
         }
 
         [MenuItem("BattleBomb/Art/Rebuild cast effects")]
@@ -79,24 +86,22 @@ namespace BattleBomb.Editor.Art
         {
             AssetDatabase.Refresh();
             RoomKitBuilder.EnsureFolder(MaterialFolder);
-            Save("FireLine", "Fire", FireLine("fire"));
-            Save("FireLine2", "Fire", FireLine("fire"), QualityRank.Shiny);
-            Save("FireLine3", "Fire", FireLine("fire"), QualityRank.Legendary);
+            Save("FireLine", "Fire", FireLine());
             Save("IceWave", "Ice", IceWave());
             Save("EarthWall", "Earth", EarthWall());
             Save("AirGust", "Air", AirGust());
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>Fire in one of its looks, from that look's drawings: bursts that run out to the reach, each bigger than the
-        /// last, and one rush along the floor in front of them, as long as the reach.</summary>
-        private static Layer[] FireLine(string look) => new[]
+        /// <summary>Bursts that run out to the reach, each bigger than the last, and one rush along the floor in front of
+        /// them, as long as the reach.</summary>
+        private static Layer[] FireLine() => new[]
         {
-            Alive("Blasts", $"{look}-blast", 0, new Vector2Int(4, 2), new Cue { Stands = true, Count = 3, Due = new Vector2(2f, 14f) / 60f,
+            Alive("Blasts", "fire-blast", Art("fire-blast-tips"), 0, new Vector2Int(4, 2), new Cue { Stands = true, Count = 3, Due = new Vector2(2f, 14f) / 60f,
                 First = new Vector2(0f, 0.55f), Last = new Vector2(1f, -0.45f), Least = V(0f, 0f, -0.5f), Most = V(0f, 0f, -0.5f),
                 Size = new Vector2(0.8f, 1.2f) * 2.02f, Grows = Growth.Row, Wide = 0.75f, Faces = true, Alternates = true, Gains = More + Taller },
                 2, 3, 4, 5, 5, 5, 6, 6),
-            Alive("Rush", $"{look}-rush", 1, new Vector2Int(2, 4), new Cue { First = new Vector2(0.516f, 0f), Least = V(0f, 0f, -0.6f),
+            Alive("Rush", "fire-rush", null, 1, new Vector2Int(2, 4), new Cue { First = new Vector2(0.516f, 0f), Least = V(0f, 0f, -0.6f),
                 Most = V(0f, 0f, -0.6f), Size = Vector2.one * 1.235f, Wide = 1.158f, Spans = true, Faces = true, Gains = Taller },
                 2, 3, 5, 5, 6, 6, 6, 6),
             // Sparks rising off a burst the whole time it burns, and more as it dies down, shrinking as they fade.
@@ -104,18 +109,22 @@ namespace BattleBomb.Editor.Art
             {
                 Name = "Embers", Order = 2, Max = 448, Life = new Vector2(0.6f, 1f), Size = new Vector2(0.08f, 0.15f), Turned = AnyWay,
                 Spin = new Vector2(-3f, 3f), Gravity = -0.08f, Width = AnimationCurve.Linear(0f, 1f, 1f, 0.4f), Fade = new Vector2(0.05f, 0.55f),
-                Material = Living($"{look}-ember", Art($"{look}-ember"), sway: new Vector2(0.08f, 1.1f), tumble: 1.2f),
+                Material = Ember(), Fifth = Art("fire-ember-blue"),
                 Cues = new[] { new Cue { Starts = Start.Piece, Count = 0, Every = new Vector2(0.03f, 0.06f), Least = V(-0.5f, 0.35f, -0.05f),
                     Most = V(0.5f, 0.9f, -0.05f), Slowest = V(-0.2f, 0.9f, -0.2f), Fastest = V(0.5f, 1.7f, 0.2f), Gains = Faster },
                     new Cue { Starts = Start.Piece, Share = 1f, Count = 3, Least = V(-0.5f, 0.05f, -0.05f), Most = V(0.5f, 0.3f, -0.05f),
                     Slowest = V(-0.3f, 0.5f, -0.2f), Fastest = V(0.3f, 1.1f, 0.2f), Gains = Faster } },
             },
+            Debris("Sparks", 2, 0.6f, 0.8f, 1.2f, Ember(), Flying(Start.Piece, null, default, 0, 7, 7, 9, 5),
+                Flying(Start.Piece, Art("fire-ember-blue"), default, 0, 0, 0, 5, 11)),
         };
+
+        private static Material Ember() => Living("fire-ember", Art("fire-ember"), sway: new Vector2(0.08f, 1.1f), tumble: 1.2f);
 
         /// <summary>Pieces drawn at each moment of one life, which they play once and are gone. The sheet reads left to right,
         /// then down, its floor 16 pixels up each drawing, and each drawing shows for its number of simulation steps. They stand
         /// upright, as the characters do, so one tall enough to lean back into a character never cuts through them.</summary>
-        private static Layer Alive(string name, string sheet, int order, Vector2Int grid, Cue cue, params int[] steps)
+        private static Layer Alive(string name, string sheet, Texture2D tips, int order, Vector2Int grid, Cue cue, params int[] steps)
         {
             Texture2D drawings = Art(sheet);
             float all = steps.Sum();
@@ -123,6 +132,7 @@ namespace BattleBomb.Editor.Art
             {
                 Name = name, Order = order, Cues = new[] { cue }, Life = Vector2.one * all / 60f, Sized3D = true,
                 Pivot = 0.5f - 16f * grid.y / drawings.height, Material = Living(sheet, drawings), Grid = grid,
+                Third = tips, Fourth = tips, Fifth = Art($"{sheet}-blue"),
                 Drawing = Curve(Enumerable.Range(0, steps.Length + 1).SelectMany(i => new[] { steps.Take(i).Sum() / all, (float)i / steps.Length }).ToArray()),
             };
         }
@@ -143,6 +153,7 @@ namespace BattleBomb.Editor.Art
                 Width = Curve(0f, 0.5f, 0.09f, 1.15f, 0.155f, 1f, 0.7f, 1f, 1f, 0.6f),
                 Height = Curve(0f, 0f, 0f, 0f, 0.09f, 1.15f, 0.155f, 1f, 0.7f, 1f, 1f, 0f),
                 Material = Living("ice-spike", Art("ice-spike-a"), shake: new Vector3(0.035f, 22f, 0.35f)),
+                Third = Art("ice-spike-a-heart"), Fourth = Art("ice-spike-a-heart"), Fifth = Art("ice-spike-a-heart"),
                 Cues = new[] { new Cue { Starts = Start.Bolt, Stands = true, Count = 16, First = new Vector2(0f, 0.45f), Last = new Vector2(1f, -0.8f),
                     Least = V(-0.05f, 0f, -0.08f), Most = V(0.05f, 0f, 0.08f), Size = new Vector2(0.9f, 2.5f), Grows = Growth.Target, Wide = 0.5f,
                     Turned = new Vector2(-6f, 6f), Gains = More + Taller } },
@@ -154,6 +165,7 @@ namespace BattleBomb.Editor.Art
                 Width = Curve(0f, 0.5f, 0.08f + 0.09f, 1.15f, 0.08f + 0.155f, 1f, 0.7f, 1f, 1f, 0.6f),
                 Height = Curve(0f, 0f, 0.08f, 0f, 0.08f + 0.09f, 1.15f, 0.08f + 0.155f, 1f, 0.7f, 1f, 1f, 0f),
                 Material = Living("ice-side-spike", Art("ice-spike-b"), shake: new Vector3(0.03f, 24f, 0.45f)),
+                Fourth = Art("ice-spike-b-heart"), Fifth = Art("ice-spike-b-heart"),
                 Cues = new[] { -0.35f, 0.35f }.Select(side => new Cue { Starts = Start.Piece, Least = V(-0.15f, 0f, side), Most = V(0f, 0f, side),
                     Size = new Vector2(0.44f, 0.605f), Scaled = true, Turned = new Vector2(-10f, 10f), Gains = Taller }).ToArray(),
             },
@@ -163,7 +175,7 @@ namespace BattleBomb.Editor.Art
                 Name = "Cluster", Max = 24, Life = Vector2.one, Sized3D = true, Pivot = 0.5f, Fade = new Vector2(0f, 0.85f),
                 Width = Curve(0f, 0.6f, 0.06f, 1.1f, 0.1f, 1f, 0.75f, 1f, 1f, 0.7f),
                 Height = Curve(0f, 0f, 0.06f, 1.15f, 0.1f, 1f, 0.75f, 1f, 1f, 0f),
-                Material = Living("ice-cluster", Art("ice-spike-cluster"), shake: new Vector3(0.05f, 18f, 0.3f)),
+                Material = Living("ice-cluster", Art("ice-spike-cluster"), shake: new Vector3(0.05f, 18f, 0.3f)), Fifth = Art("ice-spike-cluster-heart"),
                 Cues = new[] { V(-0.35f, 0.55f, -0.19f), V(0.4f, 0.75f, -0.22f), V(0f, 1f, -0.25f) }.Select((piece, i) => new Cue { Starts = Start.Hit,
                     Due = Vector2.one * 0.08f * i, Least = V(piece.x, 0f, piece.z), Most = V(piece.x, 0f, piece.z), Size = Vector2.one * piece.y,
                     Scaled = true, Wide = 2f, Gains = Taller }).ToArray(),
@@ -171,12 +183,12 @@ namespace BattleBomb.Editor.Art
             Debris("Chunks", 1, 0.55f, 0.8f, 2f, Living("ice-chunk", Art("ice-ice-chunk"), tumble: 1.2f), new Cue { Starts = Start.Hit, Count = 6,
                 Least = V(0f, 0.2f, 0f), Most = V(0f, 0.2f, 0f), Slowest = V(-2.5f, 2.5f, -0.8f), Fastest = V(2.5f, 4.5f, 0.8f),
                 Gains = More + Faster }),
-            // A spike breaks into two as it melts, the finish into seven.
+            // A spike breaks into two as it melts, the finish into seven; a better weapon's hit throws two more out.
             Debris("Shards", 1, 0.45f, 0.7f, 1.6f, Living("ice-shard", Art("ice-shard-a"), tumble: 1.6f), new[] { Start.Piece, Start.Hit }.Select(
                 start => new Cue { Starts = start, Count = start == Start.Hit ? 7 : 2, Share = 0.5f / 0.65f, Tall = new Vector2(0.2f, 0.6f),
                 Due = start == Start.Hit ? Melted : Vector2.zero, Least = V(0f, 0f, start == Start.Hit ? -0.25f : 0f),
                 Most = V(0f, 0f, start == Start.Hit ? -0.25f : 0f), Slowest = V(-1.6f, 1f, -0.5f), Fastest = V(1.6f, 3f, 0.5f),
-                Size = new Vector2(0.12f, 0.2f), Scaled = true, Gains = start == Start.Hit ? More + Faster : Faster }).ToArray()),
+                Size = new Vector2(0.12f, 0.2f), Scaled = true, Gains = start == Start.Hit ? More + Faster : Faster }).Append(Flying(Start.Hit, null, new Vector2(0.35f, 0.45f), 0, 2, 2, 2, 2)).ToArray()),
             // Mist: a soft puff that swells fast, then slower, drifting as it fades.
             new Layer
             {
@@ -189,13 +201,15 @@ namespace BattleBomb.Editor.Art
                     new Cue { Starts = Start.Hit, Count = 2, Due = Melted, Least = V(-0.8f, 0.3f, -0.25f), Most = V(0.8f, 0.3f, -0.25f),
                     Slowest = V(-0.3f, 0.1f, 0f), Fastest = V(0.3f, 0.1f, 0f), Size = new Vector2(1.2f, 1.6f) } },
             },
-            // Snowflakes drifting down after the burst, swaying and turning slowly.
+            // Snowflakes drifting down after the burst, swaying and turning slowly. From look 3 more float out of every spike
+            // and of the hit.
             new Layer
             {
-                Name = "Snow", Order = 1, Life = new Vector2(1.2f, 1.8f), Size = new Vector2(0.12f, 0.22f), Turned = AnyWay, Spin = new Vector2(-2f, 2f),
+                Name = "Snow", Order = 1, Max = 384, Life = new Vector2(1.2f, 1.8f), Size = new Vector2(0.12f, 0.22f), Turned = AnyWay, Spin = new Vector2(-2f, 2f),
                 Fade = new Vector2(0.15f, 0.6f), Material = Living("ice-snow", Art("ice-snowflake"), sway: new Vector2(0.15f, 0.7f)),
                 Cues = new[] { new Cue { Starts = Start.Hit, Count = 10, Due = Melted, Least = V(-1.2f, 0.8f, -0.65f), Most = V(1.2f, 0.4f, 0.15f),
-                    Tall = Vector2.up, Slowest = V(-0.2f, -0.6f, 0f), Fastest = V(0.2f, -0.3f, 0f), Gains = More } },
+                    Tall = Vector2.up, Slowest = V(-0.2f, -0.6f, 0f), Fastest = V(0.2f, -0.3f, 0f), Gains = More },
+                    Floating(Start.Piece, 0, 0, 1, 1, 2), Floating(Start.Hit, 0, 0, 5, 14, 16) },
             },
             // Tiny twinkles, each swelling in and shrinking away: into the hand as it winds up, out of it, and over the finish.
             new Layer
@@ -216,9 +230,9 @@ namespace BattleBomb.Editor.Art
             // A stone erupts tall and narrow past its height in under a tenth of a second, squashes wide as it lands and
             // settles, stands, then crumbles down into the floor, spreading as it sinks. Its drawing's base is
             // `foot` pixels up, and stands a little sunk into the floor.
-            Layer Stone(string name, int order, float foot, Material material, params Cue[] cues) => new Layer
+            Layer Stone(string name, int order, float foot, Material material, Texture2D fourth, Texture2D fifth, params Cue[] cues) => new Layer
             {
-                Name = name, Cues = cues, Order = order, Max = 64, Pivot = 0.5f - foot / 512f - 0.03f, Fade = new Vector2(0f, 0.9f), Material = material,
+                Name = name, Cues = cues, Fourth = fourth, Fifth = fifth, Order = order, Max = 64, Pivot = 0.5f - foot / 512f - 0.03f, Fade = new Vector2(0f, 0.9f), Material = material,
                 Width = Curve(0f, 0.7f, 0.1f, 0.9f, 0.16f, 1.06f, 0.22f, 1f, 0.6f, 1f, 1f, 1.15f),
                 Height = Curve(0f, 0f, 0.1f, 1.15f, 0.16f, 0.94f, 0.22f, 1f, 0.6f, 1f, 1f, 0f),
             };
@@ -236,24 +250,33 @@ namespace BattleBomb.Editor.Art
             }
             Material rock = Living("earth-rock", Strip("earth-rocks", 4, "earth-rock-a", "earth-rock-b", "earth-rock-c"),
                 frames: 3f, flip: true, shake: new Vector3(0.025f, 20f, 0.35f));
+            var chip = new Vector2(0.45f, 0.7f);
+            Texture2D gem = Strip("earth-rocks-gem", 4, "earth-rock-a-gem", "earth-rock-b-gem", "earth-rock-a-gem");
+            Texture2D gems = Strip("earth-rocks-gems", 4, "earth-rock-a-gems", "earth-rock-b-gems", "earth-rock-c-gems");
+            Layer sides = Stone("SideRocks", 3, 4f, rock, gem, gems,
+                Side(2, 0.0567f, 0.1233f, new Vector2(1f / 6f, 0.4833f), new Vector2(5f / 6f, -0.1833f), 0.4833f, 0.6167f, 12f),
+                Side(1, 0.09f, 0f, new Vector2(0.5f, 0.15f), default, 0.55f, 0f, -12f));
+            sides.Third = Strip("earth-rocks-emerald", 4, "earth-rock-a-gem", "earth-rock-a-gem", "earth-rock-a-gem");
             return new[]
             {
                 Burst(4, Living("earth-chips", Art("earth-spark"), rate: Vector2.one * 12f, flip: true), 0.9f, 0.3f),
                 Stone("Spire", 0, 39f, Living("earth-spire", Art("earth-pillar-a"), flip: true, shake: new Vector3(0.035f, 18f, 0.3f)),
+                    Art("earth-pillar-a-gem"), Art("earth-pillar-a-gems"),
                     Stones(1, 0.1f, 0f, new Vector2(1f, -0.1f), default, V(0f, 0f, -0.18f), V(0f, 0f, -0.18f), 2.1f, 0f, 1.12f)),
                 Stone("Crest", 1, 70f, Living("earth-crest", Art("earth-pillar-b"), flip: true, shake: new Vector3(0.035f, 18f, 0.3f)),
+                    Art("earth-pillar-b-gem"), Art("earth-pillar-b-gems"),
                     Stones(1, 0.085f, 0f, new Vector2(1f, -0.35f), default, V(0f, 0f, -0.3f), V(0f, 0f, -0.3f), 1.9f, 0f, 1.12f)),
-                Stone("Rocks", 2, 4f, rock, Stones(4, 0f, 0.08f, new Vector2(0f, 0.65f), new Vector2(1f, -0.55f),
+                Stone("Rocks", 2, 4f, rock, gem, gems, Stones(4, 0f, 0.08f, new Vector2(0f, 0.65f), new Vector2(1f, -0.55f),
                     V(-0.08f, 0f, -0.4f), V(0.08f, 0f, -0.2f), 0.9f, 1.3f, 1f)),
-                Stone("SideRocks", 3, 4f, rock,
-                    Side(2, 0.0567f, 0.1233f, new Vector2(1f / 6f, 0.4833f), new Vector2(5f / 6f, -0.1833f), 0.4833f, 0.6167f, 12f),
-                    Side(1, 0.09f, 0f, new Vector2(0.5f, 0.15f), default, 0.55f, 0f, -12f)),
-                // Kicked up as a stone erupts, and broken off as it crumbles.
+                sides,
+                // Kicked up as a stone erupts, and broken off as it crumbles; a better weapon's fly out too, gems among them.
                 Debris("Pebbles", 3, 0.55f, 0.8f, 1.2f, Living("earth-pebble", Art("earth-pebble"), tumble: 1.5f),
                     new Cue { Starts = Start.Piece, Count = 2, Least = V(-0.2f, 0.15f, -0.05f), Most = V(0.2f, 0.15f, -0.05f),
                     Slowest = V(-0.6f, 2.4f, -0.4f), Fastest = V(1.2f, 3.8f, 0.4f), Gains = Faster },
                     new Cue { Starts = Start.Piece, Count = 3, Share = 0.6f, Least = V(-0.3f, 0f, -0.05f), Most = V(0.3f, 0f, -0.05f),
-                    Tall = new Vector2(0.2f, 0.5f), Slowest = V(-1f, 1.2f, -0.3f), Fastest = V(1f, 2.4f, 0.3f), Gains = Faster }),
+                    Tall = new Vector2(0.2f, 0.5f), Slowest = V(-1f, 1.2f, -0.3f), Fastest = V(1f, 2.4f, 0.3f), Gains = Faster },
+                    Flying(Start.Piece, null, chip, 0, 2, 2, 3, 0), Flying(Start.Piece, Art("earth-pebble-emerald"), chip, 0, 0, 0, 1, 2),
+                    Flying(Start.Piece, Art("earth-pebble-ruby"), chip, 0, 0, 0, 1, 1), Flying(Start.Piece, Art("earth-pebble-diamond"), chip, 0, 0, 0, 0, 2)),
                 // Pale dust: a puff that swells fast, then slower, drifting up as it fades.
                 new Layer
                 {
@@ -270,13 +293,13 @@ namespace BattleBomb.Editor.Art
 
         private static Layer[] AirGust()
         {
-            // The leaves flutter: they turn slower than other debris, and the air holds them back. Four are kicked up under
-            // the gust, and three go up with the lift.
+            // The leaves flutter: they turn slower than other debris, and the air holds them back. From look 2 three go up with
+            // the lift, and from look 4 four more are kicked up under the gust.
             Layer leaves = Debris("Leaves", 3, 1f, 1.4f, 0.25f, Living("air-leaf", Art("air-leaf"), tumble: 1.2f),
-                new Cue { Count = 4, Due = new Vector2(0.06f, 0.15f), First = new Vector2(0f, 0.96f), Last = new Vector2(0.6f, 0.03f),
+                new Cue { Looks = Each(null, 0, 0, 0, 4, 4), Due = new Vector2(0.06f, 0.15f), First = new Vector2(0f, 0.96f), Last = new Vector2(0.6f, 0.03f),
                     Least = V(-0.2f, 0.05f, -0.5f), Most = V(0.2f, 0.05f, -0.1f), Slowest = V(1.5f, 2.4f, -0.3f), Fastest = V(3f, 3.4f, 0.3f),
                     Gains = More + Faster },
-                new Cue { Count = 3, Due = Vector2.one * 0.12f, First = Vector2.right, Last = Vector2.right, Least = V(-0.6f, 0.1f, -0.5f),
+                new Cue { Looks = Each(null, 0, 3, 3, 3, 3), Due = Vector2.one * 0.12f, First = Vector2.right, Last = Vector2.right, Least = V(-0.6f, 0.1f, -0.5f),
                     Most = V(-0.1f, 0.1f, -0.1f), Slowest = V(-0.5f, 3.5f, -0.3f), Fastest = V(1f, 4.8f, 0.3f), Gains = More + Faster });
             leaves.Size = new Vector2(0.2f, 0.32f);
             leaves.Spin = new Vector2(-3f, 3f);
@@ -297,7 +320,11 @@ namespace BattleBomb.Editor.Art
                     Cues = new[] { new Cue { Count = 4, Due = new Vector2(0f, 0.09f), First = new Vector2(0f, 0.6f), Last = new Vector2(0f, 0.6f),
                         FirstSpeed = new Vector2(0f, 0.6f) / carry, LastSpeed = new Vector2(1f, -0.95f) / carry, Least = V(0f, 0.45f, -0.4f),
                         Most = V(0f, 0.95f, -0.2f), Slowest = V(0f, 0.3f, 0f), Fastest = V(0f, 0.3f, 0f), Size = new Vector2(1.05f, 1.7f),
-                        Grows = Growth.Row, Wide = 1f, Faces = true, Spin = -45f, Gains = More } },
+                        Grows = Growth.Row, Wide = 1f, Faces = true, Spin = -45f, Gains = More },
+                        // Wisps, small and turned every way, from look 2.
+                        new Cue { Looks = Each(null, 0, 7, 7, 7, 7), Due = new Vector2(0.03f, 0.15f), First = new Vector2(0f, 0.4f), Last = new Vector2(1f, -0.3f),
+                        Least = V(-0.2f, 0.4f, -0.45f), Most = V(0.2f, 1.2f, -0.3f), Slowest = V(-4f, 1f, 0f), Fastest = V(4f, 5f, 0f),
+                        Size = new Vector2(0.35f, 0.55f), Wide = 1f, Faces = true, Turned = new Vector2(0f, 360f) } },
                 },
                 // Each line streaks past, stretching out and thinning as it fades.
                 new Layer
@@ -340,19 +367,43 @@ namespace BattleBomb.Editor.Art
         /// <summary>Bits thrown up and out, spinning and tumbling, falling and fading.</summary>
         private static Layer Debris(string name, int order, float shortest, float longest, float gravity, Material material, params Cue[] cues) => new Layer
         {
-            Name = name, Order = order, Max = 192, Life = new Vector2(shortest, longest), Size = new Vector2(0.16f, 0.28f), Turned = AnyWay,
+            Name = name, Order = order, Max = 384, Life = new Vector2(shortest, longest), Size = new Vector2(0.16f, 0.28f), Turned = AnyWay,
             Spin = new Vector2(-8f, 8f), Gravity = gravity, Fade = new Vector2(0f, 0.7f), Material = material, Cues = cues,
         };
 
+        /// <summary>This many pieces in each look, all in one drawing.</summary>
+        private static Look[] Each(Texture2D drawing, params int[] counts) =>
+            counts.Select(count => new Look { Count = count, First = drawing, Rest = drawing }).ToArray();
+
+        /// <summary>Pieces that fly out every way as what starts them erupts, for a system whose pieces fall.</summary>
+        private static Cue Flying(Start starts, Texture2D drawing, Vector2 size, params int[] counts) => new Cue
+        {
+            Starts = starts, Looks = Each(drawing, counts), Least = V(-0.2f, 0.2f, -0.1f), Most = V(0.2f, 0.5f, -0.1f),
+            Slowest = V(-4.5f, 3f, -1f), Fastest = V(4.5f, 7f, 1f), Size = size, Gains = Faster,
+        };
+
+        /// <summary>Pieces that float out every way, for a system whose pieces weigh nothing.</summary>
+        private static Cue Floating(Start starts, params int[] counts) => new Cue
+        {
+            Starts = starts, Looks = Each(null, counts), Least = V(-0.2f, 0.4f, -0.3f), Most = V(0.2f, 1f, -0.1f),
+            Slowest = V(-1.8f, 0.2f, -0.3f), Fastest = V(1.8f, 2f, 0.3f), Size = new Vector2(0.22f, 0.36f), Life = new Vector2(0.7f, 1.1f),
+        };
+
         /// <summary>Saves an element's effect: a system a layer, and the cues that throw from them, in the layers' order.
-        /// A cue that gives its pieces no life has its layer's.</summary>
-        private static void Save(string prefab, string element, Layer[] layers, QualityRank from = QualityRank.Nothing) =>
+        /// A cue that gives its pieces no life has its layer's, and one that gives no looks of its own its layer's drawings.</summary>
+        private static void Save(string prefab, string element, Layer[] layers) =>
             TavernEffectsBuilder.SavePrefab($"Assets/_BattleBomb/Prefabs/Effects/{prefab}.prefab", root =>
             {
                 var fx = new SerializedObject(root.AddComponent<SignatureFx>());
                 fx.FindProperty("_element").objectReferenceValue =
                     AssetDatabase.LoadAssetAtPath<ElementDefinition>($"Assets/_BattleBomb/Data/Elements/{element}.asset");
-                fx.FindProperty("_from").intValue = (int)from;
+                SerializedProperty ranks = fx.FindProperty("_looks");
+                ranks.arraySize = Looks.Length;
+                for (int i = 0; i < Looks.Length; i++)
+                {
+                    ranks.GetArrayElementAtIndex(i).intValue = (int)Looks[i];
+                }
+
                 foreach (Layer layer in layers)
                 {
                     ParticleSystem system = Make(root.transform, layer);
@@ -360,6 +411,12 @@ namespace BattleBomb.Editor.Art
                     {
                         cue.Systems.Add(system);
                         cue.Life = cue.Life == Vector2.zero ? layer.Life : cue.Life;
+                        if (cue.Looks.Length == 0 && layer.Fifth != null)
+                        {
+                            Look In(Texture2D first, Texture2D rest) => new Look { Count = cue.Count, First = first, Rest = rest };
+                            cue.Looks = new[] { In(null, null), In(null, null), In(cue == layer.Cues[0] ? layer.Third : null, null),
+                                In(layer.Fourth, layer.Fourth), In(layer.Fifth, layer.Fifth) };
+                        }
                     }
                 }
 
@@ -377,7 +434,7 @@ namespace BattleBomb.Editor.Art
         private static Vector3 V(float along, float up, float across) => new Vector3(along, up, across);
 
         private static string ArtPath(string drawing) =>
-            $"Assets/_BattleBomb/Art/effects/{Regex.Match(drawing, "^[a-z]+(-[0-9])?").Value}/AI/{drawing}__ai_v1.png";
+            $"Assets/_BattleBomb/Art/effects/{Regex.Match(drawing, "^[a-z]+").Value}/AI/{drawing}__ai_v1.png";
 
         private static Texture2D Art(string drawing) => Texture(ArtPath(drawing));
 

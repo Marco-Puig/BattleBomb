@@ -13,24 +13,24 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next: Fire's floor mark, sparks, and looks II and III in their own colours** (EFFECTS.md "Evolutions"), only on the
-orchestrator's `CONTINUE`: it waits for Michael's yes and Art's files. Deferred, build none: the sack while down (D64).
+**Next, on the orchestrator's `CONTINUE`,** the last of D63's five looks: the floor marks, then Air's `air-whirl` and `air-rush` with the
+lightning. Art has committed the drawings; EFFECTS.md "Evolutions" has the colours and rules. Air's swooshes have leaves
+painted in, so its look 1 shows some until the new wind replaces them. Deferred, build none: the sack while down (D64).
 
-**Waiting on Michael:**
-- The playtest answers and the barkeep's sheet A edit, both in the board's queue. Sheet A re-cuts to the same names,
-  canvases and pivots, so it is a file swap.
-- The ranks that bring Fire's looks II and III: `_from` on `FireLine2.prefab` and `FireLine3.prefab`, set by the
-  `Save` lines in `CastFxBuilder.Rebuild`. Change both places. Both play look I's sheets until their own are drawn:
-  the same frames in other colours, named `<look>-blast` and `<look>-rush`, passed to `FireLine`.
-- **Task 105** is Michael and Marco's sitting, on `QUIET`. What to confirm and close out is on the board.
+**How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
+`Third`, `Fourth` and `Fifth` are its drawings from look 3 on, and `Each` gives a cue its pieces look by look. The game
+copies a system the first time a cast needs it in another drawing, and every player shares the copy.
+
+**Waiting on Michael,** all in the board's queue: the playtest answers, how the looks move, and **task 105**, his and
+Marco's sitting, on `QUIET`.
 
 **Recorders,** in the session's scratch folder while it lasts, each naming its files by the word in `fight-tag.txt`:
 - `fight.cs` records a scripted two-player fight, and `fight-before1.txt` is what it must match.
 - `many.cs` records 20 casts an element by both players, both ways. `many.py new4 <tag>` compares two runs.
   `cast-power.txt` is the spell damage both players' gear adds and `cast-rank.txt` the rank of the plain knife they
   hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
-- `stress.cs` counts the most pieces alive under non-stop casting. `alive/record.cs` and `alive/final.py` make the
-  sheet of Fire's cast, in the folder `alive/tag.txt` names.
+- `stress-looks.cs` counts the most pieces alive under non-stop casting, look by look: a system's limit must stay above
+  its count. `alive/looks.cs` records the casts `alive/looks.txt` names, and `alive/looksheet.py` lays them out.
 
 ---
 
@@ -50,8 +50,8 @@ orchestrator's `CONTINUE`: it waits for Michael's yes and Art's files. Deferred,
 - **Nothing that reacts may sit in a stage scene** (D48, held by `StageSceneAcceptanceTests`), and a room kit is
   part of one. A room's people are `_npcs` in `layout.json`: the kit holds an `NpcMarker`, and `LoadedStage`
   places who stands or sits there with the chest and the shopkeeper.
-- **Seeing an element:** `BattleBomb/Dev/Element` in play mode, for a player this machine drives. Nothing it
-  does reaches the save.
+- **Seeing an element or a look:** `BattleBomb/Dev/Element` and `BattleBomb/Dev/Look` in play mode, for the players this
+  machine drives. Nothing they do reaches the save.
 
 ## Unity, learned the hard way
 

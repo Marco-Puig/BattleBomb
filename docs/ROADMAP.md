@@ -87,7 +87,7 @@ needs no story, only an environment kit.
 ### How every milestone runs
 
 The rhythm that carried M4–M7: a **design session** where the milestone has open decisions →
-decisions recorded in `DECISIONS.md` and the build written up as `HANDOFF-Mx.md` → an
+decisions recorded in `DECISIONS.md` and the build written up as `HANDOFF-Mx.md` (deleted at close-out) → an
 implementation plan → the build → **both test gates green** (EditMode, then PlayMode with two
 players) → **Michael's checklist pass** for anything fast-moving → close-out notes.
 
@@ -123,8 +123,7 @@ Small, mostly designed, and blocking nothing but itself.
   redundant"), and **X and Y are only ever shortcuts** — every verb they fire stays reachable by
   choosing the item and then the verb, which is what keeps touch controls possible (D5, D17).
   This inverts today's menus, where X confirms and Y backs out.
-- **Two known bugs:** a solo player can be labelled "P2" (HANDOFF-M7's watch list — fix before any
-  name is on screen); in split co-op the filter chips overlap the top grid row by ~10px.
+- **Two known bugs:** a solo player can be labelled "P2" (fix before any name is on screen); in split co-op the filter chips overlap the top grid row by ~10px.
 
 **Done when:** both gates green; Michael's pass on switching keyboard ↔ pad mid-menu, icons
 following each player separately, and two players on different devices at once.
@@ -388,18 +387,18 @@ consoles and mobile (D5) · localisation.
 
 | Debt | Source | Paid in |
 |---|---|---|
-| Solo player labelled "P2" | HANDOFF-M7 watch | **Paid** — Groundwork (G5, 3e6b3bb) |
+| Solo player labelled "P2" | M7 | **Paid** — Groundwork (G5, 3e6b3bb) |
 | Split co-op filter chips overlap the grid | UI Pass 01 | **Paid** — Groundwork (G13, 7c3014f) |
 | Archivo 500/600/700 weights missing | UI Pass 01 | With the text-rendering decision |
 | Solo camera `_screenFill` (0.72) puts loadout cells over the character | UI Pass 01 | M9, once real sprite heights exist |
 | The twelve sword PNGs have no weapon | Art import | M9 |
-| Casters and Brutes spawn nowhere | HANDOFF-M7 | M10, region 1's family |
-| The DEBUG grant row | HANDOFF-M6 | Out of release builds since F2 (724d44e); removed in M10, with real content |
+| Casters and Brutes spawn nowhere | M7 | M10, region 1's family |
+| The DEBUG grant row | M6 | Out of release builds since F2 (724d44e); removed in M10, with real content |
 | Earth and Air infusions are provisional | D46 | M10's balance pass |
 | Heavy on watch | D26 | Re-judged at M9's feel pass |
-| `StageRunner` at 739 lines | HANDOFF-M7 | Watch — split when M11 adds the generator's path |
-| `EncounterInputs.Default` falls back quietly | HANDOFF-M7 | M11, when a second stage source exists |
-| Offered, not actioned: leap lift add-with-cap; magic damage as a percentage; pointer support on dropdown rows | HANDOFF-M5–M7 | Feel pass (M9); pointer support in M13 |
+| `StageRunner` at 739 lines | M7 | Watch — split when M11 adds the generator's path |
+| `EncounterInputs.Default` falls back quietly | M7 | M11, when a second stage source exists |
+| Offered, not actioned: leap lift add-with-cap; magic damage as a percentage; pointer support on dropdown rows | M5–M7 | Feel pass (M9); pointer support in M13 |
 
 ---
 

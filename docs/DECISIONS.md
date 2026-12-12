@@ -129,8 +129,7 @@ Exact assembly list is settled alongside the design document.
 
 ## D9 — The hook · **Locked**
 
-Source: `docs/hook.md`, written by Michael. That file is the canonical statement; this entry is the
-architectural reading of it.
+Michael's statement of the hook, and its architectural reading:
 
 > Castle Crashers-style **co-op** combat, Skyrim / Dungeon Defenders-style **gear progression**, and
 > an **endless loot chase**.
@@ -385,7 +384,7 @@ The outline is a promise to the player: if a barrel is made breakable later, it 
 
 ## D17 — Six-verb control scheme · **Locked**
 
-Directed by Michael (2026-08-17), superseding the draft vocabulary in `docs/HANDOFF-M1.md`
+Directed by Michael (2026-08-17), superseding the draft vocabulary
 (`Attack, Elemental, Dodge, Special, Jump, Interact`) before it was ever implemented. The reference
 is Castle Crashers' control feel — within D11's "feel and structure" allowance.
 
@@ -746,7 +745,7 @@ ladder:
 
 - Each rank does **three jobs at once**: a stat budget multiplier, an affix count (a rolled range
   capping at **3–4 on Godly** — even a Godly can come up short), and upgrade capacity (D35).
-  Paper table lives in `HANDOFF-M4.md`.
+  The live table is the quality rows in Core.
 - **Progress and difficulty push drops up the ladder** — D23's continuous quality score maps onto
   a rank through authored thresholds, so M3's tested `DropRoll` feeds the ladder unchanged.
   Finding your first Legendary *is* progression.
@@ -770,8 +769,7 @@ ladder:
     row is unchanged, so 3–4 affixes still caps the launch game — the bullet above reads "Godly"
     only because Godly used to sit there.
   - **Sell value is `2^rank`, so the middle of the economy moved**: Rusty dropped a rung and
-    halved, Shiny gained one and doubled. The *ceiling* did not move. The paper tables in
-    `HANDOFF-M4.md` and `HANDOFF-M6.md` are stale for the middle ranks.
+    halved, Shiny gained one and doubled. The *ceiling* did not move.
   - **Saves migrate** — `SaveCodec.CurrentVersion` 1 → 2 remaps every stored rank. Without it a
     saved Shiny reads back as a Clean.
   - Colours live in `Gameplay/Loot/QualityColors.cs` as hex, diffable against the design doc.

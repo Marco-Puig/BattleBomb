@@ -172,7 +172,11 @@ inline from UI scripts, which would have blocked a console or mobile build outri
   `MonoBehaviour` or `ScriptableObject`. Add more as rules are violated in practice.
 - **Seeded RNG** — loot tests assert exact outcomes for a given seed. Loot bugs are subtle, compounding,
   and destroy trust in the chase.
-- PlayMode tests deferred until scenes stabilise.
+- **PlayMode tests are the second gate (D45):** they boot the real scene with two players and walk
+  the loop, because wiring bugs pass a green EditMode suite.
+- **A flaky bound is a measurement bug first.** Before widening a timing or distance bound, prove the
+  two samples it compares are the same thing (the same moment, the same objects); fix the
+  measurement, not the bound.
 
 ---
 

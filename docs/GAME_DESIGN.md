@@ -14,7 +14,7 @@ content to fill them.
 > Castle Crashers-style co-op combat, Skyrim / Dungeon Defenders-style gear progression, and an
 > endless loot chase.
 
-Canonical statement: `docs/hook.md`.
+Canonical statement: D9.
 
 ### Pillars
 

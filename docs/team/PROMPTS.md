@@ -24,8 +24,7 @@ go — it is how you pick up where you left off after an automatic context reset
 Then load messaging with ToolSearch (select:SendMessage,ListAgents), find the orchestrator with ListAgents, and send it:
 [Builder] ONLINE — <one line on what you are starting>
 
-Your job: build the Groundwork plan (docs/superpowers/plans/2026-09-24-groundwork-input.md) with the
-subagent-driven approach your lane file describes. You hold the Unity editor by default. Step 0 is
+Your job: the work on the board's Builder row, with the approach your lane file describes. You hold the Unity editor by default. Step 0 is
 confirming the Unity MCP bridge answers.
 
 If you are blocked, message the orchestrator with BLOCKED and wait for CONTINUE or PAUSE. After any

@@ -12,7 +12,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 | Builder | idle, ready to compact | Nothing planned until Michael has played | Michael: the play session (queue item 1) |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and his word on Fire's looks (then Ice, Earth and Air's prompts) |
+| Art | idle, ready to compact | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and his word on Fire's looks (then Ice, Earth and Air's prompts) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.

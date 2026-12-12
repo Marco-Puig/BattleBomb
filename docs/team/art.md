@@ -12,15 +12,15 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ---
 
-## RESUME POINT (2026-12-11)
+## RESUME POINT (2026-12-12)
 
-**Idle until the barkeep's sheet A edit arrives** (Next steps 1), Michael has seen Fire's looks in the game,
-or the Builder asks about them.
-- **D63, spells that evolve:** the Builder is building Fire's looks II and III. The answers are in EFFECTS
-  "Evolutions", the effects brief's two Fire sections, and BOARD's M9 backlog (pivots, the crown's size and
-  time). The unlock ranks and the other three elements' looks are still proposals.
-- **Ice, Earth and Air get no prompts** until Michael has seen Fire's looks in the game. Then write theirs
-  as Fire's are in the effects brief: attach the look before it, and judge at gameplay size.
+**Idle.** Next is whichever comes first:
+- **Michael's yes on Fire's looks II and III** (in the game since eba43f5): write Ice, Earth and Air's prompts
+  from EFFECTS "Evolutions". No prompts before that yes. Follow the effects brief's two Fire sections: attach
+  the look before it, and judge at gameplay size.
+  - **Give the Builder each crown's height as well as its width.** An effect layer's height is in world units
+    and doesn't follow its size (`CastFxBuilder`), so Fire's crown first came out squashed.
+- **Michael's barkeep sheet A edit** (Next steps 1).
 
 ## The rules of this lane
 
@@ -37,7 +37,7 @@ or the Builder asks about them.
 
 ## Waiting on
 
-- **Michael:** the barkeep's sheet A edit (Next steps 1).
+- **Michael:** a word on Fire's looks, and the barkeep's sheet A edit.
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
@@ -60,10 +60,10 @@ or the Builder asks about them.
 
 ## Next steps
 
-1. **On the orchestrator's CONTINUE: the barkeep's sheet A edit.** Run everything from the
+1. **When it arrives: the barkeep's sheet A edit.** Run everything from the
    repo root:
-   1. **File it.** The edit is saved by hand, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png` (or
-      the orchestrator saves it there). Back up the old one in the scratchpad first. If it arrives
+   1. **File it by hand:** it arrives as `ArtSource/_raw/barkeep-a.png`, and `--sort` skips a sheet that is
+      already filed. Back up `npcs/castle-barkeep/AI/_raw/barkeep-a.png` in the scratchpad, then replace it. If it arrives
       as `.webp` or `.jpg`, convert it to a `.png` of the same name with PIL. Then run
       `python ArtSource/_tools/imgprep.py snap-alpha
       ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (Traps).

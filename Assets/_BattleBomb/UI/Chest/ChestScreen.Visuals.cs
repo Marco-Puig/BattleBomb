@@ -1,10 +1,7 @@
 using System.Collections.Generic;
-using System.Text;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Stats;
-using BattleBomb.Gameplay.Loot;
-using BattleBomb.Gameplay.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,8 +14,6 @@ namespace BattleBomb.UI.Chest
     /// </summary>
     internal sealed partial class ChestScreen
     {
-        private readonly StringBuilder _text = new StringBuilder();
-
         /// <summary>
         /// Two halves that are never resized (UI Pass 01). Solo and online the sack takes the left
         /// half and the hero half stays mostly clear, because the world camera has pushed the real
@@ -504,7 +499,7 @@ namespace BattleBomb.UI.Chest
                     {
                         _prompts.Add(new Prompt(PromptKey.Confirm, "Actions"));
                         _prompts.Add(new Prompt(PromptKey.Option, "Sell"));
-                        _prompts.Add(new Prompt(PromptKey.Lock, "Lock"));
+                        _prompts.Add(new Prompt(PromptKey.Lock, LockVerb(_bag.Inventory.Items[_visible[_nav.Cursor]].Item)));
                     }
 
                     break;
@@ -513,7 +508,7 @@ namespace BattleBomb.UI.Chest
                     if (!WornItem.IsEmpty)
                     {
                         _prompts.Add(new Prompt(PromptKey.Confirm, "Upgrade / take off"));
-                        _prompts.Add(new Prompt(PromptKey.Lock, "Lock"));
+                        _prompts.Add(new Prompt(PromptKey.Lock, LockVerb(WornItem)));
                     }
 
                     break;
@@ -744,8 +739,8 @@ namespace BattleBomb.UI.Chest
             _popPrices.Clear();
             for (int i = 0; i < _menu.Count; i++)
             {
-                _popLabels.Add(NameFor(_menu[i]));
-                _popPrices.Add(PriceFor(_menu[i], item, bagIndex));
+                _popLabels.Add(NameFor(_menu[i], item));
+                _popPrices.Add(PriceFor(_menu[i], item));
             }
 
             _popover.Show(item, _popLabels, _popPrices, _nav.Action, GridAnchor(), _cellSize, GridWidth());
@@ -835,8 +830,8 @@ namespace BattleBomb.UI.Chest
             _popPrices.Clear();
             for (int i = 0; i < _menu.Count; i++)
             {
-                _popLabels.Add(NameFor(_menu[i]));
-                _popPrices.Add(PriceFor(_menu[i], worn, -1));
+                _popLabels.Add(NameFor(_menu[i], worn));
+                _popPrices.Add(PriceFor(_menu[i], worn));
             }
 
             _heroPanel.Popover.Show(
@@ -844,7 +839,9 @@ namespace BattleBomb.UI.Chest
                 _heroPanel.SlotPixels, _heroPanel.DollWidth);
         }
 
-        private static string NameFor(ItemAction action)
+        private static string LockVerb(in ItemInstance item) => item.Locked ? "Unlock" : "Lock";
+
+        private static string NameFor(ItemAction action, in ItemInstance item)
         {
             switch (action)
             {
@@ -854,12 +851,12 @@ namespace BattleBomb.UI.Chest
                 case ItemAction.Combine: return "Combine…";
                 case ItemAction.Sell: return "Sell";
                 case ItemAction.Unequip: return "Take off";
-                default: return "Lock";
+                default: return LockVerb(item);
             }
         }
 
         /// <summary>The coin a row costs or pays. Zero for the verbs that move no money.</summary>
-        private int PriceFor(ItemAction action, in ItemInstance item, int bagIndex)
+        private int PriceFor(ItemAction action, in ItemInstance item)
         {
             switch (action)
             {
@@ -964,103 +961,6 @@ namespace BattleBomb.UI.Chest
             _junkBar.Place(0f, width < 1f ? 820f : width);
             _junkBar.Set(
                 JunkThreshold, _bag.PreviewJunk(JunkThreshold), _nav.Focus == ChestFocus.Junk);
-        }
-
-        private static string Abbreviate(in ItemInstance item)
-        {
-            switch (item.Slot)
-            {
-                case ItemSlot.Helmet: return "HELM";
-                case ItemSlot.Chest: return "CHEST";
-                case ItemSlot.Boots: return "BOOT";
-                case ItemSlot.Weapon: return item.WeaponClass == WeaponClass.Bow ? "BOW" : "BLADE";
-                case ItemSlot.Pet: return "PET";
-                case ItemSlot.Equipment: return "EQUIP";
-                default: return "POTION";
-            }
-        }
-
-        /// <summary>
-        /// The selected item, and how it compares to what is already worn — one glance, no
-        /// separate compare view (D42's screen, section 1).
-        /// </summary>
-        private string DetailFor(in ItemInstance item)
-        {
-            _text.Clear();
-            _text.Append(UiBuild.Tint(item.DisplayName, QualityColors.For(item.Quality))).Append('\n');
-            _text.Append(item.Quality).Append("  ·  requires level ").Append(item.RequiredLevel);
-            if (item.Locked)
-            {
-                _text.Append("  ·  ").Append(UiBuild.Tint("LOCKED", UiBuild.Coin));
-            }
-
-            _text.Append("\n\n");
-
-            if (item.IsConsumable)
-            {
-                _text.Append("Restores ").Append((item.ConsumableHealFraction * 100f).ToString("F0"))
-                    .Append("% ").Append(item.Restores == RestoreKind.Mana ? "mana" : "health");
-                return _text.ToString();
-            }
-
-            ItemInstance worn = _bag.Inventory.Loadout.Worn(item.Slot);
-            GearContribution mine = item.TotalContribution();
-            GearContribution theirs = worn.IsEmpty ? default : worn.TotalContribution();
-            _text.Append(worn.IsEmpty ? "Nothing worn in this slot.\n" : $"vs {worn.DisplayName}\n");
-
-            AppendStat("Damage", mine.WeaponDamage, theirs.WeaponDamage, "F0");
-            AppendStat("Swing", mine.SwingSpeedBonus, theirs.SwingSpeedBonus, "F2");
-            AppendStat("Defence", mine.Defence * 100f, theirs.Defence * 100f, "F0");
-            AppendStat("Weight", mine.Weight, theirs.Weight, "F1", lowerIsBetter: true);
-            AppendStat("Crit", mine.CritChance * 100f, theirs.CritChance * 100f, "F0");
-            AppendStat("Crit dmg", mine.CritDamageBonus * 100f, theirs.CritDamageBonus * 100f, "F0");
-            AppendStat("Life steal", mine.LifeSteal * 100f, theirs.LifeSteal * 100f, "F0");
-            AppendStat("Max HP", mine.MaxHealthBonus, theirs.MaxHealthBonus, "F0");
-            AppendStat("Max mana", mine.MaxManaBonus, theirs.MaxManaBonus, "F0");
-            AppendStat("Mana regen", mine.ManaRegen, theirs.ManaRegen, "F1");
-            AppendStat("Knockback", mine.KnockbackBonus * 100f, theirs.KnockbackBonus * 100f, "F0");
-            AppendStat("Magic dmg", mine.MagicDamage, theirs.MagicDamage, "F0");
-            AppendStat("Magic range", mine.MagicRange, theirs.MagicRange, "F1");
-
-            for (int i = 0; i < item.AffixCount; i++)
-            {
-                AffixRoll roll = item.Affixes[i];
-                if (roll.Id == AffixId.WeaponInfusion || roll.Id == AffixId.ElementalResistance)
-                {
-                    _text.Append(roll.Id).Append(' ').Append(roll.Magnitude.ToString("F2")).Append('\n');
-                }
-            }
-
-            _text.Append("\nUpgrade capacity ")
-                .Append(item.UpgradesSpent).Append('/').Append(item.UpgradeCapacity);
-            if (ItemUpgrade.CanUpgrade(item))
-            {
-                _text.Append("  ·  next point ")
-                    .Append(UiBuild.Tint(_bag.Inventory.Prices.UpgradeCost(item).ToString(), UiBuild.Coin));
-            }
-
-            return _text.ToString();
-        }
-
-        private void AppendStat(string name, float mine, float theirs, string format, bool lowerIsBetter = false)
-        {
-            if (Mathf.Approximately(mine, 0f) && Mathf.Approximately(theirs, 0f))
-            {
-                return;
-            }
-
-            _text.Append(name).Append(' ').Append(mine.ToString(format));
-            float delta = mine - theirs;
-            if (Mathf.Abs(delta) > 0.005f)
-            {
-                bool better = lowerIsBetter ? delta < 0f : delta > 0f;
-                string arrow = better ? "▲" : "▼";
-                _text.Append("  ").Append(UiBuild.Tint(
-                    $"{arrow} {(delta > 0f ? "+" : string.Empty)}{delta.ToString(format)}",
-                    better ? UiBuild.Better : UiBuild.Worse));
-            }
-
-            _text.Append('\n');
         }
 
         /// <summary>

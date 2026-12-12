@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The lean sweep (`docs/team/lean-sweep.md`) batches 3–4, then D63's intensity curve and Fire's evolutions on the merged signature system, then batch 5 | — |
+| Builder | working | The lean sweep (`docs/team/lean-sweep.md`) batch 4, then D63's intensity curve and Fire's evolutions on the merged signature system, then batch 5 | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle | Nothing until one of the next column's arrives | Michael: the barkeep sheet A edit, and seeing Fire's looks in the game (then Ice, Earth and Air's prompts) |
@@ -42,6 +42,9 @@ What is waiting on Michael, in priority order.
      closing dust too much? Is Fire's windup lean too much?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
+   - Hits: do swings, casts, arrows, item bursts and lunges (ground and air) feel the same as before? And Light
+     beside loot and a chest: does it take the loot first?
+   - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
 2. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
    Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
    in the first chapter), and the other three elements' looks in `docs/art/EFFECTS.md`, "Evolutions",

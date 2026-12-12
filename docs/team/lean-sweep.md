@@ -12,11 +12,6 @@ Each batch is its own DONE:
 
 Behaviour must not change. Each batch's limit is added lines; past it, stop and report.
 
-**Batch 3: unused code** (10 added). Part 0 approved 2026-12-11.
-- Delete `ChestScreen`'s `Abbreviate`, `DetailFor`, `AppendStat` and `LabelFor`, and the text builder only they use.
-- The item menu's row says "Unlock" on a locked item, as `LabelFor` did.
-- `RequestQuickEquipment` (D37) and `TryPrestige` (D24) stay: both are unbuilt, not unused, and on the M9 backlog.
-
 **Batch 4: one signature-cast system** (rule 6). Part 0 approved 2026-12-11; after D63a-2, as two DONEs.
 - **4a, the builder:** `CastFxBuilder`'s 17 makers become one. The four prefabs come out identical.
 - **4b, the effects:** `SignatureFx` becomes the only class, playing a list of layers kept in each element's

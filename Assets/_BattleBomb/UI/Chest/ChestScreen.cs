@@ -3,7 +3,6 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Items;
-using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -950,28 +949,6 @@ namespace BattleBomb.UI.Chest
             _menu.Add(ItemAction.Lock);
 
             _nav.ClampAction(_menu.Count);
-        }
-
-        /// <summary>The row's label, with the number that makes the choice concrete.</summary>
-        private string LabelFor(ItemAction action, in ItemInstance item, int bagIndex)
-        {
-            switch (action)
-            {
-                case ItemAction.Equip: return "Equip";
-                case ItemAction.QuickUse: return "Set as quick-use";
-                case ItemAction.Upgrade:
-                    return $"Upgrade  ({_bag.Inventory.Prices.UpgradeCost(item)})";
-                case ItemAction.Combine:
-                    if (_nav.PendingCombine < 0)
-                    {
-                        return "Combine…";
-                    }
-
-                    return _nav.PendingCombine == bagIndex ? "Cancel combine" : "Combine with this";
-                case ItemAction.Sell:
-                    return $"Sell  ({_bag.Inventory.Prices.SellPrice(item)})";
-                default: return item.Locked ? "Unlock" : "Lock";
-            }
         }
 
         private static string NameOf(in ItemInstance item, in UpgradeTarget target)

@@ -465,6 +465,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Press(CommandButtons.Option);
             Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(slots), "X sold a locked item.");
 
+            bool Offers(string verb) =>
+                System.Array.Exists(OpenChestScreen().GetComponentsInChildren<Text>(), text => text.text == verb);
+            yield return Press(CommandButtons.Confirm);
+            Assert.That(Offers("Unlock"), Is.True, "A locked item's menu still says Lock.");
+            yield return Press(CommandButtons.Back);
+            yield return Until(() => Offers("Unlock"), "the hint row still says Lock over a locked item");
+
             yield return Press(CommandButtons.Lock);
             Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.False, "Y did not release it.");
 

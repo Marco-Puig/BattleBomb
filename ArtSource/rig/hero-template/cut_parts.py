@@ -207,6 +207,15 @@ def resized(img, scale):
     return np.array(im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS))
 
 
+def largest_shape(img):
+    solid = img[:, :, 3] > 128
+    lab, _ = ndimage.label(solid, structure=np.ones((3, 3)))
+    nearest = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+    out = img.copy()
+    out[lab[tuple(nearest)] != np.bincount(lab[solid]).argmax()] = 0
+    return out
+
+
 def prepare(skin='hero-template', raw=None):
     raw = raw or folders(skin)[0]
     parts = {}
@@ -238,7 +247,9 @@ def prepare(skin='hero-template', raw=None):
     for name, img in parts.items():
         s = scales[name]
         px, py = pivots[name]
-        placed[name] = (resized(img, s), px * s, py * s)
+        img = resized(img, s)
+        # The game circles its own stars round a downed head (D64), so the drawn ones are cleared.
+        placed[name] = (largest_shape(img) if name == 'head-ko' else img, px * s, py * s)
     return placed, props
 
 

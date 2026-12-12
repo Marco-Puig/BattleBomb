@@ -110,7 +110,7 @@ per-hero adjustment. All labels of a part share its canvas and pivot. Front and 
 
 The canvases cover both the template's mannequin and the first skin's real parts (the knight,
 measured by `cut_parts.py --measure` and recorded as `SKIN_EXTENTS` in `make_guides.py`), so
-tilted heads with stars, and chunky arms, are never clipped.
+tilted heads and chunky arms are never clipped. **A `ko` head has no drawn stars:** the game circles them (D64).
 
 **Fitting a drafted skin:** `ArtSource/rig/hero-template/cut_parts.py` cuts a ChatGPT parts sheet
 into these canvases. It scales **each part to its template size**: the head to 1056 px above its

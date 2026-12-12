@@ -152,6 +152,44 @@ Frame-by-frame flipbooks are allowed where a kit cannot do the job. v0 needs non
 
 ---
 
+## Evolutions (D63): a better weapon, a grown spell
+
+**A proposal: Michael has not approved it yet.** The equipped weapon's quality rank picks the look:
+
+| Look | Lowest rank | Ordinary enemies' drops this good or better (Normal), test stage 1 / stage 2 |
+|---|---|---|
+| I (today's) | none, or no weapon | all |
+| II | Shiny | 45% / 80% |
+| III | Legendary | 0% / 27% |
+
+- **The odds are the catch.** On today's test numbers both looks arrive within the first chapter. Real
+  stages have no loot numbers yet: set them so look III stays a late moment, or raise its rank.
+- **The ranks are data: the lowest rank for each look.** Mythical, and Godly when it comes, then keep
+  look III without anything naming a top rank.
+
+**What a look changes, and what it never does:**
+- **The same spell:** same move, timing, hits and reach, over in the same time. D63's two curves set
+  its size and how many pieces fly. A look sets only the drawings and the layers.
+- **Each look adds one step.** II redraws the pieces and adds a layer. III redraws them again and
+  adds a **crown** (one big piece at the peak) and a **second wave** (lower, a beat later).
+- **Hotter means a bigger pale core, never light.** No glow, bloom or halo. Shapes and colours stay
+  the element's own (§3, bible §5), and never take the rank's colour: that belongs to loot.
+- **It gets denser, not bigger.** Only the crown breaks look I's outline, for at most 15 steps
+  (0.25 s). The test: two players cast look III into a group, and in a still frame both heroes and
+  every enemy's windup can be found at once. If not, the second wave goes first.
+
+| | Look II adds | Look III adds |
+|---|---|---|
+| **Fire** | **Hotter.** Cores twice as big; tongues fork into hooked tips. *Layer:* licks, small curls torn off the tips, rising. | **Twin flames.** Tongues twist in pairs around one pale core, with deep red flames behind. *Crown:* a fan of five tall flames at the line's far end. *Second wave:* a low row of flames runs the line as the first dies. |
+| **Ice** | **Sharper.** Clear crystals with frost-white tips, some double-pointed. *Layer:* needle frost between the spikes, so the wave is one unbroken ridge. | **A breaking wave.** Spikes curve toward the target. *Crown:* the cluster opens in two tiers like a flower, low in front so the target still shows. *Second wave:* short spikes chase the first. |
+| **Earth** | **Denser.** Rough rocks become square-cut columns with pale sand bands. *Layer:* a skirt of rubble along the wall's foot. | **A rampart.** Columns lock into one stepped wall with pale ore seams. *Crown:* a split slab thrusts up through the middle. *Second wave:* a lower row rises behind the wall. |
+| **Air** | **Stronger.** Swooshes double into paired ribbons with more teal-grey edge. *Layer:* small curls peel off them, carrying more leaves. | **A whirlwind.** More teal-grey again, never more white, so it reads on a bright sky. *Crown:* three stacked spirals, widening upward, where the targets lift. *Second wave:* a thinner gust follows. |
+
+**Each look is its own kit and slot** (§6), named like look I's pieces, so the game swaps a folder and
+adds the new pieces. Fire is first; the others wait until Michael has seen it in the game.
+
+---
+
 ## 4. Melee and movement (no element)
 
 | Effect | What it shows | Timing, size |
@@ -183,6 +221,7 @@ One slot per kit, because a kit is redrawn together (PROVENANCE §5). Files:
 | Slot | Pieces |
 |---|---|
 | `effect/fire` | flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · burn-flame · spark |
+| `effect/fire-2` · `effect/fire-3` | the cast's looks II and III: flame-tongue-a · flame-tongue-b · flame-tongue-c · flame-burst · ember · flame-lick-a · flame-lick-b, and for III flame-crown |
 | `effect/ice` | spike-a · spike-b · spike-c · spike-cluster · floor-crack (pale) · ice-chunk · shard-a · shard-b · shard-c · frost-puff · snowflake · frost-crust · spark |
 | `effect/earth` | rock-a · rock-b · rock-c · pillar-a · pillar-b · dust-puff · pebble · spark |
 | `effect/air` | swoosh-a · swoosh-b · swoosh-c · spiral · leaf · speed-line · spark |
@@ -201,7 +240,7 @@ game uses them:
 
 **Canvas sizes** (transparent; the piece fills about 85%):
 - **256 × 256:** small particles: ember, snowflake, leaf, pebble, sparkles, sparks, hits, the ice
-  chunk, the candle flames, the dust mote and the coins.
+  chunk, the flame licks, the candle flames, the dust mote and the coins.
 - **1024 × 512:** long horizontal pieces: the speed line, the spike cluster and the floor crack.
 - **512 × 1024:** tall pieces: the glow beam and spike-a.
 - **512 × 128:** the slash strip and its mask. They are tiling textures: no margin, and they

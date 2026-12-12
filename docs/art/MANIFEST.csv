@@ -23,6 +23,8 @@ item-icon/10,Terrier icon,item-icon,ai-draft,icons/items/terrier/AI,,,,ChatGPT i
 item-icon/11,Lucky Charm icon,item-icon,ai-draft,icons/items/lucky-charm/AI,,,,ChatGPT images,2026-09-24,icons/items/brief.md,Wired to item id 11 once imported. Cut by cut_sheets.py.
 item-icon/13,Ember Stone icon,item-icon,ai-draft,icons/items/ember-stone/AI,,,,ChatGPT images,2026-09-24,icons/items/brief.md,Wired to item id 13 once imported. Cut by cut_sheets.py.
 effect/fire,Fire effect kit,effect,ai-draft,effects/fire/AI,,,,ChatGPT images,2026-09-24,effects/brief.md,Cut by ArtSource/cut_sheets.py from effects/AI/_raw/fire.png.
+effect/fire-2,"Fire effect kit, look II (D63)",effect,briefed,,,,,,,effects/brief.md,"GPT step 49. A better weapon's version of the cast: replaces flame-tongue-a/b/c, flame-burst and ember, and adds flame-lick-a/b."
+effect/fire-3,"Fire effect kit, look III (D63)",effect,briefed,,,,,,,effects/brief.md,"GPT step 50. As effect/fire-2, plus flame-crown."
 effect/ice,Ice effect kit,effect,ai-draft,effects/ice/AI,,,,ChatGPT images,2026-12-10,effects/brief.md,"Cut by ArtSource/cut_sheets.py from effects/AI/_raw/ice.png. Round 2 (2026-12-03): the bolt is retired (D46 amended). spike-a/b/c, spike-cluster, ice-chunk and floor-crack drawn 2026-12-10 (GPT step 41, effects/AI/_raw/ice-spikes.png); the spikes are outlined, the crack is not."
 effect/earth,Earth effect kit,effect,ai-draft,effects/earth/AI,,,,ChatGPT images,2026-09-24,effects/brief.md,Cut by ArtSource/cut_sheets.py from effects/AI/_raw/earth.png.
 effect/air,Air effect kit,effect,ai-draft,effects/air/AI,,,,ChatGPT images,2026-09-24,effects/brief.md,Cut by ArtSource/cut_sheets.py from effects/AI/_raw/air.png.

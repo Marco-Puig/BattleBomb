@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 43 of 55. Next: step 44, Floor lip (landscape 1536×1024)** (Tavern dressing).
+**Done: 43 of 57. Next: step 44, Floor lip (landscape 1536×1024)** (Tavern dressing).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
@@ -58,13 +58,15 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 -   46. Entrance arch (portrait 1024×1536)
 -   47. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
 -   48. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
--   49. Title theme (`music/title-theme`)
--   50. Checkpoint room (`music/checkpoint-room`)
--   51. Stage loop (`music/stage-fixture`)
--   52. Boss loop, placeholder (`music/boss-temp`)
--   53. Sting: stage clear (`music/sting-stage-clear`)
--   54. Sting: wipe (`music/sting-wipe`)
--   55. Sting: level up (`music/sting-level-up`)
+-   49. Fire, look II (`effect/fire-2`, 7 pieces)
+-   50. Fire, look III (`effect/fire-3`, 8 pieces)
+-   51. Title theme (`music/title-theme`)
+-   52. Checkpoint room (`music/checkpoint-room`)
+-   53. Stage loop (`music/stage-fixture`)
+-   54. Boss loop, placeholder (`music/boss-temp`)
+-   55. Sting: stage clear (`music/sting-stage-clear`)
+-   56. Sting: wipe (`music/sting-wipe`)
+-   57. Sting: level up (`music/sting-level-up`)
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
@@ -1587,11 +1589,72 @@ no border.
 
 ---
 
+## Fire evolves (D63)
+
+*A better weapon changes the spell: Fire first, so you can see it in the game before the other three elements. You can run these before the tavern steps. Run both in one chat.*
+
+### 49. Fire, look II (`effect/fire-2`, 7 pieces)
+
+- **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`
+- **Save as:** `fire-2.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sheet of separate fire effect pieces for a side-scrolling action game. It is a stronger, hotter
+version of the fire in the first attached image: the same spell, grown. Keep that sheet's style,
+colours, poses and proportions. A 4x2 grid of equal cells, one piece per cell, each piece centred
+with clear empty space around it, no piece touching another:
+Top row: (1) a tall licking flame tongue, its top forked into two hooked tips; (2) a second flame
+tongue leaning right, with hooked tips; (3) a short wide flame tongue with a row of small hooked
+tips; (4) a round burst of flame exploding outward in hooked points.
+Bottom row: (5) a single ember; (6) a small curl of flame, torn loose and flying up, like a
+comma; (7) a second, thinner curl of flame, curling the other way; (8) leave empty.
+Hotter means the pale core is twice as big as in the first image and fills about a third of each
+flame. Every flame keeps a clear deep red edge along its lower and outer sides, so it stands out on
+an orange floor.
+Colours: red-orange (#FF4A1C) flames, pale yellow-white (#FFF1B0) hot cores, deep red (#9E1B0F)
+shadow tone, and no other colours. Style: bold flat graphic shapes with no outline, one hard-edged
+shade, no gradients, no glow, no halo, no smoke, nothing on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
+watermark, no border.
+```
+
+### 50. Fire, look III (`effect/fire-3`, 8 pieces)
+
+- **Attach:** (1) your approved look II sheet, `fire-2.png`; (2) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`
+- **Save as:** `fire-3.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sheet of separate fire effect pieces for a side-scrolling action game. It is the final, strongest
+version of a fire spell: the first attached image is the version before it, and the second is the
+first version. Keep their style, colours, poses and proportions. A 4x2 grid of equal cells, one
+piece per cell, each piece centred with clear empty space around it, no piece touching another:
+Top row: (1) a tall flame made of two tongues twisted around each other like a rope, with hooked
+tips; (2) a second twisted pair of flames, leaning right; (3) a short wide row of small twisted
+flames; (4) a round burst of flame exploding outward in paired, hooked points.
+Bottom row: (5) a single ember with a small tail of flame; (6) a small double curl of flame, torn
+loose and flying up; (7) a second, thinner double curl, curling the other way; (8) the crown: five
+tall flames fanning out from one base, the middle one tallest, like a crown of fire.
+Each twisted pair shares one large pale core, which fills about a third of the piece. Behind each
+pair stands a plain deep red flame shape, showing all along its outer edge, so the piece stands out
+on an orange floor. Keep the shapes large and few, so they still read when small.
+Colours: red-orange (#FF4A1C) flames, pale yellow-white (#FFF1B0) hot cores, deep red (#9E1B0F)
+shadow tone, and no other colours. Style: bold flat graphic shapes with no outline, one hard-edged
+shade, no gradients, no glow, no halo, no smoke, nothing on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
+watermark, no border.
+```
+
+---
+
 ## Temporary music (on hold until the story is finished)
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 49. Title theme (`music/title-theme`)
+### 51. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1608,7 +1671,7 @@ Tags: orchestral folk, adventure, playful, heroic, fiddle, tin whistle, pizzicat
 Settings: D major · 112 BPM · 1:30 · loop
 ```
 
-### 50. Checkpoint room (`music/checkpoint-room`)
+### 52. Checkpoint room (`music/checkpoint-room`)
 
 - **Attach:** nothing
 - **Save as:** `checkpoint-room.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1624,7 +1687,7 @@ Tags: cozy, calm, acoustic guitar, marimba, pizzicato, soft percussion, shop mus
 Settings: F major · 84 BPM · 2:00 · loop
 ```
 
-### 51. Stage loop (`music/stage-fixture`)
+### 53. Stage loop (`music/stage-fixture`)
 
 - **Attach:** nothing
 - **Save as:** `stage-fixture.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1641,7 +1704,7 @@ Tags: energetic, adventure, battle, orchestral folk, fiddle, galloping strings, 
 Settings: E minor · 128 BPM · 2:30 · loop
 ```
 
-### 52. Boss loop, placeholder (`music/boss-temp`)
+### 54. Boss loop, placeholder (`music/boss-temp`)
 
 - **Attach:** nothing
 - **Save as:** `boss-temp.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1657,7 +1720,7 @@ Tags: epic, intense, boss battle, big drums, brass, low strings, electric bass, 
 Settings: D minor · 140 BPM · 2:00 · loop
 ```
 
-### 53. Sting: stage clear (`music/sting-stage-clear`)
+### 55. Sting: stage clear (`music/sting-stage-clear`)
 
 - **Attach:** nothing
 - **Save as:** `sting-stage-clear.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1671,7 +1734,7 @@ Tags: victory fanfare, short sting, brass, fiddle, drum roll, cheerful, video ga
 Settings: D major · about 5 seconds · no loop
 ```
 
-### 54. Sting: wipe (`music/sting-wipe`)
+### 56. Sting: wipe (`music/sting-wipe`)
 
 - **Attach:** nothing
 - **Save as:** `sting-wipe.mp3` (or `.wav`) in `ArtSource/_raw/`
@@ -1685,7 +1748,7 @@ Tags: game over, comic, sad trombone, pizzicato, short sting, video game
 Settings: D minor · about 4 seconds · no loop
 ```
 
-### 55. Sting: level up (`music/sting-level-up`)
+### 57. Sting: level up (`music/sting-level-up`)
 
 - **Attach:** nothing
 - **Save as:** `sting-level-up.mp3` (or `.wav`) in `ArtSource/_raw/`

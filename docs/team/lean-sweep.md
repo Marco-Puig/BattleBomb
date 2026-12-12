@@ -11,7 +11,7 @@ Each batch is its own DONE:
 
 Behaviour must not change. Each batch's limit is changed lines; past it, stop and report.
 
-**Batch 1: PlayMode test helpers** (limit 600; expect about −250 in Tests/PlayMode).
+**Batch 1: PlayMode test helpers** (limit 1,200; expect about −520 in Tests/PlayMode).
 - The same helpers are copied between test classes: `WalkTo`, `Until`, `UntilFrames`,
   `Steps`/`SimulationFrames`, `Close`, `PickupIds`, `SceneLoaded`, `AdvanceUntil`, `AdvanceSteps`,
   `DisableDevices`, `OpenTheFrontDoor` and `PlayToTheEnd`.

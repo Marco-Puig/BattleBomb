@@ -36,6 +36,77 @@ Output: a single image, landscape 1536x1024, transparent background, no text, no
 watermark, no border.
 ```
 
+## Fire, look II (`effect/fire-2`, 7 pieces)
+
+**What:** Fire's cast when the equipped weapon reaches look II's rank (EFFECTS "Evolutions"): hotter
+flames, and licks that tear off the tips.
+- **Pieces 1–5 replace look I's, so they keep its poses and proportions.** The game swaps the whole
+  set, and the line keeps its length and height.
+- **The check after cutting:** pale core is 30–40% of each tongue (look I's is 13–20%), and deep red
+  stays at 20% or more. Without it, the fire disappears on the tavern's orange floor.
+
+**Files:** save the sheet as `fire-2.png`. The pieces are `effects/fire-2/AI/fire-2-<piece>__ai_v1.png`:
+`flame-tongue-a`, `-b`, `-c`, `flame-burst`, `ember`, `flame-lick-a`, `flame-lick-b`.
+
+**Attach, in this order:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2)
+your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`
+
+```
+A sheet of separate fire effect pieces for a side-scrolling action game. It is a stronger, hotter
+version of the fire in the first attached image: the same spell, grown. Keep that sheet's style,
+colours, poses and proportions. A 4x2 grid of equal cells, one piece per cell, each piece centred
+with clear empty space around it, no piece touching another:
+Top row: (1) a tall licking flame tongue, its top forked into two hooked tips; (2) a second flame
+tongue leaning right, with hooked tips; (3) a short wide flame tongue with a row of small hooked
+tips; (4) a round burst of flame exploding outward in hooked points.
+Bottom row: (5) a single ember; (6) a small curl of flame, torn loose and flying up, like a
+comma; (7) a second, thinner curl of flame, curling the other way; (8) leave empty.
+Hotter means the pale core is twice as big as in the first image and fills about a third of each
+flame. Every flame keeps a clear deep red edge along its lower and outer sides, so it stands out on
+an orange floor.
+Colours: red-orange (#FF4A1C) flames, pale yellow-white (#FFF1B0) hot cores, deep red (#9E1B0F)
+shadow tone, and no other colours. Style: bold flat graphic shapes with no outline, one hard-edged
+shade, no gradients, no glow, no halo, no smoke, nothing on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
+watermark, no border.
+```
+
+## Fire, look III (`effect/fire-3`, 8 pieces)
+
+**What:** Fire's cast at look III's rank: twin flames, and a crown that bursts at the line's far end.
+The second wave reuses piece 3, so it needs no drawing of its own.
+- **Pieces 1–5 keep look I's poses and proportions,** as in look II, with the same check after
+  cutting.
+- **The crown is the only tall piece.** It shows for 0.25 s at most, so it can be the boldest shape.
+
+**Files:** save the sheet as `fire-3.png`. The pieces are named like look II's, plus `flame-crown`.
+
+**Attach, in this order:** (1) your approved look II sheet, `fire-2.png`; (2) your approved fire
+sheet, `ArtSource/effects/AI/_raw/fire.png`
+
+```
+A sheet of separate fire effect pieces for a side-scrolling action game. It is the final, strongest
+version of a fire spell: the first attached image is the version before it, and the second is the
+first version. Keep their style, colours, poses and proportions. A 4x2 grid of equal cells, one
+piece per cell, each piece centred with clear empty space around it, no piece touching another:
+Top row: (1) a tall flame made of two tongues twisted around each other like a rope, with hooked
+tips; (2) a second twisted pair of flames, leaning right; (3) a short wide row of small twisted
+flames; (4) a round burst of flame exploding outward in paired, hooked points.
+Bottom row: (5) a single ember with a small tail of flame; (6) a small double curl of flame, torn
+loose and flying up; (7) a second, thinner double curl, curling the other way; (8) the crown: five
+tall flames fanning out from one base, the middle one tallest, like a crown of fire.
+Each twisted pair shares one large pale core, which fills about a third of the piece. Behind each
+pair stands a plain deep red flame shape, showing all along its outer edge, so the piece stands out
+on an orange floor. Keep the shapes large and few, so they still read when small.
+Colours: red-orange (#FF4A1C) flames, pale yellow-white (#FFF1B0) hot cores, deep red (#9E1B0F)
+shadow tone, and no other colours. Style: bold flat graphic shapes with no outline, one hard-edged
+shade, no gradients, no glow, no halo, no smoke, nothing on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
+watermark, no border.
+```
+
 ## Ice (`effect/ice`, 8 pieces)
 
 *Round 2 (2026-12-03): the bolt (1) is retired, because Ice's cast is now a spike wave along the

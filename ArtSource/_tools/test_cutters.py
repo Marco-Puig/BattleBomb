@@ -190,7 +190,7 @@ def crack(d, cx, cy):
            fill=(235, 248, 255, 255), width=8)
 
 
-def test_tavern_coins_and_ice_jobs(tmp_path):
+def test_tavern_coins_ice_and_fire_look_jobs(tmp_path):
     root = str(tmp_path)
     grid_sheet(tmp_path / 'effects/AI/_raw/tavern.png', (1536, 1024), 3, 2, [
         flame(110), flame(140), lambda d, cx, cy: d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=CORE),
@@ -202,6 +202,8 @@ def test_tavern_coins_and_ice_jobs(tmp_path):
         lambda d, cx, cy: d.polygon([(cx - 40, cy - 10), (cx, cy - 45), (cx + 45, cy), (cx + 5, cy + 40)],
                                     fill=ICE, outline=INK, width=6),
         crack])
+    for kit, crown in (('fire-2', None), ('fire-3', flame(200))):
+        grid_sheet(tmp_path / ('effects/AI/_raw/%s.png' % kit), (1536, 1024), 4, 2, [flame(110)] * 7 + [crown])
     cs.run('effects', root=root)
 
     def made(folder):
@@ -213,6 +215,8 @@ def test_tavern_coins_and_ice_jobs(tmp_path):
     for folder in ('effects/tavern/AI', 'effects/coins/AI'):
         for f in made(folder):
             assert Image.open(tmp_path / folder / f).size == (256, 256), f
+    assert [len(made('effects/%s/AI' % kit)) for kit in ('fire-2', 'fire-3')] == [7, 8]
+    assert Image.open(tmp_path / 'effects/fire-3/AI/fire-3-flame-lick-b__ai_v1.png').size == (256, 256)
     sizes = {'spike-a': (512, 1024), 'spike-b': (512, 512), 'spike-c': (512, 512),
              'spike-cluster': (1024, 512), 'ice-chunk': (256, 256), 'floor-crack': (1024, 512)}
     for piece, size in sizes.items():

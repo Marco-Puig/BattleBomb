@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FILL = 0.85
 
 SMALL = {'ember', 'snowflake', 'leaf', 'pebble', 'sparkle-a', 'sparkle-b', 'spark',
-         'hit-light', 'hit-heavy', 'hit-crit',
+         'hit-light', 'hit-heavy', 'hit-crit', 'flame-lick-a', 'flame-lick-b',
          'candle-flame-a', 'candle-flame-b', 'dust-mote', 'coin', 'coin-edge', 'ice-chunk'}
 LONG = {'bolt', 'arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher', 'speed-line',
         'spike-cluster', 'floor-crack'}
@@ -38,6 +38,10 @@ def effect_canvas(piece):
 KITS = {
     'fire': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
                     'ember', 'burn-flame', 'spark', None]),
+    'fire-2': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
+                      'ember', 'flame-lick-a', 'flame-lick-b', None]),
+    'fire-3': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
+                      'ember', 'flame-lick-a', 'flame-lick-b', 'flame-crown']),
     'ice': (4, 2, ['bolt', 'shard-a', 'shard-b', 'shard-c', 'frost-puff', 'snowflake', 'frost-crust', 'spark']),
     'earth': (4, 2, ['rock-a', 'rock-b', 'rock-c', 'pillar-a', 'pillar-b', 'dust-puff', 'pebble', 'spark']),
     'air': (4, 2, ['swoosh-a', 'swoosh-b', 'swoosh-c', 'spiral', 'leaf', 'speed-line', 'spark', None]),

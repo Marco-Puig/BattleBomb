@@ -12,7 +12,6 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
 RAW = 'ArtSource/{}/AI/_raw/{}'
 INBOX = 'ArtSource/_raw'
-INBOXES = [INBOX, 'ArtSource/_style/AI/_raw']
 
 PHASES = [
     ('Style frames', 'One chat for the whole phase. Each frame builds on the approved one before it.', [
@@ -103,6 +102,11 @@ PHASES = [
         ('npcs/castle-patrons/brief.md', 'Patron 2 sheet', None,
          RAW.format('npcs/castle-patrons/castle-patron-2', 'patron-2.png')),
     ]),
+    ('Fire evolves (D63)', 'A better weapon changes the spell: Fire first, so you can see it in the game before '
+     'the other three elements. You can run these before the tavern steps. Run both in one chat.', [
+        ('effects/brief.md', 'Fire, look II', None, RAW.format('effects', 'fire-2.png')),
+        ('effects/brief.md', 'Fire, look III', None, RAW.format('effects', 'fire-3.png')),
+    ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
         ('audio/music/brief.md', 'Title theme', 'nothing', 'ArtSource/audio/music/title-theme/AI/_raw/'),
         ('audio/music/brief.md', 'Checkpoint room', 'nothing', 'ArtSource/audio/music/checkpoint-room/AI/_raw/'),
@@ -140,13 +144,10 @@ def filed(save_as):
 
 
 def in_inbox(save_as):
-    stem = inbox_name(save_as)
-    for box in INBOXES:
-        folder = os.path.join(REPO, box)
-        if not os.path.isdir(folder):
-            continue
+    folder = os.path.join(REPO, INBOX)
+    if os.path.isdir(folder):
         for entry in os.scandir(folder):
-            if entry.is_file() and os.path.splitext(entry.name)[0] == stem:
+            if entry.is_file() and os.path.splitext(entry.name)[0] == inbox_name(save_as):
                 return entry.path
     return None
 
@@ -165,8 +166,6 @@ def sort_inbox():
                 dest = os.path.join(REPO, save_as, os.path.basename(found))
             else:
                 dest = os.path.join(REPO, os.path.dirname(save_as), inbox_name(save_as) + os.path.splitext(found)[1])
-            if os.path.normcase(os.path.abspath(found)) == os.path.normcase(os.path.abspath(dest)):
-                continue
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             shutil.move(found, dest)
             print('filed', os.path.relpath(found, REPO), '->', os.path.relpath(dest, REPO))

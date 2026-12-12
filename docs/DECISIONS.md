@@ -1577,6 +1577,32 @@ Settled with Michael (2026-09-24).
 **Rejected:** movement-only prediction (attacks feel late); no prediction (the guest's own character
 visibly behind their presses).
 
+## D63 — Power you can see: reach on a capped curve, spells that evolve · **Locked** *(extends D24, D39)*
+
+Directed by Michael (2026-12-11), answering "how does a player feel stronger forever?" Castle
+Crashers grows range and Dungeon Defenders grows a weapon's glow, but both cap their players, and
+BattleBomb never does (D24). Anything drawn bigger runs out of screen, so the answer is spread
+across signals.
+
+- **Reach grows on a slowing curve with a hard limit.** Magic Range (D39) stays the gameplay stat,
+  but the total no longer adds straight onto the cast's reach. Each point buys less than the last,
+  up to a ceiling authored as data. The drawn effect always matches the real reach, so it never
+  shows more than it hits.
+- **The effect's intensity follows the same shape.** More, taller and faster pieces as spell power
+  grows, each step smaller than the last, up to a ceiling. It must never bury the screen in co-op
+  or choke a phone.
+- **Spells evolve.** The same signature cast takes new looks at quality ranks of the equipped
+  weapon: about three per element to start, the thresholds authored as data. Finding a better
+  weapon is when the spell changes. Each look is new drawn art (ChatGPT prompts), Fire first.
+- **Damage numbers** (D20) already climb without limit; no change.
+- **Glow stays open.** The approved style has no glow or bloom (ART_BIBLE §9), and that stands
+  today. Michael wants to stay open to glowing effects later, so it is not rejected: revisit at the
+  art bible review or M9's lighting session.
+- **Deferred: outclassing.** Enemies flying further and popping in one hit when a player outclasses
+  the content could work. It is not built yet.
+- **Rejected: prestige marks on spells and effects.** Whether D24's own prestige badge stays is
+  asked separately.
+
 ---
 
 ## Open

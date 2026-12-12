@@ -297,6 +297,9 @@ the climb re-earns it (D36) — the fresh start is real twice over. The per-cycl
 deliberately small — only the most dedicated players are noticeably stronger — so gear remains the
 dominant power source (pillar 2) while the ladder itself never ends.
 
+How growing power shows (D63): magic reach grows on a slowing curve up to a ceiling; the spell's
+look evolves at the equipped weapon's quality ranks; damage numbers climb without limit.
+
 ### 5.6 The chest, the economy, and investment (D42–D45)
 
 The loot loop lives in **checkpoint rooms** — calm spaces holding a **chest** (the only point of

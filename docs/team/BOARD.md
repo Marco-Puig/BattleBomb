@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Michael's playtest polish: P5 Air's signature cast; then the one-time lean sweep (`docs/team/lean-sweep.md`) | — |
+| Builder | working | The lean sweep (`docs/team/lean-sweep.md`): batch 1, then D63's reach curve, batches 2–4, then D63's intensity curve and spell evolutions on the merged signature system | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle, ready to compact | GPT steps 44–48 are written | Michael: GPT 44–48 and the barkeep sheet A edit. **On wake:** trim `docs/team/art.md` to open work |
+| Art | working | D63's spell evolutions: three looks per element in EFFECTS.md, then ChatGPT prompts, Fire first | Michael: GPT 44–48 and the barkeep sheet A edit |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -37,7 +37,8 @@ What is waiting on Michael, in priority order.
      closing dust too much? Is Fire's windup lean too much?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
-2. **Progression you can see, forever:** the options are in chat (2026-12-11). The choice becomes D63.
+2. **D24's prestige badge:** D63 rejects prestige marks on spells. Does D24's own visible badge
+   ("the badge, not the stat total, is the main flex") go too, or stay?
 3. **ChatGPT steps 44–48** (`ArtSource/GPT_PROMPTS.md`, 44 is next; 47–48, the patrons, only if
    wanted), and the **barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the
    torso. Save into `ArtSource/_raw/` and tell the orchestrator.
@@ -62,7 +63,8 @@ What is waiting on Michael, in priority order.
     controllers).
 11. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
     few days ahead.
-12. *(When there is a gap)* **The art bible review** (`docs/art/ART_BIBLE.md`), with two proposals:
+12. *(When there is a gap)* **The art bible review** (`docs/art/ART_BIBLE.md`), where glowing effects
+    are revisited (D63 keeps them open), with two proposals:
     Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches Legendary orange), and unlit painted-cel
     sprites rather than normal maps.
 13. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.

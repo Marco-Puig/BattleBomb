@@ -129,8 +129,8 @@ before the last has gone, so no two match at any moment, and they break up into 
    nothing else uses a gradient.
 3. **Element effects use their element's palette and shapes** (bible §5).
 4. **Nothing an effect leaves on the ground is darker than the floor, or outlives the effect.**
-   No scorch marks, craters, or dark cracks (bible §4: nothing dark in the play band). Fire's smoke
-   is dark, so it lifts off the floor and is gone with the effect.
+   No craters or dark cracks (bible §4: nothing dark in the play band). Two exceptions: Fire's smoke, which
+   lifts off the floor and goes with the effect, and the casts' floor marks (Evolutions has their rules).
 5. **No ground effect is a steady ring with a vertical beam.** That shape belongs to loot
    (bible §5). The aura is a ring too, but it is huge, lasts half a second, and is made of
    element pieces. The loot ring is small, steady, and plain light.
@@ -154,41 +154,33 @@ before the last has gone, so no two match at any moment, and they break up into 
 
 ## Evolutions (D63): a better weapon, a grown spell
 
-**Fire's looks are in the game, but look I is being redrawn (§1); II and III follow once Michael likes it.**
-The ranks, and the other three elements' looks, are still proposals.
-The equipped weapon's quality rank picks the look:
+**Fire's row is Michael's (2026-12-12). The other three rows are proposals that wait for his yes.** The equipped
+weapon's quality rank picks the look: I for any weapon, II from Shiny, III from Legendary. The ranks are data,
+and still proposals: on the test stages' loot both looks arrive within the first chapter.
 
-| Look | Lowest rank | Ordinary enemies' drops this good or better (Normal), test stage 1 / stage 2 |
-|---|---|---|
-| I (today's) | none, or no weapon | all |
-| II | Shiny | 45% / 80% |
-| III | Legendary | 0% / 27% |
+**Every spell grows in the same three ways, and never in move, timing, hits or reach:**
+- **The floor remembers it** for 3–4 seconds. Each look's mark starts hotter and cools through the marks of the
+  looks before it.
+- **Pieces fly out in every direction:** none, then some, then many.
+- **A second colour creeps in:** none, then one piece close to the caster, then all through it.
 
-- **The odds are the catch.** On today's test numbers both looks arrive within the first chapter. Real
-  stages have no loot numbers yet: set them so look III stays a late moment, or raise its rank.
-- **The ranks are data: the lowest rank for each look.** Mythical, and Godly when it comes, then keep
-  look III without anything naming a top rank.
+| | Look I | Look II | Look III |
+|---|---|---|---|
+| **Fire: hotter** | Charred floor | Sparks; one blue-tipped burst; a glowing burnt floor, then charred | Blue throughout; a white-hot floor, then glowing, then charred |
+| **Ice: colder** | A frosted path | Splinters; one spike with a violet heart; slick blue ice, then frost | Violet hearts throughout; mirror-white ice, then blue ice, then frost |
+| **Earth: richer** | Cracked, dusty ground | Stone chips; one rock with an emerald crystal; cracks that shine green, then plain | Crystals throughout; small crystals stand along the cracks, then shining cracks, then plain |
+| **Air: stormier** | A swept swirl of dust and leaves | Leaves and wisps; one gust that crackles with lightning; static on the swirl, then plain | Lightning throughout; bright lightning branches on the floor, then static, then plain |
 
-**What a look changes, and what it never does:**
-- **The same spell:** same move, timing, hits and reach, over in the same time. D63's two curves set
-  its size and how many pieces fly. A look sets only the drawings and the layers.
-- **Each look adds one step.** II redraws the pieces and adds a layer. III redraws them again and
-  adds a **crown** (one big piece at the peak) and a **second wave** (lower, a beat later).
-- **Hotter means a bigger pale core, never light.** No glow, bloom or halo. Shapes and colours stay
-  the element's own (§3, bible §5), and never take the rank's colour: that belongs to loot.
-- **It gets denser, not bigger.** Only the crown breaks look I's outline, for at most 15 steps
-  (0.25 s). The test: two players cast look III into a group, and in a still frame both heroes and
-  every enemy's windup can be found at once. If not, the second wave goes first.
+**Rules for a floor mark:**
+- **It is only for show.** It never hurts anyone, so it cools fast: hot for under a second, glowing for about one.
+- **Shadows fall on it** (D14), and no part larger than a crack is darker than 40% brightness. Measured on the
+  tavern floor: a shadow stays half as bright as the ground around it on all three of Fire's marks.
+- **It is flat colour with a ragged edge:** no glow, no bloom, never a ring.
 
-| | Look II adds | Look III adds |
-|---|---|---|
-| **Fire** | **Hotter.** Bigger pale cores; tongues fork into hooked tips. *Layer:* licks, small curls torn off the tips, rising. | **Twin flames.** Tongues twist in pairs around one pale core, with deep red flames behind. *Crown:* a fan of five tall flames at the line's far end. *Second wave:* a low row of flames runs the line as the first dies. |
-| **Ice** | **Sharper.** Clear crystals with frost-white tips, some double-pointed. *Layer:* needle frost between the spikes, so the wave is one unbroken ridge. | **A breaking wave.** Spikes curve toward the target. *Crown:* the cluster opens in two tiers like a flower, low in front so the target still shows. *Second wave:* short spikes chase the first. |
-| **Earth** | **Denser.** Rough rocks become square-cut columns with pale sand bands. *Layer:* a skirt of rubble along the wall's foot. | **A rampart.** Columns lock into one stepped wall with pale ore seams. *Crown:* a split slab thrusts up through the middle. *Second wave:* a lower row rises behind the wall. |
-| **Air** | **Stronger.** Swooshes double into paired ribbons with more teal-grey edge. *Layer:* small curls peel off them, carrying more leaves. | **A whirlwind.** More teal-grey again, never more white, so it reads on a bright sky. *Crown:* three stacked spirals, widening upward, where the targets lift. *Second wave:* a thinner gust follows. |
-
-**Each look is its own kit and slot** (§6), named like look I's pieces, so the game swaps a folder and
-adds the new pieces. Fire is first; the others wait until Michael has seen it in the game.
+**One drawing does the work of three.** A look's colours are swapped by script on look I's frames, and a floor
+mark is one drawing in three flat tones (edge, middle, cracks) that the game recolours as it cools. Mock-up:
+`docs/art/pilot/fire-evolutions.gif`. Fire's earlier looks (licks, twin flames, the crown, the second wave) go when
+these land.
 
 ---
 

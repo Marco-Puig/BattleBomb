@@ -229,6 +229,30 @@ def test_tavern_coins_ice_and_fire_look_jobs(tmp_path):
             assert abs(ys.min() - (size[1] - 1 - ys.max())) <= 3, piece + ' is not centred'
 
 
+def test_fire_frames_share_one_scale_and_one_ground_line(tmp_path):
+    def balls(name, cols, rows, frames):
+        # Draws one ball (x and y from its cell's middle, radius) per frame, cuts, and returns the frames as masks.
+        draws = [lambda d, cx, cy, x=x, y=y, r=r: d.ellipse([cx + x - r, cy + y - r, cx + x + r, cy + y + r], fill=ORANGE)
+                 for x, y, r in frames]
+        grid_sheet(tmp_path / ('effects/AI/_raw/%s.png' % name), (1536, 1024), cols, rows, draws)
+        cs.run('effects/' + name, root=str(tmp_path))
+        m = solid(Image.open(tmp_path / ('effects/fire/AI/%s__ai_v1.png' % name)))
+        return [cell for row in np.split(m, rows) for cell in np.split(row, cols, axis=1)]
+
+    # Frame 3 is wider than its cell and starts inside frame 2's; the second row stands higher; frame 6 is 40 px up.
+    drawn = [(0, 130, 90), (-20, 115, 100), (-12, 25, 198), (0, 45, 180), (0, 60, 100), (0, 20, 100), (0, 0, 50), (0, 0, 40)]
+    blast = balls('fire-blast', 4, 2, drawn)
+    scale = (384 - 2 * cs.MARGIN) / 397
+    assert all(abs(len(cols_of(f)) - (2 * r + 1) * scale) <= 2 for f, (_, _, r) in zip(blast, drawn))
+    assert abs(cols_of(blast[2]).min() - cs.MARGIN) <= 1
+    above = [511 - rows_of(f).max() for f in blast]
+    assert all(abs(a - cs.GROUND) <= 1 for a in above[:5]) and abs(above[5] - cs.GROUND - 40 * scale) <= 1
+
+    rush = balls('fire-rush', 2, 4, [(x, 0, 60) for x in (-300, -310, -290, -300, -305, -295, -280, -100)])
+    lefts = [cols_of(f).min() for f in rush]
+    assert len(set(lefts[:6])) == 1 and [x - lefts[0] for x in lefts[6:]] == [20, 200]
+
+
 # --- cut_sheets: the chest and the dummy ---------------------------------------------------------
 
 LID, BOX, WOOD, STRAW = (175, 100, 60, 255), (150, 80, 50, 255), (140, 90, 50, 255), (225, 185, 70, 255)

@@ -14,14 +14,10 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-12)
 
-**Idle.** Michael (2026-12-12): Fire looks better, but "still looks like a bunch of repeating images". Next is
-whichever comes first:
-- **The fire burst and rush** (GPT steps 59–60, EFFECTS §1). Review against the prompts, then teach
-  `cut_sheets.py` to cut frames by the grid at one scale, and play them at 15 a second before handing over.
-- **Michael's yes on that fire moving in the game:** write looks II and III's bursts the same way, then Ice,
-  Earth and Air's prompts from EFFECTS "Evolutions". No prompts before that yes.
-  - **Give the Builder each crown's height as well as its width.** An effect layer's height is in world units
-    and doesn't follow its size (`CastFxBuilder`), so Fire's crown first came out squashed.
+**Idle until the usage limit resets.** The fire burst and rush are cut (`cut_sheets.py`, `place_frames`), checked
+moving and committed. Next is whichever comes first:
+- **Michael's yes on the evolutions** (EFFECTS "Evolutions", `docs/art/pilot/fire-evolutions.gif`): a script that
+  swaps the fire frames' colours for looks II and III, and one floor-mark prompt. Then Ice, Earth and Air.
 - **Michael's barkeep fix** (GPT step 61; Next steps 1).
 
 ## The rules of this lane
@@ -39,7 +35,7 @@ whichever comes first:
 
 ## Waiting on
 
-- **Michael:** GPT steps 59–61.
+- **Michael:** GPT step 61.
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and

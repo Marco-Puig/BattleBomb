@@ -3,6 +3,7 @@
 #   python ArtSource/cut_sheets.py            cut every sheet whose raw file exists
 #   python ArtSource/cut_sheets.py effects    only the jobs whose name starts with "effects"
 # The chest and the dummy are cut into pieces that line up on one shared canvas (place_chest, place_dummy).
+# An effect drawn as frames stays one sheet, its frames lined up in their cells (place_frames).
 import os
 import sys
 
@@ -184,6 +185,7 @@ def cut(sheet, cols, rows, names, rects=None, gaps=False):
         crop = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
         crop[~keep[ys.min():ys.max() + 1, xs.min():xs.max() + 1]] = 0
         pieces[name] = Image.fromarray(crop)
+        pieces[name].info['at'] = int(xs.min()), int(ys.min())
     return pieces, warnings
 
 
@@ -454,8 +456,41 @@ def place_dummy(sheet, root=ROOT):
     return {'pivot': pivot, 'stand_iou': stand_iou, 'body_iou': body_iou, 'scale': s}
 
 
+# Effects drawn as the frames of one life: (columns, rows, how many frames stand on the ground before the
+# rest lift off it, how many line up on their left ends).
+FRAMES = {'fire-blast': (4, 2, 5, 0), 'fire-rush': (2, 4, 8, 6)}
+GROUND, MARGIN = 16, 12
+
+
+def place_frames(sheet, root=ROOT):
+    # Every frame gets the same scale and the same ground line, GROUND px above its cell's bottom edge. The
+    # frames keep their places left to right, and their whole span is centred in the cell.
+    name = os.path.splitext(os.path.basename(sheet))[0]
+    cols, rows, standing, lined = FRAMES[name]
+    pieces, warnings = cut(sheet, cols, rows, range(cols * rows))
+    grid = Image.new('RGBA', Image.open(sheet).size)
+    cw, ch = grid.width // cols, grid.height // rows
+    frames = []
+    for n, piece in pieces.items():
+        x, y = piece.info['at'][0] - n % cols * cw, piece.info['at'][1] - n // cols * ch
+        x0, y0, x1, y1 = Image.fromarray(mask(piece)).getbbox()
+        x = frames[0][2] - x0 if 0 < n < lined else x
+        ground = y + y1 if n < standing else ground
+        frames.append((x, y - ground, x + x0, x + x1, ground - y - y0))
+    xs, ys, lefts, rights, heights = zip(*frames)
+    middle, wide = (min(lefts) + max(rights)) / 2, max(rights) - min(lefts)
+    s = min(1, (cw - 2 * MARGIN) / wide, (ch - GROUND - MARGIN) / max(heights))
+    for n, x, y in zip(pieces, xs, ys):
+        put(grid, scaled(pieces[n], s), (n % cols + 0.5) * cw + (x - middle) * s, (n // cols + 1) * ch - GROUND + y * s)
+    save_set(root, 'effects/%s/AI/{}__ai_v1.png' % name.rsplit('-', 1)[0], {name: grid})
+    print('effects/%-10s scale %.3f, ground %d px up, first left end %d px in, widest %d px, tallest %d px%s' % (
+        name, s, GROUND, cw / 2 + (lefts[0] - middle) * s, max(np.subtract(rights, lefts)) * s, max(heights) * s,
+        ''.join('\n   ! ' + w for w in warnings)))
+
+
 PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
           ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
+PLACED += [('effects/' + name, 'effects/AI/_raw/%s.png' % name, place_frames) for name in FRAMES]
 
 
 def place_weapons(sheet, cols, names, root=ROOT):

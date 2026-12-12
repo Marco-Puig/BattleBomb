@@ -115,7 +115,7 @@ The grounded shadow is the game's only depth cue, so nothing in the play band ma
 1. **The play-band floor is light and even.** In a greyscale screenshot it sits between **55% and
    85% brightness**, and its texture detail stays within about **±10%** of that.
 2. **In the play band, only outlines and grounded shadows are darker than 45%.** There are no
-   dark patches, holes, decals, or painted shadows.
+   dark patches, holes, decals, or painted shadows. A spell's floor mark keeps EFFECTS' rules instead.
 3. **Scenery shadows stay out of the play band, or stay soft and faint there.** A character's
    hard-edged shadow must be the only hard-edged shadow a player stands on.
 4. **The check:** take a greyscale screenshot of any stage with two players and a crowd. Every

@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | idle, ready to compact | Nothing planned until Michael has played | Michael: the play session (queue item 1) |
+| Builder | working | Fire drawn alive: the burst and the rush replace the cast's still flames | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle, ready to compact | Nothing until one of the next column's arrives | Michael: GPT steps 59–61 (the fire burst, the fire rush, the barkeep fix) |
+| Art | idle, out of usage for now | Next: Fire's blue looks by script, and the floor-mark prompt | Michael: his yes on the evolutions, and the barkeep fix's file |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -50,13 +50,11 @@ What is waiting on Michael, in priority order.
      none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
      find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **Three images to generate: steps 59–61 of `ArtSource/GPT_PROMPTS.md`.** Fire looks better, but "still looks
-   like a bunch of repeating images" (2026-12-12), so its burst and ground rush are now drawn at eight moments
-   each, then the barkeep fix. After the fire sheets: Art cuts them, the Builder plays them in look I, Michael
-   judges it moving, then looks II and III, then the other elements.
-3. **Spell evolutions (D63):** are Shiny and Legendary the right ranks for looks II and III (`_from` on each
-   prefab, and the `Save` lines in `CastFxBuilder.Rebuild`)? On the test stages' loot numbers both arrive in the
-   first chapter.
+2. **The barkeep fix's original file:** saved from ChatGPT as `ArtSource/_raw/barkeep-a-fix.png`. The edit is
+   right, but the copy pasted in chat lost its transparency.
+3. **Spell evolutions (D63, `docs/art/EFFECTS.md` "Evolutions"):** a yes on Fire's three looks and the other
+   elements' rows. Are Shiny and Legendary the right ranks (`_from` on each prefab, and the `Save` lines in
+   `CastFxBuilder.Rebuild`)? On the test stages' loot numbers both arrive in the first chapter.
 4. **Sound.**
    - Pick a sound-effect library; downloads need your word.
    - Licensed audio against the public repo (`docs/art/AUDIO.md` §1): most licences forbid

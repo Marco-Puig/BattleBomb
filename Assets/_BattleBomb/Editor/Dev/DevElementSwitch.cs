@@ -1,0 +1,143 @@
+using System.Reflection;
+using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
+using BattleBomb.Gameplay.Session;
+using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Platform;
+using UnityEditor;
+using UnityEngine;
+
+namespace BattleBomb.Editor.Dev
+{
+    /// <summary>
+    /// Dev only, in play mode: puts one of this machine's players in another element, so every element's cast can be
+    /// seen live with the roster's one character. The save files a character under its element, so from the first
+    /// switch until play mode ends the run saves to a copy in memory and nothing reaches the real store. A guest draws
+    /// what its host sends, so on a guest every item is off; an online host's guest still sees the host's own element.
+    /// </summary>
+    internal static class DevElementSwitch
+    {
+        private const string Menu = "BattleBomb/Dev/Element/";
+
+        private static readonly MethodInfo SetDefinition =
+            typeof(CharacterActor).GetMethod("SetDefinition", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static ISaveStore _held;
+
+        [MenuItem(Menu + "Player 1/Fire")]
+        private static void OneFire() => Wear(0, "Fire");
+
+        [MenuItem(Menu + "Player 1/Ice")]
+        private static void OneIce() => Wear(0, "Ice");
+
+        [MenuItem(Menu + "Player 1/Earth")]
+        private static void OneEarth() => Wear(0, "Earth");
+
+        [MenuItem(Menu + "Player 1/Air")]
+        private static void OneAir() => Wear(0, "Air");
+
+        [MenuItem(Menu + "Player 2/Fire")]
+        private static void TwoFire() => Wear(1, "Fire");
+
+        [MenuItem(Menu + "Player 2/Ice")]
+        private static void TwoIce() => Wear(1, "Ice");
+
+        [MenuItem(Menu + "Player 2/Earth")]
+        private static void TwoEarth() => Wear(1, "Earth");
+
+        [MenuItem(Menu + "Player 2/Air")]
+        private static void TwoAir() => Wear(1, "Air");
+
+        [MenuItem(Menu + "Player 1/Fire", true)]
+        [MenuItem(Menu + "Player 1/Ice", true)]
+        [MenuItem(Menu + "Player 1/Earth", true)]
+        [MenuItem(Menu + "Player 1/Air", true)]
+        private static bool OneCanSwitch() => Local(0) != null;
+
+        [MenuItem(Menu + "Player 2/Fire", true)]
+        [MenuItem(Menu + "Player 2/Ice", true)]
+        [MenuItem(Menu + "Player 2/Earth", true)]
+        [MenuItem(Menu + "Player 2/Air", true)]
+        private static bool TwoCanSwitch() => Local(1) != null;
+
+        private static void Wear(int seat, string element)
+        {
+            CharacterActor player = Local(seat);
+            ElementDefinition wanted = Element(element);
+            if (player == null || wanted == null)
+            {
+                return;
+            }
+
+            HoldTheSave();
+            var worn = (CharacterDefinition)new SerializedObject(player).FindProperty("_definition").objectReferenceValue;
+            CharacterDefinition copy = Object.Instantiate(worn);
+            var serialized = new SerializedObject(copy);
+            serialized.FindProperty("_element").objectReferenceValue = wanted;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            SetDefinition.Invoke(player, new object[] { copy });
+            Debug.Log($"Dev: Player {seat + 1} now casts {wanted.DisplayName}. Until play mode ends, this run saves to memory only.");
+        }
+
+        private static CharacterActor Local(int seat)
+        {
+            if (!EditorApplication.isPlaying)
+            {
+                return null;
+            }
+
+            foreach (SimulationDriver driver in Object.FindObjectsByType<SimulationDriver>(FindObjectsInactive.Exclude))
+            {
+                if (driver.IsReplica)
+                {
+                    continue;
+                }
+
+                foreach (CharacterActor player in driver.Characters.Ordered)
+                {
+                    if (player.PlayerId.Value == seat && driver.Players.IsLocal(player.PlayerId))
+                    {
+                        return player;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static ElementDefinition Element(string name)
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(ElementDefinition)))
+            {
+                var candidate = AssetDatabase.LoadAssetAtPath<ElementDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (candidate != null && candidate.name == name)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
+        private static void HoldTheSave()
+        {
+            GameSession session = GameSession.Find();
+            if (session == null || session.Store == null || session.Store == _held)
+            {
+                return;
+            }
+
+            var held = new MemorySaveStore();
+            foreach (string name in session.Store.Names())
+            {
+                if (session.Store.TryRead(name, out string text))
+                {
+                    held.Write(name, text);
+                }
+            }
+
+            session.Store = held;
+            _held = held;
+        }
+    }
+}

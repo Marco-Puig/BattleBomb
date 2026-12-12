@@ -230,6 +230,31 @@ namespace BattleBomb.Tests.PlayMode
                 $"The guest's fire line ends {furthest - released:F2} out; the host's hits to {FireLine.ReachX:F2}.");
         }
 
+        /// <summary>A guest draws what the host sends, so the dev element switch does nothing to either of its players.</summary>
+        [UnityTest]
+        public IEnumerator On_a_guest_the_dev_element_switch_does_nothing()
+        {
+#if UNITY_EDITOR
+            for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count < 2; guard++)
+            {
+                yield return null;
+            }
+
+            Assert.That(_driver.IsReplica, Is.True, "This machine is not a guest.");
+            IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
+            Assert.That(players.Count, Is.EqualTo(2), "The guest never drew both players.");
+            ElementId one = players[0].Element;
+            ElementId two = players[1].Element;
+            UnityEditor.EditorApplication.ExecuteMenuItem("BattleBomb/Dev/Element/Player 1/Earth");
+            UnityEditor.EditorApplication.ExecuteMenuItem("BattleBomb/Dev/Element/Player 2/Earth");
+            Assert.That(players[0].Element, Is.EqualTo(one), "The dev switch changed the guest's picture of Player 1.");
+            Assert.That(players[1].Element, Is.EqualTo(two), "The dev switch changed the guest's own player.");
+#else
+            Assert.Ignore("The dev element switch is an editor menu.");
+            yield break;
+#endif
+        }
+
         /// <summary>The same recorded cast, with the guest's Player 1 wearing Earth: the guest raises the wall from
         /// where the host released it out to the reach the host's cast carried.</summary>
         [UnityTest]

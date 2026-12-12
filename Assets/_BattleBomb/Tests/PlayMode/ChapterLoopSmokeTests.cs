@@ -99,6 +99,7 @@ namespace BattleBomb.Tests.PlayMode
 
         private GameSession _session;
         private MemorySaveStore _store;
+        private const string DevElement = "BattleBomb/Dev/Element/";
         private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _player;
@@ -200,6 +201,50 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(load.Save.Story.ResumeStageIndex, Is.Zero);
             Assert.That(load.Save.Story.ResumeCheckpointArena, Is.Zero,
                 "The save must name the room just entered, or Continue lands somewhere else (D49).");
+        }
+
+        /// <summary>
+        /// The dev element switch (an editor menu, BattleBomb/Dev/Element) is how each element's cast is seen live with
+        /// the roster's one character. It changes the one player it names, and nothing it does reaches the save: the save
+        /// files a character under its element, so a Fire hero saved while wearing Earth would be a new Earth hero on disk.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_dev_switch_changes_one_players_cast_and_never_reaches_the_save()
+        {
+#if UNITY_EDITOR
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            SaveService saves = Object.FindAnyObjectByType<SaveService>();
+            saves.SaveNow();
+            string before = Blob();
+            Assert.That(before, Is.Not.Null.And.Not.Empty, "The launch wrote nothing to compare the switch against.");
+            ElementId worn = _player.Element;
+
+            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem(DevElement + "Player 1/Earth"), Is.True,
+                "There is no dev switch that puts Player 1 in Earth.");
+            Assert.That(_player.Element.Value, Is.EqualTo(3), "The dev switch did not put Player 1 in Earth.");
+            Assert.That(_partner.Element, Is.EqualTo(worn), "Switching Player 1 changed Player 2 as well.");
+
+            var wall = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.RockWallFx>();
+            Assert.That(wall, Is.Not.Null, "The machine has nothing to draw Earth's wall with.");
+            ParticleSystem rocks = wall.transform.Find("Rocks").GetComponent<ParticleSystem>();
+            yield return Press(CommandButtons.Magic);
+            yield return Until(() => rocks.particleCount > 0, "Player 1 cast after the switch and no earth wall rose");
+
+            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem(DevElement + "Player 2/Ice"), Is.True,
+                "There is no dev switch that puts Player 2 in Ice.");
+            Assert.That(_partner.Element.Value, Is.EqualTo(2), "The dev switch did not put Player 2 in Ice.");
+            Assert.That(_player.Element.Value, Is.EqualTo(3), "Switching Player 2 changed Player 1 as well.");
+
+            saves.SaveNow();
+            Assert.That(Blob(), Is.EqualTo(before),
+                "A save after the dev switch reached the store, filing a Fire hero as an Earth one.");
+
+            UnityEditor.EditorApplication.ExecuteMenuItem(DevElement + "Player 1/Fire");
+            Assert.That(_player.Element, Is.EqualTo(worn), "Player 1 could not be switched back.");
+#else
+            Assert.Ignore("The dev element switch is an editor menu.");
+            yield break;
+#endif
         }
 
         // ── The airlock ──────────────────────────────────────────────────────────────

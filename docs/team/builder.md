@@ -188,7 +188,19 @@ DONE's paths, red-first, two players, tavern shots at the game camera:
     the_host_cast_it (shown to bite: with Ice worn it fails "never raised", 0 pieces). MakeIce became Wear(player, element), internal.
     Frames docs/art/pilot/p5-earth-01..08 (0.00-0.80 s) and p5-earth-sheet; backup drafts/overnight-2026-12-04/P5-earth.
     Michael cannot play Earth live: the roster's one character is Fire, and no dev switch exists. EditMode 914/914, PlayMode 156/156.
-    **Earth DONE sent** (41 paths). Next: Air, after COMMITTED.
+    **Earth COMMITTED (2344ca0).** Orchestrator: rule 5's flash and shake stay off casts unless Michael asks.
+  - **The dev element switch (orchestrator, before Air):** Editor-only menu BattleBomb/Dev/Element/Player 1|2/Fire|Ice|Earth|Air
+    (Editor/Dev/DevElementSwitch.cs), enabled in play mode for a player this machine drives: never on a guest, and an online
+    host's remote Player 2 is off. It wears the element the way the tests' Wear does: a copy of the player's definition with
+    the element set through SerializedObject, applied through the internal SetDefinition by reflection (refills health and
+    mana). The save files a character under its element (SaveService keys CharacterState by actor.Element), so the first
+    switch moves GameSession.Store to a MemorySaveStore seeded from the real one, and nothing reaches disk until play mode
+    ends. An online host's guest keeps drawing the host's own element (the switch is not sent). Red-first: ChapterLoopSmokeTests
+    .The_dev_switch_changes_one_players_cast_and_never_reaches_the_save (couch of two: P1 Earth raises the wall, P2 Ice leaves P1
+    alone, the store's file is byte-identical after a save, P1 back to Fire) and GuestReplicaSmokeTests.On_a_guest_the_dev_
+    element_switch_does_nothing; red "no menu named ...". Both shown to bite: without the hold the file gains _elementId 3,
+    without the guest skip the guest's own player turns Earth. EditMode 914/914, PlayMode 158/158. Backup
+    drafts/overnight-2026-12-04/P5-dev-switch. **DONE sent.** Next: Air, plan in scratchpad p5/air-plan.md.
 On reset: read CLAUDE.md, PROTOCOL.md, BOARD.md, this file, then resume the queue above.
 *(History below this line is the night's working notes, kept for reference.)*
 - **N4b is drafted** (`...\drafts\N4b\apply_n4b.py`, APPLY.md §N4b): the barkeep's 19 parts on the template body,

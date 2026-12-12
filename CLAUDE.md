@@ -65,6 +65,61 @@ reference Gameplay, the design is inverted.
    run — `NullPlatformServices` is the default.
 7. **`[SerializeField] private`, never public fields.** No singletons holding mutable game state.
 
+---
+
+## Lean codebase: a standing rule, equal in weight to making features work
+
+Michael, 2026-12-11. The concern is duplication more than line counts: a new function written when
+a nearly identical one already exists.
+
+**Before writing**
+1. **Reuse before writing.** Before adding a function, type, component, shader, state or helper,
+   search for one that does nearly that job and report it (file:line). If one exists, extend it.
+   If two near-duplicates exist, merge them in this change.
+2. **Part 0 for any change over ~50 lines:** what exists that it touches, what it reuses, what it
+   deletes, and the expected net lines per folder. Then build.
+
+**While writing**
+3. **A fix or refactor replaces the old version.** Delete the old code and everything that selects
+   it (flags, fallbacks, shims, compatibility paths). Never keep both.
+4. **Nothing kept "in case".** Git keeps history: no archives, no backup copies, no commented-out
+   code, no unused parameters or options.
+5. **Delete code nothing uses,** with its tests, without asking. (A locked decision's feature whose
+   UI has not arrived yet is unbuilt, not unused: say so instead of deleting it.)
+6. **One system per job.** Enemies, players, weapons, effects, pickups, stages and screens share
+   their common behaviour through one data-driven implementation, never copies with small edits.
+   A new enemy, weapon or effect is mostly data.
+7. **A fix extends the nearest existing test,** not a new test file. Tests are deleted with the
+   code they cover. A change adds no more test lines than code lines, unless it guards a bug that
+   came back.
+8. **Comments say what the code does,** in a few lines. No history, no plans, no dated notes, no
+   "used to".
+
+**At every landing**
+9. `python scripts/line_budget.py` counts lines per folder in what is being committed, against
+   `scripts/line_budget.json`. A budget rises (`--raise <folder>`) only with a one-line reason in
+   the commit message; when a folder shrinks, `--tighten` lowers it.
+10. `python scripts/find_duplicates.py --staged` fails if a staged function body is identical or
+    nearly identical to one elsewhere. Both run in the orchestrator's pre-commit hook; fix what
+    they flag. With no flag, it lists every pair in the repo. `scripts/find_unused.py` lists code,
+    assets and docs nothing refers to, to be judged before deleting.
+11. Every DONE reports net lines added and removed per folder, and what was reused, merged and
+    deleted.
+
+**Docs**
+12. One file per topic, open work only. No dated logs; a plan is deleted when its work is done.
+    `docs/DECISIONS.md` is not a log: it is the authority, decisions with their reasoning, and it
+    stays. Neither are `docs/art/PROVENANCE.md` and the manifest: they are the AI-art record D55
+    requires.
+
+**Delegating**
+13. Every brief to a subagent or another session includes rules 1–8, names the files it may touch
+    and gives a changed-line limit. Past the limit it stops and reports.
+14. Reviewing delegated work, reject near-duplicates of existing code even when the feature works.
+
+Ask Michael only about product decisions. Deleting, merging and refactoring to meet these rules
+need no permission, as long as the game behaves the same and both test modes pass.
+
 Full detail and the reasoning for each: `docs/ARCHITECTURE.md` §§1–9.
 
 ---
@@ -142,6 +197,8 @@ it. Do not draft placeholder lore to fill the gap; it will only be thrown away.
 
 ## Before considering a change done
 
+- [ ] Did you search for an existing implementation first, and reuse or merge it?
+- [ ] Are `scripts/line_budget.py` and `scripts/find_duplicates.py --staged` clean?
 - [ ] Could this logic live in Core? Does it?
 - [ ] Does Core still avoid everything in rule 1?
 - [ ] Does any new code read input directly, or find players by tag?

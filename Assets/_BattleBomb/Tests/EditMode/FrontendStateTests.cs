@@ -69,7 +69,7 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Back_unreadies_then_leaves_then_returns_to_the_title()
+        public void Back_unreadies_then_leaves()
         {
             var state = new FrontendState(4, false);
             state.Confirm(0);
@@ -80,9 +80,6 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(state.IsReady(1), Is.False);
             state.Back(1);
             Assert.That(state.IsJoined(1), Is.False, "A second back leaves the couch.");
-
-            state.Back(0);
-            Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Title));
         }
 
         [Test]

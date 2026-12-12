@@ -5,7 +5,6 @@ using BattleBomb.Gameplay.Simulation;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace BattleBomb.Tests.PlayMode
@@ -51,8 +50,7 @@ namespace BattleBomb.Tests.PlayMode
                 flow.State.Confirm(0);
             }
 
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "The launch never reached the machine");
+            yield return Launch(flow);
             yield return null;
             yield return null;
         }

@@ -7,7 +7,10 @@ using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.Platform;
+using BattleBomb.Platform.Net;
+using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,12 +19,15 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
-    /// What the smoke suites share: the front door, the waits, the walk onto a spot, and leaving nothing behind for
-    /// the next case. Waits count <see cref="SimulationDriver.Frame"/> rather than render frames, because a test
-    /// renders far faster than the simulation steps and a press shorter than a step is never sampled.
+    /// What the smoke suites share: the front door, the launch, a script in a player's hands, the waits, the walk onto a
+    /// spot, and leaving nothing behind for the next case. Waits count <see cref="SimulationDriver.Frame"/> rather than
+    /// render frames, because a test renders far faster than the simulation steps and a press shorter than a step is never
+    /// sampled.
     /// </summary>
     public abstract class SmokeFixture
     {
+        protected const string MachineScene = "Gameplay";
+
         /// <summary>The tavern's people who cheer a sale: the barkeep and his two patrons.</summary>
         protected const int TavernFolk = 3;
 
@@ -35,6 +41,10 @@ namespace BattleBomb.Tests.PlayMode
         protected const int FrameCeiling = 30000;
 
         protected SimulationDriver _driver;
+        protected StageRunner _runner;
+        protected CharacterActor _host;
+        protected CharacterActor _guestBody;
+        private protected ScriptedCommandSource _hostInput;
         protected MemorySaveStore _store;
 
         [UnityTearDown]
@@ -79,6 +89,75 @@ namespace BattleBomb.Tests.PlayMode
             yield return null;
             yield return null;
             DisableDevices();
+        }
+
+        /// <summary>A host listening over the loopback, and the side its guest joins from.</summary>
+        protected static NetSession HostOverLoopback(out LoopbackTransport guestSide)
+        {
+            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out guestSide);
+            NetSession net = NetSession.FindOrCreate();
+            net.Host(hostSide);
+            return net;
+        }
+
+        protected static IEnumerator Launch(FrontendFlow flow)
+        {
+            flow.State.Launch(flow.Selection.CanLaunch);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == MachineScene, "the machine never loaded");
+        }
+
+        /// <summary>Finds the loaded machine, quiets its arena and waits for its stage.</summary>
+        protected IEnumerator TakeTheMachine()
+        {
+            _driver = Object.FindAnyObjectByType<SimulationDriver>();
+            _runner = Object.FindAnyObjectByType<StageRunner>();
+            Assert.That(_driver, Is.Not.Null, "The machine has no SimulationDriver.");
+            Assert.That(_runner, Is.Not.Null, "The machine has no StageRunner.");
+            QuietTheArena();
+            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
+        }
+
+        /// <summary>Launches a host from its front door, its guest already ready if it has one, and takes its hands.</summary>
+        protected IEnumerator LaunchTheHost(int players)
+        {
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => players == 1 || flow.State.IsReady(1), "the guest never readied in the lobby");
+            flow.State.Confirm(0);
+            flow.State.Confirm(0);
+            yield return Launch(flow);
+            yield return null;
+            yield return null;
+            yield return TakeTheMachine();
+            yield return UntilFrames(() => _driver.Frame > 5, "the run never started, or the host is still waiting for its guest");
+
+            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
+            Assert.That(actors.Count, Is.EqualTo(players), "A guest wakes the second seat and nobody else does (D59).");
+            _host = actors[0];
+            _guestBody = players > 1 ? actors[1] : null;
+            DisableDevices();
+            _hostInput = Drive(_host);
+        }
+
+        /// <summary>No enemy stands or spawns, so a stray grunt cannot turn a wiring check red. The run still announces its
+        /// waves and counts them cleared, so every gate opens on schedule (D48).</summary>
+        protected void QuietTheArena()
+        {
+            _runner.SpawnsEnabled = false;
+            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
+            {
+                Object.Destroy(enemy.gameObject);
+            }
+        }
+
+        /// <summary>Puts a script in a player's hands: the same <see cref="IPlayerCommandSource"/> a device is (rule 3), so
+        /// what it presses goes through the real command pipe.</summary>
+        private protected ScriptedCommandSource Drive(CharacterActor actor)
+        {
+            _driver.Players.Unregister(actor.PlayerId);
+            var source = actor.gameObject.AddComponent<ScriptedCommandSource>();
+            source.Bind(actor.PlayerId.Value);
+            _driver.Players.Register(source);
+            return source;
         }
 
         protected static void DisableDevices()

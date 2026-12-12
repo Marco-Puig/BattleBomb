@@ -6,7 +6,6 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using NUnit.Framework;
@@ -27,18 +26,16 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public sealed class SameStepRemovalSmokeTests : SmokeFixture
     {
-        private const string SceneName = "Gameplay";
         private const float FiveStepsAFrame = 5f / 60f;
 
         private readonly List<ScriptedCommandSource> _inputs = new List<ScriptedCommandSource>();
         private readonly List<string> _violations = new List<string>();
-        private StageRunner _runner;
         private CharacterActor _player;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
-            yield return Load(SceneName);
+            yield return Load(MachineScene);
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             _runner = Object.FindAnyObjectByType<StageRunner>();
             Assert.That(_driver, Is.Not.Null, "The gameplay scene has no SimulationDriver.");
@@ -48,11 +45,7 @@ namespace BattleBomb.Tests.PlayMode
             _violations.Clear();
             foreach (CharacterActor actor in _driver.Characters.Ordered)
             {
-                _driver.Players.Unregister(actor.PlayerId);
-                var input = actor.gameObject.AddComponent<ScriptedCommandSource>();
-                input.Bind(actor.PlayerId.Value);
-                _driver.Players.Register(input);
-                _inputs.Add(input);
+                _inputs.Add(Drive(actor));
             }
 
             _player = _driver.Characters.Ordered[0];
@@ -237,12 +230,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_left_stages_dummies_are_gone_from_the_step_it_is_left()
         {
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
+            QuietTheArena();
             Scene left = default;
             bool handedOver = false;
             int dummiesLeft = 0;
@@ -294,12 +282,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_left_stage_is_drawn_until_the_camera_has_passed_it()
         {
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
+            QuietTheArena();
             Scene left = default;
             Bounds drawn = default;
             System.Action<int> onCompleted = stage =>

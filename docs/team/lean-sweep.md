@@ -1,7 +1,7 @@
 # The one-time lean sweep
 
 Michael's lean rule (CLAUDE.md, "Lean codebase") asks for one sweep of the existing code. The
-inventory is mechanical: `python scripts/find_duplicates.py` (19 pairs left after batch 1) and
+inventory is mechanical: `python scripts/find_duplicates.py` (16 pairs left after batch 1b) and
 `python scripts/find_unused.py`. Judge only what they flag, plus rule 6's one known structural case.
 Each batch is its own DONE:
 - both test modes green and a short smoke run;
@@ -9,14 +9,7 @@ Each batch is its own DONE:
 - lines before and after per folder;
 - the list of merges and deletions.
 
-Behaviour must not change. Each batch's limit is changed lines; past it, stop and report.
-
-**Batch 1b: the test setup that is still repeated** (limit 400 changed lines; after the tavern).
-- The body-takeover block (about 9 places; `ChapterLoopSmokeTests.Drive` does it), the arena-quieting
-  block (about 7), and the host-with-a-guest launch in OnlineHost, OnlineMenu and OnlineJoin each move
-  into `SmokeFixture`.
-- Still flagged: LootLoop's two `Counted`, LootTests' two `Find…State`, and one pair each in
-  FrontendStateTests and SeatInputTests.
+Behaviour must not change. Each batch's limit is added lines; past it, stop and report.
 
 **Batch 2: runtime duplicates** (limit 400). Each pair below is judged and then merged, or left with
 a one-line reason:
@@ -26,6 +19,8 @@ a one-line reason:
 - `HitRecord` (Core) against `HitEvent` (Gameplay): one struct or two?
 - `LootHud`/`ReviveHud` `OnEnable` and `DrawLine`/`DrawLabel`;
 - `JunkBar`/`RackRow` `PinRight`, and `ItemCell.Inset`/`UiBuild.Stretch`;
+- `Online_the_hosts_menu_stands_the_host_still_and_the_world_runs_on` passes with the host's controls
+  disconnected: close the menu with the stick still held and check that the host walks (about 5 lines);
 - the driver hook-ups repeated in `ImpactFx`/`SpikeWaveFx`, `HeroPuppet`/`HitFlash`/`EnemyVisual`
   and `ProjectileVisuals`/`PlayerHealthBars`.
 

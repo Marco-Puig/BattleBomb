@@ -8,10 +8,8 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Core.Stats;
-using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Net;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
@@ -561,22 +559,7 @@ namespace BattleBomb.Tests.PlayMode
         private ScriptedCommandSource TakeTheGuestsHands()
         {
             DisableDevices();
-
-            CharacterActor own = null;
-            foreach (CharacterActor actor in _driver.Characters.Ordered)
-            {
-                if (actor.PlayerId.Value == 1)
-                {
-                    own = actor;
-                }
-            }
-
-            Assert.That(own, Is.Not.Null);
-            _driver.Players.Unregister(own.PlayerId);
-            var hands = own.gameObject.AddComponent<ScriptedCommandSource>();
-            hands.Bind(1);
-            _driver.Players.Register(hands);
-            return hands;
+            return Drive(_driver.Characters.Ordered[1]);
         }
 
         private static ItemInstance Knife() => new ItemInstance(

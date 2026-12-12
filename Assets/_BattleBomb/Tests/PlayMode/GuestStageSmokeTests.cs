@@ -36,7 +36,6 @@ namespace BattleBomb.Tests.PlayMode
         private List<(int Frame, byte[] Payload)> _recording;
         private PlaybackTransport _playback;
         private NetGuest _guest;
-        private StageRunner _runner;
         private TrainingDummy _dummy;
         private Vector3 _dummyAt;
 

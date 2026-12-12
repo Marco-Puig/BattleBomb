@@ -10,12 +10,9 @@ using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
-using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
-using BattleBomb.Platform;
 using BattleBomb.UI.Chest;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -83,13 +80,11 @@ namespace BattleBomb.Tests.PlayMode
 
         private const string SaveName = "smoke";
         private const string FrontendScene = "Frontend";
-        private const string MachineScene = "Gameplay";
         private const string StageOneScene = "FixtureStage1";
         private const string StageTwoScene = "FixtureStage2";
 
         private GameSession _session;
         private const string DevElement = "BattleBomb/Dev/Element/";
-        private StageRunner _runner;
         private CharacterActor _player;
         private PlayerInventory _bag;
         private ScriptedCommandSource _input;
@@ -1275,29 +1270,10 @@ namespace BattleBomb.Tests.PlayMode
                 $"Readying all {players} player(s) did not reach chapter select.");
             Assert.That(flow.Selection.CanLaunch, Is.True,
                 "The fixture chapter on the first tier must be launchable, or nothing can be played.");
-            flow.State.Launch(flow.Selection.CanLaunch);
-
-            yield return UntilFrames(
-                () => SceneManager.GetActiveScene().name == MachineScene, "the machine never loaded");
+            yield return Launch(flow);
             yield return null;
             yield return null;
-
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            _runner = Object.FindAnyObjectByType<StageRunner>();
-            Assert.That(_driver, Is.Not.Null, "The machine has no SimulationDriver.");
-            Assert.That(_runner, Is.Not.Null, "The machine has no StageRunner.");
-
-            // A quiet chapter, for the same reason the M6 suite runs one: this is a wiring
-            // tripwire, not a fight. An encounter underneath it would stagger the player mid-press
-            // and make a stray grunt and a genuine break the same red. With spawns off the run
-            // still announces its waves and counts them cleared, so every gate opens on schedule.
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
-            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage's geometry never streamed in");
+            yield return TakeTheMachine();
 
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             Assert.That(actors.Count, Is.EqualTo(players),
@@ -1320,20 +1296,6 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return null;
-        }
-
-        /// <summary>
-        /// Takes one player's device out of the loop and binds a scripted source in its place —
-        /// the same <c>IPlayerCommandSource</c> the device implements (rule 3), so every walk
-        /// below goes through the real command pipe rather than around it.
-        /// </summary>
-        private ScriptedCommandSource Drive(CharacterActor actor)
-        {
-            _driver.Players.Unregister(actor.PlayerId);
-            var source = actor.gameObject.AddComponent<ScriptedCommandSource>();
-            source.Bind(actor.PlayerId.Value);
-            _driver.Players.Register(source);
-            return source;
         }
 
         /// <summary>Waits out an arena, then walks into the checkpoint room past it.</summary>

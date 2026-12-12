@@ -5,10 +5,10 @@
   "UI": 8212,
   "Platform": 946,
   "Editor": 2263,
-  "Tests/EditMode": 16285,
-  "Tests/PlayMode": 8804,
+  "Tests/EditMode": 16265,
+  "Tests/PlayMode": 8578,
   "ArtSource": 2661,
   "design": 1164,
-  "docs": 15744,
+  "docs": 15738,
   "scripts": 307
 }

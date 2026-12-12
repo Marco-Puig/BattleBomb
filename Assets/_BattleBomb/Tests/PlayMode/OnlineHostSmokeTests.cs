@@ -15,13 +15,11 @@ using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
-using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using BattleBomb.UI.Chest;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace BattleBomb.Tests.PlayMode
@@ -34,13 +32,8 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public sealed class OnlineHostSmokeTests : SmokeFixture
     {
-        private const string MachineScene = "Gameplay";
         private const int KnifeDefinitionId = 7;
 
-        private StageRunner _runner;
-        private CharacterActor _host;
-        private CharacterActor _guestBody;
-        private ScriptedCommandSource _hostInput;
         private HeadlessGuest _guest;
 
         [UnitySetUp]
@@ -48,45 +41,10 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return OpenFrontDoor("online-smoke");
 
-            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
-            NetSession net = NetSession.FindOrCreate();
-            net.Host(hostSide);
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
             yield return UntilFrames(() => net.IsConnected && _guest.IsWelcomed, "the handshake never finished");
-
-            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
-            flow.State.Confirm(0);
-            flow.State.Confirm(0);
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == MachineScene, "the machine never loaded");
-            yield return null;
-            yield return null;
-
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            _runner = Object.FindAnyObjectByType<StageRunner>();
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
-            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
-            yield return UntilFrames(() => _driver.Frame > 5, "the launch hold never released — the host is still waiting for its guest");
-
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            Assert.That(actors.Count, Is.EqualTo(2), "A connected guest must wake the second seat (D59).");
-            _host = actors[0];
-            _guestBody = actors[1];
-
-            // The host's own devices come out of the loop, as in every smoke suite; the guest's seat
-            // already answers only to the wire.
-            DisableDevices();
-
-            _driver.Players.Unregister(_host.PlayerId);
-            _hostInput = _host.gameObject.AddComponent<ScriptedCommandSource>();
-            _hostInput.Bind(_host.PlayerId.Value);
-            _driver.Players.Register(_hostInput);
+            yield return LaunchTheHost(players: 2);
             yield return null;
         }
 
@@ -1502,9 +1460,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator The_host_holds_its_first_step_until_the_guest_has_loaded()
         {
             yield return OpenFrontDoor("online-hold");
-            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
-            NetSession net = NetSession.FindOrCreate();
-            net.Host(hostSide);
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             HeadlessGuest guest = HeadlessGuest.Join(guestSide);
             guest.AutoReady = false;
             yield return UntilFrames(() => net.IsConnected && guest.IsWelcomed, "the handshake never finished");
@@ -1513,8 +1469,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
             flow.State.Confirm(0);
             flow.State.Confirm(0);
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+            yield return Launch(flow);
 
             var driver = Object.FindAnyObjectByType<SimulationDriver>();
             var runner = Object.FindAnyObjectByType<StageRunner>();

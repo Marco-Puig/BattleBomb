@@ -6,8 +6,6 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
-using BattleBomb.Gameplay.Players;
-using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
 using NUnit.Framework;
@@ -29,10 +27,6 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public sealed class LootLoopSmokeTests : SmokeFixture
     {
-        /// <summary>The real gameplay scene, loaded by name — it is in the build settings, so
-        /// this works in a player too and needs no editor-only API.</summary>
-        private const string SceneName = "Gameplay";
-
         /// <summary>The starter knife — something wearable, so the equip link has a subject.</summary>
         private const int KnifeDefinitionId = 7;
 
@@ -40,7 +34,6 @@ namespace BattleBomb.Tests.PlayMode
         /// once (D57). Opening the chest with it proves the opening press cannot sell anything.</summary>
         private const CommandButtons OpenPress = CommandButtons.Light | CommandButtons.Option;
 
-        private StageRunner _runner;
         private CharacterActor _player;
         private PlayerInventory _bag;
         private readonly ParticleSystem.Particle[] _coin = new ParticleSystem.Particle[128];
@@ -49,9 +42,8 @@ namespace BattleBomb.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
-            yield return Load(SceneName);
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            Assert.That(_driver, Is.Not.Null, "The gameplay scene has no SimulationDriver.");
+            yield return Load(MachineScene);
+            yield return TakeTheMachine();
 
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             Assert.That(actors.Count, Is.GreaterThan(0), "No players registered with the driver.");
@@ -59,27 +51,7 @@ namespace BattleBomb.Tests.PlayMode
             _bag = _player.GetComponent<PlayerInventory>();
             Assert.That(_bag, Is.Not.Null, "Player one has no inventory.");
 
-            // Drive the devices' own interface by hand.
-            _driver.Players.Unregister(_player.PlayerId);
-            _input = _player.gameObject.AddComponent<ScriptedCommandSource>();
-            _input.Bind(_player.PlayerId.Value);
-            _driver.Players.Register(_input);
-
-            // A quiet arena. This suite is a wiring tripwire, not a fight: an encounter running
-            // underneath it would stagger the player mid-press and turn a real failure and a
-            // stray grunt into the same red. With spawns off, the stage run still announces
-            // its waves and counts them cleared, so the gate opens on schedule (D48) and the
-            // chest in the room beyond it is reachable.
-            _runner = Object.FindAnyObjectByType<StageRunner>();
-            Assert.That(_runner, Is.Not.Null, "The gameplay scene has no StageRunner.");
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in
-                Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
-            yield return Until(() => _runner.IsStageLoaded, "the fixture stage never streamed in");
+            _input = Drive(_player);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
         }
 
@@ -172,14 +144,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return WalkTo(chest.Position, "the chest");
             int id = _player.PlayerId.Value;
             int changes = 0;
-            void Counted(int player)
-            {
-                if (player == id)
-                {
-                    changes++;
-                }
-            }
-
+            void Counted(int player) => changes += player == id ? 1 : 0;
             _driver.RackChanged += Counted;
             try
             {
@@ -236,14 +201,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.RackFor(id), Is.EqualTo(before), "The rack changed in the middle of one visit.");
 
             int changes = 0;
-            void Counted(int player)
-            {
-                if (player == id)
-                {
-                    changes++;
-                }
-            }
-
+            void Counted(int player) => changes += player == id ? 1 : 0;
             _driver.RackChanged += Counted;
             _driver.CloseScreen(id);
             _driver.RackChanged -= Counted;
@@ -660,10 +618,7 @@ namespace BattleBomb.Tests.PlayMode
             // Player 2 opens the settings over the couch, then closes them again.
             Assert.That(_driver.Characters.Ordered.Count, Is.GreaterThan(1), "This needs the partner.");
             CharacterActor partner = _driver.Characters.Ordered[1];
-            _driver.Players.Unregister(partner.PlayerId);
-            var partnerInput = partner.gameObject.AddComponent<ScriptedCommandSource>();
-            partnerInput.Bind(partner.PlayerId.Value);
-            _driver.Players.Register(partnerInput);
+            ScriptedCommandSource partnerInput = Drive(partner);
 
             SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
             Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");

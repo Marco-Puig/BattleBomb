@@ -91,7 +91,7 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void Quality_compounds_every_input_and_the_elite_bonus_applies_only_to_elites()
         {
-            DeterministicRandom rng = FindDroppingState(new DeterministicRandom(5u), 20);
+            DeterministicRandom rng = FindState(new DeterministicRandom(5u), 20, dropping: true);
 
             DropRoll.Roll(rng, 20, 1f, 1f, 1f, false, 2f, out DropDecision baseline);
             DropRoll.Roll(rng, 20, 2f, 1f, 1f, false, 2f, out DropDecision progressed);
@@ -112,7 +112,7 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void Nothing_dropped_carries_no_quality()
         {
-            DeterministicRandom rng = FindNonDroppingState(new DeterministicRandom(11u), 0);
+            DeterministicRandom rng = FindState(new DeterministicRandom(11u), 0, dropping: false);
 
             // An ordinary kill: elites are guaranteed drops now (D22), so only a normal enemy
             // can demonstrate the empty-handed case at all.
@@ -139,12 +139,12 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(dropped, Is.InRange(120, 280), "rank 0 pays out near its authored 10%");
         }
 
-        private static DeterministicRandom FindDroppingState(DeterministicRandom rng, int rank)
+        private static DeterministicRandom FindState(DeterministicRandom rng, int rank, bool dropping)
         {
             for (int i = 0; i < 100; i++)
             {
                 DropRoll.Roll(rng, rank, 1f, 1f, 1f, false, 1f, out DropDecision decision);
-                if (decision.Dropped)
+                if (decision.Dropped == dropping)
                 {
                     return rng;
                 }
@@ -152,24 +152,7 @@ namespace BattleBomb.Tests.EditMode
                 rng = rng.Next(out _);
             }
 
-            Assert.Fail("no dropping state found in 100 tries");
-            return rng;
-        }
-
-        private static DeterministicRandom FindNonDroppingState(DeterministicRandom rng, int rank)
-        {
-            for (int i = 0; i < 100; i++)
-            {
-                DropRoll.Roll(rng, rank, 1f, 1f, 1f, false, 1f, out DropDecision decision);
-                if (!decision.Dropped)
-                {
-                    return rng;
-                }
-
-                rng = rng.Next(out _);
-            }
-
-            Assert.Fail("no non-dropping state found in 100 tries");
+            Assert.Fail($"no state with dropped {dropping} found in 100 tries");
             return rng;
         }
     }

@@ -11,7 +11,6 @@ using BattleBomb.Platform.Net;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace BattleBomb.Tests.PlayMode
@@ -107,8 +106,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return OpenFrontDoor("replay-host");
 
-            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
-            NetSession.FindOrCreate().Host(hostSide);
+            HostOverLoopback(out LoopbackTransport guestSide);
             HeadlessGuest guest = HeadlessGuest.Join(guestSide);
             yield return UntilFrames(() => guest.IsWelcomed, "the handshake never finished");
 
@@ -119,8 +117,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
             flow.State.Confirm(0);
             flow.State.Confirm(0);
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+            yield return Launch(flow);
             driver = Object.FindAnyObjectByType<SimulationDriver>();
             DisableDevices();
 

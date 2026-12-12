@@ -8,12 +8,9 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Core.Stats;
-using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Net;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
-using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Platform.Net;
 using BattleBomb.UI.Frontend;
@@ -33,10 +30,6 @@ namespace BattleBomb.Tests.PlayMode
     {
         private const int KnifeDefinitionId = 7;
 
-        private StageRunner _runner;
-        private CharacterActor _host;
-        private CharacterActor _guestBody;
-        private ScriptedCommandSource _hostInput;
         private HeadlessGuest _guest;
         private WorldInteractable _chest;
 
@@ -45,44 +38,12 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return OpenFrontDoor("online-menu-smoke");
 
-            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
-            NetSession net = NetSession.FindOrCreate();
-            net.Host(hostSide);
+            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
             _guest.Bring = GuestSave(GameSession.Find().Roster[0].Element);
             yield return UntilFrames(() => net.IsConnected && _guest.IsWelcomed, "the handshake never finished");
             yield return UntilFrames(() => net.GuestBrought != null, "the guest's pick never reached the host");
-
-            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
-            flow.State.Confirm(0);
-            flow.State.Confirm(0);
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
-            yield return null;
-            yield return null;
-
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            _runner = Object.FindAnyObjectByType<StageRunner>();
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
-            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
-            yield return UntilFrames(() => _driver.Frame > 5, "the launch hold never released");
-
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            Assert.That(actors.Count, Is.EqualTo(2));
-            _host = actors[0];
-            _guestBody = actors[1];
-
-            DisableDevices();
-            _driver.Players.Unregister(_host.PlayerId);
-            _hostInput = _host.gameObject.AddComponent<ScriptedCommandSource>();
-            _hostInput.Bind(_host.PlayerId.Value);
-            _driver.Players.Register(_hostInput);
+            yield return LaunchTheHost(players: 2);
 
             _chest = FirstChest();
             Assert.That(_chest, Is.Not.Null, "The launch stage has no chest.");

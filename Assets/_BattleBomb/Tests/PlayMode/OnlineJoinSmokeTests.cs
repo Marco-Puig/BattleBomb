@@ -17,7 +17,6 @@ using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
-using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using BattleBomb.UI.Combat;
 using BattleBomb.UI.Frontend;
@@ -36,9 +35,6 @@ namespace BattleBomb.Tests.PlayMode
     public sealed class OnlineJoinSmokeTests : SmokeFixture
     {
         private HeadlessGuest _guest;
-        private StageRunner _runner;
-        private CharacterActor _host;
-        private ScriptedCommandSource _hostInput;
 
         [UnitySetUp]
         public IEnumerator OpenTheFrontDoor()
@@ -69,8 +65,7 @@ namespace BattleBomb.Tests.PlayMode
 
             _guest.SendPick(0, true, null);
             yield return UntilFrames(() => flow.State.Screen == FrontendScreen.Chapters, "the guest's ready never moved the host on");
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+            yield return Launch(flow);
 
             yield return UntilFrames(() => _guest.Launch.HasValue, "the guest was never told which run to load");
             Assert.That(_guest.Launch.Value.RosterPicks[1], Is.EqualTo(0), "The launch did not seat the guest's own pick.");
@@ -262,13 +257,7 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return UntilFrames(() => guest.RenderFrame >= Appear + 4, "the picture never reached the guest's arrival");
             Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(2), "The guest never appeared once the host's world had them.");
-            foreach (CharacterActor actor in driver.Characters.Ordered)
-            {
-                if (actor.PlayerId.Value == 1)
-                {
-                    Assert.That(actor.Position.x, Is.EqualTo(3f).Within(0.05f), "The guest appeared somewhere other than where the host put them.");
-                }
-            }
+            Assert.That(driver.Characters.Ordered[1].Position.x, Is.EqualTo(3f).Within(0.05f), "The guest appeared somewhere other than where the host put them.");
 
             Assert.That(guest.WaitingToAppear, Is.False);
         }
@@ -445,8 +434,7 @@ namespace BattleBomb.Tests.PlayMode
             flow.State.Confirm(0);
             flow.State.Confirm(1);
             yield return UntilFrames(() => flow.State.Screen == FrontendScreen.Chapters, "the couch pair never reached the chapters");
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+            yield return Launch(flow);
             yield return null;
             yield return null;
 
@@ -630,8 +618,7 @@ namespace BattleBomb.Tests.PlayMode
             flow.State.Confirm(0);
             flow.State.Confirm(1);
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters));
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+            yield return Launch(flow);
 
             NetSession net = GameSession.Find().Net;
             Assert.That(net == null || net.Role == NetRole.Offline, Is.True, "A couch game opened to friends; it is full (D59).");
@@ -683,31 +670,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>A host with a guest seated in the lobby, launched together (Task 102's front door).</summary>
-        private IEnumerator LaunchTogether()
-        {
-            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
-            flow.State.Confirm(0);
-            flow.State.Confirm(0);
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
-            yield return null;
-            yield return null;
-
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            _runner = Object.FindAnyObjectByType<StageRunner>();
-            _runner.SpawnsEnabled = false;
-            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
-            yield return UntilFrames(() => _driver.Frame > 5, "the launch hold never released");
-            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2));
-
-            _host = _driver.Characters.Ordered[0];
-            DisableDevices();
-            _driver.Players.Unregister(_host.PlayerId);
-            _hostInput = _host.gameObject.AddComponent<ScriptedCommandSource>();
-            _hostInput.Bind(_host.PlayerId.Value);
-            _driver.Players.Register(_hostInput);
-        }
+        private IEnumerator LaunchTogether() => LaunchTheHost(players: 2);
 
         [UnityTest]
         public IEnumerator A_guest_dropped_at_its_own_front_door_keeps_no_reason_for_a_later_return()
@@ -925,35 +888,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(bye, Is.True, "The host was never told the guest left.");
         }
 
-        private IEnumerator LaunchSolo()
-        {
-            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            flow.State.Confirm(0);
-            flow.State.Confirm(0);
-            flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
-            yield return null;
-            yield return null;
-
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            _runner = Object.FindAnyObjectByType<StageRunner>();
-            _runner.SpawnsEnabled = false;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Include))
-            {
-                Object.Destroy(enemy.gameObject);
-            }
-
-            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
-            yield return UntilFrames(() => _driver.Frame > 5, "the run never started");
-            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(1), "A solo launch woke a second player.");
-
-            _host = _driver.Characters.Ordered[0];
-            DisableDevices();
-            _driver.Players.Unregister(_host.PlayerId);
-            _hostInput = _host.gameObject.AddComponent<ScriptedCommandSource>();
-            _hostInput.Bind(_host.PlayerId.Value);
-            _driver.Players.Register(_hostInput);
-        }
+        private IEnumerator LaunchSolo() => LaunchTheHost(players: 1);
 
         private IEnumerator PushHostRight(System.Func<bool> done, string what)
         {
@@ -996,13 +931,5 @@ namespace BattleBomb.Tests.PlayMode
             playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), CombatState.Ready,
             new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
             ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
-
-        private static NetSession HostOverLoopback(out LoopbackTransport guestSide)
-        {
-            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out guestSide);
-            NetSession net = NetSession.FindOrCreate();
-            net.Host(hostSide);
-            return net;
-        }
     }
 }

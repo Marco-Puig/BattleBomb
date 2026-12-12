@@ -11,10 +11,8 @@ using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Net;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
-using BattleBomb.Platform;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -297,16 +295,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_teleport_is_drawn_as_one_never_as_a_slide()
         {
-            CharacterActor one = null;
-            foreach (CharacterActor actor in _driver.Characters.Ordered)
-            {
-                if (actor.PlayerId.Value == 0)
-                {
-                    one = actor;
-                }
-            }
-
-            Assert.That(one, Is.Not.Null);
+            CharacterActor one = _driver.Characters.Ordered[0];
             float widest = 0f;
             void Sample(int frame) => widest = Mathf.Max(widest, Vector3.Distance(one.PreviousPosition, one.Position));
             _driver.Stepped += Sample;
@@ -360,22 +349,8 @@ namespace BattleBomb.Tests.PlayMode
         {
             const CommandButtons South = CommandButtons.Jump | CommandButtons.Confirm;
 
-            CharacterActor own = null;
-            foreach (CharacterActor actor in _driver.Characters.Ordered)
-            {
-                if (actor.PlayerId.Value == GuestOwnPlayerId)
-                {
-                    own = actor;
-                }
-            }
-
-            Assert.That(own, Is.Not.Null, $"Player {GuestOwnPlayerId} — the launch's guest seat — never spawned.");
             DisableDevices();
-
-            _driver.Players.Unregister(own.PlayerId);
-            var source = own.gameObject.AddComponent<ScriptedCommandSource>();
-            source.Bind(own.PlayerId.Value);
-            _driver.Players.Register(source);
+            ScriptedCommandSource source = Drive(_driver.Characters.Ordered[GuestOwnPlayerId]);
 
             yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
 

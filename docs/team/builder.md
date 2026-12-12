@@ -14,23 +14,22 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**T4, a downed player's stars (D64): `DONE` sent,** waiting for `COMMITTED`. Don't touch its paths until then.
-Looking through the sack while down is deferred: build none of it.
+**Sweep batch 1b, the repeated test setup blocks: `DONE` sent,** waiting for `COMMITTED`. Don't touch its paths until then.
+Looking through the sack while down (D64) is deferred: build none of it.
 
 The queue after it, one `DONE` each:
 
-1. **Sweep batch 1b** (`lean-sweep.md`, limit 400): the repeated test setup blocks. Its Part 0 is sent.
-2. **Sweep batches 2, 3 and 4** (`lean-sweep.md`). Batch 4 draws Ice's wave out to the cast's reach, like the
+1. **Sweep batches 2, 3 and 4** (`lean-sweep.md`). Batch 4 draws Ice's wave out to the cast's reach, like the
    other three. Its Part 0 is approved, and its limit and rulings are in `lean-sweep.md`. Two `DONE`s: 4a is the builder alone, with the four prefabs compared before and after; 4b is
    the one `SignatureFx`. Record every element's casts with today's code before 4b replaces it, Ice's also from
    the air, turned or hit mid-cast, and cast by both players at once. Check first whether Unity's sub-emitters
    can start a piece's pebbles or shards as it rises and breaks; every layer field must be used by one of
    today's 36 layers; `ProjectileVisuals` still hides a bolt that a wave draws.
-3. **D63b, power you can see** (Part 0 first): more, taller and faster pieces as spell power grows, on the
+2. **D63b, power you can see** (Part 0 first): more, taller and faster pieces as spell power grows, on the
    same kind of capped curve (`StatSheet.Slowing`). It must not bury the screen in co-op, and must stay mobile-viable.
-4. **D63c, Fire's evolutions.** The wire change it needs (a partner's weapon rank, protocol 12) and the
+3. **D63c, Fire's evolutions.** The wire change it needs (a partner's weapon rank, protocol 12) and the
    look II and III notes are on the board's M9 backlog.
-5. **Sweep batch 5** (comments). Batch 6 is the Art lane's.
+4. **Sweep batch 5** (comments). Batch 6 is the Art lane's.
 
 **Waiting on Michael:** the playtest answers and the barkeep's sheet A edit (both in the board's queue).
 When sheet A lands it re-cuts to the same names, canvases and pivots, so it is a file swap.

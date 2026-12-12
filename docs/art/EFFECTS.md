@@ -10,8 +10,7 @@ and the melee basics. Timings and sizes come from the game data: **60 steps a se
 ## Weight comes first (Michael, 2026-12-03)
 
 Michael's direction, taken from the classic Disney animation principles: **every effect and every
-impact must feel like it has weight.** Read everything below through these rules. Where a v0 entry
-falls short of them, these rules win.
+impact must feel like it has weight.** Where an entry below falls short of these rules, they win.
 
 ### The six rules
 
@@ -63,10 +62,7 @@ the floor), because the grounded shadow is the game's depth cue. Draw cracks as 
 white, glowing ember, or pale stone. They fade with the effect.
 
 **Decided (Michael, 2026-12-03): Ice's signature cast is a spike wave along the ground.** It is a
-look, not a new move. It works exactly as D46's bolt does:
-- it travels down the caster's lane at 14 u/s;
-- it hits its one target for low damage;
-- it chills.
+look, not a new move: D46's bolt, at 14 u/s down the caster's lane, with low damage to its one target, and a chill.
 
 What changes is the art. The simulation's bolt is the wave's leading edge, and the wave plays the
 eight beats:
@@ -97,8 +93,7 @@ What this changes:
 - **The `effect/melee` kit shrinks.** Five crescent drawings (arc-level, arc-down, arc-up,
   arc-heavy, arc-launcher) become one tileable slash texture and one mask. A tileable strip is also
   easier for ChatGPT to draw consistently than five matching crescents.
-- **A projectile gets a trail along its flight path,** such as an arrow. Nothing
-  swings, so there is no tip to trace.
+- **A projectile gets a trail along its flight path,** such as an arrow.
 
 ---
 
@@ -108,9 +103,9 @@ ChatGPT draws single images well, but not a loop that stays the same from frame 
 effects are a kit of single drawings** (shards, rocks, swooshes, sparks) that **Unity's particle
 systems move, scale, spin and fade**. A hand redraw replaces the drawings; the motion stays.
 
-**Fire is drawn alive instead** (Michael, 2026-12-12: the kit's flames look like repeating images). A
-burst and a ground rush are each drawn at eight moments of one life. Each plays once, the next starting
-before the last has gone, so no two match at any moment, and they break up into smoke, never fade.
+**Fire and Air are drawn alive instead** (Michael, 2026-12-12: the kits' pictures look like repeating images). A burst
+and a ground rush are each drawn at eight moments of one life. Each plays once, the next starting before the last has
+gone, so no two match at any moment, and they break up into smoke or wisps, never fade.
 
 ---
 
@@ -148,21 +143,27 @@ before the last has gone, so no two match at any moment, and they break up into 
 ## Evolutions (D63): a better weapon, a grown spell
 
 **Five looks for each spell (Michael, 2026-12-12).** The equipped weapon's quality rank picks the look, a new one
-every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is about 1.7 times better loot each time
-(the ladder's scores). The ranks are data.
+every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**, each about 1.7 times better loot. The ranks are data.
 
-**Every spell grows in the same three ways, and never in move, timing, hits or reach:**
+**Every spell grows in the same ways, and never in move, timing, hits or reach:**
+- **It gets bigger** (Michael, 2026-12-12), up to the size it had before: Fire and Earth grow taller, Ice grows more
+  spikes. Air keeps its size.
 - **The floor remembers it** for 3–4 seconds. A stronger look's mark starts hotter, then cools through the weaker ones.
 - **Pieces fly out in every direction:** none at first. What flies can change, not only how many.
-- **A second colour creeps in:** one piece near the caster, then more of them.
+- **A second colour creeps in,** except in Ice: one piece near the caster, then more of them.
 
 | Look | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
 |---|---|---|---|---|
 | **1** | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl; **no leaves** |
 | **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | 3 leaves |
-| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; one spike with a violet heart; slick blue ice | One rock with an emerald; the cracks shine green | One gust crackles with lightning; static on the swirl |
-| **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes; a violet heart in every spike of the row | **Rubies** join: a gem in every rock, and among the chips | Lightning in every gust; 7 leaves, **the most there are** |
-| **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; violet hearts in the final cluster too, **never all violet**; mirror-white ice | **Diamonds** join: gems throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
+| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; slick blue ice | One rock with an emerald; the cracks shine green | One gust crackles with lightning; static on the swirl |
+| **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes | **Rubies** join: a gem in every rock, and among the chips | Lightning in every gust; 7 leaves, **the most there are** |
+| **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; mirror-white ice. **No purple anywhere** | **Diamonds** join: gems throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
+
+| Size by look | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Fire's flames and Earth's stones, share of their full size | 55% | 66% | 77% | 88% | 100% |
+| Ice's spikes in the row / clusters in the finish | 5 / 1 | 7 / 2 | 10 / 3 | 13 / 3 | 16 / 3 |
 
 **Rules for a floor mark:**
 - **It is only for show.** It never hurts anyone, so it cools fast: hot for under a second, glowing for one or two.
@@ -184,12 +185,11 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is abo
 | Kit | One piece, then every piece (looks 3, 4) | Look 5 |
 |---|---|---|
 | `effect/fire` | blast-tips | blast-blue · rush-blue · ember-blue |
-| `effect/ice` | spike-a-heart · spike-b-heart | the same, and spike-cluster-heart |
 | `effect/earth` | rock-a-gem · pillar-a-gem (emerald) · rock-b-gem · pillar-b-gem (ruby) · pebble-emerald · pebble-ruby | rock-a · rock-b · rock-c · pillar-a · pillar-b, all `-gems` · pebble-diamond |
 
-**Air is drawn alive, as Fire is:** `air-whirl` and `air-rush` replace the swooshes and the spiral. Its lightning is
-`bolt-a/b/c` and `arc-a/b`, with `static-a` to `-e` flying off: a different one every 4 ticks over a whirl, with gaps, never the same twice running.
-Mock-ups: `docs/art/pilot/fire-five-looks.gif`, `air-five-looks.gif` and `five-looks-each-spell.png`.
+**Air's lightning** is `bolt-a/b/c` and `arc-a/b`, a different one every 4 ticks over a whirl, with gaps, never the same
+twice running; `static-a` to `-e` fly off.
+Mock-ups: `docs/art/pilot/looks-growing.png` (sizes and counts), `fire-five-looks.gif` and `air-five-looks.gif`.
 
 ---
 

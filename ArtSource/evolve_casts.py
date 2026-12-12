@@ -12,8 +12,6 @@ RED, SHADE, AMBER, CORE = range(4)
 FIRE = np.array([[255, 74, 28], [158, 27, 15], [255, 184, 76], [255, 241, 176], [78, 44, 48], [58, 32, 34]], float)
 BLUE = {RED: (46, 104, 255), SHADE: (24, 44, 160), AMBER: (150, 205, 255)}
 # A gem's colours from its darkest facet to its brightest: (brightness, colour).
-VIOLET = [(0, (20, 16, 24)), (60, (58, 24, 120)), (110, (104, 44, 190)), (160, (150, 84, 235)), (210, (205, 160, 255)),
-          (245, (248, 240, 255))]
 EMERALD = [(0, (20, 18, 16)), (45, (10, 72, 52)), (80, (14, 110, 74)), (120, (26, 160, 100)), (165, (70, 212, 140)),
            (215, (190, 255, 214))]
 RUBY = [(0, (20, 16, 18)), (45, (88, 6, 34)), (80, (140, 10, 48)), (120, (204, 24, 66)), (165, (244, 84, 112)),
@@ -64,12 +62,6 @@ def facets(a):
     return (a[..., 3] > 60) & (brightness(a) >= 38)
 
 
-def heart(a):
-    """An ice drawing with its dark facets turned violet."""
-    dark = ndimage.binary_opening(facets(a) & (brightness(a) < 128), iterations=3)
-    return gem(a, ndimage.binary_dilation(dark, iterations=3) & facets(a), VIOLET)
-
-
 def gems(a, stones):
     """An earth drawing with some of its stones turned to gems: {which stone, counted from its biggest, 0: its colours}."""
     parts, n = ndimage.label(ndimage.binary_erosion(facets(a), iterations=2))
@@ -85,7 +77,6 @@ LOOKS = [
     ('fire', ['blast'], 'blue', lambda a: frames(a, 4, 2, lambda f: blue(f, tip=0.5, rim=16))),
     ('fire', ['rush'], 'blue', lambda a: frames(a, 2, 4, lambda f: blue(f, rim=16))),
     ('fire', ['ember'], 'blue', lambda a: blue(a, rim=-9)),
-    ('ice', ['spike-a', 'spike-b', 'spike-cluster'], 'heart', heart),
     ('earth', ['rock-a', 'pillar-a'], 'gem', lambda a: gems(a, {1: EMERALD})),
     ('earth', ['rock-b', 'pillar-b'], 'gem', lambda a: gems(a, {1: RUBY})),
     ('earth', ['rock-a'], 'gems', lambda a: gems(a, {0: EMERALD, 1: RUBY})),

@@ -37,42 +37,39 @@ What is waiting on Michael, in priority order.
      closing dust too much? Is Fire's windup lean too much?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
-2. **How long should the first prestige take?** Each one costs 25% more, so 30 hours for the first
-   (recommended) puts the first background near 1,000 hours and the second near 10,000. At today's
-   placeholder numbers it is 1.54M XP, about 154,000 grunts: far too slow. Tuned once real stages exist.
-3. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
+2. **Spell evolutions (D63):** Fire's looks II and III are drawn. Still open: the ranks (look II at
    Shiny, III at Legendary unless Michael says otherwise; on the test stages' loot numbers both arrive
    in the first chapter), and the other three elements' looks in `docs/art/EFFECTS.md`, "Evolutions",
    whose prompts wait until Michael has seen Fire's in the game.
-4. **The barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the torso. Save
+3. **The barkeep sheet A edit** in its own chat: open eyes on the head, no sleeve on the torso. Save
    into `ArtSource/_raw/` and tell the orchestrator.
-5. **Sound.**
+4. **Sound.**
    - Pick a sound-effect library; downloads need your word.
    - Licensed audio against the public repo (`docs/art/AUDIO.md` §1): most licences forbid
      redistributing raw files. Make the repo private (recommended), git-ignore licensed audio, or
      CC0 only.
    - The music tool waits on the story (AI music ships, disclosed, D55).
-6. **`origin/Redo`** is fully merged into `main`. Delete it on GitHub too?
-7. **The repo is on Marco's GitHub account** (public). Michael is asking him to transfer it; then
+5. **`origin/Redo`** is fully merged into `main`. Delete it on GitHub too?
+6. **The repo is on Marco's GitHub account** (public). Michael is asking him to transfer it; then
    choose public or private.
-8. **The story:** D56 says Michael and his collaborator make every call. Does that stand now Marco has
+7. **The story:** D56 says Michael and his collaborator make every call. Does that stand now Marco has
    stepped back from building, or does Claude propose and Michael pick? The World session waits at Q2b.
-9. *(Small)* **Two couch players on the same hero** share one character save, so the second
+8. *(Small)* **Two couch players on the same hero** share one character save, so the second
    overwrites the first. Stop equal picks at character select, or save per seat?
-10. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
+9. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
    damage-number and controls-view settings; "sack full" on the loot card; white-hot crit numbers;
    Settings and Quit on the title screen.
-11. *(Before M8's end)* **Marco's availability** for Task 105 (the Plan 2 sitting) and Task 113 (the
+10. *(Before M8's end)* **Marco's availability** for Task 105 (the Plan 2 sitting) and Task 113 (the
     two-PC pass, Marco as the remote player). The 105 sitting also covers Groundwork item 7 (two
     controllers).
-12. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
+11. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
     few days ahead.
-13. *(When there is a gap)* **The art bible review** (`docs/art/ART_BIBLE.md`), where glowing effects
+12. *(When there is a gap)* **The art bible review** (`docs/art/ART_BIBLE.md`), where glowing effects
     are revisited (D63 keeps them open), with two proposals:
     Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches Legendary orange), and unlit painted-cel
     sprites rather than normal maps.
-14. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.
-15. *(No rush)* **A real sword item?** The knights hold a sword; the only sword-class item is the
+13. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.
+14. *(No rush)* **A real sword item?** The knights hold a sword; the only sword-class item is the
     Hunting Knife (id 7).
 
 ## M8: what is left
@@ -134,7 +131,7 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
   as the first dies.
 - **Fire's element colour** `#FF7326` → `#FF4A1C` in `Data/Elements/Fire.asset`, on Michael's word.
 - **The HUD plan inherits** the approved mockups in `design/hud-menus/` and the additions in Michael's
-  queue (item 10).
+  queue (item 9).
 - **Keyboard players get no visual indication:** keyboard key art on a par with the pad badges, and a
   way to see the controls.
 - **The chest has no approved mockup.** Settle where the close ✕ lives (in couch co-op the Hero tab
@@ -142,6 +139,8 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
   bar hangs ~12 px into the pad's right margin.
 - **The prestige badge (D24, amended 2026-12-11):** built with the HUD and the way in below. A guest needs
   the partner's level and prestige count on the wire to draw theirs; add them with the weapon-rank byte.
+- **XP is on placeholder numbers (D24's pace):** set the base from the real story's XP, and make harder
+  tiers pay more than Normal, when the first real chapter exists (M10).
 - **Prestige has no way in:** `PlayerInventory.TryPrestige` is built and its Core is tested, but
   nothing calls it (D24).
 

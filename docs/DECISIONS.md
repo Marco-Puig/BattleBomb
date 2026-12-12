@@ -575,6 +575,14 @@ Defenders** — both cap levels; BattleBomb never does.
   (levels 1, 34 and 67). After ten prestiges it gains a background and starts over, and every ten more
   bring a new background, forever. Each prestige costs more than the last, so "hopefully no one gets
   to the end". Backgrounds are a few shapes tinted in code, so going on forever needs no more art.
+- **The pace (Michael, 2026-12-11), from Castle Crashers.** One play through the whole story on Normal
+  ends near level 45, a second near 60, and the next tier is nearly impossible before that. About five
+  completions of the hardest tier a player can beat then reach 99 and the first prestige. **Each
+  prestige costs 50% more XP than the last**, so it turns "pretty ridiculous after about 10".
+  - The curve's shape already does this: equal runs land on 45, 59, 69, 77, 85, 91, 97. What is missing
+    is its scale: base XP per level = the whole story's XP on Normal / 5,280, set once the stages exist.
+  - Every kill pays the same XP on every tier today, which would make Normal the best place to farm.
+    Harder tiers must pay more; the exponent rises to match when they do.
 - **Rejected:** one infinite ladder with doubling XP per level — after a handful of doublings a
   level takes orders of magnitude longer, and a bar that never visibly moves feels capped, which
   defeats the differentiator.

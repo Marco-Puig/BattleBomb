@@ -14,11 +14,15 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Art's clean-up of `Assets/` is checked and reported:** both gates green, nothing missing. Waiting for `COMMITTED`.
+**Sweep batch 2b, the displays' duplicates, is next.** Batch 2a is built and reported; start 2b on its `COMMITTED`.
+Scope, limit and the saved-value comparison are in `lean-sweep.md`. Batch 3's Part 0 goes with 2b's `DONE`.
 
-**Next: sweep batch 2,** approved as two `DONE`s, with their scope and limits in `lean-sweep.md`: 2a the
-simulation's duplicates, then 2b the displays'. Start 2a once Art's clean-up is `COMMITTED`. Before 2a changes
-any code, record a scripted two-player fight step by step, to compare with the same fight after it.
+The scripts that each hold a moved field are `HitFlash` and `DummyRock` (Dummy.prefab), `EnemyVisual`
+(Enemy.prefab), `HeroPuppet` and `HitFlash` (Player.prefab), `ImpactFx` (its own prefab) and `DamageNumbers`
+(Gameplay.unity). Record their saved values before the first edit.
+
+`fight.cs` in the session's scratch folder records the scripted two-player fight in play mode, and
+`fight-before1.txt` is what it must match. Use it again for any change to the simulation.
 
 Looking through the sack while down (D64) is deferred: build none of it.
 

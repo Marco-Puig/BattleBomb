@@ -121,17 +121,7 @@ namespace BattleBomb.Platform.Net
             }
         }
 
-        public bool TryReceive(out NetEvent netEvent)
-        {
-            if (_inbox.Count > 0)
-            {
-                netEvent = _inbox.Dequeue();
-                return true;
-            }
-
-            netEvent = default;
-            return false;
-        }
+        public bool TryReceive(out NetEvent netEvent) => _inbox.TryDequeue(out netEvent);
 
         public void Send(NetPeer peer, NetChannel channel, byte[] payload, int length)
         {

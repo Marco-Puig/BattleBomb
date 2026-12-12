@@ -570,7 +570,7 @@ namespace BattleBomb.Gameplay.Net
                 _snapshot.Players.Add(actors[i].CaptureReplica(open, _driver.GrabCountFor(id), _driver.RefusedStepsFor(id)));
             }
 
-            IReadOnlyList<ISimTarget> targets = _driver.Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
                 if (targets[i] is EnemyActor enemy && enemy.IsConfigured)

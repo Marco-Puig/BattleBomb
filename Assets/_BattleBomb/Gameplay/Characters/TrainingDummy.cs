@@ -3,7 +3,6 @@ using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Spatial;
-using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Characters
@@ -15,30 +14,18 @@ namespace BattleBomb.Gameplay.Characters
     /// scene reload. M3's enemies replace this; the registry and hit flow stay.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class TrainingDummy : MonoBehaviour, ISimTarget
+    public sealed class TrainingDummy : SimTarget
     {
         [SerializeField] private float _maxHealth = 50f;
 
         [Tooltip("Steps a depleted dummy waits before refilling (180 ≈ 3 s at 60 Hz).")]
         [SerializeField] private int _respawnSteps = 180;
 
-        [Tooltip("Driver this dummy registers with. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
-
         private MovementTuning _tuning = MovementTuning.Default;
-        private MotorState _state;
-        private MotorState _previous;
-        private Health _health;
         private int _hitstopSteps;
         private int _respawnIn;
         private ArenaBounds _home;
         private bool _hasHome;
-
-        public Component Body => this;
-        public Vector3 Position => _state.Position;
-        public Vector3 PreviousPosition => _previous.Position;
-        public Health Health => _health;
-        public bool IsDepleted => _health.IsDepleted;
 
         /// <summary>Which of its stage's props this dummy is — both machines place props from the same
         /// markers in the same order, so the index names the same dummy on each (planning decision 8).
@@ -82,69 +69,27 @@ namespace BattleBomb.Gameplay.Characters
             transform.position = _state.Position;
         }
 
-        internal void ApplyHit(in HitResult hit)
+        internal override void ApplyHit(in HitResult hit)
         {
             bool wasDepleted = _health.IsDepleted;
-            _health = _health.Damaged(hit.Damage);
+            TakeHit(hit, _tuning);
             if (_health.IsDepleted && !wasDepleted)
             {
                 _respawnIn = Mathf.Max(1, _respawnSteps);
             }
 
-            bool launched = hit.Impulse.y > 0.01f;
-            _state = new MotorState(
-                _state.Position,
-                hit.Impulse,
-                _state.Facing,
-                launched ? false : _state.IsGrounded,
-                launched ? _tuning.CoyoteSteps + 1 : _state.StepsSinceGrounded,
-                0);
             _hitstopSteps = Mathf.Max(_hitstopSteps, hit.HitstopSteps);
         }
 
         internal DummySnapshot CaptureReplica() => new DummySnapshot(StageIndex, PropIndex, _state, _health);
 
-        internal void ApplyReplica(in DummySnapshot snapshot)
-        {
-            // A teleport — a respawn, an airlock — is drawn as one: the visual slides from the previous
-            // state, so across a jump that state is the new one too (ReplicaWorld's promise).
-            bool teleported = (snapshot.Motor.Position - _state.Position).sqrMagnitude
-                > NetProtocol.ReplicaTeleportDistance * NetProtocol.ReplicaTeleportDistance;
-            _previous = teleported ? snapshot.Motor : _state;
-            _state = snapshot.Motor;
-            _health = snapshot.Health;
-            transform.position = _state.Position;
-        }
+        internal void ApplyReplica(in DummySnapshot snapshot) => ApplyReplica(snapshot.Motor, snapshot.Health);
 
         private void Awake()
         {
             _health = new Health(Mathf.Max(1f, _maxHealth));
             _state = MotorState.AtRest(transform.position);
             _previous = _state;
-        }
-
-        private void OnEnable()
-        {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
-            if (_driver == null)
-            {
-                Debug.LogError($"{name}: no SimulationDriver in the scene — this dummy is untouchable.", this);
-                return;
-            }
-
-            _driver.Targets.Register(this);
-        }
-
-        private void OnDisable()
-        {
-            if (_driver != null)
-            {
-                _driver.Targets.Unregister(this);
-            }
         }
     }
 }

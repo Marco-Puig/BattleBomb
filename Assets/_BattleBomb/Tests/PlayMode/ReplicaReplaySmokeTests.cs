@@ -246,7 +246,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 var enemies = new Dictionary<int, Vector3>();
-                foreach (ISimTarget target in driver.Targets.Ordered)
+                foreach (SimTarget target in driver.Targets.Ordered)
                 {
                     if (target is EnemyActor enemy && enemy.NetId > 0)
                     {

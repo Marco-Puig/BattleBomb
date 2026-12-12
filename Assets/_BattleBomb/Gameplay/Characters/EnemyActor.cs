@@ -7,7 +7,6 @@ using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Data;
-using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Characters
@@ -18,7 +17,7 @@ namespace BattleBomb.Gameplay.Characters
     /// promoted. Depleted enemies stand inert until task 36 gives them a real death.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class EnemyActor : MonoBehaviour, ISimTarget
+    public sealed class EnemyActor : SimTarget
     {
         private const float TargetSwitchMargin = 1.5f;
 
@@ -28,15 +27,9 @@ namespace BattleBomb.Gameplay.Characters
         [Tooltip("Authored archetype this enemy runs. The spawner assigns it on spawn.")]
         [SerializeField] private EnemyDefinition _definition;
 
-        [Tooltip("Driver this enemy registers with. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
-
         private EnemySpec _spec;
         private bool _configured;
-        private MotorState _state;
-        private MotorState _previous;
         private EnemyState _brain = EnemyState.Fresh;
-        private Health _health;
         private int _targetIndex = -1;
         private Vector3 _strikeMomentum;
         private int _depletedSteps;
@@ -44,12 +37,8 @@ namespace BattleBomb.Gameplay.Characters
         private bool _isElite;
         private ItemInstance _carriedDrop;
 
-        public Component Body => this;
-        public Vector3 Position => _state.Position;
-        public Vector3 PreviousPosition => _previous.Position;
         public Facing Facing => _state.Facing;
-        public Health Health => _health;
-        public bool IsDepleted => !_configured || _health.IsDepleted;
+        public override bool IsDepleted => !_configured || _health.IsDepleted;
         public bool IsConfigured => _configured;
         public EnemySpec Spec => _spec;
 
@@ -87,11 +76,11 @@ namespace BattleBomb.Gameplay.Characters
         internal Vector3 StrikeMomentum => _strikeMomentum;
         internal ElementalMultipliers Resistances => _spec.Resistances;
 
-        /// <summary>Resistances plus its own element — what every damage resolution asks for (D40).</summary>
-        internal ElementalDefence Defence => _spec.Defence;
+        /// <summary>Resistances plus its own element.</summary>
+        internal override ElementalDefence Defence => _spec.Defence;
 
         /// <summary>The elements currently marking it (D40). Presentation reads; the driver ticks.</summary>
-        public StatusTrack Statuses { get; } = new StatusTrack();
+        public override StatusTrack Statuses { get; } = new StatusTrack();
         internal int TargetIndex => _targetIndex;
 
         /// <summary>A melee turn-taker competes for the per-target attack token (D28).</summary>
@@ -205,19 +194,9 @@ namespace BattleBomb.Gameplay.Characters
         }
 
         /// <summary>A player's landed hit: pipeline damage, knockback, hitstop, and the flinch.</summary>
-        internal void ApplyHit(in HitResult hit)
+        internal override void ApplyHit(in HitResult hit)
         {
-            _health = _health.Damaged(hit.Damage);
-
-            bool launched = hit.Impulse.y > 0.01f;
-            _state = new MotorState(
-                _state.Position,
-                hit.Impulse,
-                _state.Facing,
-                launched ? false : _state.IsGrounded,
-                launched ? _spec.Movement.CoyoteSteps + 1 : _state.StepsSinceGrounded,
-                0);
-
+            TakeHit(hit, _spec.Movement);
             _brain = _brain.WithHitstop(hit.HitstopSteps);
             _brain = EnemyBrain.Interrupted(_brain, _spec.Tuning);
         }
@@ -246,7 +225,7 @@ namespace BattleBomb.Gameplay.Characters
         /// flag — earning a reaction is a deliberate two-element setup, and it should beat the one
         /// enemy who shrugs off everything else.
         /// </summary>
-        internal void ApplyStun(int steps)
+        internal override void ApplyStun(int steps)
         {
             if (steps <= 0 || _health.IsDepleted)
             {
@@ -264,15 +243,7 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The crowding nudge (task 37): position only — velocity is never cushioned.</summary>
         internal void ApplySeparation(Vector3 push, in ArenaBounds bounds)
         {
-            if (push.sqrMagnitude < 1e-12f)
-            {
-                return;
-            }
-
-            Vector3 position = bounds.ClampHorizontal(_state.Position + push);
-            _state = new MotorState(
-                position, _state.Velocity, _state.Facing, _state.IsGrounded,
-                _state.StepsSinceGrounded, _state.JumpBufferedFor);
+            _state = _state.Nudged(push, bounds);
             transform.position = _state.Position;
         }
 
@@ -299,18 +270,11 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The guest's copy of this enemy, set to what the host simulated.</summary>
         internal void ApplyReplica(in EnemySnapshot snapshot)
         {
-            // A teleport — a respawn, an airlock — is drawn as one: the visual slides from the previous
-            // state, so across a jump that state is the new one too (ReplicaWorld's promise).
-            bool teleported = (snapshot.Motor.Position - _state.Position).sqrMagnitude
-                > NetProtocol.ReplicaTeleportDistance * NetProtocol.ReplicaTeleportDistance;
-            _previous = teleported ? snapshot.Motor : _state;
-            _state = snapshot.Motor;
+            ApplyReplica(snapshot.Motor, snapshot.Health);
             _brain = snapshot.Brain;
-            _health = snapshot.Health;
             _targetIndex = snapshot.TargetIndex;
             _depletedSteps = snapshot.DepletedSteps;
             Statuses.Restore(snapshot.Statuses);
-            transform.position = _state.Position;
         }
 
         private void Awake()
@@ -323,30 +287,6 @@ namespace BattleBomb.Gameplay.Characters
             {
                 _state = MotorState.AtRest(transform.position);
                 _previous = _state;
-            }
-        }
-
-        private void OnEnable()
-        {
-            if (_driver == null)
-            {
-                _driver = FindAnyObjectByType<SimulationDriver>();
-            }
-
-            if (_driver == null)
-            {
-                Debug.LogError($"{name}: no SimulationDriver in the scene — this enemy will never act.", this);
-                return;
-            }
-
-            _driver.Targets.Register(this);
-        }
-
-        private void OnDisable()
-        {
-            if (_driver != null)
-            {
-                _driver.Targets.Unregister(this);
             }
         }
     }

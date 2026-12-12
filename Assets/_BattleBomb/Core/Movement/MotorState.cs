@@ -1,3 +1,4 @@
+using BattleBomb.Core.Spatial;
 using UnityEngine;
 
 namespace BattleBomb.Core.Movement
@@ -33,5 +34,22 @@ namespace BattleBomb.Core.Movement
 
         public static MotorState AtRest(Vector3 position, Facing facing = Facing.Right) =>
             new MotorState(position, Vector3.zero, facing, true, 0, 0);
+
+        /// <summary>Moved across the ground and kept inside the arena, its speed untouched. A push too small to see
+        /// moves nothing.</summary>
+        public MotorState Nudged(Vector3 push, in ArenaBounds bounds) => push.sqrMagnitude < 1e-12f
+            ? this
+            : new MotorState(
+                bounds.ClampHorizontal(Position + push), Velocity, Facing, IsGrounded, StepsSinceGrounded, JumpBufferedFor);
+
+        /// <summary>Struck: the impulse replaces the velocity, and an upward one takes the body off the ground with no
+        /// coyote jump left.</summary>
+        public MotorState Knocked(Vector3 impulse, in MovementTuning tuning, int jumpBufferedFor)
+        {
+            bool launched = impulse.y > 0.01f;
+            return new MotorState(
+                Position, impulse, Facing, IsGrounded && !launched,
+                launched ? tuning.CoyoteSteps + 1 : StepsSinceGrounded, jumpBufferedFor);
+        }
     }
 }

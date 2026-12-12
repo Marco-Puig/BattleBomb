@@ -297,7 +297,16 @@ namespace BattleBomb.Tests.PlayMode
         {
             CharacterActor one = _driver.Characters.Ordered[0];
             float widest = 0f;
-            void Sample(int frame) => widest = Mathf.Max(widest, Vector3.Distance(one.PreviousPosition, one.Position));
+            float widestEnemy = 0f;
+            void Sample(int frame)
+            {
+                widest = Mathf.Max(widest, Vector3.Distance(one.PreviousPosition, one.Position));
+                foreach (SimTarget target in _driver.Targets.Ordered)
+                {
+                    widestEnemy = Mathf.Max(widestEnemy, Vector3.Distance(target.PreviousPosition, target.Position));
+                }
+            }
+
             _driver.Stepped += Sample;
             try
             {
@@ -311,6 +320,9 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(one.Position.x, Is.GreaterThan(PlayerX(0, TeleportAt) - 1f), "Player 1 never reached the far side of the teleport.");
             Assert.That(widest, Is.LessThan(NetProtocol.ReplicaTeleportDistance),
                 $"Player 1 was drawn sliding {widest:F2} between two steps across a teleport.");
+            Assert.That(EnemyOnTheGuest(), Is.True, "The enemy that teleports never appeared.");
+            Assert.That(widestEnemy, Is.LessThan(NetProtocol.ReplicaTeleportDistance),
+                $"The enemy was drawn sliding {widestEnemy:F2} between two steps across a teleport.");
         }
 
         [UnityTest]
@@ -577,7 +589,8 @@ namespace BattleBomb.Tests.PlayMode
                 ? -2f + (frame - Start) * 0.1f + (frame >= TeleportAt ? TeleportJump : 0f)
                 : 2f - (frame - Start) * 0.1f;
 
-        private static float EnemyX(float frame) => 4f + (frame - Start) * 0.05f;
+        private static float EnemyX(float frame) =>
+            4f + (frame - Start) * 0.05f + (frame >= TeleportAt ? TeleportJump : 0f);
 
         private static float BoltX(int frame) => BoltFromX + (frame - BoltAt) * BoltSpeed / 60f;
 

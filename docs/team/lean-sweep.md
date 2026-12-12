@@ -1,7 +1,7 @@
 # The one-time lean sweep
 
 Michael's lean rule (CLAUDE.md, "Lean codebase") asks for one sweep of the existing code. The
-inventory is mechanical: `python scripts/find_duplicates.py` (16 pairs left after batch 1b) and
+inventory is mechanical: `python scripts/find_duplicates.py` (10 pairs left after batch 2a; `HitRecord`/`HitEvent` stay two, because Core can't hold live components) and
 `python scripts/find_unused.py`. Judge only what they flag, plus rule 6's one known structural case.
 Each batch is its own DONE:
 - both test modes green and a short smoke run;
@@ -11,15 +11,9 @@ Each batch is its own DONE:
 
 Behaviour must not change. Each batch's limit is added lines; past it, stop and report.
 
-**Batch 2: runtime duplicates.** Part 0 approved 2026-12-11, as two DONEs. Each removes more than it adds.
-- **2a, the simulation** (190 added). Enemies and dummies share one base class, `SimTarget`, which replaces
-  `ISimTarget`. One copy each of the nudge, the knockback launch, the teleport check, the claim on Light and
-  the transports' `TryReceive`. `HitRecord` and `HitEvent` stay two: Core can't hold live components.
-  Also `Online_the_hosts_menu_stands_the_host_still_and_the_world_runs_on`, which passes with the host's
-  controls disconnected: close the menu with the stick held and check that the host walks.
-- **2b, the displays** (180 added). One `SimulationDriver.Find` for every "find the driver" block, one
-  `HitObserver` for the displays that listen for hits, and one copy each of the HUDs' text drawing,
-  `PinRight` and `Inset`. `SpikeWaveFx` waits for 4b, which deletes it.
+**Batch 2b: the displays' duplicates** (180 added, and more removed than added). One `SimulationDriver.Find` for every "find the driver" block, one
+`HitObserver` for the displays that listen for hits, and one copy each of the HUDs' text drawing,
+`PinRight` and `Inset`. `SpikeWaveFx` waits for 4b, which deletes it.
 
 **Batch 3: unused code** (limit 200).
 - Delete `ChestScreen`'s `Abbreviate`, `DetailFor`, `LabelFor` and `AppendStat`.

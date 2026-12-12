@@ -1,4 +1,5 @@
 using BattleBomb.Core.Players;
+using UnityEngine;
 
 namespace BattleBomb.Core.Net
 {
@@ -47,6 +48,9 @@ namespace BattleBomb.Core.Net
         /// <summary>How far a replica may move between two drawn steps and still be drawn sliding: past
         /// it, it was a teleport — a respawn, an airlock — and is drawn as one.</summary>
         public const float ReplicaTeleportDistance = 3f;
+
+        public static bool IsTeleport(Vector3 from, Vector3 to) =>
+            (to - from).sqrMagnitude > ReplicaTeleportDistance * ReplicaTeleportDistance;
 
         public const float KeepAliveSeconds = 0.25f;
         public const float ProblemAfterSeconds = 1f;

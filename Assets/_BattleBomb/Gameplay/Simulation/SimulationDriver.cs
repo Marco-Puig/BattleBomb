@@ -1046,7 +1046,7 @@ namespace BattleBomb.Gameplay.Simulation
                 _attackTokens.Add(0);
             }
 
-            IReadOnlyList<ISimTarget> targets = Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
                 if (targets[i] is EnemyActor holder && !holder.IsDepleted
@@ -1106,7 +1106,7 @@ namespace BattleBomb.Gameplay.Simulation
                 }
             }
 
-            IReadOnlyList<ISimTarget> targets = Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
                 if (!(targets[i] is EnemyActor enemy) || enemy.IsDepleted)
@@ -1131,7 +1131,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         private void SeparateBodies(IReadOnlyList<CharacterActor> players, in ArenaBounds bounds)
         {
-            IReadOnlyList<ISimTarget> targets = Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
             _bodyPositions.Clear();
             _bodyVelocities.Clear();
             for (int i = 0; i < players.Count; i++)
@@ -1182,7 +1182,7 @@ namespace BattleBomb.Gameplay.Simulation
         private void ResolveDeaths()
         {
             _dying.Clear();
-            IReadOnlyList<ISimTarget> targets = Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
                 if (targets[i] is EnemyActor enemy && enemy.ConsumeDeath())
@@ -1428,27 +1428,13 @@ namespace BattleBomb.Gameplay.Simulation
             for (int i = 0; i < _hitIndices.Count; i++)
             {
                 Component owner = _candidateOwners[_hitIndices[i]];
-                if (owner is EnemyActor enemy)
+                if (owner is SimTarget target)
                 {
                     HitResult hit = RollPlayerHit(
-                        attacker, attack, enemy.Position, enemy.Defence, out bool crit);
-                    enemy.ApplyHit(hit);
-                    enemy.ApplyStun(attack.StunSteps);
+                        attacker, attack, ElementId.None, attacker.DamageScale, target, out bool crit);
                     StealLife(attacker, hit.Damage);
                     attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                    HitLanded?.Invoke(new HitEvent(attacker, enemy, hit.Damage, enemy.Position, false, crit, false, hit.HitstopSteps));
-                    ApplyElementalRider(
-                        attacker.Infusion, attacker.InfusionScale, enemy.Statuses, enemy.Defence,
-                        hit.Damage, enemy, enemy.Position);
-                }
-                else if (owner is TrainingDummy dummy)
-                {
-                    HitResult hit = RollPlayerHit(
-                        attacker, attack, dummy.Position, ElementalDefence.None, out bool crit);
-                    dummy.ApplyHit(hit);
-                    StealLife(attacker, hit.Damage);
-                    attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                    HitLanded?.Invoke(new HitEvent(attacker, dummy, hit.Damage, dummy.Position, false, crit, false, hit.HitstopSteps));
+                    LandHit(attacker, target, hit, crit, attack.StunSteps, attacker.Infusion, attacker.InfusionScale);
                 }
                 else if (owner is CharacterActor partner)
                 {
@@ -1503,44 +1489,13 @@ namespace BattleBomb.Gameplay.Simulation
                     continue;
                 }
 
-                ISimTarget target = owner as ISimTarget;
-                EnemyActor enemy = owner as EnemyActor;
-                TrainingDummy dummy = owner as TrainingDummy;
-                if (target == null)
+                if (owner is SimTarget target)
                 {
-                    continue;
+                    HitResult hit = RollPlayerHit(caster, cast, element, 1f, target, out bool crit);
+                    StealLife(caster, hit.Damage);
+                    casterHitstop = Mathf.Max(casterHitstop, hit.HitstopSteps);
+                    LandHit(caster, target, hit, crit, cast.StunSteps, element, CastSourceScale);
                 }
-
-                ElementalDefence defence = enemy != null ? enemy.Defence : ElementalDefence.None;
-                _combatRng = _combatRng.NextFloat(out float critDraw);
-                bool crit = critDraw < caster.Sheet.CritChance;
-                float gear = crit ? caster.Sheet.CritDamageMultiplier : 1f;
-
-                HitResult hit = HitApplication.Apply(
-                    cast, caster.Position, caster.Facing, caster.StrikeMomentum,
-                    element, gear, TargetKind.Enemy, target.Position, defence, Encounter.Climate);
-                float knockback = caster.Sheet.KnockbackMultiplier;
-                if (!Mathf.Approximately(knockback, 1f))
-                {
-                    hit = new HitResult(hit.Damage, hit.Impulse * knockback, hit.HitstopSteps);
-                }
-
-                if (enemy != null)
-                {
-                    enemy.ApplyHit(hit);
-                    enemy.ApplyStun(cast.StunSteps);
-                }
-                else
-                {
-                    dummy.ApplyHit(hit);
-                }
-
-                StealLife(caster, hit.Damage);
-                casterHitstop = Mathf.Max(casterHitstop, hit.HitstopSteps);
-                HitLanded?.Invoke(new HitEvent(caster, owner, hit.Damage, target.Position, false, crit, false, hit.HitstopSteps));
-                ApplyElementalRider(
-                    element, CastSourceScale, enemy != null ? enemy.Statuses : null, defence,
-                    hit.Damage, owner, target.Position);
             }
 
             if (casterHitstop > 0)
@@ -1569,45 +1524,25 @@ namespace BattleBomb.Gameplay.Simulation
 
             for (int i = 0; i < _hitIndices.Count; i++)
             {
-                Component owner = _candidateOwners[_hitIndices[i]];
-                EnemyActor enemy = owner as EnemyActor;
-                ISimTarget target = owner as ISimTarget;
-                if (target == null)
+                if (_candidateOwners[_hitIndices[i]] is SimTarget target)
                 {
-                    continue;
+                    HitResult hit = HitApplication.Apply(
+                        burst, wearer.Position, wearer.Facing, Vector3.zero, active.ActiveElement, 1f,
+                        TargetKind.Enemy, target.Position, target.Defence, Encounter.Climate);
+                    LandHit(wearer, target, hit, false, 0, active.ActiveElement, CastSourceScale);
                 }
-
-                ElementalDefence defence = enemy != null ? enemy.Defence : ElementalDefence.None;
-                HitResult hit = HitApplication.Apply(
-                    burst, wearer.Position, wearer.Facing, Vector3.zero,
-                    active.ActiveElement, 1f, TargetKind.Enemy, target.Position, defence, Encounter.Climate);
-
-                if (enemy != null)
-                {
-                    enemy.ApplyHit(hit);
-                }
-                else if (owner is TrainingDummy dummy)
-                {
-                    dummy.ApplyHit(hit);
-                }
-
-                HitLanded?.Invoke(new HitEvent(wearer, owner, hit.Damage, target.Position, false, false, false, hit.HitstopSteps));
-                ApplyElementalRider(
-                    active.ActiveElement, CastSourceScale, enemy != null ? enemy.Statuses : null,
-                    defence, hit.Damage, owner, target.Position);
             }
         }
 
         /// <summary>
-        /// One player hit through the M4 build (D32/D35): the weapon's damage scale feeds the
-        /// pipeline's gear slot, the combat stream prices the crit — always drawn, so the stream
-        /// never depends on the chance — and knockback affixes scale the shove.
+        /// One player hit through the M4 build (D32/D35): a swing's weapon damage scale feeds the
+        /// pipeline's gear slot (a cast's is 1), the combat stream prices the crit — always drawn, so
+        /// the stream never depends on the chance — and knockback affixes scale the shove.
         /// </summary>
         private HitResult RollPlayerHit(
-            CharacterActor attacker, in AttackTuning attack, Vector3 targetPosition,
-            in ElementalDefence defence, out bool crit)
+            CharacterActor attacker, in AttackTuning attack, ElementId element, float gear,
+            SimTarget target, out bool crit)
         {
-            float gear = attacker.DamageScale;
             _combatRng = _combatRng.NextFloat(out float critDraw);
             crit = critDraw < attacker.Sheet.CritChance;
             if (crit)
@@ -1617,13 +1552,26 @@ namespace BattleBomb.Gameplay.Simulation
 
             HitResult hit = HitApplication.Apply(
                 attack, attacker.Position, attacker.Facing, attacker.StrikeMomentum,
-                ElementId.None, gear, TargetKind.Enemy, targetPosition,
-                defence, Encounter.Climate);
+                element, gear, TargetKind.Enemy, target.Position,
+                target.Defence, Encounter.Climate);
 
             float knockback = attacker.Sheet.KnockbackMultiplier;
             return Mathf.Approximately(knockback, 1f)
                 ? hit
                 : new HitResult(hit.Damage, hit.Impulse * knockback, hit.HitstopSteps);
+        }
+
+        /// <summary>A player's hit arrives: the body takes it, everyone watching hears of it, and its element leaves
+        /// its mark.</summary>
+        private void LandHit(
+            CharacterActor attacker, SimTarget target, in HitResult hit, bool crit, int stunSteps,
+            ElementId element, float elementScale)
+        {
+            target.ApplyHit(hit);
+            target.ApplyStun(stunSteps);
+            HitLanded?.Invoke(new HitEvent(attacker, target, hit.Damage, target.Position, false, crit, false, hit.HitstopSteps));
+            ApplyElementalRider(
+                element, elementScale, target.Statuses, target.Defence, hit.Damage, target, target.Position);
         }
 
         /// <summary>
@@ -1737,7 +1685,7 @@ namespace BattleBomb.Gameplay.Simulation
             Vector3 target = shooter.Position + new Vector3(sign * PlayerShotAimRangeX, 0f, 0f);
             float bestSq = float.MaxValue;
 
-            IReadOnlyList<ISimTarget> targets = Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
                 if (targets[i].IsDepleted)
@@ -1874,51 +1822,27 @@ namespace BattleBomb.Gameplay.Simulation
             direction = direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector3.right;
             Vector3 impulse = direction * (PlayerShotKnockback * knockback);
 
-            Component owner = _candidateOwners[hit];
-            if (owner is EnemyActor enemy)
+            if (!(_candidateOwners[hit] is SimTarget target))
             {
-                float damage = DamageCalculator.Resolve(
-                    p.Damage, p.Element, enemy.Defence, Encounter.Climate, gear);
-                enemy.ApplyHit(new HitResult(damage, impulse, PlayerShotHitstop));
-                if (shooter != null)
-                {
-                    StealLife(shooter, damage);
-                }
+                return false;
+            }
 
-                HitLanded?.Invoke(new HitEvent(shooter, enemy, damage, enemy.Position, false, crit, false, PlayerShotHitstop));
-                if (isCast)
-                {
-                    // The bolt marks with its own element, priced as a cast — Chill lands here.
-                    ApplyElementalRider(
-                        p.Element, CastSourceScale, enemy.Statuses, enemy.Defence,
-                        damage, enemy, enemy.Position);
-                }
-                else if (shooter != null)
+            float damage = DamageCalculator.Resolve(p.Damage, p.Element, target.Defence, Encounter.Climate, gear);
+            ElementId element = p.Element;
+            float elementScale = CastSourceScale;
+            if (shooter != null)
+            {
+                StealLife(shooter, damage);
+                if (!isCast)
                 {
                     // An arrow carries the bow's infusion the same way a swing carries a sword's.
-                    ApplyElementalRider(
-                        shooter.Infusion, shooter.InfusionScale, enemy.Statuses, enemy.Defence,
-                        damage, enemy, enemy.Position);
+                    element = shooter.Infusion;
+                    elementScale = shooter.InfusionScale;
                 }
-
-                return true;
             }
 
-            if (owner is TrainingDummy dummy)
-            {
-                float damage = DamageCalculator.Resolve(
-                    p.Damage, p.Element, ElementalDefence.None, Encounter.Climate, gear);
-                dummy.ApplyHit(new HitResult(damage, impulse, PlayerShotHitstop));
-                if (shooter != null)
-                {
-                    StealLife(shooter, damage);
-                }
-
-                HitLanded?.Invoke(new HitEvent(shooter, dummy, damage, dummy.Position, false, crit, false, PlayerShotHitstop));
-                return true;
-            }
-
-            return false;
+            LandHit(shooter, target, new HitResult(damage, impulse, PlayerShotHitstop), crit, 0, element, elementScale);
+            return true;
         }
 
         private void CollectCandidates(CharacterActor except, bool includePartners)
@@ -1926,7 +1850,7 @@ namespace BattleBomb.Gameplay.Simulation
             _candidatePositions.Clear();
             _candidateOwners.Clear();
 
-            IReadOnlyList<ISimTarget> targets = Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
                 if (targets[i].IsDepleted)
@@ -1935,7 +1859,7 @@ namespace BattleBomb.Gameplay.Simulation
                 }
 
                 _candidatePositions.Add(targets[i].Position);
-                _candidateOwners.Add(targets[i].Body);
+                _candidateOwners.Add(targets[i]);
             }
 
             if (!includePartners)

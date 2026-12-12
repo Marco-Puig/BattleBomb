@@ -14,9 +14,11 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-11)
 
-**Idle until the barkeep's sheet A edit arrives** (Next steps 1), or Michael has seen Fire's looks in the game.
-- **D63, spells that evolve:** Fire's looks go ahead. The unlock ranks and the other three elements' looks
-  are still proposals (EFFECTS "Evolutions").
+**Idle until the barkeep's sheet A edit arrives** (Next steps 1), Michael has seen Fire's looks in the game,
+or the Builder asks about them.
+- **D63, spells that evolve:** the Builder is building Fire's looks II and III. The answers are in EFFECTS
+  "Evolutions", the effects brief's two Fire sections, and BOARD's M9 backlog (pivots, the crown's size and
+  time). The unlock ranks and the other three elements' looks are still proposals.
 - **Ice, Earth and Air get no prompts** until Michael has seen Fire's looks in the game. Then write theirs
   as Fire's are in the effects brief: attach the look before it, and judge at gameplay size.
 

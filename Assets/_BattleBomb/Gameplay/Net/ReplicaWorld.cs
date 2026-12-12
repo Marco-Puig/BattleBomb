@@ -19,8 +19,6 @@ namespace BattleBomb.Gameplay.Net
     /// </summary>
     internal sealed class ReplicaWorld
     {
-        private const float TeleportDistanceSq = NetProtocol.ReplicaTeleportDistance * NetProtocol.ReplicaTeleportDistance;
-
         private readonly SimulationDriver _driver;
         private readonly StageRunner _runner;
         private readonly EnemySpawner _spawner;
@@ -211,7 +209,7 @@ namespace BattleBomb.Gameplay.Net
         private static MotorState Blend(in MotorState a, in MotorState b, float t)
         {
             MotorState near = t < 0.5f ? a : b;
-            if ((b.Position - a.Position).sqrMagnitude > TeleportDistanceSq)
+            if (NetProtocol.IsTeleport(a.Position, b.Position))
             {
                 return near;
             }

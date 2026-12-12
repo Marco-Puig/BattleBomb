@@ -79,8 +79,8 @@ namespace BattleBomb.Tests.EditMode
             HitResult hit = Apply(TargetKind.Enemy, new Vector3(1f, 0f, 0f), ElementalDefence.None, Neutral);
             var bounds = new BattleBomb.Core.Spatial.ArenaBounds(-100f, 100f);
             var state = MotorState.AtRest(new Vector3(1f, 0f, 0f));
-            state = new MotorState(state.Position, hit.Impulse, state.Facing, false,
-                BattleBomb.Core.Movement.MovementTuning.Default.CoyoteSteps + 1, 0);
+            state = state.Knocked(hit.Impulse, MovementTuning.Default, 0);
+            Assert.That(state.IsGrounded, Is.False, "The launch takes the target off the ground.");
 
             float peak = 0f;
             int steps = 0;

@@ -248,7 +248,6 @@ namespace BattleBomb.Tests.PlayMode
                     yield return null;
                 }
 
-                _hostInput.Release();
                 _guest.Move = Vector2.zero;
                 Assert.That(_driver.Frame, Is.GreaterThan(from + 30), "The host's menu paused an online game (D60).");
                 Assert.That(_driver.PausedForScreen, Is.False);
@@ -260,6 +259,12 @@ namespace BattleBomb.Tests.PlayMode
             {
                 _driver.HoldMenuPause(false);
             }
+
+            Vector3 stood = _host.Position;
+            yield return Steps(20);
+            _hostInput.Release();
+            Assert.That(Vector3.Distance(_host.Position, stood), Is.GreaterThan(0.5f),
+                "With its menu closed and the stick still held, the host never walked: nothing was holding it still.");
         }
 
         [UnityTest]

@@ -124,6 +124,32 @@ namespace BattleBomb.Tests.EditMode
                 "The motor must be deterministic — a replayed command stream is a remote player (D10).");
         }
 
+        [Test]
+        public void A_nudge_moves_a_body_inside_the_arena_and_leaves_its_speed_alone()
+        {
+            var arena = new ArenaBounds(-2f, 2f);
+            var moving = new MotorState(new Vector3(1.5f, 1f, 0f), new Vector3(3f, 2f, 1f), Facing.Left, false, 4, 5);
+
+            Assert.That(moving.Nudged(new Vector3(0.25f, 0f, 0.5f), arena),
+                Is.EqualTo(new MotorState(new Vector3(1.75f, 1f, 0.5f), moving.Velocity, Facing.Left, false, 4, 5)));
+            Assert.That(moving.Nudged(Vector3.right, arena).Position.x, Is.EqualTo(2f), "Never past the edge.");
+            Assert.That(moving.Nudged(new Vector3(1e-7f, 0f, 0f), arena), Is.EqualTo(moving));
+        }
+
+        [Test]
+        public void A_knock_replaces_the_speed_and_only_an_upward_one_leaves_the_ground()
+        {
+            MotorState standing = MotorState.AtRest(Vector3.right, Facing.Left);
+            var shove = new Vector3(-5f, 0f, 0f);
+            var launch = new Vector3(-5f, 9f, 0f);
+
+            Assert.That(standing.Knocked(shove, Tuning, 3),
+                Is.EqualTo(new MotorState(Vector3.right, shove, Facing.Left, true, 0, 3)));
+            Assert.That(standing.Knocked(launch, Tuning, 0),
+                Is.EqualTo(new MotorState(Vector3.right, launch, Facing.Left, false, Tuning.CoyoteSteps + 1, 0)),
+                "A launched body has no coyote jump left.");
+        }
+
         private static MotorState Run()
         {
             MotorState state = MotorState.AtRest(new Vector3(0.5f, 0f, -1f));

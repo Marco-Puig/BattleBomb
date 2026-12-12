@@ -220,8 +220,8 @@ namespace BattleBomb.Gameplay.Characters
             // so hitstop counts down; a cast's lift lands after BeginAttack so it is the last
             // word on velocity; hit windows resolve only after the body has moved.
             int completedRevive = PhaseRevive(ref effective, frozen, reviveTarget, out float reviveFraction);
-            bool grabbedLoot = PhaseLootGrab(ref effective, frozen, lootInReach, completedRevive);
-            bool opened = PhaseInteract(ref effective, frozen, interactableInReach, completedRevive, grabbedLoot);
+            bool grabbedLoot = ClaimLight(ref effective, frozen, lootInReach, completedRevive);
+            bool opened = ClaimLight(ref effective, frozen, interactableInReach, completedRevive);
             PhaseQuickUse(effective, frozen);
             CombatStepResult combat = PhaseCombatMachine(effective);
             if (frozen)
@@ -279,34 +279,14 @@ namespace BattleBomb.Gameplay.Characters
         }
 
         /// <summary>
-        /// The deliberate grab (D30): Light beside a drop takes it instead of swinging, but
-        /// never while a revive channel holds the press — the partner outranks the loot.
+        /// Contextual Light's claims before the swing: beside a drop the press takes it (D30), and beside a chest or
+        /// shopkeeper it opens it (D42). A claimed press leaves the command, so whichever asks first wins it: you take the
+        /// loot, then open the bag to sort it. A downed partner outranks both.
         /// </summary>
-        private bool PhaseLootGrab(ref PlayerCommand effective, bool frozen, bool lootInReach, int completedRevive)
+        private bool ClaimLight(ref PlayerCommand effective, bool frozen, bool inReach, int completedRevive)
         {
-            if (frozen || !lootInReach || _revive.IsActive || completedRevive >= 0
+            if (frozen || !inReach || _revive.IsActive || completedRevive >= 0
                 || !_condition.InControl || _combat.Phase != AttackPhase.Ready
-                || (effective.Pressed & CommandButtons.Light) == 0)
-            {
-                return false;
-            }
-
-            effective = WithoutLight(effective);
-            return true;
-        }
-
-        /// <summary>
-        /// Contextual Light's last claim before the swing (D42): beside a chest or shopkeeper the
-        /// press opens it. A drop underfoot wins first — you take the loot, then open the bag to
-        /// sort it — and a downed partner outranks both.
-        /// </summary>
-        private bool PhaseInteract(
-            ref PlayerCommand effective, bool frozen, bool interactableInReach,
-            int completedRevive, bool grabbedLoot)
-        {
-            if (frozen || !interactableInReach || grabbedLoot || _revive.IsActive
-                || completedRevive >= 0 || !_condition.InControl
-                || _combat.Phase != AttackPhase.Ready
                 || (effective.Pressed & CommandButtons.Light) == 0)
             {
                 return false;
@@ -464,7 +444,7 @@ namespace BattleBomb.Gameplay.Characters
             else if (_attackRooted)
             {
                 // In lunge range the snap owns the body: scoot toward the target, then hold.
-                StepLungeMotion(bounds);
+                StepLunge(bounds);
             }
             else
             {
@@ -480,7 +460,7 @@ namespace BattleBomb.Gameplay.Characters
                     && !_combat.IsCasting;
                 MovementTuning tuning = stallGravity ? WithoutGravity(stepTuning) : stepTuning;
                 _state = CharacterMotor.Step(_state, CombatMove(effective, phase), tuning, bounds, dt);
-                StepAirLunge(bounds);
+                StepLunge(bounds);
             }
         }
 
@@ -726,14 +706,7 @@ namespace BattleBomb.Gameplay.Characters
                 return;
             }
 
-            bool launched = velocity.y > 0.01f;
-            _state = new MotorState(
-                _state.Position,
-                velocity,
-                _state.Facing,
-                launched ? false : _state.IsGrounded,
-                launched ? _tuning.CoyoteSteps + 1 : _state.StepsSinceGrounded,
-                _state.JumpBufferedFor);
+            _state = _state.Knocked(velocity, _tuning, _state.JumpBufferedFor);
         }
 
         /// <summary>
@@ -747,15 +720,7 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The crowding nudge (task 37): position only — velocity is never cushioned.</summary>
         internal void ApplySeparation(Vector3 push, in ArenaBounds bounds)
         {
-            if (push.sqrMagnitude < 1e-12f)
-            {
-                return;
-            }
-
-            Vector3 position = ClampFor(bounds).ClampHorizontal(_state.Position + push);
-            _state = new MotorState(
-                position, _state.Velocity, _state.Facing, _state.IsGrounded,
-                _state.StepsSinceGrounded, _state.JumpBufferedFor);
+            _state = _state.Nudged(push, ClampFor(bounds));
             transform.position = _state.Position;
         }
 
@@ -810,10 +775,10 @@ namespace BattleBomb.Gameplay.Characters
         }
 
         /// <summary>
-        /// The air lunge: the grounded snap's travel applied over the free swing — velocity and
-        /// stick drift stay live, so the scoot converts the hit without the rooted feel.
+        /// One step of the scoot toward the target. On the ground the lunge owns the body, so it carries no speed; in the
+        /// air velocity and stick drift stay live, and the scoot converts the hit without the rooted feel.
         /// </summary>
-        private void StepAirLunge(in ArenaBounds bounds)
+        private void StepLunge(in ArenaBounds bounds)
         {
             if (_lungeStepsLeft <= 0)
             {
@@ -821,24 +786,11 @@ namespace BattleBomb.Gameplay.Characters
             }
 
             _lungeStepsLeft -= 1;
-            Vector3 position = bounds.ClampHorizontal(_state.Position + _lungePerStep);
-            _state = new MotorState(
-                position, _state.Velocity, _state.Facing, _state.IsGrounded,
-                _state.StepsSinceGrounded, _state.JumpBufferedFor);
-        }
-
-        private void StepLungeMotion(in ArenaBounds bounds)
-        {
-            if (_lungeStepsLeft <= 0)
+            _state = _state.Nudged(_lungePerStep, bounds);
+            if (_attackRooted)
             {
-                return;
+                _state = _state.Knocked(Vector3.zero, _tuning, _state.JumpBufferedFor);
             }
-
-            _lungeStepsLeft -= 1;
-            Vector3 position = bounds.ClampHorizontal(_state.Position + _lungePerStep);
-            _state = new MotorState(
-                position, Vector3.zero, _state.Facing, _state.IsGrounded, _state.StepsSinceGrounded,
-                _state.JumpBufferedFor);
         }
 
         private static PlayerCommand WithoutAttacks(in PlayerCommand command) => new PlayerCommand(
@@ -992,11 +944,8 @@ namespace BattleBomb.Gameplay.Characters
         /// </summary>
         internal void ApplyReplica(in PlayerSnapshot snapshot)
         {
-            // A teleport — a respawn, an airlock — is drawn as one: the visual slides from the previous
-            // state, so across a jump that state is the new one too (ReplicaWorld's promise).
-            bool teleported = (snapshot.Motor.Position - _state.Position).sqrMagnitude
-                > NetProtocol.ReplicaTeleportDistance * NetProtocol.ReplicaTeleportDistance;
-            _previous = teleported ? snapshot.Motor : _state;
+            // The visual slides from the previous state, so across a teleport that state is the new one too.
+            _previous = NetProtocol.IsTeleport(_state.Position, snapshot.Motor.Position) ? snapshot.Motor : _state;
             _state = snapshot.Motor;
             _combat = snapshot.Combat;
             _condition = snapshot.Condition;

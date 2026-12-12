@@ -8,12 +8,12 @@ namespace BattleBomb.Gameplay.Characters
     /// </summary>
     public sealed class TargetRegistry
     {
-        private static readonly System.Comparison<ISimTarget> ByName =
-            (a, b) => string.CompareOrdinal(a.Body.name, b.Body.name);
+        private static readonly System.Comparison<SimTarget> ByName =
+            (a, b) => string.CompareOrdinal(a.name, b.name);
 
-        private readonly List<ISimTarget> _targets = new List<ISimTarget>();
+        private readonly List<SimTarget> _targets = new List<SimTarget>();
 
-        public IReadOnlyList<ISimTarget> Ordered
+        public IReadOnlyList<SimTarget> Ordered
         {
             get
             {
@@ -22,7 +22,7 @@ namespace BattleBomb.Gameplay.Characters
             }
         }
 
-        public void Register(ISimTarget target)
+        public void Register(SimTarget target)
         {
             if (target == null || _targets.Contains(target))
             {
@@ -32,6 +32,6 @@ namespace BattleBomb.Gameplay.Characters
             _targets.Add(target);
         }
 
-        public void Unregister(ISimTarget target) => _targets.Remove(target);
+        public void Unregister(SimTarget target) => _targets.Remove(target);
     }
 }

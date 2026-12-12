@@ -320,10 +320,10 @@ namespace BattleBomb.Presentation.Effects
         private float Closeness(Wave wave, Vector3 at)
         {
             float nearest = float.MaxValue;
-            IReadOnlyList<ISimTarget> targets = _driver.Targets.Ordered;
+            IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
-                ISimTarget target = targets[i];
+                SimTarget target = targets[i];
                 if (target.IsDepleted || Mathf.Abs(target.Position.z - at.z) > _laneDepth)
                 {
                     continue;

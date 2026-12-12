@@ -238,7 +238,7 @@ namespace BattleBomb.Tests.PlayMode
             {
                 left = _runner.StageScene;
                 handedOver = true;
-                foreach (ISimTarget target in _driver.Targets.Ordered)
+                foreach (SimTarget target in _driver.Targets.Ordered)
                 {
                     if (target is TrainingDummy dummy && dummy.gameObject.scene == left)
                     {
@@ -253,7 +253,7 @@ namespace BattleBomb.Tests.PlayMode
                     return;
                 }
 
-                foreach (ISimTarget target in _driver.Targets.Ordered)
+                foreach (SimTarget target in _driver.Targets.Ordered)
                 {
                     if (target is TrainingDummy dummy && dummy.gameObject.scene == left)
                     {
@@ -355,7 +355,7 @@ namespace BattleBomb.Tests.PlayMode
         private List<EnemyActor> Enemies()
         {
             var enemies = new List<EnemyActor>();
-            foreach (ISimTarget target in _driver.Targets.Ordered)
+            foreach (SimTarget target in _driver.Targets.Ordered)
             {
                 if (target is EnemyActor enemy && enemy.IsConfigured)
                 {

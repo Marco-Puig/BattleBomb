@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
@@ -16,7 +15,6 @@ using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
-using BattleBomb.Platform;
 using BattleBomb.UI.Chest;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -32,7 +30,7 @@ namespace BattleBomb.Tests.PlayMode
     /// request that waits for the host, and closing is at once. The host itself is Task 97's, tested from
     /// the other side in <see cref="OnlineMenuSmokeTests"/>.
     /// </summary>
-    public sealed class GuestMenuSmokeTests
+    public sealed class GuestMenuSmokeTests : SmokeFixture
     {
         private const int Start = 1000;
         private const int Length = 400;
@@ -42,39 +40,9 @@ namespace BattleBomb.Tests.PlayMode
 
         private PlaybackTransport _playback;
         private NetGuest _guest;
-        private SimulationDriver _driver;
-        private MemorySaveStore _store;
 
         [UnitySetUp]
-        public IEnumerator OpenTheFrontDoor()
-        {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            _store = new MemorySaveStore();
-            session.Store = _store;
-            session.SaveName = "guest-menu";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-        }
-
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            yield return null;
-        }
+        public IEnumerator OpenTheFrontDoor() => OpenFrontDoor("guest-menu");
 
         [UnityTest]
         public IEnumerator The_guests_chest_opens_on_its_own_display_over_its_own_bag()
@@ -83,9 +51,9 @@ namespace BattleBomb.Tests.PlayMode
             List<(int, byte[])> extra = ChestOpens();
             extra.Add((OpenAt, Events(new NetWriter(), ReplicatedEvent.OfScreen(0, (int)InteractionKind.Chest, true).At(OpenAt))));
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out _), "The host said the guest's chest opened; it never did.");
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out _), "The host said the guest's chest opened; it never did.");
             Assert.That(_driver.TryGetOpenScreen(0, out _), Is.True, "The host's own chest never opened on the guest, so the case proves nothing.");
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
 
             Assert.That(GameObject.Find("Chest Screen P2"), Is.Not.Null, "The guest's own chest is not on its display.");
             Assert.That(GameObject.Find("Chest Screen P1"), Is.Null);
@@ -102,13 +70,13 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return Join(Recording(ChestOpens()));
             ScriptedCommandSource hands = TakeTheGuestsHands();
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
-            yield return AdvanceSteps(3);
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
+            yield return Steps(3);
 
             hands.Set(Vector2.zero, CommandButtons.Light | CommandButtons.Option);
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             hands.Release();
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
 
             PlayerRequest sent = default;
             bool found = false;
@@ -135,13 +103,13 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return Join(Recording(ChestOpens()));
             ScriptedCommandSource hands = TakeTheGuestsHands();
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
-            yield return AdvanceSteps(3);
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
+            yield return Steps(3);
 
             hands.Set(Vector2.zero, CommandButtons.Back);
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             hands.Release();
-            yield return AdvanceSteps(1);
+            yield return Steps(1);
 
             Assert.That(_driver.TryGetOpenScreen(1, out _), Is.False, "Back did not close the guest's chest at once.");
             bool told = false;
@@ -164,7 +132,7 @@ namespace BattleBomb.Tests.PlayMode
                 ReplicatedEvent.OfRack(1, new[] { Knife(), Knife() }).At(OpenAt),
                 ReplicatedEvent.OfScreen(1, (int)InteractionKind.Shopkeeper, true).At(OpenAt))));
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out InteractionKind kind) && kind == InteractionKind.Shopkeeper,
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out InteractionKind kind) && kind == InteractionKind.Shopkeeper,
                 "The guest's shop never opened.");
 
             Assert.That(_driver.RackFor(1).Count, Is.EqualTo(2), "The guest's shop does not show the host's rack.");
@@ -190,9 +158,9 @@ namespace BattleBomb.Tests.PlayMode
             extra.Add((SoldAt, writer.ToArray()));
             yield return Join(Recording(extra));
             StageRunner runner = Object.FindAnyObjectByType<StageRunner>();
-            yield return AdvanceUntil(() => runner.IsStageLoaded, "The guest never streamed the launch stage.");
+            yield return UntilFrames(() => runner.IsStageLoaded, "The guest never streamed the launch stage.");
             Assert.That(_guest.RenderFrame, Is.LessThan(ShopOpensAt), "The stage arrived after the shop opened, so the case proves nothing.");
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out InteractionKind kind) && kind == InteractionKind.Shopkeeper,
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out InteractionKind kind) && kind == InteractionKind.Shopkeeper,
                 "The guest's shop never opened.");
 
             Assert.That(_driver.TryGetOpenInteractable(1, out WorldInteractable shop), Is.True, "The guest's shop opened on no shopkeeper.");
@@ -201,7 +169,7 @@ namespace BattleBomb.Tests.PlayMode
             ParticleSystem[] coins = sales.GetComponentsInChildren<ParticleSystem>();
             Assert.That(CoinsDrawn(coins), Is.Zero, "Coins flew before anything was sold.");
 
-            yield return AdvanceUntil(() => _driver.InventoryOf(1).Wallet.Balance == 160, "The host's answer never reached the guest.");
+            yield return UntilFrames(() => _driver.InventoryOf(1).Wallet.Balance == 160, "The host's answer never reached the guest.");
             int most = 0;
             for (float waited = 0f; waited < 0.6f; waited += Time.deltaTime)
             {
@@ -225,8 +193,8 @@ namespace BattleBomb.Tests.PlayMode
             var writer = new NetWriter();
             extra.Add((OpenAt + 60, Events(writer, ReplicatedEvent.OfScreen(1, (int)InteractionKind.Chest, false).At(OpenAt + 60))));
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
-            yield return AdvanceUntil(() => !_driver.TryGetOpenScreen(1, out _), "The host closed the guest's chest; the guest's stayed open.");
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
+            yield return UntilFrames(() => !_driver.TryGetOpenScreen(1, out _), "The host closed the guest's chest; the guest's stayed open.");
 
             // The screen's Destroy lands at the end of the frame the close arrived in.
             yield return null;
@@ -240,7 +208,7 @@ namespace BattleBomb.Tests.PlayMode
             var writer = new NetWriter();
             extra.Add((OpenAt, Events(writer, ReplicatedEvent.OfRack(1, new[] { Knife(), Knife() }).At(OpenAt))));
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _driver.RackFor(1).Count == 2, "The host's rack never reached the guest.");
+            yield return UntilFrames(() => _driver.RackFor(1).Count == 2, "The host's rack never reached the guest.");
 
             _driver.OpenScreen(1, InteractionKind.Chest);
 
@@ -252,16 +220,16 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return Join(Recording(ChestOpens()));
             ScriptedCommandSource hands = TakeTheGuestsHands();
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
-            yield return AdvanceSteps(3);
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
+            yield return Steps(3);
             int sentBefore = _playback.Sent.Count;
 
             // A pad's East is Back in the menu map and Magic in the fight map, and both maps are live at once.
             hands.Set(Vector2.zero, CommandButtons.Back | CommandButtons.Magic);
-            yield return AdvanceSteps(4);
+            yield return Steps(4);
             Assert.That(_driver.TryGetOpenScreen(1, out _), Is.False, "B did not close the guest's chest.");
             hands.Release();
-            yield return AdvanceSteps(4);
+            yield return Steps(4);
 
             var batch = new List<WireCommand>();
             for (int i = sentBefore; i < _playback.Sent.Count; i++)
@@ -291,15 +259,15 @@ namespace BattleBomb.Tests.PlayMode
             yield return Join(Recording(extra));
             ScriptedCommandSource hands = TakeTheGuestsHands();
             ResultsScreen results = Object.FindAnyObjectByType<ResultsScreen>();
-            yield return AdvanceUntil(() => results.IsOpen, "The host's chapter ended and the guest's results never opened.");
+            yield return UntilFrames(() => results.IsOpen, "The host's chapter ended and the guest's results never opened.");
             Assert.That(GameObject.Find("Continue"), Is.Null, "The guest's results offer a Continue only the host may press.");
 
             // Past the dwell, then the guest's A.
-            yield return AdvanceSteps(90);
+            yield return Steps(90);
             hands.Set(Vector2.zero, CommandButtons.Confirm | CommandButtons.Jump);
-            yield return AdvanceSteps(3);
+            yield return Steps(3);
             hands.Release();
-            yield return AdvanceSteps(10);
+            yield return Steps(10);
 
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(NetSession.GameplayScene),
                 "The guest's A ended the host's results; only the host's may (D60).");
@@ -322,14 +290,14 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(settings.IsOpen, Is.True, "The guest's settings never opened, so the case proves nothing.");
             Assert.That(results.IsOpen, Is.False, "The results opened before the settings, so the case proves nothing.");
 
-            yield return AdvanceUntil(() => results.IsOpen, "The host's chapter ended and the guest's results never opened.");
+            yield return UntilFrames(() => results.IsOpen, "The host's chapter ended and the guest's results never opened.");
             Assert.That(settings.IsOpen, Is.False, "The results opened over the guest's settings menu, which still listens to A.");
 
             int sentBefore = _playback.Sent.Count;
             hands.Set(Vector2.zero, CommandButtons.Confirm);
-            yield return AdvanceSteps(3);
+            yield return Steps(3);
             hands.Release();
-            yield return AdvanceSteps(3);
+            yield return Steps(3);
             for (int i = sentBefore; i < _playback.Sent.Count; i++)
             {
                 var reader = new NetReader(_playback.Sent[i]);
@@ -349,9 +317,9 @@ namespace BattleBomb.Tests.PlayMode
             yield return OpenSettings(hands);
 
             hands.Set(Vector2.zero, CommandButtons.Confirm);
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             hands.Release();
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
 
             bool asked = false;
             foreach (byte[] message in _playback.Sent)
@@ -382,22 +350,22 @@ namespace BattleBomb.Tests.PlayMode
             extra.Add((Start + 10, writer.ToArray()));
             yield return Join(Recording(extra));
             ScriptedCommandSource hands = TakeTheGuestsHands();
-            yield return AdvanceUntil(() => _driver.InventoryOf(1).Wallet.Balance == 100, "The guest's copy of itself never arrived.");
+            yield return UntilFrames(() => _driver.InventoryOf(1).Wallet.Balance == 100, "The guest's copy of itself never arrived.");
             yield return OpenSettings(hands);
 
             // AutoEquip, AutoSell, then the session row.
             for (int i = 0; i < 2; i++)
             {
                 hands.Set(new Vector2(0f, -1f), CommandButtons.None);
-                yield return AdvanceSteps(2);
+                yield return Steps(2);
                 hands.Release();
-                yield return AdvanceSteps(2);
+                yield return Steps(2);
             }
 
             hands.Set(Vector2.zero, CommandButtons.Confirm);
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             hands.Release();
-            yield return AdvanceUntil(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,
                 "The guest's session row never took it out of the game.");
 
             Assert.That(GameSession.Find().Net.Role, Is.EqualTo(NetRole.Offline), "The guest left the picture but not the game.");
@@ -415,10 +383,10 @@ namespace BattleBomb.Tests.PlayMode
         private IEnumerator OpenSettings(ScriptedCommandSource hands)
         {
             hands.Set(Vector2.zero, CommandButtons.Pause);
-            yield return AdvanceSteps(1);
+            yield return Steps(1);
             hands.Release();
-            yield return AdvanceUntil(() => _driver.MenuPauseHeld, "Pause never opened the guest's own settings.");
-            yield return AdvanceSteps(2);
+            yield return UntilFrames(() => _driver.MenuPauseHeld, "Pause never opened the guest's own settings.");
+            yield return Steps(2);
         }
 
         [UnityTest]
@@ -432,7 +400,7 @@ namespace BattleBomb.Tests.PlayMode
             // The guest's own run of this chapter, a stage further on than the host's.
             GameSession.Find().Progress.SetResume("fixture", 1, 0);
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _store.Names().Count > 0, "The host's checkpoint never wrote the guest's save.");
+            yield return UntilFrames(() => _store.Names().Count > 0, "The host's checkpoint never wrote the guest's save.");
 
             Assert.That(_store.TryRead("guest-menu", out string text), Is.True);
             SaveGame written = SaveCodec.Decode(text).Save;
@@ -451,7 +419,7 @@ namespace BattleBomb.Tests.PlayMode
             SessionCodec.WriteMoment(writer, MomentKind.CheckpointReached);
             extra.Add((Start + 20, writer.ToArray()));
             yield return Join(Recording(extra));
-            yield return AdvanceSteps(60);
+            yield return Steps(60);
 
             Assert.That(_store.Names(), Is.Empty,
                 "The guest wrote a save before the host had sent it anything of its own — an empty stash over its file.");
@@ -468,7 +436,7 @@ namespace BattleBomb.Tests.PlayMode
             // The guest's own run of this chapter, a stage further on than the host's.
             GameSession.Find().Progress.SetResume("fixture", 1, 0);
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _store.Names().Count > 0, "The chapter's end never wrote the guest's save.");
+            yield return UntilFrames(() => _store.Names().Count > 0, "The chapter's end never wrote the guest's save.");
 
             _store.TryRead("guest-menu", out string text);
             SaveGame written = SaveCodec.Decode(text).Save;
@@ -495,20 +463,20 @@ namespace BattleBomb.Tests.PlayMode
             extra.Add((ClosedAt, Events(writer, ReplicatedEvent.OfScreen(1, (int)InteractionKind.Chest, false).At(ClosedAt))));
             yield return Join(Recording(extra));
             ScriptedCommandSource hands = TakeTheGuestsHands();
-            yield return AdvanceUntil(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
-            yield return AdvanceSteps(3);
+            yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out _), "The guest's chest never opened.");
+            yield return Steps(3);
 
             hands.Set(Vector2.zero, CommandButtons.Back);
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             hands.Release();
-            yield return AdvanceSteps(1);
+            yield return Steps(1);
             Assert.That(_driver.TryGetOpenScreen(1, out _), Is.False, "Back did not close the guest's chest.");
             Assert.That(_store.TryRead("guest-menu", out string early), Is.True, "Closing its own chest did not save the guest.");
             Assert.That(SaveCodec.Decode(early).Save.Coins, Is.EqualTo(100),
                 "The host's last copy had already arrived, so the case proves nothing.");
 
-            yield return AdvanceUntil(() => _driver.InventoryOf(1).Wallet.Balance == 160, "The host's last copy never arrived.");
-            yield return AdvanceSteps(2);
+            yield return UntilFrames(() => _driver.InventoryOf(1).Wallet.Balance == 160, "The host's last copy never arrived.");
+            yield return Steps(2);
             _store.TryRead("guest-menu", out string text);
             Assert.That(SaveCodec.Decode(text).Save.Coins, Is.EqualTo(160),
                 "The guest's save is of the bag from before the host answered it.");
@@ -525,7 +493,7 @@ namespace BattleBomb.Tests.PlayMode
                 new CharacterState(ElementId.None, new XpLedger(7, 0f, 0, BaseStats.Zero, 0), new Inventory()), withSack: false));
             extra.Add((Start + 40, writer.ToArray()));
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => _driver.InventoryOf(1).Level == 7, "The guest's character never arrived.");
+            yield return UntilFrames(() => _driver.InventoryOf(1).Level == 7, "The guest's character never arrived.");
 
             PlayerInventory bag = _driver.InventoryOf(1);
             Assert.That(bag.Inventory.Items.Count, Is.EqualTo(2), "A copy of the character alone emptied the guest's sack.");
@@ -548,7 +516,7 @@ namespace BattleBomb.Tests.PlayMode
             HandshakeCodec.WriteBare(writer, NetMessageKind.SessionEnd);
             extra.Add((Start + 40, writer.ToArray()));
             yield return Join(Recording(extra));
-            yield return AdvanceUntil(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,
                 "The host's end of the match never took the guest back to its front door.");
 
             Assert.That(_store.TryRead("guest-menu", out string text), Is.True,
@@ -557,7 +525,7 @@ namespace BattleBomb.Tests.PlayMode
 
             // The next match's pick brings what was just saved, re-read by the front door (D61).
             FrontendFlow flow = null;
-            yield return AdvanceUntil(() => (flow = Object.FindAnyObjectByType<FrontendFlow>()) != null && flow.Lobby != null,
+            yield return UntilFrames(() => (flow = Object.FindAnyObjectByType<FrontendFlow>()) != null && flow.Lobby != null,
                 "The guest's front door never became its lobby again.");
             int sentBefore = _playback.Sent.Count;
             flow.Lobby.Confirm();
@@ -581,25 +549,15 @@ namespace BattleBomb.Tests.PlayMode
         {
             _playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(_playback, "playback");
-            for (int i = 0; i < 1500 && _guest == null; i++)
-            {
-                yield return null;
-                _guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(_guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (_guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            yield return AdvanceUntil(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
+            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
         }
 
         /// <summary>The guest's own pad out of the loop, a script in its place, speaking as Player 2.</summary>
         private ScriptedCommandSource TakeTheGuestsHands()
         {
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            DisableDevices();
 
             CharacterActor own = null;
             foreach (CharacterActor actor in _driver.Characters.Ordered)
@@ -616,26 +574,6 @@ namespace BattleBomb.Tests.PlayMode
             hands.Bind(1);
             _driver.Players.Register(hands);
             return hands;
-        }
-
-        private IEnumerator AdvanceSteps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            // A guest that has left its picture has no driver to step; waiting on one only burns the guard.
-            for (int guard = 0; guard < 6000 && _driver != null && _driver.Frame < target; guard++)
-            {
-                yield return null;
-            }
-        }
-
-        private static IEnumerator AdvanceUntil(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < 6000 && !condition(); guard++)
-            {
-                yield return null;
-            }
-
-            Assert.That(condition(), Is.True, failure);
         }
 
         private static ItemInstance Knife() => new ItemInstance(

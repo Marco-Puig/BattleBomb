@@ -32,15 +32,11 @@ namespace BattleBomb.Tests.PlayMode
     /// never how it feels; that is Michael's, with two editors (Task 96). Paced by
     /// <see cref="SimulationDriver.Frame"/>, as its siblings are, and with a partner in it always.
     /// </summary>
-    public sealed class OnlineHostSmokeTests
+    public sealed class OnlineHostSmokeTests : SmokeFixture
     {
-        private const int PatienceSteps = 1200;
-        private const int FrameCeiling = 30000;
-        private const int LoadFrameCeiling = 1500;
         private const string MachineScene = "Gameplay";
         private const int KnifeDefinitionId = 7;
 
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _host;
         private CharacterActor _guestBody;
@@ -50,25 +46,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator HostWithAGuest()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
-            session.SaveName = "online-smoke";
-
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            yield return OpenFrontDoor("online-smoke");
 
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
             NetSession net = NetSession.FindOrCreate();
@@ -103,33 +81,12 @@ namespace BattleBomb.Tests.PlayMode
 
             // The host's own devices come out of the loop, as in every smoke suite; the guest's seat
             // already answers only to the wire.
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            DisableDevices();
 
             _driver.Players.Unregister(_host.PlayerId);
             _hostInput = _host.gameObject.AddComponent<ScriptedCommandSource>();
             _hostInput.Bind(_host.PlayerId.Value);
             _driver.Players.Register(_hostInput);
-            yield return null;
-        }
-
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            if (_guest != null)
-            {
-                Object.Destroy(_guest.gameObject);
-            }
-
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
             yield return null;
         }
 
@@ -263,7 +220,8 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_partner_shove_reaches_the_guest_as_a_hit_between_players()
         {
             float side = _host.Position.x <= _guestBody.Position.x ? -1f : 1f;
-            yield return WalkHostTo(_guestBody.Position + new Vector3(side * 1.4f, 0f, 0f));
+            yield return Walk(_host, move => _hostInput.Set(move, CommandButtons.None),
+                _guestBody.Position + new Vector3(side * 1.4f, 0f, 0f), 0.3f, "their mark");
 
             // Face the partner before swinging: the walk may have ended facing away.
             _hostInput.Set(new Vector2(-side * 0.2f, 0f), CommandButtons.None);
@@ -320,7 +278,7 @@ namespace BattleBomb.Tests.PlayMode
             _hostInput.Release();
             yield return Steps(10);
 
-            Assert.That(PickupIdsOnTheHost(), Has.No.Member(netId), "The host never grabbed the drop at its feet.");
+            Assert.That(PickupIds(), Has.No.Member(netId), "The host never grabbed the drop at its feet.");
             Assert.That(RemovedDropIds(), Does.Contain(netId), "The drop was grabbed and the guest was never told it had gone.");
         }
 
@@ -348,7 +306,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.DebugDownPlayers();
             yield return Steps(140);
 
-            Assert.That(PickupIdsOnTheHost(), Has.No.Member(netId), "The wipe never cleared the drop.");
+            Assert.That(PickupIds(), Has.No.Member(netId), "The wipe never cleared the drop.");
             Assert.That(RemovedDropIds(), Does.Contain(netId), "A wipe cleared a drop and the guest was never told.");
         }
 
@@ -386,7 +344,7 @@ namespace BattleBomb.Tests.PlayMode
                 && _guestBody.Position.x >= exit.X - 0.05f, 4000, "both players to stage one's exit");
 
             // The host's own copy of the next stage must be in, or the wait below would prove nothing.
-            yield return UntilFrames(() => SceneIsLoaded("FixtureStage2"), "the host never streamed the next stage");
+            yield return UntilFrames(() => SceneLoaded("FixtureStage2"), "the host never streamed the next stage");
             LoadStageMessage request = _guest.LoadMessages.Find(load => load.StageIndex == 1);
             Assert.That(request.IsLaunch, Is.False);
             Assert.That(request.FirstArenaMinX, Is.EqualTo(exit.X).Within(0.01f),
@@ -470,7 +428,8 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator Every_player_is_drawn_by_a_puppet_that_faces_their_way()
         {
             yield return Steps(4);
-            yield return WalkHostTo(_host.Position + Vector3.left * 1.5f);
+            yield return Walk(_host, move => _hostInput.Set(move, CommandButtons.None),
+                _host.Position + Vector3.left * 1.5f, 0.3f, "their mark");
             IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
             Assert.That(players.Count, Is.EqualTo(2), "This check needs both players.");
             Assert.That(_host.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Left),
@@ -532,23 +491,21 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_swing_draws_its_trail_out_to_the_reach_the_simulation_hits_with()
         {
             yield return Steps(4);
-            yield return SwingAndCheckTrail(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Light),
-                () => _hostInput.Release());
-            yield return SwingAndCheckTrail(_guestBody, () => _guest.Held = CommandButtons.Light,
-                () => _guest.Held = CommandButtons.None);
+            yield return SwingAndCheckTrail(_host);
+            yield return SwingAndCheckTrail(_guestBody);
         }
 
-        private IEnumerator SwingAndCheckTrail(CharacterActor player, System.Action press, System.Action release)
+        private IEnumerator SwingAndCheckTrail(CharacterActor player)
         {
             int id = player.PlayerId.Value;
             var trail = player.GetComponentInChildren<BattleBomb.Presentation.Effects.SlashTrail>();
             Assert.That(trail, Is.Not.Null, $"Player {id} has no sword trail.");
             Assert.That(trail.Showing, Is.False, $"Player {id}'s trail shows before they swing.");
 
-            press();
+            Hold(player, CommandButtons.Light);
             yield return Until(() => player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Active,
                 $"Player {id} never swung");
-            release();
+            Hold(player, CommandButtons.None);
             float reach = player.CurrentAttack.ReachX;
             yield return Until(() => player.CombatPhase != BattleBomb.Core.Combat.AttackPhase.Active,
                 $"Player {id}'s swing never ended");
@@ -577,18 +534,13 @@ namespace BattleBomb.Tests.PlayMode
             var hostLight = new float[1];
             var guestLight = new float[1];
             yield return Steps(4);
-            yield return SwingAndMeasureTrail(_host, b => _hostInput.Set(Vector2.zero, b), () => _hostInput.Release(),
-                CommandButtons.Light, hostLight);
-            yield return SwingAndMeasureTrail(_guestBody, b => _guest.Held = b, () => _guest.Held = CommandButtons.None,
-                CommandButtons.Light, guestLight);
-            yield return SwingAndMeasureTrail(_host, b => _hostInput.Set(Vector2.zero, b), () => _hostInput.Release(),
-                CommandButtons.Heavy, hostLight);
-            yield return SwingAndMeasureTrail(_guestBody, b => _guest.Held = b, () => _guest.Held = CommandButtons.None,
-                CommandButtons.Heavy, guestLight);
+            yield return SwingAndMeasureTrail(_host, CommandButtons.Light, hostLight);
+            yield return SwingAndMeasureTrail(_guestBody, CommandButtons.Light, guestLight);
+            yield return SwingAndMeasureTrail(_host, CommandButtons.Heavy, hostLight);
+            yield return SwingAndMeasureTrail(_guestBody, CommandButtons.Heavy, guestLight);
         }
 
-        private IEnumerator SwingAndMeasureTrail(CharacterActor player, System.Action<CommandButtons> hold,
-            System.Action release, CommandButtons button, float[] lightTrail)
+        private IEnumerator SwingAndMeasureTrail(CharacterActor player, CommandButtons button, float[] lightTrail)
         {
             int id = player.PlayerId.Value;
             bool light = button == CommandButtons.Light;
@@ -596,16 +548,16 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => !trail.Showing && player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Ready,
                 $"Player {id} never settled before swinging");
 
-            hold(button);
+            Hold(player, button);
             yield return Steps(3);
             if (!light)
             {
-                release();
+                Hold(player, CommandButtons.None);
             }
 
             yield return Until(() => player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Active,
                 $"Player {id} never swung");
-            release();
+            Hold(player, CommandButtons.None);
             yield return Until(() => player.CombatPhase != BattleBomb.Core.Combat.AttackPhase.Active,
                 $"Player {id}'s swing never ended");
             yield return Steps(2);
@@ -631,147 +583,8 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        [UnityTest]
-        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with()
-        {
-            yield return Steps(4);
-            yield return CastAndCheckFireLine(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Magic),
-                () => _hostInput.Release());
-            yield return CastAndCheckFireLine(_guestBody, () => _guest.Held = CommandButtons.Magic,
-                () => _guest.Held = CommandButtons.None);
-        }
-
-        private IEnumerator CastAndCheckFireLine(CharacterActor player, System.Action press, System.Action release)
-        {
-            int id = player.PlayerId.Value;
-            var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
-            Assert.That(tells, Is.Not.Null, "The scene has no cast tells.");
-            var line = tells.GetComponentInChildren<BattleBomb.Presentation.Effects.LineEruptionFx>();
-            Assert.That(line != null && line.Draws(player.Element), Is.True, $"Nothing draws Player {id}'s fire line.");
-            ParticleSystem tongues = line.transform.Find("Tongues").GetComponent<ParticleSystem>();
-            tongues.Clear();
-
-            press();
-            yield return Until(() => player.CastInHand == BattleBomb.Core.Combat.MagicCastKind.Splash,
-                $"Player {id} never began their cast");
-            float firstWindup = player.WindupFraction;
-            float lastWindup = firstWindup;
-            yield return Until(() =>
-            {
-                if (player.CombatPhase == BattleBomb.Core.Combat.AttackPhase.Startup)
-                {
-                    lastWindup = player.WindupFraction;
-                }
-
-                return player.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash;
-            }, $"Player {id}'s cast was never released");
-            release();
-            float reach = player.CurrentCastTuning.ReachX;
-            float from = player.Position.x;
-            float facing = player.Facing == BattleBomb.Core.Movement.Facing.Left ? -1f : 1f;
-            Assert.That(firstWindup, Is.LessThan(0.25f), $"Player {id}'s windup did not start at its beginning.");
-            Assert.That(lastWindup, Is.GreaterThan(0.75f), $"Player {id}'s windup never neared its release.");
-
-            float released = Time.time;
-            Vector3 feet = player.Position;
-            ParticleSystem burst = line.transform.Find("Burst")?.GetComponent<ParticleSystem>();
-            ParticleSystem embers = line.transform.Find("Embers").GetComponent<ParticleSystem>();
-            var drawn = new ParticleSystem.Particle[tongues.main.maxParticles];
-            int most = 0;
-            float nearest = float.MaxValue;
-            float furthest = float.MinValue;
-            float firstFlame = -1f;
-            float lastFlame = -1f;
-            float shortest = float.MaxValue;
-            float longest = 0f;
-            bool burstInHand = false;
-            for (int guard = 0; guard < LoadFrameCeiling && Time.time - released < 0.6f; guard++)
-            {
-                yield return null;
-                float since = Time.time - released;
-                int alive = tongues.GetParticles(drawn);
-                most = Mathf.Max(most, alive);
-                for (int i = 0; i < alive; i++)
-                {
-                    float forward = (drawn[i].position.x - from) * facing;
-                    nearest = Mathf.Min(nearest, forward);
-                    furthest = Mathf.Max(furthest, forward);
-                    shortest = Mathf.Min(shortest, drawn[i].startLifetime);
-                    longest = Mathf.Max(longest, drawn[i].startLifetime);
-                }
-
-                if (alive > 0 && firstFlame < 0f)
-                {
-                    firstFlame = since;
-                }
-
-                if (lastFlame < 0f && furthest >= reach - 0.5f)
-                {
-                    lastFlame = since;
-                }
-
-                foreach (ParticleSystem.Particle flash in burst != null ? Alive(burst) : new List<ParticleSystem.Particle>())
-                {
-                    float up = flash.position.y - feet.y;
-                    float ahead = (flash.position.x - feet.x) * facing;
-                    burstInHand |= since < 0.2f && up > 0.4f && up < 1.4f && ahead > -0.1f && ahead < 1f;
-                }
-            }
-
-            List<ParticleSystem.Particle> sparks = Alive(embers);
-            int rising = sparks.FindAll(spark => spark.totalVelocity.y > 0f).Count;
-            var wrong = new List<string>();
-            if (tells.GetComponentsInChildren<MeshRenderer>().Length > 0)
-            {
-                wrong.Add($"Player {id}'s fire line was drawn as the placeholder box as well.");
-            }
-
-            if (most < 5)
-            {
-                wrong.Add($"Player {id}'s line erupted only {most} tongues.");
-            }
-
-            if (nearest <= 0f)
-            {
-                wrong.Add($"Player {id}'s line erupted behind them.");
-            }
-
-            if (furthest < reach - 0.5f || furthest > reach)
-            {
-                wrong.Add($"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
-            }
-
-            if (lastFlame - firstFlame < 0.2f || lastFlame - firstFlame > 0.4f)
-            {
-                wrong.Add($"Player {id}'s line ran out to its end in {lastFlame - firstFlame:F2} s, not as a wave over a quarter second.");
-            }
-
-            if (shortest < 0.599f || longest > 0.801f)
-            {
-                wrong.Add($"Player {id}'s flames each live {shortest:F2}–{longest:F2} s, not 0.6–0.8.");
-            }
-
-            if (sparks.Count < 4)
-            {
-                wrong.Add($"Player {id}'s line has only {sparks.Count} embers in the air while it burns.");
-            }
-
-            if (rising < Mathf.CeilToInt(0.75f * sparks.Count))
-            {
-                wrong.Add($"Only {rising} of the {sparks.Count} embers over Player {id}'s burning line are rising.");
-            }
-
-            if (!burstInHand)
-            {
-                wrong.Add($"Nothing burst from Player {id}'s hand as the fire left it.");
-            }
-
-            Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
-            yield return Steps(90);
-        }
-
         /// <summary>
-        /// A burning flame is alive (Michael, 2026-12-11): with the line held still, its flames are
+        /// A burning flame is alive: with the line held still, its flames are
         /// drawn differently from one moment to the next, cycling their drawings and swaying.
         /// </summary>
         [UnityTest]
@@ -843,20 +656,12 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(dummy, Is.Not.Null, "Stage one has no dummy for the wave to hit.");
-            var made = new List<CharacterDefinition> { Wear(_host, "Ice"), Wear(_guestBody, "Ice") };
-            try
+            yield return Wearing("Ice", BothCast());
+
+            IEnumerator BothCast()
             {
-                yield return CastAndCheckIceWave(_host, _guestBody, dummy,
-                    () => _hostInput.Set(Vector2.zero, CommandButtons.Magic), () => _hostInput.Release(), true);
-                yield return CastAndCheckIceWave(_guestBody, _host, dummy,
-                    () => _guest.Held = CommandButtons.Magic, () => _guest.Held = CommandButtons.None, false);
-            }
-            finally
-            {
-                foreach (CharacterDefinition definition in made)
-                {
-                    Object.Destroy(definition);
-                }
+                yield return CastAndCheckIceWave(_host, _guestBody, dummy, true);
+                yield return CastAndCheckIceWave(_guestBody, _host, dummy, false);
             }
         }
 
@@ -865,8 +670,7 @@ namespace BattleBomb.Tests.PlayMode
         /// ones fanned at the sides and no ball drawn; at the hit a cluster that builds up in stages, pale
         /// cracks that spread out from the hit, and chunks; then the melt into shards and the snow that
         /// lingers.</summary>
-        private IEnumerator CastAndCheckIceWave(CharacterActor caster, CharacterActor other, TrainingDummy dummy,
-            System.Action press, System.Action release, bool lookAtCrack)
+        private IEnumerator CastAndCheckIceWave(CharacterActor caster, CharacterActor other, TrainingDummy dummy, bool lookAtCrack)
         {
             int id = caster.PlayerId.Value;
             var wave = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.SpikeWaveFx>();
@@ -897,9 +701,9 @@ namespace BattleBomb.Tests.PlayMode
             _driver.HitLanded += Record;
             try
             {
-                press();
+                Hold(caster, CommandButtons.Magic);
                 yield return Until(() => BoltOf(caster) != null, $"Player {id}'s cast never loosed its bolt");
-                release();
+                Hold(caster, CommandButtons.None);
                 float from = caster.Position.x;
                 Assert.That(tells.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
                     $"Player {id}'s ice cast was drawn as the placeholder box as well.");
@@ -1002,6 +806,9 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Fires_line_erupts_out_to_the_reach_the_simulation_hits_with() => CastBothWays("Fire", CastAndCheckFireLine);
+
+        [UnityTest]
         public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust() => CastBothWays("Earth", CastAndCheckEarthWall);
 
         [UnityTest]
@@ -1009,20 +816,31 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>The host casts wearing <paramref name="element"/> facing right, then the guest's body turns and
         /// casts it facing left; <paramref name="check"/> watches each cast.</summary>
-        private IEnumerator CastBothWays(string element, System.Func<CharacterActor, System.Action, System.Action, IEnumerator> check)
+        private IEnumerator CastBothWays(string element, System.Func<CharacterActor, IEnumerator> check)
         {
             yield return Steps(4);
-            var made = new List<CharacterDefinition> { Wear(_host, element), Wear(_guestBody, element) };
-            try
+            yield return Wearing(element, BothWays());
+
+            IEnumerator BothWays()
             {
-                yield return check(_host, () => _hostInput.Set(Vector2.zero, CommandButtons.Magic), () => _hostInput.Release());
+                yield return check(_host);
                 _guest.Move = Vector2.left;
                 yield return Steps(8);
                 _guest.Move = Vector2.zero;
                 yield return Steps(4);
                 Assert.That(_guestBody.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Left),
                     "The guest's body never turned to cast the other way.");
-                yield return check(_guestBody, () => _guest.Held = CommandButtons.Magic, () => _guest.Held = CommandButtons.None);
+                yield return check(_guestBody);
+            }
+        }
+
+        /// <summary>Runs <paramref name="casts"/> with both players wearing <paramref name="element"/>.</summary>
+        private IEnumerator Wearing(string element, IEnumerator casts)
+        {
+            var made = new List<CharacterDefinition> { Wear(_host, element), Wear(_guestBody, element) };
+            try
+            {
+                yield return casts;
             }
             finally
             {
@@ -1030,6 +848,20 @@ namespace BattleBomb.Tests.PlayMode
                 {
                     Object.Destroy(definition);
                 }
+            }
+        }
+
+        /// <summary>Holds these buttons, and nothing else, for either player: the host by script, the guest over the
+        /// wire.</summary>
+        private void Hold(CharacterActor player, CommandButtons buttons)
+        {
+            if (player == _host)
+            {
+                _hostInput.Set(Vector2.zero, buttons);
+            }
+            else
+            {
+                _guest.Held = buttons;
             }
         }
 
@@ -1049,6 +881,7 @@ namespace BattleBomb.Tests.PlayMode
             public float First;
             public float Most;
             public float Last;
+            public float Life;
         }
 
         /// <summary>What one signature cast drew.</summary>
@@ -1078,9 +911,8 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>One player casts their signature, watched until all of it has gone: every <paramref name="tracked"/>
         /// piece as it moves and grows; the <paramref name="debris"/> kicked up within <paramref name="kickedWithin"/>
         /// seconds and how much of it ever falls; whether <paramref name="lingers"/> stays after the tracked pieces have
-        /// gone. Every signature must burst from the hand, draw no placeholder box and leave nothing behind.</summary>
-        private IEnumerator WatchSignature(Cast cast, CharacterActor player, System.Action press, System.Action release,
-            string[] tracked, string debris, float kickedWithin, string lingers)
+        /// gone. Every signature must wind up in full, burst from the hand, draw no placeholder box and leave nothing behind.</summary>
+        private IEnumerator WatchSignature(Cast cast, CharacterActor player, string[] tracked, string debris, float kickedWithin, string lingers)
         {
             int id = cast.Id = player.PlayerId.Value;
             var tells = Object.FindAnyObjectByType<BattleBomb.Presentation.Characters.CastTell>();
@@ -1093,10 +925,25 @@ namespace BattleBomb.Tests.PlayMode
                 part.Clear();
             }
 
-            press();
-            yield return Until(() => player.ActiveCast == BattleBomb.Core.Combat.MagicCastKind.Splash,
-                $"Player {id}'s cast was never released");
-            release();
+            Hold(player, CommandButtons.Magic);
+            yield return Until(() => player.CastInHand == MagicCastKind.Splash, $"Player {id} never began their cast");
+            float firstWindup = player.WindupFraction;
+            float lastWindup = firstWindup;
+            yield return Until(() =>
+            {
+                if (player.CombatPhase == AttackPhase.Startup)
+                {
+                    lastWindup = player.WindupFraction;
+                }
+
+                return player.ActiveCast == MagicCastKind.Splash;
+            }, $"Player {id}'s cast was never released");
+            Hold(player, CommandButtons.None);
+            if (firstWindup >= 0.25f || lastWindup <= 0.75f)
+            {
+                cast.Wrong.Add($"Player {id}'s windup ran from {firstWindup:F2} to {lastWindup:F2}, not from its beginning to its release.");
+            }
+
             float released = Time.time;
             cast.Reach = player.CurrentCastTuning.ReachX;
             Vector3 feet = player.Position;
@@ -1107,7 +954,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             bool burstInHand = false;
-            for (int guard = 0; guard < LoadFrameCeiling && Time.time - released < 2.5f; guard++)
+            for (int guard = 0; guard < PatienceFrames && Time.time - released < 2.5f; guard++)
             {
                 yield return null;
                 float since = Time.time - released;
@@ -1132,6 +979,7 @@ namespace BattleBomb.Tests.PlayMode
                                 Size = particle.startSize,
                                 Width = particle.startSize3D.x * facing,
                                 First = size,
+                                Life = particle.startLifetime,
                             };
                         }
 
@@ -1180,14 +1028,68 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
+        /// <summary>One player casts Fire's line, checked beat by beat: tongues erupt from just ahead of the caster out
+        /// to the cast's reach as a wave, each burning for its moment, with embers rising off them.</summary>
+        private IEnumerator CastAndCheckFireLine(CharacterActor player)
+        {
+            var cast = new Cast();
+            yield return WatchSignature(cast, player, new[] { "Tongues" }, "Embers", 0.6f, "Embers");
+            int id = cast.Id;
+            float reach = cast.Reach;
+            List<string> wrong = cast.Wrong;
+            List<Piece> tongues = cast.Of("Tongues");
+            if (tongues.Count < 5)
+            {
+                wrong.Add($"Player {id}'s line erupted only {tongues.Count} tongues.");
+            }
+            else
+            {
+                tongues.Sort((a, b) => a.Forward.CompareTo(b.Forward));
+                float furthest = tongues[tongues.Count - 1].Furthest;
+                if (tongues[0].Forward <= 0f)
+                {
+                    wrong.Add($"Player {id}'s line erupted behind them.");
+                }
+
+                if (furthest < reach - 0.5f || furthest > reach)
+                {
+                    wrong.Add($"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
+                }
+
+                float ran = tongues[tongues.Count - 1].Born - tongues[0].Born;
+                if (ran < 0.2f || ran > 0.4f)
+                {
+                    wrong.Add($"Player {id}'s line ran out to its end in {ran:F2} s, not as a wave over a quarter second.");
+                }
+
+                if (tongues.Exists(tongue => tongue.Life < 0.599f || tongue.Life > 0.801f))
+                {
+                    wrong.Add($"Player {id}'s flames do not each live 0.6-0.8 s.");
+                }
+            }
+
+            if (cast.Kicked < 4)
+            {
+                wrong.Add($"Player {id}'s line has only {cast.Kicked} embers in the air while it burns.");
+            }
+
+            if (cast.Falling > cast.Kicked / 4)
+            {
+                wrong.Add($"{cast.Falling} of the {cast.Kicked} embers over Player {id}'s burning line fell.");
+            }
+
+            Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
+            yield return Steps(30);
+        }
+
         /// <summary>One player casts Earth's wall, checked beat by beat: chips burst from the hand; rocks erupt out of
         /// the floor from the caster out to the cast's reach, growing toward it, up to a crest of pillars taller than
         /// any rock, with smaller rocks fanned out in front; pebbles are kicked up and fall; then every piece
         /// crumbles back into the floor, and pale dust lingers after the wall is gone.</summary>
-        private IEnumerator CastAndCheckEarthWall(CharacterActor player, System.Action press, System.Action release)
+        private IEnumerator CastAndCheckEarthWall(CharacterActor player)
         {
             var cast = new Cast();
-            yield return WatchSignature(cast, player, press, release, new[] { "Rocks", "Crest", "Spire", "SideRocks" },
+            yield return WatchSignature(cast, player, new[] { "Rocks", "Crest", "Spire", "SideRocks" },
                 "Pebbles", 0.35f, "Dust");
             int id = cast.Id;
             float reach = cast.Reach;
@@ -1297,11 +1199,11 @@ namespace BattleBomb.Tests.PlayMode
         /// the caster within a beat and sweep out along the lane to the cast's reach, each later one bigger, curling up
         /// as they go; speed lines streak past in front; at the reach a spiral and a crescent rise skyward; leaves are
         /// kicked up and flutter down after the gust has gone. Every piece is drawn facing the caster's way.</summary>
-        private IEnumerator CastAndCheckAirGust(CharacterActor player, System.Action press, System.Action release)
+        private IEnumerator CastAndCheckAirGust(CharacterActor player)
         {
             var cast = new Cast();
             string[] tracked = { "Swooshes", "Lines", "Spiral", "Crescent" };
-            yield return WatchSignature(cast, player, press, release, tracked, "Leaves", 0.4f, "Leaves");
+            yield return WatchSignature(cast, player, tracked, "Leaves", 0.4f, "Leaves");
             int id = cast.Id;
             float reach = cast.Reach;
             List<string> wrong = cast.Wrong;
@@ -1520,20 +1422,6 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "Player 2 did not finish the chapter with the host.");
         }
 
-        private static bool SceneIsLoaded(string name)
-        {
-            for (int i = 0; i < SceneManager.sceneCount; i++)
-            {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene.name == name && scene.isLoaded)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         /// <summary>Both players push right — the host by script, the guest over the wire — until done,
         /// or the step budget runs out (null <paramref name="what"/> means running out is the point).</summary>
         private IEnumerator PushBothRight(System.Func<bool> done, int steps, string what)
@@ -1557,20 +1445,6 @@ namespace BattleBomb.Tests.PlayMode
             {
                 Assert.Fail($"Pushing right never reached {what} (host x={_host.Position.x:F2}, guest x={_guestBody.Position.x:F2}).");
             }
-        }
-
-        private List<int> PickupIdsOnTheHost()
-        {
-            var ids = new List<int>();
-            foreach (DropPickup pickup in _driver.Pickups)
-            {
-                if (pickup != null)
-                {
-                    ids.Add(pickup.NetId);
-                }
-            }
-
-            return ids;
         }
 
         private List<int> RemovedDropIds()
@@ -1619,155 +1493,54 @@ namespace BattleBomb.Tests.PlayMode
 
             return all;
         }
-
-        private IEnumerator WalkHostTo(Vector3 target)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                Vector3 to = target - _host.Position;
-                to.y = 0f;
-                if (to.magnitude <= 0.3f)
-                {
-                    _hostInput.Release();
-                    yield return Steps(2);
-                    yield break;
-                }
-
-                _hostInput.Set(new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f)), CommandButtons.None);
-                yield return null;
-            }
-
-            _hostInput.Release();
-            Assert.Fail($"The host never reached {target} — stopped {Vector3.Distance(target, _host.Position):F2} away.");
-        }
-
-        private IEnumerator Steps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < target; guard++)
-            {
-                yield return null;
-            }
-        }
-
-        private IEnumerator Until(System.Func<bool> condition, string failure)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {PatienceSteps} steps).");
-        }
-
-        private static IEnumerator UntilFrames(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < LoadFrameCeiling; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {LoadFrameCeiling} frames).");
-        }
     }
 
     /// <summary>The host's first step waits for the guest (HANDOFF-M8 planning decision 10).</summary>
-    public sealed class OnlineLaunchHoldSmokeTests
+    public sealed class OnlineLaunchHoldSmokeTests : SmokeFixture
     {
         [UnityTest]
         public IEnumerator The_host_holds_its_first_step_until_the_guest_has_loaded()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
-            session.SaveName = "online-hold";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-
+            yield return OpenFrontDoor("online-hold");
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
             NetSession net = NetSession.FindOrCreate();
             net.Host(hostSide);
             HeadlessGuest guest = HeadlessGuest.Join(guestSide);
             guest.AutoReady = false;
-            try
+            yield return UntilFrames(() => net.IsConnected && guest.IsWelcomed, "the handshake never finished");
+
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
+            flow.State.Confirm(0);
+            flow.State.Confirm(0);
+            flow.State.Launch(flow.Selection.CanLaunch);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
+
+            var driver = Object.FindAnyObjectByType<SimulationDriver>();
+            var runner = Object.FindAnyObjectByType<StageRunner>();
+            yield return UntilFrames(() => runner.IsStageLoaded, "the stage never streamed in");
+
+            int menuSteps = 0;
+            void CountMenuStep() => menuSteps++;
+            driver.MenuStepped += CountMenuStep;
+            for (int i = 0; i < 120; i++)
             {
-                for (int i = 0; i < 300 && !(net.IsConnected && guest.IsWelcomed); i++)
-                {
-                    yield return null;
-                }
-
-                FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-                for (int i = 0; i < 300 && !flow.State.IsReady(1); i++)
-                {
-                    yield return null;
-                }
-
-                flow.State.Confirm(0);
-                flow.State.Confirm(0);
-                flow.State.Launch(flow.Selection.CanLaunch);
-                for (int i = 0; i < 1500 && SceneManager.GetActiveScene().name != "Gameplay"; i++)
-                {
-                    yield return null;
-                }
-
-                var driver = Object.FindAnyObjectByType<SimulationDriver>();
-                var runner = Object.FindAnyObjectByType<StageRunner>();
-                for (int i = 0; i < 1500 && !runner.IsStageLoaded; i++)
-                {
-                    yield return null;
-                }
-
-                int menuSteps = 0;
-                void CountMenuStep() => menuSteps++;
-                driver.MenuStepped += CountMenuStep;
-                for (int i = 0; i < 120; i++)
-                {
-                    yield return null;
-                }
-
-                driver.MenuStepped -= CountMenuStep;
-                Assert.That(driver.Frame, Is.Zero, "The host started the run without its guest.");
-                Assert.That(menuSteps, Is.GreaterThan(0),
-                    "The hold froze the host's menus too: a guest that never loads would leave no way out.");
-                Assert.That(guest.LoadRequests, Does.Contain(0), "The guest was never asked to load the launch stage.");
-
-                guest.Ready(0);
-                for (int i = 0; i < 600 && driver.Frame <= 10; i++)
-                {
-                    yield return null;
-                }
-
-                Assert.That(driver.Frame, Is.GreaterThan(10), "The guest reported ready and the host never started.");
-
-                RemoteCommandSource remote = Object.FindAnyObjectByType<RemoteCommandSource>();
-                Assert.That(remote, Is.Not.Null);
-                Assert.That(remote.Stream.Buffered, Is.LessThanOrEqualTo(NetProtocol.InputBufferMax),
-                    "What the guest sent during the hold is being replayed at double speed.");
+                yield return null;
             }
-            finally
-            {
-                Object.Destroy(guest.gameObject);
-                Object.Destroy(GameSession.FindOrCreate().gameObject);
-            }
+
+            driver.MenuStepped -= CountMenuStep;
+            Assert.That(driver.Frame, Is.Zero, "The host started the run without its guest.");
+            Assert.That(menuSteps, Is.GreaterThan(0),
+                "The hold froze the host's menus too: a guest that never loads would leave no way out.");
+            Assert.That(guest.LoadRequests, Does.Contain(0), "The guest was never asked to load the launch stage.");
+
+            guest.Ready(0);
+            yield return UntilFrames(() => driver.Frame > 10, "The guest reported ready and the host never started");
+
+            RemoteCommandSource remote = Object.FindAnyObjectByType<RemoteCommandSource>();
+            Assert.That(remote, Is.Not.Null);
+            Assert.That(remote.Stream.Buffered, Is.LessThanOrEqualTo(NetProtocol.InputBufferMax),
+                "What the guest sent during the hold is being replayed at double speed.");
         }
     }
 }

@@ -37,13 +37,8 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         private bool _openedByTest;
 
         [OneTimeSetUp]
-        public void OpenScene()
-        {
-            Assert.That(System.IO.File.Exists(AcceptanceFixture.GameplayScenePath), Is.True,
-                $"No scene at {AcceptanceFixture.GameplayScenePath}.");
-
+        public void OpenScene() =>
             _scene = AcceptanceFixture.OpenForInspection(AcceptanceFixture.GameplayScenePath, out _openedByTest);
-        }
 
         [OneTimeTearDown]
         public void CloseScene() => AcceptanceFixture.CloseAfterInspection(_scene, _openedByTest);

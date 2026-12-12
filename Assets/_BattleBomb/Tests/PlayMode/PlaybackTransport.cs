@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Net;
+using BattleBomb.Gameplay.Net;
 using BattleBomb.Platform.Net;
 
 namespace BattleBomb.Tests.PlayMode
@@ -28,6 +29,9 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         internal bool Finished => _next >= _recording.Count;
+
+        /// <summary>The guest has been sent the whole recording and drawn it to its last frame.</summary>
+        internal bool DrawnBy(NetGuest guest) => Finished && guest.RenderFrame >= guest.NewestHostFrame - 1;
 
         /// <summary>Everything the guest sent, in order — the recording cannot answer, but a test can read.</summary>
         internal List<byte[]> Sent { get; } = new List<byte[]>();

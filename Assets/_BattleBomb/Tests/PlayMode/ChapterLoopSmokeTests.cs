@@ -51,18 +51,8 @@ namespace BattleBomb.Tests.PlayMode
     /// the next suite.
     /// </para>
     /// </remarks>
-    public sealed class ChapterLoopSmokeTests
+    public sealed class ChapterLoopSmokeTests : SmokeFixture
     {
-        /// <summary>Simulation steps any single link may take: twenty seconds of game time.</summary>
-        private const int PatienceSteps = 1200;
-
-        /// <summary>A hard ceiling on render frames so a stalled simulation cannot hang the run.</summary>
-        private const int FrameCeiling = 30000;
-
-        /// <summary>Render frames a wait may spend while the world is paused, where the step clock
-        /// is stopped and the step deadline can never arrive.</summary>
-        private const int PausedFrameCeiling = 1500;
-
         /// <summary>
         /// How far a player who was given no orders at all may be found from where they were
         /// left. Loose enough to absorb the crowding nudge (task 37) two bodies give each other
@@ -98,9 +88,7 @@ namespace BattleBomb.Tests.PlayMode
         private const string StageTwoScene = "FixtureStage2";
 
         private GameSession _session;
-        private MemorySaveStore _store;
         private const string DevElement = "BattleBomb/Dev/Element/";
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _player;
         private PlayerInventory _bag;
@@ -122,44 +110,9 @@ namespace BattleBomb.Tests.PlayMode
             _partner = null;
             _partnerInput = null;
 
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            // Made before the scene loads, because FrontendFlow reads the save in its OnEnable —
-            // a session handed a store one frame late would already have fallen back to the real
-            // one on disk, which is the player's.
-            _store = new MemorySaveStore();
-            _session = GameSession.FindOrCreate();
-            _session.Store = _store;
-            _session.SaveName = SaveName;
+            _session = NewSession(SaveName);
 
             yield return Boot();
-        }
-
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            if (_input != null)
-            {
-                _input.Release();
-            }
-
-            if (_partnerInput != null)
-            {
-                _partnerInput.Release();
-            }
-
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            yield return null;
         }
 
         // ── The front door ───────────────────────────────────────────────────────────
@@ -1223,19 +1176,7 @@ namespace BattleBomb.Tests.PlayMode
         /// cases that seed a save first, because the save is read in the flow's OnEnable.</summary>
         private IEnumerator Boot()
         {
-            SceneManager.LoadScene(FrontendScene, LoadSceneMode.Single);
-
-            // Two frames: one for the load to take, one for every OnEnable to run.
-            yield return null;
-            yield return null;
-
-            // The devices are taken out of the loop here too: the front door reads the same
-            // command stream the machine does, and a stray press would choose a screen for us.
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            yield return Load(FrontendScene);
 
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
             Assert.That(flow, Is.Not.Null, "The Frontend scene has no FrontendFlow.");
@@ -1325,11 +1266,7 @@ namespace BattleBomb.Tests.PlayMode
             _bag = _player.GetComponent<PlayerInventory>();
             Assert.That(_bag, Is.Not.Null, "Player one has no inventory.");
 
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            DisableDevices();
 
             _input = Drive(_player);
             if (players > 1)
@@ -1422,64 +1359,13 @@ namespace BattleBomb.Tests.PlayMode
                 new Vector3(_player.Position.x, _player.Position.y, _partner.Position.z + LaneOffset),
                 "out of their partner's lane");
 
-        /// <summary>One deliberate press, held long enough for the simulation to sample it.</summary>
-        private IEnumerator Press(CommandButtons button)
-        {
-            _input.Set(Vector2.zero, button);
-            yield return Steps(3);
-            _input.Release();
-            yield return Steps(2);
-        }
-
-        /// <summary>Waits until the simulation has advanced this many fixed steps. A paused world
-        /// ends the wait — the command that caused the pause was already sampled to cause it.</summary>
-        private IEnumerator Steps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < target; guard++)
-            {
-                yield return null;
-                if (_driver.PausedForScreen)
-                {
-                    yield break;
-                }
-            }
-        }
+        private IEnumerator Press(CommandButtons button) => Tap(_input, Vector2.zero, button);
 
         private IEnumerator WalkToX(float x, string what) =>
             WalkTo(new Vector3(x, _player.Position.y, _player.Position.z), what);
 
-        /// <summary>
-        /// Walks the player onto a spot by steering, not teleporting. Slower than setting a
-        /// position, and that is the point: it proves the motor, the arena clamp, and the runner's
-        /// idea of where the gate is all still agree with each other. A marker outside the current
-        /// clamp stalls this against the bounds and fails with a distance — which is the gate
-        /// being wrong, and precisely what the walk is for.
-        /// </summary>
-        private IEnumerator WalkTo(Vector3 target, string what)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                Vector3 to = target - _player.Position;
-                to.y = 0f;
-                if (to.magnitude <= 0.45f)
-                {
-                    _input.Release();
-                    yield return null;
-                    yield break;
-                }
-
-                _input.Set(
-                    new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f)),
-                    CommandButtons.None);
-                yield return null;
-            }
-
-            _input.Release();
-            Assert.Fail($"The player never reached {what} — walked for {PatienceSteps} steps and "
-                + $"stopped {Vector3.Distance(target, _player.Position):F2} away.");
-        }
+        private IEnumerator WalkTo(Vector3 target, string what) =>
+            Walk(_player, move => _input.Set(move, CommandButtons.None), target, 0.45f, what);
 
         /// <summary>
         /// Steers toward a point and stops when something happens, rather than on arrival. The
@@ -1502,7 +1388,7 @@ namespace BattleBomb.Tests.PlayMode
 
                 if (_driver.PausedForScreen)
                 {
-                    if (++paused > PausedFrameCeiling)
+                    if (++paused > PatienceFrames)
                     {
                         break;
                     }
@@ -1520,57 +1406,6 @@ namespace BattleBomb.Tests.PlayMode
             _input.Release();
             Assert.Fail($"Steering toward {what} never got there — the player stopped at "
                 + $"x={_player.Position.x:F2}, {PatienceSteps} steps in.");
-        }
-
-        /// <summary>
-        /// Waits on the simulation clock, with a render-frame escape. A screen holding the pause
-        /// stops the step clock, and a step deadline that can never arrive is what turns a
-        /// five-second check into a three-minute spin.
-        /// </summary>
-        private IEnumerator Until(System.Func<bool> condition, string failure)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            int paused = 0;
-            for (int guard = 0; guard < FrameCeiling; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                if (_driver.PausedForScreen)
-                {
-                    if (++paused > PausedFrameCeiling)
-                    {
-                        break;
-                    }
-                }
-                else if (_driver.Frame >= deadline)
-                {
-                    break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {PatienceSteps} steps).");
-        }
-
-        /// <summary>Waits on render frames alone, for the moments before there is a driver to
-        /// count steps with: a scene load, and a stage still streaming in.</summary>
-        private IEnumerator UntilFrames(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < PausedFrameCeiling; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {PausedFrameCeiling} frames).");
         }
     }
 }

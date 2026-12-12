@@ -10,7 +10,6 @@ using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
-using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
@@ -31,7 +30,7 @@ namespace BattleBomb.Tests.PlayMode
     /// must follow the snapshots; a drop stays until a DropRemoved says otherwise, because snapshots
     /// carry no drops at all.
     /// </summary>
-    public sealed class GuestReplicaSmokeTests
+    public sealed class GuestReplicaSmokeTests : SmokeFixture
     {
         private const int Start = 1000;
         private const int Length = 240;
@@ -69,27 +68,13 @@ namespace BattleBomb.Tests.PlayMode
 
         private PlaybackTransport _playback;
         private NetGuest _guest;
-        private SimulationDriver _driver;
-        private MemorySaveStore _store;
         private CharacterDefinition[] _couch;
 
         [UnitySetUp]
         public IEnumerator JoinAHandBuiltHost()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            _store = new MemorySaveStore();
-            session.Store = _store;
-            session.SaveName = "guest-replica";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
+            yield return OpenFrontDoor("guest-replica");
+            GameSession session = GameSession.Find();
 
             // The recording's launch picks roster entry 0 for both seats, so the couch holds a copy of
             // it: a distinct reference is the only way to tell the couch came back.
@@ -99,37 +84,17 @@ namespace BattleBomb.Tests.PlayMode
 
             _playback = new PlaybackTransport(Recording());
             NetSession.FindOrCreate().Join(_playback, "playback");
-            for (int i = 0; i < 1500 && _guest == null; i++)
-            {
-                yield return null;
-                _guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(_guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (_guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
         }
 
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            if (_couch != null && _couch[0] != null)
-            {
-                Object.Destroy(_couch[0]);
-            }
-
-            yield return null;
-        }
+        [TearDown]
+        public void DropTheCouchCopy() => Object.Destroy(_couch?[0]);
 
         [UnityTest]
         public IEnumerator A_drop_stays_until_the_host_says_it_is_gone()
         {
-            yield return PlayToTheEnd();
+            yield return PlayToTheEnd(_playback, _guest, Start + Length);
 
             Assert.That(PickupIds(), Does.Contain(KeptDrop),
                 "A drop the host never removed was deleted — snapshots carry no drops at all.");
@@ -142,7 +107,7 @@ namespace BattleBomb.Tests.PlayMode
             int compared = 0;
             float worstPlayer = 0f;
             float worstEnemy = 0f;
-            for (int guard = 0; guard < 6000 && !Finished(); guard++)
+            for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
             {
                 yield return null;
                 float render = _guest.RenderFrame;
@@ -183,7 +148,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.HitLanded += Record;
             try
             {
-                yield return PlayToTheEnd();
+                yield return PlayToTheEnd(_playback, _guest, Start + Length);
             }
             finally
             {
@@ -223,7 +188,7 @@ namespace BattleBomb.Tests.PlayMode
                 float nearest = float.MaxValue;
                 float furthest = float.MinValue;
                 int most = 0;
-                for (int guard = 0; guard < 6000 && !Finished(); guard++)
+                for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
                 {
                     yield return null;
                     int standing = 0;
@@ -300,7 +265,7 @@ namespace BattleBomb.Tests.PlayMode
             int most = 0;
             bool burst = false;
             bool ball = false;
-            for (int guard = 0; guard < 6000 && !Finished(); guard++)
+            for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
             {
                 yield return null;
                 ball |= _driver.Projectiles.Count > 0 && System.Array.Exists(
@@ -347,7 +312,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.Stepped += Sample;
             try
             {
-                yield return PlayToTheEnd();
+                yield return PlayToTheEnd(_playback, _guest, Start + Length);
             }
             finally
             {
@@ -362,7 +327,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_guest_who_leaves_mid_match_writes_no_save()
         {
-            yield return AdvanceUntil(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
+            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
 
             GameSession.Find().Net.Leave();
             yield return null;
@@ -383,7 +348,7 @@ namespace BattleBomb.Tests.PlayMode
                 "The launch never replaced the couch — this case proves nothing.");
 
             _playback.Disconnect(default);
-            yield return AdvanceUntil(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,
                 "The guest never returned to the front door once the host vanished.");
 
             Assert.That(session.Characters, Is.EqualTo(_couch),
@@ -405,18 +370,14 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(own, Is.Not.Null, $"Player {GuestOwnPlayerId} — the launch's guest seat — never spawned.");
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            DisableDevices();
 
             _driver.Players.Unregister(own.PlayerId);
             var source = own.gameObject.AddComponent<ScriptedCommandSource>();
             source.Bind(own.PlayerId.Value);
             _driver.Players.Register(source);
 
-            yield return AdvanceUntil(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
+            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
 
             // Stepped fires after SettingsMenu has ticked (it subscribed first, in its own OnEnable),
             // so sampling here catches the menu's state and this step's own raw buttons exactly —
@@ -436,24 +397,24 @@ namespace BattleBomb.Tests.PlayMode
                 // Pause opens the guest's own settings menu the same step it is pressed, and that step
                 // has already sent — the send that must go out neutral starts the step after.
                 source.Set(Vector2.zero, CommandButtons.Pause);
-                yield return AdvanceSteps(1);
+                yield return Steps(1);
                 source.Release();
-                yield return AdvanceUntil(() => _driver.MenuPauseHeld, "Pause never opened the guest's own settings menu.");
+                yield return UntilFrames(() => _driver.MenuPauseHeld, "Pause never opened the guest's own settings menu.");
 
                 // AutoEquip is the first row, so a fresh Confirm here only toggles it — Back is what closes.
                 source.Set(Vector2.right, South);
-                yield return AdvanceSteps(3);
+                yield return Steps(3);
                 source.Set(Vector2.right, South | CommandButtons.Back);
-                yield return AdvanceSteps(1);
+                yield return Steps(1);
                 Assert.That(_driver.MenuPauseHeld, Is.False, "Back never closed the guest's own settings menu.");
 
                 // South stays held across the close (D57's held-across rule) before being let go and pressed fresh.
                 source.Set(Vector2.zero, South);
-                yield return AdvanceSteps(10);
+                yield return Steps(10);
                 source.Release();
-                yield return AdvanceSteps(5);
+                yield return Steps(5);
                 source.Set(Vector2.zero, CommandButtons.Jump);
-                yield return AdvanceSteps(5);
+                yield return Steps(5);
                 source.Release();
             }
             finally
@@ -535,7 +496,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_guests_action_waits_for_its_own_answer_and_a_close_lets_it_go()
         {
-            yield return AdvanceUntil(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
+            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
             IPlayerRequests requests = _driver.RequestsFor(GuestOwnPlayerId);
             Assert.That(requests.Pending, Is.False);
 
@@ -560,12 +521,12 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(requests.Pending, Is.True);
 
             Answer(first + 100, RequestOutcome.Done(9));
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             Assert.That(answered, Is.Zero, "An answer to another request was taken for this one.");
             Assert.That(requests.Pending, Is.True);
 
             Answer(first, RequestOutcome.Done(7));
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             Assert.That(answered, Is.EqualTo(1), "The answer was not heard exactly once.");
             Assert.That(heard.A, Is.EqualTo(7));
             Assert.That(requests.Pending, Is.False, "The answer came and the screen still waits.");
@@ -577,7 +538,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(requests.Pending, Is.False, "A closed screen still waits for an answer that may never come.");
 
             Answer(second, RequestOutcome.Done());
-            yield return AdvanceSteps(2);
+            yield return Steps(2);
             Assert.That(answered, Is.EqualTo(1), "An answer reached a screen that had closed.");
         }
 
@@ -586,7 +547,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             // The host's bag copy and its answer arrive together at the top of a frame; a press later in that
             // frame would act on a sack the player has not yet seen drawn.
-            yield return AdvanceUntil(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
+            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
             IPlayerRequests requests = _driver.RequestsFor(GuestOwnPlayerId);
             requests.Send(PlayerRequest.Sell(0), _ => { });
             int sequence = SentRequests()[SentRequests().Count - 1].Sequence;
@@ -597,25 +558,6 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return null;
             Assert.That(requests.Pending, Is.False, "The screen still waits a frame after the answer was drawn.");
-        }
-
-        private IEnumerator AdvanceSteps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < 6000 && _driver.Frame < target; guard++)
-            {
-                yield return null;
-            }
-        }
-
-        private IEnumerator AdvanceUntil(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < 6000 && !condition(); guard++)
-            {
-                yield return null;
-            }
-
-            Assert.That(condition(), Is.True, failure);
         }
 
         /// <summary>Every menu action the guest sent, in order.</summary>
@@ -640,33 +582,6 @@ namespace BattleBomb.Tests.PlayMode
             var writer = new NetWriter();
             RequestCodec.WriteResult(writer, sequence, outcome);
             _playback.Deliver(writer.ToArray());
-        }
-
-        private IEnumerator PlayToTheEnd()
-        {
-            for (int guard = 0; guard < 6000 && !Finished(); guard++)
-            {
-                yield return null;
-            }
-
-            Assert.That(Finished(), Is.True, "The guest never drew the end of the recording.");
-            Assert.That(_guest.NewestHostFrame, Is.EqualTo(Start + Length), "The guest never received the whole recording.");
-        }
-
-        private bool Finished() => _playback.Finished && _guest.RenderFrame >= _guest.NewestHostFrame - 1;
-
-        private List<int> PickupIds()
-        {
-            var ids = new List<int>();
-            foreach (DropPickup pickup in _driver.Pickups)
-            {
-                if (pickup != null)
-                {
-                    ids.Add(pickup.NetId);
-                }
-            }
-
-            return ids;
         }
 
         private static bool EnemyOnTheGuest()

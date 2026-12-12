@@ -22,36 +22,24 @@ namespace BattleBomb.Tests.PlayMode
     /// Every case forces five steps a frame — the life of any machine under 60 fps — and checks from
     /// inside the step.
     /// </summary>
-    public sealed class SameStepRemovalSmokeTests
+    public sealed class SameStepRemovalSmokeTests : SmokeFixture
     {
         private const string SceneName = "Gameplay";
         private const float FiveStepsAFrame = 5f / 60f;
-        private const int PatienceSteps = 3000;
-        private const int FrameCeiling = 20000;
 
         private readonly List<ScriptedCommandSource> _inputs = new List<ScriptedCommandSource>();
         private readonly List<string> _violations = new List<string>();
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _player;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
-            SceneManager.LoadScene(SceneName, LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-
+            yield return Load(SceneName);
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             _runner = Object.FindAnyObjectByType<StageRunner>();
             Assert.That(_driver, Is.Not.Null, "The gameplay scene has no SimulationDriver.");
             Assert.That(_runner, Is.Not.Null, "The gameplay scene has no StageRunner.");
-
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
 
             _inputs.Clear();
             _violations.Clear();
@@ -69,20 +57,8 @@ namespace BattleBomb.Tests.PlayMode
             Time.captureDeltaTime = FiveStepsAFrame;
         }
 
-        [UnityTearDown]
-        public IEnumerator Unload()
-        {
-            Time.captureDeltaTime = 0f;
-            foreach (ScriptedCommandSource input in _inputs)
-            {
-                if (input != null)
-                {
-                    input.Release();
-                }
-            }
-
-            yield return null;
-        }
+        [TearDown]
+        public void RestoreTheFrameRate() => Time.captureDeltaTime = 0f;
 
         [UnityTest]
         public IEnumerator A_cleared_attempts_enemies_are_gone_from_the_step_it_resets()
@@ -468,46 +444,6 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(done(), Is.True, $"Pushing right never reached {what} (x={_player.Position.x:F2}).");
-        }
-
-        private IEnumerator Steps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < target; guard++)
-            {
-                yield return null;
-            }
-        }
-
-        private IEnumerator Until(System.Func<bool> condition, string failure)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {PatienceSteps} steps).");
-        }
-
-        private static IEnumerator UntilFrames(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < 1500; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited 1500 frames).");
         }
     }
 }

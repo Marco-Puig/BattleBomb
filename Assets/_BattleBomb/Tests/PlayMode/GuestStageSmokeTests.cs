@@ -6,14 +6,11 @@ using BattleBomb.Core.Net;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Net;
-using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
-using BattleBomb.Platform;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace BattleBomb.Tests.PlayMode
@@ -24,7 +21,7 @@ namespace BattleBomb.Tests.PlayMode
     /// prop index. The second half of the recording is written once the guest has the launch stage, so it
     /// names the dummy and the exit line the guest actually has.
     /// </summary>
-    public sealed class GuestStageSmokeTests
+    public sealed class GuestStageSmokeTests : SmokeFixture
     {
         private const int Start = 1000;
         private const int LoadMargin = 120;
@@ -39,7 +36,6 @@ namespace BattleBomb.Tests.PlayMode
         private List<(int Frame, byte[] Payload)> _recording;
         private PlaybackTransport _playback;
         private NetGuest _guest;
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private TrainingDummy _dummy;
         private Vector3 _dummyAt;
@@ -47,38 +43,15 @@ namespace BattleBomb.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator JoinAHostThatStreamsStages()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
-            session.SaveName = "guest-stage";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
+            yield return OpenFrontDoor("guest-stage");
 
             _recording = FirstPart();
             _playback = new PlaybackTransport(_recording);
             NetSession.FindOrCreate().Join(_playback, "playback");
-            for (int i = 0; i < 1500 && _guest == null; i++)
-            {
-                yield return null;
-                _guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(_guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (_guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             _runner = Object.FindAnyObjectByType<StageRunner>();
-            for (int i = 0; i < 1500 && !_runner.IsStageLoaded; i++)
-            {
-                yield return null;
-            }
-
-            Assert.That(_runner.IsStageLoaded, Is.True, "The guest never streamed the launch stage it was sent.");
+            yield return UntilFrames(() => _runner.IsStageLoaded, "The guest never streamed the launch stage it was sent");
             foreach (TrainingDummy dummy in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
             {
                 if (dummy.gameObject.scene == _runner.StageScene && dummy.PropIndex >= 0
@@ -105,18 +78,6 @@ namespace BattleBomb.Tests.PlayMode
             AddSecondPart(_dummy.PropIndex, exit.X);
         }
 
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            yield return null;
-        }
-
         [UnityTest]
         public IEnumerator The_guest_streams_the_hosts_stages_and_hands_over_when_its_picture_does()
         {
@@ -132,7 +93,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.Stepped += Sample;
             try
             {
-                yield return PlayToTheEnd();
+                yield return PlayToTheEnd(_playback, _guest, End);
             }
             finally
             {
@@ -169,7 +130,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.Stepped += Sample;
             try
             {
-                yield return PlayToTheEnd();
+                yield return PlayToTheEnd(_playback, _guest, End);
             }
             finally
             {
@@ -196,40 +157,13 @@ namespace BattleBomb.Tests.PlayMode
             int after = _recording.FindIndex(entry => entry.Frame > HandOverAt);
             _recording.Insert(after, (HandOverAt + NetProtocol.SnapshotEverySteps, writer.ToArray()));
 
-            yield return PlayToTheEnd();
+            yield return PlayToTheEnd(_playback, _guest, End);
 
             Assert.That(_runner.StageIndex, Is.EqualTo(1),
                 "A stage load that landed while a hand-over waited for the picture threw the hand-over away.");
         }
 
-        private IEnumerator PlayToTheEnd()
-        {
-            for (int guard = 0; guard < 6000 && !Finished(); guard++)
-            {
-                yield return null;
-            }
-
-            Assert.That(Finished(), Is.True, "The guest never drew the end of the recording.");
-            Assert.That(_guest.NewestHostFrame, Is.EqualTo(End), "The guest never received the whole recording.");
-        }
-
-        private bool Finished() => _playback.Finished && _guest.RenderFrame >= _guest.NewestHostFrame - 1;
-
         private float DummyX(float frame) => _dummyAt.x + (frame - SecondPart) * 0.05f;
-
-        private static bool SceneLoaded(string name)
-        {
-            for (int i = 0; i < SceneManager.sceneCount; i++)
-            {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene.name == name && scene.isLoaded)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
 
         /// <summary>The launch, the launch stage (both arrive while the guest is still loading and must be
         /// held), and snapshots up to the second part.</summary>

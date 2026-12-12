@@ -12,7 +12,6 @@ using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -28,17 +27,11 @@ namespace BattleBomb.Tests.PlayMode
     /// not a feel check and never will be; that is Michael's job (his standing rule). It answers
     /// exactly one question: is anything completely broken?
     /// </summary>
-    public sealed class LootLoopSmokeTests
+    public sealed class LootLoopSmokeTests : SmokeFixture
     {
         /// <summary>The real gameplay scene, loaded by name — it is in the build settings, so
         /// this works in a player too and needs no editor-only API.</summary>
         private const string SceneName = "Gameplay";
-
-        /// <summary>Simulation steps any single link may take: fifteen seconds of game time.</summary>
-        private const int PatienceSteps = 900;
-
-        /// <summary>A hard ceiling on render frames so a stalled simulation cannot hang the run.</summary>
-        private const int FrameCeiling = 20000;
 
         /// <summary>The starter knife — something wearable, so the equip link has a subject.</summary>
         private const int KnifeDefinitionId = 7;
@@ -47,7 +40,6 @@ namespace BattleBomb.Tests.PlayMode
         /// once (D57). Opening the chest with it proves the opening press cannot sell anything.</summary>
         private const CommandButtons OpenPress = CommandButtons.Light | CommandButtons.Option;
 
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _player;
         private PlayerInventory _bag;
@@ -57,12 +49,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
-            SceneManager.LoadScene(SceneName, LoadSceneMode.Single);
-
-            // Two frames: one for the load to take, one for every actor's OnEnable to register.
-            yield return null;
-            yield return null;
-
+            yield return Load(SceneName);
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             Assert.That(_driver, Is.Not.Null, "The gameplay scene has no SimulationDriver.");
 
@@ -72,13 +59,7 @@ namespace BattleBomb.Tests.PlayMode
             _bag = _player.GetComponent<PlayerInventory>();
             Assert.That(_bag, Is.Not.Null, "Player one has no inventory.");
 
-            // Take the device out of the loop and drive the same interface by hand.
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
-
+            // Drive the devices' own interface by hand.
             _driver.Players.Unregister(_player.PlayerId);
             _input = _player.gameObject.AddComponent<ScriptedCommandSource>();
             _input.Bind(_player.PlayerId.Value);
@@ -100,17 +81,6 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return Until(() => _runner.IsStageLoaded, "the fixture stage never streamed in");
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
-        }
-
-        [UnityTearDown]
-        public IEnumerator Unload()
-        {
-            if (_input != null)
-            {
-                _input.Release();
-            }
-
-            yield return null;
         }
 
         [UnityTest]
@@ -187,7 +157,7 @@ namespace BattleBomb.Tests.PlayMode
 
             Vector3 before = _player.Position;
             _input.Set(new Vector2(1f, 0f), CommandButtons.None);
-            yield return SimulationFrames(60);
+            yield return Steps(60);
             _input.Release();
             Assert.That(Vector3.Distance(before, _player.Position), Is.LessThan(0.05f),
                 "A player browsing a chest walked away while their hands were on the menu (D42).");
@@ -215,7 +185,7 @@ namespace BattleBomb.Tests.PlayMode
             {
                 _driver.OpenScreen(id, InteractionKind.Shopkeeper);
                 Assert.That(changes, Is.GreaterThan(0), "Opening the shop never told anyone its rack was rolled.");
-                yield return SimulationFrames(2);
+                yield return Steps(2);
 
                 // The last slot, so a purchase that took slot 0 whatever it was asked for shows.
                 IReadOnlyList<ItemInstance> rack = _driver.RackFor(id);
@@ -255,12 +225,12 @@ namespace BattleBomb.Tests.PlayMode
             yield return WalkTo(chest.Position, "the chest");
             int id = _player.PlayerId.Value;
             _driver.OpenScreen(id, InteractionKind.Shopkeeper);
-            yield return SimulationFrames(2);
+            yield return Steps(2);
 
             var before = new List<ItemInstance>(_driver.RackFor(id));
             Assert.That(before, Is.Not.Empty, "Opening the shop rolled no rack.");
 
-            yield return SimulationFrames(30);
+            yield return Steps(30);
             Assert.That(_driver.TryGetOpenScreen(id, out InteractionKind kind) && kind == InteractionKind.Shopkeeper, Is.True,
                 "The shop closed by itself, so the visit proves nothing.");
             Assert.That(_driver.RackFor(id), Is.EqualTo(before), "The rack changed in the middle of one visit.");
@@ -408,7 +378,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return WalkTo(chest.Position, "the chest");
             int id = _player.PlayerId.Value;
             _driver.OpenScreen(id, InteractionKind.Shopkeeper);
-            yield return SimulationFrames(2);
+            yield return Steps(2);
 
             var rack = new List<ItemInstance>(_driver.RackFor(id));
             Assert.That(rack, Is.Not.Empty, "Opening the shop rolled no rack.");
@@ -437,7 +407,7 @@ namespace BattleBomb.Tests.PlayMode
             _bag.Take(knife);
             int id = _player.PlayerId.Value;
             _driver.OpenScreen(id, InteractionKind.Chest, chest);
-            yield return SimulationFrames(2);
+            yield return Steps(2);
 
             // ChestScreen is internal to the UI assembly; the pick is begun the way A on the menu's Combine does.
             var flags = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -510,7 +480,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Press(OpenPress);
             yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
                 "the chest screen never opened");
-            yield return SimulationFrames(10);
+            yield return Steps(10);
 
             Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(slots),
                 "Opening the chest sold something: X is Light to the fight and Option to the screen.");
@@ -607,9 +577,9 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
                 "the chest screen never opened");
             _input.Set(Vector2.up, CommandButtons.None);
-            yield return SimulationFrames(40);
+            yield return Steps(40);
             _input.Release();
-            yield return SimulationFrames(2);
+            yield return Steps(2);
 
             yield return Press(CommandButtons.Lock);
             Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.True,
@@ -644,7 +614,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Escape_out_of_the_chest_does_not_open_the_settings()
+        public IEnumerator The_press_that_leaves_the_chest_does_not_open_the_settings([Values("Escape", "Start")] string press)
         {
             WorldInteractable chest = FindChest();
             yield return WalkTo(chest.Position, "the chest");
@@ -652,35 +622,15 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
                 "the chest screen never opened");
 
-            yield return Press(CommandButtons.Back | CommandButtons.Pause);
+            yield return Press(press == "Escape" ? CommandButtons.Back | CommandButtons.Pause : CommandButtons.Pause);
             yield return Until(() => !_driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "Escape did not close the chest from its top level");
-            yield return SimulationFrames(5);
+                $"{press} did not close the chest from its top level");
+            yield return Steps(5);
 
             SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
             Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
             Assert.That(settings.IsOpen, Is.False,
-                "The Escape that closed the chest also opened the settings.");
-        }
-
-        [UnityTest]
-        public IEnumerator Start_out_of_the_chest_does_not_open_the_settings()
-        {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-
-            yield return Press(CommandButtons.Pause);
-            yield return Until(() => !_driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "Start did not close the chest");
-            yield return SimulationFrames(5);
-
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
-            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
-            Assert.That(settings.IsOpen, Is.False,
-                "The Start that closed the chest also opened the settings.");
+                $"The {press} that closed the chest also opened the settings.");
         }
 
         [UnityTest]
@@ -732,7 +682,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => !_driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
                 "Escape did not close the chest");
             _input.Release();
-            yield return SimulationFrames(5);
+            yield return Steps(5);
 
             Assert.That(settings.IsOpen, Is.False,
                 "Closing the settings forgot Player 1 was still at a chest, so the Escape that " +
@@ -953,101 +903,12 @@ namespace BattleBomb.Tests.PlayMode
             return false;
         }
 
-        /// <summary>
-        /// One deliberate press, held long enough for the simulation to actually see it.
-        ///
-        /// Paced by <see cref="SimulationDriver.Frame"/> rather than by render frames, and that
-        /// distinction is the whole trick: a test run renders far faster than the fixed 60 Hz
-        /// step, so a button set and released across two <c>yield return null</c>s can live and
-        /// die entirely inside one simulation step and never be sampled at all. Counting steps
-        /// makes the press real regardless of how fast the machine is.
-        /// </summary>
-        private IEnumerator Press(CommandButtons button)
-        {
-            _input.Set(Vector2.zero, button);
-            yield return SimulationFrames(3);
-            _input.Release();
-            yield return SimulationFrames(2);
-        }
+        private IEnumerator Press(CommandButtons button) => Tap(_input, Vector2.zero, button);
 
         /// <summary>One push of the stick: a single menu step, released well before the repeat.</summary>
-        private IEnumerator Push(Vector2 direction)
-        {
-            _input.Set(direction, CommandButtons.None);
-            yield return SimulationFrames(3);
-            _input.Release();
-            yield return SimulationFrames(2);
-        }
+        private IEnumerator Push(Vector2 direction) => Tap(_input, direction, CommandButtons.None);
 
-        /// <summary>
-        /// Waits until the simulation has advanced this many fixed steps.
-        ///
-        /// A global menu stops the world (D42), and it stops the step clock with it — the Pause
-        /// route out of the chest opens exactly such a menu. Waiting for steps that are never
-        /// coming is what turns a five-second check into a three-minute one, so a paused driver
-        /// ends the wait. The command that caused the pause was already sampled to cause it.
-        /// </summary>
-        private IEnumerator SimulationFrames(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < target; guard++)
-            {
-                yield return null;
-                if (_driver.PausedForScreen)
-                {
-                    yield break;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Walks the player onto a spot by steering, not teleporting. Slower than setting a
-        /// position, and that is the point: it proves movement, bounds, and the reach test all
-        /// still agree with each other.
-        /// </summary>
-        private IEnumerator WalkTo(Vector3 target, string what)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                Vector3 to = target - _player.Position;
-                to.y = 0f;
-                if (to.magnitude <= 0.45f)
-                {
-                    _input.Release();
-                    yield return null;
-                    yield break;
-                }
-
-                _input.Set(new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f)),
-                    CommandButtons.None);
-                yield return null;
-            }
-
-            _input.Release();
-            Assert.Fail($"The player never reached {what} — walked for {PatienceSteps} steps "
-                + $"and stopped {Vector3.Distance(target, _player.Position):F2} away.");
-        }
-
-        private IEnumerator Until(System.Func<bool> condition, string failure)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                if (_driver.Frame >= deadline)
-                {
-                    break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail(failure + $" (waited {PatienceSteps} steps).");
-        }
+        private IEnumerator WalkTo(Vector3 target, string what) =>
+            Walk(_player, move => _input.Set(move, CommandButtons.None), target, 0.45f, what);
     }
 }

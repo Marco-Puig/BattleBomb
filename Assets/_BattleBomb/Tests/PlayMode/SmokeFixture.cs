@@ -1,0 +1,215 @@
+using System.Collections;
+using System.Collections.Generic;
+using BattleBomb.Core.Players;
+using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Loot;
+using BattleBomb.Gameplay.Net;
+using BattleBomb.Gameplay.Players;
+using BattleBomb.Gameplay.Session;
+using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Platform;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace BattleBomb.Tests.PlayMode
+{
+    /// <summary>
+    /// What the smoke suites share: the front door, the waits, the walk onto a spot, and leaving nothing behind for
+    /// the next case. Waits count <see cref="SimulationDriver.Frame"/> rather than render frames, because a test
+    /// renders far faster than the simulation steps and a press shorter than a step is never sampled.
+    /// </summary>
+    public abstract class SmokeFixture
+    {
+        /// <summary>Simulation steps any one wait may take.</summary>
+        protected const int PatienceSteps = 3000;
+
+        /// <summary>Render frames a wait may take while no step is coming: a scene loading, or a paused world.</summary>
+        protected const int PatienceFrames = 6000;
+
+        /// <summary>Render frames no wait may pass, so a stalled simulation cannot hang the run.</summary>
+        protected const int FrameCeiling = 30000;
+
+        protected SimulationDriver _driver;
+        protected MemorySaveStore _store;
+
+        [UnityTearDown]
+        public IEnumerator Close()
+        {
+            foreach (HeadlessGuest guest in Object.FindObjectsByType<HeadlessGuest>(FindObjectsInactive.Include))
+            {
+                Object.Destroy(guest.gameObject);
+            }
+
+            GameSession session = GameSession.Find();
+            if (session != null)
+            {
+                Object.Destroy(session.gameObject);
+            }
+
+            yield return null;
+        }
+
+        /// <summary>A session that saves to memory, never to the player's disk. Made before the front door loads, which
+        /// reads the save as it wakes.</summary>
+        protected GameSession NewSession(string saveName)
+        {
+            _store = new MemorySaveStore();
+            GameSession session = GameSession.FindOrCreate();
+            session.Store = _store;
+            session.SaveName = saveName;
+            return session;
+        }
+
+        protected IEnumerator OpenFrontDoor(string saveName)
+        {
+            NewSession(saveName);
+            yield return Load("Frontend");
+        }
+
+        /// <summary>Loads a scene alone, gives it one frame to load and one for every OnEnable, and takes the devices
+        /// out of the loop, so no stray press drives it.</summary>
+        protected static IEnumerator Load(string scene)
+        {
+            SceneManager.LoadScene(scene, LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            DisableDevices();
+        }
+
+        protected static void DisableDevices()
+        {
+            foreach (InputSystemCommandSource device in
+                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
+            {
+                device.enabled = false;
+            }
+        }
+
+        protected static bool SceneLoaded(string name)
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.name == name && scene.isLoaded)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        protected List<int> PickupIds()
+        {
+            var ids = new List<int>();
+            foreach (DropPickup pickup in _driver.Pickups)
+            {
+                if (pickup != null)
+                {
+                    ids.Add(pickup.NetId);
+                }
+            }
+
+            return ids;
+        }
+
+        /// <summary>Waits until the simulation has advanced this many steps. A paused world ends the wait, and so does
+        /// leaving the machine: neither has a step coming.</summary>
+        protected IEnumerator Steps(int steps)
+        {
+            int target = _driver.Frame + steps;
+            for (int guard = 0; guard < FrameCeiling && _driver != null && _driver.Frame < target; guard++)
+            {
+                yield return null;
+                if (_driver.PausedForScreen)
+                {
+                    yield break;
+                }
+            }
+        }
+
+        /// <summary>One press of a button or push of the stick: held for enough steps to be sampled, then let go well
+        /// before a menu would repeat it.</summary>
+        private protected IEnumerator Tap(ScriptedCommandSource input, Vector2 stick, CommandButtons buttons)
+        {
+            input.Set(stick, buttons);
+            yield return Steps(3);
+            input.Release();
+            yield return Steps(2);
+        }
+
+        /// <summary>Waits on the simulation's steps, or on render frames while a screen holds it paused.</summary>
+        protected IEnumerator Until(System.Func<bool> condition, string failure)
+        {
+            int deadline = _driver.Frame + PatienceSteps;
+            int paused = 0;
+            for (int guard = 0; guard < FrameCeiling; guard++)
+            {
+                if (condition())
+                {
+                    yield break;
+                }
+
+                if (_driver.PausedForScreen ? ++paused > PatienceFrames : _driver.Frame >= deadline)
+                {
+                    break;
+                }
+
+                yield return null;
+            }
+
+            Assert.Fail($"{failure} (waited {PatienceSteps} steps).");
+        }
+
+        /// <summary>Waits on render frames alone, for the moments with no driver to count steps with.</summary>
+        protected static IEnumerator UntilFrames(System.Func<bool> condition, string failure)
+        {
+            for (int guard = 0; guard < PatienceFrames; guard++)
+            {
+                if (condition())
+                {
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            Assert.Fail($"{failure} (waited {PatienceFrames} frames).");
+        }
+
+        /// <summary>Walks a body onto a spot by steering it, never by placing it, so that movement, the arena's bounds
+        /// and the spot must all agree: a spot past the bounds stalls the walk and fails with a distance.</summary>
+        protected IEnumerator Walk(CharacterActor body, System.Action<Vector2> steer, Vector3 target, float within, string what)
+        {
+            int deadline = _driver.Frame + PatienceSteps;
+            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
+            {
+                Vector3 to = target - body.Position;
+                to.y = 0f;
+                if (to.magnitude <= within)
+                {
+                    steer(Vector2.zero);
+                    yield return Steps(4);
+                    yield break;
+                }
+
+                steer(new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f)));
+                yield return null;
+            }
+
+            steer(Vector2.zero);
+            Assert.Fail($"Player {body.PlayerId.Value} never reached {what}: {PatienceSteps} steps on, "
+                + $"{Vector3.Distance(target, body.Position):F2} away.");
+        }
+
+        /// <summary>Waits until the guest has drawn the last of a recording, whose last host frame is
+        /// <paramref name="end"/>.</summary>
+        private protected static IEnumerator PlayToTheEnd(PlaybackTransport playback, NetGuest guest, int end)
+        {
+            yield return UntilFrames(() => playback.DrawnBy(guest), "The guest never drew the end of the recording");
+            Assert.That(guest.NewestHostFrame, Is.EqualTo(end), "The guest never received the whole recording.");
+        }
+    }
+}

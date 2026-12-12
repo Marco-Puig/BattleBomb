@@ -1,33 +1,12 @@
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Players;
 using NUnit.Framework;
-using UnityEngine;
+using static BattleBomb.Tests.EditMode.CombatSteps;
 
 namespace BattleBomb.Tests.EditMode
 {
     public sealed class CombatMachineTests
     {
-        private static readonly CombatKit Kit = CombatKit.Default;
-
-        private static PlayerCommand Idle => PlayerCommand.Idle(0);
-
-        private static PlayerCommand Press(CommandButtons button) =>
-            PlayerCommand.FromState(0, Vector2.zero, button, CommandButtons.None);
-
-        private static PlayerCommand Hold(CommandButtons button) =>
-            PlayerCommand.FromState(0, Vector2.zero, button, button);
-
-        private static CombatStepResult Run(CombatStepResult from, PlayerCommand command, int steps)
-        {
-            CombatStepResult r = from;
-            for (int i = 0; i < steps; i++)
-            {
-                r = CombatMachine.Step(r.State, command, Kit);
-            }
-
-            return r;
-        }
-
         [Test]
         public void A_light_press_from_ready_starts_link_one_immediately()
         {

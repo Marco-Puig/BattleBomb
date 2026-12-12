@@ -1,7 +1,7 @@
 # The one-time lean sweep
 
 Michael's lean rule (CLAUDE.md, "Lean codebase") asks for one sweep of the existing code. The
-inventory is mechanical: `python scripts/find_duplicates.py` (40 pairs on 2026-12-11) and
+inventory is mechanical: `python scripts/find_duplicates.py` (19 pairs left after batch 1) and
 `python scripts/find_unused.py`. Judge only what they flag, plus rule 6's one known structural case.
 Each batch is its own DONE:
 - both test modes green and a short smoke run;
@@ -11,13 +11,12 @@ Each batch is its own DONE:
 
 Behaviour must not change. Each batch's limit is changed lines; past it, stop and report.
 
-**Batch 1: PlayMode test helpers** (limit 1,200; expect about −520 in Tests/PlayMode).
-- The same helpers are copied between test classes: `WalkTo`, `Until`, `UntilFrames`,
-  `Steps`/`SimulationFrames`, `Close`, `PickupIds`, `SceneLoaded`, `AdvanceUntil`, `AdvanceSteps`,
-  `DisableDevices`, `OpenTheFrontDoor` and `PlayToTheEnd`.
-- Give each one home in the PlayMode assembly and delete the copies.
-- The EditMode pairs `Run` (AerialCombatTests/SwingKindTests) and `OpenScene` (the two acceptance
-  classes) go the same way.
+**Batch 1b: the test setup that is still repeated** (limit 400 changed lines; after the tavern).
+- The body-takeover block (about 9 places; `ChapterLoopSmokeTests.Drive` does it), the arena-quieting
+  block (about 7), and the host-with-a-guest launch in OnlineHost, OnlineMenu and OnlineJoin each move
+  into `SmokeFixture`.
+- Still flagged: LootLoop's two `Counted`, LootTests' two `Find…State`, and one pair each in
+  FrontendStateTests and SeatInputTests.
 
 **Batch 2: runtime duplicates** (limit 400). Each pair below is judged and then merged, or left with
 a one-line reason:
@@ -41,6 +40,9 @@ a one-line reason:
   reach on a schedule and animate them on LivingSprite.
 - Write Part 0 first: what each does that the others don't, the data shape that covers all four,
   and the expected net lines.
+- The builders too: the separate-axes `sizeOverLifetime`, the burst and debris systems, and the one-line
+  emits repeat in `CastFxBuilder` and the effects.
+- Ice joins `SignatureFx`, and its host test (`CastAndCheckIceWave`) joins `WatchSignature`.
 - The orchestrator sets the limit from Part 0. The goal is that a fifth element is a data asset,
   not a class.
 

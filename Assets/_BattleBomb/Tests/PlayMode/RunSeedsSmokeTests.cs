@@ -1,9 +1,7 @@
 using System.Collections;
 using BattleBomb.Core.Loot;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
-using BattleBomb.Platform;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
@@ -13,37 +11,15 @@ using UnityEngine.TestTools;
 namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>Pre-M8 fix F3: a launch rolls its own; a bare machine keeps the authored seeds.</summary>
-    public sealed class RunSeedsSmokeTests
+    public sealed class RunSeedsSmokeTests : SmokeFixture
     {
         /// <summary>What <c>Gameplay.unity</c> authors on the driver: loot 1, combat 2, spawn 3.</summary>
         private static readonly RunSeeds Authored = new RunSeeds(1u, 2u, 3u);
 
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            yield return null;
-        }
-
         [UnityTest]
         public IEnumerator A_bare_machine_keeps_the_authored_seeds()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            SceneManager.LoadScene("Gameplay", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-
+            yield return Load("Gameplay");
             Assert.That(Object.FindAnyObjectByType<SimulationDriver>().Seeds, Is.EqualTo(Authored),
                 "With no session the smoke suites must roll exactly what they always have.");
         }
@@ -51,17 +27,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator Each_launch_rolls_its_own_and_the_machine_uses_them()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
-            session.SaveName = "seeds";
-
+            GameSession session = NewSession("seeds");
             yield return LaunchFromTheFrontDoor(firstTime: true);
             RunSeeds first = Object.FindAnyObjectByType<SimulationDriver>().Seeds;
             Assert.That(session.Seeds.HasValue, Is.True, "The launch drew no seeds onto the session.");
@@ -77,15 +43,7 @@ namespace BattleBomb.Tests.PlayMode
         /// where the front door lands a player coming back from a run.</summary>
         private static IEnumerator LaunchFromTheFrontDoor(bool firstTime)
         {
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
-
+            yield return Load("Frontend");
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
             if (firstTime)
             {
@@ -94,14 +52,9 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             flow.State.Launch(flow.Selection.CanLaunch);
-            for (int i = 0; i < 1500 && SceneManager.GetActiveScene().name != "Gameplay"; i++)
-            {
-                yield return null;
-            }
-
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "The launch never reached the machine");
             yield return null;
             yield return null;
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Gameplay"), "The launch never reached the machine.");
         }
     }
 }

@@ -15,7 +15,6 @@ using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
-using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -30,14 +29,10 @@ namespace BattleBomb.Tests.PlayMode
     /// headless guest over the loopback. The guest's menu actions reach the host as requests, run there,
     /// and are answered. Each test starts with Player 2 standing at the first chest.
     /// </summary>
-    public sealed class OnlineMenuSmokeTests
+    public sealed class OnlineMenuSmokeTests : SmokeFixture
     {
-        private const int PatienceSteps = 1200;
-        private const int FrameCeiling = 30000;
-        private const int LoadFrameCeiling = 1500;
         private const int KnifeDefinitionId = 7;
 
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _host;
         private CharacterActor _guestBody;
@@ -48,27 +43,13 @@ namespace BattleBomb.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator HostWithAGuestAtTheChest()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
-            session.SaveName = "online-menu-smoke";
-
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-            DisableDevices();
+            yield return OpenFrontDoor("online-menu-smoke");
 
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
             NetSession net = NetSession.FindOrCreate();
             net.Host(hostSide);
             _guest = HeadlessGuest.Join(guestSide);
-            _guest.Bring = GuestSave(session.Roster[0].Element);
+            _guest.Bring = GuestSave(GameSession.Find().Roster[0].Element);
             yield return UntilFrames(() => net.IsConnected && _guest.IsWelcomed, "the handshake never finished");
             yield return UntilFrames(() => net.GuestBrought != null, "the guest's pick never reached the host");
 
@@ -105,24 +86,7 @@ namespace BattleBomb.Tests.PlayMode
 
             _chest = FirstChest();
             Assert.That(_chest, Is.Not.Null, "The launch stage has no chest.");
-            yield return WalkGuestTo(_chest.Position, "the first chest");
-        }
-
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            if (_guest != null)
-            {
-                Object.Destroy(_guest.gameObject);
-            }
-
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            yield return null;
+            yield return Walk(_guestBody, move => _guest.Move = move, _chest.Position, 0.8f, "the first chest");
         }
 
         [UnityTest]
@@ -340,7 +304,8 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator Online_the_camera_frames_the_hosts_own_chest()
         {
-            yield return WalkHostTo(_chest.Position + new Vector3(-0.5f, 0f, 0f), "the chest");
+            yield return Walk(_host, move => _hostInput.Set(move, CommandButtons.None),
+                _chest.Position + new Vector3(-0.5f, 0f, 0f), 0.8f, "the chest");
             _driver.OpenScreen(0, InteractionKind.Chest);
             yield return Steps(3);
 
@@ -388,28 +353,6 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             return false;
-        }
-
-        private IEnumerator WalkHostTo(Vector3 target, string what)
-        {
-            int deadline = _driver.Frame + 5000;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                Vector3 to = target - _host.Position;
-                to.y = 0f;
-                if (to.magnitude <= 0.8f)
-                {
-                    _hostInput.Release();
-                    yield return Steps(4);
-                    yield break;
-                }
-
-                _hostInput.Set(new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f)), CommandButtons.None);
-                yield return null;
-            }
-
-            _hostInput.Release();
-            Assert.Fail($"The host never reached {what} — stopped {Vector3.Distance(target, _host.Position):F2} away.");
         }
 
         /// <summary>Both players push right — the host by script, the guest over the wire — until done.</summary>
@@ -647,78 +590,6 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             return first;
-        }
-
-        /// <summary>Walks Player 2 over the wire until they stand within the chest's reach.</summary>
-        private IEnumerator WalkGuestTo(Vector3 target, string what)
-        {
-            int deadline = _driver.Frame + 5000;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                Vector3 to = target - _guestBody.Position;
-                to.y = 0f;
-                if (to.magnitude <= 0.8f)
-                {
-                    _guest.Move = Vector2.zero;
-                    yield return Steps(4);
-                    yield break;
-                }
-
-                _guest.Move = new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f));
-                yield return null;
-            }
-
-            _guest.Move = Vector2.zero;
-            Assert.Fail($"Player 2 never reached {what} — stopped {Vector3.Distance(target, _guestBody.Position):F2} away.");
-        }
-
-        private static void DisableDevices()
-        {
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
-        }
-
-        private IEnumerator Steps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < target; guard++)
-            {
-                yield return null;
-            }
-        }
-
-        private IEnumerator Until(System.Func<bool> condition, string failure)
-        {
-            int deadline = _driver.Frame + PatienceSteps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {PatienceSteps} steps).");
-        }
-
-        private static IEnumerator UntilFrames(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < LoadFrameCeiling; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {LoadFrameCeiling} frames).");
         }
     }
 }

@@ -12,7 +12,6 @@ using BattleBomb.Core.Saves;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
-using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
@@ -34,55 +33,22 @@ namespace BattleBomb.Tests.PlayMode
     /// pair turning a guest away with a reason, and — from Tasks 103 and 104 — dropping in at a checkpoint room and
     /// leaving. Host sides use the headless guest over the loopback; guest sides a recording.
     /// </summary>
-    public sealed class OnlineJoinSmokeTests
+    public sealed class OnlineJoinSmokeTests : SmokeFixture
     {
-        private const int LoadFrameCeiling = 1500;
-
         private HeadlessGuest _guest;
-        private SimulationDriver _driver;
         private StageRunner _runner;
         private CharacterActor _host;
         private ScriptedCommandSource _hostInput;
-        private MemorySaveStore _store;
 
         [UnitySetUp]
         public IEnumerator OpenTheFrontDoor()
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            _store = new MemorySaveStore();
-            session.Store = _store;
             NetSession.FriendsTransport = null;
-            session.SaveName = "online-join";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-            DisableDevices();
+            yield return OpenFrontDoor("online-join");
         }
 
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            if (_guest != null)
-            {
-                Object.Destroy(_guest.gameObject);
-            }
-
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            NetSession.FriendsTransport = null;
-            yield return null;
-        }
+        [TearDown]
+        public void ForgetTheFriends() => NetSession.FriendsTransport = null;
 
         [UnityTest]
         public IEnumerator The_host_launches_only_once_its_guest_is_ready_and_the_guest_plays_their_own_pick()
@@ -287,13 +253,7 @@ namespace BattleBomb.Tests.PlayMode
             var playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(playback, "playback");
             NetGuest guest = null;
-            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             var driver = Object.FindAnyObjectByType<SimulationDriver>();
             yield return UntilFrames(() => guest.RenderFrame >= Start + 10, "the guest never started drawing");
             Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(1), "The guest's own body stood in the world before the host had it.");
@@ -362,13 +322,7 @@ namespace BattleBomb.Tests.PlayMode
 
             NetSession.FindOrCreate().Join(new PlaybackTransport(recording), "playback");
             NetGuest guest = null;
-            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             var driver = Object.FindAnyObjectByType<SimulationDriver>();
             yield return UntilFrames(() => guest.RenderFrame >= Appear + 50, "the picture never passed the host's checkpoint");
 
@@ -414,13 +368,7 @@ namespace BattleBomb.Tests.PlayMode
 
             NetSession.FindOrCreate().Join(new PlaybackTransport(recording), "playback");
             NetGuest guest = null;
-            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null);
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             yield return UntilFrames(() => guest.RenderFrame >= Start + 150, "the guest never drew the recording");
             for (int i = 0; i < 60; i++)
             {
@@ -478,13 +426,7 @@ namespace BattleBomb.Tests.PlayMode
 
             NetSession.FindOrCreate().Join(new PlaybackTransport(recording), "playback");
             NetGuest guest = null;
-            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             StageRunner runner = Object.FindAnyObjectByType<StageRunner>();
             yield return UntilFrames(() => guest.RenderFrame >= Start + 150, "the guest never drew the recording");
             Assert.That(runner.StageIndex, Is.EqualTo(1),
@@ -725,13 +667,7 @@ namespace BattleBomb.Tests.PlayMode
             var playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(playback, "playback");
             NetGuest guest = null;
-            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null);
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             var driver = Object.FindAnyObjectByType<SimulationDriver>();
             yield return UntilFrames(() => driver.InventoryOf(1) != null && driver.InventoryOf(1).Inventory.Items.Count > 0,
                 "the guest's copy of itself never arrived");
@@ -973,13 +909,7 @@ namespace BattleBomb.Tests.PlayMode
             NetSession net = NetSession.FindOrCreate();
             net.Join(playback, "playback");
             NetGuest guest = null;
-            for (int i = 0; i < LoadFrameCeiling && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             yield return UntilFrames(() => guest.RenderFrame >= Start + 10, "the guest never started drawing");
             Assert.That(guest.WaitingToAppear, Is.True, "The guest was not waiting to appear, so the case proves nothing.");
 
@@ -1038,31 +968,6 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(done(), Is.True, $"Pushing right never reached {what}.");
         }
 
-        private IEnumerator Steps(int steps)
-        {
-            int target = _driver.Frame + steps;
-            for (int guard = 0; guard < 30000 && _driver.Frame < target; guard++)
-            {
-                yield return null;
-            }
-        }
-
-        private IEnumerator Until(System.Func<bool> condition, string failure)
-        {
-            int deadline = _driver.Frame + 1200;
-            for (int guard = 0; guard < 30000 && _driver.Frame < deadline; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited 1200 steps).");
-        }
-
         private bool DropAnnounced(int netId)
         {
             var batch = new List<ReplicatedEvent>();
@@ -1098,30 +1003,6 @@ namespace BattleBomb.Tests.PlayMode
             NetSession net = NetSession.FindOrCreate();
             net.Host(hostSide);
             return net;
-        }
-
-        private static void DisableDevices()
-        {
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
-        }
-
-        private static IEnumerator UntilFrames(System.Func<bool> condition, string failure)
-        {
-            for (int guard = 0; guard < LoadFrameCeiling; guard++)
-            {
-                if (condition())
-                {
-                    yield break;
-                }
-
-                yield return null;
-            }
-
-            Assert.Fail($"{failure} (waited {LoadFrameCeiling} frames).");
         }
     }
 }

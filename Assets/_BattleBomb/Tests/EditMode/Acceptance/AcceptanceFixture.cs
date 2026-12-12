@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -45,6 +46,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                 return existing;
             }
 
+            Assert.That(System.IO.File.Exists(path), Is.True, $"No scene at {path}.");
             openedByTest = true;
             return EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
         }

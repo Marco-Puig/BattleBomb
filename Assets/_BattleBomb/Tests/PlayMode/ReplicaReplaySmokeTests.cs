@@ -4,11 +4,9 @@ using System.Reflection;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Net;
-using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
-using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -24,7 +22,7 @@ namespace BattleBomb.Tests.PlayMode
     /// match the truth at the frame it is drawing. Tolerances allow for drawing between snapshots two
     /// steps apart; a forgotten field, a wrong id, or a stuck replica is far outside them.
     /// </summary>
-    public sealed class ReplicaReplaySmokeTests
+    public sealed class ReplicaReplaySmokeTests : SmokeFixture
     {
         private const int RecordSteps = 600;
         private const float PlayerTolerance = 0.3f;
@@ -48,24 +46,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Record(r => recording = r);
             Assert.That(recording.Count, Is.GreaterThan(RecordSteps / 4), "Almost nothing was recorded.");
 
-            GameSession fresh = GameSession.FindOrCreate();
-            fresh.Store = new MemorySaveStore();
-            fresh.SaveName = "replay-guest";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
+            yield return OpenFrontDoor("replay-guest");
 
             var playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(playback, "playback");
 
             NetGuest guest = null;
-            for (int i = 0; i < 1500 && guest == null; i++)
-            {
-                yield return null;
-                guest = Object.FindAnyObjectByType<NetGuest>();
-            }
-
-            Assert.That(guest, Is.Not.Null, "The guest never loaded the host's run.");
+            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             var driver = Object.FindAnyObjectByType<SimulationDriver>();
 
             AssertSteppedSubscribersAreVetted(driver);
@@ -75,7 +62,7 @@ namespace BattleBomb.Tests.PlayMode
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
             float worstEnemy = 0f;
-            for (int guard = 0; guard < 6000 && !(playback.Finished && guest.RenderFrame >= guest.NewestHostFrame - 1); guard++)
+            for (int guard = 0; guard < 6000 && !playback.DrawnBy(guest); guard++)
             {
                 yield return null;
                 float render = guest.RenderFrame;
@@ -103,7 +90,7 @@ namespace BattleBomb.Tests.PlayMode
                 compared++;
             }
 
-            Assert.That(playback.Finished && guest.RenderFrame >= guest.NewestHostFrame - 1, Is.True,
+            Assert.That(playback.DrawnBy(guest), Is.True,
                 "The replica never drew the end of the recording: a picture stuck on one step compares only with itself.");
             Assert.That(drawn.Count, Is.GreaterThan(RecordSteps / 4), "The replica drew too few of the host's steps to prove it follows them.");
             Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(2), "The replica does not hold both players.");
@@ -114,77 +101,28 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(worstEnemy, Is.LessThan(EnemyTolerance), $"A replica enemy was {worstEnemy:F2} from the truth.");
         }
 
-        [UnityTearDown]
-        public IEnumerator Close()
-        {
-            foreach (HeadlessGuest guest in Object.FindObjectsByType<HeadlessGuest>(FindObjectsSortMode.None))
-            {
-                Object.Destroy(guest.gameObject);
-            }
-
-            GameSession session = GameSession.Find();
-            if (session != null)
-            {
-                Object.Destroy(session.gameObject);
-            }
-
-            yield return null;
-        }
-
         /// <summary>A hosted fight with spawns on and nobody pressing anything but the guest's stick:
         /// enemies walk, swing, stagger players, maybe wipe them — everything a snapshot must carry.</summary>
         private IEnumerator Record(System.Action<List<(int Frame, byte[] Payload)>> done)
         {
-            GameSession stale = GameSession.Find();
-            if (stale != null)
-            {
-                Object.Destroy(stale.gameObject);
-                yield return null;
-            }
-
-            GameSession session = GameSession.FindOrCreate();
-            session.Store = new MemorySaveStore();
-            session.SaveName = "replay-host";
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            yield return OpenFrontDoor("replay-host");
 
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
             NetSession.FindOrCreate().Host(hostSide);
             HeadlessGuest guest = HeadlessGuest.Join(guestSide);
-            for (int i = 0; i < 300 && !guest.IsWelcomed; i++)
-            {
-                yield return null;
-            }
+            yield return UntilFrames(() => guest.IsWelcomed, "the handshake never finished");
 
             SimulationDriver driver = null;
             guest.Clock = () => driver != null ? driver.Frame : 0;
 
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            for (int i = 0; i < 300 && !flow.State.IsReady(1); i++)
-            {
-                yield return null;
-            }
-
+            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
             flow.State.Confirm(0);
             flow.State.Confirm(0);
             flow.State.Launch(flow.Selection.CanLaunch);
-            for (int i = 0; i < 1500 && SceneManager.GetActiveScene().name != "Gameplay"; i++)
-            {
-                yield return null;
-            }
-
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Gameplay", "the machine never loaded");
             driver = Object.FindAnyObjectByType<SimulationDriver>();
-            foreach (InputSystemCommandSource device in
-                Object.FindObjectsByType<InputSystemCommandSource>(FindObjectsInactive.Include))
-            {
-                device.enabled = false;
-            }
+            DisableDevices();
 
             driver.Stepped += frame =>
             {

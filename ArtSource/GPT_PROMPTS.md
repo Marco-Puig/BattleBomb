@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 43 of 57. Next: step 44, Floor lip (landscape 1536×1024)** (Tavern dressing).
+**Done: 50 of 57. Next: step 51, Title theme (`music/title-theme`)** (Temporary music (on hold until the story is finished)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-11.
@@ -53,14 +53,14 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 41. Ice spike wave (`effect/ice`, round 2, 6 pieces)
 - ✓ 42. Wall extension (landscape 1536×1024)
 - ✓ 43. The sword (portrait 1024×1536)
-- ▶ 44. Floor lip (landscape 1536×1024)
--   45. Dressing sheet (landscape 1536×1024)
--   46. Entrance arch (portrait 1024×1536)
--   47. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
--   48. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
--   49. Fire, look II (`effect/fire-2`, 7 pieces)
--   50. Fire, look III (`effect/fire-3`, 8 pieces)
--   51. Title theme (`music/title-theme`)
+- ✓ 44. Floor lip (landscape 1536×1024)
+- ✓ 45. Dressing sheet (landscape 1536×1024)
+- ✓ 46. Entrance arch (portrait 1024×1536)
+- ✓ 47. Patron 1 sheet (portrait 1024×1536)
+- ✓ 48. Patron 2 sheet (portrait 1024×1536)
+- ✓ 49. Fire, look II (`effect/fire-2`, 7 pieces)
+- ✓ 50. Fire, look III (`effect/fire-3`, 8 pieces)
+- ▶ 51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
 -   54. Boss loop, placeholder (`music/boss-temp`)
@@ -1370,12 +1370,12 @@ frame with a clear margin, nothing cropped, no text, no watermark, no border.
 
 ## Tavern dressing
 
-*Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip closes the grey gap under the floor; the dressing sheet makes the room lived in; the entrance arch gives the stage's start a way in. The two patron sheets are a DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.*
+*Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip closes the grey gap under the floor; the dressing sheet makes the room lived in; the entrance arch gives the stage's start a way in. Run the two patron sheets in one chat.*
 
-### ▶ NEXT: 44. Floor lip (landscape 1536×1024)
+### ✓ 44. Floor lip (landscape 1536×1024)
 
 - **Attach:** (1) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`; (2) the floor, `ArtSource/environments/castle-tavern/AI/castle-tavern-floor__ai_v1.png`
-- **Save as:** `floor-lip.png` in `ArtSource/_raw/`
+- **Save as:** `floor-lip.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -1404,10 +1404,10 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 ```
 
-### 45. Dressing sheet (landscape 1536×1024)
+### ✓ 45. Dressing sheet (landscape 1536×1024)
 
 - **Attach:** tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
-- **Save as:** `dressing.png` in `ArtSource/_raw/`
+- **Save as:** `dressing.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -1445,10 +1445,10 @@ clear margin except the lantern's chain, which runs off the top edge, nothing cr
 watermark, no border.
 ```
 
-### 46. Entrance arch (portrait 1024×1536)
+### ✓ 46. Entrance arch (portrait 1024×1536)
 
 - **Attach:** (1) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`; (2) the wall extension, `ArtSource/environments/castle-tavern/AI/castle-tavern-wall-extension__ai_v1.png`
-- **Save as:** `entrance.png` in `ArtSource/_raw/`
+- **Save as:** `entrance.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/environments/castle-tavern/brief.md`
 
 ```
@@ -1482,10 +1482,10 @@ whole with a clear margin, nothing cropped, on a transparent background, no text
 no border.
 ```
 
-### 47. Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
+### ✓ 47. Patron 1 sheet (portrait 1024×1536)
 
 - **Attach:** (1) the barkeep's sheet A, `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png` (the style and the sizes to match); (2) the seated layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Start a new chat.
-- **Save as:** `patron-1.png` in `ArtSource/_raw/`
+- **Save as:** `patron-1.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/npcs/castle-patrons/brief.md`
 
 ```
@@ -1535,10 +1535,10 @@ visible, every part whole with a clear margin, nothing cropped, no text, no labe
 no border.
 ```
 
-### 48. Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
+### ✓ 48. Patron 2 sheet (portrait 1024×1536)
 
 - **Attach:** (1) your approved patron 1 sheet; (2) the seated layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Use the same chat as patron 1.
-- **Save as:** `patron-2.png` in `ArtSource/_raw/`
+- **Save as:** `patron-2.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/npcs/castle-patrons/brief.md`
 
 ```
@@ -1593,10 +1593,10 @@ no border.
 
 *A better weapon changes the spell: Fire first, so you can see it in the game before the other three elements. You can run these before the tavern steps. Run both in one chat.*
 
-### 49. Fire, look II (`effect/fire-2`, 7 pieces)
+### ✓ 49. Fire, look II (`effect/fire-2`, 7 pieces)
 
 - **Attach:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`; (2) your approved SF5, `ArtSource/_style/AI/_raw/sf5.png`
-- **Save as:** `fire-2.png` in `ArtSource/_raw/`
+- **Save as:** `fire-2.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1620,10 +1620,10 @@ Output: a single image, landscape 1536x1024, transparent background, no text, no
 watermark, no border.
 ```
 
-### 50. Fire, look III (`effect/fire-3`, 8 pieces)
+### ✓ 50. Fire, look III (`effect/fire-3`, 8 pieces)
 
 - **Attach:** (1) your approved look II sheet, `fire-2.png`; (2) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`
-- **Save as:** `fire-3.png` in `ArtSource/_raw/`
+- **Save as:** `fire-3.png` in `ArtSource/_raw/`  (saved)
 - *Brief:* `ArtSource/effects/brief.md`
 
 ```
@@ -1654,7 +1654,7 @@ watermark, no border.
 
 *ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.*
 
-### 51. Title theme (`music/title-theme`)
+### ▶ NEXT: 51. Title theme (`music/title-theme`)
 
 - **Attach:** nothing
 - **Save as:** `title-theme.mp3` (or `.wav`) in `ArtSource/_raw/`

@@ -447,7 +447,10 @@ washed-out colours. The room itself has no black outlines; only the things a pla
 Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 ```
 
-### The prep (Art lane, ready and tested 2026-12-11)
+### The prep
+
+**Result:** W 4.98 u, H 3.49 u (1460 × 1024 px), flat #240F3F from 1.51 u down. The ends join
+invisibly (0.1 levels).
 
 `python ArtSource/environments/castle-tavern/prepare.py floor-lip`. It:
 1. **joins the strip's ends** with `imgprep.loop_cut`, as for the wall extension, and prints how
@@ -464,17 +467,14 @@ Output: a single image, landscape 1536x1024, no text, no watermark, no border.
 
 ### For the Builder: where it goes
 
-- **Lay it like the floor, but upright:** one quad the floor's width (12.5 u, x −7.5 to +5.0),
-  its texture repeating every W u, as the floor's repeats every `_tile`.
+- **Lay it like the floor, but upright:** one quad over the floor's own span (57.5 u wide at
+  x −23.75), its texture repeating every 4.98 u, as the floor's repeats every `_tile`.
   - It stands at the floor's front edge, z = `_z` − `_depth`/2 = −4.05.
   - Its top is at y +0.03, so the beam's rounded top covers the floor's edge by a hair.
-  - It is H u tall.
-- **Below it, the flat colour the prep prints,** carried down to about y −8.2 (what distance 22
-  sees). Two ways:
-  - a plain quad of that colour under the strip;
-  - or that colour as the camera's background. That one setting also turns every other gap into
-    the same dark, which is T1's call.
-- **If T1 widens the floor, the lip follows it:** the same x span as the floor.
+  - It is 3.49 u tall.
+- **Below it, a plain quad of #240F3F,** carried down to about y −8.2 (what distance 22 sees). It is
+  a little darker than the surround's #2E2242, so that one can't stand in for it.
+- **If the floor changes width, the lip follows it.**
 - It is at the very front, outside the walkable band (z −3..3), so nothing walks into it.
 
 ## 11. Dressing sheet (landscape 1536×1024)
@@ -530,7 +530,7 @@ clear margin except the lantern's chain, which runs off the top edge, nothing cr
 watermark, no border.
 ```
 
-### The cut (Art lane, ready and tested 2026-12-11)
+### The cut
 
 1. `python ArtSource/_tools/imgprep.py snap-alpha ArtSource/environments/castle-tavern/AI/_raw/dressing.png`,
    after a backup. Every ChatGPT sheet so far has had lossy alpha.
@@ -545,20 +545,23 @@ watermark, no border.
    - The prep finds how often the chain's links repeat and stacks more links on top. It reads the
      lantern's `_bottom` and `_width` from `layout.json` (4.0 and 0.8 until a lantern card exists),
      and rerunning it after a change refits the chain.
+4. `python ArtSource/environments/castle-tavern/prepare.py rug` **fades the rug.** ChatGPT drew its
+   red at 32% brightness, and players walk on it: nothing there but outlines and shadows may be
+   darker than 45% (bible §4). The prep fades it toward its own cream stripe until it passes.
 
 ### For the Builder: where each piece goes
 
-Positions are suggestions, worked out from `layout.json` and the back wall. Confirm them in a
-screenshot.
+Positions are suggestions, checked by drawing the room through the game's camera angles
+(`AI/_raw/dressing-preview.png`, git-ignored). Confirm them in a screenshot.
 
 | Piece | Where | Card (`_x`, `_z`, `_bottom`, `_width`) | Note |
 |---|---|---|---|
-| crates | the corner past the left door frame, against the wall extension | −8.4, 3.4, 0, 1.8 | needs the floor carried past x −7.5 (T1) |
+| crates | the corner past the left door frame, against the wall extension | −8.5, 3.4, 0, 2.2 | |
 | pot-rack | hung on the wall extension, above the crates | −10.3, 3.8, 2.2, 1.6 | just in front of the wall (3.85) |
-| broom | leaning by the wall extension | −11.8, 3.5, 0, 0.7 | needs the floor past x −7.5 (T1) |
+| broom | leaning by the wall extension | −11.8, 3.5, 0, 1.1 | smaller, the broom reads as a toy beside a 2 u hero |
 | firewood | the corner between the hearth and the left door frame | −5.9, 3.3, 0, 1.1 | in front of both; outside the walkable band |
 | lantern | over the table, hanging from the ceiling beam, in front of the middle window | 0.5, 3.7, 4.0, 0.8 | its chain meets the beam at 7.57 u after the prep; it is above any hero's reach |
-| rug | flat on the floor in front of the hearth | a floor quad at x −4.0, z 2.1, y +0.005, 2.8 u wide, as deep as its picture's proportions give | the one piece inside the walkable band; a new flat-piece entry, like `_floor` |
+| rug | flat on the floor in front of the hearth | a floor quad at x −4.0, z 2.1, y +0.005, 2.8 u wide, 1.84 u deep | the one piece inside the walkable band; a new flat-piece entry, like `_floor` |
 
 - **The left side is where the dressing goes.** The back row from the hearth to the bar is already
   full, so the crates, rack and broom make a storage corner past the left door frame. That is the
@@ -629,7 +632,10 @@ whole with a clear margin, nothing cropped, on a transparent background, no text
 no border.
 ```
 
-### The cut (Art lane, ready and tested 2026-12-11)
+### The cut
+
+**Result:** ChatGPT painted the opening with a torn, see-through patch in it. The prep found the
+whole opening (63% of the width, 81% of the height) and made it solid.
 
 1. `python ArtSource/_tools/imgprep.py snap-alpha ArtSource/environments/castle-tavern/AI/_raw/entrance.png`,
    after a backup.
@@ -646,7 +652,9 @@ no border.
 
 - **It replaces the two cards `entrance-frame-left` (x −44.1) and `entrance-frame-right`
   (x −41.9)** with one card:
-  `{"_piece": "entrance-arch", "_file": "castle-tavern-entrance-arch__ai_v1.png", "_x": -43.0, "_bottom": 0, "_z": 3.75, "_width": <the prep's number, about 4.2>}`
+  `{"_piece": "entrance-arch", "_file": "castle-tavern-entrance-arch__ai_v1.png", "_x": -43.0, "_bottom": -0.03, "_z": 3.75, "_width": 4.27}`
+- **`_bottom` is −0.03** because the opening is drawn 5 px shorter than the stones. Sunk that much,
+  no line of brick shows under it.
 - **z 3.75 is the door frames' depth,** 0.1 in front of the wall extension (3.85), so it sits on
   the wall.
 - **The tavern's own door frames (x ±6.3) are unchanged;** only the two entrance cards go.

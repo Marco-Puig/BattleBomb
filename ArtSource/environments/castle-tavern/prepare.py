@@ -1,6 +1,6 @@
 # Turns the tavern's raw floor, back wall, wall extension and floor lip into drafts, lengthens the cut
-# lantern's chain, darkens the cut entrance arch's opening, and copies every draft into the game. Run
-# from the repository root:
+# lantern's chain, fades the cut rug, darkens the cut entrance arch's opening, and copies every draft into
+# the game. Run from the repository root:
 #   python ArtSource/environments/castle-tavern/prepare.py                  every piece whose input is saved
 #   python ArtSource/environments/castle-tavern/prepare.py wall-extension   only the named pieces
 #   python ArtSource/environments/castle-tavern/prepare.py --unity          also copy all drafts into Unity
@@ -23,6 +23,7 @@ OUT = os.path.join(HERE, 'AI')
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 LAYOUT = os.path.join(HERE, 'layout.json')
 UNITY = os.path.join(REPO, 'Assets', '_BattleBomb', 'Art', 'environments', 'castle-tavern', 'AI')
+DARKEST = 46  # nothing on the play band's floor is darker than 45% bright, so shadows stand out (bible §4)
 BEAM = 7.57  # the underside of the back wall's ceiling beam, in u above the floor
 LIP_BEAM = 0.45  # how tall frame C's front beam is, in u: it sets the floor lip's scale
 LANTERN = {'_bottom': 4.0, '_width': 0.8}  # where the brief hangs it, until layout.json has a lantern card
@@ -144,6 +145,19 @@ def lantern(path=None):
     return rows, period
 
 
+def rug(path=None):
+    # Players walk on it, so it is faded toward its own light stripe until its darkest part is light enough.
+    path = path or draft('rug')
+    img = np.array(Image.open(path).convert('RGBA')).astype(float)
+    bright = imgprep.brightness(img)
+    low, high = np.percentile(bright[img[..., 3] > 250], [5, 95])
+    stripe = np.median(img[(img[..., 3] > 250) & (bright >= high - 2)][:, :3], axis=0)
+    fade = max(0, DARKEST - low) / max(high - low, 1)
+    img[..., :3] += (stripe - img[..., :3]) * fade
+    Image.fromarray(img.round().astype(np.uint8)).save(path)
+    print('rug: 5th-95th percentile %.0f-%.0f%% bright, faded by %.0f%%' % (low, high, fade * 100))
+
+
 def entrance(path=None, tol=48):
     # The opening is the passage the players came from: one flat, solid dark, the surround's own.
     # A see-through opening is filled with it, and a drawn one is flattened to it.
@@ -181,9 +195,9 @@ def entrance(path=None, tol=48):
 
 
 STEPS = {'floor': floor, 'back-wall': back_wall, 'wall-extension': wall_extension, 'floor-lip': floor_lip,
-         'lantern': lantern, 'entrance': entrance}
+         'lantern': lantern, 'rug': rug, 'entrance': entrance}
 NEEDS = {'wall-extension': os.path.join(RAW, 'wall-extension.png'), 'floor-lip': os.path.join(RAW, 'floor-lip.png'),
-         'lantern': draft('lantern'), 'entrance': draft('entrance-arch')}
+         'lantern': draft('lantern'), 'rug': draft('rug'), 'entrance': draft('entrance-arch')}
 
 
 def to_unity():

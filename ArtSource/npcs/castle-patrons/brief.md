@@ -1,10 +1,7 @@
 # Brief: two tavern patrons (`npc/castle-patron-1`, `npc/castle-patron-2`)
 
-> **DECISION for Michael (2026-12-11): keep them or drop them.** The orchestrator's overnight
-> call: two ordinary townsfolk sit behind the tavern's table with mugs, so the room isn't empty.
-> To drop them, skip the two patron steps in GPT_PROMPTS. Nothing else waits on them.
-
-**What they are:** background life, and nothing more.
+**What they are:** two ordinary townsfolk with mugs behind the tavern's table, so the room isn't
+empty. They are background life, and nothing more.
 - **No lore (D56).** They have no names, no story, no lines, no factions and no symbols, just two
   looks that sit in frame C beside the barkeep: an old fellow and a stout woman.
 - **The folders are numbered,** `castle-patron-1` and `castle-patron-2`, so that nothing about them
@@ -27,7 +24,7 @@ They only ever sit behind the table, raise a mug and cheer, so each patron needs
 | `torso` | `default` | |
 | `arm-front`, `arm-back` | `default` | |
 | `hand-front` | `grip` | holds the mug |
-| `hand-back` | `open` | resting, or waving in the cheer |
+| `hand-back` | `open` | resting |
 
 - **No legs:** the table and the bench in front of it hide everything below the tabletop.
 - **No blink:** a patron is small on screen at the back of the room.
@@ -39,10 +36,12 @@ They only ever sit behind the table, raise a mug and cheer, so each patron needs
   `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`: two heads, then the torso, then the
   arms and hands.
 
-## The cut (Art lane, ready and tested 2026-12-11)
+## The cut
 
 - Save the sheets as `castle-patron-1/AI/_raw/patron-1.png` and `castle-patron-2/AI/_raw/patron-2.png`.
 - Snap their alpha (`python ArtSource/_tools/imgprep.py snap-alpha <sheet>`, after a backup).
+  Patron 2's sheet came with a haze of alpha 3–41 over its whole background, so it was cleaned with
+  `imgprep.snap_alpha(sheet, clear=48, solid=245)`.
 - Then run `python ArtSource/rig/hero-template/cut_parts.py castle-patron-1`, and the same for
   `castle-patron-2`.
 - **Files:** `castle-patron-<n>/AI/castle-patron-<n>-<part>-<label>__ai_v1.png`.
@@ -54,8 +53,8 @@ They only ever sit behind the table, raise a mug and cheer, so each patron needs
 
 ## For the Builder: where they sit
 
-Positions are suggestions, worked out from `layout.json` and the table's picture. Confirm them in
-a screenshot.
+Positions are suggestions, checked by drawing the room through the game's camera angles. Confirm them
+in a screenshot.
 - **Behind the table, at z ≈ 3.42.** That is behind the table (3.35) and in front of the barrels
   (3.45 and 3.5), so they never fight the barrels for the same depth.
 - **At x ≈ −0.45 and x ≈ 1.45, one on each of the table's outer legs.**
@@ -64,16 +63,19 @@ a screenshot.
   - Centring each patron on a leg puts the solid leg where their missing legs would be. Patron 1
     also has the bench (x −1.07..0.87) in front.
   - The jug and candle on the table stand between the two of them.
-- **On a hidden seat, hips about 0.8 u up**, level with the tabletop's front edge, like the
-  barkeep's hidden step behind the bar.
+- **On a hidden seat, hips about 1.15 u up**, like the barkeep's hidden step behind the bar. Any
+  lower, and the jug and mugs on the table hide everything but their heads.
 - **Patron 2 flipped to face left,** so they face each other across the table. Mirroring a puppet
   costs no drawing.
 - **Animation, the Builder's call:**
   - an idle sway, with now and then a sip (the front arm brings the mug up);
   - `cheer` with the mug raised high when the barkeep's "sold!" plays.
   - These are suggestions; when they cheer is a design call, not lore.
+  - **Keep the back arm down, even in the cheer.** Both torsos have the far sleeve drawn on. With the
+    arm down it reads as that arm's top; with the arm raised it is left behind as a stump, and the
+    head hides the raised hand anyway.
 
-## Patron 1 sheet: DECISION, keep or drop (portrait 1024×1536)
+## Patron 1 sheet (portrait 1024×1536)
 
 **Attach, in this order:** (1) the barkeep's sheet A, `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png`
 (the style and the sizes to match); (2) the seated layout guide,
@@ -126,7 +128,7 @@ visible, every part whole with a clear margin, nothing cropped, no text, no labe
 no border.
 ```
 
-## Patron 2 sheet: DECISION, keep or drop (portrait 1024×1536)
+## Patron 2 sheet (portrait 1024×1536)
 
 **Attach, in this order:** (1) your approved patron 1 sheet; (2) the seated layout guide,
 `ArtSource/rig/hero-template/guides/parts-sheet-seated.png`. Use the same chat as patron 1.

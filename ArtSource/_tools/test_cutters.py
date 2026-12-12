@@ -563,6 +563,17 @@ def test_floor_lip_trims_space_above_the_beam(tmp_path):
     assert abs(np.median(out[0], axis=0) - [240, 170, 90]).max() <= 2, 'the top row is not the beam'
 
 
+def test_rug_is_faded_until_no_shadow_can_be_lost_on_it(tmp_path):
+    img = Image.new('RGBA', (200, 120), (165, 50, 40, 255))
+    ImageDraw.Draw(img).rectangle([20, 20, 180, 40], fill=(237, 178, 123, 255))
+    img.save(tmp_path / 'rug.png')
+    for _ in range(2):
+        tavern.rug(str(tmp_path / 'rug.png'))
+        out = np.array(Image.open(tmp_path / 'rug.png'))
+        assert tavern.imgprep.brightness(out).min() == pytest.approx(46, abs=0.5)
+        assert tuple(out[30, 100]) == (237, 178, 123, 255), 'its light stripe changed'
+
+
 def test_lantern_chain_reaches_the_beam(tmp_path):
     img = Image.new('RGBA', (200, 420), (0, 0, 0, 0))
     lantern(ImageDraw.Draw(img), 100, 200)

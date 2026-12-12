@@ -89,8 +89,7 @@ PHASES = [
     ]),
     ('Tavern dressing', 'Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip '
      'closes the grey gap under the floor; the dressing sheet makes the room lived in; the entrance arch gives the '
-     'stage\'s start a way in. The two patron sheets are a '
-     'DECISION for Michael: skip them to leave the patrons out. Run the two patron sheets in one chat.', [
+     'stage\'s start a way in. Run the two patron sheets in one chat.', [
         ('environments/castle-tavern/brief.md', '10. Floor lip', None,
          RAW.format('environments/castle-tavern', 'floor-lip.png')),
         ('environments/castle-tavern/brief.md', '11. Dressing sheet', None,

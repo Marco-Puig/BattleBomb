@@ -14,11 +14,10 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-11)
 
-**Idle until Michael's sheets arrive** (GPT steps 44–50, or the barkeep's sheet A edit). Each has its
-recipe in Next steps.
-- **D63, spells that evolve:** EFFECTS "Evolutions (D63)" proposes looks II and III for all four
-  elements, and the ranks that unlock them. Both wait on Michael's approval.
-- **Fire's two sheets** are GPT steps 49 and 50, and `cut_sheets.py` is ready for them.
+**Michael ran GPT steps 44–50, and all seven sheets are filed.** The tavern's five (44–48) are cut and
+handed in. Fire's two are next: Next steps 1.
+- **D63, spells that evolve:** Michael ran Fire's prompts after reading the looks, so Fire goes ahead. The
+  unlock ranks and the other three elements still wait on Michael.
 - **Ice, Earth and Air get no prompts** until Michael has seen Fire's looks in the game.
 
 ## The rules of this lane
@@ -36,8 +35,7 @@ recipe in Next steps.
 
 ## Waiting on
 
-- **Michael:** GPT steps 44–48 (the tavern dressing; 47–48, the patrons, only if he wants them), steps
-  49–50 (Fire's looks), and the barkeep's sheet A edit. Each has its recipe in Next steps.
+- **Michael:** the barkeep's sheet A edit (Next steps 2).
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
@@ -50,7 +48,7 @@ recipe in Next steps.
   Michael saved in `ArtSource/_raw/`.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
-- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (32
+- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (33
   green). Delete any `__pycache__`.
 - **ChatGPT's sheets keep lossy alpha:** run `python ArtSource/_tools/imgprep.py snap-alpha <png>` on
   every RGBA sheet before cutting. It rewrites the file, so back up the raw in the scratchpad first.
@@ -60,33 +58,13 @@ recipe in Next steps.
 
 ## Next steps
 
-1. **When the tavern dressing results arrive (GPT steps 44–48):** `python ArtSource/make_gpt_prompts.py
-   --sort` files them, then, from the repo root:
-   - **Before cutting:** back up each raw in the scratchpad, then run
-     `python ArtSource/_tools/imgprep.py snap-alpha` on the RGBA sheets (dressing, entrance,
-     patron-1, patron-2; the lip is opaque).
-   - **44, the lip:** `python ArtSource/environments/castle-tavern/prepare.py floor-lip`.
-     - Look at a three-copy preview of the join; it should differ by under ~6.
-     - Check its bottom is flat (the prep says if not).
-     - Give the Builder W, H, the colour and the layout line it prints.
-   - **45, the dressing:** `python ArtSource/cut_sheets.py tavern/dressing`, then
-     `python ArtSource/environments/castle-tavern/prepare.py lantern`.
-     - Review the rug: it must be top-down, not foreshortened, and calm. Measure its brightness
-       against the floor's (bible §4, 55–85%).
-     - Check the lantern's chain runs straight up, so the repeat works.
-   - **46, the entrance arch:** `python ArtSource/cut_sheets.py tavern/entrance`, then
-     `python ArtSource/environments/castle-tavern/prepare.py entrance`.
-     - Look at the cut: the stones must sit on the wall extension's purple, with no outline.
-     - The prep fills or flattens the opening to #2E2242; check it found the opening (it warns
-       if the opening looks small), and give the Builder the `_width` it prints.
-   - **47–48, the patrons** (only if Michael keeps them):
-     `python ArtSource/rig/hero-template/cut_parts.py castle-patron-1`, and the same for `-2`.
-     - Check each `assembled-preview.png`, 0% clipped.
-     - Check the cheer head is the same size and shape as the neutral one.
-     - Then set the manifest rows to `ai-draft` with their `ai_path`.
-   - **Records:** the manifest's kit row (add each piece that came in: up to 21, the 13, the lip,
-     six dressing pieces and the arch); a pipeline-log row; this file.
-   - **DONE:** with the paths, the Builder numbers and the gates (32 tests).
+1. **Fire's looks II and III (GPT steps 49–50):** the sheets are filed and their alpha is snapped.
+   - `python ArtSource/cut_sheets.py effects/fire-2`, then `effects/fire-3`. Plain `effects/fire` recuts all
+     three kits.
+   - Measure each tongue's colours against look I's, then look at all three at gameplay size on the
+     tavern's orange floor. Correct the brief's target if it was wrong; no re-roll on the number alone.
+   - **Records:** the two manifest rows to `ai-draft` with their `ai_path`, EFFECTS' approval line, and a
+     pipeline-log row. **For the Builder:** the pieces and their canvases.
 2. **On the orchestrator's CONTINUE: the barkeep's sheet A edit.** Run everything from the
    repo root:
    1. **File it.** The edit is saved by hand, over `npcs/castle-barkeep/AI/_raw/barkeep-a.png` (or
@@ -115,16 +93,10 @@ recipe in Next steps.
    6. **Records:** npc/castle-barkeep's manifest notes (the two faults fixed, the date); a
       pipeline-log row (time taken, ChatGPT tries, what went wrong); this file.
    7. **Gates:** `python -m pytest ArtSource/_tools -p no:cacheprovider`, run from the scratchpad
-      (32 green); delete any `__pycache__`; `git status` shows only lane paths (not
+      (33 green); delete any `__pycache__`; `git status` shows only lane paths (not
       `docs/art/pilot/`, which is never committed).
    8. **DONE** with the exact paths, a commit subject and body, and the gates. Include this file.
    - **Copying into Unity writes under `Assets/`, which is not this lane's.** Hand the paths to the
      orchestrator; the Builder copies them in.
-3. **When Fire's looks arrive (GPT steps 49–50):** sort and snap the alpha as in step 1, then:
-   - `python ArtSource/cut_sheets.py effects/fire-2`, then `effects/fire-3`. Plain `effects/fire` recuts all three kits.
-   - **Measure each tongue:** pale core 30–40%, deep red 20% or more (effects brief), then look at it
-     at gameplay size on the tavern's orange floor.
-   - **Records:** the two manifest rows to `ai-draft` with their `ai_path`. **For the Builder:** the
-     pieces and their canvases.
-4. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
+3. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
    pet brief. The terrier gets `__ai_v2`.

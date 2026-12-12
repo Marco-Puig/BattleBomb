@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Fire's five looks, then Ice's and Earth's, and the barkeep's two new parts | The floor marks (Michael, then Art) |
+| Builder | working | Fire's five looks, then Ice's and Earth's, and the barkeep's two new parts | The floor marks and Air's drawings (Michael, then Art) |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle, ready to compact | Next: cut the floor marks and the lightning | Michael: GPT steps 62–63 |
+| Art | idle, ready to compact | Next: cut the floor marks, the lightning and the wind | Michael: GPT steps 62–65 |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -51,7 +51,8 @@ What is waiting on Michael, in priority order.
      none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
      find both heroes and the enemies in it.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **Two drawings (GPT steps 62–63):** the floor marks and Air's lightning, into `ArtSource/_raw/`.
+2. **Four drawings (GPT steps 62–65)** into `ArtSource/_raw/`: the floor marks, Air's lightning, and Air's wind drawn
+   alive (the whirl, then the rush).
 3. **Spell evolutions:** do new looks at Rusty, Clean, Pristine and Mythical come at the right times? On the test
    stages' loot numbers, all but Mythical arrive in the first chapter.
 4. **Sound.**

@@ -14,7 +14,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-12)
 
-**Next: cut the floor marks and the lightning** (GPT steps 62–63) when Michael saves them. The evolutions are approved:
+**Next: cut the floor marks, the lightning and the wind** (GPT steps 62–65) when Michael saves them. The evolutions are approved:
 five looks for each spell (EFFECTS "Evolutions"), coloured by `ArtSource/evolve_casts.py` from look 1's drawings. The
 barkeep fix is cut.
 
@@ -33,7 +33,7 @@ barkeep fix is cut.
 
 ## Waiting on
 
-- **Michael:** GPT steps 62–63.
+- **Michael:** GPT steps 62–65.
 - **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
   additions, a pet art direction, the sound library, and a real sword item.
 - **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
@@ -62,6 +62,7 @@ barkeep fix is cut.
      40% of its height, in Fire's colours.
    - **Lightning** (3x2): `air-bolt-a`, `-b`, `-c`, `air-arc-a`, `-b`, `air-static`. Check them at gameplay size on the
      tavern's floor, its wall and the pale wind.
+   - **The wind whirl and rush:** exactly as Fire's burst and rush (`place_frames`), as `air-whirl` and `air-rush`.
    - **Report the paths to the orchestrator;** the Builder copies them into Unity.
 2. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
    pet brief. The terrier gets `__ai_v2`.

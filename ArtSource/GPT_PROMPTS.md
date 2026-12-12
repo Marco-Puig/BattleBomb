@@ -5,7 +5,7 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**Done: 54 of 63. Next: step 62, Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)** (Every spell evolves (D63)).
+**Done: 54 of 65. Next: step 62, Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)** (Every spell evolves (D63)).
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there (or the Art lane has filed it). Progress as of 2026-12-12.
@@ -66,6 +66,8 @@ ticked ✓ once its file is there (or the Art lane has filed it). Progress as of
 - ✓ 61. Barkeep fix: open eyes, and no sleeve on the torso
 - ▶ 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
 -   63. Lightning (`effect/air`, round 2, 6 pieces)
+-   64. Wind whirl, drawn alive (`effect/air`, round 2, 8 frames)
+-   65. Wind rush, drawn alive (`effect/air`, round 2, 8 frames)
 -   51. Title theme (`music/title-theme`)
 -   52. Checkpoint room (`music/checkpoint-room`)
 -   53. Stage loop (`music/stage-fixture`)
@@ -1801,7 +1803,7 @@ side of the torso, so the torso has no arm on it.
 
 ## Every spell evolves (D63)
 
-*The last drawings the five looks need; the rest is made from what you have. Use a new chat for each. The floor marks are grey on purpose.*
+*The last drawings the five looks need; the rest is made from what you have. Use a new chat for each, but run the two wind sheets in one. The floor marks are grey on purpose.*
 
 ### ▶ NEXT: 62. Floor marks (`effect/fire`, `ice`, `earth`, `air`, round 2, 4 pieces)
 
@@ -1832,8 +1834,7 @@ inside is smooth, crossed by only five or six long, straight cracks that meet at
 outside it. One very thick crack zigzags along the whole inside from left to right, with short, thick
 side cracks branching off it.
 (4) Swept floor: wind curled over it. The patch is made of long curved sweeps that flow from the left and
-wrap into one loose spiral at the right end. Four or five thick curved lines follow the sweeps, and a few
-simple leaf shapes of light grey lie along the edge.
+wrap into one loose spiral at the right end. Four or five thick curved lines follow the sweeps. No leaves.
 
 The cracks and lines are thick and bold, at least as thick as a finger on this page, because the game
 shows each mark small and squashed flat. Few big shapes, never fine detail. Each outline is uneven and
@@ -1870,6 +1871,93 @@ blur. No wind, no clouds, no leaves, no ground.
 
 Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear margin,
 no grid lines, no text, no numbers, no labels, no watermark, no border.
+```
+
+### 64. Wind whirl, drawn alive (`effect/air`, round 2, 8 frames)
+
+- **Attach:** (1) the fire burst you approved, `ArtSource/effects/AI/_raw/fire-blast.png`; (2) your approved air sheet, `ArtSource/effects/AI/_raw/air.png`
+- **Save as:** `air-whirl.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A sprite sheet for a side-scrolling action game: one whirl of magic wind, drawn eight times as it is born,
+spins up and flies apart. A 4x2 grid of equal cells, read left to right, top row first. It is the same single
+whirl a moment later each time, so each drawing grows out of the one before it, but its outline is different in
+every drawing.
+
+The first attached image is another spell from the same game. Match how it is drawn: the same big, fat, chunky
+shapes, the same flat, crisp finish, the same wild change from one drawing to the next. Do not copy its fire,
+smoke or colours. The second attached image gives only the wind's colours and its hooked curls: leave out its
+leaves.
+
+The wildness comes from a few very thick ribbons of wind that roll around each other, swell and tear loose.
+Never thin lines, never a neat symmetrical spiral, never a ring, never lots of small detail.
+
+Top row:
+(1) Born: a small, tight, fat curl, like a snail shell, with one short hooked tip. It is about a third as wide
+as the cell.
+(2) Swelling: twice as big, two thick ribbons rolling over each other, one hook whipping off the top right.
+(3) At its biggest: it nearly fills the cell, lopsided and bulging to the right. Three or four very thick ribbons
+wrap around an open, off-centre hole, and two big hooks whip off the top and the right.
+(4) Lifting: just as big but taller, and leaning right. It has left the ground on its left side, and the ribbons
+have opened up, with big gaps between them.
+Bottom row:
+(5) Uncoiling: the whirl has come apart into four thick hooked curls that still circle the same middle, higher up.
+(6) Torn: five or six separate fat crescents of different sizes, flying up and outward.
+(7) Breaking up: six or seven small curved wisps, big and small, further apart and higher.
+(8) Almost gone: three small wisps, far apart.
+
+Placement: drawings 1 to 3 stand on the same invisible ground line, near the bottom of every cell, and all eight
+keep the same centre line. All eight share one scale: do not enlarge the small ones. Nothing touches or crosses
+into the next cell.
+
+Colours, flat and solid: pale mint-white (#D9F2FF) ribbons, a white (#FFFFFF) streak along their brightest side,
+and a wide teal-grey (#5FA3A0) shade along their lower left, with a thin deep teal (#2E6E73) line where one ribbon
+passes behind another. No other colours, no grey, no black.
+Style: bold flat graphic shapes with clean hard edges, no outline, no gradients, no glow, no halo, no blur, no
+texture. Nothing is see-through: the whirl disappears by breaking into smaller pieces, never by fading. No
+leaves, no dust, no sparks, no lightning, no ground, no shadow on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, no grid lines, no text, no numbers, no
+labels, no watermark, no border.
+```
+
+### 65. Wind rush, drawn alive (`effect/air`, round 2, 8 frames)
+
+- **Attach:** the whirl you approved in the step before, `air-whirl.png`
+- **Save as:** `air-rush.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/effects/brief.md`
+
+```
+A second sprite sheet, in exactly the style, colours, chunkiness and finish of the attached whirl of wind, and
+part of the same spell: one low gust that races along the ground from left to right, drawn eight times as it is
+born, rushes and flies apart. A grid of 2 columns and 4 rows of equal wide cells, read left to right, then down.
+It is the same single gust a moment later each time, so each drawing grows out of the one before it, but its
+outline is different in every drawing.
+
+It is one long, smooth, heavy shape made of two or three very thick ribbons, like a wave rolling along a beach,
+with a fat curling front. Never a bundle of thin lines, never lots of small detail.
+
+(1) Born: a short, fat curl at the far left of the cell, about a quarter as long as the cell, its nose pointing
+right.
+(2) Stretching: long, low and smooth, reaching half-way across, with a heavy round front.
+(3) Full length: it reaches almost to the right end of the cell. The front is the tallest part, rolling over like
+a wave, and a white streak runs along the whole top.
+(4) The front rears up into one big hooked curl that bends back over the gust. The tail splits into two ribbons.
+(5) The curl opens upward and lifts off the ground. The tail breaks into three long, curved pieces.
+(6) Five or six separate fat crescents, unevenly spaced along the cell, the biggest at the right, all rising.
+(7) Breaking up: seven or eight small curved wisps, big and small, unevenly spaced, higher up.
+(8) Almost gone: four small wisps, far apart.
+
+Placement: the left end of drawings 1 to 4 stays at the same spot near the left edge of every cell, and their flat
+bottom sits on the same invisible ground line near the bottom of every cell. All eight share one scale: do not
+enlarge the small ones. Nothing touches or crosses into the next cell.
+
+Colours and style exactly as in the attached image. Nothing is see-through: the gust disappears by breaking into
+smaller pieces, never by fading. No leaves, no dust, no sparks, no lightning, no ground, no shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, no grid lines, no text, no numbers, no
+labels, no watermark, no border.
 ```
 
 ---

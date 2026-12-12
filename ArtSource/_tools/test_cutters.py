@@ -275,7 +275,7 @@ def test_a_stronger_look_changes_a_drawings_colours_and_never_its_shape():
     d = ImageDraw.Draw(stones)
     for box, width in (((10, 60, 110, 190), 8), ((110, 120, 190, 190), 8)):
         d.rectangle(box, fill=(140, 107, 64, 255), outline=INK, width=width)
-    gem = ev.emerald(np.array(stones).astype(float), [1])
+    gem = ev.gems(np.array(stones).astype(float), {1: ev.EMERALD})
     assert np.allclose(gem[120, 60, :3], (140, 107, 64), atol=2) and gem[155, 150, 1] > 1.5 * gem[155, 150, 0]
     assert np.array_equal(gem[..., 3], np.array(stones)[..., 3]) and np.array_equal(tips[..., 3], np.array(img)[..., 3])
 

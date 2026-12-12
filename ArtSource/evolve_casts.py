@@ -16,6 +16,10 @@ VIOLET = [(0, (20, 16, 24)), (60, (58, 24, 120)), (110, (104, 44, 190)), (160, (
           (245, (248, 240, 255))]
 EMERALD = [(0, (20, 18, 16)), (45, (10, 72, 52)), (80, (14, 110, 74)), (120, (26, 160, 100)), (165, (70, 212, 140)),
            (215, (190, 255, 214))]
+RUBY = [(0, (20, 16, 18)), (45, (88, 6, 34)), (80, (140, 10, 48)), (120, (204, 24, 66)), (165, (244, 84, 112)),
+        (215, (255, 206, 214))]
+DIAMOND = [(0, (20, 20, 24)), (45, (104, 122, 150)), (80, (148, 170, 196)), (120, (196, 214, 232)), (165, (230, 240, 250)),
+           (215, (255, 255, 255))]
 
 
 def painted(a, where, colour, soft=0.8):
@@ -60,32 +64,38 @@ def facets(a):
     return (a[..., 3] > 60) & (brightness(a) >= 38)
 
 
-def violet(a, below):
-    """An ice drawing with every facet darker than `below` turned violet."""
-    dark = ndimage.binary_opening(facets(a) & (brightness(a) < below), iterations=3)
+def heart(a):
+    """An ice drawing with its dark facets turned violet."""
+    dark = ndimage.binary_opening(facets(a) & (brightness(a) < 128), iterations=3)
     return gem(a, ndimage.binary_dilation(dark, iterations=3) & facets(a), VIOLET)
 
 
-def emerald(a, stones):
-    """An earth drawing with some of its stones turned to emerald, counted from its biggest, which is 0."""
+def gems(a, stones):
+    """An earth drawing with some of its stones turned to gems: {which stone, counted from its biggest, 0: its colours}."""
     parts, n = ndimage.label(ndimage.binary_erosion(facets(a), iterations=2))
-    size = ndimage.sum(parts > 0, parts, range(1, n + 1))
-    chosen = [1 + i for rank, i in enumerate(np.argsort(-size)) if rank in stones]
-    return gem(a, ndimage.binary_dilation(np.isin(parts, chosen), iterations=3) & facets(a), EMERALD)
+    biggest = 1 + np.argsort(-ndimage.sum(parts > 0, parts, range(1, n + 1)))
+    for stone, colours in stones.items():
+        a = gem(a, ndimage.binary_dilation(parts == biggest[stone], iterations=3) & facets(a), colours)
+    return a
 
 
-SPIKES = ['spike-a', 'spike-b', 'spike-cluster']
 # (kit, pieces, variant, how it is coloured)
 LOOKS = [
     ('fire', ['blast'], 'tips', lambda a: frames(a, 4, 2, lambda f: blue(f, tip=0.58))),
     ('fire', ['blast'], 'blue', lambda a: frames(a, 4, 2, lambda f: blue(f, tip=0.5, rim=16))),
     ('fire', ['rush'], 'blue', lambda a: frames(a, 2, 4, lambda f: blue(f, rim=16))),
     ('fire', ['ember'], 'blue', lambda a: blue(a, rim=-9)),
-    ('ice', SPIKES, 'heart', lambda a: violet(a, 128)),
-    ('ice', SPIKES + ['shard-a'], 'violet', lambda a: violet(a, 205)),
-    ('earth', ['rock-a', 'rock-b', 'pillar-a', 'pillar-b'], 'vein', lambda a: emerald(a, [1])),
-    ('earth', ['pillar-a', 'pillar-b'], 'emerald', lambda a: emerald(a, range(1, 9))),
-    ('earth', ['rock-a', 'rock-b', 'rock-c', 'pebble'], 'emerald', lambda a: emerald(a, [0])),
+    ('ice', ['spike-a', 'spike-b', 'spike-cluster'], 'heart', heart),
+    ('earth', ['rock-a', 'pillar-a'], 'gem', lambda a: gems(a, {1: EMERALD})),
+    ('earth', ['rock-b', 'pillar-b'], 'gem', lambda a: gems(a, {1: RUBY})),
+    ('earth', ['rock-a'], 'gems', lambda a: gems(a, {0: EMERALD, 1: RUBY})),
+    ('earth', ['rock-b'], 'gems', lambda a: gems(a, {0: RUBY, 1: DIAMOND})),
+    ('earth', ['rock-c'], 'gems', lambda a: gems(a, {0: DIAMOND})),
+    ('earth', ['pillar-a'], 'gems', lambda a: gems(a, {1: EMERALD, 2: RUBY, 3: DIAMOND})),
+    ('earth', ['pillar-b'], 'gems', lambda a: gems(a, {1: RUBY, 2: EMERALD, 3: DIAMOND, 4: EMERALD, 5: RUBY})),
+    ('earth', ['pebble'], 'emerald', lambda a: gems(a, {0: EMERALD})),
+    ('earth', ['pebble'], 'ruby', lambda a: gems(a, {0: RUBY})),
+    ('earth', ['pebble'], 'diamond', lambda a: gems(a, {0: DIAMOND})),
 ]
 
 

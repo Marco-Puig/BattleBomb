@@ -147,22 +147,22 @@ before the last has gone, so no two match at any moment, and they break up into 
 
 ## Evolutions (D63): a better weapon, a grown spell
 
-**Five looks for each spell, all four rows approved by Michael (2026-12-12).** The equipped weapon's quality rank
-picks the look, a new one every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is about 1.7
-times better loot each time (the ladder's scores). The ranks are data.
+**Five looks for each spell (Michael, 2026-12-12).** The equipped weapon's quality rank picks the look, a new one
+every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**. That is about 1.7 times better loot each time
+(the ladder's scores). The ranks are data.
 
 **Every spell grows in the same three ways, and never in move, timing, hits or reach:**
 - **The floor remembers it** for 3–4 seconds. A stronger look's mark starts hotter, then cools through the weaker ones.
-- **Pieces fly out in every direction:** none, then some, then many.
-- **A second colour creeps in:** one piece near the caster, then every piece, then all through it.
+- **Pieces fly out in every direction:** none at first. What flies can change, not only how many.
+- **A second colour creeps in:** one piece near the caster, then more of them.
 
-| Look | What is new | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
-|---|---|---|---|---|---|
-| **1** | The floor mark | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl of dust and leaves |
-| **2** Rusty | Pieces fly out | Sparks | Splinters | Stone chips | Leaves and wisps |
-| **3** Clean | The second colour, once; a stronger floor | One blue-tipped burst; a glowing burnt floor | One spike with a violet heart; slick blue ice | One rock with an emerald crystal; the cracks shine green | One gust crackles with lightning; static on the swirl |
-| **4** Pristine | The second colour on every piece; twice the pieces; the floor holds longer | Every burst blue-tipped | A violet heart in every spike | A crystal in every rock | Lightning in every gust |
-| **5** Mythical | The second colour throughout; the strongest floor | Blue throughout, blue sparks; a white-hot floor | Violet throughout; mirror-white ice | Crystals throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
+| Look | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
+|---|---|---|---|---|
+| **1** | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl; **no leaves** |
+| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | 3 leaves; wisps |
+| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; one spike with a violet heart; slick blue ice | One rock with an emerald; the cracks shine green | One gust crackles with lightning; static on the swirl |
+| **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes; a violet heart in every spike of the row | **Rubies** join: a gem in every rock, and among the chips | Lightning in every gust; 7 leaves, **the most there are** |
+| **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; violet hearts in the final cluster too, **never all violet**; mirror-white ice | **Diamonds** join: gems throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
 
 **Rules for a floor mark:**
 - **It is only for show.** It never hurts anyone, so it cools fast: hot for under a second, glowing for one or two.
@@ -175,12 +175,13 @@ times better loot each time (the ladder's scores). The ranks are data.
 
 **The second colour needs no new drawings,** except Air's lightning: `ArtSource/evolve_casts.py` colours look 1's.
 
-| Kit | One piece, then every piece (looks 3, 4) | Throughout (look 5) |
+| Kit | One piece, then every piece (looks 3, 4) | Look 5 |
 |---|---|---|
 | `effect/fire` | blast-tips | blast-blue · rush-blue · ember-blue |
-| `effect/ice` | spike-a-heart · spike-b-heart · spike-cluster-heart | the same three `-violet` · shard-a-violet |
-| `effect/earth` | rock-a-vein · rock-b-vein · pillar-a-vein · pillar-b-vein | the same four `-emerald` · rock-c-emerald · pebble-emerald |
+| `effect/ice` | spike-a-heart · spike-b-heart | the same, and spike-cluster-heart |
+| `effect/earth` | rock-a-gem · pillar-a-gem (emerald) · rock-b-gem · pillar-b-gem (ruby) · pebble-emerald · pebble-ruby | rock-a · rock-b · rock-c · pillar-a · pillar-b, all `-gems` · pebble-diamond |
 
+**Air is to be drawn alive, as Fire is** (GPT steps 64–65): its swooshes repeat and have leaves painted in.
 Mock-ups: `docs/art/pilot/fire-five-looks.gif` and `five-looks-each-spell.png`.
 
 ---
@@ -189,9 +190,6 @@ Mock-ups: `docs/art/pilot/fire-five-looks.gif` and `five-looks-each-spell.png`.
 
 | Effect | What it shows | Timing, size |
 |---|---|---|
-| **Slash arcs**: Light 1–3 *(retired 2026-12-03: tip-traced trails, see "Weapon trails")* | A crescent swipe, pale white with a faint tint, facing right. Three shapes: level, down-diagonal, up-diagonal. | Visible during the 4-step damage window (0.07 s) plus a 0.1 s fade; reach 1.6 u |
-| Heavy, charged Heavy *(retired, as above)* | A wider, thicker crescent | 6-step window; reach 2.0 u |
-| The L-L-H launcher *(retired, as above)* | A rising crescent that sweeps upward | Launches (speed 9) |
 | **Kinetic hit sparks** | Light: a small white-yellow star. Heavy: bigger, with speed lines. **Crit: the biggest, sharpest star.** Not a skull, which is Castle Crashers' mark. | About 0.12 s |
 | **Movement dust** | Pale puffs at jump-off, landing, and hard turns. Never dark. | About 0.3 s |
 

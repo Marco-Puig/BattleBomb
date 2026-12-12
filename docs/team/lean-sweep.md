@@ -35,16 +35,13 @@ a one-line reason:
   delete it; if not, it is unbuilt, so say so.
 - `TryPrestige` stays: prestige is locked (D24), and its missing way in is on the M9 backlog.
 
-**Batch 4: one signature-cast system** (rule 6).
-- `LineEruptionFx`, `SpikeWaveFx`, `RockWallFx` and Air's effect each place drawn pieces along the
-  reach on a schedule and animate them on LivingSprite.
-- Write Part 0 first: what each does that the others don't, the data shape that covers all four,
-  and the expected net lines.
-- The builders too: the separate-axes `sizeOverLifetime`, the burst and debris systems, and the one-line
-  emits repeat in `CastFxBuilder` and the effects.
-- Ice joins `SignatureFx`, and its host test (`CastAndCheckIceWave`) joins `WatchSignature`.
-- The orchestrator sets the limit from Part 0. The goal is that a fifth element is a data asset,
-  not a class.
+**Batch 4: one signature-cast system** (rule 6). Part 0 approved 2026-12-11; after D63a-2, as two DONEs.
+- **4a, the builder:** `CastFxBuilder`'s 17 makers become one. The four prefabs come out identical.
+- **4b, the effects:** `SignatureFx` becomes the only class, playing a list of layers kept in each element's
+  prefab. Fire's, Earth's, Air's and Ice's classes go, and Ice's tests join the other three's.
+- Limit for both: 650 added .cs lines, at least 800 net removed.
+- Ice's spikes run on the cast's clock instead of following the bolt; a hit still ends the row. Every
+  element's unplaced pieces wait while a solo game is paused, as Ice's do.
 
 **Batch 5: comments** (rule 8; limit 300, comment lines only).
 - Remove dated notes ("Michael, 2026-…"), task and handoff references ("HANDOFF-M8 Task 99"), and

@@ -13,8 +13,8 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Fire's cast plays drawn frames** (bursts and a ground rush). Michael judges its motion next. Nothing else is planned
-until they have played. Looking through the sack while down (D64) is deferred: build none of it.
+**Next: Fire's floor mark, sparks, and looks II and III in their own colours** (EFFECTS.md "Evolutions"), only on the
+orchestrator's `CONTINUE`: it waits for Michael's yes and Art's files. Deferred, build none: the sack while down (D64).
 
 **Waiting on Michael:**
 - The playtest answers and the barkeep's sheet A edit, both in the board's queue. Sheet A re-cuts to the same names,
@@ -30,7 +30,7 @@ until they have played. Looking through the sack while down (D64) is deferred: b
   `cast-power.txt` is the spell damage both players' gear adds and `cast-rank.txt` the rank of the plain knife they
   hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
 - `stress.cs` counts the most pieces alive under non-stop casting. `alive/record.cs` and `alive/final.py` make the
-  sheet of Fire's cast.
+  sheet of Fire's cast, in the folder `alive/tag.txt` names.
 
 ---
 

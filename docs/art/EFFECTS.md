@@ -150,15 +150,15 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**, each about 
   grows more spikes, and even at look 5 has fewer than before: gear makes them taller, never more. Air keeps its size.
 - **The floor remembers it** for 3–4 seconds. A stronger look's mark starts hotter, then cools through the weaker ones.
 - **Pieces fly out in every direction:** none at first. What flies can change, not only how many.
-- **A second colour creeps in,** except in Ice: one piece near the caster, then more of them.
+- **A second colour creeps in,** in Fire and Earth: one piece near the caster, then more of them.
 
 | Look | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
 |---|---|---|---|---|
 | **1** | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl; **no leaves** |
-| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | 3 leaves |
-| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; slick blue ice | One rock with an emerald; the cracks shine green | One gust crackles with lightning; static on the swirl |
-| **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes | **Rubies** join: a gem in every rock, and among the chips | Lightning in every gust; 7 leaves, **the most there are** |
-| **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; mirror-white ice. **No purple anywhere** | **Diamonds** join: gems throughout, small ones along the cracks | Lightning throughout; bright branches on the floor |
+| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | The same as look 1 |
+| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; slick blue ice | One rock with an emerald; the cracks shine green | A paler swirl on the floor; still no leaves |
+| **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes | **Rubies** join: a gem in every rock, and among the chips | **2 leaves** |
+| **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; mirror-white ice. **No purple anywhere** | **Diamonds** join: gems throughout, small ones along the cracks | 5 leaves and **2 lightning bolts**, the only lightning there is; a yellow swirl |
 
 | Size by look | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
@@ -187,9 +187,9 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**, each about 
 | `effect/fire` | blast-tips | blast-blue · rush-blue · ember-blue |
 | `effect/earth` | rock-a-gem · pillar-a-gem (emerald) · rock-b-gem · pillar-b-gem (ruby) · pebble-emerald · pebble-ruby | rock-a · rock-b · rock-c · pillar-a · pillar-b, all `-gems` · pebble-diamond |
 
-**Air's lightning** is `bolt-a/b/c` and `arc-a/b`, a different one every 4 ticks over a whirl, with gaps, never the same
-twice running; `static-a` to `-e` fly off.
-Mock-ups: `docs/art/pilot/looks-growing.png`, `ice-less.png`, `fire-five-looks.gif` and `air-five-looks.gif`.
+**Air's lightning** is two of `bolt-a/b/c` a cast, each shown once for 0.2 s (Michael, 2026-12-12: less of it, and leaves
+for particles, never tiny bolts). The arcs and static stay in `ArtSource/`, unused.
+Mock-ups: `docs/art/pilot/looks-growing.png`, `ice-less.png` and `fire-five-looks.gif`.
 
 ---
 

@@ -13,7 +13,7 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** Air grows by look like Fire and Earth (Michael), then nothing. Deferred, build none: the sack while down (D64).
+**Next:** nothing planned. Deferred, build none: the sack while down (D64).
 Gear's spell damage adds whirls to Air, never leaves or bolts.
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's

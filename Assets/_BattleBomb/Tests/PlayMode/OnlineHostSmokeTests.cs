@@ -695,7 +695,7 @@ namespace BattleBomb.Tests.PlayMode
             });
 
         /// <summary>A better weapon brings a spell's next look: its nearest piece in another drawing, then every piece, each time
-        /// nearer its full size; for Ice more spikes instead, for Air two bolts in the last look alone. A cast
+        /// nearer its full size; for Ice, more spikes instead, and for Air two bolts in the last. A cast
         /// keeps the look it left in when its weapon is changed behind it, and two players share what draws them.</summary>
         [UnityTest]
         public IEnumerator A_better_weapon_brings_a_spells_next_look_and_a_cast_keeps_the_one_it_left_in(
@@ -714,7 +714,7 @@ namespace BattleBomb.Tests.PlayMode
             IEnumerator EveryLook()
             {
                 Component fx = FxOf(_host);
-                string row = element == "Earth" ? "SideRocks" : element == "Air" ? "Lightning" : GuestReplicaSmokeTests.Standing[element][0];
+                string row = element == "Earth" ? "SideRocks" : GuestReplicaSmokeTests.Standing[element][0];
                 int systems = 0;
                 float full = 0f;
                 foreach ((CharacterActor player, int look) in new[] { (_host, 1), (_host, 3), (_host, 4), (_host, 5), (_guestBody, 5) })
@@ -726,6 +726,7 @@ namespace BattleBomb.Tests.PlayMode
                     Arm(player, 1);
                     var all = new Dictionary<uint, float>();
                     var plain = new HashSet<uint>();
+                    var bolts = new HashSet<uint>();
                     float tall = 0f;
                     float feet = player.Position.x;
                     for (float released = Time.time; Time.time - released < 1f;)
@@ -734,21 +735,22 @@ namespace BattleBomb.Tests.PlayMode
                         Alive(fx, row).ForEach(piece => all.TryAdd(piece.randomSeed, Mathf.Abs(piece.position.x - feet)));
                         Alive(Part(fx, row), row).ForEach(piece => plain.Add(piece.randomSeed));
                         Alive(fx, row).ForEach(piece => tall = Mathf.Max(tall, piece.startSize3D.y));
+                        Alive(fx, "Lightning").ForEach(piece => bolts.Add(piece.randomSeed));
                     }
 
                     var seeds = new List<uint>(all.Keys);
                     seeds.Sort((a, b) => all[a].CompareTo(all[b]));
-                    if (element == "Ice" || element == "Air")
+                    Assert.That(seeds.Count, Is.GreaterThanOrEqualTo(3), $"{element} cast no {row}.");
+                    Assert.That(bolts.Count, Is.EqualTo(element == "Air" && look == 5 ? 2 : 0), $"{element}'s look {look} has the wrong number of bolts.");
+                    if (element == "Ice")
                     {
-                        Assert.That(seeds.Count, Is.EqualTo((element == "Ice" ? new[] { 4, 5, 6, 8, 10 } : new[] { 0, 0, 0, 0, 2 })[look - 1]),
-                            $"{element}'s look {look} has the wrong number of {row}.");
+                        Assert.That(seeds.Count, Is.EqualTo(new[] { 4, 5, 6, 8, 10 }[look - 1]), $"Ice's look {look} has the wrong number of spikes.");
                     }
                     else
                     {
-                        Assert.That(seeds.Count, Is.GreaterThanOrEqualTo(3), $"{element} cast no {row}.");
-                        Assert.That(seeds.FindAll(seed => !plain.Contains(seed)).Count, Is.EqualTo(look < 3 ? 0 : look == 3 ? 1 : seeds.Count),
+                        Assert.That(seeds.FindAll(seed => !plain.Contains(seed)).Count, Is.EqualTo(look < 3 || element == "Air" ? 0 : look == 3 ? 1 : seeds.Count),
                             $"{element}'s look {look} drew the wrong number of its {seeds.Count} {row} another way.");
-                        Assert.That(look == 3 && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
+                        Assert.That(look == 3 && element != "Air" && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
                         tall /= new[] { 0.55f, 0.66f, 0.77f, 0.88f, 1f }[look - 1];
                         full = full == 0f ? tall : full;
                         Assert.That(tall, Is.EqualTo(full).Within(0.01f), $"{element}'s look {look} drew its {row} the wrong size.");

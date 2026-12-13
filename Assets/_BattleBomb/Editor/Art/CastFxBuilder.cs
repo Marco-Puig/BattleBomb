@@ -139,8 +139,7 @@ namespace BattleBomb.Editor.Art
 
         /// <summary>Pieces drawn at each moment of one life, which they play once and are gone. The sheet reads left to right,
         /// then down, its floor 16 pixels up each drawing, and each drawing shows for its number of simulation steps. They stand
-        /// upright, as the characters do, so one tall enough to lean back into a character never cuts through them. Those with a
-        /// blue drawing, for look 5, grow with the weapon.</summary>
+        /// upright, as the characters do, so one tall enough to lean back into a character never cuts through them.</summary>
         private static Layer Alive(string name, string sheet, Texture2D tips, Texture2D blue, int order, Vector2Int grid, Cue cue, params int[] steps)
         {
             Texture2D drawings = Art(sheet);
@@ -149,7 +148,7 @@ namespace BattleBomb.Editor.Art
             {
                 Name = name, Order = order, Cues = new[] { cue }, Life = Vector2.one * all / 60f, Sized3D = true,
                 Pivot = 0.5f - 16f * grid.y / drawings.height, Material = Living(sheet, drawings), Grid = grid,
-                Third = tips, Fourth = tips, Fifth = blue, Grows = blue != null,
+                Third = tips, Fourth = tips, Fifth = blue, Grows = true,
                 Drawing = Curve(Enumerable.Range(0, steps.Length + 1).SelectMany(i => new[] { steps.Take(i).Sum() / all, (float)i / steps.Length }).ToArray()),
             };
         }
@@ -475,7 +474,7 @@ namespace BattleBomb.Editor.Art
                     {
                         cue.Systems.Add(system);
                         cue.Life = cue.Life == Vector2.zero ? layer.Life : cue.Life;
-                        if (cue.Looks.Length == 0 && layer.Fifth != null)
+                        if (cue.Looks.Length == 0 && (layer.Grows || layer.Fifth != null))
                         {
                             cue.Looks = new[] { null, null, cue == layer.Cues[0] ? layer.Third : null, layer.Fourth, layer.Fifth }.Select((drawing, i) =>
                                 new Look { Count = cue.Count, First = drawing, Rest = i == 2 ? null : drawing, Smaller = layer.Grows ? 1f - Grown[i] : 0f }).ToArray();

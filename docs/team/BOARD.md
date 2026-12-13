@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The wind grows by look, like Fire and Earth | — |
+| Builder | idle, ready to compact | — | Michael's play session |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle, ready to compact | — | — |
@@ -19,7 +19,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 ## The sim
 
-**Holder:** Builder · **Queue:** empty
+**Holder:** none · **Queue:** empty
 
 ## Quiet
 
@@ -29,8 +29,8 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **One play session, when the Builder and Art have finished everything planned** (Michael's call). This is
-   its checklist; each DONE adds to it.
+1. **One play session: ready now.** The Builder and Art have finished everything planned, as Michael asked. This is
+   its checklist.
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
    - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end? Is its first look too bare up close?
@@ -38,7 +38,7 @@ What is waiting on Michael, in priority order.
      on the rug, or anything that hides a player?
    - Heads: 85% is in. Enough, or 75% with a smaller sword? Keep the barkeep at full size?
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
-   - Magic: is Earth's closing dust or Fire's windup lean too much? Do the floor marks run out with the spell and cool smoothly?
+   - Magic: is Earth's closing dust or Fire's windup lean too much? Do the floor marks run out with the spell and cool smoothly? Do the wind's two bolts feel right, and are 5 leaves too many?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?

@@ -4989,7 +4989,27 @@ MonoBehaviour:
     Starts: 0
     Stands: 0
     Count: 3
-    Looks: []
+    Looks:
+    - Count: 3
+      Smaller: 0.45
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 3
+      Smaller: 0.33999997
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 3
+      Smaller: 0.23000002
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 3
+      Smaller: 0.120000005
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 3
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
     Due: {x: 0.033333335, y: 0.23333333}
     Share: 0
     Every: {x: 0, y: 0}
@@ -5017,7 +5037,27 @@ MonoBehaviour:
     Starts: 0
     Stands: 0
     Count: 1
-    Looks: []
+    Looks:
+    - Count: 1
+      Smaller: 0.45
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      Smaller: 0.33999997
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      Smaller: 0.23000002
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      Smaller: 0.120000005
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 1
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}

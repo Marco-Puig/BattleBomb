@@ -18,7 +18,7 @@ namespace BattleBomb.Editor.Art
     /// <summary>
     /// Builds the signature casts' effects, one prefab an element, each from a list of layers: a layer is one drawing,
     /// how its pieces live, grow, turn, fall and fade, and the cues that throw them. A flame plays its drawings once, from its
-    /// first moment to its last. A better weapon brings a look with more pieces or other drawings (D63). Almost all are drawn
+    /// first moment to its last. A better weapon brings a look with more pieces, bigger ones or other drawings (D63). Almost all are drawn
     /// with the living-sprite shader, which moves the rest on the GPU alone: a spike or a rock shakes as it lands, a crack spreads from its middle, a shard or a pebble tumbles, snow and dust
     /// drift. Every system only ever emits when told, in world space, so one instance of each under the Gameplay scene's
     /// cast tells draws every caster's.
@@ -31,6 +31,9 @@ namespace BattleBomb.Editor.Art
         /// <summary>The weapon rank that brings each look of a signature cast.</summary>
         internal static readonly QualityRank[] Looks =
             { QualityRank.Nothing, QualityRank.Rusty, QualityRank.Clean, QualityRank.Pristine, QualityRank.Mythical };
+
+        /// <summary>The share of its full size a flame or a stone has in each look.</summary>
+        private static readonly float[] Grown = { 0.55f, 0.66f, 0.77f, 0.88f, 1f };
 
         private static readonly Vector2 AnyWay = new Vector2(0f, Mathf.PI * 2f);
         private static readonly Vector3 Hand = V(0.35f, 0.9f, -0.3f);
@@ -89,6 +92,8 @@ namespace BattleBomb.Editor.Art
             public bool Flat;
             /// <summary>Other drawings for looks 3 to 5, the third's for the first piece of its first cue alone: none, its own.</summary>
             public Texture2D Third, Fourth, Fifth;
+            /// <summary>A better weapon brings it bigger, up to its full size.</summary>
+            public bool Grows;
         }
 
         [MenuItem("BattleBomb/Art/Rebuild cast effects")]
@@ -144,7 +149,7 @@ namespace BattleBomb.Editor.Art
             {
                 Name = name, Order = order, Cues = new[] { cue }, Life = Vector2.one * all / 60f, Sized3D = true,
                 Pivot = 0.5f - 16f * grid.y / drawings.height, Material = Living(sheet, drawings), Grid = grid,
-                Third = tips, Fourth = tips, Fifth = Art($"{sheet}-blue"),
+                Third = tips, Fourth = tips, Fifth = Art($"{sheet}-blue"), Grows = true,
                 Drawing = Curve(Enumerable.Range(0, steps.Length + 1).SelectMany(i => new[] { steps.Take(i).Sum() / all, (float)i / steps.Length }).ToArray()),
             };
         }
@@ -234,32 +239,30 @@ namespace BattleBomb.Editor.Art
                 Width = Curve(0f, 0.5f, 0.09f, 1.15f, 0.155f, 1f, 0.7f, 1f, 1f, 0.6f),
                 Height = Curve(0f, 0f, 0f, 0f, 0.09f, 1.15f, 0.155f, 1f, 0.7f, 1f, 1f, 0f),
                 Material = Living("ice-spike", Art("ice-spike-a"), shake: new Vector3(0.035f, 22f, 0.35f)),
-                Third = Art("ice-spike-a-heart"), Fourth = Art("ice-spike-a-heart"), Fifth = Art("ice-spike-a-heart"),
-                Cues = new[] { new Cue { Starts = Start.Bolt, Stands = true, Count = 16, First = new Vector2(0f, 0.45f), Last = new Vector2(1f, -0.8f),
+                Cues = new[] { new Cue { Starts = Start.Bolt, Stands = true, Looks = Each(null, 4, 5, 6, 8, 10), First = new Vector2(0f, 0.45f), Last = new Vector2(1f, -0.8f),
                     Least = V(-0.05f, 0f, -0.08f), Most = V(0.05f, 0f, 0.08f), Size = new Vector2(0.9f, 2.5f), Grows = Growth.Target, Wide = 0.5f,
-                    Turned = new Vector2(-6f, 6f), Gains = More + Taller } },
+                    Turned = new Vector2(-6f, 6f), Gains = Taller } },
             },
-            // The small ones come a beat after the spike they flank, one to each side.
+            // The small ones come a beat after the spike they flank: one on the near side from look 2, one to each side from look 4.
             new Layer
             {
                 Name = "SideSpikes", Max = 160, Life = Vector2.one * 0.55f, Pivot = 0.5f, Mirrored = true, Fade = new Vector2(0f, 0.85f),
                 Width = Curve(0f, 0.5f, 0.08f + 0.09f, 1.15f, 0.08f + 0.155f, 1f, 0.7f, 1f, 1f, 0.6f),
                 Height = Curve(0f, 0f, 0.08f, 0f, 0.08f + 0.09f, 1.15f, 0.08f + 0.155f, 1f, 0.7f, 1f, 1f, 0f),
                 Material = Living("ice-side-spike", Art("ice-spike-b"), shake: new Vector3(0.03f, 24f, 0.45f)),
-                Fourth = Art("ice-spike-b-heart"), Fifth = Art("ice-spike-b-heart"),
-                Cues = new[] { -0.35f, 0.35f }.Select(side => new Cue { Starts = Start.Piece, Least = V(-0.15f, 0f, side), Most = V(0f, 0f, side),
+                Cues = new[] { -0.35f, 0.35f }.Select(side => new Cue { Starts = Start.Piece, Looks = Each(null, 0, side < 0f ? 1 : 0, side < 0f ? 1 : 0, 1, 1), Least = V(-0.15f, 0f, side), Most = V(0f, 0f, side),
                     Size = new Vector2(0.44f, 0.605f), Scaled = true, Turned = new Vector2(-10f, 10f), Gains = Taller }).ToArray(),
             },
-            // The big finish around the target, one piece a stage, each erupting, holding and melting like a spike.
+            // The finish around the target, one piece a stage, each erupting, holding and melting like a spike: a small one alone on
+            // the target, from look 3 two, one to each side, and in look 5 the biggest between them.
             new Layer
             {
                 Name = "Cluster", Max = 24, Life = Vector2.one, Sized3D = true, Pivot = 0.5f, Fade = new Vector2(0f, 0.85f),
                 Width = Curve(0f, 0.6f, 0.06f, 1.1f, 0.1f, 1f, 0.75f, 1f, 1f, 0.7f),
                 Height = Curve(0f, 0f, 0.06f, 1.15f, 0.1f, 1f, 0.75f, 1f, 1f, 0f),
-                Material = Living("ice-cluster", Art("ice-spike-cluster"), shake: new Vector3(0.05f, 18f, 0.3f)), Fifth = Art("ice-spike-cluster-heart"),
-                Cues = new[] { V(-0.35f, 0.55f, -0.19f), V(0.4f, 0.75f, -0.22f), V(0f, 1f, -0.25f) }.Select((piece, i) => new Cue { Starts = Start.Hit,
-                    Due = Vector2.one * 0.08f * i, Least = V(piece.x, 0f, piece.z), Most = V(piece.x, 0f, piece.z), Size = Vector2.one * piece.y,
-                    Scaled = true, Wide = 2f, Gains = Taller }).ToArray(),
+                Material = Living("ice-cluster", Art("ice-spike-cluster"), shake: new Vector3(0.05f, 18f, 0.3f)),
+                Cues = new[] { Finish(0, 0f, 0.55f, 1, 1, 0, 0, 0), Finish(0, -0.35f, 0.55f, 0, 0, 1, 1, 1), Finish(1, 0.4f, 0.75f, 0, 0, 1, 1, 1),
+                    Finish(2, 0f, 1f, 0, 0, 0, 0, 1) },
             },
             Debris("Chunks", 1, 0.55f, 0.8f, 2f, Living("ice-chunk", Art("ice-ice-chunk"), tumble: 1.2f), new Cue { Starts = Start.Hit, Count = 6,
                 Least = V(0f, 0.2f, 0f), Most = V(0f, 0.2f, 0f), Slowest = V(-2.5f, 2.5f, -0.8f), Fastest = V(2.5f, 4.5f, 0.8f),
@@ -306,6 +309,13 @@ namespace BattleBomb.Editor.Art
             },
         };
 
+        /// <summary>One piece of Ice's finish: its stage, how far past the target it stands, its share of the target's height, and the looks it is in.</summary>
+        private static Cue Finish(int stage, float along, float size, params int[] counts) => new Cue
+        {
+            Starts = Start.Hit, Looks = Each(null, counts), Due = Vector2.one * 0.08f * stage, Least = V(along, 0f, -0.19f - 0.03f * stage),
+            Most = V(along, 0f, -0.19f - 0.03f * stage), Size = Vector2.one * size, Scaled = true, Wide = 2f, Gains = Taller,
+        };
+
         private static Layer[] EarthWall()
         {
             // A stone erupts tall and narrow past its height in under a tenth of a second, squashes wide as it lands and
@@ -313,7 +323,7 @@ namespace BattleBomb.Editor.Art
             // `foot` pixels up, and stands a little sunk into the floor.
             Layer Stone(string name, int order, float foot, Material material, Texture2D fourth, Texture2D fifth, params Cue[] cues) => new Layer
             {
-                Name = name, Cues = cues, Fourth = fourth, Fifth = fifth, Order = order, Max = 64, Pivot = 0.5f - foot / 512f - 0.03f, Fade = new Vector2(0f, 0.9f), Material = material,
+                Name = name, Cues = cues, Fourth = fourth, Fifth = fifth, Grows = true, Order = order, Max = 64, Pivot = 0.5f - foot / 512f - 0.03f, Fade = new Vector2(0f, 0.9f), Material = material,
                 Width = Curve(0f, 0.7f, 0.1f, 0.9f, 0.16f, 1.06f, 0.22f, 1f, 0.6f, 1f, 1f, 1.15f),
                 Height = Curve(0f, 0f, 0.1f, 1.15f, 0.16f, 0.94f, 0.22f, 1f, 0.6f, 1f, 1f, 0f),
             };
@@ -498,9 +508,8 @@ namespace BattleBomb.Editor.Art
                         cue.Life = cue.Life == Vector2.zero ? layer.Life : cue.Life;
                         if (cue.Looks.Length == 0 && layer.Fifth != null)
                         {
-                            Look In(Texture2D first, Texture2D rest) => new Look { Count = cue.Count, First = first, Rest = rest };
-                            cue.Looks = new[] { In(null, null), In(null, null), In(cue == layer.Cues[0] ? layer.Third : null, null),
-                                In(layer.Fourth, layer.Fourth), In(layer.Fifth, layer.Fifth) };
+                            cue.Looks = new[] { null, null, cue == layer.Cues[0] ? layer.Third : null, layer.Fourth, layer.Fifth }.Select((drawing, i) =>
+                                new Look { Count = cue.Count, First = drawing, Rest = i == 2 ? null : drawing, Smaller = layer.Grows ? 1f - Grown[i] : 0f }).ToArray();
                         }
                     }
                 }

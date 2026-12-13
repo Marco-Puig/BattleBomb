@@ -19526,18 +19526,23 @@ MonoBehaviour:
     Count: 1
     Looks:
     - Count: 1
+      Smaller: 0
       First: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 1
+      Smaller: 0
       First: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 1
+      Smaller: 0
       First: {fileID: -2419026272272467203, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: -2419026272272467203, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 1
+      Smaller: 0
       First: {fileID: 9196232354328714639, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: 9196232354328714639, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 1
+      Smaller: 0
       First: {fileID: -1250253303410889081, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: -1250253303410889081, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     Due: {x: 0, y: 0}
@@ -19572,18 +19577,23 @@ MonoBehaviour:
     Count: 2
     Looks:
     - Count: 2
+      Smaller: 0
       First: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 2
+      Smaller: 0
       First: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: 7479158123087721023, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 2
+      Smaller: 0
       First: {fileID: -2419026272272467203, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: -2419026272272467203, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 2
+      Smaller: 0
       First: {fileID: 9196232354328714639, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: 9196232354328714639, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     - Count: 2
+      Smaller: 0
       First: {fileID: -1250253303410889081, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
       Rest: {fileID: -1250253303410889081, guid: 0cb88d374b73ce741825c0dad710a451, type: 2}
     Due: {x: -0.057, y: -0.057}
@@ -19646,23 +19656,28 @@ MonoBehaviour:
     - {fileID: 5304803438309591023}
     Starts: 2
     Stands: 1
-    Count: 16
+    Count: 1
     Looks:
-    - Count: 16
+    - Count: 4
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
-    - Count: 16
+    - Count: 5
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
-    - Count: 16
-      First: {fileID: 2800000, guid: c97421a8b8055a94ba3ba83bc5a097a9, type: 3}
+    - Count: 6
+      Smaller: 0
+      First: {fileID: 0}
       Rest: {fileID: 0}
-    - Count: 16
-      First: {fileID: 2800000, guid: c97421a8b8055a94ba3ba83bc5a097a9, type: 3}
-      Rest: {fileID: 2800000, guid: c97421a8b8055a94ba3ba83bc5a097a9, type: 3}
-    - Count: 16
-      First: {fileID: 2800000, guid: c97421a8b8055a94ba3ba83bc5a097a9, type: 3}
-      Rest: {fileID: 2800000, guid: c97421a8b8055a94ba3ba83bc5a097a9, type: 3}
+    - Count: 8
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 10
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -19687,28 +19702,33 @@ MonoBehaviour:
     Life: {x: 0.65, y: 0.65}
     Turned: {x: -6, y: 6}
     Spin: 0
-    Gains: {x: 0.4, y: 0.2, z: 0}
+    Gains: {x: 0, y: 0.2, z: 0}
   - Systems:
     - {fileID: 2002583521880189045}
     Starts: 4
     Stands: 0
     Count: 1
     Looks:
-    - Count: 1
+    - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
-      First: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
-      Rest: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
     - Count: 1
-      First: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
-      Rest: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -19740,21 +19760,26 @@ MonoBehaviour:
     Stands: 0
     Count: 1
     Looks:
-    - Count: 1
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
-    - Count: 1
-      First: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
-      Rest: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
-    - Count: 1
-      First: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
-      Rest: {fileID: 2800000, guid: f792831f31c993840a4372cd30717cd5, type: 3}
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -19787,20 +19812,76 @@ MonoBehaviour:
     Count: 1
     Looks:
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    Due: {x: 0, y: 0}
+    Share: 0
+    Every: {x: 0, y: 0}
+    First: {x: 0, y: 0}
+    Last: {x: 0, y: 0}
+    Least: {x: 0, y: 0, z: -0.19}
+    Most: {x: 0, y: 0, z: -0.19}
+    Tall: {x: 0, y: 0}
+    Gathers: 0
+    Slowest: {x: 0, y: 0, z: 0}
+    Fastest: {x: 0, y: 0, z: 0}
+    FirstSpeed: {x: 0, y: 0}
+    LastSpeed: {x: 0, y: 0}
+    Size: {x: 0.55, y: 0.55}
+    Grows: 0
+    Scaled: 1
+    Wide: 2
+    Spans: 0
+    Faces: 0
+    Alternates: 0
+    Covers: 0
+    Life: {x: 1, y: 1}
+    Turned: {x: 0, y: 0}
+    Spin: 0
+    Gains: {x: 0, y: 0.2, z: 0}
+  - Systems:
+    - {fileID: 7202323472906103732}
+    Starts: 3
+    Stands: 0
+    Count: 1
+    Looks:
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
-      First: {fileID: 2800000, guid: 660b3459d4df1404b8e1ee87b21a64b8, type: 3}
-      Rest: {fileID: 2800000, guid: 660b3459d4df1404b8e1ee87b21a64b8, type: 3}
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
     Due: {x: 0, y: 0}
     Share: 0
     Every: {x: 0, y: 0}
@@ -19832,21 +19913,26 @@ MonoBehaviour:
     Stands: 0
     Count: 1
     Looks:
-    - Count: 1
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
-    - Count: 1
-      First: {fileID: 2800000, guid: 660b3459d4df1404b8e1ee87b21a64b8, type: 3}
-      Rest: {fileID: 2800000, guid: 660b3459d4df1404b8e1ee87b21a64b8, type: 3}
     Due: {x: 0.08, y: 0.08}
     Share: 0
     Every: {x: 0, y: 0}
@@ -19878,21 +19964,26 @@ MonoBehaviour:
     Stands: 0
     Count: 1
     Looks:
-    - Count: 1
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
+      First: {fileID: 0}
+      Rest: {fileID: 0}
+    - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
-    - Count: 1
-      First: {fileID: 0}
-      Rest: {fileID: 0}
-    - Count: 1
-      First: {fileID: 0}
-      Rest: {fileID: 0}
-    - Count: 1
-      First: {fileID: 2800000, guid: 660b3459d4df1404b8e1ee87b21a64b8, type: 3}
-      Rest: {fileID: 2800000, guid: 660b3459d4df1404b8e1ee87b21a64b8, type: 3}
     Due: {x: 0.16, y: 0.16}
     Share: 0
     Every: {x: 0, y: 0}
@@ -20018,18 +20109,23 @@ MonoBehaviour:
     Count: 1
     Looks:
     - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 2
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 2
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 2
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 2
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     Due: {x: 0, y: 0}
@@ -20188,18 +20284,23 @@ MonoBehaviour:
     Count: 1
     Looks:
     - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 1
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 2
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     Due: {x: 0, y: 0}
@@ -20234,18 +20335,23 @@ MonoBehaviour:
     Count: 1
     Looks:
     - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 0
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 5
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 14
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     - Count: 16
+      Smaller: 0
       First: {fileID: 0}
       Rest: {fileID: 0}
     Due: {x: 0, y: 0}

@@ -608,7 +608,7 @@ namespace BattleBomb.Tests.PlayMode
             return dummy;
         }
 
-        /// <summary>One player casts Ice's bolt at a dummy five and a half units down their lane, checked beat by beat:
+        /// <summary>One player casts Ice's bolt, in its last look, at a dummy five and a half units down their lane, checked beat by beat:
         /// spikes run along the ground with the bolt, growing toward the dummy, with smaller ones fanned at the sides and no
         /// ball drawn; at the hit a cluster builds up in stages, with chunks and pale cracks that spread out from it; then
         /// it all breaks into shards, and snow lingers.</summary>
@@ -616,6 +616,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             Place(caster, dummy.Position + new Vector3(-5.5f, 0f, 0f));
             Place(other, dummy.Position + new Vector3(-7f, 0f, 3f));
+            Arm(caster, 5);
             yield return Steps(2);
             Assert.That(caster.Facing, Is.EqualTo(BattleBomb.Core.Movement.Facing.Right), $"Player {caster.PlayerId.Value} is not facing the dummy.");
 
@@ -693,7 +694,8 @@ namespace BattleBomb.Tests.PlayMode
                 return CastAndCheckFireLine(player);
             });
 
-        /// <summary>A better weapon brings a spell's next look: its nearest piece in another drawing, then every piece. A cast
+        /// <summary>A better weapon brings a spell's next look: its nearest piece in another drawing, then every piece, each time
+        /// nearer its full size; for Ice, more spikes instead. A cast
         /// keeps the look it left in when its weapon is changed behind it, and two players share what draws them.</summary>
         [UnityTest]
         public IEnumerator A_better_weapon_brings_a_spells_next_look_and_a_cast_keeps_the_one_it_left_in(
@@ -714,6 +716,7 @@ namespace BattleBomb.Tests.PlayMode
                 Component fx = FxOf(_host);
                 string row = element == "Earth" ? "SideRocks" : GuestReplicaSmokeTests.Standing[element][0];
                 int systems = 0;
+                float full = 0f;
                 foreach ((CharacterActor player, int look) in new[] { (_host, 1), (_host, 3), (_host, 4), (_host, 5), (_guestBody, 5) })
                 {
                     Arm(player, look);
@@ -723,20 +726,33 @@ namespace BattleBomb.Tests.PlayMode
                     Arm(player, 1);
                     var all = new Dictionary<uint, float>();
                     var plain = new HashSet<uint>();
+                    float tall = 0f;
                     float feet = player.Position.x;
                     for (float released = Time.time; Time.time - released < 1f;)
                     {
                         yield return null;
                         Alive(fx, row).ForEach(piece => all.TryAdd(piece.randomSeed, Mathf.Abs(piece.position.x - feet)));
                         Alive(Part(fx, row), row).ForEach(piece => plain.Add(piece.randomSeed));
+                        Alive(fx, row).ForEach(piece => tall = Mathf.Max(tall, piece.startSize3D.y));
                     }
 
                     var seeds = new List<uint>(all.Keys);
                     seeds.Sort((a, b) => all[a].CompareTo(all[b]));
                     Assert.That(seeds.Count, Is.GreaterThanOrEqualTo(3), $"{element} cast no {row}.");
-                    Assert.That(seeds.FindAll(seed => !plain.Contains(seed)).Count, Is.EqualTo(look < 3 ? 0 : look == 3 ? 1 : seeds.Count),
-                        $"{element}'s look {look} drew the wrong number of its {seeds.Count} {row} another way.");
-                    Assert.That(look == 3 && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
+                    if (element == "Ice")
+                    {
+                        Assert.That(seeds.Count, Is.EqualTo(new[] { 4, 5, 6, 8, 10 }[look - 1]), $"Ice's look {look} has the wrong number of spikes.");
+                    }
+                    else
+                    {
+                        Assert.That(seeds.FindAll(seed => !plain.Contains(seed)).Count, Is.EqualTo(look < 3 ? 0 : look == 3 ? 1 : seeds.Count),
+                            $"{element}'s look {look} drew the wrong number of its {seeds.Count} {row} another way.");
+                        Assert.That(look == 3 && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
+                        tall /= new[] { 0.55f, 0.66f, 0.77f, 0.88f, 1f }[look - 1];
+                        full = full == 0f ? tall : full;
+                        Assert.That(tall, Is.EqualTo(full).Within(0.01f), $"{element}'s look {look} drew its {row} the wrong size.");
+                    }
+
                     int before = systems;
                     List<ParticleSystem> parts = fx.GetComponentsInChildren<ParticleSystem>().ToList();
                     List<ParticleSystem> marks = parts.FindAll(part => part.name == "Mark");
@@ -755,7 +771,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator Airs_gust_sweeps_out_to_the_reach_and_lifts_skyward() => CastBothWays("Air", CastAndCheckAirGust);
 
-        /// <summary>Gear's spell damage shows in a signature, Ice's finish included: more pieces in its row, and those that
+        /// <summary>Gear's spell damage shows in a signature, Ice's finish included: more pieces in its row but for Ice's, and those that
         /// stand a fifth taller, but a row that ends where it did.</summary>
         [UnityTest]
         public IEnumerator Spell_damage_from_gear_fills_a_signature_out_and_never_past_its_reach(
@@ -766,7 +782,8 @@ namespace BattleBomb.Tests.PlayMode
             string[] standing = GuestReplicaSmokeTests.Standing[element];
             yield return Wearing(element, WithoutAndWith());
             Assert.That(full.Wrong, Is.Empty, string.Join(" ", full.Wrong));
-            Assert.That(full.Of(standing[0]).Count, Is.GreaterThan(1.2f * plain.Of(standing[0]).Count), $"Full power adds no {standing[0]}.");
+            float more = (float)full.Of(standing[0]).Count / plain.Of(standing[0]).Count;
+            Assert.That(element == "Ice" ? more == 1f : more > 1.2f, Is.True, $"Full power threw {more:F2} times the {standing[0]}.");
             Assert.That(Gain(standing[0], piece => piece.Furthest), Is.EqualTo(1f).Within(0.12f), $"Full power moved the end of {element}'s row.");
             foreach (string part in standing)
             {

@@ -28,11 +28,12 @@ namespace BattleBomb.Presentation.Effects
         public enum Growth { Chance, Row, Target }
 
         /// <summary>A cue in one of the cast's looks: how many pieces, and the drawing its row's first takes and the rest
-        /// take, the system's own where none is given.</summary>
+        /// take, the system's own where none is given. Its pieces are smaller than their full size by the share it gives.</summary>
         [Serializable]
         public struct Look
         {
             public int Count;
+            public float Smaller;
             public Texture2D First, Rest;
         }
 
@@ -125,7 +126,7 @@ namespace BattleBomb.Presentation.Effects
             public Cue Cue;
             public Cast Cast;
             public Vector3 From;
-            public float Height, Along, Due;
+            public float Height, Along, Due, Smaller;
             public bool Mirrored;
             public Texture2D Drawing;
         }
@@ -246,7 +247,7 @@ namespace BattleBomb.Presentation.Effects
                 }
 
                 Look look = cue.Looks.Length == 0 ? new Look { Count = cue.Count } : cue.Looks[Mathf.Clamp(cast.Look, 1, cue.Looks.Length) - 1];
-                var piece = new Piece { Cue = cue, Cast = cast, From = from, Height = height, Drawing = look.Rest };
+                var piece = new Piece { Cue = cue, Cast = cast, From = from, Height = height, Drawing = look.Rest, Smaller = look.Smaller };
                 for (float at = Random.Range(0f, cue.Every.y); cue.Every.y > 0f && at < life; at += Random.Range(cue.Every.x, cue.Every.y))
                 {
                     piece.Due = now + at;
@@ -272,7 +273,7 @@ namespace BattleBomb.Presentation.Effects
             float facing = piece.Cast.Facing;
             Vector3 at = piece.From + new Vector3(facing * Row(cue.First, cue.Last, piece), 0f, 0f);
             float growth = cue.Grows == Growth.Chance ? Random.value : cue.Grows == Growth.Row ? piece.Along : Closeness(at, facing);
-            float size = Mathf.Lerp(cue.Size.x, cue.Size.y, growth) * (cue.Scaled ? piece.Height : 1f);
+            float size = Mathf.Lerp(cue.Size.x, cue.Size.y, growth) * (cue.Scaled ? piece.Height : 1f) * (1f - piece.Smaller);
             float life = Random.Range(cue.Life.x, cue.Life.y);
             Vector3 stray = Between(cue.Least + cue.Tall.x * piece.Height * Vector3.up, cue.Most + cue.Tall.y * piece.Height * Vector3.up);
             Vector3 speed = Between(cue.Slowest, cue.Fastest) + Row(cue.FirstSpeed, cue.LastSpeed, piece) * Vector3.right;

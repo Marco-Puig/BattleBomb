@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Spells that grow by look and no purple in Ice, then Air's new wind and lightning | — |
+| Builder | working | Air's new wind and lightning | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle, ready to compact | — | — |
@@ -33,16 +33,15 @@ What is waiting on Michael, in priority order.
    its checklist; each DONE adds to it.
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
-   - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end?
+   - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end? Is its first look too bare up close?
    - Tavern: do the patrons sway, sip and cheer a sale well? Any gap along the floor's front edge, flicker
      on the rug, or anything that hides a player?
    - Heads: 85% is in. Enough, or 75% with a smaller sword? Keep the barkeep at full size?
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
-   - Magic: is Earth's closing dust too much? Is Fire's windup lean? Do the floor marks run out with the spell and cool smoothly?
+   - Magic: is Earth's closing dust or Fire's windup lean too much? Do the floor marks run out with the spell and cool smoothly?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
-   - Hits: do swings, casts, arrows, item bursts and lunges (ground and air) feel the same as before? And Light
-     beside loot and a chest: does it take the loot first?
+   - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
    - Every spell at looks 1 to 5 (in play, BattleBomb > Dev > Look and Dev > Element): is each step clearly better than

@@ -13,12 +13,13 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** the spells grow by look and Ice loses its purple (C1b), then Air's `air-whirl` and `air-rush` with the lightning
-(C2). EFFECTS.md "Evolutions" has the sizes, colours and rules. Deferred, build none: the sack while down (D64).
+**Next:** Air's `air-whirl` and `air-rush` with the lightning (C2), at most 61 added code lines and smaller overall.
+EFFECTS.md "Evolutions" has the rules. Deferred, build none: the sack while down (D64).
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
-`Third`, `Fourth` and `Fifth` are its drawings from look 3 on, and `Each` gives a cue its pieces look by look. The game
-copies a system the first time a cast needs it in another drawing, and every player shares the copy.
+`Third`, `Fourth` and `Fifth` are its drawings from look 3 on, `Grows` makes it `Grown`'s share of its full size in each,
+and `Each` gives a cue its pieces look by look. The game copies a system the first time a cast needs it in another drawing,
+and every player shares the copy.
 
 **How a floor mark works:** `CastFxBuilder.Mark` is one row of data a spell. Its drawing is greys, its colours by the second
 are the four `cooling` textures kept in its material, and it is drawn with the floor so that shadows fall on it on every

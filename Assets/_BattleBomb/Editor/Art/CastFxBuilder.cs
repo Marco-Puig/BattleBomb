@@ -17,7 +17,7 @@ namespace BattleBomb.Editor.Art
 {
     /// <summary>
     /// Builds the signature casts' effects, one prefab an element, each from a list of layers: a layer is one drawing,
-    /// how its pieces live, grow, turn, fall and fade, and the cues that throw them. A flame plays its drawings once, from its
+    /// how its pieces live, grow, turn, fall and fade, and the cues that throw them. A flame or a whirl plays its drawings once, from its
     /// first moment to its last. A better weapon brings a look with more pieces, bigger ones or other drawings (D63). Almost all are drawn
     /// with the living-sprite shader, which moves the rest on the GPU alone: a spike or a rock shakes as it lands, a crack spreads from its middle, a shard or a pebble tumbles, snow and dust
     /// drift. Every system only ever emits when told, in world space, so one instance of each under the Gameplay scene's
@@ -74,7 +74,6 @@ namespace BattleBomb.Editor.Art
             public Vector2 Spin;
             public float Gravity;
             public float Drag;
-            public AnimationCurve Speed;
             /// <summary>Its size over its life, or its width alone where it has a <see cref="Height"/>.</summary>
             public AnimationCurve Width;
             /// <summary>Its height over its life, in world units unless <see cref="Sized3D"/>: Size does not reach it.</summary>
@@ -114,11 +113,11 @@ namespace BattleBomb.Editor.Art
         {
             Mark("fire", 1f, 1.9f, new[] { new Cue { First = new Vector2(0.5f, 0f) } },
                 0xCE7A3C, 0xB46E42, 0x9C5C38, 0xCE682C, 0xC4421E, 0xFFCE60, 0xFF9630, 0xFFE28C, 0xFFFFF4),
-            Alive("Blasts", "fire-blast", Art("fire-blast-tips"), 0, new Vector2Int(4, 2), new Cue { Stands = true, Count = 3, Due = new Vector2(2f, 14f) / 60f,
+            Alive("Blasts", "fire-blast", Art("fire-blast-tips"), Art("fire-blast-blue"), 0, new Vector2Int(4, 2), new Cue { Stands = true, Count = 3, Due = new Vector2(2f, 14f) / 60f,
                 First = new Vector2(0f, 0.55f), Last = new Vector2(1f, -0.45f), Least = V(0f, 0f, -0.5f), Most = V(0f, 0f, -0.5f),
                 Size = new Vector2(0.8f, 1.2f) * 2.02f, Grows = Growth.Row, Wide = 0.75f, Faces = true, Alternates = true, Gains = More + Taller },
                 2, 3, 4, 5, 5, 5, 6, 6),
-            Alive("Rush", "fire-rush", null, 1, new Vector2Int(2, 4), new Cue { First = new Vector2(0.516f, 0f), Least = V(0f, 0f, -0.6f),
+            Alive("Rush", "fire-rush", null, Art("fire-rush-blue"), 1, new Vector2Int(2, 4), new Cue { First = new Vector2(0.516f, 0f), Least = V(0f, 0f, -0.6f),
                 Most = V(0f, 0f, -0.6f), Size = Vector2.one * 1.235f, Wide = 1.158f, Spans = true, Faces = true, Gains = Taller },
                 2, 3, 5, 5, 6, 6, 6, 6),
             // Sparks rising off a burst the whole time it burns, and more as it dies down, shrinking as they fade.
@@ -140,8 +139,9 @@ namespace BattleBomb.Editor.Art
 
         /// <summary>Pieces drawn at each moment of one life, which they play once and are gone. The sheet reads left to right,
         /// then down, its floor 16 pixels up each drawing, and each drawing shows for its number of simulation steps. They stand
-        /// upright, as the characters do, so one tall enough to lean back into a character never cuts through them.</summary>
-        private static Layer Alive(string name, string sheet, Texture2D tips, int order, Vector2Int grid, Cue cue, params int[] steps)
+        /// upright, as the characters do, so one tall enough to lean back into a character never cuts through them. Those with a
+        /// blue drawing, for look 5, grow with the weapon.</summary>
+        private static Layer Alive(string name, string sheet, Texture2D tips, Texture2D blue, int order, Vector2Int grid, Cue cue, params int[] steps)
         {
             Texture2D drawings = Art(sheet);
             float all = steps.Sum();
@@ -149,7 +149,7 @@ namespace BattleBomb.Editor.Art
             {
                 Name = name, Order = order, Cues = new[] { cue }, Life = Vector2.one * all / 60f, Sized3D = true,
                 Pivot = 0.5f - 16f * grid.y / drawings.height, Material = Living(sheet, drawings), Grid = grid,
-                Third = tips, Fourth = tips, Fifth = Art($"{sheet}-blue"), Grows = true,
+                Third = tips, Fourth = tips, Fifth = blue, Grows = blue != null,
                 Drawing = Curve(Enumerable.Range(0, steps.Length + 1).SelectMany(i => new[] { steps.Take(i).Sum() / all, (float)i / steps.Length }).ToArray()),
             };
         }
@@ -386,66 +386,35 @@ namespace BattleBomb.Editor.Art
 
         private static Layer[] AirGust()
         {
-            // The leaves flutter: they turn slower than other debris, and the air holds them back. From look 2 three go up with
-            // the lift, and from look 4 four more are kicked up under the gust.
+            // The leaves flutter: they turn slower than other debris, and the air holds them back. From look 4 two go up with
+            // the lift, and in look 5 three more are kicked up under the gust.
             Layer leaves = Debris("Leaves", 3, 1f, 1.4f, 0.25f, Living("air-leaf", Art("air-leaf"), tumble: 1.2f),
-                new Cue { Looks = Each(null, 0, 0, 0, 4, 4), Due = new Vector2(0.06f, 0.15f), First = new Vector2(0f, 0.96f), Last = new Vector2(0.6f, 0.03f),
+                new Cue { Looks = Each(null, 0, 0, 0, 0, 3), Due = new Vector2(0.06f, 0.15f), First = new Vector2(0f, 0.96f), Last = new Vector2(0.6f, 0.03f),
                     Least = V(-0.2f, 0.05f, -0.5f), Most = V(0.2f, 0.05f, -0.1f), Slowest = V(1.5f, 2.4f, -0.3f), Fastest = V(3f, 3.4f, 0.3f),
-                    Gains = More + Faster },
-                new Cue { Looks = Each(null, 0, 3, 3, 3, 3), Due = Vector2.one * 0.12f, First = Vector2.right, Last = Vector2.right, Least = V(-0.6f, 0.1f, -0.5f),
-                    Most = V(-0.1f, 0.1f, -0.1f), Slowest = V(-0.5f, 3.5f, -0.3f), Fastest = V(1f, 4.8f, 0.3f), Gains = More + Faster });
+                    Gains = Faster },
+                new Cue { Looks = Each(null, 0, 0, 0, 2, 2), Due = Vector2.one * 0.12f, First = Vector2.right, Last = Vector2.right, Least = V(-0.6f, 0.1f, -0.5f),
+                    Most = V(-0.1f, 0.1f, -0.1f), Slowest = V(-0.5f, 3.5f, -0.3f), Fastest = V(1f, 4.8f, 0.3f), Gains = Faster });
             leaves.Size = new Vector2(0.2f, 0.32f);
             leaves.Spin = new Vector2(-3f, 3f);
             leaves.Drag = 2f;
-            // A swoosh launched at its distance over `carry` comes to rest there, slowed over its life.
-            AnimationCurve slows = Curve(0f, 1f, 0.35f, 0.9f, 0.6f, 0.25f, 1f, 0.1f);
-            float carry = 0.45f * Enumerable.Range(0, 64).Average(i => slows.Evaluate((i + 0.5f) / 64f));
             return new[]
             {
                 Mark("air", 1f, 1.4f, new[] { new Cue { First = new Vector2(0.5f, 0f) } },
                     0xF2C08C, 0xE4A468, 0xF7DDBB, 0xF5CFA2, 0xDDA26E, 0xE6FBFF, 0xFFE08A, 0xD99E6C, 0xFFC928),
                 Burst(3, Living("air-spark", Art("air-spark"))),
-                // A swoosh sets off fast and grows, slows as it reaches its rest, then stretches long and thin as it fades.
+                Alive("Whirls", "air-whirl", null, null, 0, new Vector2Int(4, 2), new Cue { Count = 3, Due = new Vector2(2f, 14f) / 60f,
+                    First = new Vector2(0f, 0.55f), Last = new Vector2(1f, -0.45f), Least = V(0f, 0f, -0.5f), Most = V(0f, 0f, -0.5f),
+                    Size = new Vector2(0.8f, 1.2f) * 2.02f, Grows = Growth.Row, Wide = 0.75f, Faces = true, Gains = More }, 2, 3, 4, 5, 5, 5, 6, 6),
+                Alive("Rush", "air-rush", null, null, 1, new Vector2Int(2, 4), new Cue { First = new Vector2(0.505f, 0f), Least = V(0f, 0f, -0.6f),
+                    Most = V(0f, 0f, -0.6f), Size = Vector2.one * 1.04f, Wide = 1.298f, Spans = true, Faces = true }, 2, 3, 5, 5, 6, 6, 6, 6),
+                // Look 5 alone has lightning: two bolts, over the nearest whirl and the farthest, each crackling through its drawings once.
                 new Layer
                 {
-                    Name = "Swooshes", Order = 2, Max = 64, Life = Vector2.one * 0.45f, Sized3D = true, Gravity = -0.35f,
-                    Speed = slows, Fade = new Vector2(0.04f, 0.6f),
-                    Width = Curve(0f, 0.55f, 0.25f, 1f, 0.7f, 1.1f, 1f, 1.5f), Height = Curve(0f, 0.6f, 0.25f, 1f, 0.7f, 0.9f, 1f, 0.35f),
-                    Material = Living("air-swoosh", Strip("air-swooshes", 76, "air-swoosh-a", "air-swoosh-c"), frames: 2f, jitter: new Vector2(0.05f, 5f)),
-                    Cues = new[] { new Cue { Count = 4, Due = new Vector2(0f, 0.09f), First = new Vector2(0f, 0.6f), Last = new Vector2(0f, 0.6f),
-                        FirstSpeed = new Vector2(0f, 0.6f) / carry, LastSpeed = new Vector2(1f, -0.95f) / carry, Least = V(0f, 0.45f, -0.4f),
-                        Most = V(0f, 0.95f, -0.2f), Slowest = V(0f, 0.3f, 0f), Fastest = V(0f, 0.3f, 0f), Size = new Vector2(1.05f, 1.7f),
-                        Grows = Growth.Row, Wide = 1f, Faces = true, Spin = -45f, Gains = More },
-                        // Wisps, small and turned every way, from look 2.
-                        new Cue { Looks = Each(null, 0, 7, 7, 7, 7), Due = new Vector2(0.03f, 0.15f), First = new Vector2(0f, 0.4f), Last = new Vector2(1f, -0.3f),
-                        Least = V(-0.2f, 0.4f, -0.45f), Most = V(0.2f, 1.2f, -0.3f), Slowest = V(-4f, 1f, 0f), Fastest = V(4f, 5f, 0f),
-                        Size = new Vector2(0.35f, 0.55f), Wide = 1f, Faces = true, Turned = new Vector2(0f, 360f) } },
-                },
-                // Each line streaks past, stretching out and thinning as it fades.
-                new Layer
-                {
-                    Name = "Lines", Order = 4, Max = 32, Life = Vector2.one * 0.2f, Sized3D = true, Fade = new Vector2(0.05f, 0.4f),
-                    Width = Curve(0f, 0.5f, 0.4f, 1.1f, 1f, 1.4f), Height = AnimationCurve.Linear(0f, 1f, 1f, 0.4f),
-                    Material = Living("air-line", Art("air-speed-line")),
-                    Cues = new[] { new Cue { Count = 3, Due = new Vector2(0f, 0.05f), Least = V(0.2f, 0.25f, -0.65f), Most = V(0.5f, 1.1f, -0.65f),
-                        Slowest = V(11f, 0f, 0f), Fastest = V(14f, 0f, 0f), Size = Vector2.one * 0.7f, Wide = 2f, Faces = true, Gains = More } },
-                },
-                // The lift at the reach: two pieces that rise faster as they go, opening out as they fade.
-                new Layer
-                {
-                    Name = "Spiral", Order = 1, Max = 8, Life = Vector2.one * 0.6f, Sized3D = true, Gravity = -0.3f, Fade = new Vector2(0.03f, 0.5f),
-                    Width = Curve(0f, 0.5f, 0.2f, 1.05f, 1f, 1.35f), Height = Curve(0f, 0.5f, 0.2f, 1.05f, 1f, 1.35f),
-                    Material = Living("air-spiral", Art("air-spiral")),
-                    Cues = new[] { new Cue { Due = Vector2.one * 0.12f, First = new Vector2(1f, -0.3f), Least = V(0f, 0.35f, -0.3f), Most = V(0f, 0.35f, -0.3f),
-                        Slowest = V(0f, 2.6f, 0f), Fastest = V(0f, 2.6f, 0f), Size = Vector2.one, Wide = 1f, Faces = true, Spin = -270f } },
-                },
-                new Layer
-                {
-                    Name = "Crescent", Order = 1, Max = 8, Life = Vector2.one * 0.42f, Sized3D = true, Gravity = -0.3f, Fade = new Vector2(0.03f, 0.5f),
-                    Width = Curve(0f, 0.7f, 0.2f, 1f, 1f, 0.75f), Height = Curve(0f, 0.4f, 0.2f, 1.1f, 1f, 1.5f),
-                    Material = Living("air-crescent", Art("air-swoosh-b")),
-                    Cues = new[] { new Cue { Due = Vector2.one * 0.15f, First = new Vector2(1f, -0.1f), Least = V(0f, 0.5f, -0.25f), Most = V(0f, 0.5f, -0.25f),
-                        Slowest = V(0.4f, 3.5f, 0f), Fastest = V(0.4f, 3.5f, 0f), Size = Vector2.one * 1.4f, Wide = 0.9f / 1.4f, Faces = true } },
+                    Name = "Lightning", Order = 2, Max = 16, Life = Vector2.one * 0.2f, Material = Living("air-lightning",
+                        Strip("air-lightning", 48, "air-bolt-a", "air-bolt-b", "air-bolt-c"), frames: 3f, rate: Vector2.one * 15f, flip: true),
+                    Cues = new[] { new Cue { Looks = Each(null, 0, 0, 0, 0, 2), Due = new Vector2(5f, 17f) / 60f, First = new Vector2(0f, 0.55f),
+                        Last = new Vector2(1f, -0.45f), Least = V(-0.1f, 0.6f, -0.55f), Most = V(0.1f, 0.8f, -0.55f), Size = new Vector2(0.9f, 1.35f),
+                        Grows = Growth.Row, Turned = new Vector2(-25f, 25f) } },
                 },
                 leaves,
             };
@@ -536,7 +505,7 @@ namespace BattleBomb.Editor.Art
 
         /// <summary>A living-sprite material showing one drawing, or frames side by side, made or refreshed at its path.</summary>
         private static Material Living(string name, Texture2D texture, float frames = 1f, Vector2 rate = default,
-            bool flip = false, Vector2 sway = default, Vector2 jitter = default, Vector3 shake = default,
+            bool flip = false, Vector2 sway = default, Vector3 shake = default,
             float tumble = 0f, float reveal = 0f)
         {
             string path = $"{MaterialFolder}/{name}.mat";
@@ -556,7 +525,6 @@ namespace BattleBomb.Editor.Art
             material.SetVector("_FrameRate", rate);
             material.SetFloat("_Flip", flip ? 1f : 0f);
             material.SetVector("_Sway", sway);
-            material.SetVector("_Jitter", jitter);
             material.SetVector("_Shake", shake);
             material.SetFloat("_Tumble", tumble);
             material.SetFloat("_Reveal", reveal);
@@ -668,13 +636,6 @@ namespace BattleBomb.Editor.Art
                 ParticleSystem.RotationOverLifetimeModule spin = system.rotationOverLifetime;
                 spin.enabled = true;
                 spin.z = Between(layer.Spin);
-            }
-
-            if (layer.Speed != null)
-            {
-                ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
-                velocity.enabled = true;
-                velocity.speedModifier = new ParticleSystem.MinMaxCurve(1f, layer.Speed);
             }
 
             if (layer.Drag > 0f)

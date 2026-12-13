@@ -8,7 +8,6 @@ Shader "BattleBomb/LivingSprite"
         _FrameRate("Frames per second, slowest and fastest", Vector) = (0, 0, 0, 0)
         _Flip("Mirrored at random each frame (0 or 1)", Float) = 0
         _Sway("Sway: width, sways per second", Vector) = (0, 0, 0, 0)
-        _Jitter("Scale jitter: amount, cycles per second", Vector) = (0, 0, 0, 0)
         _Shake("Shake: width, shakes per second, still by this share of its life", Vector) = (0, 0, 0, 0)
         _Tumble("Tumble: turns per second", Float) = 0
         _Reveal("Drawn from the middle out by this share of its life (0: drawn whole)", Float) = 0
@@ -64,7 +63,6 @@ Shader "BattleBomb/LivingSprite"
                 float4 _FrameRate;
                 float _Flip;
                 float4 _Sway;
-                float4 _Jitter;
                 float4 _Shake;
                 float _Tumble;
                 float _Reveal;
@@ -84,21 +82,12 @@ Shader "BattleBomb/LivingSprite"
                 float age = IN.centreRandomAge.z;
                 float t = age / max(IN.centreRandomAge.w, 0.0001); // its own clock, so a paused piece holds still
                 float3 right = normalize(TransformWorldToObjectDir(UNITY_MATRIX_V[0].xyz));
-                float3 up = normalize(TransformWorldToObjectDir(UNITY_MATRIX_V[1].xyz));
 
                 float3 d = IN.positionOS.xyz - centre;
-                float across = dot(d, right);
-                float tall = dot(d, up);
-                float wobble = 0.6 * sin(TWO_PI * (_Jitter.y * t + seed * 7.0))
-                    + 0.4 * sin(TWO_PI * (_Jitter.y * 1.7 * t + seed * 3.0));
-                float stretch = _Jitter.x * wobble;
-                float slim = -0.5 * stretch;
                 if (_Tumble != 0.0)
                 {
-                    slim = (1.0 + slim) * cos(TWO_PI * (_Tumble * t + seed)) - 1.0;
+                    d += right * dot(d, right) * (cos(TWO_PI * (_Tumble * t + seed)) - 1.0);
                 }
-
-                d += right * across * slim + up * uv.y * stretch * 2.0 * abs(tall);
 
                 float sway = _Sway.x * sin(TWO_PI * (seed - _Sway.y * t));
                 float shake = _Shake.x * saturate(1.0 - age / max(_Shake.z, 0.0001))

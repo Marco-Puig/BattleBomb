@@ -13,8 +13,8 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** Air's `air-whirl` and `air-rush` with the lightning (C2), at most 61 added code lines and smaller overall.
-EFFECTS.md "Evolutions" has the rules. Deferred, build none: the sack while down (D64).
+**Next:** Air grows by look like Fire and Earth (Michael), then nothing. Deferred, build none: the sack while down (D64).
+Gear's spell damage adds whirls to Air, never leaves or bolts.
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
 `Third`, `Fourth` and `Fifth` are its drawings from look 3 on, `Grows` makes it `Grown`'s share of its full size in each,
@@ -32,6 +32,7 @@ renderer. A cue that `Covers` gives each piece a system to itself, so the newest
   hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
 - `stress-looks.cs` counts the most pieces alive under non-stop casting, look by look: a system's limit must stay above
   its count. `alive/looks.cs` records the casts `alive/looks.txt` names, and `alive/looksheet.py` lays them out.
+- `alive/flash.cs` and `alive/flash.py` measure how much of the screen flashes: Air's look 5 is 4.4%, Fire's 5.0%.
 - `alive/marks.cs` follows a floor mark through its life, `alive/stack.cs` overlaps casts and `alive/pause.cs` opens the menu
   over one. Cast sprites move by their own age, not the clock, so a test that waits for them waits on `totalTime`.
 
@@ -65,8 +66,7 @@ renderer. A cue that `Covers` gives each piece a system to itself, so the newest
 - **`run_tests`' filter** is one partial name; `a|b` matches nothing.
 - **`eval` takes no `using` lines:** use full names.
 - **`capture_game_view` refuses `..` in `save_path`:** capture inline, then copy the PNG.
-- **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a lit card takes its own
-  proxy's shadow.
+- **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a card takes its proxy's shadow.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.
 - **A particle's height curve is in world units** once width and height have their own curves: its start size
   multiplies the width alone, unless it is given both.

@@ -62,8 +62,6 @@ namespace BattleBomb.Presentation.Effects
             /// <summary>The ball it starts anywhere in, to stream to its place by the end of its life.</summary>
             public float Gathers;
             public Vector3 Slowest, Fastest;
-            /// <summary>Speed the caster's way besides, each a share of the reach and units more, a second.</summary>
-            public Vector2 FirstSpeed, LastSpeed;
             public Vector2 Size;
             public Growth Grows;
             /// <summary>Its size is a share of its starter's height.</summary>
@@ -75,9 +73,8 @@ namespace BattleBomb.Presentation.Effects
             /// <summary>Each piece lies over every one before it, of any cast, so it has a system to itself.</summary>
             public bool Covers;
             public Vector2 Life;
-            /// <summary>Degrees it starts turned by, and degrees a second it turns the caster's way.</summary>
+            /// <summary>Degrees it starts turned by.</summary>
             public Vector2 Turned;
-            public float Spin;
             /// <summary>The shares it gains at full power: pieces, their height, and their speed upward.</summary>
             public Vector3 Gains;
         }
@@ -276,7 +273,7 @@ namespace BattleBomb.Presentation.Effects
             float size = Mathf.Lerp(cue.Size.x, cue.Size.y, growth) * (cue.Scaled ? piece.Height : 1f) * (1f - piece.Smaller);
             float life = Random.Range(cue.Life.x, cue.Life.y);
             Vector3 stray = Between(cue.Least + cue.Tall.x * piece.Height * Vector3.up, cue.Most + cue.Tall.y * piece.Height * Vector3.up);
-            Vector3 speed = Between(cue.Slowest, cue.Fastest) + Row(cue.FirstSpeed, cue.LastSpeed, piece) * Vector3.right;
+            Vector3 speed = Between(cue.Slowest, cue.Fastest);
             float taller = 1f + cue.Gains.y * piece.Cast.Power;
             speed.y *= 1f + cue.Gains.z * piece.Cast.Power;
             if (cue.Gathers > 0f)
@@ -297,7 +294,6 @@ namespace BattleBomb.Presentation.Effects
             {
                 float way = (cue.Faces ? facing : 1f) * (piece.Mirrored ? -1f : 1f);
                 emit.startSize3D = new Vector3(way * cue.Wide * (cue.Spans ? piece.Cast.Reach : size), taller * size, 1f);
-                emit.angularVelocity = facing * cue.Spin;
             }
             else if (size > 0f)
             {

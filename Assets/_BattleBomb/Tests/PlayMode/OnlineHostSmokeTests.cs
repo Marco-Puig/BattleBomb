@@ -691,15 +691,15 @@ namespace BattleBomb.Tests.PlayMode
             {
                 Arm(player, look);
                 Empower(player, 0f, look == 5 ? 3f : 0f);
-                return CastAndCheckFireLine(player);
+                return CastAndCheckLine(player, "Blasts", "Embers", 684f);
             });
 
         /// <summary>A better weapon brings a spell's next look: its nearest piece in another drawing, then every piece, each time
-        /// nearer its full size; for Ice, more spikes instead. A cast
+        /// nearer its full size; for Ice more spikes instead, for Air two bolts in the last look alone. A cast
         /// keeps the look it left in when its weapon is changed behind it, and two players share what draws them.</summary>
         [UnityTest]
         public IEnumerator A_better_weapon_brings_a_spells_next_look_and_a_cast_keeps_the_one_it_left_in(
-            [Values("Fire", "Ice", "Earth")] string element)
+            [Values("Fire", "Ice", "Earth", "Air")] string element)
         {
             yield return Steps(4);
             yield return Wearing(element, EveryLook());
@@ -714,7 +714,7 @@ namespace BattleBomb.Tests.PlayMode
             IEnumerator EveryLook()
             {
                 Component fx = FxOf(_host);
-                string row = element == "Earth" ? "SideRocks" : GuestReplicaSmokeTests.Standing[element][0];
+                string row = element == "Earth" ? "SideRocks" : element == "Air" ? "Lightning" : GuestReplicaSmokeTests.Standing[element][0];
                 int systems = 0;
                 float full = 0f;
                 foreach ((CharacterActor player, int look) in new[] { (_host, 1), (_host, 3), (_host, 4), (_host, 5), (_guestBody, 5) })
@@ -738,13 +738,14 @@ namespace BattleBomb.Tests.PlayMode
 
                     var seeds = new List<uint>(all.Keys);
                     seeds.Sort((a, b) => all[a].CompareTo(all[b]));
-                    Assert.That(seeds.Count, Is.GreaterThanOrEqualTo(3), $"{element} cast no {row}.");
-                    if (element == "Ice")
+                    if (element == "Ice" || element == "Air")
                     {
-                        Assert.That(seeds.Count, Is.EqualTo(new[] { 4, 5, 6, 8, 10 }[look - 1]), $"Ice's look {look} has the wrong number of spikes.");
+                        Assert.That(seeds.Count, Is.EqualTo((element == "Ice" ? new[] { 4, 5, 6, 8, 10 } : new[] { 0, 0, 0, 0, 2 })[look - 1]),
+                            $"{element}'s look {look} has the wrong number of {row}.");
                     }
                     else
                     {
+                        Assert.That(seeds.Count, Is.GreaterThanOrEqualTo(3), $"{element} cast no {row}.");
                         Assert.That(seeds.FindAll(seed => !plain.Contains(seed)).Count, Is.EqualTo(look < 3 ? 0 : look == 3 ? 1 : seeds.Count),
                             $"{element}'s look {look} drew the wrong number of its {seeds.Count} {row} another way.");
                         Assert.That(look == 3 && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
@@ -769,7 +770,11 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator Earths_wall_erupts_out_to_the_reach_and_crumbles_into_dust() => CastBothWays("Earth", CastAndCheckEarthWall);
 
         [UnityTest]
-        public IEnumerator Airs_gust_sweeps_out_to_the_reach_and_lifts_skyward() => CastBothWays("Air", CastAndCheckAirGust);
+        public IEnumerator Airs_whirls_run_out_to_the_reach_the_simulation_hits_with() => CastBothWays("Air", player =>
+        {
+            Arm(player, 5);
+            return CastAndCheckLine(player, "Whirls", "Leaves", 610f);
+        });
 
         /// <summary>Gear's spell damage shows in a signature, Ice's finish included: more pieces in its row but for Ice's, and those that
         /// stand a fifth taller, but a row that ends where it did.</summary>
@@ -1049,16 +1054,17 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        /// <summary>One player casts Fire's line, checked beat by beat: bursts erupt from just ahead of the caster out to the
-        /// cast's reach as a wave, each living its one life, behind a rush as long as the reach, with embers rising off them.</summary>
-        private IEnumerator CastAndCheckFireLine(CharacterActor player)
+        /// <summary>One player casts Fire's line or Air's gust, checked beat by beat: its bursts erupt from just ahead of the caster out to
+        /// the cast's reach as a wave, each living its one life, behind a rush as long as the reach, this many of whose 768 pixels are
+        /// drawn. Fire's embers rise off it; Air's leaves fall and outlast it.</summary>
+        private IEnumerator CastAndCheckLine(CharacterActor player, string row, string thrown, float drawn)
         {
             var cast = new Cast();
-            yield return WatchSignature(cast, player, new[] { "Blasts", "Rush" }, "Embers", 0.6f, "Embers", burst: null);
+            yield return WatchSignature(cast, player, new[] { row, "Rush" }, thrown, 0.6f, thrown, row == "Blasts" ? null : "Burst");
             int id = cast.Id;
             float reach = cast.Reach;
             List<string> wrong = cast.Wrong;
-            List<Piece> blasts = cast.Of("Blasts");
+            List<Piece> blasts = cast.Of(row);
             List<Piece> rush = cast.Of("Rush");
             if (blasts.Count < 3 || rush.Count != 1)
             {
@@ -1068,9 +1074,9 @@ namespace BattleBomb.Tests.PlayMode
             {
                 blasts.Sort((a, b) => a.Forward.CompareTo(b.Forward));
                 float furthest = blasts[blasts.Count - 1].Furthest;
-                if (blasts[0].Forward <= 0f)
+                if (blasts[0].Forward <= 0f || (row == "Whirls" && blasts.Exists(whirl => whirl.Width < 0f)))
                 {
-                    wrong.Add($"Player {id}'s line erupted behind them.");
+                    wrong.Add($"Player {id}'s line erupted behind them, or a whirl turns back toward them.");
                 }
 
                 if (furthest < reach - 0.5f || furthest > reach)
@@ -1078,8 +1084,8 @@ namespace BattleBomb.Tests.PlayMode
                     wrong.Add($"Player {id}'s line ends {furthest:F2} out; their cast hits to {reach:F2}.");
                 }
 
-                // The drawing fills 684 of its 768 pixels, and its width is negative when it faces the wrong way.
-                float half = rush[0].Width * 342f / 768f;
+                // Its width is negative when it faces the wrong way.
+                float half = rush[0].Width * drawn / 2f / 768f;
                 if (Mathf.Abs(rush[0].Forward - half) > 0.05f || rush[0].Forward + half < reach || rush[0].Forward + half > reach + 0.3f)
                 {
                     wrong.Add($"Player {id}'s rush runs from {rush[0].Forward - half:F2} to {rush[0].Forward + half:F2}; their cast hits to {reach:F2}.");
@@ -1099,12 +1105,12 @@ namespace BattleBomb.Tests.PlayMode
 
             if (cast.Kicked < 4)
             {
-                wrong.Add($"Player {id}'s line has only {cast.Kicked} embers in the air while it burns.");
+                wrong.Add($"Player {id}'s line has only {cast.Kicked} {thrown} in the air.");
             }
 
-            if (cast.Falling > cast.Kicked / 4)
+            if (row == "Blasts" ? cast.Falling > cast.Kicked / 4 : cast.Falling < 3 || !cast.Lingered)
             {
-                wrong.Add($"{cast.Falling} of the {cast.Kicked} embers over Player {id}'s burning line fell.");
+                wrong.Add($"{cast.Falling} of the {cast.Kicked} {thrown} over Player {id}'s line fell, and {(cast.Lingered ? "some" : "none")} outlasted it.");
             }
 
             Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
@@ -1218,116 +1224,6 @@ namespace BattleBomb.Tests.PlayMode
             if (cast.MostLingering < 4 || !cast.Lingered)
             {
                 wrong.Add($"Player {id}'s wall raised {cast.MostLingering} dust puffs at most, and {(cast.Lingered ? "some" : "none")} lingered after it.");
-            }
-
-            Assert.That(wrong, Is.Empty, string.Join(" ", wrong));
-            yield return Steps(30);
-        }
-
-        /// <summary>One player casts Air's gust, checked beat by beat: wind bursts from the hand; swooshes set off from
-        /// the caster within a beat and sweep out along the lane to the cast's reach, each later one bigger, curling up
-        /// as they go; speed lines streak past in front; at the reach a spiral and a crescent rise skyward; leaves are
-        /// kicked up and flutter down after the gust has gone. Every piece is drawn facing the caster's way.</summary>
-        private IEnumerator CastAndCheckAirGust(CharacterActor player)
-        {
-            var cast = new Cast();
-            string[] tracked = { "Swooshes", "Lines", "Spiral", "Crescent" };
-            Arm(player, 4);
-            yield return WatchSignature(cast, player, tracked, "Leaves", 0.4f, "Leaves");
-            int id = cast.Id;
-            float reach = cast.Reach;
-            List<string> wrong = cast.Wrong;
-            foreach (string name in tracked)
-            {
-                if (cast.Of(name).Exists(piece => piece.Width < 0f))
-                {
-                    wrong.Add($"Player {id}'s {name} were drawn facing away from their cast.");
-                }
-            }
-
-            List<Piece> swooshes = cast.Of("Swooshes").FindAll(swoosh => swoosh.Size > 1f);
-            List<Piece> lift = cast.Of("Spiral", "Crescent");
-            List<Piece> lines = cast.Of("Lines");
-            int spirals = cast.Pieces["Spiral"].Count;
-            int crescents = cast.Pieces["Crescent"].Count;
-            if (swooshes.Count < 4 || spirals < 1 || crescents < 1 || lines.Count < 2)
-            {
-                wrong.Add($"Player {id}'s gust blew {swooshes.Count} swooshes, {lines.Count} speed lines, {spirals} spiral and {crescents} crescent.");
-            }
-            else
-            {
-                swooshes.Sort((a, b) => a.Born.CompareTo(b.Born));
-                float nearest = float.MaxValue;
-                float furthest = float.MinValue;
-                foreach (Piece swoosh in swooshes)
-                {
-                    nearest = Mathf.Min(nearest, swoosh.Forward);
-                    furthest = Mathf.Max(furthest, swoosh.Furthest);
-                    if (swoosh.Furthest - swoosh.Forward < 0.5f)
-                    {
-                        wrong.Add($"Player {id}'s swoosh moved {swoosh.Furthest - swoosh.Forward:F2} forward: it did not sweep.");
-                    }
-
-                    if (swoosh.Height < swoosh.Floor + 0.1f)
-                    {
-                        wrong.Add($"Player {id}'s swoosh went from {swoosh.Floor:F2} to {swoosh.Height:F2} high: it did not curl up.");
-                    }
-                }
-
-                if (nearest < 0f || nearest > 1f)
-                {
-                    wrong.Add($"Player {id}'s gust set off {nearest:F2} ahead of them, not from their hand.");
-                }
-
-                if (swooshes[swooshes.Count - 1].Born > 0.15f)
-                {
-                    wrong.Add($"Player {id}'s last swoosh set off {swooshes[swooshes.Count - 1].Born:F2} s after the cast, not at once.");
-                }
-
-                if (furthest < reach - 0.6f || furthest > reach + 0.3f)
-                {
-                    wrong.Add($"Player {id}'s gust sweeps {furthest:F2} out; their cast hits to {reach:F2}.");
-                }
-
-                if (Mathf.Abs(swooshes[swooshes.Count - 1].Width) < 1.3f * Mathf.Abs(swooshes[0].Width))
-                {
-                    wrong.Add($"Player {id}'s swooshes do not grow: {Mathf.Abs(swooshes[0].Width):F2} first, "
-                        + $"{Mathf.Abs(swooshes[swooshes.Count - 1].Width):F2} last.");
-                }
-
-                foreach (Piece rising in lift)
-                {
-                    if (rising.Forward < reach - 0.8f || rising.Forward > reach + 0.3f)
-                    {
-                        wrong.Add($"Player {id}'s lift rose {rising.Forward:F2} out; their cast hits to {reach:F2}.");
-                    }
-
-                    if (rising.Height < rising.Floor + 0.4f)
-                    {
-                        wrong.Add($"Player {id}'s lift went from {rising.Floor:F2} to {rising.Height:F2} high: it did not rise skyward.");
-                    }
-                }
-
-                float lane = swooshes[0].Depth;
-                if (lines.FindAll(line => line.Depth < lane - 0.1f && line.Furthest - line.Forward > 0.8f).Count < 2)
-                {
-                    wrong.Add($"Player {id}'s speed lines did not streak past in front of the gust.");
-                }
-            }
-
-            if (cast.Kicked < 4)
-            {
-                wrong.Add($"Player {id}'s gust kicked up only {cast.Kicked} leaves.");
-            }
-
-            if (cast.Falling < 3)
-            {
-                wrong.Add($"At most {cast.Falling} of Player {id}'s leaves were ever falling.");
-            }
-
-            if (!cast.Lingered)
-            {
-                wrong.Add($"No leaves of Player {id}'s gust lingered after it.");
             }
 
             Assert.That(wrong, Is.Empty, string.Join(" ", wrong));

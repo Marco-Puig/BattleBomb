@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: air-crescent
+  m_Name: air-rush
   m_Shader: {fileID: 4800000, guid: c273360c4e05070439c667d4d882af98, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 963ce91a64f37d2489414ef0fcea3775, type: 3}
+        m_Texture: {fileID: 2800000, guid: 39761baf6cb4ae94c9cc1f9fc40edbd7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Mark:
@@ -40,7 +40,6 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _FrameRate: {r: 0, g: 0, b: 0, a: 0}
-    - _Jitter: {r: 0, g: 0, b: 0, a: 0}
     - _Shake: {r: 0, g: 0, b: 0, a: 0}
     - _Sway: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

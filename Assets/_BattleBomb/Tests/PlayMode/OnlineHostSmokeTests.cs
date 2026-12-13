@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
@@ -561,8 +562,8 @@ namespace BattleBomb.Tests.PlayMode
             Vector3 at = eye.position;
             Quaternion facing = eye.rotation;
             Color[] before = DrawAlone(blasts, at, facing);
-            float from = Time.time;
-            yield return UntilFrames(() => Time.time - from >= 0.09f, "Time stood still");
+            float from = blasts.totalTime;
+            yield return UntilFrames(() => blasts.totalTime - from >= 0.09f, "The flames stood still");
             Color[] after = DrawAlone(blasts, at, facing);
 
             var changes = new Color[before.Length];
@@ -701,6 +702,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(4);
             yield return Wearing(element, EveryLook());
 
+            float Left(ParticleSystem mark)
+            {
+                var piece = new ParticleSystem.Particle[1];
+                mark.GetParticles(piece);
+                return piece[0].remainingLifetime;
+            }
+
             IEnumerator EveryLook()
             {
                 Component fx = FxOf(_host);
@@ -730,8 +738,13 @@ namespace BattleBomb.Tests.PlayMode
                         $"{element}'s look {look} drew the wrong number of its {seeds.Count} {row} another way.");
                     Assert.That(look == 3 && plain.Contains(seeds[0]), Is.False, $"{element}'s look 3 changed a piece other than the nearest.");
                     int before = systems;
-                    systems = fx.GetComponentsInChildren<ParticleSystem>().Length;
+                    List<ParticleSystem> parts = fx.GetComponentsInChildren<ParticleSystem>().ToList();
+                    List<ParticleSystem> marks = parts.FindAll(part => part.name == "Mark");
+                    systems = parts.Count - marks.Count;
                     Assert.That(player == _guestBody && systems != before, Is.False, "The second player's look 5 made copies of its own.");
+                    marks.RemoveAll(mark => mark.particleCount == 0);
+                    Assert.That(marks.Count, Is.EqualTo(Alive(fx, "Mark").Count), "Two floor marks share a system, so neither can lie over one laid between them.");
+                    Assert.That(marks.OrderBy(mark => mark.GetComponent<Renderer>().sortingOrder).Select(Left), Is.Ordered, "A newer floor mark lies under an older one.");
                 }
             }
         }
@@ -891,7 +904,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>One player casts their signature, watched until all of it has gone: every <paramref name="tracked"/>
         /// piece as it moves and grows; the <paramref name="debris"/> kicked up within <paramref name="kickedWithin"/>
         /// seconds and how much of it ever falls; whether <paramref name="lingers"/> stays after the tracked pieces have
-        /// gone. Every signature must wind up in full, send its <paramref name="burst"/>, if it has one, from the hand, draw no placeholder box and leave nothing behind.</summary>
+        /// gone. Every signature must wind up in full, send its <paramref name="burst"/>, if it has one, from the hand, draw no placeholder box, mark the floor from the caster out to its end, and leave nothing else behind.</summary>
         private IEnumerator WatchSignature(Cast cast, CharacterActor player, string[] tracked, string debris, float kickedWithin, string lingers,
             string burst = "Burst")
         {
@@ -998,9 +1011,21 @@ namespace BattleBomb.Tests.PlayMode
                 cast.Wrong.Add($"Nothing burst from Player {id}'s hand as their {fx.name} left it.");
             }
 
+            // A mark's drawing fills 952 of its 1024 pixels, and Unity draws a piece lying flat at 0.707 of its size. Ice's reaches at least as far as its wave.
+            bool wave = cast.Pieces.ContainsKey("Spikes");
+            float end = wave ? cast.Of("Spikes").Max(spike => spike.Forward) + 1.5f : cast.Reach;
+            List<ParticleSystem.Particle> marks = Alive(fx, "Mark");
+            marks.Sort((a, b) => (a.position.x * facing).CompareTo(b.position.x * facing));
+            float From(ParticleSystem.Particle mark, int side) =>
+                (mark.position.x - feet.x) * facing + side * Mathf.Abs(mark.startSize3D.x) * 0.707f * 952f / 2048f;
+            if (marks.Count == 0 || marks[0].startSize3D.x * facing < 0f || Mathf.Abs(From(marks[0], -1)) > 0.05f || Mathf.Abs(From(marks[marks.Count - 1], 1) - end) > (wave ? 1.5f : 0.05f))
+            {
+                cast.Wrong.Add($"Player {id}'s {fx.name} left {marks.Count} marks on the floor, not from them out to {end:F2}.");
+            }
+
             foreach (ParticleSystem part in fx.GetComponentsInChildren<ParticleSystem>())
             {
-                if (part.particleCount > 0)
+                if (part.particleCount > 0 && part.name != "Mark")
                 {
                     cast.Wrong.Add($"Player {id}'s {fx.name} left {part.name} behind for good.");
                 }

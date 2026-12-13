@@ -12,6 +12,7 @@ Shader "BattleBomb/LivingSprite"
         _Shake("Shake: width, shakes per second, still by this share of its life", Vector) = (0, 0, 0, 0)
         _Tumble("Tumble: turns per second", Float) = 0
         _Reveal("Drawn from the middle out by this share of its life (0: drawn whole)", Float) = 0
+        [NoScaleOffset] _Mark("A floor mark: red its three greys, green how solid. The drawing is then its colours, a grey across, its age up", 2D) = "black" {}
     }
 
     SubShader
@@ -28,15 +29,18 @@ Shader "BattleBomb/LivingSprite"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma shader_feature_local _FLOOR_MARK
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 half4 color : COLOR;
                 float4 uvCentre : TEXCOORD0;
-                float4 centreRandomAge : TEXCOORD1;
+                float4 centreRandomAge : TEXCOORD1; // and one over its life in seconds
             };
 
             struct Varyings
@@ -44,11 +48,14 @@ Shader "BattleBomb/LivingSprite"
                 float4 positionHCS : SV_POSITION;
                 half4 color : COLOR;
                 float4 uv : TEXCOORD0;
-                float reveal : TEXCOORD1;
+                float2 revealAge : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
             };
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_Mark);
+            SAMPLER(sampler_Mark);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
@@ -75,7 +82,7 @@ Shader "BattleBomb/LivingSprite"
                 float3 centre = float3(IN.uvCentre.zw, IN.centreRandomAge.x);
                 float seed = IN.centreRandomAge.y;
                 float age = IN.centreRandomAge.z;
-                float t = _Time.y;
+                float t = age / max(IN.centreRandomAge.w, 0.0001); // its own clock, so a paused piece holds still
                 float3 right = normalize(TransformWorldToObjectDir(UNITY_MATRIX_V[0].xyz));
                 float3 up = normalize(TransformWorldToObjectDir(UNITY_MATRIX_V[1].xyz));
 
@@ -105,19 +112,32 @@ Shader "BattleBomb/LivingSprite"
                 float mirrored = _Flip * step(0.5, Hash(fmod(tick, 251.0) + seed * 17.0));
                 float u = lerp(uv.x, 1.0 - uv.x, mirrored);
 
-                OUT.positionHCS = TransformObjectToHClip(positionOS);
+                OUT.positionWS = TransformObjectToWorld(positionOS);
+                OUT.positionHCS = TransformWorldToHClip(OUT.positionWS);
                 OUT.uv.xy = float2((frame + u) / frames, uv.y) * _BaseMap_ST.xy + _BaseMap_ST.zw;
                 OUT.uv.zw = uv;
-                OUT.reveal = _Reveal > 0.0 ? saturate(age / _Reveal) : 2.0;
+                OUT.revealAge = float2(_Reveal > 0.0 ? saturate(age / _Reveal) : 2.0, age);
                 OUT.color = IN.color;
                 return OUT;
             }
 
             half4 frag(Varyings IN) : SV_Target
             {
-                half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv.xy) * _BaseColor * IN.color;
-                float fromMiddle = length(IN.uv.zw - 0.5) * 1.4142;
-                color.a *= saturate((IN.reveal * 1.1 - fromMiddle) * 10.0);
+                #if defined(_FLOOR_MARK)
+                    // Drawn out from the caster's end, and as dark in a shadow as the lit floor around it.
+                    half2 mark = SAMPLE_TEXTURE2D(_Mark, sampler_Mark, IN.uv.zw).rg;
+                    half4 color = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, float2((2.0 * mark.r + 0.5) / 3.0, IN.revealAge.y), 0);
+                    color.a *= mark.g;
+                    Light sun = GetMainLight(TransformWorldToShadowCoord(IN.positionWS));
+                    half3 sunlit = sun.color * saturate(sun.direction.y);
+                    half3 ambient = SampleSH(half3(0, 1, 0));
+                    color.rgb *= (ambient + sunlit * sun.shadowAttenuation) / max(ambient + sunlit, 0.0001);
+                    float drawnAt = IN.uv.z;
+                #else
+                    half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv.xy) * _BaseColor * IN.color;
+                    float drawnAt = length(IN.uv.zw - 0.5) * 1.4142;
+                #endif
+                color.a *= saturate((IN.revealAge.x * 1.1 - drawnAt) * 10.0);
                 return color;
             }
             ENDHLSL

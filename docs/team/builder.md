@@ -13,16 +13,16 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next, on the orchestrator's `CONTINUE`,** the last of D63's five looks: the floor marks, then Air's `air-whirl` and `air-rush` with the
-lightning. Art has committed the drawings; EFFECTS.md "Evolutions" has the colours and rules. Air's swooshes have leaves
-painted in, so its look 1 shows some until the new wind replaces them. Deferred, build none: the sack while down (D64).
+**Next:** the spells grow by look and Ice loses its purple (C1b), then Air's `air-whirl` and `air-rush` with the lightning
+(C2). EFFECTS.md "Evolutions" has the sizes, colours and rules. Deferred, build none: the sack while down (D64).
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
 `Third`, `Fourth` and `Fifth` are its drawings from look 3 on, and `Each` gives a cue its pieces look by look. The game
 copies a system the first time a cast needs it in another drawing, and every player shares the copy.
 
-**Waiting on Michael,** all in the board's queue: the playtest answers, how the looks move, and **task 105**, his and
-Marco's sitting, on `QUIET`.
+**How a floor mark works:** `CastFxBuilder.Mark` is one row of data a spell. Its drawing is greys, its colours by the second
+are the four `cooling` textures kept in its material, and it is drawn with the floor so that shadows fall on it on every
+renderer. A cue that `Covers` gives each piece a system to itself, so the newest mark lies on top.
 
 **Recorders,** in the session's scratch folder while it lasts, each naming its files by the word in `fight-tag.txt`:
 - `fight.cs` records a scripted two-player fight, and `fight-before1.txt` is what it must match.
@@ -31,6 +31,8 @@ Marco's sitting, on `QUIET`.
   hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
 - `stress-looks.cs` counts the most pieces alive under non-stop casting, look by look: a system's limit must stay above
   its count. `alive/looks.cs` records the casts `alive/looks.txt` names, and `alive/looksheet.py` lays them out.
+- `alive/marks.cs` follows a floor mark through its life, `alive/stack.cs` overlaps casts and `alive/pause.cs` opens the menu
+  over one. Cast sprites move by their own age, not the clock, so a test that waits for them waits on `totalTime`.
 
 ---
 
@@ -50,8 +52,7 @@ Marco's sitting, on `QUIET`.
 - **Nothing that reacts may sit in a stage scene** (D48, held by `StageSceneAcceptanceTests`), and a room kit is
   part of one. A room's people are `_npcs` in `layout.json`: the kit holds an `NpcMarker`, and `LoadedStage`
   places who stands or sits there with the chest and the shopkeeper.
-- **Seeing an element or a look:** `BattleBomb/Dev/Element` and `BattleBomb/Dev/Look` in play mode, for the players this
-  machine drives. Nothing they do reaches the save.
+- **Seeing an element or a look:** `BattleBomb/Dev/Element` and `BattleBomb/Dev/Look` in play mode. Neither is saved.
 
 ## Unity, learned the hard way
 

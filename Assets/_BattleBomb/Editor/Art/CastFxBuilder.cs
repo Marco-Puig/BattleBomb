@@ -44,6 +44,16 @@ namespace BattleBomb.Editor.Art
         /// <summary>Seconds after Ice's hit that its finish breaks up.</summary>
         private static readonly Vector2 Melted = Vector2.one * 0.75f;
 
+        /// <summary>Seconds a floor mark lives, the longest look's; a weaker one has gone before then.</summary>
+        private const float MarkLife = 4.5f;
+
+        /// <summary>How a mark cools in looks 1 and 2, then 3, 4 and 5: its row of colours by the second, and the second it starts to go.</summary>
+        private static readonly (AnimationCurve Heat, float Goes)[] Cooling =
+        {
+            (Curve(0f, 0f), 3f), (Curve(0f, 1f, 0.6f, 1f, 2f, 0f), 3.2f), (Curve(0f, 1f, 1.5f, 1f, 3f, 0f), 3.5f),
+            (Curve(0f, 2f, 0.5f, 2f, 1.1f, 1f, 2f, 1f, 3.3f, 0f), 3.8f),
+        };
+
         /// <summary>One layer of a cast. Each pair is the least and the most a piece may have; a value left out keeps
         /// the one here.</summary>
         private sealed class Layer
@@ -97,6 +107,8 @@ namespace BattleBomb.Editor.Art
         /// them, as long as the reach.</summary>
         private static Layer[] FireLine() => new[]
         {
+            Mark("fire", 1f, 1.9f, new[] { new Cue { First = new Vector2(0.5f, 0f) } },
+                0xCE7A3C, 0xB46E42, 0x9C5C38, 0xCE682C, 0xC4421E, 0xFFCE60, 0xFF9630, 0xFFE28C, 0xFFFFF4),
             Alive("Blasts", "fire-blast", Art("fire-blast-tips"), 0, new Vector2Int(4, 2), new Cue { Stands = true, Count = 3, Due = new Vector2(2f, 14f) / 60f,
                 First = new Vector2(0f, 0.55f), Last = new Vector2(1f, -0.45f), Least = V(0f, 0f, -0.5f), Most = V(0f, 0f, -0.5f),
                 Size = new Vector2(0.8f, 1.2f) * 2.02f, Grows = Growth.Row, Wide = 0.75f, Faces = true, Alternates = true, Gains = More + Taller },
@@ -137,12 +149,81 @@ namespace BattleBomb.Editor.Art
             };
         }
 
+        /// <summary>The mark a cast leaves on the floor, this share of its reach long and this many units deep: it grows out from the
+        /// caster's end, cools and goes. Its colours are EFFECTS.md's "Evolutions" table, each row an edge, an inside and cracks: what
+        /// every mark ends in, then what looks 3 and 4 start in, then look 5.</summary>
+        private static Layer Mark(string kit, float share, float deep, Cue[] cues, params int[] colours)
+        {
+            Material material = Living($"{kit}-floor-mark", null, reveal: 0.24f / MarkLife);
+            material.EnableKeyword("_FLOOR_MARK");
+            material.SetTexture("_Mark", Greys($"{kit}-floor-mark"));
+            // With the floor, not the sprites: every renderer gives what is drawn there its shadows.
+            material.renderQueue = (int)RenderQueue.GeometryLast;
+            Color[] table = colours.Select(hex => (Color)new Color32((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex, 255)).ToArray();
+            Texture2D[] ramps = Enumerable.Range(0, Cooling.Length).Select(way => Ramp(material, way, table)).ToArray();
+            foreach (Cue cue in cues)
+            {
+                cue.Looks = new[] { 0, 0, 1, 2, 3 }.Select(way => new Look { Count = cue.Count, First = ramps[way], Rest = ramps[way] }).ToArray();
+                cue.Least = cue.Most = V(0f, 0.01f, 0f);
+                // Unity draws a piece lying flat at 0.707 of its size, and the drawing fills 952 of its 1024 pixels.
+                cue.Size = Vector2.one * deep * Mathf.Sqrt(2f);
+                cue.Wide = share * Mathf.Sqrt(2f) * 1024f / 952f;
+                cue.Spans = cue.Faces = cue.Covers = true;
+            }
+
+            return new Layer { Name = "Mark", Max = 2, Life = Vector2.one * MarkLife, Sized3D = true, Flat = true, Material = material, Cues = cues };
+        }
+
+        /// <summary>One way a mark cools, kept in its material: a column for each of its greys, the cracks first, and its life from the bottom up.</summary>
+        private static Texture2D Ramp(Material material, int way, Color[] table)
+        {
+            const int Rows = 64;
+            Texture2D ramp = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(material)).OfType<Texture2D>()
+                .FirstOrDefault(made => made.name == $"cooling {way}");
+            if (ramp == null)
+            {
+                ramp = new Texture2D(3, Rows, TextureFormat.RGBA32, false) { name = $"cooling {way}", wrapMode = TextureWrapMode.Clamp };
+                AssetDatabase.AddObjectToAsset(ramp, material);
+            }
+
+            for (int i = 0; i < 3 * Rows; i++)
+            {
+                float second = MarkLife * (i / 3) / (Rows - 1);
+                float heat = Cooling[way].Heat.Evaluate(second);
+                Color colour = Color.Lerp(table[3 * (int)heat + 2 - i % 3], table[3 * Mathf.CeilToInt(heat) + 2 - i % 3], heat % 1f);
+                colour.a = Mathf.InverseLerp(Cooling[way].Goes + 0.7f, Cooling[way].Goes, second);
+                ramp.SetPixel(i % 3, i / 3, colour);
+            }
+
+            ramp.Apply();
+            EditorUtility.SetDirty(ramp);
+            return ramp;
+        }
+
+        /// <summary>A floor mark's drawing, its greys exact: they are data, so linear, and only they and how solid it is are kept.</summary>
+        private static Texture2D Greys(string drawing)
+        {
+            Texture2D texture = Art(drawing);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(ArtPath(drawing));
+            TextureImporterPlatformSettings settings = importer.GetDefaultPlatformTextureSettings();
+            settings.format = TextureImporterFormat.RG16;
+            importer.SetPlatformTextureSettings(settings);
+            importer.swizzleG = TextureImporterSwizzle.A;
+            importer.sRGBTexture = false;
+            importer.SaveAndReimport();
+            return texture;
+        }
+
         private static Layer[] IceWave() => new[]
         {
+            // Three stretches, the middle one turned round, each laid as the wave reaches the end of the one before: what it hits stands on frost.
+            Mark("ice", 0.4f, 1.9f, new[] { new Cue { First = new Vector2(0.2f, 0f) }, new Cue { Starts = Start.Bolt, Count = 2, Alternates = true,
+                First = new Vector2(0.8f, 0f), Last = new Vector2(0.5f, 0f), Due = Vector2.one * -0.057f } },
+                0xE4F6FF, 0xBFE4F5, 0x8CC6E4, 0xD4F1FF, 0x8CCBEE, 0xF2FCFF, 0xFFFFFF, 0xD6F2FF, 0x7FB8E8),
             // Pale cracks lying on the floor where the wave lands, drawn out from the hit (the shader's reveal).
             new Layer
             {
-                Name = "Cracks", Order = -1, Max = 8, Life = Vector2.one * 1.6f, Sized3D = true, Flat = true, Fade = new Vector2(0f, 0.45f),
+                Name = "Cracks", Order = -1, Max = 16, Life = Vector2.one * 1.6f, Sized3D = true, Flat = true, Fade = new Vector2(0f, 0.45f),
                 Material = Living("ice-crack", Art("ice-floor-crack"), reveal: 0.25f),
                 Cues = new[] { new Cue { Starts = Start.Hit, Least = V(0f, 0.015f, 0f), Most = V(0f, 0.015f, 0f), Size = Vector2.one * 1.3f, Wide = 2f } },
             },
@@ -259,6 +340,8 @@ namespace BattleBomb.Editor.Art
             sides.Third = Strip("earth-rocks-emerald", 4, "earth-rock-a-gem", "earth-rock-a-gem", "earth-rock-a-gem");
             return new[]
             {
+                Mark("earth", 1f, 0.95f, new[] { new Cue { First = new Vector2(0.5f, 0f) } },
+                    0xD9A066, 0xBE7F4A, 0x9A623A, 0xD9A066, 0xB87A46, 0x3FD37A, 0xE0AC72, 0xB87A46, 0x7DF0A8),
                 Burst(4, Living("earth-chips", Art("earth-spark"), rate: Vector2.one * 12f, flip: true), 0.9f, 0.3f),
                 Stone("Spire", 0, 39f, Living("earth-spire", Art("earth-pillar-a"), flip: true, shake: new Vector3(0.035f, 18f, 0.3f)),
                     Art("earth-pillar-a-gem"), Art("earth-pillar-a-gems"),
@@ -275,8 +358,8 @@ namespace BattleBomb.Editor.Art
                     Slowest = V(-0.6f, 2.4f, -0.4f), Fastest = V(1.2f, 3.8f, 0.4f), Gains = Faster },
                     new Cue { Starts = Start.Piece, Count = 3, Share = 0.6f, Least = V(-0.3f, 0f, -0.05f), Most = V(0.3f, 0f, -0.05f),
                     Tall = new Vector2(0.2f, 0.5f), Slowest = V(-1f, 1.2f, -0.3f), Fastest = V(1f, 2.4f, 0.3f), Gains = Faster },
-                    Flying(Start.Piece, null, chip, 0, 2, 2, 3, 0), Flying(Start.Piece, Art("earth-pebble-emerald"), chip, 0, 0, 0, 1, 2),
-                    Flying(Start.Piece, Art("earth-pebble-ruby"), chip, 0, 0, 0, 1, 1), Flying(Start.Piece, Art("earth-pebble-diamond"), chip, 0, 0, 0, 0, 2)),
+                    Flying(Start.Piece, null, chip, 0, 2, 2, 2, 1), Flying(Start.Piece, Art("earth-pebble-emerald"), chip, 0, 0, 0, 1, 1),
+                    Flying(Start.Piece, Art("earth-pebble-ruby"), chip, 0, 0, 0, 1, 1), Flying(Start.Piece, Art("earth-pebble-diamond"), chip, 0, 0, 0, 0, 1)),
                 // Pale dust: a puff that swells fast, then slower, drifting up as it fades.
                 new Layer
                 {
@@ -309,6 +392,8 @@ namespace BattleBomb.Editor.Art
             float carry = 0.45f * Enumerable.Range(0, 64).Average(i => slows.Evaluate((i + 0.5f) / 64f));
             return new[]
             {
+                Mark("air", 1f, 1.4f, new[] { new Cue { First = new Vector2(0.5f, 0f) } },
+                    0xF2C08C, 0xE4A468, 0xF7DDBB, 0xF5CFA2, 0xDDA26E, 0xE6FBFF, 0xFFE08A, 0xD99E6C, 0xFFC928),
                 Burst(3, Living("air-spark", Art("air-spark"))),
                 // A swoosh sets off fast and grows, slows as it reaches its rest, then stretches long and thin as it fades.
                 new Layer
@@ -565,6 +650,7 @@ namespace BattleBomb.Editor.Art
                     ParticleSystemVertexStream.Center,
                     ParticleSystemVertexStream.StableRandomX,
                     ParticleSystemVertexStream.AgePercent,
+                    ParticleSystemVertexStream.InvStartLifetime,
                 });
             }
 

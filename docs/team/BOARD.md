@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The floor marks, then spells that grow by look and no purple in Ice, then Air's new wind | — |
+| Builder | working | Spells that grow by look and no purple in Ice, then Air's new wind and lightning | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
 | Art | idle, ready to compact | — | — |
@@ -30,7 +30,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 What is waiting on Michael, in priority order.
 
 1. **One play session, when the Builder and Art have finished everything planned** (Michael's call). This is
-   its checklist; each DONE adds to it. BattleBomb → Dev → Element in play mode sets a player's element.
+   its checklist; each DONE adds to it.
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
    - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end?
@@ -38,7 +38,7 @@ What is waiting on Michael, in priority order.
      on the rug, or anything that hides a player?
    - Heads: 85% is in. Enough, or 75% with a smaller sword? Keep the barkeep at full size?
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
-   - Magic: is Earth's closing dust too much? Is Fire's windup lean too much?
+   - Magic: is Earth's closing dust too much? Is Fire's windup lean? Do the floor marks run out with the spell and cool smoothly?
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
    - Hits: do swings, casts, arrows, item bursts and lunges (ground and air) feel the same as before? And Light
@@ -48,9 +48,8 @@ What is waiting on Michael, in priority order.
    - Every spell at looks 1 to 5 (in play, BattleBomb > Dev > Look and Dev > Element): is each step clearly better than
      the last, and does it come at the right time? With both players casting look 5, can you each still follow your own hero?
    - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
-     chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with
-     none, then with a lot: the second is fuller and taller, reaches exactly as far as it hits, and you can still
-     find both heroes and the enemies in it.
+     chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with none, then with a lot: the second
+     is taller, reaches exactly as far as it hits, and still shows both heroes and the enemies.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
 2. **Sound.**
    - Pick a sound-effect library; downloads need your word.

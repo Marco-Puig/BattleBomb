@@ -71,6 +71,8 @@ namespace BattleBomb.Presentation.Effects
             /// caster facing left if it Faces, and every other piece of the row if it Alternates.</summary>
             public float Wide;
             public bool Spans, Faces, Alternates;
+            /// <summary>Each piece lies over every one before it, of any cast, so it has a system to itself.</summary>
+            public bool Covers;
             public Vector2 Life;
             /// <summary>Degrees it starts turned by, and degrees a second it turns the caster's way.</summary>
             public Vector2 Turned;
@@ -103,7 +105,8 @@ namespace BattleBomb.Presentation.Effects
         private readonly List<Piece> _pieces = new List<Piece>();
         private readonly List<Cast> _bolts = new List<Cast>();
         private readonly List<HitEvent> _hits = new List<HitEvent>();
-        private readonly Dictionary<(ParticleSystem, Texture2D), ParticleSystem> _copies = new Dictionary<(ParticleSystem, Texture2D), ParticleSystem>();
+        private readonly Dictionary<(ParticleSystem, Texture2D, int), ParticleSystem> _copies = new Dictionary<(ParticleSystem, Texture2D, int), ParticleSystem>();
+        private static int _covered;
         private MagicCast _signature;
         private float _clock;
         private bool _held;
@@ -313,7 +316,7 @@ namespace BattleBomb.Presentation.Effects
                         : new Vector3(system.main.startSize.Evaluate(0f, Random.value), taller * system.main.startSizeY.constant, 1f);
                 }
 
-                In(system, piece.Drawing).Emit(emit, 1);
+                In(system, piece.Drawing, cue.Covers).Emit(emit, 1);
             }
 
             if (cue.Stands)
@@ -323,21 +326,33 @@ namespace BattleBomb.Presentation.Effects
         }
 
         /// <summary>What throws a system's pieces in another drawing: a copy of it, made when a cast first needs it and kept
-        /// for every caster's.</summary>
-        private ParticleSystem In(ParticleSystem system, Texture2D drawing)
+        /// for every caster's. For a piece that covers others it is one with nothing left in it, brought to the top.</summary>
+        private ParticleSystem In(ParticleSystem system, Texture2D drawing, bool covers)
         {
             if (drawing == null)
             {
                 return system;
             }
 
-            if (!_copies.TryGetValue((system, drawing), out ParticleSystem copy))
+            int spare = 0;
+            while (covers && _copies.TryGetValue((system, drawing, spare), out ParticleSystem used) && used.particleCount > 0)
             {
-                copy = _copies[(system, drawing)] = Instantiate(system, transform);
+                spare++;
+            }
+
+            if (!_copies.TryGetValue((system, drawing, spare), out ParticleSystem copy))
+            {
+                copy = _copies[(system, drawing, spare)] = Instantiate(system, transform);
                 copy.name = system.name;
                 var block = new MaterialPropertyBlock();
                 block.SetTexture(BaseMap, drawing);
                 copy.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(block);
+            }
+
+            if (covers)
+            {
+                _covered = _covered % short.MaxValue + 1;
+                copy.GetComponent<ParticleSystemRenderer>().sortingOrder = _covered;
             }
 
             return copy;

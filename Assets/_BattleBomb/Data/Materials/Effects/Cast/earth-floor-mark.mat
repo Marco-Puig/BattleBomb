@@ -1,0 +1,232 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!28 &-5621268494462531893
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: cooling 0
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 3
+  m_Height: 64
+  m_CompleteImageSize: 768
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 768
+  _typelessdata: 9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623ae5be7f4ae5d9a066e59a623acbbe7f4acbd9a066cb9a623ab1be7f4ab1d9a066b19a623a97be7f4a97d9a066979a623a7dbe7f4a7dd9a0667d9a623a63be7f4a63d9a066639a623a49be7f4a49d9a066499a623a2fbe7f4a2fd9a0662f9a623a15be7f4a15d9a066159a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a06600
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: earth-floor-mark
+  m_Shader: {fileID: 4800000, guid: c273360c4e05070439c667d4d882af98, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _FLOOR_MARK
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2500
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mark:
+        m_Texture: {fileID: 2800000, guid: 9533bd6550b59964581a703685b8d1e6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Flip: 0
+    - _Frames: 1
+    - _Reveal: 0.05333333
+    - _Tumble: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _FrameRate: {r: 0, g: 0, b: 0, a: 0}
+    - _Jitter: {r: 0, g: 0, b: 0, a: 0}
+    - _Shake: {r: 0, g: 0, b: 0, a: 0}
+    - _Sway: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!28 &340236721751532573
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: cooling 3
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 3
+  m_Height: 64
+  m_CompleteImageSize: 768
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 768
+  _typelessdata: 7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7df0a8ffb87a46ffe0ac72ff7befa6ffb87a46ffe0ac72ff74eca1ffb87a46ffdfaa70ff6be89bffb87a46ffdea96fff60e393ffb87a46ffdda66cff55dd8bffb87a46ffdca46aff4bd983ffb87a46ffdaa268ff44d57dffb87a46ffdaa167ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff40d279ffb87a46ffd9a066ff42cf78ffb87a46ffd9a066ff46cb75ffb87a46ffd9a066ff4ac572ffb97b46ffd9a066ff50be6effb97b47ffd9a066ff56b66affba7b47ffd9a066ff5dae65ffba7c47ffd9a066ff64a560ffba7c48ffd9a066ff6c9b5bffbb7c48ffd9a066ff739255ffbb7d48ffd9a066ff7b8950ffbc7d49ffd9a066ff82804bffbc7e49ffd9a066ff887847ffbd7e49ffd9a066ff8e7143ffbd7e49ffd9a066ff936b3fffbe7f4affd9a066ff96673dffbe7f4affd9a066ff99633bffbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623aeabe7f4aead9a066ea9a623ad0be7f4ad0d9a066d09a623ab6be7f4ab6d9a066b69a623a9cbe7f4a9cd9a0669c9a623a82be7f4a82d9a066829a623a68be7f4a68d9a066689a623a4ebe7f4a4ed9a0664e9a623a34be7f4a34d9a066349a623a1abe7f4a1ad9a0661a9a623a00be7f4a00d9a06600
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+--- !u!28 &6363293023746708182
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: cooling 1
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 3
+  m_Height: 64
+  m_CompleteImageSize: 768
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 768
+  _typelessdata: 3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff41d179ffb87a46ffd9a066ff43ce77ffb87a46ffd9a066ff47c974ffb97a46ffd9a066ff4cc371ffb97b47ffd9a066ff51bd6dffb97b47ffd9a066ff57b569ffba7b47ffd9a066ff5dad65ffba7c47ffd9a066ff64a560ffba7c48ffd9a066ff6b9c5bffbb7c48ffd9a066ff729456ffbb7d48ffd9a066ff798b51ffbc7d49ffd9a066ff7f834dffbc7e49ffd9a066ff867b48ffbd7e49ffd9a066ff8b7444ffbd7e49ffd9a066ff906e41ffbd7e4affd9a066ff94693effbe7f4affd9a066ff97653cffbe7f4affd9a066ff99633affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623afabe7f4afad9a066fa9a623ae0be7f4ae0d9a066e09a623ac6be7f4ac6d9a066c69a623aacbe7f4aacd9a066ac9a623a92be7f4a92d9a066929a623a78be7f4a78d9a066789a623a5ebe7f4a5ed9a0665e9a623a44be7f4a44d9a066449a623a2abe7f4a2ad9a0662a9a623a10be7f4a10d9a066109a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a06600
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+--- !u!28 &8484326484748209734
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: cooling 2
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 3
+  m_Height: 64
+  m_CompleteImageSize: 768
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 768
+  _typelessdata: 3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff3fd37affb87a46ffd9a066ff40d27affb87a46ffd9a066ff41d078ffb87a46ffd9a066ff44cd76ffb87a46ffd9a066ff48c874ffb97a46ffd9a066ff4cc371ffb97b47ffd9a066ff51bd6dffb97b47ffd9a066ff57b669ffba7b47ffd9a066ff5dae65ffba7c47ffd9a066ff63a761ffba7c48ffd9a066ff699f5cffbb7c48ffd9a066ff709658ffbb7d48ffd9a066ff768e53ffbc7d48ffd9a066ff7c874fffbc7d49ffd9a066ff827f4bffbc7e49ffd9a066ff887847ffbd7e49ffd9a066ff8d7243ffbd7e49ffd9a066ff916d40ffbd7f4affd9a066ff95683effbe7f4affd9a066ff98653cffbe7f4affd9a066ff99633affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623affbe7f4affd9a066ff9a623ae5be7f4ae5d9a066e59a623acbbe7f4acbd9a066cb9a623ab1be7f4ab1d9a066b19a623a97be7f4a97d9a066979a623a7dbe7f4a7dd9a0667d9a623a63be7f4a63d9a066639a623a49be7f4a49d9a066499a623a2fbe7f4a2fd9a0662f9a623a15be7f4a15d9a066159a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a066009a623a00be7f4a00d9a06600
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 

@@ -198,6 +198,7 @@ namespace BattleBomb.Tests.PlayMode
                 float nearest = float.MaxValue;
                 float furthest = float.MinValue;
                 int most = 0;
+                int marks = 0;
                 for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
                 {
                     yield return null;
@@ -214,10 +215,12 @@ namespace BattleBomb.Tests.PlayMode
                     }
 
                     most = Mathf.Max(most, standing);
+                    marks = Mathf.Max(marks, Alive(fx, "Mark").Count);
                 }
 
                 float released = PlayerX(0, CastAt + FireLine.StartupSteps);
                 Assert.That(ball, Is.False, "The guest drew the host's ice bolt as a ball.");
+                Assert.That(marks, Is.EqualTo(element == "Ice" ? 3 : 1), $"The guest drew the floor marked {marks} times by the host's cast.");
                 Assert.That(most, Is.GreaterThanOrEqualTo(element == "Ice" ? 10 : element == "Fire" ? 5 : 8), $"The guest never drew the host's cast as {element}'s signature at full power.");
                 Assert.That(nearest - released, Is.InRange(0f, 0.8f),
                     $"The guest's {element} signature starts {nearest - released:F2} from where the host released it.");

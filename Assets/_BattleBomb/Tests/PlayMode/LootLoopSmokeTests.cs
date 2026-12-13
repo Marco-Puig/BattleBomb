@@ -254,13 +254,13 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_cast_holds_still_under_a_menu_and_finishes_after_it()
         {
             CharacterDefinition worn = OnlineHostSmokeTests.Wear(_player, "Earth");
-            ParticleSystem[] parts = FxOf(_player).GetComponentsInChildren<ParticleSystem>();
+            BattleBomb.Presentation.Effects.SignatureFx fx = FxOf(_player);
             var pieces = new ParticleSystem.Particle[128];
             var seen = new HashSet<(ParticleSystem, uint)>();
             float Watch()
             {
                 float left = 0f;
-                foreach (ParticleSystem part in parts)
+                foreach (ParticleSystem part in fx.GetComponentsInChildren<ParticleSystem>())
                 {
                     for (int i = part.GetParticles(pieces) - 1; i >= 0; i--)
                     {
@@ -301,7 +301,7 @@ namespace BattleBomb.Tests.PlayMode
                     _driver.HoldMenuPause(false);
                 }
 
-                yield return WatchFor(120);
+                yield return Until(() => Watch() == 0f, "The cast's last piece, its floor mark, never went");
                 thrown.Add(seen.Count);
             }
 

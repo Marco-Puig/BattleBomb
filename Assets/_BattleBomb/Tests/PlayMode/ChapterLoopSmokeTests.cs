@@ -236,13 +236,17 @@ namespace BattleBomb.Tests.PlayMode
             // Out through the exit: the clamp has to reach into the stage that just landed, or
             // this walk stops dead at a door that will not open.
             StageExitMarker door = InStage<StageExitMarker>();
+            yield return WalkToX(door.X - 1f, "the stage exit");
+            yield return Press(CommandButtons.Magic);
             yield return WalkToX(door.X + 1f, "past the stage exit");
             yield return Until(() => _runner.StageIndex == 1, "the machine never handed over to the next stage");
+            Assert.That(Alive(FxOf(_player), "Mark"), Is.Not.Empty, "The cast at the exit left no mark on the floor as the stage changed.");
 
             // The finished stage stays drawn while the camera still shows it: from the next stage's first
             // arena it does, at the left of the frame. SameStepRemovalSmokeTests holds it to going once passed.
             yield return LeftStage.LoadedOnlyWhileShown(StageOneScene,
                 "the finished stage is still loaded though the camera has passed it");
+            yield return Until(() => Alive(FxOf(_player), "Mark").Count == 0, "the mark on the floor outlived the stage it was left in");
 
             // The stage the run is now on is the one the chapter asset names, with its own
             // numbers, and the airlock hand-over has set the driver's encounter to match — this

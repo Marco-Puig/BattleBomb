@@ -146,8 +146,8 @@ gone, so no two match at any moment, and they break up into smoke or wisps, neve
 every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**, each about 1.7 times better loot. The ranks are data.
 
 **Every spell grows in the same ways, and never in move, timing, hits or reach:**
-- **It gets bigger** (Michael, 2026-12-12), up to the size it had before: Fire and Earth grow taller. Ice
-  grows more spikes, and even at look 5 has fewer than before: gear makes them taller, never more. Air keeps its size.
+- **It gets bigger** (Michael, 2026-12-12), up to the size it had before: Fire, Earth and Air grow taller. Ice
+  grows more spikes, and even at look 5 has fewer than before: gear makes them taller, never more.
 - **The floor remembers it** for 3–4 seconds. A stronger look's mark starts hotter, then cools through the weaker ones.
 - **Pieces fly out in every direction:** none at first. What flies can change, not only how many.
 - **A second colour creeps in,** in Fire and Earth: one piece near the caster, then more of them.
@@ -155,14 +155,14 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**, each about 
 | Look | Fire: hotter | Ice: colder | Earth: richer | Air: stormier |
 |---|---|---|---|---|
 | **1** | Charred floor | A frosted path | Cracked, dusty ground | A swept swirl; **no leaves** |
-| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | The same as look 1 |
-| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; slick blue ice | One rock with an emerald; the cracks shine green | A paler swirl on the floor; still no leaves |
+| **2** Rusty | Sparks | **A couple of shards**, and never more | Stone chips | Only bigger; still no leaves |
+| **3** Clean | One blue-tipped burst; a glowing burnt floor | **Snowflakes**; slick blue ice | One rock with an emerald; the cracks shine green | A paler swirl on the floor |
 | **4** Pristine | Every burst blue-tipped; twice the sparks; the glow holds longer | More snowflakes | **Rubies** join: a gem in every rock, and among the chips | **2 leaves** |
 | **5** Mythical | Blue throughout, blue sparks; a white-hot floor | The most snowflakes; mirror-white ice. **No purple anywhere** | **Diamonds** join: gems throughout, small ones along the cracks | 5 leaves and **2 lightning bolts**, the only lightning there is; a yellow swirl |
 
 | Size by look | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Fire's flames and Earth's stones, share of their full size | 55% | 66% | 77% | 88% | 100% |
+| Fire's flames, Earth's stones and Air's gusts, share of their full size | 55% | 66% | 77% | 88% | 100% |
 | Ice's spikes over its full reach / small ones beside each / clusters in the finish | 4 / 0 / 1 | 5 / 1 / 1 | 6 / 1 / 2 | 8 / 2 / 2 | 10 / 2 / 3 |
 
 **Rules for a floor mark:**

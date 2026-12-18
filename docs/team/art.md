@@ -3,18 +3,17 @@
 **Mission:** the **art and audio track (D55)**: the art bible, the provenance system, and a brief plus
 a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw them by hand over time.
 
-**Owns:** `docs/art/` · `ArtSource/` · new mockups under `design/` · this file.
-**No writes under `Assets/`:** Unity imports anything there, which needs the sim.
+**Owns:** `docs/art/` · `ArtSource/` · new mockups under `design/` · this file. Never `Assets/` (the sim's).
 
 **Read first (in order):** `CLAUDE.md` · `docs/team/PROTOCOL.md` · `docs/team/BOARD.md` · this file ·
-`docs/DECISIONS.md` D15, D16, D46, D47, D55, D56, D63. The lane's own authorities: `ART_BIBLE.md`,
-`PROVENANCE.md`, `HERO_TEMPLATE.md`, `EFFECTS.md` and `AUDIO.md` in `docs/art/`, and each asset's brief.
+`docs/DECISIONS.md` D15, D16, D22, D46, D47, D55, D56, D63 · `docs/world/CHAPTER_1.md` and
+`ENEMY_ART_BRIEF.md` · `docs/HANDOFF-M10.md`, "The art, in two rounds" · `docs/art/` · each asset's brief.
 
 ---
 
-## RESUME POINT (2026-12-12)
+## RESUME POINT (2026-12-18)
 
-**Idle.** Every drawing the five looks need is cut (EFFECTS "Evolutions"), and the Builder has the list.
+**Idle** until Michael saves the first Chapter 1 picture (GPT steps 66–79). Then Next steps 1.
 
 ## The rules of this lane
 
@@ -25,22 +24,23 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   change the brief, then rerun `make_gpt_prompts.py`.
 - **Every asset has provenance** (D55): its folder (`AI/` or `Hand/`), its filename (`__ai_v1`), and a
   manifest row. The game references slots, never files. Old versions and stand-ins stay (PROVENANCE §4).
-- **No story content until the World lane's bible exists** (D56): no heroes, regions, enemies or
-  bosses, and nobody gets a name.
+- **Draw only what the story has decided** (D56): in `CHAPTER_1.md`, what is marked *Yours*. *Proposed*
+  waits for Michael's yes. Invent no lore, name or look; from Chapter 2 on there is no story yet.
+- **Slimes are drawn in greys, tinted in the game,** in two layers: a back and a see-through front. Purple is
+  only the crown's shot and a slime while it grows; the champion's purple is *Proposed*.
 - **Never delete untracked `_raw/` files:** git can't bring them back. Never commit `docs/art/pilot/`.
 
 ## Waiting on
 
-- **Michael, not to be pressed** (BOARD's queue): the bible review with Fire's colour, the HUD
-  additions, a pet art direction, the sound library, and a real sword item.
-- **On hold until the story is finished:** the music (steps 51–57), and every hero, region, enemy and
-  boss.
+- **Michael:** the Round 1 pictures and his picks. Not to be pressed (BOARD's queue): the bible review with
+  Fire's colour, the HUD additions, a pet art direction, and the sound library.
+- **On hold until the story is finished:** the music (steps 51–57).
 - **Reaching the orchestrator:** send to the name `Battlebomb`. If a send fails, run ListAgents.
 
 ## Tools and traps (run from the repo root)
 
 - `python -B ArtSource/make_gpt_prompts.py [--sort]` rebuilds the prompt list; `--sort` first files what
-  Michael saved in `ArtSource/_raw/`.
+  Michael saved in `ArtSource/_raw/`. It skips a step already filed, so file a redone picture by hand.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
 - **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (35
@@ -49,10 +49,15 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   every RGBA sheet before cutting (from Python, `snap_alpha(a, clear=40)` also takes off a
   faint haze). It rewrites the file, so back up the raw in the scratchpad first.
 - **Judge a tilt, a fit or a colour by measuring, not by eye.**
-- **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns, 51 rows).
+- **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns, 50 rows).
 - **A new folder missing from `git status`:** run `git check-ignore -v`.
 
 ## Next steps
 
-1. **Pets, when Michael is ready:** bring a few concrete options, each with a style reference, then a new
-   pet brief. The terrier gets `__ai_v2`.
+1. **Each Round 1 picture:** `--sort`, review it against the bible and its "Judge" line (a weak one goes back
+   as an edit), and write Michael's pick in `ArtSource/_style/chapter-1.md`: git ignores the pictures.
+2. **Round 2, as each look is picked:** the sheets the game uses, in HANDOFF-M10's order, attaching the
+   winner. `ENEMY_ART_BRIEF.md` says what each enemy must do. Steps go on from 80.
+3. **The swords (steps 78–79) are real art:** snap-alpha, cut, manifest rows. Balon's Sword leans, so it
+   needs its own `WEAPONS` line in `cut_sheets.py`.
+4. **Pets, when Michael is ready:** a few options, each with a style reference. The terrier gets `__ai_v2`.

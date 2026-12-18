@@ -12,7 +12,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 | Builder | idle, ready to compact | Next: M10 step 1 (`docs/HANDOFF-M10.md`) | Michael's go on the plan |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle, ready to compact | Next: file and cut what Michael makes, then write Round 2's sheets | His picks (GPT steps 66–79) |
+| Art | idle | Next: file and cut what Michael makes, then write Round 2's sheets | His picks (GPT steps 66–79) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -75,8 +75,6 @@ What is waiting on Michael, in priority order.
     Fire's colour `#FF7326` → `#FF4A1C` (it nearly matches Legendary orange), and unlit painted-cel
     sprites rather than normal maps.
 11. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.
-12. *(No rush)* **A real sword item?** The knights hold a sword; the only sword-class item is the
-    Hunting Knife (id 7). Balon's Sword will be one, in M10 step 8.
 
 ## M8: what is left
 
@@ -128,15 +126,14 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 ## M9 backlog
 
 - **Fire's element colour** `#FF7326` → `#FF4A1C` in `Data/Elements/Fire.asset`, on Michael's word.
-- **The HUD plan inherits** the approved mockups in `design/hud-menus/` and the additions in Michael's
-  queue (item 7).
+- **The HUD plan inherits** the mockups in `design/hud-menus/` and the additions in Michael's queue (item 7).
 - **Keyboard players get no visual indication:** keyboard key art on a par with the pad badges, and a
   way to see the controls.
 - **The chest has no approved mockup.** Settle where the close ✕ lives (in couch co-op the Hero tab
   hides it); the strip's right end collides with the hero panel's LEVEL readout; at 16:10 the scroll
   bar hangs ~12 px into the pad's right margin.
-- **The prestige badge (D24, amended 2026-12-11):** built with the HUD and the way in below. A guest needs
-  the partner's level and prestige count on the wire to draw theirs.
+- **Prestige (D24) has no way in:** `PlayerInventory.TryPrestige` is tested, but nothing calls it. Its badge
+  comes with the HUD; a guest needs the partner's level and prestige count on the wire to draw theirs.
 - **The sack while down (D64, deferred):** sell and sort only, and it closes when a rescue starts.
 - **XP is on placeholder numbers (D24's pace):** set the exponent and base from the real story's XP when
   the first real chapter exists (M10).
@@ -144,8 +141,6 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
   no screen calls it. It needs a row on the worn item's menu, and a request kind on the wire for guests.
 - **The compare panel hides three stats:** magic range, weapon infusion and elemental resistance. Its 12
   places are all taken, so this is a layout choice for the chest's mockup.
-- **Prestige has no way in:** `PlayerInventory.TryPrestige` is built and its Core is tested, but
-  nothing calls it (D24).
 
 ## Later: M13 and Early Access readiness
 

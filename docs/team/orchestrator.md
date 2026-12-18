@@ -6,7 +6,7 @@ compact when they are blocked or out of work (PROTOCOL rule 11).
 
 **Owns:** `docs/team/BOARD.md`, `PROTOCOL.md`, `PROMPTS.md`, this file · the shared
 docs (`DECISIONS.md`, `GAME_DESIGN.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CLAUDE.md`,
-`HANDOFF-M8.md`) · `scripts/` · git · project memory.
+`HANDOFF-M8.md`, `HANDOFF-M10.md`) · `scripts/` · git · project memory.
 
 **After any reset, read:** `CLAUDE.md` · `docs/team/PROTOCOL.md` · `docs/team/BOARD.md` · this file.
 Then run `ListAgents` and message every running lane once, so it has this session's new address.

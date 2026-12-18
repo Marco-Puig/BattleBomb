@@ -28,7 +28,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   waits for Michael's yes. Invent no lore, name or look; from Chapter 2 on there is no story yet.
 - **Slimes are drawn in greys, tinted in the game,** in two layers: a back and a see-through front. Purple is
   only the crown's shot and a slime while it grows; the champion's purple is *Proposed*.
-- **Never delete untracked `_raw/` files:** git can't bring them back. Never commit `docs/art/pilot/`.
+- **Never delete or overwrite a picture Michael saved:** git can't bring it back. Never commit `docs/art/pilot/`.
 
 ## Waiting on
 
@@ -39,8 +39,8 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Tools and traps (run from the repo root)
 
-- `python -B ArtSource/make_gpt_prompts.py [--sort]` rebuilds the prompt list; `--sort` first files what
-  Michael saved in `ArtSource/_raw/`. It skips a step already filed, so file a redone picture by hand.
+- `python -B ArtSource/make_gpt_prompts.py [--sort]` rebuilds the prompt list; `--sort` first files Michael's
+  pictures from `ArtSource/_raw/`. A redone one, or one he saved elsewhere in `ArtSource/`, is filed by hand.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
 - **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (35

@@ -177,7 +177,7 @@ margin, no text, no labels, no watermark, no border.
 ### 69. The champion: pick one (landscape 1536×1024)
 
 - **Attach:** (1) the slime family line-up; (2) your own Balon's Sword, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`; (3) SF1 for scale. Use the slime chat.
-- **Judge:** it has to walk on those arms, balance on one to grab with the other, and swallow a knight. Can you picture all three?
+- **Judge:** it has to walk on those arms, balance on one to grab with the other, and swallow a knight. Can you picture all three? It never gets a name, so hold it beside the largest slime in the family line-up: is it plainly something else?
 - **Save as:** `ch1-champion.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
@@ -187,6 +187,9 @@ first attached image. It is the same creature, grown to two and a half times the
 in the third attached image, deep purple all over, with two enormous, muscular arms. It has
 no legs: it walks on its arms, with its fists on the ground. The curved green sword from the second
 attached image floats inside its body, clearly visible through it.
+
+The player is never told who it is, so its look alone must say that this is the boss. Even as a solid
+black shape, nobody could mistake it for one of the slimes in the first attached image.
 
 Show three different designs of it side by side, with clear empty space between them, all facing
 three-quarters to the right, and one small knight at the far left for scale:
@@ -566,6 +569,7 @@ with a clear margin, nothing cropped, no text, no watermark, no border.
 ### 79. The gear you can't have (landscape 1536×1024)
 
 - **Attach:** your originals `Onyx_Ghoul.png`, `crystal_sword.png` and `red_sword.png`, from `Assets/_BattleBomb/Art/UI/Items/Weapons/`; then your approved Balon's Sword. Same chat.
+- **Judge:** shrink the picture until each sword is as tall as your thumbnail, and set it beside the ordinary sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Would you drop everything and run for each one? Are they still your swords?
 - **Save as:** `godly-gear.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/weapons/brief.md`
 
@@ -577,10 +581,12 @@ with clear empty space between them. From left to right:
    gold details;
 2. the jagged teal crystal sword with the spiky crystal guard;
 3. the crimson sword with the pinched neck above a curved gold guard and a red-and-gold banded grip.
-Keep each design exactly: every part, every colour and every proportion. Only the drawing changes: the
-wobbly marker line becomes a smooth, confident one, and the shapes become a little chunkier. These are
-the best weapons in the whole game, so each should make a beginner stop and stare, by its shape and
-colour alone: no glow, no sparkles.
+Keep each design: every part and every colour, so that each is plainly the same sword. Two things
+change. First, the wobbly marker line becomes a smooth, confident one. Second, the proportions are pushed
+until each looks like the best weapon in the whole game: a broader, heavier blade, a bigger and bolder
+guard, and its most special parts made larger. A beginner who sees one small, lying in the road for a
+moment, must know at once that it is far better than anything they own. That comes from shape and colour
+alone: no glow, no sparkles.
 
 Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that
 inside; flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small

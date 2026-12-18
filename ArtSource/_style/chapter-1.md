@@ -208,7 +208,8 @@ margin, no text, no labels, no watermark, no border.
 **Attach, in this order:** (1) the slime family line-up; (2) your own Balon's Sword,
 `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`; (3) SF1 for scale. Use the slime chat.
 **Judge:** it has to walk on those arms, balance on one to grab with the other, and swallow a knight.
-Can you picture all three?
+Can you picture all three? It never gets a name, so hold it beside the largest slime in the family
+line-up: is it plainly something else?
 
 ```
 Design sheet for the first boss of a cartoon fantasy action game: the champion of the slimes from the
@@ -216,6 +217,9 @@ first attached image. It is the same creature, grown to two and a half times the
 in the third attached image, deep purple all over, with two enormous, muscular arms. It has
 no legs: it walks on its arms, with its fists on the ground. The curved green sword from the second
 attached image floats inside its body, clearly visible through it.
+
+The player is never told who it is, so its look alone must say that this is the boss. Even as a solid
+black shape, nobody could mistake it for one of the slimes in the first attached image.
 
 Show three different designs of it side by side, with clear empty space between them, all facing
 three-quarters to the right, and one small knight at the far left for scale:

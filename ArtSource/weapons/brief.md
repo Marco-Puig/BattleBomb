@@ -164,10 +164,14 @@ with a clear margin, nothing cropped, no text, no watermark, no border.
 
 **What:** the end-game gear the big slime takes from under the knights' noses in Stage 1. Michael:
 "I had cool weapon designs and names we can probably borrow from there." So the suggestion is three of
-his own swords. They are real weapons later, whichever tier they turn out to be.
+his own swords. They are real weapons later, whichever tier they turn out to be. The gear has no item card
+or label (Michael), so its look alone must say how good it is: his designs stay, pushed to be grander.
 
 **Attach, in this order:** your originals `Onyx_Ghoul.png`, `crystal_sword.png` and `red_sword.png`, from
 `Assets/_BattleBomb/Art/UI/Items/Weapons/`; then your approved Balon's Sword. Same chat.
+**Judge:** shrink the picture until each sword is as tall as your thumbnail, and set it beside the ordinary
+sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Would you drop everything and run for each one? Are they
+still your swords?
 
 ```
 Redraw the first three attached swords as new game art, in exactly the style of the fourth attached
@@ -177,10 +181,12 @@ with clear empty space between them. From left to right:
    gold details;
 2. the jagged teal crystal sword with the spiky crystal guard;
 3. the crimson sword with the pinched neck above a curved gold guard and a red-and-gold banded grip.
-Keep each design exactly: every part, every colour and every proportion. Only the drawing changes: the
-wobbly marker line becomes a smooth, confident one, and the shapes become a little chunkier. These are
-the best weapons in the whole game, so each should make a beginner stop and stare, by its shape and
-colour alone: no glow, no sparkles.
+Keep each design: every part and every colour, so that each is plainly the same sword. Two things
+change. First, the wobbly marker line becomes a smooth, confident one. Second, the proportions are pushed
+until each looks like the best weapon in the whole game: a broader, heavier blade, a bigger and bolder
+guard, and its most special parts made larger. A beginner who sees one small, lying in the road for a
+moment, must know at once that it is far better than anything they own. That comes from shape and colour
+alone: no glow, no sparkles.
 
 Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that
 inside; flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small

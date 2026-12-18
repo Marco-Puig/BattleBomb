@@ -5,32 +5,39 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**21 left to make. Next: step 66, Slime looks: pick one (landscape 1536×1024).**
+**16 left to make. Next: step 80, Fix the crown: close its underside (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
+**Four small fixes**
+
+-   80. Fix the crown: close its underside (landscape 1536×1024)
+-   81. Fix the alien: shading and line (landscape 1536×1024)
+-   82. Fix the slime sizes: real shoulders (landscape 1536×1024)
+-   83. Fix the knights, take A: four different helmets (landscape 1536×1024)
+
 **Chapter 1: the slimes and the champion**
 
--   66. Slime looks: pick one (landscape 1536×1024)
--   67. Slime elements: five colours, and growing (landscape 1536×1024)
--   68. Slime family: three sizes, bigger or buffer (landscape 1536×1024)
--   69. The champion: pick one (landscape 1536×1024)
+- ✓ 66. Slime looks: pick one (landscape 1536×1024)
+- ✓ 67. Slime elements: five colours, and growing (landscape 1536×1024)
+- ✓ 68. Slime family: three sizes, bigger or buffer (landscape 1536×1024)
+- ✓ 69. The champion: pick one (landscape 1536×1024)
 
 **Chapter 1: the crown and the alien**
 
--   70. The king's crown: pick one (landscape 1536×1024)
--   71. The alien soldier: pick one (landscape 1536×1024)
+- ✓ 70. The king's crown: pick one (landscape 1536×1024)
+- ✓ 71. The alien soldier: pick one (landscape 1536×1024)
 
 **Ash, Quake, Frost and Gust**
 
--   72. The four knights, take A: closed helmets (landscape 1536×1024)
+- ✓ 72. The four knights, take A: closed helmets (landscape 1536×1024)
 -   73. The four knights, take B: faces showing (landscape 1536×1024)
 
 **Chapter 1: the places**
 
--   74. The village (landscape 1536×1024)
--   75. Inside the big slime (landscape 1536×1024)
+- ✓ 74. The village (landscape 1536×1024)
+- ✓ 75. Inside the big slime (landscape 1536×1024)
 -   76. The pit (landscape 1536×1024)
 
 **The prelude: the king**
@@ -64,234 +71,89 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## Chapter 1: the slimes and the champion
+## Four small fixes
 
-*Pictures to pick from, before any real game art. One chat for these four; each one attaches your pick from the one before.*
+*Each one is an edit: go back to the chat that made the picture and paste it. Save under the new name, so the first version stays.*
 
-### 66. Slime looks: pick one (landscape 1536×1024)
+### 80. Fix the crown: close its underside (landscape 1536×1024)
 
-- **Attach:** SF3b, `ArtSource/_style/AI/_raw/sf3b.png` (its four grey blobs are the starting point). Start a new chat; every slime step stays in it.
-- **Judge:** which one is funniest standing still? Which is still clear as a small black silhouette?
-- **Save as:** `ch1-slime-looks.png` in `ArtSource/_raw/`
+- **Attach:** nothing. Paste it in the crown's chat.
+- **Judge:** the front view showed the hole underneath and the back points at once, which can't both be true, and it would show on the king's head.
+- **Save as:** `ch1-crown-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Design sheet for the most common enemy in a cartoon fantasy action game: a slime. Show four
-different designs of the same creature, in a 2x2 grid with clear empty space between the four.
-In each quarter draw the design twice, side by side on the same ground line: on the left the small
-ordinary one, dull grey and knee-high to a knight; on the right the same creature grown large, fiery
-red-orange, three times as tall and proud of it. Both are plainly the same design.
-
-1. Top left, the blob: the little round grey creature from the attached image, kept just as simple:
-   a smooth dome, two tall oval eyes, a small nub of a tail dragging behind.
-2. Top right, the droplet: a fat teardrop with a floppy curl at its tip, wide-set eyes and a wide,
-   gormless smile.
-3. Bottom left, the jelly: a wobbly, soft-cornered block like a pudding turned out of a mould, a few
-   round bubbles inside it, small eyes set close together and a worried little mouth.
-4. Bottom right, the melt: wide and low, always half melting, thick drips along its bottom edge,
-   sleepy half-closed eyes on top and a big underbite with two blunt teeth.
-
-They are silly, never frightening: no fangs, no claws, no slime strings, no gore. They have no arms
-and no legs. All of them face three-quarters to the right.
-
-Colours: the small ones are dull warm grey (#9A9B8C) with a darker grey shade (#74756A). The large
-ones are red-orange (#FF4A1C) with a deep red shade (#9E1B0F).
-
-Style: match the characters in the attached image exactly. Clean 2D vector cartoon art: bold,
-smooth outlines in warm near-black (#1A1917), thick on the silhouette and half that inside; flat,
-saturated fills, each with exactly one hard-edged shadow tone and at most one small highlight; light
-from directly above. No gradients, no texture, no painted ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, nothing cropped, no text, no
-labels, no numbers, no watermark, no border.
+Keep everything the same. Change only the crown on the left: close its underside. The bottom of the
+band is one smooth curved edge with no opening visible beneath it, because we look at it from slightly
+above. The crown on the right stays exactly as it is.
 ```
 
-### 67. Slime elements: five colours, and growing (landscape 1536×1024)
+### 81. Fix the alien: shading and line (landscape 1536×1024)
 
-- **Attach:** the slime look you picked. Same chat.
-- **Judge:** players must see at a glance which element a slime carries. Is the colour alone enough (top row), or does the small shape help (bottom row)? Brown and red-orange are close for some players, and the pale Air one stands on light ground.
-- **Save as:** `ch1-slime-elements.png` in `ArtSource/_raw/`
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown you just fixed. Paste it in the alien's chat.
+- **Judge:** beside the knight, does it look drawn by the same hand?
+- **Save as:** `ch1-alien-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Using the slime design I picked from the attached image [say which: for example, the top right one],
-make a colour chart: 2 rows of 6, the same medium-sized slime in every cell, the same size and the same
-pose, with clear space between cells.
+Keep all four designs exactly the same: heads, eyes, expressions, poses, clothes, and the colours of
+skin and clothes. Change only the finish, to match the attached knight.
 
-The columns, from left to right:
-1. PLAIN: dull warm grey (#9A9B8C), shade #74756A.
-2. FIRE: red-orange (#FF4A1C), shade #9E1B0F, pale yellow highlight (#FFF1B0).
-3. ICE: sky blue (#59BFFF), shade #1F6FA8, white-blue highlight (#E8FBFF).
-4. EARTH: ochre brown (#8C6B40), shade #4A3320, sand highlight (#E3C99A).
-5. AIR: pale mint-white (#D9F2FF), shade #5FA3A0, white highlight.
-6. GROWING: the plain grey slime in the middle of swelling up, stretched and startled, lit purple from
-   inside: purple (#9A2FC4) with shade #6F1F90 and a wide, crisp band of light purple (#DE9CF2) painted
-   just inside the outline. The band is a flat shape with a hard edge: no blur, no halo, no light outside
-   the outline.
+Shading: every area of skin and clothing gets exactly one hard-edged shadow tone, about 25% darker, as
+if lit from directly above: along the bottom of the head, under the brow, on the chest under the chin,
+under the arms and the fist, and on the lower half of the boots. Add one small highlight on the top of
+the head.
 
-Top row: colour alone. The slimes differ only in colour.
-Bottom row: the same six, and the four element ones each carry one small extra shape growing out of the
-body: fire has a little tuft of flame on top; ice has a crust of three or four sharp ice shards on its
-back; earth has a few chunky pebbles stuck in its sides; air has one curling wisp of wind rising from its
-head. The plain one and the growing one have nothing extra.
-
-Style: match the attached image exactly: same outline weight and colour, same flat colours with one
-hard-edged shadow tone, light from directly above, no gradients, no texture, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, nothing cropped, no text, no
-labels, no watermark, no border.
+Outline: the line around the whole figure becomes about half as thick again; the lines inside stay as
+they are. Crown: the gold of the attached crown, not lemon yellow. No gradients, no texture, no glow, no
+ground shadow.
 ```
 
-### 68. Slime family: three sizes, bigger or buffer (landscape 1536×1024)
+### 82. Fix the slime sizes: real shoulders (landscape 1536×1024)
 
-- **Attach:** (1) the slime look you picked; (2) SF1, `ArtSource/_style/AI/_raw/sf1.png` (the knight, for scale). Same chat.
-- **Judge:** small swarms, medium spits from a distance, large slams. Squint: can you tell the three apart as plain black shapes? Then choose a row: only bigger, or more and more muscular on the way to the champion's arms?
-- **Save as:** `ch1-slime-family.png` in `ArtSource/_raw/`
+- **Attach:** nothing. Paste it in the slimes' chat. Skip it if you pick the top row, "only bigger".
+- **Judge:** does the large one now look strong, or still only wide?
+- **Save as:** `ch1-slime-family-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-A size chart for one family of enemies, the slime design I picked from the first attached image, in two
-rows. In each row, on one ground line and evenly spaced from left to right, all facing three-quarters to
-the right: the knight from the second attached image, standing at rest, for scale; then a small slime,
-half the knight's height; a medium slime, exactly the knight's height; and a large slime, one and a half
-times the knight's height and twice as wide as he is.
+Keep everything the same: the whole top row, both knights, and every size, eye, mouth, colour and
+outline. Change only the bodies of the medium and the large slime in the bottom row, so that they look
+strong instead of wide. Now their sides swell into one broad shelf, like a cloud.
 
-Top row, ONLY BIGGER: they are three different shapes of the same creature. The small one is round and
-all eyes. The medium one is taller, with fat cheeks and a mouth made for spitting. The large one is wide
-and flat-bottomed, with a heavy brow.
-Bottom row, MORE AND MORE BUFF: the same three, and the bigger they are, the more muscular. The small one
-has no muscle at all. The medium one has two lumps where shoulders would be, and is proud of them. The
-large one has great round shoulders and a puffed-out chest. Still no arms and no legs.
-
-All six slimes are dull warm grey (#9A9B8C) with a darker grey shade (#74756A), so that only the shapes
-tell them apart. The outline has the same thickness on every slime and on the knight, whatever their
-size.
-
-Style: match the attached images exactly: warm near-black (#1A1917) outline, flat colours with one
-hard-edged shadow tone, light from directly above, no gradients, no texture, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
+Instead, give each of them two separate round shoulder muscles, high up beside the face, each drawn as
+its own ball with a short curved line inside and its own hard-edged shadow underneath. Below the
+shoulders the body narrows to a smaller base. The medium one's shoulders are small lumps that it is
+clearly proud of, and it gets the fat cheeks of the medium slime in the top row. The large one has great
+round shoulders and a puffed-out chest: two flat slabs with one short line between them. Both keep the
+little tail nub of the small one. Still no arms, no hands and no legs.
 ```
 
-### 69. The champion: pick one (landscape 1536×1024)
+### 83. Fix the knights, take A: four different helmets (landscape 1536×1024)
 
-- **Attach:** (1) the slime family line-up; (2) your own Balon's Sword, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`; (3) SF1 for scale. Use the slime chat.
-- **Judge:** it has to walk on those arms, balance on one to grab with the other, and swallow a knight. Can you picture all three? It never gets a name, so hold it beside the largest slime in the family line-up: is it plainly something else?
-- **Save as:** `ch1-champion.png` in `ArtSource/_raw/`
+- **Attach:** nothing. Paste it in the knights' chat, before take B.
+- **Judge:** squint until they are black shapes. All four wore the same helmet; are they four different people now?
+- **Save as:** `ch1-knights-a-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Design sheet for the first boss of a cartoon fantasy action game: the champion of the slimes from the
-first attached image. It is the same creature, grown to two and a half times the height of the knight
-in the third attached image, deep purple all over, with two enormous, muscular arms. It has
-no legs: it walks on its arms, with its fists on the ground. The curved green sword from the second
-attached image floats inside its body, clearly visible through it.
+Keep the bodies, heights, proportions, poses, outlines and finish exactly the same. Change only the
+helmets and the colours named here. Now all four wear the same round helmet with the same eye slit; as
+black shapes they must be four different people.
 
-The player is never told who it is, so its look alone must say that this is the boss. Even as a solid
-black shape, nobody could mistake it for one of the slimes in the first attached image.
+1. Ash: a squared, upright helmet with straight sides, a narrow straight eye slit, and a short,
+   perfectly trimmed flame-coloured crest standing up along the top.
+2. Quake: a wide round helmet like an upside-down cooking pot, its rim sticking out all the way round,
+   sitting crooked. Half a loaf of bread sticks out of his belt. His armour is mostly ochre brown
+   (#8C6B40), with sand (#E3C99A) only on small trims.
+3. Frost: a smooth rounded helmet with no slit, but two round eye openings like a pair of spectacles, and
+   a small crest of clear ice points on top. Her armour is mostly sky blue (#59BFFF), with pale steel and
+   white only on trims; keep the fur collar.
+4. Gust: a sleek helmet with a small wing on each side, swept back and sticking out past the helmet; keep
+   the scarf and the pale mint.
 
-Show three different designs of it side by side, with clear empty space between them, all facing
-three-quarters to the right, and one small knight at the far left for scale:
-1. The gorilla: a heavy round body slung low between two gigantic arms, knuckles planted wide, a big
-   smug grin.
-2. The hand-walker: a smaller, rounder body held high in the air between two long, powerful arms, as
-   if strolling along on its hands, very pleased with itself.
-3. The showman: a broad chest of a body that narrows to nothing at the bottom, balanced on one fist,
-   the other arm raised and flexing for an audience.
-In all three the mouth is wide enough to swallow the knight whole. It is funny first and dangerous
-second: no fangs, no claws, no gore, no clothes.
-
-Colours: the body is deep purple (#6F1F90) with a darker shade (#4C1266), and a crisp, wide band of
-light purple (#DE9CF2) painted just inside the outline, as if lit from within. The band is a flat shape
-with a hard edge: no blur, no halo, no light outside the outline. Around the sword the body is a lighter
-purple (#B05BD2), as if the belly were see-through, so the sword is easy to see. There is room in that
-belly for the whole knight.
-
-Style: match the attached slimes exactly: warm near-black (#1A1917) outline of the same thickness as
-the knight's, flat colours with one hard-edged shadow tone, light from directly above, no gradients,
-no texture, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
-```
-
----
-
-## Chapter 1: the crown and the alien
-
-*One chat. The crown first: the alien holds it.*
-
-### 70. The king's crown: pick one (landscape 1536×1024)
-
-- **Attach:** SF1, `ArtSource/_style/AI/_raw/sf1.png`. New chat; keep it for the alien.
-- **Judge:** this one object is what the whole game chases. Would you know it from across the room, on a king's head and in an alien's fist?
-- **Save as:** `ch1-crown.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Design sheet for the most important object in a cartoon fantasy action game: the king's crown. Show
-four different crown designs in a 2x2 grid with clear empty space between the four. In each quarter
-draw the same crown twice: on the left standing upright, seen from slightly above; on the right
-tipped on its side so its points face to the right, like the mouth of a blaster, because someone in
-the story holds it by the rim and points it at things.
-
-1. Top left, the classic: a chunky gold band, five short, fat points with a ball on each, one big
-   round red gem at the front.
-2. Top right, the grand one: a tall gold crown with two arches crossing over a puffy red velvet cap
-   and a ball at the very top.
-3. Bottom left, the battered one: a plain gold crown, a little too big and slightly bent, one point
-   dented, one small green gem.
-4. Bottom right, the simple one: a very thick, very plain gold ring with three huge rounded points
-   and no gems at all, readable at any size.
-
-Each is cheerful, chunky and slightly too large to be dignified. No crosses, no symbols, no writing.
-
-Style: an object in a 2D side-scrolling action game, drawn exactly like the character in the
-attached image. Bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette
-and half that inside; flat, saturated fills, each with exactly one hard-edged shadow tone about 25%
-darker and at most one small highlight; light from directly above. Gold is #F8BE2A with a shade of
-#C98A14. No gradients, no texture, no glow, no sparkles, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, nothing cropped, no text, no
-labels, no watermark, no border.
-```
-
-### 71. The alien soldier: pick one (landscape 1536×1024)
-
-- **Attach:** (1) the crown you picked; (2) SF1, `ArtSource/_style/AI/_raw/sf1.png` (the knight, for scale). Same chat as the crown.
-- **Judge:** it is nobody special, one of an army, and it has no idea what it is holding. This one sets the look of every alien in the game. Which would still be funny when there are twenty of them?
-- **Save as:** `ch1-alien.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Design sheet for a small alien foot soldier in a cartoon fantasy action game. It is an ordinary
-recruit in a big army, a little shorter than the knight in the second attached image, and not very
-good at its job. It has stolen a king's crown without knowing what it is, and holds it by the rim
-with both hands, the points facing forward, like a blaster. It never wears it.
-
-Show four different designs of this soldier in a 2x2 grid with clear empty space between the four, all in the
-same pose: facing three-quarters to the right, aiming the crown from the first attached image, with
-the face of someone who has just found out that it goes off.
-1. Top left, the little spaceman: a round glass helmet nearly as big as its body, a simple round face
-   inside, stubby limbs, and a padded uniform one size too large.
-2. Top right, the eye: one enormous eye that is almost the whole head, with a heavy eyelid that shows
-   every feeling, on a tiny body with two little arms and two little legs.
-3. Bottom left, the bug: round goggle eyes, two antennae, a hard curved shell for a back and two pairs
-   of arms, the spare pair gripping each other nervously.
-4. Bottom right, the classic: a huge smooth egg-shaped head, two enormous shiny black eyes, a tiny mouth
-   and a thin little body.
-
-They are silly and likeable, never creepy. The skin is lime green or bubblegum pink, whichever suits
-the design: never purple, orange, blue or brown. The uniform is plain off-white and dark teal, the kind
-hundreds of soldiers would wear. No symbols, no emblems, no writing, and no weapon except the crown.
-
-Style: match the second attached image exactly: the same big-head proportions, the same bold warm
-near-black (#1A1917) outlines, the same flat colours with one hard-edged shadow tone, light from
-directly above, no gradients, no texture, no glow, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
+No bands that form a cross on any helmet. Nothing on a head is taller than a quarter of the helmet. No
+weapons, no emblems, no purple.
 ```
 
 ---
@@ -299,49 +161,6 @@ margin, no text, no labels, no watermark, no border.
 ## Ash, Quake, Frost and Gust
 
 *One chat, and nothing to wait for. Run both takes, then choose between them or mix them.*
-
-### 72. The four knights, take A: closed helmets (landscape 1536×1024)
-
-- **Attach:** SF1, `ArtSource/_style/AI/_raw/sf1.png`. New chat; keep it for take B.
-- **Judge:** cover the colours with your hand. Are they still four different people?
-- **Save as:** `ch1-knights-a.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game: four young knights of the same squad, standing
-in a row on one ground line, evenly spaced, all facing three-quarters to the right. They share
-exactly the same body as the knight in the attached image: the same height, the same huge head about
-two-thirds of the total height, the same short round body, big round hands, short stubby legs and
-small boots. Their faces are hidden: each wears a closed helmet, so they are told apart by the shape
-of the helmet, the armour, the colour and the way they stand.
-
-1. ASH, the fire knight: serious, disciplined, all honour and duty. Spotless polished armour in dark
-   steel and deep red-orange (#FF4A1C). A squared, upright helmet with a narrow straight eye slit and
-   a short, perfectly trimmed crest the colour of flame. A short cape that hangs dead straight. He
-   stands at attention, chin up.
-2. QUAKE, the earth knight: the comedian, always thinking about something else. Thick, dented,
-   mismatched armour in ochre brown (#8C6B40) and sand (#E3C99A). A wide round helmet like an
-   upside-down cooking pot, sitting slightly crooked. Half a loaf of bread sticks out of his belt. He
-   leans back, looking the wrong way.
-3. FROST, the ice knight, a young woman: clever, careful, slow to commit. Neat, close-fitting armour
-   in pale steel, white and sky blue (#59BFFF), with a thick white fur collar. A smooth, rounded
-   helmet whose two round eye openings look like a pair of spectacles, and a small crest of clear ice
-   points. One hand is on her chin: she is still working it out.
-4. GUST, the air knight: strong-willed, impulsive, brave. The lightest armour of the four, in pale
-   mint-white (#D9F2FF) and teal (#5FA3A0). A sleek helmet with small wings swept back, and a long
-   scarf streaming out behind him. He is already leaning into a run.
-
-Rules for all four: no weapons and no shields, because the game draws those separately. Nothing on
-the head is taller than a quarter of the helmet. No crosses, emblems, symbols or writing. No purple
-anywhere.
-
-Style: match the attached image exactly: the same bold warm near-black (#1A1917) outlines, the same
-flat colours with one hard-edged shadow tone, light from directly above, no gradients, no texture,
-no glow, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no names, no labels, no watermark, no border.
-```
 
 ### 73. The four knights, take B: faces showing (landscape 1536×1024)
 
@@ -380,80 +199,6 @@ margin, no text, no names, no labels, no watermark, no border.
 ## Chapter 1: the places
 
 *After the slimes, because they are in every picture. The village and the pit share a chat.*
-
-### 74. The village (landscape 1536×1024)
-
-- **Attach:** (1) SF3b, `ArtSource/_style/AI/_raw/sf3b.png` (the world); (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/_raw/tavern-frame-c.png` (the crispness); (3) the slime family line-up. New chat; keep it for the pit.
-- **Judge:** turn it greyscale. Can you find every shadow at a glance? Would you feel bad if a slime ate one of these houses?
-- **Save as:** `ch1-village.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-A mock gameplay screenshot from a side-on 2.5D co-op action game. The camera looks at the scene from
-the side and slightly above.
-
-The place: a small, well-loved farming village on the edge of a fantasy kingdom, on a bright morning.
-A broad, flat, walkable road runs across the whole lower half of the image, from the left edge to the
-right edge: light, even, low-contrast golden dirt with a little bright grass, no dark patches and no
-shadows painted on it. Behind the road stand four crooked storybook cottages with fat straw roofs and
-round doors, a wooden shed, a hay cart, a market stall with a striped awning and a low fence, each a
-separate, chunky shape with space around it, so that any one of them could be taken away and leave a
-gap. A round stone well with a little roof stands at the back edge of the road, in the middle. Behind
-the village, the hills, the round trees and the purple and teal mountains of the first attached image.
-
-The action: the knight in blue from the first attached image swings his sword at three small grey
-slimes from the third attached image, while one medium red-orange slime watches from the right. Every
-character casts a crisp, hard-edged dark shadow directly beneath it; those shadows are the darkest
-shapes on the road.
-
-Outlines: only the characters, the hay cart and the well carry the bold warm near-black (#1A1917)
-outline. The cottages, the shed, the stall, the fence, the trees and the hills have no black outlines.
-
-Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Distant
-layers are simpler and cooler (vivid purples, teals and blues), near layers warmer (greens and
-golds). Crisp and clear like the second attached image: no fog, haze, mist, bloom, glow halos or soft
-light overlay anywhere. Hand-painted but clearly stylised, never realistic: no photographic detail,
-no fine textures, no realistic leaves, grass blades, straw or wood grain.
-
-Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
-```
-
-### 75. Inside the big slime (landscape 1536×1024)
-
-- **Attach:** (1) tavern frame C (the chest and the crispness); (2) the champion you picked (the purple); (3) the knights you picked. New chat.
-- **Judge:** is it calm? Can you read the chest and the gear at once? It should feel cosy and slightly disgusting, and never like a stomach.
-- **Save as:** `ch1-inside-slime.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-A mock gameplay screenshot from a side-on 2.5D co-op action game. The camera looks at the scene from
-the side.
-
-The place: the inside of an enormous, friendly slime, used as a quiet rest room between fights. One
-big, round, hollow space of clear purple jelly, like the inside of a giant sweet held up to the sun:
-light lilac in the middle, where the players are, and deeper purple toward the rounded walls. A few
-large, lazy bubbles rise through it. Daylight from outside comes faintly through the walls. The
-bottom is a soft, pale lilac swell. At the far right the jelly narrows into a round, puckered way out.
-
-Everything floats, tilted at lazy angles, with clear space around each thing: the wooden treasure
-chest from the first attached image, half open; a small wooden shop stall with a striped awning and
-nobody in it; a plain sword, a plain shield, a pair of leather boots and a round red potion bottle;
-one wooden bucket. Two of the knights from the third attached image swim between them like divers, one
-doing a neat breaststroke, the other upside down and enjoying it.
-
-It is calm, cosy and funny. No organs, veins, bones, teeth, drips, gore or anything medical.
-
-Outlines: only the knights, the chest, the stall and the floating gear carry the bold warm near-black
-(#1A1917) outline. The jelly, the bubbles and the walls have no black outlines.
-
-Environment style: a whimsical storybook interior painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour, built from a
-few large, flat bands of purple. Crisp and clear: no fog, haze, mist, bloom, glow halos or soft light
-overlay anywhere. Never realistic: no photographic detail, no fine textures.
-
-Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
-```
 
 ### 76. The pit (landscape 1536×1024)
 

@@ -17,6 +17,13 @@ INBOX = 'ArtSource/_raw'
 # the briefs, and step numbers are never reused.
 STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
 PHASES = [
+    ('Four small fixes', 'Each one is an edit: go back to the chat that made the picture and paste it. Save under the new '
+     'name, so the first version stays.', 80, [
+        (STYLE, 'Fix the crown', RAW.format('_style', 'ch1-crown-2.png')),
+        (STYLE, 'Fix the alien', RAW.format('_style', 'ch1-alien-2.png')),
+        (STYLE, 'Fix the slime sizes', RAW.format('_style', 'ch1-slime-family-2.png')),
+        (STYLE, 'Fix the knights', RAW.format('_style', 'ch1-knights-a-2.png')),
+    ]),
     ('Chapter 1: the slimes and the champion', 'Pictures to pick from, before any real game art. One chat for '
      'these four; each one attaches your pick from the one before.', 66, [
         (STYLE, 'Slime looks', RAW.format('_style', 'ch1-slime-looks.png')),

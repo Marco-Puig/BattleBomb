@@ -57,7 +57,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 1. **Each Round 1 picture:** `--sort`, review it against the bible and its "Judge" line (a weak one goes back
    as an edit), and write Michael's pick in `ArtSource/_style/chapter-1.md`: git ignores the pictures.
 2. **Round 2, as each look is picked:** the sheets the game uses, in HANDOFF-M10's order, attaching the
-   winner. `ENEMY_ART_BRIEF.md` says what each enemy must do. Steps go on from 80.
+   winner. `ENEMY_ART_BRIEF.md` says what each enemy must do. Steps go on from 84.
 3. **The swords (steps 78–79) are real art:** snap-alpha, cut, manifest rows. Balon's Sword leans, so it
    needs its own `WEAPONS` line in `cut_sheets.py`.
 4. **Pets, when Michael is ready:** a few options, each with a style reference. The terrier gets `__ai_v2`.

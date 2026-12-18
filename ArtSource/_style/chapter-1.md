@@ -465,3 +465,94 @@ above, no gradients, no texture, no glow, no ground shadow.
 Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
 margin, no text, no labels, no watermark, no border.
 ```
+
+## Fix the crown: close its underside (landscape 1536×1024)
+
+**Attach:** nothing. Paste it in the crown's chat.
+**Judge:** the front view showed the hole underneath and the back points at once, which can't both be true, and
+it would show on the king's head.
+
+```
+Keep everything the same. Change only the crown on the left: close its underside. The bottom of the
+band is one smooth curved edge with no opening visible beneath it, because we look at it from slightly
+above. The crown on the right stays exactly as it is.
+```
+
+## Fix the alien: shading and line (landscape 1536×1024)
+
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown you just fixed. Paste
+it in the alien's chat.
+**Judge:** beside the knight, does it look drawn by the same hand?
+
+```
+Keep all four designs exactly the same: heads, eyes, expressions, poses, clothes, and the colours of
+skin and clothes. Change only the finish, to match the attached knight.
+
+Shading: every area of skin and clothing gets exactly one hard-edged shadow tone, about 25% darker, as
+if lit from directly above: along the bottom of the head, under the brow, on the chest under the chin,
+under the arms and the fist, and on the lower half of the boots. Add one small highlight on the top of
+the head.
+
+Outline: the line around the whole figure becomes about half as thick again; the lines inside stay as
+they are. Crown: the gold of the attached crown, not lemon yellow. No gradients, no texture, no glow, no
+ground shadow.
+```
+
+## Fix the slime sizes: real shoulders (landscape 1536×1024)
+
+**Attach:** nothing. Paste it in the slimes' chat. Skip it if you pick the top row, "only bigger".
+**Judge:** does the large one now look strong, or still only wide?
+
+```
+Keep everything the same: the whole top row, both knights, and every size, eye, mouth, colour and
+outline. Change only the bodies of the medium and the large slime in the bottom row, so that they look
+strong instead of wide. Now their sides swell into one broad shelf, like a cloud.
+
+Instead, give each of them two separate round shoulder muscles, high up beside the face, each drawn as
+its own ball with a short curved line inside and its own hard-edged shadow underneath. Below the
+shoulders the body narrows to a smaller base. The medium one's shoulders are small lumps that it is
+clearly proud of, and it gets the fat cheeks of the medium slime in the top row. The large one has great
+round shoulders and a puffed-out chest: two flat slabs with one short line between them. Both keep the
+little tail nub of the small one. Still no arms, no hands and no legs.
+```
+
+## Fix the knights, take A: four different helmets (landscape 1536×1024)
+
+**Attach:** nothing. Paste it in the knights' chat, before take B.
+**Judge:** squint until they are black shapes. All four wore the same helmet; are they four different people now?
+
+```
+Keep the bodies, heights, proportions, poses, outlines and finish exactly the same. Change only the
+helmets and the colours named here. Now all four wear the same round helmet with the same eye slit; as
+black shapes they must be four different people.
+
+1. Ash: a squared, upright helmet with straight sides, a narrow straight eye slit, and a short,
+   perfectly trimmed flame-coloured crest standing up along the top.
+2. Quake: a wide round helmet like an upside-down cooking pot, its rim sticking out all the way round,
+   sitting crooked. Half a loaf of bread sticks out of his belt. His armour is mostly ochre brown
+   (#8C6B40), with sand (#E3C99A) only on small trims.
+3. Frost: a smooth rounded helmet with no slit, but two round eye openings like a pair of spectacles, and
+   a small crest of clear ice points on top. Her armour is mostly sky blue (#59BFFF), with pale steel and
+   white only on trims; keep the fur collar.
+4. Gust: a sleek helmet with a small wing on each side, swept back and sticking out past the helmet; keep
+   the scarf and the pale mint.
+
+No bands that form a cross on any helmet. Nothing on a head is taller than a quarter of the helmet. No
+weapons, no emblems, no purple.
+```
+
+## Measured on the Round 1 pictures, for the sheets the game uses
+
+Colour distances are CIEDE2000; under about 10, two colours are easy to mix up at a glance.
+- **Line:** ChatGPT ignores "the same thickness as the knight's": the champion's is 2.4 times the knight's
+  beside it, the slimes' 1.6 to 1.8. So every sheet says how thick its line is for its own size. The four
+  knights' line and the alien's are thinner than the approved knight's (about 1/51 and 1/54 of the height, to 1/40).
+- **Slime sizes as drawn,** against the knight's height: small 0.57, medium 1.15, large 1.6 to 1.7.
+- **Elements:** by colour alone, Fire and Earth are 7 apart for a red-blind player. Earth's pebbles leave its
+  outline 99% the same as the plain slime's, so on the marker sheet they stick out past the body.
+- **Champion, at 2.5 to 3 knights tall:** the gorilla's belly holds a knight of 109 to 131% size, the
+  hand-walker's 62 to 75%, the showman's 80 to 96%. Only the showman's weight sits over one fist. The
+  gorilla's outline is 80% the same as the large slime's.
+- **Knights, take A:** the four helmets' outlines are 96 to 98% the same. Quake's sand armour is 6 from the
+  village road; Frost's and Gust's main colours are 10 apart.
+- **Crown:** gold `#FEC522`, shades `#E9A20D` and `#CF8A09`; gem `#11800F`.

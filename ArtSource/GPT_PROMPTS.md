@@ -5,15 +5,15 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**16 left to make. Next: step 80, Fix the crown: close its underside (landscape 1536×1024).**
+**13 left to make. Next: step 80, Fix the crown: close its underside (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
-**Four small fixes**
+**New aliens, and three small fixes**
 
 -   80. Fix the crown: close its underside (landscape 1536×1024)
--   81. Fix the alien: shading and line (landscape 1536×1024)
+-   81. Aliens again: four different creatures (landscape 1536×1024)
 -   82. Fix the slime sizes: real shoulders (landscape 1536×1024)
 -   83. Fix the knights, take A: four different helmets (landscape 1536×1024)
 
@@ -38,15 +38,15 @@ ticked ✓ once its file is there, and its prompt leaves this list. Progress as 
 
 - ✓ 74. The village (landscape 1536×1024)
 - ✓ 75. Inside the big slime (landscape 1536×1024)
--   76. The pit (landscape 1536×1024)
+- ✓ 76. The pit (landscape 1536×1024)
 
 **The prelude: the king**
 
--   77. The king and his butler (landscape 1536×1024)
+- ✓ 77. The king and his butler (landscape 1536×1024)
 
 **Your own swords, redrawn**
 
--   78. Balon's Sword (portrait 1024×1536)
+- ✓ 78. Balon's Sword (portrait 1024×1536)
 -   79. The gear you can't have (landscape 1536×1024)
 
 **Temporary music (on hold until the story is finished)**
@@ -71,9 +71,9 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## Four small fixes
+## New aliens, and three small fixes
 
-*Each one is an edit: go back to the chat that made the picture and paste it. Save under the new name, so the first version stays.*
+*The fixes are edits: go back to the chat that made the picture and paste them. Save under the new name, so the first version stays.*
 
 ### 80. Fix the crown: close its underside (landscape 1536×1024)
 
@@ -88,25 +88,42 @@ band is one smooth curved edge with no opening visible beneath it, because we lo
 above. The crown on the right stays exactly as it is.
 ```
 
-### 81. Fix the alien: shading and line (landscape 1536×1024)
+### 81. Aliens again: four different creatures (landscape 1536×1024)
 
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown you just fixed. Paste it in the alien's chat.
-- **Judge:** beside the knight, does it look drawn by the same hand?
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown.png`. Start a new chat, and don't attach the first aliens.
+- **Judge:** the first try drew one angry face four times. Which of these would you be sorry to hit, and still want to?
 - **Save as:** `ch1-alien-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Keep all four designs exactly the same: heads, eyes, expressions, poses, clothes, and the colours of
-skin and clothes. Change only the finish, to match the attached knight.
+Character line-up for a cartoon fantasy action game, drawn in exactly the style of the knight in the
+first attached image. Four completely different kinds of small alien foot soldier stand side by side on
+one line, with clear empty space between them. They are four rival ideas for one character, so nothing
+repeats: each has its own body shape, head, eyes and colour, and as solid black shapes nobody could mix
+them up. Each is a little shorter than the knight.
 
-Shading: every area of skin and clothing gets exactly one hard-edged shadow tone, about 25% darker, as
-if lit from directly above: along the bottom of the head, under the brow, on the chest under the chin,
-under the arms and the fist, and on the lower half of the boots. Add one small highlight on the top of
-the head.
+They are ordinary recruits: harmless, confused and slightly out of their depth. Wide eyes and open,
+silly faces. Nobody frowns, glares, sneers or shows gritted teeth.
 
-Outline: the line around the whole figure becomes about half as thick again; the lines inside stay as
-they are. Crown: the gold of the attached crown, not lemon yellow. No gradients, no texture, no glow, no
-ground shadow.
+1. The spaceman: short and round, in a padded off-white suit that is far too big, sleeves hanging over
+   its hands, inside a huge round glass helmet. Behind the glass, a simple lime green face with two
+   small worried dots for eyes.
+2. The eyeball: one giant round eye is its whole head and body, with a sleepy eyelid, on two long thin
+   legs and two thin arms. Lime green, with a tiny dark teal soldier's cap on top.
+3. The snail: a soft bubblegum pink body that slides along on one foot, two eyes on long stalks looking
+   in different directions, and a dented dark teal metal bucket worn as its shell.
+4. The beanpole: very tall head, thin as a candle, on a tiny body; two big shiny black eyes set far
+   apart, a small round open mouth, lime green skin, and a short off-white tunic tied with rope.
+
+The first one holds the golden crown from the second attached image by its rim, with both hands, points
+forward, and looks into it to see what it does. The others have empty hands. Nobody wears the crown.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's; flat colours, each
+with exactly one hard-edged shadow tone, light from directly above; no gradients, no texture, no glow, no
+ground shadow. No purple, orange, blue or brown on any alien. No symbols, no writing.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
+margin, no text, no labels, no watermark, no border.
 ```
 
 ### 82. Fix the slime sizes: real shoulders (landscape 1536×1024)
@@ -196,120 +213,9 @@ margin, no text, no names, no labels, no watermark, no border.
 
 ---
 
-## Chapter 1: the places
-
-*After the slimes, because they are in every picture. The village and the pit share a chat.*
-
-### 76. The pit (landscape 1536×1024)
-
-- **Attach:** (1) the village frame; (2) the slime family line-up. Same chat as the village.
-- **Judge:** turn it greyscale. The crowd must never be mistaken for enemies in the fight.
-- **Save as:** `ch1-pit.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-A mock gameplay screenshot from a side-on 2.5D co-op action game, in the same world as the first
-attached image. The camera looks at the scene from the side and slightly above.
-
-The place: a home-made fighting pit in a grassy hollow, built by slimes who had seen an arena once,
-from far away. A broad, flat floor of light, even, low-contrast golden sand runs across the whole
-lower half of the image, with no dark patches and no shadows painted on it. Behind it runs a tall,
-wobbly fence of sticks and branches tied together with rope, no two the same height, with one big,
-badly made stick gate at the right. Behind the fence, on lopsided wooden benches, sits a packed crowd
-of slimes from the second attached image, small and medium, in grey and a few soft colours, all
-booing and waving little stick flags with nothing written on them. Beyond them, the hills and
-trees of the first attached image.
-
-The action: the knight in blue stands alone in the middle of the sand, sword up, facing one large,
-red-orange slime and two small grey ones. Every fighter casts a crisp, hard-edged dark shadow directly
-beneath it; those shadows are the darkest shapes on the sand.
-
-The fighters on the sand are the only things in the picture with the bold warm near-black (#1A1917)
-outline and full-strength colour. The crowd is painted like the scenery: no black outlines, simpler
-shapes and softer, paler colour, so that nobody could mistake it for the fight.
-
-Environment style: match the first attached image exactly: a whimsical storybook world with
-simplified, rounded shapes, clean painted edges and rich, clear colour. No fog, haze, mist, bloom,
-glow halos or soft light overlay anywhere; no photographic detail, no fine textures.
-
-Output: a single image, landscape 1536x1024, no UI, no text, no watermark, no border.
-```
-
----
-
-## The prelude: the king
-
-*After the crown.*
-
-### 77. The king and his butler (landscape 1536×1024)
-
-- **Attach:** (1) the crown you picked; (2) SF1 for scale and style; (3) tavern frame C. New chat.
-- **Judge:** do you laugh at the jump from the first king to the second? Is he plainly the same man?
-- **Save as:** `ch1-king.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game, three figures on one ground line with clear
-empty space between them, all facing three-quarters to the right:
-
-1. THE KING, DRESSED: an old, slow, kindly king, exactly the same height and proportions as the knight
-   in the second attached image. A heavy red robe trimmed with white fur that trails on the floor and
-   hides his whole body, a long white beard, sleepy eyes under big white eyebrows, the crown from the
-   first attached image on his head. He leans on a walking stick.
-2. THE SAME KING, READY TO FIGHT: the robe is off, and he turns out to be gigantic, twice the height
-   of the first one, with a colossal chest, enormous arms and tiny legs, standing like a champion
-   wrestler. The same face, the same long white beard, the same sleepy eyes, now with one eyebrow
-   raised. He wears knee-length red royal shorts with a gold belt, and his boots. No crown: without
-   looking, he holds it out to the side for somebody to take, the way a man says "hold this".
-3. THE BUTLER: the same height as the knight, thin and stiff, in a neat dark green coat and white
-   gloves, hair combed flat, eyebrows up, both hands out to catch the crown and already sure that this
-   will go badly.
-
-They are funny and friendly. No weapons, no symbols, no emblems, no writing.
-
-Style: match the characters in the attached images exactly: bold warm near-black (#1A1917) outlines
-of the same thickness on all three, flat colours with one hard-edged shadow tone, light from directly
-above, no gradients, no texture, no glow, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
-```
-
----
-
 ## Your own swords, redrawn
 
 *One chat, and nothing to wait for.*
-
-### 78. Balon's Sword (portrait 1024×1536)
-
-- **Attach:** (1) your original, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`; (2) the approved sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png` (line and finish). New chat; keep it for the next step.
-- **Save as:** `balons-sword.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/weapons/brief.md`
-
-```
-Redraw the curved sword in the first attached image as new game art, in the style of the sword in the
-second attached image. Keep its design exactly: the long blade that sweeps up and curls over to the
-right at the tip, lime green along one side and a deeper green stripe along the other, the stripe
-ending in a small notch near the tip; the short green crossguard that hooks round into a curl on the
-left; the brown grip with darker bands; the fin-shaped pommel in both greens. Only the drawing changes:
-the wobbly marker line becomes a smooth, confident one, and the shapes become a little chunkier.
-
-Turn it so that the grip stands perfectly vertical at the bottom and the blade rises from it. The grip
-is straight and even, about a tenth as wide as the whole sword is long, and nothing covers it. It is
-the special reward for beating a boss, so it should look like a treasure by its shape alone: no glow,
-no sparkles, no gems, no engraving.
-
-Colours: lime (#CCDB44) with one darker lime shade (#A3B02C); green (#00B77C) with one darker green
-shade (#008A5E); grip brown (#A87D00) with one darker shade (#7A5A00).
-Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that
-inside, the same weight as the second attached image; flat, saturated fills, each with exactly one
-hard-edged shadow tone and at most one small highlight. No gradients, no texture, no ground shadow, no
-writing.
-
-Output: a single image, portrait 1024x1536, transparent background, the whole sword inside the frame
-with a clear margin, nothing cropped, no text, no watermark, no border.
-```
 
 ### 79. The gear you can't have (landscape 1536×1024)
 

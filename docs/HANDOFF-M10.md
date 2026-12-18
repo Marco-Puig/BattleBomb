@@ -2,7 +2,7 @@
 
 The order of work for `docs/world/CHAPTER_1.md` and `docs/world/PRELUDE_NOTES.md`; what the enemies
 need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Kept by the orchestrator; deleted when M10 closes.
-**Started 2026-12-18, on Michael's go.** Step 1 is in; the Builder is on step 2.
+**Started 2026-12-18, on Michael's go.** Step 1 and half of step 2 (2a) are in.
 
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
@@ -108,7 +108,7 @@ so an elite's item or a swallowed knight fits between. In the order the Builder 
 | The crown projected on the wreck *(Proposed)* | Keep: it says what the aliens want without a word | Step 4 |
 | The ticket booth after the pit *(Proposed)* | Keep: Stage 2 has to end in a checkpoint room anyway | Step 7 |
 | The wall of buffed slimes that covers the alien's escape *(Proposed)* | Keep: it stops a fast player catching the alien | Step 8 |
-| The robe, the poster, the shopkeeper in the slime, the crowd changing sides, elites with their item inside *(Proposed)* | Cheap extras. Decide when there is art to look at | Step 7 on |
+| The robe, the poster, the shopkeeper in the slime, the crowd changing sides *(Proposed)* | Cheap extras. Decide when there is art to look at | Step 7 on |
 | Does the champion have no element? *(Proposed: none)* | No element: with one, it would shrug off half of one knight's magic | Step 8 |
 
 ---

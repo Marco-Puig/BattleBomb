@@ -243,3 +243,10 @@ champion is called Balon.*
 
 > Slimes can split and merge. No, it wont have a lable. I don't think we will ever know the
 > champions name, he will just be visually different.
+
+## Chapter 1 — ninth answers (2026-12-18, Michael, on the first pictures)
+
+> I like a lot of it except the aliens, I think we will need to redo those. Also I feel like the
+> slimes should be very slightly transparent. They don't need to clearly have an item inside of
+> them for the item to drop, it's still a random chance, sometimes you will see an item in them
+> and then it is guarunteed. The champion slime will not have a visible item in him.

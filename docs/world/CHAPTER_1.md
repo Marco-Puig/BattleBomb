@@ -67,6 +67,8 @@ the matchup. *(Proposed:)* a slime with no element keeps the plain gray of the t
 | **Medium** | Ranged | Stops, swells, and spits across the lanes |
 | **Large** | Brute | Slow slam you jump or sidestep. Splits into two mediums when beaten |
 
+- **Slimes are very slightly transparent, and any of them may drop an item by chance** *(Yours)*.
+  Sometimes one has an item visibly inside it, and then the drop is guaranteed (D22's elites).
 - **Slimes split and merge** *(Yours)*. *(The numbers are proposed:)* a large splits into two
   mediums, and a medium into two smalls. Small ones left alone long enough merge into a medium. So
   the player learns to finish what they start and to thin the swarm first.
@@ -83,8 +85,6 @@ the matchup. *(Proposed:)* a slime with no element keeps the plain gray of the t
   enemies. The design so far has a region author two or three enemy skins around its own element
   (GAME_DESIGN §6), so all four elements in one chapter is wider than that plan. It is yours to
   set; it is noted here for the orchestrator.
-- **Elites** are any size, and the item they will drop is floating inside them in its quality
-  colour (D22: an elite visibly wears its drop).
 
 Two slimes sit outside the tiers:
 
@@ -175,7 +175,7 @@ happened yet.
 apart is how it looks *(Yours)*. The road home. Coming up it the other way,
 late for its own fight, is the champion: a deep purple slime *(proposed, see below)* walking on
 two enormous
-arms, with a sword floating inside it. It sees the flattened pit. It sees the knights. The crowd,
+arms, with no item visible inside it *(Yours)*. It sees the flattened pit. It sees the knights. The crowd,
 which was leaving, pours back and forms a ring around them on the open road. *(The ring is
 proposed. It keeps your crowd in the boss fight without a second arena.)*
 

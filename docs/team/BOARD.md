@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | M10 step 2, one slime (`docs/HANDOFF-M10.md`) | — |
+| Builder | **paused** (Michael's usage limit, 2026-12-18) | M10 step 2b, the visible slimes; uncommitted work in the tree | "Go on" |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle | Next: file and cut what Michael makes, then write Round 2's sheets | His pictures and picks (GPT steps 66–79) |
+| Art | **paused** | Next: cut Balon's Sword; Round 2's sheets for what he picks | "Go on"; his picks; new aliens (GPT step 81) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -29,8 +29,8 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **Chapter 1's pictures:** he is making Round 1 (`ArtSource/GPT_PROMPTS.md`, steps 66–79), then picks. What
-   else is his to decide, and by when: `docs/HANDOFF-M10.md`.
+1. **Chapter 1's pictures:** pick the champion, the row of slime sizes and the row of elements; make what is left in
+   `ArtSource/GPT_PROMPTS.md`, new aliens included. What else is his to decide: `docs/HANDOFF-M10.md`.
 2. **One play session,** whenever it suits him; tell the Builder first. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?

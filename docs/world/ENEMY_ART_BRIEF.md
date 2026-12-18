@@ -57,10 +57,9 @@ on this page is measured against it.
   bible's shape language: a flame tuft, a crust of ice shards, a few embedded pebbles, a wisp.
   Earth brown and Fire red-orange are close for some players, and the Air slime is nearly white
   on a light floor.
-- **Show something inside it.** An elite carries the item it will drop, floating inside, in the
-  item's quality colour (D22). So the body is drawn in two layers, a back and a see-through
-  front, with room between them for another picture. The art style has no gradients, so
-  "see-through" is a flat lighter shape and a highlight, not a soft blend.
+- **Be very slightly transparent** *(Michael)*, which the game does to a solid drawing. Most slimes
+  show no item. Sometimes one has an item inside it, and that drop is guaranteed (D22), so the body is
+  two layers, a back and a front, with room between them.
 - **Have a face that can act.** At least: at rest, winding up, hurt. The wind-up is the
   telegraph the player dodges on, so it must be the clearest drawing of the three. The medium's
   wind-up is its cheeks swelling. The large's is rearing up before the slam.
@@ -114,8 +113,8 @@ The inside of it is a place, not a character. It belongs in an environment brief
 **What the design has to do.**
 - **Top the ladder.** It is what the slimes have been turning into all chapter. *Proposed:* it
   is purple with no element, so that no knight's magic is halved against the first boss.
-- **Show a knight inside it,** and *proposed* Balon's Sword too, for the whole fight. It needs
-  the same back and see-through front as the slime, with room for a whole hero.
+- **Show a swallowed knight inside it,** and never an item *(Michael)*. It needs the same back and
+  front as the slime, with room for a whole hero.
 - **Wear a small royal robe and tear it off** *(proposed)*, the way the king does in the
   prelude. The robe is a separate piece.
 - **Make every attack readable from its arms,** because the arms are also its legs:

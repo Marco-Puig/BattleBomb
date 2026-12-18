@@ -478,24 +478,41 @@ band is one smooth curved edge with no opening visible beneath it, because we lo
 above. The crown on the right stays exactly as it is.
 ```
 
-## Fix the alien: shading and line (landscape 1536×1024)
+## Aliens again: four different creatures (landscape 1536×1024)
 
-**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown you just fixed. Paste
-it in the alien's chat.
-**Judge:** beside the knight, does it look drawn by the same hand?
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown.png`.
+Start a new chat, and don't attach the first aliens.
+**Judge:** the first try drew one angry face four times. Which of these would you be sorry to hit, and still want to?
 
 ```
-Keep all four designs exactly the same: heads, eyes, expressions, poses, clothes, and the colours of
-skin and clothes. Change only the finish, to match the attached knight.
+Character line-up for a cartoon fantasy action game, drawn in exactly the style of the knight in the
+first attached image. Four completely different kinds of small alien foot soldier stand side by side on
+one line, with clear empty space between them. They are four rival ideas for one character, so nothing
+repeats: each has its own body shape, head, eyes and colour, and as solid black shapes nobody could mix
+them up. Each is a little shorter than the knight.
 
-Shading: every area of skin and clothing gets exactly one hard-edged shadow tone, about 25% darker, as
-if lit from directly above: along the bottom of the head, under the brow, on the chest under the chin,
-under the arms and the fist, and on the lower half of the boots. Add one small highlight on the top of
-the head.
+They are ordinary recruits: harmless, confused and slightly out of their depth. Wide eyes and open,
+silly faces. Nobody frowns, glares, sneers or shows gritted teeth.
 
-Outline: the line around the whole figure becomes about half as thick again; the lines inside stay as
-they are. Crown: the gold of the attached crown, not lemon yellow. No gradients, no texture, no glow, no
-ground shadow.
+1. The spaceman: short and round, in a padded off-white suit that is far too big, sleeves hanging over
+   its hands, inside a huge round glass helmet. Behind the glass, a simple lime green face with two
+   small worried dots for eyes.
+2. The eyeball: one giant round eye is its whole head and body, with a sleepy eyelid, on two long thin
+   legs and two thin arms. Lime green, with a tiny dark teal soldier's cap on top.
+3. The snail: a soft bubblegum pink body that slides along on one foot, two eyes on long stalks looking
+   in different directions, and a dented dark teal metal bucket worn as its shell.
+4. The beanpole: very tall head, thin as a candle, on a tiny body; two big shiny black eyes set far
+   apart, a small round open mouth, lime green skin, and a short off-white tunic tied with rope.
+
+The first one holds the golden crown from the second attached image by its rim, with both hands, points
+forward, and looks into it to see what it does. The others have empty hands. Nobody wears the crown.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's; flat colours, each
+with exactly one hard-edged shadow tone, light from directly above; no gradients, no texture, no glow, no
+ground shadow. No purple, orange, blue or brown on any alien. No symbols, no writing.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
+margin, no text, no labels, no watermark, no border.
 ```
 
 ## Fix the slime sizes: real shoulders (landscape 1536×1024)
@@ -540,6 +557,15 @@ black shapes they must be four different people.
 No bands that form a cross on any helmet. Nothing on a head is taller than a quarter of the helmet. No
 weapons, no emblems, no purple.
 ```
+
+## What Michael said about the first pictures (2026-12-18)
+
+- Likes "a lot of it". The aliens are to be redone. Picks still open: the champion, the row of sizes, the row of
+  elements.
+- **Slimes are "very slightly transparent".** Draw them solid; the game sets how see-through they are.
+- **Most slimes show no item,** and one may still drop by chance. Sometimes a slime has an item visibly inside it,
+  and then that drop is guaranteed.
+- **The champion has no item inside,** so his sheets leave out the sword the first picture shows.
 
 ## Measured on the Round 1 pictures, for the sheets the game uses
 

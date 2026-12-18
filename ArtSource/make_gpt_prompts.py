@@ -17,10 +17,10 @@ INBOX = 'ArtSource/_raw'
 # the briefs, and step numbers are never reused.
 STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
 PHASES = [
-    ('Four small fixes', 'Each one is an edit: go back to the chat that made the picture and paste it. Save under the new '
-     'name, so the first version stays.', 80, [
+    ('New aliens, and three small fixes', 'The fixes are edits: go back to the chat that made the picture and paste '
+     'them. Save under the new name, so the first version stays.', 80, [
         (STYLE, 'Fix the crown', RAW.format('_style', 'ch1-crown-2.png')),
-        (STYLE, 'Fix the alien', RAW.format('_style', 'ch1-alien-2.png')),
+        (STYLE, 'Aliens again', RAW.format('_style', 'ch1-alien-2.png')),
         (STYLE, 'Fix the slime sizes', RAW.format('_style', 'ch1-slime-family-2.png')),
         (STYLE, 'Fix the knights', RAW.format('_style', 'ch1-knights-a-2.png')),
     ]),

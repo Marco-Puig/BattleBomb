@@ -28,6 +28,8 @@ namespace BattleBomb.Core.Net
             r.ReadVector3(), r.ReadVector3(), r.ReadByte() == 0 ? Facing.Left : Facing.Right,
             r.ReadBool(), r.ReadInt(), r.ReadInt());
 
+        /// <summary>All but <see cref="AttackTuning.ReachUp"/>, which reads back as its default: only an enemy's attack
+        /// authors one, and the guest has that from its own data.</summary>
         public static void Write(NetWriter w, in AttackTuning a)
         {
             w.WriteInt(a.StartupSteps);

@@ -73,6 +73,7 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(scaled.MaxHealth, Is.EqualTo(60f));
             Assert.That(scaled.Tuning.Attack.Damage, Is.EqualTo(12f));
             Assert.That(scaled.Tuning.Attack.ReachX, Is.EqualTo(spec.Tuning.Attack.ReachX), "Reach is not a difficulty dial.");
+            Assert.That(scaled.Tuning.Attack.ReachUp, Is.EqualTo(0.8f), "A blow you can jump stays one on every tier (D17).");
             Assert.That(scaled.XpReward, Is.EqualTo(spec.XpReward));
         }
 
@@ -95,7 +96,7 @@ namespace BattleBomb.Tests.EditMode
                 startupSteps: 20, activeSteps: 6, recoverySteps: 20, damage: damage, reachX: 1.2f,
                 depthTolerance: 0.6f, lungeDistance: 0f, maxTargets: 1, knockbackSpeed: 4f,
                 launchSpeed: 0f, hitstopSteps: 2, moveSpeedScale: 0f, resolvesOnLanding: false,
-                isRadial: false, stunSteps: 0);
+                isRadial: false, stunSteps: 0, reachUp: 0.8f);
             var tuning = new EnemyTuning(
                 EnemyArchetype.Grunt, attack, 45, true, 20, ElementId.None, 8f, 4f, 7f, 3f, 90, 0, true);
             return new EnemySpec(tuning, MovementTuning.Default, maxHealth, ElementalMultipliers.Neutral, 1, 10);

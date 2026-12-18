@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | M10 step 1, jumping dodges (`docs/HANDOFF-M10.md`) | — |
+| Builder | working | M10 step 2, one slime (`docs/HANDOFF-M10.md`) | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle | Next: file and cut what Michael makes, then write Round 2's sheets | His pictures and picks (GPT steps 66–79) |
@@ -50,6 +50,8 @@ What is waiting on Michael, in priority order.
    - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
      chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with none, then with a lot: the second
      is taller, reaches exactly as far as it hits, and still shows both heroes and the enemies.
+   - Jump (M10 step 1): is jumping a Grunt's bump too easy or too hard, and does jumping non-stop in a crowd feel safe? Once
+     step 2 puts a Brute in a stage: can you read when to jump its slam?
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
 3. **Sound.**
    - Pick a sound-effect library; downloads need your word.

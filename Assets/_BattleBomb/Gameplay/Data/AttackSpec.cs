@@ -30,6 +30,9 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("Steps of stun the hit inflicts (D46 — Earth's wall). 0 for attacks that merely hit.")]
         [SerializeField] private int _stunSteps;
 
+        [Tooltip("How far above the attacker's feet the hit reaches. A jump peaks at 1.7, so a blow meant to be jumped stays well under that (D17).")]
+        [SerializeField] private float _reachUp = HitResolver.VerticalTolerance;
+
         public static AttackSpec From(in AttackTuning tuning)
         {
             AttackSpec spec = new AttackSpec
@@ -48,6 +51,7 @@ namespace BattleBomb.Gameplay.Data
                 _moveSpeedScale = tuning.MoveSpeedScale,
                 _resolvesOnLanding = tuning.ResolvesOnLanding,
                 _stunSteps = tuning.StunSteps,
+                _reachUp = tuning.ReachUp,
             };
             return spec;
         }
@@ -66,6 +70,7 @@ namespace BattleBomb.Gameplay.Data
             _hitstopSteps,
             _moveSpeedScale,
             _resolvesOnLanding,
-            stunSteps: _stunSteps);
+            stunSteps: _stunSteps,
+            reachUp: _reachUp);
     }
 }

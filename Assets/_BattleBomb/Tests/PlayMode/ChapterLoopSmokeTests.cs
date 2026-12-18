@@ -4,11 +4,14 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Combat;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
@@ -1017,19 +1020,10 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_dying_enemy_is_washed_pale_and_never_drawn_dark()
         {
-            // The suite's arenas are quiet, so the enemy is spawned by hand: one grunt, ahead of player one.
             yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
-            BattleBomb.Gameplay.Data.EnemyDefinition grunt = System.Array.Find(
-                Resources.FindObjectsOfTypeAll<BattleBomb.Gameplay.Data.EnemyDefinition>(), d => d.name == "Grunt");
-            Assert.That(grunt, Is.Not.Null, "The chapter's roster has no grunt to spawn.");
             const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-            var spawner = Object.FindAnyObjectByType<BattleBomb.Gameplay.Combat.EnemySpawner>();
-            var at = new List<Vector3> { _player.Position + new Vector3(3f, 0f, 0f) };
-            typeof(BattleBomb.Gameplay.Combat.EnemySpawner).GetMethod("SpawnWave", Hidden)
-                .Invoke(spawner, new object[] { grunt, 1, at, 1f, 1f, -1, -1 });
-            EnemyActor enemy = null;
-            yield return Until(() => (enemy = EnemyInView()) != null, "the spawned grunt never came into view");
+            EnemyActor enemy = Spawn("Grunt", _player.Position + new Vector3(3f, 0f, 0f));
             yield return Steps(5);
 
             var visual = enemy.GetComponentInChildren<BattleBomb.Presentation.Enemies.EnemyVisual>();
@@ -1044,24 +1038,48 @@ namespace BattleBomb.Tests.PlayMode
             AssertWashedPale(new List<Renderer> { visual.GetComponent<Renderer>() }, rest, "A dying enemy");
         }
 
-        private EnemyActor EnemyInView()
+        /// <summary>Evasion is jump and depth (D17). Both players stand inside one blow, the jumper nearer, so a blow
+        /// that takes only the nearest would take them.</summary>
+        [UnityTest]
+        public IEnumerator A_jump_clears_an_enemys_blow_and_the_partner_who_stands_takes_it([Values("Grunt", "Brute")] string name)
         {
-            EnemyActor nearest = null;
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsSortMode.None))
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            yield return Walk(_player, move => _input.Set(move, CommandButtons.None),
+                _partner.Position + new Vector3(0.3f, 0f, 1f), 0.15f, "their partner's side");
+            EnemyActor enemy = Spawn(name, (_player.Position + _partner.Position) / 2f + new Vector3(1f, 0f, 0f));
+            var struck = new List<Component>();
+            _driver.HitLanded += hit =>
             {
-                Vector3 seen = Camera.main.WorldToViewportPoint(enemy.Position + Vector3.up);
-                if (enemy.IsDepleted || seen.z <= 0f || seen.x < 0.15f || seen.x > 0.85f || seen.y < 0.15f || seen.y > 0.85f)
+                if (hit.Attacker == enemy)
                 {
-                    continue;
+                    struck.Add(hit.Target);
                 }
+            };
 
-                if (nearest == null || Mathf.Abs(enemy.Position.x - _player.Position.x) < Mathf.Abs(nearest.Position.x - _player.Position.x))
-                {
-                    nearest = enemy;
-                }
-            }
+            const int StepsBeforeTheBlow = 16;
+            yield return Until(() => enemy.Phase == EnemyPhase.Telegraph
+                && (1f - enemy.TelegraphFraction) * enemy.Spec.Tuning.Attack.StartupSteps <= StepsBeforeTheBlow, "it never wound up");
+            yield return Press(CommandButtons.Jump);
+            yield return Until(() => enemy.Phase == EnemyPhase.Recovery, "its blow never came");
 
-            return nearest;
+            var underTheJump = new Vector3(_player.Position.x, enemy.Position.y, _player.Position.z);
+            Assert.That(HitResolver.Resolve(enemy.Position, enemy.Facing, enemy.Spec.Tuning.Attack, new[] { underTheJump }, new List<int>()),
+                Is.EqualTo(1), "The jumper was never in the blow's way, so this proves nothing.");
+            Assert.That(struck, Is.EqualTo(new[] { _partner }), "One blow should miss the player in the air and hit the one on the ground.");
+        }
+
+        /// <summary>The suite's arenas are quiet, so a case that needs an enemy puts one in by hand. A wave's first row
+        /// stands 1.2 nearer the camera than it is told to.</summary>
+        private static EnemyActor Spawn(string name, Vector3 at)
+        {
+            at.z += 1.2f;
+            var definition = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
+            Assert.That(definition, Is.Not.Null, $"There is no {name} to spawn.");
+            var spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            typeof(EnemySpawner).GetMethod("SpawnWave", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(spawner, new object[] { definition, 1, new List<Vector3> { at }, 1f, 1f, -1, -1 });
+            return spawner.GetComponentInChildren<EnemyActor>();
         }
 
         /// <summary>

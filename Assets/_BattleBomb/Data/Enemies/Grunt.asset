@@ -28,6 +28,7 @@ MonoBehaviour:
     _hitstopSteps: 3
     _moveSpeedScale: 1
     _resolvesOnLanding: 0
+    _reachUp: 0.8
   _cooldownSteps: 45
   _interruptible: 1
   _staggerSteps: 20

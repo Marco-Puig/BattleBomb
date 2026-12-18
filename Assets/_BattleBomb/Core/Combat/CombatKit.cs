@@ -107,21 +107,10 @@ namespace BattleBomb.Core.Combat
                 Scaled(AerialHeavy, inverse));
         }
 
-        private static AttackTuning Scaled(in AttackTuning attack, float inverse) => new AttackTuning(
+        private static AttackTuning Scaled(in AttackTuning attack, float inverse) => attack.WithPhases(
             ScaledSteps(attack.StartupSteps, inverse),
             ScaledSteps(attack.ActiveSteps, inverse),
-            ScaledSteps(attack.RecoverySteps, inverse),
-            attack.Damage,
-            attack.ReachX,
-            attack.DepthTolerance,
-            attack.LungeDistance,
-            attack.MaxTargets,
-            attack.KnockbackSpeed,
-            attack.LaunchSpeed,
-            attack.HitstopSteps,
-            attack.MoveSpeedScale,
-            attack.ResolvesOnLanding,
-            stunSteps: attack.StunSteps);
+            ScaledSteps(attack.RecoverySteps, inverse));
 
         private static int ScaledSteps(int steps, float inverse) =>
             steps <= 0 ? steps : Math.Max(1, (int)Math.Round(steps * inverse));

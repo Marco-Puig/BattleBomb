@@ -38,6 +38,9 @@ namespace BattleBomb.Core.Combat
         /// </summary>
         public readonly int StunSteps;
 
+        /// <summary>How far above the attacker's feet the hit reaches. A jump clears one that stays low (D17).</summary>
+        public readonly float ReachUp;
+
         private readonly bool _radial;
 
         /// <summary>
@@ -67,9 +70,11 @@ namespace BattleBomb.Core.Combat
             float moveSpeedScale,
             bool resolvesOnLanding = false,
             bool isRadial = false,
-            int stunSteps = 0)
+            int stunSteps = 0,
+            float reachUp = HitResolver.VerticalTolerance)
         {
             _radial = isRadial;
+            ReachUp = reachUp;
             StunSteps = stunSteps > 0 ? stunSteps : 0;
             StartupSteps = startupSteps;
             ActiveSteps = activeSteps;
@@ -85,6 +90,25 @@ namespace BattleBomb.Core.Combat
             MoveSpeedScale = moveSpeedScale;
             ResolvesOnLanding = resolvesOnLanding;
         }
+
+        private AttackTuning(
+            in AttackTuning source, int startupSteps, int activeSteps, int recoverySteps, float damage, float reachX)
+        {
+            this = source;
+            StartupSteps = startupSteps;
+            ActiveSteps = activeSteps;
+            RecoverySteps = recoverySteps;
+            Damage = damage;
+            ReachX = reachX;
+        }
+
+        /// <summary>This attack at another strength; everything else carries over.</summary>
+        public AttackTuning WithPower(float damage, float reachX) =>
+            new AttackTuning(this, StartupSteps, ActiveSteps, RecoverySteps, damage, reachX);
+
+        /// <summary>This attack at another pace; everything else carries over.</summary>
+        public AttackTuning WithPhases(int startupSteps, int activeSteps, int recoverySteps) =>
+            new AttackTuning(this, startupSteps, activeSteps, recoverySteps, Damage, ReachX);
 
         public int TotalSteps => StartupSteps + ActiveSteps + RecoverySteps;
     }

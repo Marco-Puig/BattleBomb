@@ -14,7 +14,8 @@ namespace BattleBomb.Core.Combat
         /// <summary>How far behind the attacker's back a flush target still counts.</summary>
         public const float BehindTolerance = 0.35f;
 
-        /// <summary>Vertical slack so a just-launched target stays hittable.</summary>
+        /// <summary>Vertical slack so a just-launched target stays hittable: how far down every attack reaches, and how
+        /// far up one does unless it authors its own <see cref="AttackTuning.ReachUp"/>.</summary>
         public const float VerticalTolerance = 2.5f;
 
         /// <summary>The lunge stops this far from its target's centre instead of standing inside it.</summary>
@@ -86,7 +87,7 @@ namespace BattleBomb.Core.Combat
             {
                 float distance = PlanarSqrDistance(center, candidates[i]);
                 if (distance > attack.ReachX * attack.ReachX
-                    || Mathf.Abs(candidates[i].y - center.y) > VerticalTolerance)
+                    || !IsInHeight(center, attack, candidates[i]))
                 {
                     continue;
                 }
@@ -147,11 +148,6 @@ namespace BattleBomb.Core.Combat
                     continue;
                 }
 
-                if (Mathf.Abs(candidate.y - attacker.y) > VerticalTolerance)
-                {
-                    continue;
-                }
-
                 if (!IsInReach(LungeEnd(attacker, attack, candidate), facing, attack, candidate))
                 {
                     continue;
@@ -207,7 +203,10 @@ namespace BattleBomb.Core.Combat
                 return false;
             }
 
-            return Mathf.Abs(candidate.y - attacker.y) <= VerticalTolerance;
+            return IsInHeight(attacker, attack, candidate);
         }
+
+        private static bool IsInHeight(Vector3 attacker, in AttackTuning attack, Vector3 candidate) =>
+            candidate.y - attacker.y <= attack.ReachUp && attacker.y - candidate.y <= VerticalTolerance;
     }
 }

@@ -2,7 +2,7 @@
 
 The order of work for `docs/world/CHAPTER_1.md` and `docs/world/PRELUDE_NOTES.md`; what the enemies
 need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Kept by the orchestrator; deleted when M10 closes.
-**Started 2026-12-18, on Michael's go.** The Builder is on step 1.
+**Started 2026-12-18, on Michael's go.** Step 1 is in; the Builder is on step 2.
 
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
@@ -35,7 +35,7 @@ as the rules go (they would all look the same).
 
 | # | Step | What you can do at the end | Size |
 |---|---|---|---|
-| 1 | **Jumping dodges** ★ | Jump over a slam. Today you cannot: an enemy hit reaches 2.5 units up and a jump peaks at 1.6, so D17's "evasion is jump" is not true in the game | S |
+| 1 | **Jumping dodges** ★ *(built, not yet played)* | Jump over a small enemy's bump or a large one's slam. How high a blow reaches is authored on each attack | S |
 | 2 | **One slime** | Fight small, medium and large slimes of any element or none, from two pieces of data: size sets health, reach, spacing and job; element sets the matchup and the colour | M |
 | 3 | **Growing, splitting, merging** ★ | Watch a slime go up a size mid-fight, a large one come apart into two, and small ones left alone join up | M |
 | 4 | **Stage beats** | The alien stands on the well, shoots a slime bigger, sees you and runs. The same system later plays every beat in the prelude | L |

@@ -9,27 +9,10 @@ namespace BattleBomb.Core.Enemies
         public static EnemySpec Scale(in EnemySpec spec, float healthMultiplier, float damageMultiplier)
         {
             AttackTuning attack = spec.Tuning.Attack;
-            var harder = new AttackTuning(
-                attack.StartupSteps,
-                attack.ActiveSteps,
-                attack.RecoverySteps,
-                attack.Damage * damageMultiplier,
-                attack.ReachX,
-                attack.DepthTolerance,
-                attack.LungeDistance,
-                attack.MaxTargets,
-                attack.KnockbackSpeed,
-                attack.LaunchSpeed,
-                attack.HitstopSteps,
-                attack.MoveSpeedScale,
-                attack.ResolvesOnLanding,
-                attack.IsRadial,
-                attack.StunSteps);
-
             EnemyTuning tuning = spec.Tuning;
             var promoted = new EnemyTuning(
                 tuning.Archetype,
-                harder,
+                attack.WithPower(attack.Damage * damageMultiplier, attack.ReachX),
                 tuning.CooldownSteps,
                 tuning.Interruptible,
                 tuning.StaggerSteps,

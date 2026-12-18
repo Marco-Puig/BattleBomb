@@ -75,6 +75,23 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void A_jump_clears_a_low_blow_and_standing_below_its_attacker_does_not()
+        {
+            var low = new AttackTuning(
+                startupSteps: 1, activeSteps: 1, recoverySteps: 1,
+                damage: 5f, reachX: 1.6f, depthTolerance: 1f, lungeDistance: 0f,
+                maxTargets: 3, knockbackSpeed: 5f, launchSpeed: 0f, hitstopSteps: 3,
+                moveSpeedScale: 1f, reachUp: 0.8f);
+            Vector3[] candidates = { new Vector3(1f, 0.9f, 0f), new Vector3(1f, 0.7f, 0f), new Vector3(1f, -2f, 0f) };
+
+            HitResolver.Resolve(Origin, Facing.Right, low, candidates, _hits);
+            Assert.That(_hits, Is.EqualTo(new[] { 1, 2 }), "Only the one above its reach is clear of a swing.");
+
+            HitResolver.ResolveRadial(Origin, low, candidates, _hits);
+            Assert.That(_hits, Is.EqualTo(new[] { 1, 2 }), "A burst stays as low as a swing does.");
+        }
+
+        [Test]
         public void Beyond_reach_is_missed()
         {
             Assert.That(Resolve(Origin, Facing.Right, new Vector3(2f, 0f, 0f)), Is.EqualTo(0));

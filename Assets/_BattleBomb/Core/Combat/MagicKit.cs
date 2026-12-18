@@ -140,14 +140,9 @@ namespace BattleBomb.Core.Combat
                 return cast;
             }
 
-            AttackTuning a = cast.Attack;
-            var boosted = new AttackTuning(
-                a.StartupSteps, a.ActiveSteps, a.RecoverySteps,
-                a.Damage + bonusDamage, a.ReachX + bonusRange, a.DepthTolerance,
-                a.LungeDistance, a.MaxTargets, a.KnockbackSpeed, a.LaunchSpeed, a.HitstopSteps,
-                a.MoveSpeedScale, a.ResolvesOnLanding, a.IsRadial, a.StunSteps);
             return new MagicCast(
-                boosted, cast.ManaCost, cast.LiftSpeed, cast.Delivery, cast.ProjectileSpeed);
+                cast.Attack.WithPower(cast.Attack.Damage + bonusDamage, cast.Attack.ReachX + bonusRange),
+                cast.ManaCost, cast.LiftSpeed, cast.Delivery, cast.ProjectileSpeed);
         }
 
         /// <summary>The paper kit (D39): a splash ahead, an aura around, a leap up.</summary>

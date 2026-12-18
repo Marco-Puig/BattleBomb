@@ -195,16 +195,9 @@ namespace BattleBomb.Gameplay.Data
         }
 
         private static MagicCast Retuned(
-            in MagicCast cast, int manaCost, float damage, float reach, float liftSpeed)
-        {
-            AttackTuning a = cast.Attack;
-            var tuned = new AttackTuning(
-                a.StartupSteps, a.ActiveSteps, a.RecoverySteps,
-                Mathf.Max(0f, damage), Mathf.Max(0.1f, reach), a.DepthTolerance,
-                a.LungeDistance, a.MaxTargets, a.KnockbackSpeed, a.LaunchSpeed, a.HitstopSteps,
-                a.MoveSpeedScale, a.ResolvesOnLanding, a.IsRadial);
-            return new MagicCast(tuned, manaCost, liftSpeed);
-        }
+            in MagicCast cast, int manaCost, float damage, float reach, float liftSpeed) =>
+            new MagicCast(
+                cast.Attack.WithPower(Mathf.Max(0f, damage), Mathf.Max(0.1f, reach)), manaCost, liftSpeed);
 
         /// <summary>The D32 per-point values, with this character's vitals as the base.</summary>
         public StatTuning ToStatTuning() => new StatTuning(

@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using BattleBomb.Core.Combat;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -157,7 +158,10 @@ namespace BattleBomb.Tests.EditMode.Net
                 object boxed = Activator.CreateInstance(type);
                 foreach (FieldInfo field in type.GetFields(AllInstance))
                 {
-                    field.SetValue(boxed, Fill(field.FieldType, filler, $"{path}.{field.Name}"));
+                    // The one field the wire leaves out (StateCodec), so it can only come back as its default.
+                    field.SetValue(boxed, type == typeof(AttackTuning) && field.Name == nameof(AttackTuning.ReachUp)
+                        ? HitResolver.VerticalTolerance
+                        : Fill(field.FieldType, filler, $"{path}.{field.Name}"));
                 }
 
                 return boxed;

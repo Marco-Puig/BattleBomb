@@ -13,7 +13,8 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** nothing planned. Deferred, build none: the sack while down (D64).
+**Next:** M10 step 2, one slime (`docs/HANDOFF-M10.md`). Its Part 0 is sent; wait for the brief.
+Deferred, build none: the sack while down (D64).
 Gear's spell damage adds whirls to Air, never leaves or bolts.
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
@@ -25,16 +26,11 @@ and every player shares the copy.
 are the four `cooling` textures kept in its material, and it is drawn with the floor so that shadows fall on it on every
 renderer. A cue that `Covers` gives each piece a system to itself, so the newest mark lies on top.
 
-**Recorders,** in the session's scratch folder while it lasts, each naming its files by the word in `fight-tag.txt`:
-- `fight.cs` records a scripted two-player fight, and `fight-before1.txt` is what it must match.
-- `many.cs` records 20 casts an element by both players, both ways. `many.py new4 <tag>` compares two runs.
-  `cast-power.txt` is the spell damage both players' gear adds and `cast-rank.txt` the rank of the plain knife they
-  hold: 0 for none. Enter play mode afresh for each run and start it at once, or some pieces land a frame later.
-- `stress-looks.cs` counts the most pieces alive under non-stop casting, look by look: a system's limit must stay above
-  its count. `alive/looks.cs` records the casts `alive/looks.txt` names, and `alive/looksheet.py` lays them out.
-- `alive/flash.cs` and `alive/flash.py` measure how much of the screen flashes: Air's look 5 is 4.4%, Fire's 5.0%.
-- `alive/marks.cs` follows a floor mark through its life, `alive/stack.cs` overlaps casts and `alive/pause.cs` opens the menu
-  over one. Cast sprites move by their own age, not the clock, so a test that waits for them waits on `totalTime`.
+**How high a blow reaches** is `AttackTuning.ReachUp`: 2.5 unless an asset says otherwise, and 0.8 for the Grunt and the
+Brute. A jump peaks at 1.7, lasts 33 steps and is above 0.8 from step 5 to step 28. It only limits upward. It never crosses
+the wire, because only a player's attack does: the first player attack to author one has to add it there.
+
+**Changing an attack** goes through `AttackTuning.WithPower` or `WithPhases`, which carry every other field over.
 
 ---
 

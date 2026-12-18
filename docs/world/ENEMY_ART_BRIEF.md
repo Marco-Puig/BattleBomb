@@ -15,7 +15,7 @@ The tone is `drafts/TONE.md`: funny and relaxed. Nothing in this brief should lo
 |---|---|---|---|---|
 | 1 | **The slime** | Yes | One design at three sizes, in five colourings | `enemy/slime-grunt`, `enemy/slime-ranged`, `enemy/slime-brute` |
 | 2 | **The big slime** | No. It is in the way | One drawing, shown at many sizes | a prop or stage character; the Art lane picks the key |
-| 3 | **The champion** | Yes, the boss | One character with its own poses | `boss/…`, named when Michael names it |
+| 3 | **The champion** | Yes, the boss | One character with its own poses | `boss/champion`: it never gets a name |
 | 4 | **The alien soldier** | Not in this chapter | One character, holding the crown | `enemy/…` or `npc/…`, the Art lane's call |
 | 5 | **The crowd** | No | A few simple background slimes | part of the pit's environment |
 
@@ -104,7 +104,8 @@ The inside of it is a place, not a character. It belongs in an environment brief
 ## 3. The champion
 
 **Settled.**
-- A buff slime that walks on two oversized arms.
+- A buff slime that walks on two oversized arms. It is never named, so its look alone has to set it
+  apart from every other slime.
 - Up close it grabs a knight, throws them into itself and swallows them. The knight mashes to
   get out. A partner's hits free them faster.
 - When beaten it collapses into a puddle of goo.
@@ -199,17 +200,9 @@ and the villagers (characters).
 
 ## Questions for Michael
 
-1. **What does an alien look like?** Nothing is settled beyond "small". Three directions to
-   react to, or replace:
-   - **The little spaceman.** A round glass helmet nearly as big as its body, stubby limbs, a
-     uniform a size too large.
-   - **The eye on legs.** One enormous eye and not much else. Every feeling it has shows.
-   - **The bug.** A hard shell, antennae, too many small arms, one of them holding the crown.
-2. **Do grown slimes look muscular, or only bigger?** The brief proposes lumps for shoulders and
-   a chest as they grow, leading up to the champion's arms.
-3. **Is colour alone enough for a slime's element,** or should each also carry a small shape, a
-   flame tuft or a few pebbles?
-4. **Is the champion called Balon?** Its sword is Balon's Sword. The boss needs a name before
-   its art gets a folder.
-5. **What gray is the plain slime?** The tutorial's slimes have no drawing yet either. This is
-   the same one.
+Michael answers the first three by picking from a picture (`ArtSource/_style/chapter-1.md`).
+
+1. **What does an alien look like?** Nothing is settled beyond "small".
+2. **Do grown slimes look muscular, or only bigger?**
+3. **Is colour alone enough for a slime's element,** or should each also carry a small shape?
+4. **What gray is the plain slime?** The tutorial's slimes are the same one.

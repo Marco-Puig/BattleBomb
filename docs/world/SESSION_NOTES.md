@@ -235,3 +235,11 @@ is the real Godly tier; whether the village has an elemental climate.*
 > generated of the 4 elements with a chance to not have any element)
 > 2. It will be drawn to look like the best loot you can get but not actually accessible.
 > 3. No climate in the village it is a nice place to live in
+
+## Chapter 1 — eighth answers (2026-12-18, Michael)
+
+*Asked: whether slimes split and merge; whether the taken gear shows its item card; whether the
+champion is called Balon.*
+
+> Slimes can split and merge. No, it wont have a lable. I don't think we will ever know the
+> champions name, he will just be visually different.

@@ -67,10 +67,11 @@ the matchup. *(Proposed:)* a slime with no element keeps the plain gray of the t
 | **Medium** | Ranged | Stops, swells, and spits across the lanes |
 | **Large** | Brute | Slow slam you jump or sidestep. Splits into two mediums when beaten |
 
+- **Slimes split and merge** *(Yours)*. *(The numbers are proposed:)* a large splits into two
+  mediums, and a medium into two smalls. Small ones left alone long enough merge into a medium. So
+  the player learns to finish what they start and to thin the swarm first.
+
 *Proposed, to keep or strike:*
-- **Splitting goes down, merging goes up.** A large splits into two mediums, and a medium into
-  two smalls. Small ones left alone long enough merge into a medium. So the player learns to
-  finish what they start and to thin the swarm first.
 - **The crown is a third way up.** In the village the alien shoots a small slime and it becomes
   a medium in front of the player. That one shot teaches the whole family.
 - **Size is the job, element is the matchup.** Size says how a slime fights. Its element says
@@ -129,8 +130,7 @@ it is gone. It cannot be seen inside the slime afterwards. Later the slime takes
 a house. It is bigger every time. *(Proposed:)* it never settles into an element. It stays
 purple, because it never stops growing.
 
-*(Proposed:)* the gear's item card comes up as the knights get near, the way any drop's does
-(D30), just long enough to read how good it is. Then the slime rolls over it.
+The gear has no item card or label *(Yours)*. Its look alone says how good it is.
 
 The player never wants to go into it. It is the thing that keeps robbing them, and by the end it
 is the size of a barn. The level steers them round it *(Yours)*. *(Proposed:)* it cannot be
@@ -171,7 +171,8 @@ happened yet.
 
 ### Stage 3 — The champion
 
-**Meeting the boss** *(Yours: freed, then the boss).* The road home. Coming up it the other way,
+**Meeting the boss** *(Yours: freed, then the boss).* The champion is never named; what sets it
+apart is how it looks *(Yours)*. The road home. Coming up it the other way,
 late for its own fight, is the champion: a deep purple slime *(proposed, see below)* walking on
 two enormous
 arms, with a sword floating inside it. It sees the flattened pit. It sees the knights. The crowd,

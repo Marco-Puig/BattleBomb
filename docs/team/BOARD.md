@@ -9,17 +9,17 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | idle, ready to compact | Next: M10 step 1 (`docs/HANDOFF-M10.md`) | Michael's go on the plan |
+| Builder | working | M10 step 1, jumping dodges (`docs/HANDOFF-M10.md`) | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle | Next: file and cut what Michael makes, then write Round 2's sheets | His picks (GPT steps 66–79) |
+| Art | idle | Next: file and cut what Michael makes, then write Round 2's sheets | His pictures and picks (GPT steps 66–79) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
 
 ## The sim
 
-**Holder:** none · **Queue:** empty
+**Holder:** Builder · **Queue:** empty
 
 ## Quiet
 
@@ -29,9 +29,9 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **Chapter 1 and the prelude:** say go on the build order (`docs/HANDOFF-M10.md`), which also lists what
-   is his to decide and by when. Make the Round 1 pictures (`ArtSource/GPT_PROMPTS.md`, steps 66–79) and pick.
-2. **One play session: ready now.** Best played before M10 step 1 changes how jumping works. Its checklist:
+1. **Chapter 1's pictures:** he is making Round 1 (`ArtSource/GPT_PROMPTS.md`, steps 66–79), then picks. What
+   else is his to decide, and by when: `docs/HANDOFF-M10.md`.
+2. **One play session,** whenever it suits him; tell the Builder first. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
    - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end? Is its first look too bare up close?

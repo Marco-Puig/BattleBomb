@@ -13,126 +13,48 @@ REPO = os.path.dirname(ROOT)
 RAW = 'ArtSource/{}/AI/_raw/{}'
 INBOX = 'ArtSource/_raw'
 
+# (title, note, number of the first step, steps). A finished phase leaves this list; its prompts stay in
+# the briefs, and step numbers are never reused.
+STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
 PHASES = [
-    ('Style frames', 'One chat for the whole phase. Each frame builds on the approved one before it.', [
-        ('_style/brief.md', 'SF1', None, RAW.format('_style', 'sf1.png')),
-        ('_style/brief.md', 'SF2', None, RAW.format('_style', 'sf2.png')),
-        ('_style/brief.md', 'SF3', None, RAW.format('_style', 'sf3.png')),
-        ('_style/brief.md', 'SF4', None, RAW.format('_style', 'sf4.png')),
-        ('_style/brief.md', 'SF5', None, RAW.format('_style', 'sf5.png')),
-        ('_style/brief.md', 'SF6', None, RAW.format('_style', 'sf6.png')),
+    ('Chapter 1: the slimes and the champion', 'Pictures to pick from, before any real game art. One chat for '
+     'these four; each one attaches your pick from the one before.', 66, [
+        (STYLE, 'Slime looks', RAW.format('_style', 'ch1-slime-looks.png')),
+        (STYLE, 'Slime elements', RAW.format('_style', 'ch1-slime-elements.png')),
+        (STYLE, 'Slime family', RAW.format('_style', 'ch1-slime-family.png')),
+        (STYLE, 'The champion', RAW.format('_style', 'ch1-champion.png')),
     ]),
-    ('Hero template: the knight cut into parts', 'Same chat as the style frames, so it remembers the knight.', [
-        ('rig/hero-template/brief.md', 'Sheet A', None, RAW.format('rig/hero-template', 'sheet-a.png')),
-        ('rig/hero-template/brief.md', 'Sheet B', None, RAW.format('rig/hero-template', 'sheet-b.png')),
+    ('Chapter 1: the crown and the alien', 'One chat. The crown first: the alien holds it.', 70, [
+        (STYLE, "The king's crown", RAW.format('_style', 'ch1-crown.png')),
+        (STYLE, 'The alien soldier', RAW.format('_style', 'ch1-alien.png')),
     ]),
-    ('Storybook world (round 2: test stage only, never ships)',
-     'Your call after round 1: a storybook world, not the semi-realistic first try. Make SF3b first; '
-     'the five stage pieces attach it.', [
-        ('_style/brief.md', 'SF3b', None, RAW.format('_style', 'sf3b.png')),
-        ('environments/fixture/brief.md', '1. Ground', 'your approved SF3b', RAW.format('environments/fixture', 'ground-v2.png')),
-        ('environments/fixture/brief.md', '2. Backdrop far', 'your approved SF3b', RAW.format('environments/fixture', 'backdrop-far-v2.png')),
-        ('environments/fixture/brief.md', '3. Backdrop mid', 'your approved SF3b', RAW.format('environments/fixture', 'backdrop-mid-v2.png')),
-        ('environments/fixture/brief.md', '4. Backdrop near', 'your approved SF3b', RAW.format('environments/fixture', 'backdrop-near-v2.png')),
-        ('environments/fixture/brief.md', '5. Foreground frames', 'your approved SF3b', RAW.format('environments/fixture', 'frames-v2.png')),
+    ('Ash, Quake, Frost and Gust', 'One chat, and nothing to wait for. Run both takes, then choose between them or '
+     'mix them.', 72, [
+        (STYLE, 'The four knights, take A', RAW.format('_style', 'ch1-knights-a.png')),
+        (STYLE, 'The four knights, take B', RAW.format('_style', 'ch1-knights-b.png')),
     ]),
-    ('Effect kits', 'One sheet per kit.', [
-        ('effects/brief.md', 'Fire', None, RAW.format('effects', 'fire.png')),
-        ('effects/brief.md', 'Ice', None, RAW.format('effects', 'ice.png')),
-        ('effects/brief.md', 'Earth', None, RAW.format('effects', 'earth.png')),
-        ('effects/brief.md', 'Air', None, RAW.format('effects', 'air.png')),
-        ('effects/brief.md', 'Melee', None, RAW.format('effects', 'melee.png')),
-        ('effects/brief.md', 'Loot glow', None, RAW.format('effects', 'loot.png')),
-        ('effects/brief.md', 'Feedback', None, RAW.format('effects', 'feedback.png')),
+    ('Chapter 1: the places', 'After the slimes, because they are in every picture. The village and the pit share a '
+     'chat.', 74, [
+        (STYLE, 'The village', RAW.format('_style', 'ch1-village.png')),
+        (STYLE, 'Inside the big slime', RAW.format('_style', 'ch1-inside-slime.png')),
+        (STYLE, 'The pit', RAW.format('_style', 'ch1-pit.png')),
     ]),
-    ('Held weapons', 'Before the icons: M9 needs the knight holding his knife; the weapon icons are drawn from this sheet.', [
-        ('weapons/brief.md', 'The weapon sheet', None, RAW.format('weapons', 'sheet.png')),
+    ('The prelude: the king', 'After the crown.', 77, [
+        (STYLE, 'The king and his butler', RAW.format('_style', 'ch1-king.png')),
     ]),
-    ('Item icons', 'Nothing in M9 waits on these; missing icons show a placeholder plate. Attach SF6 each time. '
-     'The terrier redo is parked until you set a new pet direction.', [
-        ('icons/items/brief.md', 'Batch A', None, RAW.format('icons/items', 'batch-a.png')),
-        ('icons/items/brief.md', 'Batch B', None, RAW.format('icons/items', 'batch-b.png')),
-        ('icons/items/brief.md', 'Batch C', None, RAW.format('icons/items', 'batch-c.png')),
+    ('Your own swords, redrawn', 'One chat, and nothing to wait for.', 78, [
+        (WEAPONS, "Balon's Sword", RAW.format('weapons', 'balons-sword.png')),
+        (WEAPONS, "The gear you can't have", RAW.format('weapons', 'godly-gear.png')),
     ]),
-    ('Castle tavern pilot', 'The first room taken all the way into the game. Run both frames; '
-     'Michael picks one, and it is attached to every tavern piece after it.', [
-        ('environments/castle-tavern/brief.md', '1. Tavern frame A', None,
-         RAW.format('reference/castle-tavern-frame', 'tavern-frame-a.png')),
-        ('environments/castle-tavern/brief.md', '2. Tavern frame B', None,
-         RAW.format('reference/castle-tavern-frame', 'tavern-frame-b.png')),
-        ('environments/castle-tavern/brief.md', '3. Tavern frame C', None,
-         RAW.format('reference/castle-tavern-frame', 'tavern-frame-c.png')),
-        ('environments/castle-tavern/brief.md', '4. Back wall', None,
-         RAW.format('environments/castle-tavern', 'back-wall.png')),
-        ('environments/castle-tavern/brief.md', '5. Floor', None,
-         RAW.format('environments/castle-tavern', 'floor.png')),
-        ('environments/castle-tavern/brief.md', '6. Furniture sheet A', None,
-         RAW.format('environments/castle-tavern', 'props-a.png')),
-        ('environments/castle-tavern/brief.md', '7. Furniture sheet B', None,
-         RAW.format('environments/castle-tavern', 'props-b.png')),
-        ('environments/castle-tavern/brief.md', '8. Door frames', None,
-         RAW.format('environments/castle-tavern', 'door-frames.png')),
-    ]),
-    ('Tavern polish (morning batch)', 'Polish the tavern now, trim later (Michael, 2026-12-03). The chest, the dummy '
-     'and the barkeep come first, because their animation waits on them. Run the three barkeep sheets in one chat.', [
-        ('props/chest/brief.md', 'Chest sheet', None, RAW.format('props/chest', 'chest.png')),
-        ('props/training-dummy/brief.md', 'Training dummy sheet', None, RAW.format('props/training-dummy', 'dummy.png')),
-        ('npcs/castle-barkeep/brief.md', 'Barkeep sheet A', None, RAW.format('npcs/castle-barkeep', 'barkeep-a.png')),
-        ('npcs/castle-barkeep/brief.md', 'Barkeep sheet B', None, RAW.format('npcs/castle-barkeep', 'barkeep-b.png')),
-        ('npcs/castle-barkeep/brief.md', 'Barkeep sheet C', None, RAW.format('npcs/castle-barkeep', 'barkeep-c.png')),
-        ('effects/brief.md', 'Tavern life and coins', None, RAW.format('effects', 'tavern.png')),
-        ('effects/brief.md', 'Sword trail', None, RAW.format('effects', 'trail.png')),
-        ('effects/brief.md', 'Ice spike wave', None, RAW.format('effects', 'ice-spikes.png')),
-        ('environments/castle-tavern/brief.md', '9. Wall extension', None,
-         RAW.format('environments/castle-tavern', 'wall-extension.png')),
-        ('weapons/brief.md', 'The sword', None, RAW.format('weapons', 'sword.png')),
-    ]),
-    ('Tavern dressing', 'Michael (2026-12-10): the tavern "feels a long way from a game ready tavern". The floor lip '
-     'closes the grey gap under the floor; the dressing sheet makes the room lived in; the entrance arch gives the '
-     'stage\'s start a way in. Run the two patron sheets in one chat.', [
-        ('environments/castle-tavern/brief.md', '10. Floor lip', None,
-         RAW.format('environments/castle-tavern', 'floor-lip.png')),
-        ('environments/castle-tavern/brief.md', '11. Dressing sheet', None,
-         RAW.format('environments/castle-tavern', 'dressing.png')),
-        ('environments/castle-tavern/brief.md', '12. Entrance arch', None,
-         RAW.format('environments/castle-tavern', 'entrance.png')),
-        ('npcs/castle-patrons/brief.md', 'Patron 1 sheet', None,
-         RAW.format('npcs/castle-patrons/castle-patron-1', 'patron-1.png')),
-        ('npcs/castle-patrons/brief.md', 'Patron 2 sheet', None,
-         RAW.format('npcs/castle-patrons/castle-patron-2', 'patron-2.png')),
-    ]),
-    ('Fire evolves (D63)', 'A better weapon changes the spell: Fire first, so you can see it in the game before '
-     'the other three elements. You can run these before the tavern steps. Run both in one chat.', [
-        ('effects/brief.md', 'Fire, look II', None, RAW.format('effects', 'fire-2.png')),
-        ('effects/brief.md', 'Fire, look III', None, RAW.format('effects', 'fire-3.png')),
-    ]),
-    ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', [
-        ('audio/music/brief.md', 'Title theme', 'nothing', 'ArtSource/audio/music/title-theme/AI/_raw/'),
-        ('audio/music/brief.md', 'Checkpoint room', 'nothing', 'ArtSource/audio/music/checkpoint-room/AI/_raw/'),
-        ('audio/music/brief.md', 'Stage loop', 'nothing', 'ArtSource/audio/music/stage-fixture/AI/_raw/'),
-        ('audio/music/brief.md', 'Boss loop', 'nothing', 'ArtSource/audio/music/boss-temp/AI/_raw/'),
-        ('audio/music/brief.md', 'Sting: stage clear', 'nothing', 'ArtSource/audio/music/sting-stage-clear/AI/_raw/'),
-        ('audio/music/brief.md', 'Sting: wipe', 'nothing', 'ArtSource/audio/music/sting-wipe/AI/_raw/'),
-        ('audio/music/brief.md', 'Sting: level up', 'nothing', 'ArtSource/audio/music/sting-level-up/AI/_raw/'),
-    ]),
-    ('Downed players (D64)', '', [
-        ('effects/brief.md', 'KO star', None, RAW.format('effects', 'ko-star.png')),
-    ]),
-    ('Fire that burns wild', 'Run both in one new chat. Judge a sheet as eight moments of one fire: big, changing '
-     'shapes matter more than neat ones. If the fire jumps about, say: "Keep every drawing the same; only put them '
-     'all on one ground line, at one scale."', [
-        ('effects/brief.md', 'Fire burst', None, RAW.format('effects', 'fire-blast.png')),
-        ('effects/brief.md', 'Fire rush', None, RAW.format('effects', 'fire-rush.png')),
-    ]),
-    ('The barkeep', '', [
-        ('npcs/castle-barkeep/brief.md', 'Barkeep fix', None, RAW.format('npcs/castle-barkeep', 'barkeep-a-fix.png')),
-    ]),
-    ('Every spell evolves (D63)', 'The last drawings the five looks need; the rest is made from what you have. '
-     'Use a new chat for each, but run the two wind sheets in one. The floor marks are grey on purpose.', [
-        ('effects/brief.md', 'Floor marks', None, RAW.format('effects', 'floor-marks.png')),
-        ('effects/brief.md', 'Lightning', None, RAW.format('effects', 'lightning.png')),
-        ('effects/brief.md', 'Wind whirl', None, RAW.format('effects', 'air-whirl.png')),
-        ('effects/brief.md', 'Wind rush', None, RAW.format('effects', 'air-rush.png')),
+    ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). '
+     'Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', 51, [
+        (MUSIC, 'Title theme', 'ArtSource/audio/music/title-theme/AI/_raw/'),
+        (MUSIC, 'Checkpoint room', 'ArtSource/audio/music/checkpoint-room/AI/_raw/'),
+        (MUSIC, 'Stage loop', 'ArtSource/audio/music/stage-fixture/AI/_raw/'),
+        (MUSIC, 'Boss loop', 'ArtSource/audio/music/boss-temp/AI/_raw/'),
+        (MUSIC, 'Sting: stage clear', 'ArtSource/audio/music/sting-stage-clear/AI/_raw/'),
+        (MUSIC, 'Sting: wipe', 'ArtSource/audio/music/sting-wipe/AI/_raw/'),
+        (MUSIC, 'Sting: level up', 'ArtSource/audio/music/sting-level-up/AI/_raw/'),
     ]),
 ]
 
@@ -144,8 +66,8 @@ def section(text, heading):
     return re.sub(r'^\d+\.\s*', '', match.group(0).splitlines()[0][3:]), match.group(1)
 
 
-def attach_of(body):
-    match = re.search(r'\*\*Attach[^*]*?:\*\*\s*(.+?)(?=\n\*\*|\n\n|\Z)', body, re.S)
+def field(body, name):
+    match = re.search(r'\*\*' + name + r'[^*]*?:\*\*\s*(.+?)(?=\n\*\*|\n\n|\Z)', body, re.S)
     return ' '.join(match.group(1).split()) if match else None
 
 
@@ -175,8 +97,8 @@ def is_done(save_as):
 
 
 def sort_inbox():
-    for _, _, entries in PHASES:
-        for _, _, _, save_as in entries:
+    for _, _, _, entries in PHASES:
+        for _, _, save_as in entries:
             found = in_inbox(save_as)
             if filed(save_as) or not found:
                 continue
@@ -189,12 +111,12 @@ def sort_inbox():
             print('filed', os.path.relpath(found, REPO), '->', os.path.relpath(dest, REPO))
 
 
-def save_line(save_as, done):
+def save_line(save_as):
     if save_as.endswith('/'):
         name = '`%s.mp3` (or `.wav`)' % inbox_name(save_as)
     else:
         name = '`%s`' % os.path.basename(save_as)
-    return '- **Save as:** %s in `%s/`%s' % (name, INBOX, '  (saved)' if done else '')
+    return '- **Save as:** %s in `%s/`' % (name, INBOX)
 
 
 def prompt_of(body):
@@ -208,24 +130,16 @@ if '--sort' in sys.argv:
     sort_inbox()
 
 steps = []
-for title, note, entries in PHASES:
-    for brief, heading, attach_override, save_as in entries:
-        text = open(os.path.join(ROOT, brief), encoding='utf-8').read()
-        full_heading, body = section(text, heading)
-        steps.append((title, note, brief, full_heading, body, attach_override, save_as, is_done(save_as)))
+for title, note, first, entries in PHASES:
+    for number, (brief, heading, save_as) in enumerate(entries, first):
+        full_heading, body = section(open(os.path.join(ROOT, brief), encoding='utf-8').read(), heading)
+        steps.append((number, title, note, brief, full_heading, body, save_as, is_done(save_as)))
 
-done_count = sum(1 for st in steps if st[7])
-# A phase on hold is listed last, and every step keeps its number.
-order = sorted(range(len(steps)), key=lambda i: 'on hold' in steps[i][0])
-next_index = next((i for i in order if not steps[i][7]), None)
-if next_index is None:
-    where = '**All %d steps are done.**' % len(steps)
-else:
-    where = '**Done: %d of %d. Next: step %d, %s** (%s).' % (
-        done_count, len(steps), next_index + 1, steps[next_index][3], steps[next_index][0])
+left = [st for st in steps if not st[7]]
+where = '**%d left to make. Next: step %d, %s.**' % (len(left), left[0][0], left[0][4]) if left else '**All done.**'
 
 out = [
-    '# GPT prompts: feed these in order',
+    '# GPT prompts: what is left to make',
     '',
     '**Generated by `ArtSource/make_gpt_prompts.py` from the briefs. Do not edit this file;',
     'ask the Art lane to change a brief or to refresh your progress.**',
@@ -235,14 +149,15 @@ out = [
     where,
     '',
     '**Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is',
-    'ticked ✓ once its file is there (or the Art lane has filed it). Progress as of %s.' % (
+    'ticked ✓ once its file is there, and its prompt leaves this list. Progress as of %s.' % (
         datetime.date.today().isoformat()),
-    '',
 ]
-for i in order:
-    st = steps[i]
-    mark = '✓' if st[7] else ('▶' if i == next_index else ' ')
-    out.append('- %s %d. %s' % (mark, i + 1, st[3]))
+current_phase = None
+for number, title, _, _, full_heading, _, _, done in steps:
+    if title != current_phase:
+        current_phase = title
+        out += ['', '**%s**' % title, '']
+    out.append('- %s %d. %s' % ('✓' if done else ' ', number, full_heading))
 out += [
     '',
     'How to use it:',
@@ -257,20 +172,17 @@ out += [
     '',
 ]
 current_phase = None
-for i in order:
-    title, note, brief, full_heading, body, attach_override, save_as, done = steps[i]
+for number, title, note, brief, full_heading, body, save_as, _ in left:
     if title != current_phase:
         current_phase = title
-        out += ['---', '', '## ' + title, '']
-        if note:
-            out += ['*' + note + '*', '']
-    attach = attach_override or attach_of(body) or 'nothing'
-    status = '✓ ' if done else ('▶ NEXT: ' if i == next_index else '')
+        out += ['---', '', '## ' + title, '', '*' + note + '*', '']
+    judge = field(body, 'Judge')
     out += [
-        '### %s%d. %s' % (status, i + 1, full_heading),
+        '### %d. %s' % (number, full_heading),
         '',
-        '- **Attach:** ' + attach,
-        save_line(save_as, done),
+        '- **Attach:** ' + (field(body, 'Attach') or 'nothing'),
+        *(['- **Judge:** ' + judge] if judge else []),
+        save_line(save_as),
         '- *Brief:* `ArtSource/' + brief + '`',
         '',
         '```',
@@ -280,4 +192,4 @@ for i in order:
     ]
 
 open(os.path.join(ROOT, 'GPT_PROMPTS.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
-print('GPT_PROMPTS.md: %d prompts, %d done' % (len(steps), done_count))
+print('GPT_PROMPTS.md: %d prompts left of %d' % (len(left), len(steps)))

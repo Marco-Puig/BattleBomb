@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | idle, ready to compact | — | Michael's play session |
+| Builder | idle, ready to compact | Next: M10 step 1 (`docs/HANDOFF-M10.md`) | Michael's go on the plan |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
-| World | idle, ready to compact | The story session, at Q2b (tone); 10 drafts to choose from | Michael |
-| Art | idle, ready to compact | — | — |
+| World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
+| Art | idle, ready to compact | Next: file and cut what Michael makes, then write Round 2's sheets | His picks (GPT steps 66–79) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -29,8 +29,9 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **One play session: ready now.** The Builder and Art have finished everything planned, as Michael asked. This is
-   its checklist.
+1. **Chapter 1 and the prelude:** say go on the build order (`docs/HANDOFF-M10.md`), which also lists what
+   is his to decide and by when. Make the Round 1 pictures (`ArtSource/GPT_PROMPTS.md`, steps 66–79) and pick.
+2. **One play session: ready now.** Best played before M10 step 1 changes how jumping works. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
    - Ice: does 8 feel long enough, and does the burst land on an enemy near the far end? Is its first look too bare up close?
@@ -50,17 +51,15 @@ What is waiting on Michael, in priority order.
      chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with none, then with a lot: the second
      is taller, reaches exactly as far as it hits, and still shows both heroes and the enemies.
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
-2. **Sound.**
+3. **Sound.**
    - Pick a sound-effect library; downloads need your word.
    - Licensed audio against the public repo (`docs/art/AUDIO.md` §1): most licences forbid
      redistributing raw files. Make the repo private (recommended), git-ignore licensed audio, or
      CC0 only.
    - The music tool waits on the story (AI music ships, disclosed, D55).
-3. **`origin/Redo`** is fully merged into `main`. Delete it on GitHub too?
-4. **The repo is on Marco's GitHub account** (public). Michael is asking him to transfer it; then
+4. **`origin/Redo`** is fully merged into `main`. Delete it on GitHub too?
+5. **The repo is on Marco's GitHub account** (public). Michael is asking him to transfer it; then
    choose public or private.
-5. **The story:** D56 says Michael and his collaborator make every call. Does that stand now Marco has
-   stepped back from building, or does Claude propose and Michael pick? The World session waits at Q2b.
 6. *(Small)* **Two couch players on the same hero** share one character save, so the second
    overwrites the first. Stop equal picks at character select, or save per seat?
 7. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
@@ -77,7 +76,7 @@ What is waiting on Michael, in priority order.
     sprites rather than normal maps.
 11. *(No date)* **A pet art direction;** the terrier stays at its v1 draft until then.
 12. *(No rush)* **A real sword item?** The knights hold a sword; the only sword-class item is the
-    Hunting Knife (id 7).
+    Hunting Knife (id 7). Balon's Sword will be one, in M10 step 8.
 
 ## M8: what is left
 
@@ -130,7 +129,7 @@ Plan 3 is written: `docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md
 
 - **Fire's element colour** `#FF7326` → `#FF4A1C` in `Data/Elements/Fire.asset`, on Michael's word.
 - **The HUD plan inherits** the approved mockups in `design/hud-menus/` and the additions in Michael's
-  queue (item 9).
+  queue (item 7).
 - **Keyboard players get no visual indication:** keyboard key art on a par with the pad badges, and a
   way to see the controls.
 - **The chest has no approved mockup.** Settle where the close ✕ lives (in couch co-op the Hero tab

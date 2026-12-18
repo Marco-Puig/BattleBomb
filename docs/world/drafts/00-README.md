@@ -1,59 +1,46 @@
-# Story drafts — five versions for Michael and Marco to choose from
+# Story drafts — the shortlist
 
-Written 2026-09-26 at Michael's request, with D56's "Claude invents no lore" rule relaxed for
-this task by Michael. His brief: keep it medieval fantasy like Castle Crashers; magic is allowed.
+Four stories, each written to the tone in `TONE.md`. Michael and Marco choose one. Marco's
+favourite is Follow the Crown; Michael's is The Stolen Sun.
 
-Every draft starts from the same prelude (`../PRELUDE_NOTES.md`) and the same Q1 answer
-(`../SESSION_NOTES.md`): the four knights are low-level members of the Knight Squad, they go out on
-their ordinary duty, pass the crashed ship, learn the aliens want an artifact and that the aliens
-amp up ordinary monsters, and venture out to find out why. Somewhere along the way they find the
-king badly hurt.
+All four start from the same prelude (`../PRELUDE_NOTES.md`) and the same goal
+(`../SESSION_NOTES.md`, Q1), stay in the medieval fantasy land, and keep to what the game can
+show: no dialogue, no cutscenes, beats that happen on stage while the player keeps control (D56).
 
-What the drafts change is everything that is still open:
+| # | Draft | The joke it runs on | The artifact | Why the alien wants it | The king | The last rug-pull |
+|---|---|---|---|---|---|---|
+| 1 | [The Heartstone Hunt](01-the-heartstone-hunt.md) | The thing everyone is hunting has been on screen since the prelude | The Heartstone, source of the land's magic | Aliens harvest magic | Swallowed it as a baby; it is why he is buff; gets burped and deflates | The horse eats it |
+| 2 | [Follow the Crown](02-follow-the-crown.md) | The prize is never where it should be | The king's crown | The alien collects crowns | Chases his hat all game, more bandaged each time | It was cardboard; the real one was next door; a pigeon takes that too |
+| 3 | [The Fallen Star](03-the-fallen-star.md) | Every terrifying thing is a small animal with a big wish | A broken wishing star, the ship's engine | It cannot fly home without it | Wished to be stronger; is now a sphere | The knights get one wish; it is a sword |
+| 4 | [The Stolen Sun](04-the-stolen-sun.md) | It gets darker and spookier while everything gets sleepier and cosier | The Hearthsun, the kingdom's daylight | Its nightlight broke and it is afraid of the dark | Holds shut a door that opens the other way | The sun was a turnip; the alien goes home with the turnip |
 
-| # | Draft | The artifact | Why the aliens want it | The king | Where it ends | Final boss | Tone |
-|---|---|---|---|---|---|---|---|
-| 1 | The Heartstone Hunt | The Heartstone, the source of the land's magic, hidden in a shrine | They harvest worlds' magic | Leads the alien away on purpose; found hurt at the shrine; lives | Aboard the alien's mothership, one chapter | The alien, grown huge on the Heartstone | Earnest hero story with slapstick edges |
-| 2 | Follow the Crown | The king's crown, which keeps the land's monsters tame | The alien collects crowns; wearing it makes you king of the monsters | Loses the crown mid-duel; found hurt and furious; lives | Home, at the castle | The alien wearing the crown, a giant monster-king | Silly, Shrek-flavoured |
-| 3 | The Fallen Star | A star-shard, the ship's own heart, shattered across the land | Without it the alien cannot leave, or win | Went after the biggest piece; found hurt in the crater; lives | On the ship's deck as it rises from the castle | The alien made whole again | Adventure and wonder |
-| 4 | The Four Seals | The Wellspring under the castle, held shut by four elemental seals | To bottle the land's magic | Went to hold the seals; found hurt at the third; lives | Under the castle | The alien drinking from the Wellspring | Earnest and elemental; maps tightest onto the climate system |
-| 5 | The Vault Under the Mountain | A dragon asleep in the first king's vault | A dragon is a weapon, and only a king can open the door | Beaten and carried off in a cage; found hurt at the vault door; lives | A dungeon under the mountain | The alien riding the dragon, then alone | Classic Castle Crashers: the king is the carried-off princess |
+## How each draft is laid out
 
-All five stay in the fantasy land. Drafts 1 and 3 end with one fight aboard the alien's ship,
-which the prelude already puts in the courtyard; drafts 2, 4 and 5 never touch it. Draft 5 is
-the most purely medieval: the land has no word for "alien" and treats it as a star-beast.
+The answers it gives, the arc at a glance, the prelude's specifics, then the chapters. Every
+chapter has a region and climate, an enemy family across the four archetypes, a mid-chapter beat,
+a boss with one jump-dodged and one lane-dodged attack, a signature drop, and a **handoff**: the
+thing on screen that sends the player to the next chapter. Each ends with **Speeding through**,
+the story as a player who reads nothing would get it, and **What this draft asks of the game**,
+the small things its jokes need that the game may not have yet.
 
-Every draft keeps to what the game can show: no dialogue, no cutscenes, beats are things that
-happen on stage while the player keeps control (D56 as amended). Each chapter ends with a
-**handoff**, the thing on screen that tells even a player who skipped the crawl where to go next.
-Each draft ends with a "speeding through" summary: the story as a player who reads nothing would
-understand it.
+Each is four chapters. Early Access ships the prelude and Chapters 1 and 2 (ROADMAP), and every
+draft's Chapter 2 ends on a beat a demo can stop on.
 
-Hero names are deliberately left blank. The four knights are referred to by their element.
-Kingdom, king, alien and artifact names are working names, swappable.
+## Shared assumptions
 
-## Assumptions made while drafting
+- The knights are the Knight Squad's lowest rank. The drafts refer to them by element; they are
+  now named Ash, Quake, Frost and Gust (`../SESSION_NOTES.md`, Q3). Their looks are still open.
+- Chapter 1 is being worked out separately in `../CHAPTER_1.md`, from Michael and Marco's own
+  notes. It replaces Chapter 1 of whichever draft wins.
+- Kingdom, king and alien names are working names.
+- The king is alive at the end of every draft.
+- The shopkeeper (Q6) is not placed in any draft.
 
-- The full story is four chapters plus a finale (draft 4 has five, one per element). Early Access
-  ships the prelude and Chapters 1 and 2 (ROADMAP), so those two are the most detailed in every
-  draft, and every draft's Chapter 2 ends on something a demo can stop on.
-- The knights are Knight Squad members, the lowest rank. The tutorial is played as the chosen
-  hero or heroes.
-- The mutated slimes' colours (red, purple, blue) are the alien's aura, not elements.
-- "Mini bosses" from Q1 are read as the chapter bosses. Glowing-aura monsters near them are
-  read as this story's version of elites; that is a design call for the orchestrator, not made here.
-- The king is found badly hurt but alive in every draft, because "who won?" needs an answer the
-  player can see, and a dead king would need a scene the game has no system for.
-- Every boss has one attack dodged by jumping and one dodged by changing lane, and a signature
-  drop with its item kind named, because the bible asks for those (D22, D23, §6).
+## Still to decide after picking one
 
-## Questions the winning draft will still need answered
+1. Whether jokes from the drafts not chosen should be folded into the winner. Several would move
+   easily: the Goose, the rooster, the pet rock, the snail.
+2. The four heroes (Q3), the shopkeeper (Q6), and the names the game is waiting on (Q9).
+3. Each draft's "asks of the game" list goes to the orchestrator as design calls before M10.
 
-1. Tone (Q2b) is still open in the World session. Drafts 2 and 5 are the funnier end, 1 and 4
-   the earnest end, 3 in between. Picking a draft mostly answers this.
-2. Whether Chapter 3 onward is ever built decides how much of the tail matters. Each draft is
-   written so Chapters 1 and 2 stand on their own for Early Access.
-3. The four heroes' names, looks and personalities (Q3). Draft 4 gives each knight a chapter of
-   their own, which shapes that answer more than the others do.
-4. The shopkeeper (Q6) is not placed in any draft. Any of them can take one recurring shopkeeper
-   or one per region.
+The six drafts not shortlisted are in git history at `e016a6f`.

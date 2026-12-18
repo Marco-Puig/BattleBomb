@@ -1,11 +1,12 @@
-# Draft 1 — The Heartstone Hunt
+# The Heartstone Hunt
 
-**Pitch:** the king led the alien away from the castle on purpose. He is the decoy. The knights
-follow the trail of the duel across the land, and it leads to the thing the alien actually came
-for.
+**Pitch:** the alien wants the Heartstone, the source of all the land's magic. The king bravely
+leads it away from the castle so it will never find the stone. The knights follow, shrine after
+shrine, each one emptier and sillier than the last. Nobody, including the king, has worked out
+that every king swallows the Heartstone at his coronation. It is why he looks like that.
 
-**Tone:** an earnest hero story that is not afraid of a joke. The king is a legend and everybody
-knew it but us. The aliens are cold and strange. The land is bright and full of life worth saving.
+**Tone:** see `TONE.md`. This draft's joke is that the whole hunt is for something that has been
+on screen since the king took his robe off.
 
 **Working names:** the kingdom is Bramblehold. The alien is the Harvester. The artifact is the
 Heartstone.
@@ -14,33 +15,40 @@ Heartstone.
 
 ## The answers this draft gives
 
-- **The artifact** is the Heartstone: a fist-sized stone that is the source of all the land's
-  magic. Every monster, every element, every enchanted sword exists because of it. The king's line
-  hid it in a shrine far from the castle generations ago, and only the king knows where.
-- **Why the aliens want it:** they harvest worlds. A Heartstone is a world's magic in one piece.
-  Their touch leaks that same kind of power, which is why the monsters they pass turn huge and glow.
-- **The king** knows the alien came for him, because he knows the way. So he takes the fight
-  outside and *keeps going*, dragging the alien across the land, away from the castle. He is
-  found badly hurt at the shrine's door, having failed to stop it there. He lives.
-- **Leaves the land?** Only for the finale: the mothership comes down to collect.
-- **Final boss:** the Harvester, grown enormous on the Heartstone's power, aboard its own ship.
-- **Endless:** the Heartstone came back cracked. It leaks. The crash site outside the castle
-  never stops spawning amped monsters, and the Knight Squad rotates through it forever.
+- **The artifact** is the Heartstone, the source of the land's magic and, it turns out, of the
+  royal physique. Every king of the line has swallowed it at his coronation. The shrines the
+  legends talk about are where the *coronations* were held. The king was a baby at his and does
+  not remember.
+- **Why the aliens want it:** they harvest worlds' magic. The Harvester's scanner has been
+  pointing straight at the king since it walked in. Everyone assumes it is pointing at something
+  behind him.
+- **The king** believes he is the decoy. He leads the Harvester across the whole land, away from
+  where he thinks the stone is. In Chapter 3 the Harvester catches him and slaps him on the back.
+  The stone pops out. The king deflates to a small thin man inside a very large suit of armour. He
+  lives, and keeps striking the poses.
+- **The alien's aura** is the same stuff. Monsters near it do not just get bigger. They get
+  *buff*. Slimes with abs.
+- **Where it ends:** aboard the mothership.
+- **Final boss:** the Harvester, having swallowed the stone, now built exactly like the king.
+- **Endless:** the stone comes home chipped. The chips are all over the crash site, things keep
+  eating them, and the Knight Squad calls the posting "leg day". Forever.
 
 ---
 
 ## The arc at a glance
 
-1. **Prelude** — the tutorial village, the celebration, the crash, the king's reveal, the minion
-   fight. Outside: the ship, the mutated slimes, and a trail of destruction leading away.
-2. **Chapter 1: the Outskirts** — follow the trail of the duel through the farmland and forest.
-   Learn what the ship was after. Boss at the trail's end. The trail continues into the mountains.
-3. **Chapter 2: the Frostpeaks** — the trail climbs. The land itself is being drained: things
-   freeze and go grey where the alien walked. Boss. From the summit, see where the trail goes.
-4. **Chapter 3: the Sunken Marsh** — the shrine is in here. Find the king. Find the shrine open
-   and empty. Overhead: the mothership descending.
-5. **Chapter 4: the Mothership** — climb aboard. Take it back.
-6. **After** — the crash site as Endless.
+1. **Prelude** — village, celebration, crash, the king's reveal, minions. Outside: the ship,
+   slimes with shoulders, and a trail of wreckage heading away.
+2. **Chapter 1: the Outskirts** — follow the duel to the first shrine. *It holds a rock with a
+   face painted on it.*
+3. **Chapter 2: the Frostpeaks** — climb to the second, grander shrine. *It holds a statue of a
+   previous king, flexing.*
+4. **Chapter 3: the Sunken Marsh** — the third and oldest shrine. *It holds a high chair and a
+   spoon.* Outside, the Harvester burps the king.
+5. **Chapter 4: the Mothership** — fight the alien that now has the king's body.
+6. **After** — the horse.
+
+Early Access ships Chapters 1 and 2.
 
 ---
 
@@ -48,139 +56,155 @@ Heartstone.
 
 As written in `../PRELUDE_NOTES.md`. This draft's specifics:
 
-- **The crawl** says: a far, far away land; a kingdom ringed by villages; the Knight Squad rides
-  out whenever a village calls; you are its newest members.
-- **Inside the crashed ship** (seen through the hole the crash tore in it, a set piece the player
-  walks past, never enters): a wall of glass jars, each holding something glowing. Trophies from
-  other worlds. One empty jar sits ready, bigger than the rest. Speeding through, you see a
-  collector's shelf with a gap in it.
-- **The trail:** from the castle gate, a line of destruction runs off screen right. Torn ground,
-  a sword-cut through a tree, a boulder split in half. The king's cloak snagged on a fence post,
-  which the player walks past. Everything points right.
+- **The crawl** says the kings of the land have guarded the Heartstone since the beginning, and
+  that no one alive knows where it is kept.
+- **The great hall** has a row of royal portraits the player walks past. Every prince is a thin
+  child. Every king is enormous. Nobody remarks on it.
+- **The alien bursts in** holding a scanner that beeps faster as it turns toward the king. The
+  king steps aside to see what it is pointing at. The scanner follows him.
+- **The king's reveal** is exactly as Michael described. In this draft it is also the solution to
+  the plot, shown in the first ten minutes.
+- **Outside:** the king and the Harvester are gone. A trail of wreckage leads away. The slimes
+  are huge, glowing, and have developed shoulders.
 
 ---
 
 ## Chapter 1 — The Outskirts
 
-**Region:** farmland into forest, the villages the knights have always protected. Bright,
-vibrant, slightly wrecked. **Climate:** neutral (nothing boosted or weakened): it is the teaching
-chapter.
+**Region:** farmland into forest. **Climate:** neutral: the teaching chapter.
 
-**What you see on arrival:** the first village from the tutorial, now with a crater in the square
-and its gray slimes turned huge and glowing. The trail of the duel cuts straight through it.
+**What you see on arrival:** the trail of the duel, a line of smashed fences and flexed-through
+barn doors, and signposts along it: *Shrine of the Heartstone*, with an arrow.
 
-**The road:** the knights do their job (clear the villages) and the job leads them along the
-trail. The enemy family is the land's ordinary creatures: slimes as grunts, a thrown-spore
-mushroom folk as ranged, a will-o'-wisp as caster, and a boar-thing as brute. Early stages use the
-plain versions. Nearer the boss, the glowing ones appear.
+**The road:** the land's ordinary creatures: slimes as grunts, spore-throwing mushroom folk as
+ranged, will-o'-wisps as casters, a boar as brute. Plain ones first. Near the Harvester's trail,
+the buff ones: same creature, with biceps, deeply pleased with itself.
 
-**The mid-chapter beat:** the trail crosses a field where the ground is grey and dead in a wide
-circle, plants withered, colour gone. The alien stood here. Everything it touches, it drains.
-Paying attention: the alien takes life from the land. Speeding through: bad thing kills grass.
+**The mid-chapter beat:** the king runs past in the background, looking over his shoulder, the
+Harvester behind him with the scanner out, beeping. The king ducks behind a tree. The scanner
+points at the tree.
 
-**The boss:** the Hollow Oak, the forest's oldest tree, drained and hollowed by the alien's
-touch, walking. It slams its trunk down along the lane (jump it) and sweeps a root across the
-whole width of the screen at one depth (change lane). **Drop:** a sword, *Heartwood*.
+**The boss:** the Hollow Oak, the shrine's ancient guardian tree, caught in the Harvester's aura
+and now absurdly muscular: a tree with pecs. It slams its trunk down the lane (jump it) and
+sweeps a root across one depth (change lane). **Drop:** a sword, *Heartwood*.
 
-**Handoff:** the Oak falls across a ravine and becomes the bridge. On the far side the trail
-climbs into mountains, and the peaks in the distance have gone grey and frozen in a band, like a
-stripe of death across the range.
+**Handoff:** the shrine doors open. On the pedestal, lit by a shaft of sun, is a rock the size
+of a loaf, heart-shaped, with a smile painted on it. The item card says *Heart Stone*. It can be
+picked up and it is the chapter's second drop: a pet rock that follows the player. The Harvester
+arrives, scans the rock, throws it over its shoulder, and turns the scanner toward the door,
+where the king is posing. The king runs for the mountains. Behind the pedestal, a mural: a thin
+figure in a crown, and a glowing stone.
 
 ---
 
 ## Chapter 2 — The Frostpeaks
 
-**Region:** mountains, snow, ice caves, a mining town. **Climate:** Ice strengthened, Fire
-weakened for enemies and players alike. The Fire knight's first hard chapter; the Ice knight's
-first great one.
+**Region:** mountains, a mining town, ice caves, a far grander shrine at the summit. **Climate:**
+Ice strengthened, Fire weakened.
 
-**What you see on arrival:** the grey stripe from below is a path of frozen ground, exactly the
-alien's footsteps, wide as the duel. Trees snapped. A crater where the king clearly threw the
-alien into a cliff.
+**What you see on arrival:** bigger signposts. *The REAL Shrine of the Heartstone.* The duel's
+trail goes straight up, through a cliff.
 
 **The road:** mountain creatures: ice wolves as grunts, spear-throwing yeti-folk as ranged, frost
-sprites as casters, a stone-shelled ram as brute. The glowing ones now come with the frozen
-ground, so the player learns to read the alien's trail as danger.
+sprites as casters, a stone-shelled ram as brute. The buff ones are harder to take seriously in
+the snow, because they have all stopped wearing fur to show off.
 
-**The mid-chapter beat:** the mining town, half of it drained grey and frozen. In the square, the
-king's gold sword is planted in the ground. He has gone on without it. Walking past, the player
-sees it is too big for anyone else to lift. Paying attention: the king was hurt here and left his
-weapon. Speeding through: the king's sword is here, so he was here.
+**The mid-chapter beat:** the mining town square. The king's gold sword is planted in the ground
+where he left it. The yeti-folk have been using it as a coat rack.
 
-**The boss:** the Glacier Wyrm, a serpent of ice woken by the draining, amped and glowing. It
-dives under the snow and erupts beneath the player (jump the eruption) and breathes a beam of frost
-down one lane (change lane). **Drop:** a chestpiece, *Wyrmscale*.
+**The boss:** the Glacier Wyrm, a serpent of ice coiled around the shrine. The aura has given it
+arms. It does not know what to do with them and mostly flexes. It dives under the snow and
+erupts beneath the player (jump the eruption) and breathes a beam of frost down one depth (change
+lane). **Drop:** a chestpiece, *Wyrmscale*.
 
-**Handoff:** from the summit the whole land is visible. The grey stripe runs down the far side of
-the mountain into a marsh, where one bright light is shining from the middle of the dark water.
-The trail and the light are the same place.
+**Handoff:** the shrine: gold doors, a hall of pillars, a hundred steps. At the top, the
+Heartstone is a stone statue of an earlier king, twice life size, flexing, with heart-shaped
+eyes. The plaque is a drawing of a heart and a stone. The second mural, behind it: the crowned
+figure holding the glowing stone over its open mouth. Out of the window the king is sliding down
+the far side of the mountain on his shield, toward a marsh, the Harvester skiing after him.
 
 ---
 
 ## Chapter 3 — The Sunken Marsh
 
-**Region:** wetlands, drowned ruins, a shrine on stilts. **Climate:** Earth strengthened, Air
-weakened.
+**Region:** wetlands, drowned ruins, the oldest shrine of all, on stilts. **Climate:** Earth
+strengthened, Air weakened.
 
-**What you see on arrival:** the grey stripe enters the water and the water itself has gone dead
-and still along it. The light ahead is the shrine.
+**What you see on arrival:** one small, rotten signpost. *Shrine.* No arrow.
 
 **The road:** marsh creatures: frog-folk as grunts, blowpipe lizards as ranged, bog witches as
-casters, a mud golem as brute. The amped ones are everywhere now; the alien slowed down here,
-fighting the king the whole way.
+casters, a mud golem as brute. The buff frog-folk can no longer fit through their own doors.
 
-**The mid-chapter beat:** the king. Found on the shrine steps, cape gone, armour cracked, sitting
-against a pillar. Alive. As the player approaches he points up the steps and stays where he is.
-Speeding through: the king is hurt and pointing that way.
+**The mid-chapter beat:** the king, in the background, has run out of breath. He is leaning on a
+ruin with one hand up, asking for a moment. The Harvester, equally out of breath, is leaning on
+the other side of it.
 
-**The boss:** the Shrine Warden, a giant stone guardian the king's ancestors built, corrupted by
-the alien's touch and turned on the shrine it guards. It stomps along the lane (jump the
-shockwave) and sweeps its staff across the width of the screen at one depth (change lane).
-**Drop:** a helmet, *Warden's Crown*.
+**The boss:** the Shrine Warden, a stone guardian built by the first king, the only thing in the
+game that was buff to begin with. It stomps along the lane (jump the shockwave) and sweeps its
+staff across one depth (change lane). **Drop:** a helmet, *Warden's Crown*.
 
-**Handoff:** the shrine door hangs open. Inside, on a pedestal, the shape of a stone in dust. It is
-gone. The shrine goes dark. Then the marsh goes dark, because something enormous has come between
-the land and the sun: the mothership, descending, a beam of light dropping from it to a hilltop
-where the Harvester waits with the Heartstone glowing in its grip.
+**Handoff:** the oldest shrine. On the pedestal: a baby's high chair, carved with the royal
+crest, a bib, and a very large spoon. The third mural: the figure, now enormous, crown too small,
+no stone anywhere. Before anyone can think about that, there is a noise outside. The Harvester
+has the king upside down by one ankle and is shaking him. It slaps him on the back. The
+Heartstone pops out of his mouth, glowing. The king deflates, with a sound, to a small thin man
+whose eyes just clear the top of his breastplate. The Harvester swallows the stone, swells,
+tears its own suit off the way the king did, and strikes the king's pose. A beam comes down from
+a ship that fills the sky and takes it up. The king points after it with a very thin arm.
 
 ---
 
 ## Chapter 4 — The Mothership
 
-**Region:** the beam carries the player up. Inside the ship: alien halls, jar-rooms full of other
-worlds' trophies, a throne room. **Climate:** Fire strengthened (the ship runs hot), Ice
-weakened, so the Fire knight gets the finale.
+**Region:** the beam takes the knights up. Alien halls, rooms of jars, a throne room. **Climate:**
+Fire strengthened, Ice weakened.
 
-**The road:** the alien's own minions from the prelude, now in every archetype, and every jarred
-trophy from the ship's walls set loose on the player as the ship wakes up.
+**The road:** the Harvester's crew, all newly buff and none of them used to it: they get stuck in
+corridors and break the doors. Jars along the walls hold the magic of other worlds; each one,
+when it breaks, lets out something muscular.
 
-**The final boss:** the Harvester, grown huge on the Heartstone's power, the stone burning in its
-chest. It stamps the floor and a ring of energy runs out along the ground (jump it), and it drags
-a beam of drained grey light down one lane (change lane). Halfway through, it drains the arena
-itself grey and the fight moves to the throne. **Drop:** the Heartstone itself is story, not gear;
-the gear drop is a pet, *Harvester's Eye*, a floating eye that hovers by the player.
+**The mid-chapter beat:** a gallery of the Harvester's past harvests, each a portrait of some
+other world's monarch, before and after. They are all thin in the second picture.
 
-**The ending:** the Heartstone falls out of it and rolls to the player's feet. Pick it up with
-Light, the same as any drop. The ship shudders, the beam opens, and the player is carried back
-down to the hilltop as the ship rises and leaves.
+**The final boss:** the Harvester, built like the king, with the king's moves and the king's
+poses. It slams its fist down and a shockwave runs along the lane (jump it), and it throws a
+beam of gold light down one depth (change lane). At half health it stops to flex, and that is the
+opening. **Drop:** a pet, *Harvester's Eye*.
+
+**The ending:** the last hit lands on its back. The Heartstone pops out and rolls to the
+knights. The Harvester deflates to something the size of a cat. Pick the stone up with Light. The
+beam takes the knights home.
 
 ---
 
 ## After
 
-The results screen. Then the castle: the king back on the throne, bandaged, the gold sword returned
-to his side. The Heartstone on a plinth in the throne room, glowing, a visible crack down its
-face.
+The courtyard. The king, small, holds out both hands. A knight throws him the Heartstone. It
+bounces off his fingers and into the open mouth of the horse that pulled the carriage in the
+prelude. The horse swells, stands up on its hind legs, and tears off its saddle. The king looks
+at it for a while. Then he climbs on. The results screen.
 
-**Endless:** the crack leaks. The crash site outside the castle, where the first ship still lies,
-never stops spawning amped monsters, and the Knight Squad rotates through it in shifts. That is
-Endless mode: the knights' new standing duty, from the castle gate, forever.
+Then the throne room: the king on his throne, small, pleased, in a robe with the sleeves rolled
+up. The horse stands behind the throne with its arms folded. A new portrait is being hung at the
+end of the row.
+
+**Endless:** the stone came back chipped, and the chips are scattered over the crash site. Things
+keep eating them. The Knight Squad's standing posting there is known as leg day, and it never
+ends. That is Endless mode.
 
 ---
 
 ## Speeding through
 
-The village, the castle, the crash, the buff king, the fight outside. You follow the wreckage the
-fight left. Everywhere the alien walked, the land dies. You find the king's sword. You find the
-king. You find an empty shelf, and the alien standing on a hill holding the thing that was on it,
-and a giant ship coming to pick it up. You go up, you beat it, you bring the thing home.
+Village, castle, crash, the king turns out to be huge, fight. The alien has a beeping thing that
+points at the king. The king runs away across the land and you follow. First shrine: a rock with a
+face. Second shrine: a statue. Third shrine: a baby chair. The alien catches the king, smacks his
+back, a glowing stone falls out of him and he shrinks. The alien eats it and gets huge. Go up to
+the ship, beat it, get the stone, throw it to the king. The horse eats it.
+
+## What this draft asks of the game
+
+- "Amped" enemies read as buff versions of the family: skins, not new behaviour.
+- Two forms of the king as stage characters, large and small, and two of the Harvester.
+- A scripted item card and a second drop in Chapter 1: the pet rock.
+- Background characters who act while the player fights: the king and the Harvester, all game.

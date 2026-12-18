@@ -154,11 +154,13 @@ archetypes, couch and online; §2.5's targets written down.
 
 **Hard gate: the World session is done.**
 
+**The order of work, step by step:** `docs/HANDOFF-M10.md`.
+
 **Delivers:**
 - **Chapter 1**, authored: Michael designs the stage layouts (he hand-designs story levels, M7);
   the stage data, waves and wiring are built against them.
-- **Region 1's enemy family** (D22) and its climate — which also returns the Caster and the Brute to
-  play; neither spawns anywhere since M7.
+- **Region 1's enemy family**, the slimes (D22 as amended) — which also returns the Brute to play. The
+  Caster waits for a later region; neither spawns anywhere since M7.
 - **All four heroes** authored and on character select.
 - **Bosses — the framework and the first one**, starting with a boss design session: patterns that
   mix jump-dodgeable and depth-dodgeable (§6), the signature drop above the level's norm (D23).
@@ -333,7 +335,7 @@ consoles and mobile (D5) · localisation.
 | Archivo 500/600/700 weights missing | UI Pass 01 | With the text-rendering decision |
 | Solo camera `_screenFill` (0.72) puts loadout cells over the character | UI Pass 01 | M9, once real sprite heights exist |
 | The twelve sword PNGs have no weapon | Art import | M9 |
-| Casters and Brutes spawn nowhere | M7 | M10, region 1's family |
+| Casters and Brutes spawn nowhere | M7 | Brutes in M10, as large slimes; Casters with a later region |
 | The DEBUG grant row | M6 | Out of release builds since F2 (724d44e); removed in M10, with real content |
 | Earth and Air infusions are provisional | D46 | M10's balance pass |
 | Heavy on watch | D26 | Re-judged at M9's feel pass |

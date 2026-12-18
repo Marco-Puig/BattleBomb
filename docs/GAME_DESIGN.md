@@ -159,7 +159,8 @@ the verb — so touch needs nothing but taps.
 base stat weights. Any design requiring a bespoke script per character is wrong and should be pushed
 back on. This is the largest single lever on content velocity in the project.
 
-⚠ **NEEDS INPUT** — the roster: how many characters, who they are, and how each ties into the story.
+**The roster:** Ash (Fire), Quake (Earth), Frost (Ice) and Gust (Air) (D56 as amended).
+⚠ **NEEDS INPUT** — their looks, and why each wields their element.
 
 ---
 
@@ -347,7 +348,8 @@ Enemy mechanics are **standardized archetypes**; regions and ranks style and sca
 - **Bosses** mix jump-dodgeable and depth-dodgeable patterns and always drop their signature item
   (§5.4).
 
-⚠ **NEEDS INPUT** — the specific families and bosses per region resolve with the world and story (§9).
+Chapter 1's family is the slimes and its boss the champion (`docs/world/CHAPTER_1.md`).
+⚠ **NEEDS INPUT** — Chapter 2's family and boss.
 
 ---
 
@@ -426,26 +428,15 @@ sits behind the Platform seam so Steam Cloud is a later implementation, not a re
 
 ## 9. World and story
 
-⚠ **NEEDS INPUT — do not invent. Being written by Michael and a collaborator, outside this repo.**
+**The story is Castle Crashers-thin (D56):** a goal, four heroes, regions and bosses, with almost no
+dialogue, and never serious. Michael and his collaborator decide it; nobody else invents lore.
 
-**This does not block engineering.** Milestones M0–M6 are entirely systemic and require no narrative
-input, and M7's machine — stage streaming, saves, tiers, the front door (D48–D52) — is built
-against a graybox fixture. Story is first needed for **authored chapters**, M7's second half. Do
-not stall on it, and do not draft placeholder lore to fill the gap — it will only have to be
-thrown away.
-
-The 2019 build implies a planet-hopping premise: scenes named Moon Dungeon, Mercury, and Training
-Grounds, plus starfield and planetary skyboxes and a moon cutscene. Treat that as a hint about
-original intent, not as canon.
-
-Needed for authored chapters: the goal that pulls the player through the game (Michael's
-princesses-and-crystals question — something moved toward, never defended, per D48), setting
-and tone, the chapter spine, who the characters are and why they fight, and how
-elements are justified in the fiction. §3 (roster) and §6 (enemy and boss families) resolve alongside it.
-
-**The story is Castle Crashers-thin (D56):** a goal, four heroes, regions, and bosses, with
-almost no dialogue. It is settled in one World session — Michael and his collaborator decide,
-the answers become a one-page story bible — ideally early in M8, and no later than M10's start.
+- **The spine:** mainly *Follow the Crown*, though not all of it is fixed. The king goes out to fight an alien, the crown ends up in
+  alien hands, and the knights chase it to the end of the game.
+- **Settled:** the prelude (`docs/world/PRELUDE_NOTES.md`) and Chapter 1 (`docs/world/CHAPTER_1.md`,
+  whatever it marks *Yours*). How they are built: `docs/HANDOFF-M10.md`.
+- ⚠ **NEEDS INPUT** — Chapter 2 onward, the heroes' looks and why each wields their element, the
+  shopkeeper, and one line on why Endless exists.
 
 ---
 

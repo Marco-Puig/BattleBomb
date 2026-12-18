@@ -542,6 +542,11 @@ Dungeon Defenders' structured difficulty, copying neither roster.
 **Consequence:** enemy authoring is archetype definition (behaviour tuning) + region skin
 (element, attacks, visuals) + rank tables — ScriptableObject in, struct out, like everything else.
 
+**Amended 2026-12-18 (Michael):** Chapter 1's slimes are one family at three sizes, for attacks and
+resistances in **all four elements**. Size picks the archetype (small grunt, medium ranged, large brute).
+The element is picked at random, with a chance of none, and sets the slime's colour. Purple is the
+crown's: a slime glows purple only while it grows. Wider than 2–3 skins, for this chapter.
+
 ---
 
 ## D23 — Loot flow: shared drops, rank-driven chance, progress-driven quality · **Locked** *(resolves O7)*
@@ -1413,6 +1418,13 @@ animated scenes.
   come with it.
 - **Characters beyond the bible's list**: the king, the alien, the Knight Squad, villagers and a
   carriage. They appear as stage characters and props, so Art drafts them for the rig or as props.
+
+**Amended 2026-12-18 (Michael, with his collaborator):** the story is mainly *Follow the Crown*, and
+Chapter 1 is settled in `docs/world/CHAPTER_1.md`: what it marks *Yours* is decided, what it marks
+*Proposed* is not.
+- **The heroes are Ash (Fire), Quake (Earth), Frost (Ice) and Gust (Air).** Blaze, Terra, Stasis and
+  Storm are their titles; the elements keep their names (D46). Their looks are open.
+- **The tone is never serious** (`docs/world/drafts/TONE.md`). Fights, readability and loot stay straight.
 
 ---
 

@@ -1,52 +1,53 @@
-# Draft 2 — Follow the Crown
+# Follow the Crown
 
-**Pitch:** the king's crown is what keeps the land's monsters tame. The alien collects crowns. In
-the duel the crown comes off, and it spends the rest of the game being passed from monster to
-monster like a hot potato while everything that touches it grows huge. You chase the crown.
+**Pitch:** the king's crown flies off in the duel and everyone chases it. The boss you chase is
+not wearing it. When you finally reach it, a pigeon takes it. When you finally get it back, it is
+cardboard. The real one has been thirty steps from the throne room the whole time.
 
-**Tone:** silly. Shrek by way of Castle Crashers. The king is a lovable buff idiot. The alien is a
-fussy collector who is terribly annoyed by everything. Monsters are goofy. Nothing is scary,
-everything is a bit ridiculous, and the jokes are visual because nobody speaks.
+**Tone:** see `TONE.md`. This is the draft built most directly on Michael's example.
+
+**Status:** the story is mainly this one, though not all of it is fixed (Michael, 2026-12-18).
+**Chapter 1 below is replaced by `../CHAPTER_1.md`**, Michael and Marco's own. The prelude's
+crowned slime and Chapters 2 to 4 have not yet been re-joined to it; the three loose joins and a
+proposal for each are in that file.
 
 **Working names:** the kingdom is Muchgood. The king is King Barnaby the Reasonable. The alien is
-the Curator. The artifact is the Crown.
+the Curator.
 
 ---
 
 ## The answers this draft gives
 
-- **The artifact** is the Crown. It is enchanted: whoever wears it, the land's creatures obey. That
-  is why the kingdom's monsters have always been "not a big deal", and why the Knight Squad's job
-  was easy. The king never mentioned this because the king is not a details person.
-- **Why the aliens want it:** the Curator collects crowns. It has a ship full of them, each one
-  the rule of a world, on little velvet cushions. It wants this one for the shelf. It amps up
-  monsters because its touch is wrong for this world; things swell and glow near it, which it finds
-  distasteful.
-- **The king** takes the fight outside, and the crown flies off his head in the second swing. It
-  lands on a slime. The slime grows to the size of a house and hops away. The king and the
-  Curator both chase it, and so does the player. The king is found later, badly hurt, having tried
-  to take the crown back from something much too large. He lives, and he is furious about it.
-- **Leaves the land?** No.
-- **Final boss:** the Curator, finally wearing the Crown, now king of every monster in the land,
-  grown enormous, at the castle it wants to redecorate.
-- **Endless:** the Curator's collection ship, still crashed outside the castle, is full of every
-  other world's crowned monsters, and the jars did not survive the crash. The Knight Squad clears
-  the hold, shelf by shelf, forever.
+- **The artifact** is the Crown. It is a crown. Whether it does anything is never established.
+  The king wants his hat back.
+- **Why the alien wants it:** the Curator collects crowns. Its ship has a case of them on velvet
+  cushions, and one cushion is empty.
+- **The king** loses the crown in the second swing of the duel and chases it for the rest of the
+  game. He is found in Chapter 3 bandaged from head to toe after picking a fight with a flock of
+  pigeons. He lives, and he is more bandaged every time he appears.
+- **Where it ends:** inside the crashed ship in the castle courtyard, thirty steps from where the
+  game started.
+- **Final boss:** the Curator, wearing every crown in its collection at once.
+- **Endless:** the last anyone sees of the Crown, a pigeon is flying it into the ship's open hold,
+  which is full of every other world's crowned monsters. The Knight Squad goes in after that
+  pigeon, forever.
 
 ---
 
 ## The arc at a glance
 
-1. **Prelude** — village, celebration, crash, the king's reveal. Outside: the crown on a giant
-   glowing slime, bouncing away. Follow the slime.
-2. **Chapter 1: the Outskirts** — chase the crowned slime through the villages. Boss: the crowned
-   slime. The crown lands on something else and flies off.
-3. **Chapter 2: the Highlands** — chase a crowned bird thing into the peaks. Find the king. Boss.
-   The crown falls into the sea.
-4. **Chapter 3: the Sunless Shore** — chase the crown along the coast and under it. Boss. The
-   Curator finally catches it and heads for the castle.
-5. **Chapter 4: Home** — back through the land, now obeying the Curator, to the castle.
-6. **After** — the collection ship as Endless.
+1. **Prelude** — village, celebration, crash, the king's reveal. The crown comes off. Outside: a
+   house-sized slime with a crown on, bouncing away.
+2. **Chapter 1: the Outskirts** — chase the crowned slime. *It is not wearing the crown.*
+3. **Chapter 2: the Windy Hill** — the long, stupid search for where it fell. Find it. *A pigeon
+   takes it.*
+4. **Chapter 3: Pigeon Town** — hunt the pigeon. The pigeon got smoked. Win the crown off the
+   cook. *Actually get it.*
+5. **Chapter 4: the Way Back** — carry it home through everything you already beat. *It is
+   cardboard.* Look out of the window. Walk thirty steps. Final boss.
+6. **After** — the crown, the pigeon, the cardboard.
+
+Early Access ships Chapters 1 and 2 and ends on the pigeon.
 
 ---
 
@@ -54,17 +55,20 @@ the Curator. The artifact is the Crown.
 
 As written in `../PRELUDE_NOTES.md`. This draft's specifics:
 
-- **The crawl** is short and cheerful: a land far, far away, with a very good king, a very nice
-  castle, and monsters that are honestly not much trouble. You are the newest, smallest knights.
-- **The king's reveal** stays exactly as Michael described: royal robes torn off, super buff, gold
-  legendary sword. This draft adds the Crown staying on through it, slightly too small for his
-  head, which is the setup.
-- **Inside the crashed ship** (seen through a torn wall as the player passes): a display case
-  with a dozen crowns on cushions, each strange, each from somewhere else. One cushion is empty
-  and labelled. Speeding through: it collects crowns; there's a gap.
-- **Outside:** the king and the Curator are gone. The mutated slimes are here. One of them is the
-  size of a house, glowing, and has the Crown on its head, and it is bouncing away over the hill
-  with a trail of smaller glowing slimes behind it. Everyone follows the crown.
+- **The tutorial village** has a small wooden stage where the village children are putting on a
+  play about the king. One child wears a cape and a cardboard crown. The slimes interrupt it. This
+  is the set-up for Chapter 4 and nobody will notice it.
+- **The king's reveal:** as Michael described, robes torn off, super buff, gold sword. The crown
+  stays on through it, slightly too small for his head.
+- **The duel:** in the second swing the crown pops off, bounces out through the hole in the wall
+  and is gone. The king and the Curator both stop, look at the hole, look at each other, and run
+  after it.
+- **In the crashed ship,** seen through a torn wall: a case of crowns on cushions, one cushion
+  empty. Speeding through: it collects crowns and there is a gap.
+- **Outside:** a house-sized glowing slime with a crown on its head, bouncing away over the hill.
+  Everyone watches it go. In the background, behind everyone, the Curator bends down, picks
+  something small up off the courtyard ground, and walks into its ship. This is the whole plot
+  and nobody will notice it either.
 
 ---
 
@@ -72,114 +76,140 @@ As written in `../PRELUDE_NOTES.md`. This draft's specifics:
 
 **Region:** farmland, orchards, three villages. **Climate:** neutral: the teaching chapter.
 
-**What you see on arrival:** the crowned slime's trail: a line of enormous round dents in the
-ground, hedges flattened, a windmill wearing a slime.
+**What you see on arrival:** enormous round dents in the ground, flattened hedges, a windmill
+wearing a slime. On every hilltop ahead, the big slime, crown glinting.
 
-**The road:** the land's ordinary creatures, but now out of control because the Crown is not on
-the king: slimes as grunts, pumpkin-headed scarecrows as ranged, garden gnomes as casters, a
-runaway bull as brute. The player learns that "not a big deal" is over.
+**The road:** the land's ordinary creatures: slimes as grunts, pumpkin-headed scarecrows as
+ranged, garden gnomes as casters, a runaway bull as brute. Glowing ones nearer the big slime.
 
-**The mid-chapter beat:** the king, running through the background of a village, chasing the
-slime, sword raised, still in his torn robes. He does not stop. Speeding through: the king is
-chasing the slime too, and he is fine.
+**The mid-chapter beat:** the king runs through the background of a village after the slime, sword
+up, robes in tatters. He does not stop. He is fine.
 
-**The boss:** the Crowned Slime, a house-sized glowing slime with a crown. It bounces along the
-lane and lands (jump the splash) and rolls sideways across every depth at once except the one it
-started from (change lane to where it was). **Drop:** a pair of boots, *Slimestompers*.
+**The boss:** the Big Slime. It lands in the arena and it is not wearing the crown. There is a
+moment where everyone looks at the top of its head. Then it attacks anyway, because it is in the
+way and so are you. It bounces along the lane and lands (jump the splash) and rolls across one
+depth (change lane). **Drop:** a pair of boots, *Slimestompers*.
 
-**Handoff:** the slime pops. The Crown goes flying, spinning, and lands on a passing crow. The crow
-grows to the size of a horse, glows, and flies off toward the mountains, screaming. The king runs
-after it through the background.
-
----
-
-## Chapter 2 — The Highlands
-
-**Region:** hills into mountains, a monastery, cliffs. **Climate:** Air strengthened, Earth
-weakened.
-
-**What you see on arrival:** giant crow feathers, glowing, scattered along the path up. Every
-cliff-top creature is bigger than it should be, because the crown flew over it.
-
-**The road:** highland creatures: goat-folk as grunts, rock-throwing hill trolls as ranged, wind
-spirits as casters, a rolling stone-ball beetle as brute.
-
-**The mid-chapter beat:** the king. In the monastery courtyard, flat on his back, enormous
-crow-footprints around him, a monk waving a fan at him. He sits up as the player arrives, points
-at the sky, and lies back down. Speeding through: the king is hurt, the bird did it, the bird went
-that way.
-
-**The boss:** the Crowned Crow, a huge glowing bird with a crown, nesting on the monastery
-tower. It dives along the lane (jump it as it passes low) and beats its wings to sweep a gust down
-one depth (change lane). **Drop:** a bow, *Longfeather*.
-
-**Handoff:** the crow drops the Crown. It tumbles off the cliff, bounces down the rocks, and
-splashes into the sea far below. The Curator is standing on the beach, sees it, and stamps its
-foot. The player climbs down.
+**Handoff:** the slime pops and everything it swallowed falls out: a cart, a mailbox, a cow who is
+fine, the king's left boot. No crown. A villager taps a knight on the shoulder and points up. On
+the far hill, on the weathervane of the tallest windmill in the kingdom, something is glinting.
 
 ---
 
-## Chapter 3 — The Sunless Shore
+## Chapter 2 — The Windy Hill
 
-**Region:** coast, tide caves, a drowned village under the cliffs. **Climate:** Ice strengthened,
-Fire weakened.
+**Region:** one very tall hill with one very tall windmill on it. **Climate:** Air strengthened,
+Earth weakened.
 
-**What you see on arrival:** the tide going out along the shore in a glowing line. Something under
-the water has the Crown, and everything in the water near it is swelling up.
+**What you see on arrival:** the windmill, close enough to see the crown turning on the
+weathervane. Between here and there is everything.
 
-**The road:** shore creatures: crab-folk as grunts, squid-ink spitters as ranged, jellyfish
-lanterns as casters, a shell-backed hermit thing as brute. The Curator is visible in the
-background through the chapter, wading, poking the water with a stick, being unhappy.
+**The road:** the point of this chapter is that getting to a thing you can see takes forever. The
+bridge is out, so it is the long way round through the bull paddock. The windmill door is locked;
+the key is in the well; there is something living in the well. The stairs inside go up past four
+floors of things that moved in. Hill creatures: goat-folk as grunts, rock-throwing hill trolls as
+ranged, wind spirits as casters, a rolling beetle as brute.
 
-**The mid-chapter beat:** the Curator gets pinched by a crowned crab and hurls it into the sea.
-Speeding through: the alien is chasing the crown too, and it is losing.
+**The mid-chapter beat:** the king, halfway up the outside of the windmill, climbing a sail. The
+sail turns. He goes over the top and down the other side and off, and lands in a haystack below.
+He gives a thumbs up from the hay.
 
-**The boss:** the Crowned Kraken, in the flooded cave, wearing the crown on one eye-stalk. Tentacles
-slam down along the lane (jump them) and drag across a single depth (change lane). **Drop:** a
-piece of equipment, *Ink Sac*, an active that drops a blinding cloud.
+**The boss:** on the roof, in a nest built around the weathervane, sitting on the crown like an
+egg: the Goose. It is an ordinary goose of ordinary size, it has a full boss health bar, and it is
+the hardest fight in the chapter. It charges the length of the lane with its neck out (jump it)
+and honks a blast down one depth (change lane). **Drop:** a chestpiece, *Goose Down*.
 
-**Handoff:** the Kraken lets go of the Crown. It rolls across the cave floor to the player's feet.
-The Curator's hand comes down from off-screen and takes it. The Curator puts it on. It grows tall,
-the glow spreads from it out through every monster in sight, and every monster in sight turns and
-kneels. It walks off toward the castle with a parade of monsters behind it.
+**Handoff:** the Goose leaves. The crown sits in the nest, glowing like the best drop in the game.
+Walk onto it and the item card comes up: *The Crown*. Press Light. A pigeon lands on it. The card
+now says *Pigeon*. The pigeon flies off with the crown, toward a town on the next hill that has a
+great many pigeons circling over it.
 
 ---
 
-## Chapter 4 — Home
+## Chapter 3 — Pigeon Town
 
-**Region:** back through the land to the castle. Familiar stages, wrecked, every creature marching
-the same way as the player. **Climate:** neutral again, so the finale is fair to all four
-knights.
+**Region:** a hill town of statues, rooftops and smokehouses. **Climate:** Fire strengthened, Ice
+weakened: half the town is barbecue.
 
-**The road:** everything from every chapter, obeying the Curator now, and glowing. The player
-fights up the road behind the parade and through the castle's broken wall from the prelude.
+**What you see on arrival:** pigeons on everything, and every one of them is carrying something
+shiny: a spoon, a thimble, a ring, a doorknob. None of them has the crown. The trail is feathers,
+and the white streaks down every statue in town.
 
-**The final boss:** the Curator, giant, crowned, sitting on the king's throne, which is too small
-for it. It summons kneeling monsters up as a wave along the floor (jump it), and swings its
-collection case across one depth as a club (change lane). Late in the fight the throne room's
-ceiling falls in, and the fight is under the open sky. **Drop:** a helmet, *The Second Crown*, a
-crown-shaped helmet with the collection's look; the real Crown is story.
+**The road:** town creatures: pickpocket imps as grunts, rooftop slingers as ranged, a chimney
+sweep who throws soot as caster, a butcher's cart-ox as brute.
 
-**The ending:** the Crown falls off. It rolls across the floor and stops against the boot of the
-king, who has limped in through the broken wall on a crutch. He puts it on. Every monster in the
-land sits down. The Curator, small again, is picked up by the scruff.
+**The mid-chapter beat:** the king. In the town square, standing perfectly still with his fists up,
+bandaged from head to toe, covered in pigeons like a statue. He picked a fight with the flock. One
+finger is not bandaged. He points with it, toward the smoke.
+
+**The boss:** the Pitmaster, an ogre cook at the biggest smokehouse in town. On his rack is a row
+of smoked pigeons. One of them has a little apple in its beak. He is wearing the crown on his
+little finger as a ring. He slams a rack of ribs down the lane (jump the shockwave) and swings a
+chain of sausages across one depth (change lane). **Drop:** a sword, *The Skewer*, with a Fire
+infusion.
+
+**Handoff:** the crown rolls off his finger. The card says *The Crown*. Press Light, wait for
+something to take it, and nothing does. The knights have the crown. The town cheers far more than
+the moment deserves. The road home is the road you came by.
+
+---
+
+## Chapter 4 — The Way Back
+
+**Region:** everything so far, in the other direction, at sunset. **Climate:** neutral.
+
+**What you see on arrival:** the crown, carried by the first player, and every creature beaten on
+the way out standing along the road home with a grudge.
+
+**The road:** the earlier regions revisited: the slime's relatives, the bull, the troll at the
+bridge that is still out. Halfway, the Goose again, with goslings. Then it rains. The crown
+droops a little. The gold runs.
+
+**The mid-chapter beat:** the throne room. The king is carried in on a stretcher by the Knight
+Squad. The knights present the crown. He puts it on and it folds flat. Inside, in crayon, is a
+drawing of a king. It is the cardboard crown from the school play. The slime ate it in the first
+minute of the game. Everyone looks at it. Through the hole in the wall that nobody has fixed, the
+crashed ship is thirty steps away, and in its lit window the Curator is setting a crown on a
+cushion and standing back to admire it.
+
+**The road, part two:** thirty steps of courtyard. Then the ship, which is much bigger inside: a
+gallery of crowns from everywhere, each with its former owner in a jar beside it, looking annoyed.
+
+**The final boss:** the Curator. Cornered, it puts on every crown it owns in one tall wobbling
+stack. It swings the stack down the lane like a club (jump the crowns that fall off) and spins,
+sending crowns rolling along one depth (change lane). Every hit knocks a crown off the stack. The
+last one left is the king's. **Drop:** a helmet, *The Second-Best Crown*.
+
+**The ending:** the king's crown rolls out of the ship, across the courtyard, through the hole in
+the wall and stops against the stretcher. The king puts it on over the bandages. It does not fit
+and pings off. A pigeon lands on it and flies away with it into the ship's open hold. It may be
+the same pigeon. Nobody checks. Nobody moves. The king puts the cardboard one back on.
 
 ---
 
 ## After
 
-The results screen. Then the throne room: the king crowned, crutch beside the throne, the Curator
-in a jar on the shelf beside him.
+The results screen. Then the throne room: the king on his throne in the cardboard crown, redrawn
+in fresh crayon, the Curator in a jar on the shelf beside him.
 
-**Endless:** the Curator's crashed ship is a hold full of other worlds' crowned monsters, and the
-jars broke in the crash. The Knight Squad is sent in to clear it, one shelf at a time, and the
-shelves go on further than anyone has counted. That is Endless mode.
+**Endless:** somewhere in the hold of the crashed ship is a pigeon wearing the Crown, along with
+every other world's crowned monsters, whose jars did not survive the landing. The Knight Squad
+goes in after the pigeon, one shelf at a time, forever. That is Endless mode.
 
 ---
 
 ## Speeding through
 
-Village, castle, crash, buff king, fight outside. The king loses his hat to a slime. The hat makes
-things huge. Chase the slime. Chase the bird. Chase it into the sea. The alien gets the hat,
-becomes the boss of every monster, and walks home to your castle. Go home. Take the hat back. Give
-it to the king.
+Village, castle, crash, buff king, fight. The king's hat falls off and lands on a slime. Chase the
+slime. The slime doesn't have it. It's on top of a windmill. Climb the windmill. Fight a goose.
+Grab the hat, and a pigeon takes it. Chase the pigeon. A cook smoked the pigeon and is wearing
+the hat. Beat the cook. Carry the hat home. The hat is cardboard. The real one is in the ship
+outside the window. Go get it. A pigeon takes it.
+
+## What this draft asks of the game
+
+- An item card whose text can be scripted: *The Crown* becoming *Pigeon*.
+- A boss that is small: the Goose has a boss health bar on an ordinary-sized enemy.
+- Chapter 4 reuses the earlier stages. Walking them right to left would be a new thing; the
+  fallback is the same stages re-dressed at sunset, still left to right.
+- Background characters who act while the player fights: the king, the Curator in the prelude.

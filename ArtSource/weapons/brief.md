@@ -121,3 +121,71 @@ painted ground shadow, and no symbols, emblems or writing anywhere.
 Output: a single image, portrait 1024x1536, transparent background, the whole subject inside the
 frame with a clear margin, nothing cropped, no text, no watermark, no border.
 ```
+
+## Balon's Sword (portrait 1024×1536)
+
+**What:** the first boss's signature drop (`docs/world/CHAPTER_1.md`), redrawn from Michael's own
+2019 drawing. Nothing about the design changes, only the line and the finish. It needs no pick, so it
+can be run at any time.
+- **Canvas and pivot:** the sword's (512 × 1152, pivot 0.500, 0.200, 960 px long). The blade leans and
+  curves, so the cut needs its own line in `cut_sheets.py`'s `WEAPONS`, with the grip found by eye once.
+- **Colours are measured from the original:** lime `#CCDB44`, green `#00B77C`, grip `#A87D00`.
+- **Slot:** `weapon/<id>` once the item exists.
+
+**Attach, in this order:** (1) your original, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`;
+(2) the approved sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png` (line and finish). New chat; keep
+it for the next step.
+
+```
+Redraw the curved sword in the first attached image as new game art, in the style of the sword in the
+second attached image. Keep its design exactly: the long blade that sweeps up and curls over to the
+right at the tip, lime green along one side and a deeper green stripe along the other, the stripe
+ending in a small notch near the tip; the short green crossguard that hooks round into a curl on the
+left; the brown grip with darker bands; the fin-shaped pommel in both greens. Only the drawing changes:
+the wobbly marker line becomes a smooth, confident one, and the shapes become a little chunkier.
+
+Turn it so that the grip stands perfectly vertical at the bottom and the blade rises from it. The grip
+is straight and even, about a tenth as wide as the whole sword is long, and nothing covers it. It is
+the special reward for beating a boss, so it should look like a treasure by its shape alone: no glow,
+no sparkles, no gems, no engraving.
+
+Colours: lime (#CCDB44) with one darker lime shade (#A3B02C); green (#00B77C) with one darker green
+shade (#008A5E); grip brown (#A87D00) with one darker shade (#7A5A00).
+Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that
+inside, the same weight as the second attached image; flat, saturated fills, each with exactly one
+hard-edged shadow tone and at most one small highlight. No gradients, no texture, no ground shadow, no
+writing.
+
+Output: a single image, portrait 1024x1536, transparent background, the whole sword inside the frame
+with a clear margin, nothing cropped, no text, no watermark, no border.
+```
+
+## The gear you can't have (landscape 1536×1024)
+
+**What:** the end-game gear the big slime takes from under the knights' noses in Stage 1. Michael:
+"I had cool weapon designs and names we can probably borrow from there." So the suggestion is three of
+his own swords. They are real weapons later, whichever tier they turn out to be.
+
+**Attach, in this order:** your originals `Onyx_Ghoul.png`, `crystal_sword.png` and `red_sword.png`, from
+`Assets/_BattleBomb/Art/UI/Items/Weapons/`; then your approved Balon's Sword. Same chat.
+
+```
+Redraw the first three attached swords as new game art, in exactly the style of the fourth attached
+image, side by side in one row, each standing straight up with its point at the top, the same length,
+with clear empty space between them. From left to right:
+1. the long purple and navy sword with the pale blue core, the stepped blade, the horned guard and the
+   gold details;
+2. the jagged teal crystal sword with the spiky crystal guard;
+3. the crimson sword with the pinched neck above a curved gold guard and a red-and-gold banded grip.
+Keep each design exactly: every part, every colour and every proportion. Only the drawing changes: the
+wobbly marker line becomes a smooth, confident one, and the shapes become a little chunkier. These are
+the best weapons in the whole game, so each should make a beginner stop and stare, by its shape and
+colour alone: no glow, no sparkles.
+
+Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that
+inside; flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small
+highlight. No gradients, no texture, no ground shadow, no writing.
+
+Output: a single image, landscape 1536x1024, transparent background, all three whole with a clear
+margin, nothing cropped, no text, no watermark, no border.
+```

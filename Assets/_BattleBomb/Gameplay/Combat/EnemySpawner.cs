@@ -56,7 +56,8 @@ namespace BattleBomb.Gameplay.Combat
         /// </summary>
         internal int SpawnWave(
             EnemyDefinition definition, int count, IReadOnlyList<Vector3> points,
-            float healthMultiplier, float damageMultiplier, int stageIndex = -1, int rosterIndex = -1)
+            float healthMultiplier, float damageMultiplier, int stageIndex = -1, int rosterIndex = -1,
+            bool rollsElement = false)
         {
             if (!enabled || definition == null || count <= 0 || points == null || points.Count == 0)
             {
@@ -93,7 +94,9 @@ namespace BattleBomb.Gameplay.Combat
                 {
                     // The elite draw happens here, before the body exists to be looked at (D22).
                     bool isElite = _driver.RollEliteSpawn(out Core.Items.ItemInstance carried);
-                    actor.Configure(definition, _serial, isElite, carried, healthMultiplier, damageMultiplier);
+                    actor.Configure(
+                        definition, _serial, isElite, carried, healthMultiplier, damageMultiplier,
+                        rollsElement ? _driver.RollElement() : null);
                     actor.SetOrigin(++_nextNetId, stageIndex, rosterIndex);
                     if (isElite)
                     {
@@ -111,7 +114,7 @@ namespace BattleBomb.Gameplay.Combat
         /// <summary>
         /// The guest's copy of an enemy the host spawned: the same prefab and archetype, configured at
         /// face value — health, tier and elite toughness all arrive in every snapshot, so none of them
-        /// is recomputed here. An elite wears a stand-in carrying only its piece's quality, which is
+        /// is recomputed here. Its element is the one the host rolled. An elite wears a stand-in carrying only its piece's quality, which is
         /// all its tint reads; the real piece drops from the host.
         /// </summary>
         internal EnemyActor ReplicaSpawn(EnemyDefinition definition, in EnemySnapshot snapshot)
@@ -133,7 +136,7 @@ namespace BattleBomb.Gameplay.Combat
             ItemInstance carried = snapshot.CarriedQuality >= 0
                 ? ItemWire.StandIn((QualityRank)snapshot.CarriedQuality)
                 : default;
-            actor.Configure(definition, 0, snapshot.IsElite, carried, 1f, 1f);
+            actor.Configure(definition, 0, snapshot.IsElite, carried, 1f, 1f, snapshot.Element);
             actor.SetOrigin(snapshot.NetId, snapshot.StageIndex, snapshot.RosterIndex);
             _brood.Add(go);
             return actor;

@@ -45,6 +45,7 @@ MonoBehaviour:
   _depthSpeedScale: 0.85
   _jumpSpeed: 0
   _maxHealth: 90
+  _bodyRadius: 0.9
   _rank: 4
   _xpReward: 40
   _resistFire: 1

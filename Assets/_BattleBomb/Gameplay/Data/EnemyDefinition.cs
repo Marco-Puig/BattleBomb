@@ -66,6 +66,9 @@ namespace BattleBomb.Gameplay.Data
         [Header("Vitals and rewards")]
         [SerializeField] private float _maxHealth = 30f;
 
+        [Tooltip("Half the room it takes up in a crowd, and how far from its middle it can be hit. A player is 0.45.")]
+        [SerializeField] private float _bodyRadius = BodySeparation.PersonalRadius;
+
         [Tooltip("D22's composition ladder position; feeds D23's drop chance. A number for now.")]
         [SerializeField] private int _rank = 1;
 
@@ -103,6 +106,7 @@ namespace BattleBomb.Gameplay.Data
             Mathf.Max(1f, _maxHealth),
             ElementMultiplierSpec.ToTable(_resistances),
             Mathf.Max(1, _rank),
-            Mathf.Max(0, _xpReward));
+            Mathf.Max(0, _xpReward),
+            Mathf.Max(0.1f, _bodyRadius));
     }
 }

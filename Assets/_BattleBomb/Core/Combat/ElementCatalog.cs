@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Loot;
 
 namespace BattleBomb.Core.Combat
 {
@@ -82,6 +83,14 @@ namespace BattleBomb.Core.Combat
         public IReadOnlyList<ElementId> Ids => _ids;
 
         public int Count => _specs.Count;
+
+        /// <summary>One element at random, all equally likely, or none this share of the time.</summary>
+        public DeterministicRandom Roll(in DeterministicRandom rng, float noneShare, out ElementId element)
+        {
+            DeterministicRandom next = rng.NextFloat(out float none).NextIndex(Count, out int pick);
+            element = Count == 0 || none < noneShare ? ElementId.None : _ids[pick];
+            return next;
+        }
 
         public bool TryGet(ElementId id, out ElementSpec spec)
         {

@@ -250,8 +250,7 @@ namespace BattleBomb.Core.Items
 
             for (int i = 0; i < count; i++)
             {
-                next = next.NextFloat(out float pickDraw);
-                int index = Mathf.Min(pool.Count - 1, (int)(pickDraw * pool.Count));
+                next = next.NextIndex(pool.Count, out int index);
                 AffixId id = pool[index];
                 pool.RemoveAt(index);
 
@@ -262,8 +261,8 @@ namespace BattleBomb.Core.Items
                 ElementId element = ElementId.None;
                 if (hasElements && (id == AffixId.ElementalResistance || id == AffixId.WeaponInfusion))
                 {
-                    next = next.NextFloat(out float elementDraw);
-                    element = elements[Mathf.Min(elements.Count - 1, (int)(elementDraw * elements.Count))];
+                    next = next.NextIndex(elements.Count, out int pick);
+                    element = elements[pick];
                 }
 
                 affixes[i] = new AffixRoll(id, magnitude, element);

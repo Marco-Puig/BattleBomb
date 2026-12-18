@@ -92,6 +92,18 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void A_wide_body_is_met_at_its_edge_and_any_other_at_its_centre()
+        {
+            var body = new Vector3(2f, 0.3f, 1f);
+            Assert.That(HitResolver.NearestPoint(body, 0.45f, Origin), Is.EqualTo(body), "A player's size is met where it always was.");
+            Assert.That(HitResolver.NearestPoint(body, 0.3f, Origin), Is.EqualTo(body), "A small one is no harder to hit.");
+
+            Assert.That(HitResolver.NearestPoint(new Vector3(2f, 0.3f, 0f), 0.9f, Origin).x, Is.EqualTo(1.55f).Within(1e-5f));
+            Assert.That(HitResolver.NearestPoint(new Vector3(0.2f, 0.3f, 0f), 0.9f, Origin), Is.EqualTo(new Vector3(0f, 0.3f, 0f)),
+                "Never past the attacker, and never up or down.");
+        }
+
+        [Test]
         public void Beyond_reach_is_missed()
         {
             Assert.That(Resolve(Origin, Facing.Right, new Vector3(2f, 0f, 0f)), Is.EqualTo(0));

@@ -615,7 +615,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 world.Enemies.Add(new EnemySnapshot(
-                    EnemyNetId, 0, 0, false, -1, MotorState.AtRest(new Vector3(EnemyX(frame), 0f, 2f)), EnemyState.Fresh,
+                    EnemyNetId, 0, 0, false, -1, ElementId.None, MotorState.AtRest(new Vector3(EnemyX(frame), 0f, 2f)), EnemyState.Fresh,
                     Health.FromValues(30f, 30f), -1, 0, null));
 
                 writer.Reset();

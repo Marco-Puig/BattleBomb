@@ -13,9 +13,8 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** M10 step 2, one slime (`docs/HANDOFF-M10.md`). Its Part 0 is sent; wait for the brief.
-Deferred, build none: the sack while down (D64).
-Gear's spell damage adds whirls to Air, never leaves or bolts.
+**Next:** M10 step 2b, the card, the three slimes and a fixture wave with each, once 2a is committed.
+Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
 `Third`, `Fourth` and `Fifth` are its drawings from look 3 on, `Grows` makes it `Grown`'s share of its full size in each,
@@ -27,10 +26,11 @@ are the four `cooling` textures kept in its material, and it is drawn with the f
 renderer. A cue that `Covers` gives each piece a system to itself, so the newest mark lies on top.
 
 **How high a blow reaches** is `AttackTuning.ReachUp`: 2.5 unless an asset says otherwise, and 0.8 for the Grunt and the
-Brute. A jump peaks at 1.7, lasts 33 steps and is above 0.8 from step 5 to step 28. It only limits upward. It never crosses
-the wire, because only a player's attack does: the first player attack to author one has to add it there.
+Brute. A jump is above 0.8 from step 5 to step 28 of 33. It only limits upward. It never crosses the wire, because only a
+player's attack does: the first one to author it adds it there. Change an attack or an enemy with its `With` methods.
 
-**Changing an attack** goes through `AttackTuning.WithPower` or `WithPhases`, which carry every other field over.
+**An enemy's size** is `_bodyRadius`: the room it takes, and how far out it is hit. **Its element** is rolled by the host when
+its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
 
 ---
 

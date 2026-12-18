@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
@@ -7,6 +8,8 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Combat;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
@@ -85,6 +88,19 @@ namespace BattleBomb.Tests.PlayMode
         {
             NewSession(saveName);
             yield return Load("Frontend");
+        }
+
+        /// <summary>The suites' arenas are quiet, so a case that needs enemies puts them in by hand and gets the last one
+        /// back. A wave's first row stands 1.2 nearer the camera than it is told to.</summary>
+        protected static EnemyActor Spawn(string name, Vector3 at, int count = 1, int stage = -1, int roster = -1, bool rollsElement = false)
+        {
+            at.z += 1.2f;
+            var definition = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
+            Assert.That(definition, Is.Not.Null, $"There is no {name} to spawn.");
+            var spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            typeof(EnemySpawner).GetMethod("SpawnWave", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(spawner, new object[] { definition, count, new List<Vector3> { at }, 1f, 1f, stage, roster, rollsElement });
+            return spawner.transform.GetChild(spawner.transform.childCount - 1).GetComponent<EnemyActor>();
         }
 
         /// <summary>Loads a scene alone, gives it one frame to load and one for every OnEnable, and takes the devices

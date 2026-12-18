@@ -139,11 +139,11 @@ namespace BattleBomb.Tests.EditMode.Net
             }
 
             world.Enemies.Add(new EnemySnapshot(
-                12, 0, 1, true, 5,
+                12, 0, 1, true, 5, new ElementId(3),
                 FieldCoverage.Filled<MotorState>(70), FieldCoverage.Filled<EnemyState>(71),
                 FieldCoverage.Filled<Health>(72), 1, 0, new[] { FieldCoverage.Filled<StatusInstance>(73) }));
             world.Enemies.Add(new EnemySnapshot(
-                13, 0, 0, false, -1,
+                13, 0, 0, false, -1, ElementId.None,
                 FieldCoverage.Filled<MotorState>(74), FieldCoverage.Filled<EnemyState>(75),
                 FieldCoverage.Filled<Health>(76), -1, 12, new StatusInstance[0]));
             world.Dummies.Add(new DummySnapshot(0, 3, FieldCoverage.Filled<MotorState>(80), FieldCoverage.Filled<Health>(81)));

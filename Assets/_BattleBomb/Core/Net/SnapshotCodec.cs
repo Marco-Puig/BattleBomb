@@ -1,3 +1,5 @@
+using BattleBomb.Core.Combat;
+
 namespace BattleBomb.Core.Net
 {
     /// <summary>The host's 30 Hz picture of the world. Unreliable: a lost
@@ -40,6 +42,7 @@ namespace BattleBomb.Core.Net
                 w.WriteInt(e.RosterIndex);
                 w.WriteBool(e.IsElite);
                 w.WriteInt(e.CarriedQuality);
+                w.WriteInt(e.Element.Value);
                 StateCodec.Write(w, e.Motor);
                 StateCodec.Write(w, e.Brain);
                 StateCodec.Write(w, e.Health);
@@ -87,7 +90,7 @@ namespace BattleBomb.Core.Net
             for (int i = 0; i < enemies; i++)
             {
                 into.Enemies.Add(new EnemySnapshot(
-                    r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadBool(), r.ReadInt(),
+                    r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadBool(), r.ReadInt(), new ElementId(r.ReadInt()),
                     StateCodec.ReadMotor(r), StateCodec.ReadBrain(r), StateCodec.ReadHealth(r),
                     r.ReadInt(), r.ReadInt(), StateCodec.ReadStatuses(r)));
             }

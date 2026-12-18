@@ -409,7 +409,8 @@ namespace BattleBomb.Gameplay.World
 
             return _spawner.SpawnWave(
                 definition, wave.Count, arena.SpawnPoints,
-                _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex);
+                _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex,
+                wave.RollsElement);
         }
 
         private void StepPlayerPositions()

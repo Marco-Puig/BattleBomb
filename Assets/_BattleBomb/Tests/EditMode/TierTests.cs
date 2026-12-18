@@ -66,7 +66,7 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void Enemy_scaling_multiplies_health_and_attack_damage_and_nothing_else()
         {
-            EnemySpec spec = Grunt(maxHealth: 30f, damage: 8f);
+            EnemySpec spec = Grunt(maxHealth: 30f, damage: 8f).WithElement(new ElementId(3));
 
             EnemySpec scaled = EnemyScaling.Scale(spec, healthMultiplier: 2f, damageMultiplier: 1.5f);
 
@@ -75,6 +75,9 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(scaled.Tuning.Attack.ReachX, Is.EqualTo(spec.Tuning.Attack.ReachX), "Reach is not a difficulty dial.");
             Assert.That(scaled.Tuning.Attack.ReachUp, Is.EqualTo(0.8f), "A blow you can jump stays one on every tier (D17).");
             Assert.That(scaled.XpReward, Is.EqualTo(spec.XpReward));
+            Assert.That(scaled.Tuning.Element, Is.EqualTo(new ElementId(3)), "What it rolled is what it stays.");
+            Assert.That(scaled.Tuning.HoverDistanceX, Is.EqualTo(3f));
+            Assert.That(scaled.BodyRadius, Is.EqualTo(0.9f));
         }
 
         [Test]
@@ -99,7 +102,7 @@ namespace BattleBomb.Tests.EditMode
                 isRadial: false, stunSteps: 0, reachUp: 0.8f);
             var tuning = new EnemyTuning(
                 EnemyArchetype.Grunt, attack, 45, true, 20, ElementId.None, 8f, 4f, 7f, 3f, 90, 0, true);
-            return new EnemySpec(tuning, MovementTuning.Default, maxHealth, ElementalMultipliers.Neutral, 1, 10);
+            return new EnemySpec(tuning, MovementTuning.Default, maxHealth, ElementalMultipliers.Neutral, 1, 10, 0.9f);
         }
     }
 }

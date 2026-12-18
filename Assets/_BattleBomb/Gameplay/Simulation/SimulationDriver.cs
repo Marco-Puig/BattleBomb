@@ -54,6 +54,10 @@ namespace BattleBomb.Gameplay.Simulation
         [Tooltip("Every element in play (D38). A new element is a new asset here — never code.")]
         [SerializeField] private ElementDefinition[] _elementCatalog;
 
+        [Tooltip("How often an enemy that rolls its element comes up with none. One in five is as often as each of four.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _noElementShare = 0.2f;
+
         private const float ProjectileRadius = 0.6f;
         private const float ProjectileKnockback = 4f;
         private const int ProjectileHitstop = 2;
@@ -199,6 +203,7 @@ namespace BattleBomb.Gameplay.Simulation
         private readonly List<int> _screenScratch = new List<int>();
         private readonly List<Vector3> _bodyPositions = new List<Vector3>();
         private readonly List<Vector3> _bodyVelocities = new List<Vector3>();
+        private readonly List<float> _bodyRadii = new List<float>();
         private readonly List<Vector3> _bodyPushes = new List<Vector3>();
 
         /// <summary>Raised once per simulation step, with that step's frame number.</summary>
@@ -380,16 +385,21 @@ namespace BattleBomb.Gameplay.Simulation
 
             // It drops what it *wears* (D22), so the roll is forced into an armor slot — a
             // consumable would make the visible-armor promise a lie.
-            _spawnRng = _spawnRng.NextFloat(out float slotDraw);
-            ItemSlot slot = EliteArmorSlots[Mathf.Min(
-                EliteArmorSlots.Length - 1, (int)(slotDraw * EliteArmorSlots.Length))];
+            _spawnRng = _spawnRng.NextIndex(EliteArmorSlots.Length, out int slot);
 
             var context = new GenerationContext(
                     quality, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights,
                     _elements.Ids)
-                .WithForcedSlot(slot);
+                .WithForcedSlot(EliteArmorSlots[slot]);
             _spawnRng = ItemGenerator.Roll(_spawnRng, context, out carried);
             return true;
+        }
+
+        /// <summary>The element one enemy takes as it appears, or none. The host rolls it and the guest is told.</summary>
+        internal ElementId? RollElement()
+        {
+            _spawnRng = _elements.Roll(_spawnRng, _noElementShare, out ElementId element);
+            return element;
         }
 
         /// <summary>
@@ -1138,10 +1148,12 @@ namespace BattleBomb.Gameplay.Simulation
             IReadOnlyList<SimTarget> targets = Targets.Ordered;
             _bodyPositions.Clear();
             _bodyVelocities.Clear();
+            _bodyRadii.Clear();
             for (int i = 0; i < players.Count; i++)
             {
                 _bodyPositions.Add(players[i].Position);
                 _bodyVelocities.Add(players[i].Velocity);
+                _bodyRadii.Add(BodySeparation.PersonalRadius);
             }
 
             for (int i = 0; i < targets.Count; i++)
@@ -1150,6 +1162,7 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     _bodyPositions.Add(enemy.Position);
                     _bodyVelocities.Add(enemy.Velocity);
+                    _bodyRadii.Add(enemy.BodyRadius);
                 }
             }
 
@@ -1158,7 +1171,7 @@ namespace BattleBomb.Gameplay.Simulation
                 return;
             }
 
-            BodySeparation.Resolve(_bodyPositions, _bodyVelocities, _bodyPushes);
+            BodySeparation.Resolve(_bodyPositions, _bodyVelocities, _bodyRadii, _bodyPushes);
 
             for (int i = 0; i < players.Count; i++)
             {
@@ -1403,7 +1416,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         internal bool TryPickLungeTarget(CharacterActor attacker, in AttackTuning attack, out Vector3 target)
         {
-            CollectCandidates(attacker, includePartners: false);
+            CollectCandidates(attacker.Position, attacker, includePartners: false);
             int index = HitResolver.LungeTarget(attacker.Position, attacker.Facing, attack, _candidatePositions);
             target = index >= 0 ? _candidatePositions[index] : default;
             return index >= 0;
@@ -1417,7 +1430,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         internal void ResolveHits(CharacterActor attacker, in AttackTuning attack)
         {
-            CollectCandidates(attacker, includePartners: true);
+            CollectCandidates(attacker.Position, attacker, includePartners: true);
             if (attack.ResolvesOnLanding)
             {
                 // The slam bursts radially around the landing point (D14 as the reticle).
@@ -1465,7 +1478,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         internal void ResolveCast(CharacterActor caster, in AttackTuning cast, MagicCastKind kind)
         {
-            CollectCandidates(caster, includePartners: true);
+            CollectCandidates(caster.Position, caster, includePartners: true);
             if (cast.IsRadial)
             {
                 HitResolver.ResolveRadial(caster.Position, cast, _candidatePositions, _hitIndices);
@@ -1523,7 +1536,7 @@ namespace BattleBomb.Gameplay.Simulation
                 lungeDistance: 0f, maxTargets: 8, knockbackSpeed: 5f, launchSpeed: 0f,
                 hitstopSteps: 2, moveSpeedScale: 1f, resolvesOnLanding: false, isRadial: true);
 
-            CollectCandidates(wearer, includePartners: false);
+            CollectCandidates(wearer.Position, wearer, includePartners: false);
             HitResolver.ResolveRadial(wearer.Position, burst, _candidatePositions, _hitIndices);
 
             for (int i = 0; i < _hitIndices.Count; i++)
@@ -1786,7 +1799,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         private bool ResolvePlayerShot(IReadOnlyList<CharacterActor> players, in ProjectileState p)
         {
-            CollectCandidates(null, includePartners: false);
+            CollectCandidates(p.Position, null, includePartners: false);
             int hit = ProjectileSimulation.HitTest(p, _candidatePositions, ProjectileRadius);
             if (hit < 0)
             {
@@ -1849,7 +1862,8 @@ namespace BattleBomb.Gameplay.Simulation
             return true;
         }
 
-        private void CollectCandidates(CharacterActor except, bool includePartners)
+        /// <summary>Everything an attack from here could hit, each at the point of it the attack would meet first.</summary>
+        private void CollectCandidates(Vector3 from, CharacterActor except, bool includePartners)
         {
             _candidatePositions.Clear();
             _candidateOwners.Clear();
@@ -1862,7 +1876,7 @@ namespace BattleBomb.Gameplay.Simulation
                     continue;
                 }
 
-                _candidatePositions.Add(targets[i].Position);
+                _candidatePositions.Add(HitResolver.NearestPoint(targets[i].Position, targets[i].BodyRadius, from));
                 _candidateOwners.Add(targets[i]);
             }
 

@@ -1069,17 +1069,25 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(struck, Is.EqualTo(new[] { _partner }), "One blow should miss the player in the air and hit the one on the ground.");
         }
 
-        /// <summary>The suite's arenas are quiet, so a case that needs an enemy puts one in by hand. A wave's first row
-        /// stands 1.2 nearer the camera than it is told to.</summary>
-        private static EnemyActor Spawn(string name, Vector3 at)
+        /// <summary>A body wider than a player's is struck where its side is, and nobody stands inside it.</summary>
+        [UnityTest]
+        public IEnumerator A_wide_body_is_hit_at_its_edge_and_is_given_room()
         {
-            at.z += 1.2f;
-            var definition = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
-            Assert.That(definition, Is.Not.Null, $"There is no {name} to spawn.");
-            var spawner = Object.FindAnyObjectByType<EnemySpawner>();
-            typeof(EnemySpawner).GetMethod("SpawnWave", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(spawner, new object[] { definition, 1, new List<Vector3> { at }, 1f, 1f, -1, -1 });
-            return spawner.GetComponentInChildren<EnemyActor>();
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            float reach = UnityEditor.AssetDatabase.LoadAssetAtPath<ElementDefinition>("Assets/_BattleBomb/Data/Elements/Fire.asset")
+                .ToRuntime().SignatureCast.Attack.ReachX;
+            EnemyActor far = Spawn("Brute", _player.Position + new Vector3(reach + 0.3f, 0f, 0f));
+            float gap = 0f;
+            _driver.HitLanded += hit => gap = hit.Target == far && gap == 0f ? far.Position.x - _player.Position.x : gap;
+            yield return Press(CommandButtons.Magic);
+            yield return Steps(20);
+            Assert.That(gap, Is.GreaterThan(reach), "The cast reached its side and missed it.");
+
+            EnemyActor near = Spawn("Brute", _partner.Position + new Vector3(0.4f, 0f, 0f));
+            yield return Steps(40);
+            Vector3 between = near.Position - _partner.Position;
+            Assert.That(new Vector2(between.x, between.z).magnitude, Is.GreaterThan(1.3f), "The partner was left standing inside it.");
         }
 
         /// <summary>

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace BattleBomb.Core.Loot
 {
     /// <summary>
@@ -31,6 +33,14 @@ namespace BattleBomb.Core.Loot
         {
             DeterministicRandom next = Next(out uint raw);
             value = (raw >> 8) * (1f / 16777216f);
+            return next;
+        }
+
+        /// <summary>An even draw of one place in a list this long.</summary>
+        public DeterministicRandom NextIndex(int count, out int index)
+        {
+            DeterministicRandom next = NextFloat(out float draw);
+            index = Mathf.Min(count - 1, (int)(draw * count));
             return next;
         }
     }

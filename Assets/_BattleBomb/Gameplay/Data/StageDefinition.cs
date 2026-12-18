@@ -23,6 +23,9 @@ namespace BattleBomb.Gameplay.Data
             [Tooltip("Steps after the arena starts — or, if it waits, after the previous wave died.")]
             public int DelaySteps;
             public bool WaitsForPreviousWave;
+
+            [Tooltip("Each of them rolls an element, or none, as it appears. Off: the enemy's own.")]
+            public bool RollsElement;
         }
 
         /// <summary>
@@ -91,7 +94,8 @@ namespace BattleBomb.Gameplay.Data
                 for (int w = 0; w < waves.Length; w++)
                 {
                     WaveAuthoring wave = arena.Waves[w];
-                    waves[w] = new WaveSpec(wave.EnemyIndex, wave.Count, wave.DelaySteps, wave.WaitsForPreviousWave);
+                    waves[w] = new WaveSpec(
+                        wave.EnemyIndex, wave.Count, wave.DelaySteps, wave.WaitsForPreviousWave, wave.RollsElement);
                 }
 
                 arenas[i] = new ArenaSpec(

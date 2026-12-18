@@ -11,10 +11,12 @@ namespace BattleBomb.Tests.EditMode
     /// </summary>
     public sealed class BodySeparationTests
     {
-        private static List<Vector3> Resolve(List<Vector3> positions, List<Vector3> velocities)
+        private static List<Vector3> Resolve(List<Vector3> positions, List<Vector3> velocities, params float[] radii)
         {
             var displacements = new List<Vector3>();
-            BodySeparation.Resolve(positions, velocities, displacements);
+            BodySeparation.Resolve(
+                positions, velocities,
+                radii.Length > 0 ? radii : positions.ConvertAll(_ => BodySeparation.PersonalRadius).ToArray(), displacements);
             return displacements;
         }
 
@@ -38,6 +40,29 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(displacements[0].x, Is.Negative);
             Assert.That(displacements[1].x, Is.Positive);
+        }
+
+        [Test]
+        public void A_pile_of_players_parts_by_exactly_the_recorded_steps()
+        {
+            var positions = new List<Vector3>
+            {
+                new Vector3(0.1f, 0f, 0.2f), new Vector3(0.96f, 0f, 0.37f), new Vector3(0.5f, 0f, -0.6f), new Vector3(-0.3f, 0f, 0.7f),
+            };
+
+            Assert.That(Resolve(positions, AtRest(4)), Is.EqualTo(new[]
+            {
+                new Vector3(0.00603709463f, 0f, -0.0231987163f), new Vector3(0.0114576416f, 0f, 0.002264883f),
+                new Vector3(0.00124611508f, 0f, -0.00249223015f), new Vector3(-0.0187408514f, 0f, 0.0234260634f),
+            }), "Recorded while every body was one size: one of that size must still part to the last digit.");
+        }
+
+        [Test]
+        public void A_wide_body_is_given_more_room_and_a_small_one_less()
+        {
+            List<Vector3> Apart(float x) => new List<Vector3> { Vector3.zero, new Vector3(x, 0f, 0f) };
+            Assert.That(Resolve(Apart(1f), AtRest(2), 0.9f, 0.45f)[1].x, Is.Positive);
+            Assert.That(Resolve(Apart(0.8f), AtRest(2), 0.3f, 0.45f)[1].x, Is.Zero);
         }
 
         [Test]

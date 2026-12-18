@@ -13,7 +13,8 @@ namespace BattleBomb.Core.Movement
     /// </summary>
     public static class BodySeparation
     {
-        /// <summary>Personal-space radius per body; two bodies overlap under twice this.</summary>
+        /// <summary>Personal-space radius of a player, and of any body that does not author its own. Two bodies overlap
+        /// when they are nearer than their two radii together.</summary>
         public const float PersonalRadius = 0.45f;
 
         /// <summary>Largest nudge one step may apply — crowding pace, roughly 1.8 units/second.</summary>
@@ -31,6 +32,7 @@ namespace BattleBomb.Core.Movement
         public static void Resolve(
             IReadOnlyList<Vector3> positions,
             IReadOnlyList<Vector3> velocities,
+            IReadOnlyList<float> radii,
             List<Vector3> displacements)
         {
             displacements.Clear();
@@ -46,7 +48,7 @@ namespace BattleBomb.Core.Movement
                     float dx = positions[j].x - positions[i].x;
                     float dz = positions[j].z - positions[i].z;
                     float distance = Mathf.Sqrt(dx * dx + dz * dz);
-                    float overlap = PersonalRadius * 2f - distance;
+                    float overlap = radii[i] + radii[j] - distance;
                     if (overlap <= 0f)
                     {
                         continue;

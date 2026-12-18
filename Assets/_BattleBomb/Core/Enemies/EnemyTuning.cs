@@ -78,6 +78,16 @@ namespace BattleBomb.Core.Enemies
             TakesTurns = takesTurns;
         }
 
+        private EnemyTuning(in EnemyTuning source, in AttackTuning attack, ElementId element)
+        {
+            this = source;
+            Attack = attack;
+            Element = element;
+        }
+
+        /// <summary>This behaviour with another attack or element; everything else carries over.</summary>
+        public EnemyTuning With(in AttackTuning attack, ElementId element) => new EnemyTuning(this, attack, element);
+
         /// <summary>Ranged and Caster fight from the standoff and fire projectiles; the rest are melee.</summary>
         public bool FightsAtRange => Archetype == EnemyArchetype.Ranged || Archetype == EnemyArchetype.Caster;
     }

@@ -14,12 +14,16 @@ namespace BattleBomb.Core.Chapters
         public readonly int DelaySteps;
         public readonly bool WaitsForPreviousWave;
 
-        public WaveSpec(int enemyIndex, int count, int delaySteps, bool waitsForPreviousWave)
+        /// <summary>Each of them rolls an element as it appears, instead of the one it is authored with.</summary>
+        public readonly bool RollsElement;
+
+        public WaveSpec(int enemyIndex, int count, int delaySteps, bool waitsForPreviousWave, bool rollsElement = false)
         {
             EnemyIndex = Mathf.Max(0, enemyIndex);
             Count = Mathf.Max(1, count);
             DelaySteps = Mathf.Max(0, delaySteps);
             WaitsForPreviousWave = waitsForPreviousWave;
+            RollsElement = rollsElement;
         }
     }
 }

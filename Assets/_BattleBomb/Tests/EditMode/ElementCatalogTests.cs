@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Loot;
 using NUnit.Framework;
 
 namespace BattleBomb.Tests.EditMode
@@ -42,6 +43,23 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(catalog.Ids[0], Is.EqualTo(new ElementId(3)));
             Assert.That(catalog.Ids[1], Is.EqualTo(new ElementId(1)),
                 "Order is the authored order, so a generator's draws are reproducible.");
+        }
+
+        [Test]
+        public void A_roll_gives_every_element_and_none_their_share()
+        {
+            ElementCatalog catalog = Catalog((1, "Fire"), (2, "Ice"), (3, "Earth"), (4, "Air"));
+            var counts = new int[5];
+            var rng = new DeterministicRandom(7);
+            for (int i = 0; i < 5000; i++)
+            {
+                rng = catalog.Roll(rng, 0.2f, out ElementId element);
+                counts[element.Value]++;
+            }
+
+            Assert.That(counts, Is.All.InRange(900, 1100));
+            ElementCatalog.Empty.Roll(rng, 0f, out ElementId nothing);
+            Assert.That(nothing, Is.EqualTo(ElementId.None), "With no elements authored there is nothing to roll.");
         }
 
         [Test]

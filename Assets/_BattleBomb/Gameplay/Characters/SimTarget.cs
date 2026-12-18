@@ -28,6 +28,9 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The elements currently marking it (D40), or null for a body no element marks.</summary>
         public virtual StatusTrack Statuses => null;
 
+        /// <summary>The room it takes up, and how far from its middle an attack finds it.</summary>
+        internal virtual float BodyRadius => BodySeparation.PersonalRadius;
+
         /// <summary>What every damage resolution asks for (D40).</summary>
         internal virtual ElementalDefence Defence => ElementalDefence.None;
 

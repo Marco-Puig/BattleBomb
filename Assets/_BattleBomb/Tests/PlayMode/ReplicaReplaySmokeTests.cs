@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Net;
@@ -37,6 +38,7 @@ namespace BattleBomb.Tests.PlayMode
 
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();
         private readonly HashSet<int> _jumps = new HashSet<int>();
+        private readonly Dictionary<int, ElementId> _elements = new Dictionary<int, ElementId>();
 
         [UnityTest]
         public IEnumerator A_replayed_host_run_draws_what_the_host_simulated()
@@ -58,6 +60,7 @@ namespace BattleBomb.Tests.PlayMode
 
             int compared = 0;
             int enemiesCompared = 0;
+            bool sawAnElement = false;
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
             float worstEnemy = 0f;
@@ -82,6 +85,9 @@ namespace BattleBomb.Tests.PlayMode
                     {
                         worstEnemy = Mathf.Max(worstEnemy, Planar(enemy.Position - at));
                         enemiesCompared++;
+                        Assert.That(enemy.Spec.Tuning.Element, Is.EqualTo(_elements[enemy.NetId]),
+                            "The guest has an enemy of another element than the host rolled.");
+                        sawAnElement |= !enemy.Spec.Tuning.Element.IsNone;
                     }
                 }
 
@@ -94,6 +100,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(drawn.Count, Is.GreaterThan(RecordSteps / 4), "The replica drew too few of the host's steps to prove it follows them.");
             Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(2), "The replica does not hold both players.");
             Assert.That(enemiesCompared, Is.GreaterThan(0), "No replica enemy was ever matched to the truth by its id.");
+            Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
             Assert.That(worstPlayer, Is.LessThan(PlayerTolerance), $"A replica player was {worstPlayer:F2} from the truth.");
@@ -123,7 +130,7 @@ namespace BattleBomb.Tests.PlayMode
 
             driver.Stepped += frame =>
             {
-                Truth now = Truth.Of(driver);
+                Truth now = Truth.Of(driver, _elements);
                 if (_truth.TryGetValue(frame - 1, out Truth before) && now.JumpedFrom(before))
                 {
                     _jumps.Add(frame);
@@ -139,6 +146,7 @@ namespace BattleBomb.Tests.PlayMode
                 if (stop == 0 && driver.Frame > 0)
                 {
                     stop = driver.Frame + RecordSteps;
+                    Spawn("Grunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true);
                 }
 
                 yield return null;
@@ -229,7 +237,7 @@ namespace BattleBomb.Tests.PlayMode
                 Enemies = enemies;
             }
 
-            public static Truth Of(SimulationDriver driver)
+            public static Truth Of(SimulationDriver driver, Dictionary<int, ElementId> elements)
             {
                 Vector3 one = default;
                 Vector3 two = default;
@@ -251,6 +259,7 @@ namespace BattleBomb.Tests.PlayMode
                     if (target is EnemyActor enemy && enemy.NetId > 0)
                     {
                         enemies[enemy.NetId] = enemy.Position;
+                        elements[enemy.NetId] = enemy.Spec.Tuning.Element;
                     }
                 }
 

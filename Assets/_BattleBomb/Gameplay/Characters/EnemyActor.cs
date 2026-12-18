@@ -73,7 +73,8 @@ namespace BattleBomb.Gameplay.Characters
                 : 0f;
 
         internal Vector3 StrikeMomentum => _strikeMomentum;
-        internal ElementalMultipliers Resistances => _spec.Resistances;
+
+        internal override float BodyRadius => _spec.BodyRadius;
 
         /// <summary>Resistances plus its own element.</summary>
         internal override ElementalDefence Defence => _spec.Defence;
@@ -98,10 +99,11 @@ namespace BattleBomb.Gameplay.Characters
         internal void Configure(
             EnemyDefinition definition, int seed = 0,
             bool isElite = false, in ItemInstance carriedDrop = default,
-            float healthMultiplier = 1f, float damageMultiplier = 1f)
+            float healthMultiplier = 1f, float damageMultiplier = 1f, ElementId? element = null)
         {
             _definition = definition;
             _spec = EnemyScaling.Scale(definition.ToRuntime(), healthMultiplier, damageMultiplier);
+            _spec = _spec.WithElement(element ?? _spec.Tuning.Element);
             _isElite = isElite;
             _carriedDrop = carriedDrop;
             if (isElite)
@@ -263,7 +265,7 @@ namespace BattleBomb.Gameplay.Characters
 
         internal EnemySnapshot CaptureReplica() => new EnemySnapshot(
             NetId, OriginStage, OriginRoster, _isElite,
-            _carriedDrop.IsEmpty ? -1 : (int)_carriedDrop.Quality,
+            _carriedDrop.IsEmpty ? -1 : (int)_carriedDrop.Quality, _spec.Tuning.Element,
             _state, _brain, _health, _targetIndex, _depletedSteps, Statuses.ToArray());
 
         /// <summary>The guest's copy of this enemy, set to what the host simulated.</summary>

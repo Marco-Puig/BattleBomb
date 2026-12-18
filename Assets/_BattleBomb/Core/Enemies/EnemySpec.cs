@@ -20,13 +20,17 @@ namespace BattleBomb.Core.Enemies
         public readonly int Rank;
         public readonly int XpReward;
 
+        /// <summary>Half the room it takes up in a crowd, and how far from its middle it can be hit.</summary>
+        public readonly float BodyRadius;
+
         public EnemySpec(
             EnemyTuning tuning,
             MovementTuning movement,
             float maxHealth,
             ElementalMultipliers resistances,
             int rank,
-            int xpReward)
+            int xpReward,
+            float bodyRadius = BodySeparation.PersonalRadius)
         {
             Tuning = tuning;
             Movement = movement;
@@ -34,6 +38,13 @@ namespace BattleBomb.Core.Enemies
             Resistances = resistances;
             Rank = rank;
             XpReward = xpReward;
+            BodyRadius = bodyRadius;
         }
+
+        /// <summary>This enemy with other behaviour or health; everything else carries over.</summary>
+        public EnemySpec With(in EnemyTuning tuning, float maxHealth) =>
+            new EnemySpec(tuning, Movement, maxHealth, Resistances, Rank, XpReward, BodyRadius);
+
+        public EnemySpec WithElement(ElementId element) => With(Tuning.With(Tuning.Attack, element), MaxHealth);
     }
 }

@@ -30,6 +30,17 @@ at 6 units. Next, each on the orchestrator's word: 8c his health bar and his end
 Michael. The alien is a stand-in until Michael picks one. Build nothing that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear
 that floats in the big slime is scenery.
 
+**The see-through body over a knight is written, but its test fails** on the large slime: with the knight put in front of it, it is still
+see-through 15 steps later. The fade needs 12, and a test draws one step a frame, so it is not just slow. Log where both knights
+stand from that slime at that moment: the other one, or the arena's edge moving the one placed, may have left somebody behind it.
+It is 60% solid: at 70% the sword is lost in the red flash of a hit. While its front is drawn as well, the back thins further, to the
+same 60% in all. The white arc of a swing stays hidden, because a card writes depth, and the face stays solid, as the warning.
+
+**Ideas for the champion's later pieces, not built:** a sword that always drops needs little. `GenerationContext` already forces an item
+(`ForcedDefinitionId`) and a lowest quality (`MinQuality`); new is the item, and a mark that keeps it out of every other roll. For
+Stage 3, the pit's road, verge, hills and sky must stop at its exit, x 70, and today they run on to 95.2. Measure first whether
+Stage 3 has loaded before the camera sees that far, and only then draw pieces for "beyond".
+
 **How the swallow works:** an enemy whose definition has a `_swallow` takes in the first standing player its blow hits, nearest first,
 so its `_maxTargets` must cover every player, or one lying down shields the rest. The player owns the state (`PlayerCondition.Inside`,
 in every snapshot) and steps their own struggle; the enemy carries them, and lets them out beaten, freed or out of time
@@ -138,6 +149,10 @@ ones that have neither struck nor been struck for `LeftAloneSteps` are set walki
   compiles the scripts a build would get, without a build.
 - **Since Unity 6000.7** a shader includes URP's `Core.hlsl` before `Lighting.hlsl`, and `capture_game_view` draws overlays too.
 - **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a card takes its proxy's shadow.
+- **`ScreenCapture.CaptureScreenshot` shoots at the end of the frame,** so it shows whatever changes later in that same step.
+- **Deleting an asset and recompiling back to back** collide. Let the first finish.
+- **To show that a change leaves the enemies alone,** record a scripted fight before touching anything, with each one's place, phase,
+  health and counters on every step, then again after, and compare the two files byte for byte.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.
 - **A particle's height curve is in world units** once width and height have their own curves: its start size
   multiplies the width alone, unless it is given both.

@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The see-through slimes; 3c, merging; a link between two PCs for the dev panel; Unity's rewritten settings files; then 4, stage beats | — |
+| Builder | working | A link between two PCs for the dev panel; Unity's rewritten settings files; then 4, stage beats | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
@@ -40,11 +40,12 @@ What is waiting on Michael, in priority order.
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
    - Magic: is Earth's closing dust or Fire's windup lean too much? Do the floor marks run out with the spell and cool smoothly? Do the wind's two bolts feel right, and are 5 leaves too many?
    - Coins: does a purchase's arc read from straight in front of the counter?
-   - Slimes: a matching element does half damage. Can you read each one's element, its wind-up (it swells and pales)
+   - Slimes: a matching element does half damage. Can you read each one's element, its wind-up (its face; the small one swells)
      and the item inside some of them, in the middle of a fight?
    - Splitting: a beaten large slime fades for 0.75 s, then comes apart. Is that pause right, or should it burst at once?
      Beside you, is there time to react? Is stage 1's last fight too long now?
    - Growing (in play, BattleBomb > Dev > Grow the nearest enemy): is it clear, is 0.75 s enough time, is it the crown's purple?
+   - Merging: two small ones left alone for 8 s walk together into a medium. Does it read as "stop them"?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

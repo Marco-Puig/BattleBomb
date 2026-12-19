@@ -273,6 +273,49 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(miscounted, Is.Empty, "The stage's count and the slimes standing came apart.");
         }
 
+        /// <summary>The nearest two small ones left alone walk together, across the arena from the fight, and one medium stands
+        /// between them with what both had. A hit parts them. No elite, and none that has just been struck, joins in.</summary>
+        [UnityTest]
+        public IEnumerator Two_small_slimes_left_alone_merge_and_a_hit_parts_them()
+        {
+            StageRun run = CountIn(5);
+            float[] places = { 0f, 4f, 5f, 9f, 1f };
+            EnemyActor[] slimes = places.Select(place =>
+                Spawn("SlimeGrunt", new Vector3(_driver.Bounds.MaxX - place, 0f, 0f), 1, 0, 0, rollsElement: true)).ToArray();
+            for (int i = 0; i < slimes.Length; i++)
+            {
+                Hold(slimes[i], i == 2 ? KnifeDefinitionId : 0);
+                LeaveAlone(slimes[i]);
+            }
+
+            (EnemyActor one, EnemyActor two, EnemyActor far) = (slimes[0], slimes[1], slimes[3]);
+            Strike(slimes[4]);
+            Hurt(one, one.Health.Max / 2f);
+            Paid.SetValue(one, true);
+            float share = (one.Health.Current + two.Health.Current) / (one.Health.Max + two.Health.Max);
+            string both = Told(one).Replace("Grunt", "Ranged").Replace("at 0.50", $"at {share:0.00}").Replace("True", "False");
+            var miscounted = new List<int>();
+            _driver.Stepped += frame => miscounted.AddRange(run.Alive == Standing().Count ? new int[0] : new[] { frame });
+            EnemyActor[] Merging() => slimes.Where(slime => slime != null && slime.Phase == EnemyPhase.Merging).ToArray();
+
+            yield return Until(() => Merging().Length > 0, "none left alone began to merge");
+            Assert.That(Merging(), Is.EqualTo(new[] { one, two }));
+            Strike(two);
+            yield return Steps(2);
+            Assert.That(Merging(), Is.Empty, "A hit on one did not part them.");
+
+            LeaveAlone(one);
+            LeaveAlone(two);
+            LeaveAlone(far);
+            _guest.Move = Vector2.left;
+            yield return Until(() => Merging().Length > 0, "they never tried again");
+            yield return Steps(10);
+            Assert.That(LatestSnapshot().Enemies.Count(enemy => enemy.Brain.Phase == EnemyPhase.Merging), Is.EqualTo(2), "The guest should see two walk together.");
+            yield return Until(() => one == null && two == null, "they never met");
+            Assert.That(Standing().Select(Told), Does.Contain(both), "It lost their share of health or an element, or forgot the pay one of them owed.");
+            Assert.That(miscounted, Is.Empty, "The stage's count and the slimes standing came apart.");
+        }
+
         [UnityTest]
         public IEnumerator Hundreds_of_drops_keep_the_host_sending_and_none_is_announced_gone()
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
@@ -132,6 +133,10 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>Takes all of an enemy's health, so its dying beat starts.</summary>
         protected static void Beat(EnemyActor enemy) => Hurt(enemy, 1e6f);
+
+        /// <summary>As if it had neither struck nor been struck for a while.</summary>
+        protected static void LeaveAlone(EnemyActor enemy) => typeof(EnemyActor).GetField("_brain", Hidden)
+            .SetValue(enemy, new EnemyState(EnemyPhase.Approach, EnemyBrain.LeftAloneSteps, 0));
 
         protected static void Hurt(EnemyActor enemy, float damage) =>
             typeof(EnemyActor).GetMethod("ApplyStatusDamage", Hidden).Invoke(enemy, new object[] { damage });

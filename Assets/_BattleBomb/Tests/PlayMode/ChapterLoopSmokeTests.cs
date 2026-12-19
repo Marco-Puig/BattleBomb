@@ -545,10 +545,10 @@ namespace BattleBomb.Tests.PlayMode
                 Color Laid(int layer) => DrawnWith(slime)[layer].GetColor("_BaseColor");
                 Color Body(int layer) => (Laid(layer).linear * 0.552f).gamma;
                 Color element = _driver.ColorOf(slime.Spec.Tuning.Element, overDrawing: true);
+                float Off(int layer) => ((Vector3)(Vector4)(Body(layer) - element)).magnitude;
                 for (int layer = 0; layer < layers.Count - 1; layer++)
                 {
-                    Color body = Body(layer);
-                    Assert.That(new Vector3(body.r - element.r, body.g - element.g, body.b - element.b).magnitude, Is.LessThan(0.01f), $"{sizes[i]} is not its element's colour.");
+                    Assert.That(Off(layer), Is.LessThan(0.01f), $"{sizes[i]} is not its element's colour.");
                 }
 
                 Assert.That(layers.Select((_, layer) => Laid(layer).a), Is.EqualTo(i == 2 ? new[] { 1f, 0.45f, 1f } : new[] { 1f, 1f }),
@@ -564,6 +564,13 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That(DrawnWith(slime).Last().GetTexture("_BaseMap"), Is.EqualTo(slime.Definition.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
                 Assert.That(card.bounds.size.y > slime.Definition.CardHeight * 1.2f, Is.EqualTo(i == 0), $"{sizes[i]} swells only if its wind-up has no body of its own.");
                 Assert.That(card.transform.lossyScale.x > 0f, Is.EqualTo(slime.Facing == Facing.Right), $"{sizes[i]} faces the wrong way.");
+                if (i == 0)
+                {
+                    slime.GetType().GetMethod("StartMerging", Hidden).Invoke(slime, new object[] { slime });
+                    yield return Until(() => slime.SwellFraction > 0.5f, "it never swelled toward its other half");
+                    Assert.That((card.bounds.size.y > slime.Definition.CardHeight * 1.1f, Off(0) < 0.01f), Is.EqualTo((true, true)), "One that merges swells in its own colour.");
+                }
+
                 Assert.That(_runner.Grow(slime), Is.EqualTo(i < 2), $"{sizes[i]} should have a next size only if there is one.");
                 yield return Until(() => i == 2 || slime.SwellFraction > 0.9f, $"{sizes[i]} never grew");
                 Assert.That(i == 2 || (card.bounds.size.y > slime.Definition.GrowsInto.CardHeight * 0.9f && Body(0).g < 0.2f), Is.True, $"{sizes[i]} does not swell to its next size, purple, as it grows.");

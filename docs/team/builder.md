@@ -13,14 +13,18 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-2c, the real slimes, is finished. Earth's `_drawingColor` waits for Michael's pick: one number.
+3c, merging, is finished. Earth's `_drawingColor` waits for Michael's pick: one number.
 
-**Now 3c: merging;** about 95 lines, 35 of them tests. Twice a second the host pairs the nearest two smalls left alone for 480
-steps, one new pair at a time. They walk together and join on touch into a medium; a hit breaks it. Never an elite.
-- It takes either one's element at random and their share of health, and owes its pay if either half did. The two swell as
-  they walk, with no purple: that is the crown's. Protocol 14 to 15.
-- "Left alone" is `StepsInPhase` while `Approach`: every hit and every attack restarts it. `StageRunner.StepSizes` does the pairing
-  and the swap; `EnemySpawner.Grow` and `EnemyActor.TakeOver` take a second body, and the stage counts one out.
+**Now a link between two PCs,** for development builds and the editor only; at most 50 changed lines. `LocalSocketTransport.Listen`
+hears this PC alone, and nothing lets a player type an address.
+- The dev panel gets a switch, off at every start: off as today, on hears every network and shows this PC's address and port.
+  Join takes a typed address. Never in a release build, never by the Friends switch.
+- A malformed first message must close the link and throw nothing: if it does not, tell the orchestrator before fixing it. A
+  version mismatch must give both sides a clear line.
+- Test it through this PC's own network address. If Windows shows a firewall prompt, leave it, stop and say so.
+- Then rewrite `docs/team/netcode/collaborator-how-to-run.md` for Marco, no longer than it is now.
+
+Then Unity's five rewritten settings files, as a DONE of their own; then step 4, whose brief comes with 3c's COMMITTED.
 
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 
@@ -42,7 +46,9 @@ its wave says `RollsElement`, and is in every snapshot, because an enemy has no 
 asset. The back is the whole body; the front is only drawn over an elite's item. `EnemyCard` picks the pose and works out the colour laid over the greys; each layer's `HitFlash` does the tinting. A
 wind-up with no body of its own swells the rest one. Another enemy is data. An elite's item crosses as its id.
 **What it comes apart into** is `_splitsInto`, and the next size up is `_growsInto`: each must be in the stage's roster, where the
-guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot will; it takes `EnemyBrain.GrowSteps`.
+guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot will; it takes `EnemyBrain.GrowSteps`. Two smallest
+ones that have neither struck nor been struck for `LeftAloneSteps` are set walking together, a pair every half second at most
+(`MergeTheNearest`), and `StepSizes` swaps them for one when they meet.
 
 ---
 

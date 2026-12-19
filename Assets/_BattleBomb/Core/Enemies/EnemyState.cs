@@ -21,6 +21,9 @@ namespace BattleBomb.Core.Enemies
 
         /// <summary>Swelling into its next size: it stands still and cannot attack, and a hit does not stop it.</summary>
         Growing,
+
+        /// <summary>Walking to its other half and swelling, to join it. It cannot attack, and a hit parts them.</summary>
+        Merging,
     }
 
     /// <summary>

@@ -35,6 +35,7 @@ namespace BattleBomb.Gameplay.Characters
         private bool _deathReported;
         private bool _isElite;
         private ItemInstance _carriedDrop;
+        private EnemyActor _other;
 
         public Facing Facing => _state.Facing;
         public override bool IsDepleted => !_configured || _health.IsDepleted;
@@ -75,10 +76,18 @@ namespace BattleBomb.Gameplay.Characters
                 ? Mathf.Clamp01((float)_brain.StepsInPhase / _spec.Tuning.Attack.StartupSteps)
                 : 0f;
 
-        /// <summary>How far it has grown toward its next size, 0–1.</summary>
-        public float SwellFraction => _brain.Phase == EnemyPhase.Growing && !IsDepleted
+        /// <summary>How far it has grown toward its next size, alone or with its other half, 0–1.</summary>
+        public float SwellFraction => (_brain.Phase == EnemyPhase.Growing || _brain.Phase == EnemyPhase.Merging) && !IsDepleted
             ? Mathf.Clamp01((float)_brain.StepsInPhase / EnemyBrain.GrowSteps)
             : 0f;
+
+        /// <summary>The smallest of its sizes, with nothing in it, that has neither struck nor been struck for a while.</summary>
+        internal bool IsLeftAlone => _brain.Phase == EnemyPhase.Approach && _brain.StepsInPhase >= EnemyBrain.LeftAloneSteps
+            && !IsDepleted && !_isElite && _definition.SplitsInto == null && _definition.GrowsInto != null;
+
+        /// <summary>The one it walks to while both are merging with each other, or none.</summary>
+        internal EnemyActor OtherHalf =>
+            _other != null && !_other.IsDepleted && _other.Phase == EnemyPhase.Merging && _other._other == this ? _other : null;
 
         internal Vector3 StrikeMomentum => _strikeMomentum;
 
@@ -163,7 +172,9 @@ namespace BattleBomb.Gameplay.Characters
 
             _targetIndex = TargetSelection.Choose(
                 _state.Position, playerPositions, playerDowned, _targetIndex, TargetSwitchMargin);
-            EnemyPerception view = _targetIndex >= 0
+            EnemyActor other = _brain.Phase == EnemyPhase.Merging ? OtherHalf : null;
+            EnemyPerception view = other != null ? new EnemyPerception(_state.Position, true, other.Position)
+                : _targetIndex >= 0 && _brain.Phase != EnemyPhase.Merging
                 ? new EnemyPerception(_state.Position, true, playerPositions[_targetIndex], mayAttack)
                 : EnemyPerception.NoTarget(_state.Position);
 
@@ -247,12 +258,19 @@ namespace BattleBomb.Gameplay.Characters
 
         internal void StartGrowing() => _brain = EnemyBrain.Enter(EnemyPhase.Growing, _brain);
 
-        /// <summary>It stands where a smaller one did, with the share of health that one had left and what it still owes.</summary>
-        internal void TakeOver(EnemyActor smaller)
+        internal void StartMerging(EnemyActor other)
         {
-            _health = _health.Refilled(smaller.Health.Current / smaller.Health.Max);
-            _previous = _state = MotorState.AtRest(smaller.Position, smaller.Facing);
-            IsPaid = smaller.IsPaid;
+            _other = other;
+            _brain = EnemyBrain.Enter(EnemyPhase.Merging, _brain);
+        }
+
+        /// <summary>It comes of these two, or of one given twice, with the share of health they had left. It owes its pay if
+        /// either still did.</summary>
+        internal void TakeOver(EnemyActor one, EnemyActor two)
+        {
+            _health = _health.Refilled((one.Health.Current + two.Health.Current) / (one.Health.Max + two.Health.Max));
+            _previous = _state = MotorState.AtRest(_state.Position, one.Facing);
+            IsPaid = one.IsPaid && two.IsPaid;
         }
 
         internal void ApplyHitstop(int steps) => _brain = _brain.WithHitstop(steps);

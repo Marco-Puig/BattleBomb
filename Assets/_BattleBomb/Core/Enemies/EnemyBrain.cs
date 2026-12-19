@@ -55,8 +55,11 @@ namespace BattleBomb.Core.Enemies
         /// <summary>Slack around the hover ring before the enemy corrects its distance.</summary>
         public const float HoverSlackX = 1.2f;
 
-        /// <summary>How long an enemy takes to grow a size.</summary>
+        /// <summary>How long an enemy takes to grow a size, and the least that two take to join.</summary>
         public const int GrowSteps = 45;
+
+        /// <summary>One that has neither struck nor been struck for this long is left alone.</summary>
+        public const int LeftAloneSteps = 480;
 
         public static EnemyStepResult Step(in EnemyState state, in EnemyPerception view, in EnemyTuning tuning)
         {
@@ -106,6 +109,12 @@ namespace BattleBomb.Core.Enemies
 
                 case EnemyPhase.Growing:
                     return Advance(state);
+
+                case EnemyPhase.Merging:
+                    Vector3 way = view.TargetPosition - view.SelfPosition;
+                    return view.HasTarget
+                        ? new EnemyStepResult(Advance(state).State, new Vector2(way.x, way.z).normalized, false, false, false)
+                        : new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false);
 
                 default: // Staggered
                     return state.StepsInPhase >= tuning.StaggerSteps

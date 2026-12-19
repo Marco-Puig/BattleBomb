@@ -70,6 +70,9 @@ namespace BattleBomb.Gameplay.World
         /// second at most.</summary>
         private const int PlayerCheckEverySteps = 3;
 
+        /// <summary>How often two that are left alone may start to merge: one pair at a time.</summary>
+        private const int MergeEverySteps = 30;
+
         /// <summary>How far into the next arena the players must be before the fight starts —
         /// far enough that standing on the seam does not flip the gate back and forth.</summary>
         private const float ArenaEntryMargin = 0.5f;
@@ -363,6 +366,10 @@ namespace BattleBomb.Gameplay.World
             }
 
             StepSizes();
+            if (frame % MergeEverySteps == 0)
+            {
+                MergeTheNearest();
+            }
 
             if (run.Phase != _clampedPhase || run.ArenaIndex != _clampedArena)
             {
@@ -982,21 +989,62 @@ namespace BattleBomb.Gameplay.World
             return starts;
         }
 
-        /// <summary>Swaps one that has finished growing for its next size, one a step, so the gate's count and the guest's
-        /// picture hold the new one where they held the old.</summary>
+        /// <summary>Swaps one that has finished growing, or two that have met, for the next size, one a step, so the gate's
+        /// count and the guest's picture hold the new one where they held the old.</summary>
         private void StepSizes()
         {
             IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
-                if (targets[i] is EnemyActor enemy && enemy.SwellFraction >= 1f)
+                if (!(targets[i] is EnemyActor enemy) || enemy.SwellFraction < 1f)
                 {
-                    _spawner.Grow(
-                        enemy, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex,
-                        SlotOf(enemy.Definition.GrowsInto));
-                    Destroy(enemy.gameObject);
-                    return;
+                    continue;
                 }
+
+                EnemyActor other = enemy.Phase == EnemyPhase.Merging ? enemy.OtherHalf : enemy;
+                if (other == null || Vector3.Distance(enemy.Position, other.Position) > 2f * enemy.BodyRadius)
+                {
+                    continue;
+                }
+
+                _spawner.Grow(
+                    enemy, other, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex,
+                    SlotOf(enemy.Definition.GrowsInto));
+                Destroy(enemy.gameObject);
+                if (other != enemy)
+                {
+                    Destroy(other.gameObject);
+                    _current.Run.OnEnemyDied();
+                }
+
+                return;
+            }
+        }
+
+        /// <summary>Sets the nearest two of one size that are left alone walking to each other.</summary>
+        private void MergeTheNearest()
+        {
+            EnemyActor one = null;
+            EnemyActor two = null;
+            float nearest = float.MaxValue;
+            IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                for (int j = i + 1; j < targets.Count; j++)
+                {
+                    float apart = Vector3.Distance(targets[i].Position, targets[j].Position);
+                    if (apart < nearest && targets[i] is EnemyActor first && targets[j] is EnemyActor second
+                        && first.IsLeftAlone && second.IsLeftAlone && first.Definition == second.Definition)
+                    {
+                        (one, two, nearest) = (first, second, apart);
+                    }
+                }
+            }
+
+            if (one != null && SlotOf(one.Definition.GrowsInto) >= 0)
+            {
+                one.StartMerging(two);
+                two.StartMerging(one);
             }
         }
 

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Net;
@@ -64,6 +65,8 @@ namespace BattleBomb.Tests.PlayMode
             bool sawAnItem = false;
             bool sawItWhole = false;
             bool sawItComeApart = false;
+            bool sawTwoWalk = false;
+            bool sawTwoJoin = false;
             var growth = new HashSet<(string Size, bool IsSwelling)>();
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
@@ -89,7 +92,8 @@ namespace BattleBomb.Tests.PlayMode
                 if (Shown("SlimeRanged") > 0)
                 {
                     sawItComeApart = true;
-                    Assert.That((Shown("SlimeBrute"), Shown("SlimeRanged")), Is.EqualTo((0, 2)), "The guest drew the large slime and its pieces at once, or lost a piece.");
+                    Assert.That((Shown("SlimeBrute"), Shown("SlimeRanged")), Is.EqualTo((0, 2)).Or.EqualTo((0, 3)), "The guest drew the large slime and its pieces at once, or lost a piece.");
+                    sawTwoJoin |= Shown("SlimeRanged") == 3;
                 }
 
                 foreach (EnemyActor enemy in shown)
@@ -101,6 +105,7 @@ namespace BattleBomb.Tests.PlayMode
                         Assert.That(Rolled(enemy), Is.EqualTo(_rolled[enemy.NetId]),
                             "The guest has an enemy of another element, or with another item in it, than the host rolled.");
                         growth.Add((enemy.IsElite ? enemy.Definition.name : "ordinary", enemy.SwellFraction > 0.5f));
+                        sawTwoWalk |= enemy.Phase == EnemyPhase.Merging;
                         sawAnElement |= !enemy.Spec.Tuning.Element.IsNone;
                         sawAnItem |= PictureIn(enemy) != null && PictureIn(enemy) == driver.ItemIcons.For(_rolled[enemy.NetId].Item);
                     }
@@ -118,6 +123,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
             Assert.That(sawAnItem, Is.True, "The guest never saw the item inside an elite.");
             Assert.That(sawItWhole && sawItComeApart, Is.True, "The guest never saw the large slime come apart.");
+            Assert.That(sawTwoWalk && sawTwoJoin, Is.True, "The guest never saw two small ones walk together and become a medium.");
             Assert.That(growth, Is.SupersetOf(new[] { ("SlimeGrunt", true), ("SlimeRanged", false) }), "The guest never saw the elite grow into the next size.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
@@ -170,6 +176,12 @@ namespace BattleBomb.Tests.PlayMode
                     EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true);
                     Hold(large, 0);
                     Beat(large);
+                    for (int side = 0; side < 2; side++)
+                    {
+                        EnemyActor small = Spawn("SlimeGrunt", new Vector3(driver.Bounds.MaxX - 5f * side, 0f, 0f), 1, 0, 0);
+                        Hold(small, 0);
+                        LeaveAlone(small);
+                    }
                 }
 
                 yield return null;

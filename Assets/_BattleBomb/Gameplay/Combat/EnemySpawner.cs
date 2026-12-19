@@ -119,14 +119,16 @@ namespace BattleBomb.Gameplay.Combat
             return 2;
         }
 
-        /// <summary>Puts the next size up where one has finished growing, with its item and its element. One with none
-        /// rolls its own.</summary>
-        internal void Grow(EnemyActor grown, float healthMultiplier, float damageMultiplier, int stageIndex, int rosterIndex)
+        /// <summary>Puts the next size up where one has finished growing, or between two that have met, with its item and its
+        /// element. One with none takes the other's, or rolls its own.</summary>
+        internal void Grow(
+            EnemyActor grown, EnemyActor other, float healthMultiplier, float damageMultiplier, int stageIndex, int rosterIndex)
         {
-            ElementId element = grown.Spec.Tuning.Element;
+            ElementId element = (grown.Spec.Tuning.Element.IsNone ? other : grown).Spec.Tuning.Element;
             Spawn(
-                grown.Definition.GrowsInto, grown.Position, healthMultiplier, damageMultiplier, stageIndex, rosterIndex,
-                element.IsNone ? _driver.RollElement() : element, grown.IsElite, grown.CarriedDrop).TakeOver(grown);
+                grown.Definition.GrowsInto, Vector3.Lerp(grown.Position, other.Position, 0.5f), healthMultiplier, damageMultiplier,
+                stageIndex, rosterIndex, element.IsNone ? _driver.RollElement() : element, grown.IsElite, grown.CarriedDrop)
+                .TakeOver(grown, other);
         }
 
         private EnemyActor Spawn(

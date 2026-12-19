@@ -171,6 +171,17 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void One_that_is_merging_walks_to_its_other_half_until_a_hit_or_there_is_none()
+        {
+            EnemyTuning grunt = Tuning(EnemyArchetype.Grunt);
+            EnemyState merging = EnemyBrain.Enter(EnemyPhase.Merging, EnemyState.Fresh);
+            EnemyStepResult r = Run(merging, At(Vector3.zero, new Vector3(0.3f, 0f, -0.4f)), grunt, 200);
+            Assert.That((r.State.Phase, r.MoveIntent), Is.EqualTo((EnemyPhase.Merging, new Vector2(0.6f, -0.8f))), "In reach of it, it walks on and never strikes.");
+            Assert.That(EnemyBrain.Interrupted(r.State, grunt).Phase, Is.EqualTo(EnemyPhase.Staggered));
+            Assert.That(EnemyBrain.Step(r.State, EnemyPerception.NoTarget(Vector3.zero), grunt).State.Phase, Is.EqualTo(EnemyPhase.Approach));
+        }
+
+        [Test]
         public void The_stagger_runs_its_steps_then_releases()
         {
             EnemyTuning grunt = Tuning(EnemyArchetype.Grunt);

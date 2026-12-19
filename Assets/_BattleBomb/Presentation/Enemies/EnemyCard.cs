@@ -11,7 +11,7 @@ namespace BattleBomb.Presentation.Enemies
     /// <summary>
     /// An enemy's drawing: flat layers square to the camera, mirrored to the way it faces and as tall as its
     /// definition says. It picks the pose, and works out the one colour laid over the greys of its back and its front:
-    /// its element's, pulsing toward a mark's, or the crown's purple while it grows. It only hands them to each layer's
+    /// its element's, pulsing toward a mark's, or the crown's purple while that grows it. It only hands them to each layer's
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
     /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22).
     /// Reads the simulation, never writes it (§3).
@@ -43,6 +43,9 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("How much bigger it stands at the end of its wind-up.")]
         [SerializeField] private float _swell = 0.35f;
 
+        [Tooltip("How far toward the next size each of two that merge swells as they walk.")]
+        [SerializeField] private float _halfSwells = 0.5f;
+
         [Tooltip("How solid its front is over an item. With none inside, its back is the whole body.")]
         [Range(0f, 1f)]
         [SerializeField] private float _overItem = 0.45f;
@@ -73,9 +76,10 @@ namespace BattleBomb.Presentation.Enemies
             float windup = isHurt || pose.Back != look.Rest.Back ? 0f : _enemy.TelegraphFraction;
             float tall = look.CardHeight * (1f + _swell * windup);
             float grown = _enemy.SwellFraction;
+            bool isCrowned = _enemy.Phase == EnemyPhase.Growing && grown > 0f;
             if (grown > 0f)
             {
-                tall = Mathf.Lerp(tall, look.GrowsInto.CardHeight, grown);
+                tall = Mathf.Lerp(tall, look.GrowsInto.CardHeight, isCrowned ? grown : _halfSwells * grown);
             }
 
             transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha)
@@ -89,7 +93,7 @@ namespace BattleBomb.Presentation.Enemies
                 color = Color.Lerp(color, mark, 0.45f + 0.2f * Mathf.Sin(Time.time * 9f));
             }
 
-            color = ((grown > 0f ? _growing : Color.Lerp(color, Color.white, windup)).linear / BodyGrey).gamma;
+            color = ((isCrowned ? _growing : Color.Lerp(color, Color.white, windup)).linear / BodyGrey).gamma;
             color.a = 1f;
             _back.Show(pose.Back, color);
             color.a = _overItem;

@@ -1,7 +1,7 @@
 # M10: building Chapter 1 and the prelude
 
 The order of work for `docs/world/CHAPTER_1.md` and `docs/world/PRELUDE_NOTES.md`; what the enemies
-need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Deleted when M10 closes. **In:** steps 1 to 7. Chapter 1 is first at the front door.
+need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Deleted when M10 closes. **In:** steps 1 to 7, with Stage 1 in the village's own art. Chapter 1 is first at the front door.
 
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").

@@ -24,9 +24,17 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 7, the pit, is done and in** (7b is `3c77c52`). Now: Stage 1 in the village's own art, ordered; its Part 0 goes to the
-orchestrator first, and nothing is built before the answer. The room past the gate is plain, with a grey counter: its look waits for Michael. Build nothing
+**Step 7, the pit, is in, and Stage 1 stands in the village's own art.** Next is the orchestrator's to say. The room past the gate is
+plain, with a grey counter: its look waits for Michael. The alien is a stand-in until Michael picks one. Build nothing
 that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear that floats in the big slime is scenery.
+
+**How the slime takes a thing:** the thing is a performer that appears on its spot and leaves. The slime runs onto it, swells, and
+only once it covers all of it does the thing leave; the yard it stood on stays, as part of the scene. The check on this walks over
+every such thing in Chapter 1, so a new one is data. The shed follows the cart in the same beat, with a stand beside it first.
+
+**Where the road ends:** Stage 2's inside reaches back over Stage 1 at z 8.6, and loads once the last gate opens. So the village's sky
+stands at z 8.4 and starts at the ground, its sky and hills turn towards the players at the end, and the three pieces called "beyond"
+fill what is seen past the end until then. The slime lies at x 68.6 to hide its own inside.
 
 **How the crowd works:** a spectator is a prefab with `NpcLife` set to `_watchesFight`: one card, no arms, in a random element's
 colour on each machine, paled by a fifth so that a brown one's face can be read. It listens to the driver's hits, so a guest's crowd does the same. `PitStand1` and `2` are a stand with 12

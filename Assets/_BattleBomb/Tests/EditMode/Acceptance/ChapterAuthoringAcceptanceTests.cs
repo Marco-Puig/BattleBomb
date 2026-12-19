@@ -4,6 +4,7 @@ using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Movement;
+using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
@@ -206,10 +207,11 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             });
         }
 
-        /// <summary>What lies in the road is gone before the fastest knight can be there: the most Speed there is, a partner's hardest
-        /// blow behind them, their longest lunge at the end. Gear that adds to a blow is left out: nothing is there to pick up.</summary>
+        /// <summary>A thing goes only once the slime has run onto it, and what lies in the road is gone before the fastest knight can be
+        /// there: the most Speed there is, a partner's hardest blow behind them, their longest lunge at the end. Gear that adds to a
+        /// blow is left out: nothing is there to pick up.</summary>
         [Test]
-        public void What_the_big_slime_takes_is_gone_before_the_fastest_knight_can_reach_it()
+        public void What_the_big_slime_takes_goes_under_it_and_before_the_fastest_knight_can_reach_it()
         {
             var knight = AssetDatabase.LoadAssetAtPath<CharacterDefinition>("Assets/_BattleBomb/Data/Characters/Default.asset");
             AttackTuning blow = knight.CombatKitToRuntime().ChargedHeavy;
@@ -221,24 +223,27 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             {
                 Inspect(stage, (scene, spec) =>
                 {
-                    string[] spots = AcceptanceFixture.FindAll<NpcMarker>(scene).Select(spot => spot.name).ToArray();
+                    Dictionary<string, Vector3> spots = AcceptanceFixture.FindAll<NpcMarker>(scene).ToDictionary(spot => spot.name, spot => spot.transform.position);
                     foreach (BeatSpec[] beats in spec.Arenas.Select(arena => arena.Beats))
                     {
                         BeatCue[] cues = beats.SelectMany(beat => beat.Cues).ToArray();
                         BeatSpec[] near = beats.Where(beat => beat.WithinDistance > 0f).ToArray();
                         Assert.That(cues.Where(cue => cue.Kind == BeatCueKind.Appear || cue.Kind == BeatCueKind.Run).Select(cue => cue.Spot)
-                            .Concat(near.Select(beat => beat.FromSpot)).Distinct(), Is.SubsetOf(spots), $"{stage} names a spot its scene does not have.");
-                        foreach ((BeatSpec beat, BeatCue gone) in near.SelectMany(beat => beat.Cues, (beat, cue) => (beat, cue)).Where(one => one.cue.Kind == BeatCueKind.Leave
-                            && cues.Any(there => (there.Kind, there.Who, there.Spot) == (BeatCueKind.Appear, one.cue.Who, one.beat.FromSpot))))
+                            .Concat(near.Select(beat => beat.FromSpot)).Distinct(), Is.SubsetOf(spots.Keys), $"{stage} names a spot its scene does not have.");
+                        foreach ((BeatSpec beat, BeatCue gone) in beats.SelectMany(beat => beat.Cues, (beat, cue) => (beat, cue)).Where(one => one.cue.Kind == BeatCueKind.Leave
+                            && !cues.Any(own => (own.Kind, own.Who) == (BeatCueKind.Run, one.cue.Who))))
                         {
-                            Assert.That(atOnce + fastest * gone.AtStep / 60f, Is.LessThan(beat.WithinDistance), $"{stage}: a knight can be at '{beat.FromSpot}' first.");
+                            string thing = cues.First(there => (there.Kind, there.Who) == (BeatCueKind.Appear, gone.Who)).Spot;
+                            string slime = beat.Cues.Last(run => run.Kind == BeatCueKind.Run && run.AtStep + run.Value <= gone.AtStep).Spot;
+                            Assert.That(Vector3.Distance(spots[slime], spots[thing]), Is.LessThan(1f), $"{stage}: '{thing}' goes with the slime somewhere else.");
+                            Assert.That(spots[thing].z > DepthBand.Max || atOnce + fastest * gone.AtStep / 60f < beat.WithinDistance, Is.True, $"{stage}: a knight can be at '{thing}' first.");
                             taken++;
                         }
                     }
                 });
             }
 
-            Assert.That(taken, Is.EqualTo(2), "The sword and the cart.");
+            Assert.That(taken, Is.EqualTo(4), "The sword, the cart, the shed and the house.");
         }
 
         private static void Inspect(AuthoredStage stage, System.Action<Scene, StageSpec> check)

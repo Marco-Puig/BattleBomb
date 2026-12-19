@@ -10,7 +10,7 @@ attaches it and copies it. The big slime takes the buildings one by one, so each
 | `verge`, the grass edge behind it | 768 × 276 | 6.1 × 2.2 u, flat, touching the road | no |
 | `hills` | 1386 × 861 | a card behind the houses, about 8 u tall | no |
 | `cottage-a`, `-b`, `-c`, `-d` | 470 × 466, 459 × 476, 368 × 408, 461 × 458 | 4.9, 5, 4.3 and 4.8 u tall | no |
-| `shed`, `stall` | 487 × 439, 455 × 418 | 3 u tall | no |
+| `shed`, `stall` | 487 × 439, 455 × 418 | 3 and 3.8 u tall: lower, the awning hides the shopkeeper's face | no |
 | `fence` | 560 × 196 | 1 u tall, 2.9 u long | no |
 | `patch`, the bare ground a taken building leaves | 702 × 242 | flat, 4.9 u wide and 4.1 u deep | no |
 | `cart`, `well` | 564 × 507, 674 × 890 | 1.25 u and 2.2 u tall | **yes** |

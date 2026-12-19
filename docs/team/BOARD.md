@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Stage 1 in the village's own art | — |
+| Builder | working | Step 8, the champion: the parts that are Michael's own, in plain shapes | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
@@ -50,7 +50,8 @@ What is waiting on Michael, in priority order.
      then walk right): is it clear that its shot makes a slime bigger? Is the purple line up long enough (0.15 s)? Does it
      notice you at the right distance, panic and run?
    - The big slime: do you see the last shot make it? Do you want the sword, and feel robbed, not cheated? Is it plainly the same
-     one each time, and bigger? Is it ever in your way in a fight?
+     one each time, and bigger: sword, cart, shed, house? Are the cart and the shed clearly two? Is it ever in your way in a fight?
+     Is the shopkeeper easy to find at the stall?
      At the end of the road: is it clear that it is the way on, and does walking in feel like going inside?
      Inside: is rising (hold Jump) or sinking too fast or too slow? Is it calm? Does the floating gear you cannot take bother you?
      The launch: is it funny? Is the squeeze (1.5 s) or the flight (1.5 s) too long or too short? Does the stirring tell the first

@@ -408,16 +408,8 @@ namespace BattleBomb.Tests.PlayMode
             return particles;
         }
 
-        protected static int Cheering()
-        {
-            int cheering = 0;
-            foreach (Renderer face in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
-            {
-                cheering += face.sharedMaterial != null && face.sharedMaterial.name.Contains("head-cheer") ? 1 : 0;
-            }
-
-            return cheering;
-        }
+        protected static int Wearing(string drawing) => Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude)
+            .Count(face => face.sharedMaterial != null && face.sharedMaterial.name.Contains(drawing));
 
         protected static bool SceneLoaded(string name)
         {

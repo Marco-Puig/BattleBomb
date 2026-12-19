@@ -136,7 +136,7 @@ namespace BattleBomb.Tests.PlayMode
             {
                 yield return null;
                 most = Mathf.Max(most, CoinsDrawn(coins));
-                cheered = Mathf.Max(cheered, Cheering());
+                cheered = Mathf.Max(cheered, Wearing("head-cheer"));
             }
 
             Assert.That(cheered, Is.EqualTo(TavernFolk), "Not everyone in the guest's tavern cheered the sale.");

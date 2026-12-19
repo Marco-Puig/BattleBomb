@@ -196,7 +196,8 @@ namespace BattleBomb.Tests.EditMode.Acceptance
 
                 Assert.That(groundMaxX, Is.GreaterThan(float.MinValue),
                     $"{stage}'s scene has no ground-sized renderer at the walking plane.");
-                Assert.That(groundMaxX, Is.LessThanOrEqualTo(exit.X + 0.01f),
+                // After a chapter's last stage nothing streams in, and its ground may run on for the eye.
+                Assert.That(groundMaxX, Is.LessThanOrEqualTo(stage.Index < stage.Chapter.Stages.Count - 1 ? exit.X + 0.01f : float.MaxValue),
                     $"{stage} lays ground out to x = {groundMaxX:0.##} while its exit is at " +
                     $"{exit.X:0.##}. The next stage streams in so that its first arena begins at " +
                     "that exit, and its floor comes with it — every unit of overhang is two floors " +

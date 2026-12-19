@@ -6,12 +6,13 @@ namespace BattleBomb.Core.Feel
         Blink = 1,
         Greet = 2,
         Cheer = 3,
+        Boo = 4,
     }
 
     /// <summary>
-    /// What someone in the tavern is doing (HERO_TEMPLATE §10): greeting whoever comes to their
-    /// counter, cheering a sale, and now and then a blink, or a patron's sip, when nothing else is on.
-    /// A cheer outranks a greeting, and nobody blinks through either.
+    /// What somebody who does not fight is doing (HERO_TEMPLATE §10): greeting, cheering or booing for a
+    /// while, and now and then a blink, or a patron's sip, when nothing else is on. A greeting never cuts
+    /// a cheer or a boo short, and nobody blinks through any of them.
     /// </summary>
     public readonly struct NpcMood
     {
@@ -32,10 +33,8 @@ namespace BattleBomb.Core.Feel
 
         public static NpcMood Calm(float untilBlink) => new NpcMood(NpcFace.Neutral, 0f, untilBlink);
 
-        public NpcMood Greeted(float seconds) =>
-            Face == NpcFace.Cheer ? this : new NpcMood(NpcFace.Greet, seconds, _untilBlink);
-
-        public NpcMood Sold(float seconds) => new NpcMood(NpcFace.Cheer, seconds, _untilBlink);
+        public NpcMood Wearing(NpcFace face, float seconds) =>
+            face == NpcFace.Greet && Face > NpcFace.Greet ? this : new NpcMood(face, seconds, _untilBlink);
 
         /// <summary>Moves the mood on by <paramref name="dt"/>; <paramref name="nextGap"/> is the wait
         /// before the next blink, used only when a blink ends.</summary>

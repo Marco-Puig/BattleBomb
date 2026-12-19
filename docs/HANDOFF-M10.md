@@ -1,7 +1,7 @@
 # M10: building Chapter 1 and the prelude
 
 The order of work for `docs/world/CHAPTER_1.md` and `docs/world/PRELUDE_NOTES.md`; what the enemies
-need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Deleted when M10 closes. **In:** steps 1 to 6, and 7 in grey. Chapter 1 is first at the front door.
+need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Deleted when M10 closes. **In:** steps 1 to 7. Chapter 1 is first at the front door.
 
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
@@ -29,7 +29,7 @@ for two networked players from its first day.
 | 4 | **Stage beats** *(built with a stand-in alien, not yet played)* | The alien stands on the well, shoots a slime bigger, sees you and runs. The same system later plays every beat in the prelude | L |
 | 5 | **The big slime** ★ *(in, with stand-ins, not yet played)* | Walk toward godly-looking gear and lose it. It grows through the stage, then blocks the road and becomes the way out | L |
 | 6 | **Inside it, and the launch** ★ *(built, not yet played)* | Swim to the chest and the shop, then get fired out, both players in one shot | L |
-| 7 | **The pit** | Waves with a crowd watching; the last large slime flattens the gate | S |
+| 7 | **The pit** *(built, not yet played)* | Waves with a crowd watching; the last large slime flattens the gate | S |
 | 8 | **The champion** ★ | Dodge the grab by lane and the slam by jump; get swallowed, mash out or be rescued; take Balon's Sword | L |
 | 9 | **Four knights** | Pick Ash, Quake, Frost or Gust, each with their own look | M |
 | 10 | **The prelude** ★ | Village tutorial, castle, the king's reveal, out into Chapter 1 | L |

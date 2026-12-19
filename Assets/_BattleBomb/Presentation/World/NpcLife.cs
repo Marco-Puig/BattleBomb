@@ -3,21 +3,25 @@ using BattleBomb.Core.Feel;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
+using BattleBomb.Presentation.Enemies;
 using UnityEngine;
 
 namespace BattleBomb.Presentation.World
 {
     /// <summary>
-    /// Keeps the tavern's people alive: they breathe, mug in hand, and cheer and bounce when a player
+    /// Keeps people alive who do not fight. The tavern's breathe, mug in hand, and cheer and bounce when a player
     /// buys or sells, as the shop's <see cref="ShopSales"/> reports it. The barkeep polishes and
     /// blinks, and waves and hops to greet a player who comes within his shop's reach. A patron, who
-    /// stands in no shop, sways and sips, and cheers for any shop in their stage. Observes only.
+    /// stands in no shop, sways and sips, and cheers for any shop in their stage. A spectator is one card without
+    /// arms: it cheers when a knight is hurt and boos when an enemy is beaten. Observes only.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class NpcLife : MonoBehaviour
+    public sealed class NpcLife : HitObserver
     {
-        [Tooltip("Driver whose players and screens are observed. Leave empty to find the one in the scene.")]
-        [SerializeField] private SimulationDriver _driver;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
+        [Tooltip("A spectator: watches the fight, and no shop, and bounces at most as high as after a sale.")]
+        [SerializeField] private bool _watchesFight;
 
         [SerializeField] private float _breathDepth = 0.018f;
         [SerializeField] private float _breathSeconds = 2.8f;
@@ -46,7 +50,7 @@ namespace BattleBomb.Presentation.World
         [SerializeField] private Renderer _head;
         [SerializeField] private Renderer _backHand;
 
-        [Tooltip("Neutral, blink, greet, cheer: NpcFace's order. An empty one keeps the face before it.")]
+        [Tooltip("Neutral, blink, greet, cheer, boo: NpcFace's order. An empty one keeps the face before it.")]
         [SerializeField] private Material[] _faces = new Material[4];
 
         [Tooltip("Where the mug arm goes in each mood, in NpcFace's order. The barkeep holds his across his chest, where the rag can reach it.")]
@@ -87,10 +91,9 @@ namespace BattleBomb.Presentation.World
         private float _polish;
         private float _wave;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            _driver = SimulationDriver.Find(_driver);
-
+            base.OnEnable();
             _shop = GetComponentInParent<WorldInteractable>();
             _restPosition = transform.localPosition;
             _restScale = transform.localScale;
@@ -99,14 +102,22 @@ namespace BattleBomb.Presentation.World
             _armFrontAngle = Spring.At(_mugAngles[0]);
             _armBackAngle = Spring.At(_polishAngle);
             _mood = NpcMood.Calm(NextBlinkGap());
-            if (_driver != null)
+            if (_driver != null && _watchesFight)
+            {
+                // Of any element, in the colour an enemy of that element has.
+                var paint = new MaterialPropertyBlock();
+                paint.SetColor(BaseColor, EnemyCard.OverGrey(_driver.ColorOf(_driver.Elements.Ids[Random.Range(0, _driver.Elements.Count)], overDrawing: true)));
+                _head.SetPropertyBlock(paint);
+            }
+            else if (_driver != null)
             {
                 _driver.ScreenChanged += OnScreenChanged;
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
+            base.OnDisable();
             if (_driver != null)
             {
                 _driver.ScreenChanged -= OnScreenChanged;
@@ -118,7 +129,15 @@ namespace BattleBomb.Presentation.World
             transform.localPosition = _restPosition;
             transform.localScale = _restScale;
             transform.localRotation = Quaternion.identity;
-            Pose(_mugAngles[0], _polishAngle, NpcFace.Neutral, false);
+        }
+
+        protected override void OnHit(HitEvent hit)
+        {
+            bool isBeaten = hit.Target is EnemyActor enemy && enemy.IsDepleted;
+            if (_watchesFight && (isBeaten || (hit.Target is CharacterActor && !hit.IsPartner)))
+            {
+                React(isBeaten ? NpcFace.Boo : NpcFace.Cheer, _saleBounce * Random.Range(0.4f, 1f), _cheerSeconds * Random.Range(0.6f, 1.2f));
+            }
         }
 
         /// <summary>A shop's screen opened. The barkeep listens for sales at his own; a patron at any in their stage.</summary>
@@ -145,10 +164,12 @@ namespace BattleBomb.Presentation.World
             }
         }
 
-        private void OnSold(int player, int change)
+        private void OnSold(int player, int change) => React(NpcFace.Cheer, _saleBounce, _cheerSeconds);
+
+        private void React(NpcFace face, float bounce, float seconds)
         {
-            _lift = _lift.Kicked(_saleBounce);
-            _mood = _mood.Sold(_cheerSeconds);
+            _lift = _lift.Kicked(bounce);
+            _mood = _mood.Wearing(face, seconds);
         }
 
         private void LateUpdate()
@@ -168,6 +189,12 @@ namespace BattleBomb.Presentation.World
             transform.localRotation = Quaternion.Euler(0f, 0f, breath * _sway);
 
             _mood = _mood.Step(dt, _blinkSeconds, NextBlinkGap());
+            Wear(_mood.Face);
+            if (_armFront == null)
+            {
+                return;
+            }
+
             _polish = (_polish + dt / _polishSeconds) % 1f;
             _wave = (_wave + dt / _waveSeconds) % 1f;
             bool waving = _mood.Waving;
@@ -177,32 +204,36 @@ namespace BattleBomb.Presentation.World
                 : _polishAngle + rub * _polishSwing;
             _armBackAngle = _armBackAngle.Step(target, _armStiffness, _armDamping, dt);
             _armFrontAngle = _armFrontAngle.Step(_mugAngles[(int)_mood.Face], _armStiffness, _armDamping, dt);
-            Pose(_armFrontAngle.Value - (waving ? 0f : rub * _holdSwing), _armBackAngle.Value, _mood.Face, waving);
+            Pose(_armFrontAngle.Value - (waving ? 0f : rub * _holdSwing), _armBackAngle.Value, waving);
         }
 
-        private void Pose(float front, float back, NpcFace face, bool waving)
+        private void Pose(float front, float back, bool waving)
         {
-            if (_armFront == null || _armBack == null || _mugGrip == null || _head == null || _backHand == null)
-            {
-                return;
-            }
-
             _armFront.localRotation = Quaternion.Euler(0f, 0f, front);
             _mugGrip.localRotation = Quaternion.Euler(0f, 0f, -front);
             _armBack.localRotation = Quaternion.Euler(0f, 0f, back);
-            if ((int)face < _faces.Length)
-            {
-                Show(_head, _faces[(int)face]);
-            }
-
             Show(_backHand, waving ? _openHand : _clothHand);
         }
 
-        private static void Show(Renderer renderer, Material material)
+        private static bool Show(Renderer renderer, Material material)
         {
-            if (material != null && renderer.sharedMaterial != material)
+            bool isNew = material != null && renderer.sharedMaterial != material;
+            if (isNew)
             {
                 renderer.sharedMaterial = material;
+            }
+
+            return isNew;
+        }
+
+        /// <summary>Puts a face on. A spectator is all face, and its drawings differ in size, so its card takes the size of each.</summary>
+        private void Wear(NpcFace face)
+        {
+            if (Show(_head, _faces[(int)face]) && _watchesFight)
+            {
+                Texture drawing = _head.sharedMaterial.mainTexture;
+                _head.transform.localScale = new Vector3(drawing.width, drawing.height, 1f);
+                _head.transform.localPosition = new Vector3(0f, drawing.height * 0.5f, 0f);
             }
         }
 
@@ -221,8 +252,7 @@ namespace BattleBomb.Presentation.World
                 {
                     if (_inReach.Add(id))
                     {
-                        _lift = _lift.Kicked(_greetHop);
-                        _mood = _mood.Greeted(_greetSeconds);
+                        React(NpcFace.Greet, _greetHop, _greetSeconds);
                     }
                 }
                 else

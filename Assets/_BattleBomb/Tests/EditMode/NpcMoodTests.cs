@@ -26,7 +26,7 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void A_greeting_waves_and_then_passes()
         {
-            NpcMood mood = NpcMood.Calm(Gap).Greeted(1.2f);
+            NpcMood mood = NpcMood.Calm(Gap).Wearing(NpcFace.Greet, 1.2f);
             Assert.That(mood.Face, Is.EqualTo(NpcFace.Greet));
             Assert.That(mood.Waving, Is.True);
 
@@ -36,26 +36,28 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void A_sale_cheers_over_a_greeting_and_stops_the_wave()
+        public void A_cheer_stops_the_wave_and_the_latest_of_a_cheer_and_a_boo_shows()
         {
-            NpcMood mood = NpcMood.Calm(Gap).Greeted(1.2f).Sold(0.9f);
+            NpcMood mood = NpcMood.Calm(Gap).Wearing(NpcFace.Greet, 1.2f).Wearing(NpcFace.Cheer, 0.9f);
             Assert.That(mood.Face, Is.EqualTo(NpcFace.Cheer));
             Assert.That(mood.Waving, Is.False);
+            mood = mood.Wearing(NpcFace.Boo, 0.9f);
+            Assert.That((mood.Face, mood.Wearing(NpcFace.Cheer, 0.9f).Face), Is.EqualTo((NpcFace.Boo, NpcFace.Cheer)));
         }
 
         [Test]
-        public void A_greeting_never_cuts_a_cheer_short()
+        public void A_greeting_never_cuts_a_cheer_or_a_boo_short([Values(NpcFace.Cheer, NpcFace.Boo)] NpcFace face)
         {
-            NpcMood mood = NpcMood.Calm(Gap).Sold(0.9f).Step(0.5f, Blink, Gap).Greeted(1.2f);
-            Assert.That(mood.Face, Is.EqualTo(NpcFace.Cheer));
+            NpcMood mood = NpcMood.Calm(Gap).Wearing(face, 0.9f).Step(0.5f, Blink, Gap).Wearing(NpcFace.Greet, 1.2f);
+            Assert.That(mood.Face, Is.EqualTo(face));
             Assert.That(mood.Step(0.5f, Blink, Gap).Face, Is.EqualTo(NpcFace.Neutral),
-                "The cheer outlasted its own time.");
+                "It outlasted its own time.");
         }
 
         [Test]
         public void He_never_blinks_through_a_greeting()
         {
-            NpcMood mood = NpcMood.Calm(0.1f).Greeted(1.2f).Step(0.5f, Blink, Gap);
+            NpcMood mood = NpcMood.Calm(0.1f).Wearing(NpcFace.Greet, 1.2f).Step(0.5f, Blink, Gap);
             Assert.That(mood.Face, Is.EqualTo(NpcFace.Greet));
         }
     }

@@ -24,10 +24,15 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 7, the pit, is being built in two pieces.** 7a, the fight, is done in plain grey: the waves, the gate and the room past it,
-where the chapter ends for now. Wait for `COMMITTED`, then 7b, the look: the art, the crowd, and the slime from outside without its
-face. The crowd is the tavern's patrons with other triggers (`NpcLife`, `NpcMood`), and must pay nothing for arms and mugs it does
-not have. Build nothing that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear that floats in the big slime is scenery.
+**Step 7, the pit, is done in both pieces:** 7a the fight, 7b the look. Wait for `COMMITTED`, then for the order for Stage 1 in its
+own art (the village's 13 pieces). The room past the gate is plain, with a grey counter: its look waits for Michael. Build nothing
+that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear that floats in the big slime is scenery.
+
+**How the crowd works:** a spectator is a prefab with `NpcLife` set to `_watchesFight`: one card, no arms, in a random element's
+colour on each machine. It listens to the driver's hits, so a guest's crowd does the same. `PitStand1` and `2` are a stand with 12
+and 13 of them, and six `NpcMarker`s behind the fence bring them in. The wood is drawn unlit, a little darker than its drawing, because the
+light would shade each angle differently. The slime from outside is its drawing cut off before the face, by the material's tiling.
+The road, the hills and the sky run on past the exit, which only a chapter's last stage may do.
 
 **How a gate falls:** the arena has `FallSteps` above 0, its scene has the spot `Gate`, and the second of the stage's `_performers`
 is the gate, with the poses standing and flat. While one enemy is left and no more are to come (`StageRun.FallAhead`), that one does
@@ -118,6 +123,8 @@ ones that have neither struck nor been struck for `LeftAloneSteps` are set walki
 - **`VerticalBillboard` draws a particle about 0.7 of its size.** To stand one upright at true size, use a plain
   billboard with its alignment set to `World`.
 - **Any enemy a test spawns may roll elite.** Where that matters, `Hold(enemy, 0)` makes it ordinary.
+- **Never start a test run while the code does not compile.** It ends at once but leaves Unity's own `InitTestScene` open, and
+  every press of play then runs those tests again. Open `Gameplay`, then delete that scene.
 
 ## PlayMode tests
 

@@ -411,7 +411,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>The pit's last slime, beaten with nobody near it, flies whole onto the gate, and the way opens once that lies flat.
         /// A knight who stands under it is not hurt, and nobody is past it before. A wipe as it falls stands the gate up again, and
-        /// from the room past it it stays flat.</summary>
+        /// from the room past it it stays flat. The crowd cheers when a knight is hurt and boos when the slime is beaten.</summary>
         [UnityTest]
         public IEnumerator The_last_slime_falls_on_the_gate_and_only_then_lets_both_out()
         {
@@ -422,6 +422,7 @@ namespace BattleBomb.Tests.PlayMode
             EnemyActor slime = null;
             var seen = new List<string>();
             _driver.Stepped += _ => seen.Add(slime == null ? "" : $"{(slime.Position.y > 0.01f ? "in the air" : "down")}, gate {Performer("Gate")?.Pose}, {_runner.Phase}");
+            void TellOfAHitOn(Component who) => typeof(SimulationDriver).GetMethod("RaiseReplicatedHit", Hidden).Invoke(_driver, new object[] { new HitEvent(null, who, 1f, gate, false) });
             foreach (bool wipes in new[] { true, false })
             {
                 PlaceThem(opening.x, opening.x);
@@ -431,9 +432,14 @@ namespace BattleBomb.Tests.PlayMode
                 slime = Object.FindAnyObjectByType<EnemyActor>();
                 Place(_player, gate);
                 Place(_partner, new Vector3(Arena(1).MaxX - 5f, 0f, -1f));
+                TellOfAHitOn(_partner);
+                yield return Steps(2);
+                Assert.That((Wearing("crowd-") >= 60, Wearing("-boo")), Is.EqualTo((true, 0)), "Not the whole crowd cheered when a knight was hurt.");
                 seen.Clear();
                 Beat(slime);
+                TellOfAHitOn(slime);
                 yield return Until(() => slime.Position.y > 1f, "the beaten slime never flew");
+                Assert.That(Wearing("-cheer"), Is.Zero, "Not the whole crowd booed when the slime was beaten.");
                 if (wipes)
                 {
                     yield return Wipe();

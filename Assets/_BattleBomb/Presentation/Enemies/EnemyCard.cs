@@ -56,6 +56,9 @@ namespace BattleBomb.Presentation.Enemies
         private SimulationDriver _driver;
         private bool _dressed;
 
+        /// <summary>The colour to lay over a body drawn in that grey for it to come out as <paramref name="color"/>.</summary>
+        internal static Color OverGrey(Color color) => (color.linear / BodyGrey).gamma;
+
         private void OnEnable() => _driver = SimulationDriver.Find(_driver);
 
         private void LateUpdate()
@@ -93,7 +96,7 @@ namespace BattleBomb.Presentation.Enemies
                 color = Color.Lerp(color, mark, 0.45f + 0.2f * Mathf.Sin(Time.time * 9f));
             }
 
-            color = ((isCrowned ? _growing : Color.Lerp(color, Color.white, windup)).linear / BodyGrey).gamma;
+            color = OverGrey(isCrowned ? _growing : Color.Lerp(color, Color.white, windup));
             color.a = 1f;
             _back.Show(pose.Back, color);
             color.a = _overItem;

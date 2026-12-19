@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
@@ -115,19 +116,9 @@ namespace BattleBomb.Tests.PlayMode
             flow.Lobby.Confirm();
             yield return null;
             yield return null;
-            LobbyPick sent = default;
-            bool found = false;
-            foreach (byte[] message in playback.Sent)
-            {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() == NetMessageKind.LobbyPick)
-                {
-                    sent = LobbyCodec.ReadPick(reader);
-                    found = true;
-                }
-            }
-
-            Assert.That(found, Is.True, "The guest's lobby sent the host nothing.");
+            List<LobbyPick> picks = Read(playback.Sent, NetMessageKind.LobbyPick, LobbyCodec.ReadPick);
+            Assert.That(picks, Is.Not.Empty, "The guest's lobby sent the host nothing.");
+            LobbyPick sent = picks.Last();
             Assert.That(sent.Ready, Is.True);
             Assert.That(sent.Brought, Is.Not.Null, "A ready guest brought nothing of its own save.");
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Title), "The guest's own front door moved while it was a guest.");
@@ -179,7 +170,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_guest_who_readies_mid_run_waits_for_a_checkpoint_room_and_stands_up_there()
         {
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             ItemInstance knife = _driver.RollDebugItem(7, 2.2f);
             _driver.SpawnDebugDrop(_host.Position + new Vector3(2f, 0f, 0f), knife);
             int dropId = _driver.Pickups[_driver.Pickups.Count - 1].NetId;
@@ -190,7 +181,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_guest.Launch.HasValue, Is.False, "The guest was sent the run mid-fight; it must wait for a checkpoint room.");
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(1));
 
-            yield return PushHostRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
+            yield return PushRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
             yield return Until(() => _driver.Characters.Ordered.Count == 2, "the guest never stood up in the room");
 
             Assert.That(_guest.Launch.HasValue, Is.True);
@@ -206,220 +197,68 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.IsOnline, Is.True);
 
             yield return Steps(4);
-            Assert.That(DropAnnounced(dropId), Is.True, "The drop already on the ground was never announced to the late guest.");
+            Assert.That(EventsIn(_guest.Received).Any(e => e.Kind == ReplicatedEventKind.DropSpawned && e.Drop.NetId == dropId), Is.True, "The drop already on the ground was never announced to the late guest.");
         }
 
         [UnityTest]
         public IEnumerator A_guest_still_in_their_lobby_never_holds_the_airlock_shut()
         {
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             _guest = HeadlessGuest.Join(guestSide);
             _guest.AutoPick = false;
             yield return UntilFrames(() => net.IsConnected, "the guest never connected");
 
-            yield return PushHostRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
+            yield return PushRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(1));
         }
 
+        /// <summary>A guest dropping in is unseen until the host's world has them (D59). The host sends their whole bag once, as
+        /// it binds them, while their own body is still hidden here: it must land in that hidden bag.</summary>
         [UnityTest]
-        public IEnumerator A_guest_dropping_in_stays_unseen_until_the_hosts_world_has_them()
+        public IEnumerator A_guest_dropping_in_stays_unseen_until_the_hosts_world_has_them_and_keeps_its_bag()
         {
-            const int Start = 1000;
             const int Appear = Start + 80;
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1, dropIn: true));
-            recording.Add((Start - 120, writer.ToArray()));
-            for (int frame = Start; frame <= Start + 200; frame += NetProtocol.SnapshotEverySteps)
+            yield return JoinRecording(Recording(new[]
             {
-                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Standing(0, -2f));
-                if (frame >= Appear)
-                {
-                    world.Players.Add(Standing(1, 3f));
-                }
+                (Appear - 1, GuestBag(1, 100, 5)),
+                (Appear + 30, Moment(MomentKind.CheckpointReached)),
+            }, appears: Appear, dropIn: true));
+            yield return UntilFrames(() => _replica.RenderFrame >= Start + 10, "the guest never started drawing");
+            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(1), "The guest's own body stood in the world before the host had it.");
+            Assert.That(_replica.WaitingToAppear, Is.True);
+            Assert.That(Object.FindAnyObjectByType<NetBanner>().Line, Does.Contain("checkpoint"));
 
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
-            }
+            yield return UntilFrames(() => _replica.RenderFrame >= Appear + 4, "the picture never reached the guest's arrival");
+            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "The guest never appeared once the host's world had them.");
+            Assert.That(_driver.Characters.Ordered[1].Position.x, Is.EqualTo(2f).Within(0.05f), "The guest appeared somewhere other than where the host put them.");
+            Assert.That(_replica.WaitingToAppear, Is.False);
 
-            var playback = new PlaybackTransport(recording);
-            NetSession.FindOrCreate().Join(playback, "playback");
-            NetGuest guest = null;
-            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            var driver = Object.FindAnyObjectByType<SimulationDriver>();
-            yield return UntilFrames(() => guest.RenderFrame >= Start + 10, "the guest never started drawing");
-            Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(1), "The guest's own body stood in the world before the host had it.");
-            Assert.That(guest.WaitingToAppear, Is.True);
-            Assert.That(Object.FindAnyObjectByType<UI.Combat.NetBanner>().Line, Does.Contain("checkpoint"));
-
-            yield return UntilFrames(() => guest.RenderFrame >= Appear + 4, "the picture never reached the guest's arrival");
-            Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(2), "The guest never appeared once the host's world had them.");
-            Assert.That(driver.Characters.Ordered[1].Position.x, Is.EqualTo(3f).Within(0.05f), "The guest appeared somewhere other than where the host put them.");
-
-            Assert.That(guest.WaitingToAppear, Is.False);
-        }
-
-        [UnityTest]
-        public IEnumerator A_guest_dropping_in_keeps_the_bag_the_host_sent_before_it_appeared()
-        {
-            // The host sends a late guest's whole bag once, as it binds them — while the guest's own body is still hidden
-            // here (D59). It must land in that hidden bag: every later copy is the character alone.
-            const int Start = 1000;
-            const int Appear = Start + 80;
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1, dropIn: true));
-            recording.Add((Start - 120, writer.ToArray()));
-
-            var brought = new Inventory();
-            brought.Add(new ItemInstance(
-                new ItemIdentity(7, "Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Shiny,
-                new GearContribution(weaponDamage: 9f), new AffixRoll[0], requiredLevel: 1), 99);
-            writer.Reset();
-            ParticipantCodec.Write(writer, 1, 5, true, SaveMapper.Participant(
-                brought.Sack, new Wallet(100), new CharacterState(ElementId.None, XpLedger.Fresh, brought), withSack: true));
-            byte[] copy = writer.ToArray();
-            writer.Reset();
-            SessionCodec.WriteMoment(writer, MomentKind.CheckpointReached);
-            byte[] checkpoint = writer.ToArray();
-
-            for (int frame = Start; frame <= Start + 200; frame += NetProtocol.SnapshotEverySteps)
-            {
-                if (frame == Appear)
-                {
-                    recording.Add((frame, copy));
-                }
-                else if (frame == Appear + 30)
-                {
-                    recording.Add((frame, checkpoint));
-                }
-
-                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Standing(0, -2f));
-                if (frame >= Appear)
-                {
-                    world.Players.Add(Standing(1, 3f));
-                }
-
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
-            }
-
-            NetSession.FindOrCreate().Join(new PlaybackTransport(recording), "playback");
-            NetGuest guest = null;
-            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            var driver = Object.FindAnyObjectByType<SimulationDriver>();
-            yield return UntilFrames(() => guest.RenderFrame >= Appear + 50, "the picture never passed the host's checkpoint");
-
-            PlayerInventory bag = driver.InventoryOf(1);
-            Assert.That(bag, Is.Not.Null, "The guest never appeared.");
-            Assert.That(bag.Wallet.Balance, Is.EqualTo(100),
+            yield return UntilFrames(() => _replica.RenderFrame >= Appear + 50, "the picture never passed the host's checkpoint");
+            Assert.That(_driver.InventoryOf(1).Wallet.Balance, Is.EqualTo(100),
                 "The whole copy the host sent as it bound the guest was dropped while the guest was hidden: its bag is empty.");
-            Assert.That(GameSession.Find().Store.TryRead("online-join", out string text), Is.True,
-                "The host's checkpoint never wrote the guest's save.");
+            Assert.That(_store.TryRead("online-join", out string text), Is.True, "The host's checkpoint never wrote the guest's save.");
             Assert.That(SaveCodec.Decode(text).Save.Coins, Is.EqualTo(100));
         }
 
+        /// <summary>A guest dropping in loads while the host walks on (D59), so the host can hand over to a stage the guest has
+        /// only just been asked to load, and may ask for it twice. It is loaded once, and the hand-over waits for it.</summary>
         [UnityTest]
-        public IEnumerator A_stage_asked_for_twice_on_the_guest_is_loaded_once()
+        public IEnumerator A_stage_asked_for_twice_is_loaded_once_and_a_hand_over_that_lands_first_waits_for_it()
         {
-            const int Start = 1000;
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1));
-            recording.Add((Start - 120, writer.ToArray()));
-            writer.Reset();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(0, true, 0f, -1));
-            recording.Add((Start - 120, writer.ToArray()));
-            writer.Reset();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(1, false, 200f, -1));
-            byte[] preload = writer.ToArray();
-            for (int frame = Start; frame <= Start + 200; frame += NetProtocol.SnapshotEverySteps)
+            byte[] next = LoadStage(new LoadStageMessage(1, false, 200f, -1));
+            yield return JoinRecording(Recording(new[]
             {
-                if (frame == Start + 10)
-                {
-                    // The same stage asked for twice, back to back, before either load has landed.
-                    recording.Add((frame, preload));
-                    recording.Add((frame, preload));
-                }
-
-                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Standing(0, -2f));
-                world.Players.Add(Standing(1, 2f));
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
-            }
-
-            NetSession.FindOrCreate().Join(new PlaybackTransport(recording), "playback");
-            NetGuest guest = null;
-            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            yield return UntilFrames(() => guest.RenderFrame >= Start + 150, "the guest never drew the recording");
-            for (int i = 0; i < 60; i++)
-            {
-                yield return null;
-            }
-
-            int copies = 0;
-            for (int i = 0; i < SceneManager.sceneCount; i++)
-            {
-                Scene scene = SceneManager.GetSceneAt(i);
-                if (scene.name == "FixtureStage2" && scene.isLoaded)
-                {
-                    copies++;
-                }
-            }
-
-            Assert.That(copies, Is.EqualTo(1), "A stage asked for twice stood in the world twice.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_hand_over_that_lands_before_its_stage_does_waits_for_it()
-        {
-            // A guest dropping in loads while the host walks on (D59): the host can hand over to a stage the guest has only
-            // just been asked to load. The hand-over waits for that stage, or the guest is left on the stage behind.
-            const int Start = 1000;
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1, dropIn: true));
-            recording.Add((Start - 120, writer.ToArray()));
-            writer.Reset();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(0, true, 0f, -1));
-            recording.Add((Start - 120, writer.ToArray()));
-            writer.Reset();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(1, false, 200f, -1));
-            byte[] preload = writer.ToArray();
-            writer.Reset();
-            StageCodec.WriteHandOver(writer, 1, Start + 2);
-            byte[] handOver = writer.ToArray();
-            for (int frame = Start; frame <= Start + 200; frame += NetProtocol.SnapshotEverySteps)
-            {
-                if (frame == Start + 20)
-                {
-                    // The next stage asked for and handed over to at once: it cannot have loaded by the step the
-                    // hand-over falls due on.
-                    recording.Add((frame, preload));
-                    recording.Add((frame, handOver));
-                }
-
-                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Standing(0, -2f));
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
-            }
-
-            NetSession.FindOrCreate().Join(new PlaybackTransport(recording), "playback");
-            NetGuest guest = null;
-            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            StageRunner runner = Object.FindAnyObjectByType<StageRunner>();
-            yield return UntilFrames(() => guest.RenderFrame >= Start + 150, "the guest never drew the recording");
-            Assert.That(runner.StageIndex, Is.EqualTo(1),
+                (Start - LoadMargin, LoadStage(new LoadStageMessage(0, true, 0f, -1))),
+                (Start + 20, next),
+                (Start + 20, next),
+                (Start + 20, Message(writer => StageCodec.WriteHandOver(writer, 1, Start + 2))),
+            }, appears: int.MaxValue, dropIn: true));
+            yield return UntilFrames(() => _replica.RenderFrame >= Start + 150, "the guest never drew the recording");
+            Assert.That(_runner.StageIndex, Is.EqualTo(1),
                 "A hand-over that landed before its stage had loaded was lost: the guest stayed on the stage behind.");
+            int copies = Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).name == "FixtureStage2");
+            Assert.That(copies, Is.EqualTo(1), "A stage asked for twice stood in the world twice.");
         }
 
         [UnityTest]
@@ -450,7 +289,7 @@ namespace BattleBomb.Tests.PlayMode
             // Only a guest who played spent what they brought (D61): one still waiting in their lobby when the host's run
             // ends is still ready with it, and their front door has nothing new to send.
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             _guest = HeadlessGuest.Join(guestSide);
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
             yield return Steps(4);
@@ -472,13 +311,13 @@ namespace BattleBomb.Tests.PlayMode
             // A guest sent the run who has not yet stood up in it (D59) is not in the chapter the host finishes: its end must
             // not open their results, nor put the chapter's credit in their save.
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             _guest = HeadlessGuest.Join(guestSide);
             _guest.AutoReady = false;
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
 
-            yield return PushHostRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
-            yield return PushHostRight(() => _runner.Phase == StagePhase.Complete, "the end of the chapter");
+            yield return PushRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
+            yield return PushRight(() => _runner.Phase == StagePhase.Complete, "the end of the chapter");
             for (int i = 0; i < 10; i++)
             {
                 yield return null;
@@ -486,15 +325,8 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(_guest.Launch.HasValue, Is.True, "The guest was never sent the run, so the case proves nothing.");
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(1), "The guest was bound, so the case proves nothing.");
-            foreach (byte[] message in _guest.Received)
-            {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() == NetMessageKind.Moment)
-                {
-                    Assert.That(SessionCodec.ReadMoment(reader), Is.Not.EqualTo(MomentKind.ChapterCompleted),
-                        "A guest who never appeared was told the host finished the chapter, and would keep its credit.");
-                }
-            }
+            Assert.That(Read(_guest.Received, NetMessageKind.Moment, SessionCodec.ReadMoment), Has.No.Member(MomentKind.ChapterCompleted),
+                "A guest who never appeared was told the host finished the chapter, and would keep its credit.");
         }
 
         [UnityTest]
@@ -503,11 +335,11 @@ namespace BattleBomb.Tests.PlayMode
             // The guest takes their ready back as the host sends them the run (D59): with nothing brought they cannot be
             // bound, so they go back to their lobby to ready again rather than wait unseen for the rest of the run.
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             _guest = HeadlessGuest.Join(guestSide);
             _guest.AutoReady = false;
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
-            yield return PushHostRight(() => _guest.Launch.HasValue, "the first checkpoint room");
+            yield return PushRight(() => _guest.Launch.HasValue, "the first checkpoint room");
 
             _guest.SendPick(0, false, null);
             yield return UntilFrames(() => !net.GuestReady, "the guest's un-ready never reached the host");
@@ -522,22 +354,26 @@ namespace BattleBomb.Tests.PlayMode
                 "A guest who un-readied as the run went out was left waiting unseen for a bind that cannot come.");
         }
 
+        /// <summary>A guest who leaves takes their body and any request still queued, which must never run on whoever takes the
+        /// seat next (D61); the host plays on by the solo rules, still open to a friend.</summary>
         [UnityTest]
-        public IEnumerator A_guest_who_leaves_takes_their_body_and_the_solo_rules_come_back()
+        public IEnumerator A_guest_who_leaves_takes_everything_of_theirs_and_the_solo_rules_come_back()
         {
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            yield return LaunchTogether();
+            yield return LaunchTheHost(players: 2);
 
-            _guest.Leave();
-            yield return Until(() => _driver.Characters.Ordered.Count == 1, "the guest's body stayed in the world after they left");
-
-            Assert.That(_driver.IsOnline, Is.False);
-            Assert.That(net.Role, Is.EqualTo(NetRole.Host), "The host stopped listening; a friend could not drop in again.");
-            Assert.That(Object.FindAnyObjectByType<NetBanner>().Line, Does.Contain("left"), "The host was not told its guest left.");
             _driver.HoldMenuPause(true);
             try
             {
+                _guest.SendRequest(PlayerRequest.SetAutoSell(true).WithSequence(9));
+                _guest.Leave();
+                yield return UntilFrames(() => _driver.Characters.Ordered.Count == 1, "the guest's body stayed in the world after they left");
+                var queue = (System.Collections.ICollection)typeof(SimulationDriver).GetField("_remoteRequests", Hidden).GetValue(_driver);
+                Assert.That(queue.Count, Is.Zero, "The departed guest's request stayed queued for whoever takes the seat next.");
+                Assert.That(_driver.IsOnline, Is.False);
+                Assert.That(net.Role, Is.EqualTo(NetRole.Host), "The host stopped listening; a friend could not drop in again.");
+                Assert.That(Object.FindAnyObjectByType<NetBanner>().Line, Does.Contain("left"), "The host was not told its guest left.");
                 Assert.That(_driver.PausedForScreen, Is.True, "Alone again, a menu must pause the world as it always has (D42).");
             }
             finally
@@ -554,14 +390,14 @@ namespace BattleBomb.Tests.PlayMode
             net.Host(hostSocket);
             Assert.That(net.Role, Is.EqualTo(NetRole.Host));
             string address = $"127.0.0.1:{hostSocket.BoundPort}";
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
 
             _guest = HeadlessGuest.Join(new LocalSocketTransport(0), address);
             _guest.Bring = SaveMapper.Participant(new Inventory().Sack, new Wallet(0),
                 new CharacterState(GameSession.Find().Roster[0].Element, new XpLedger(5, 0f, 0, BaseStats.Zero, 0), new Inventory()),
                 withSack: true);
             yield return UntilFrames(() => net.GuestReady, "the first guest never readied");
-            yield return PushHostRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
+            yield return PushRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
             yield return Until(() => _driver.Characters.Ordered.Count == 2, "the first guest never dropped in");
             Assert.That(_driver.InventoryOf(1).Level, Is.EqualTo(5), "The first guest's hero did not come back at the level they brought, so the case proves nothing.");
 
@@ -582,7 +418,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            yield return LaunchTogether();
+            yield return LaunchTheHost(players: 2);
             NetBanner banner = Object.FindAnyObjectByType<NetBanner>();
 
             _guest.Sending = false;
@@ -596,7 +432,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport unused);
             NetSession.FriendsTransport = () => hostSide;
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
 
             NetSession net = GameSession.Find().Net;
             Assert.That(net, Is.Not.Null);
@@ -629,37 +465,10 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator When_the_host_drops_the_guest_lands_on_its_title_told_why_and_writes_nothing()
         {
-            const int Start = 1000;
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1));
-            recording.Add((Start - 120, writer.ToArray()));
-            var bag = new Inventory();
-            bag.Add(new ItemInstance(new ItemIdentity(7, "Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Shiny,
-                new GearContribution(weaponDamage: 9f), new AffixRoll[0], requiredLevel: 1), 99);
-            writer.Reset();
-            ParticipantCodec.Write(writer, 1, 5, true, SaveMapper.Participant(
-                bag.Sack, new Wallet(40), new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: true));
-            recording.Add((Start - 120, writer.ToArray()));
-            for (int frame = Start; frame <= Start + 400; frame += NetProtocol.SnapshotEverySteps)
-            {
-                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Standing(0, -2f));
-                world.Players.Add(Standing(1, 2f));
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
-            }
+            yield return JoinRecording(Recording(new[] { (Start - LoadMargin, GuestBag(1, 40, 5)) }));
+            yield return UntilFrames(() => _driver.InventoryOf(1).Inventory.Items.Count > 0, "the guest's copy of itself never arrived");
 
-            var playback = new PlaybackTransport(recording);
-            NetSession.FindOrCreate().Join(playback, "playback");
-            NetGuest guest = null;
-            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            var driver = Object.FindAnyObjectByType<SimulationDriver>();
-            yield return UntilFrames(() => driver.InventoryOf(1) != null && driver.InventoryOf(1).Inventory.Items.Count > 0,
-                "the guest's copy of itself never arrived");
-
-            playback.Disconnect(default);
+            _playback.Disconnect(default);
             yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Frontend", "the guest never went home");
             yield return null;
 
@@ -668,9 +477,6 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(flow.Ending, Does.Contain("host"), "The guest's title never said why the game ended.");
             Assert.That(_store.Names(), Is.Empty, "The guest wrote a save on the way out; D61 says a drop costs what a crash does.");
         }
-
-        /// <summary>A host with a guest seated in the lobby, launched together.</summary>
-        private IEnumerator LaunchTogether() => LaunchTheHost(players: 2);
 
         [UnityTest]
         public IEnumerator A_guest_dropped_at_its_own_front_door_keeps_no_reason_for_a_later_return()
@@ -703,101 +509,33 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_guest.Refusal, Is.Null, "Hosting by hand still turned a friend away as closed.");
         }
 
+        /// <summary>A session switched off (the development panel's "go quiet") is a pulled cable: the other side hears nothing,
+        /// which its banner and its ten-second drop depend on, and what a reliable channel carries goes once it is back.</summary>
         [UnityTest]
-        public IEnumerator A_guest_who_leaves_takes_their_unanswered_requests_with_them()
+        public IEnumerator A_session_gone_quiet_says_nothing_until_it_speaks_again()
         {
-            // A request still queued when the guest leaves never runs on whoever takes the seat next (D61): a solo host paused
-            // at a menu would otherwise hold it until a new friend stands where the old one did.
-            HostOverLoopback(out LoopbackTransport guestSide);
-            _guest = HeadlessGuest.Join(guestSide);
-            yield return LaunchTogether();
-
-            _driver.HoldMenuPause(true);
-            try
-            {
-                _guest.SendRequest(PlayerRequest.SetAutoSell(true).WithSequence(9));
-                _guest.Leave();
-                yield return UntilFrames(() => _driver.Characters.Ordered.Count == 1, "the guest's body stayed after they left");
-
-                var queue = (System.Collections.ICollection)typeof(SimulationDriver)
-                    .GetField("_remoteRequests", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(_driver);
-                Assert.That(queue.Count, Is.Zero, "The departed guest's request stayed queued for whoever takes the seat next.");
-            }
-            finally
-            {
-                _driver.HoldMenuPause(false);
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator A_session_gone_quiet_says_nothing()
-        {
-            // The development panel's "go quiet" (the sitting's D4): a session switched off neither hears nor says anything,
-            // as a pulled cable — the other side's banner and its ten-second drop depend on that silence.
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            yield return LaunchTogether();
+            yield return LaunchTheHost(players: 2);
 
             net.enabled = false;
+            int before = _guest.Received.Count;
             try
             {
                 yield return null;
                 yield return null;
-                int before = _guest.Received.Count;
-                for (int i = 0; i < 60; i++)
-                {
-                    yield return null;
-                }
-
+                before = _guest.Received.Count;
+                _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
+                yield return Steps(60);
                 Assert.That(_guest.Received.Count, Is.EqualTo(before), "A session switched off went on sending: the other side never hears silence.");
             }
             finally
             {
                 net.enabled = true;
             }
-        }
 
-        [UnityTest]
-        public IEnumerator What_a_quiet_session_says_reliably_goes_when_it_speaks_again()
-        {
-            // A pulled cable loses nothing a reliable channel carries (the sitting's D4): it goes once the cable is back. A
-            // chest that opened in the quiet is still news to the other side afterwards, or its player stands stuck.
-            NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
-            _guest = HeadlessGuest.Join(guestSide);
-            yield return LaunchTogether();
-
-            int before = _guest.Received.Count;
-            net.enabled = false;
-            _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
-            for (int i = 0; i < 10; i++)
-            {
-                yield return null;
-            }
-
-            net.enabled = true;
-            yield return UntilFrames(() =>
-            {
-                for (int i = before; i < _guest.Received.Count; i++)
-                {
-                    var reader = new NetReader(_guest.Received[i]);
-                    if ((NetMessageKind)reader.ReadByte() != NetMessageKind.Events)
-                    {
-                        continue;
-                    }
-
-                    var batch = new List<ReplicatedEvent>();
-                    EventCodec.Read(reader, null, batch);
-                    foreach (ReplicatedEvent e in batch)
-                    {
-                        if (e.Kind == ReplicatedEventKind.ScreenOpened && e.Screen.PlayerId == PlayerId.Two.Value)
-                        {
-                            return true;
-                        }
-                    }
-                }
-
-                return false;
-            }, "the chest that opened in the quiet was never told once the session spoke again");
+            yield return UntilFrames(() => EventsIn(_guest.Received, before).Any(e => e.Kind == ReplicatedEventKind.ScreenOpened && e.Screen.PlayerId == PlayerId.Two.Value),
+                "the chest that opened in the quiet was never told once the session spoke again");
         }
 
         [UnityTest]
@@ -806,7 +544,7 @@ namespace BattleBomb.Tests.PlayMode
             // Two editors share one save folder: a window that joins plays from a save of its own, swapped in at
             // its front door. Mid-run the save in use is this run's, and swapping it would land the run's autosaves in the
             // other window's file.
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             GameSession session = GameSession.Find();
             string name = session.SaveName;
 
@@ -824,14 +562,14 @@ namespace BattleBomb.Tests.PlayMode
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
             NetSession.FriendsTransport = () => hostSide;
             GameSession.Find().ClosedToFriends = true;
-            yield return LaunchSolo();
+            yield return LaunchTheHost(players: 1);
             NetSession net = GameSession.Find().Net;
             Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "The closed game opened anyway, so the case proves nothing.");
 
             net.OpenToFriends(true);
             _guest = HeadlessGuest.Join(guestSide);
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
-            yield return PushHostRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
+            yield return PushRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
             yield return Until(() => _driver.Characters.Ordered.Count == 2, "A game reopened mid-run never took the friend in.");
         }
 
@@ -842,7 +580,7 @@ namespace BattleBomb.Tests.PlayMode
             // leaves with them, so the host plays on alone and nothing holds the next airlock shut for a guest who is gone.
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            yield return LaunchTogether();
+            yield return LaunchTheHost(players: 2);
 
             net.Leave();
             yield return UntilFrames(() => _driver.Characters.Ordered.Count == 1, "The host stopped hosting and its guest's body stayed in its world.");
@@ -854,82 +592,14 @@ namespace BattleBomb.Tests.PlayMode
         {
             // The development panel's Leave (D61): a guest still waiting unseen, or held at the host's results, goes home,
             // never left standing in a picture it has left.
-            const int Start = 1000;
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1, dropIn: true));
-            recording.Add((Start - 120, writer.ToArray()));
-            for (int frame = Start; frame <= Start + 200; frame += NetProtocol.SnapshotEverySteps)
-            {
-                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Standing(0, -2f));
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
-            }
-
-            var playback = new PlaybackTransport(recording);
-            NetSession net = NetSession.FindOrCreate();
-            net.Join(playback, "playback");
-            NetGuest guest = null;
-            yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            yield return UntilFrames(() => guest.RenderFrame >= Start + 10, "the guest never started drawing");
-            Assert.That(guest.WaitingToAppear, Is.True, "The guest was not waiting to appear, so the case proves nothing.");
+            yield return JoinRecording(Recording(new (int, byte[])[0], appears: int.MaxValue, dropIn: true));
+            NetSession net = GameSession.Find().Net;
+            Assert.That(_replica.WaitingToAppear, Is.True, "The guest was not waiting to appear, so the case proves nothing.");
 
             net.LeaveToFrontDoor();
             yield return UntilFrames(() => SceneManager.GetActiveScene().name == "Frontend", "the guest was left standing in a picture it had left");
             Assert.That(net.Role, Is.EqualTo(NetRole.Offline));
-            bool bye = false;
-            foreach (byte[] message in playback.Sent)
-            {
-                bye |= message.Length > 0 && (NetMessageKind)message[0] == NetMessageKind.Bye;
-            }
-
-            Assert.That(bye, Is.True, "The host was never told the guest left.");
+            Assert.That(_playback.Sent.Exists(message => message[0] == (byte)NetMessageKind.Bye), Is.True, "The host was never told the guest left.");
         }
-
-        private IEnumerator LaunchSolo() => LaunchTheHost(players: 1);
-
-        private IEnumerator PushHostRight(System.Func<bool> done, string what)
-        {
-            _hostInput.Set(Vector2.right, CommandButtons.None);
-            int deadline = _driver.Frame + 5000;
-            for (int guard = 0; guard < 30000 && _driver.Frame < deadline && !done(); guard++)
-            {
-                yield return null;
-            }
-
-            _hostInput.Release();
-            Assert.That(done(), Is.True, $"Pushing right never reached {what}.");
-        }
-
-        private bool DropAnnounced(int netId)
-        {
-            var batch = new List<ReplicatedEvent>();
-            foreach (byte[] message in _guest.Received)
-            {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() != NetMessageKind.Events)
-                {
-                    continue;
-                }
-
-                EventCodec.Read(reader, null, batch);
-                foreach (ReplicatedEvent e in batch)
-                {
-                    if (e.Kind == ReplicatedEventKind.DropSpawned && e.Drop.NetId == netId)
-                    {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        private static PlayerSnapshot Standing(int playerId, float x) => new PlayerSnapshot(
-            playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), CombatState.Ready,
-            new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
-            ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
     }
 }

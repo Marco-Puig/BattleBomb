@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
@@ -46,19 +47,19 @@ namespace BattleBomb.Tests.PlayMode
             yield return LaunchTheHost(players: 2);
 
             _chest = FirstChest();
-            Assert.That(_chest, Is.Not.Null, "The launch stage has no chest.");
             yield return Walk(_guestBody, move => _guest.Move = move, _chest.Position, 0.8f, "the first chest");
         }
 
         [UnityTest]
-        public IEnumerator A_guests_sale_runs_on_the_host_and_the_answer_comes_back()
+        public IEnumerator A_guests_sale_runs_on_the_host_and_its_bag_comes_back_before_the_answer_that_reads_it()
         {
             PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
             bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
             _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
+            yield return Steps(4);
             int items = bag.Inventory.Items.Count;
             int coins = bag.Wallet.Balance;
-            yield return Steps(2);
+            int before = _guest.Received.Count;
 
             _guest.SendRequest(PlayerRequest.Sell(items - 1).WithSequence(7).WithRevision(bag.Inventory.Sack.Revision));
             yield return Until(() => _guest.Results.Count > 0, "the host never answered the guest's sale");
@@ -67,6 +68,13 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_guest.Results[0].Outcome.Ok, Is.True, $"The sale was refused: {_guest.Results[0].Outcome.Refusal}.");
             Assert.That(bag.Inventory.Items.Count, Is.EqualTo(items - 1), "The host's copy of the guest's bag still has the item.");
             Assert.That(bag.Wallet.Balance, Is.EqualTo(coins + _guest.Results[0].Outcome.A), "The coins the answer names never reached the wallet.");
+
+            int answer = IndexOf(before, m => (NetMessageKind)m[0] == NetMessageKind.RequestResult);
+            int copy = LastIndexOf(before, answer, m => IsParticipant(m, PlayerId.Two.Value, full: true));
+            Assert.That(copy, Is.GreaterThanOrEqualTo(0), "The answer arrived before the bag it describes.");
+            ParticipantMessage sent = ParticipantCodec.Read(Skip(_guest.Received[copy]));
+            Assert.That(sent.State.Sack.Length, Is.EqualTo(items - 1), "The copy the guest got still has the sold item.");
+            Assert.That(sent.Revision, Is.EqualTo(bag.Inventory.Sack.Revision));
         }
 
         [UnityTest]
@@ -89,40 +97,28 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_guests_request_aimed_at_an_old_view_of_the_sack_is_refused()
+        public IEnumerator A_guests_sale_with_no_chest_open_or_from_an_old_view_of_the_sack_is_refused()
         {
             PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
             bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
             int stale = bag.Inventory.Sack.Revision;
             bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
-            _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
             int items = bag.Inventory.Items.Count;
-            yield return Steps(2);
 
-            _guest.SendRequest(PlayerRequest.Sell(0).WithSequence(3).WithRevision(stale));
-            yield return Until(() => _guest.Results.Count > 0, "the host never answered");
-
-            Assert.That(_guest.Results[0].Outcome.Refusal, Is.EqualTo(RequestRefusal.StaleSack));
-            Assert.That(bag.Inventory.Items.Count, Is.EqualTo(items), "A sale aimed at an old view of the sack still sold.");
-        }
-
-        [UnityTest]
-        public IEnumerator With_no_chest_open_a_guests_sale_does_nothing()
-        {
-            PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
-            bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
-            int items = bag.Inventory.Items.Count;
-            yield return Steps(2);
-
-            _guest.SendRequest(PlayerRequest.Sell(0).WithSequence(5).WithRevision(bag.Inventory.Sack.Revision));
-            yield return Until(() => _guest.Results.Count > 0, "the host never answered");
-
+            _guest.SendRequest(PlayerRequest.Sell(0).WithSequence(3).WithRevision(bag.Inventory.Sack.Revision));
+            yield return Until(() => _guest.Results.Count > 0, "the host never answered the sale with no chest open");
             Assert.That(_guest.Results[0].Outcome.Refusal, Is.EqualTo(RequestRefusal.NoScreen));
-            Assert.That(bag.Inventory.Items.Count, Is.EqualTo(items));
+
+            _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
+            yield return Steps(2);
+            _guest.SendRequest(PlayerRequest.Sell(0).WithSequence(4).WithRevision(stale));
+            yield return Until(() => _guest.Results.Count > 1, "the host never answered the sale from an old view");
+            Assert.That(_guest.Results[1].Outcome.Refusal, Is.EqualTo(RequestRefusal.StaleSack));
+            Assert.That(bag.Inventory.Items.Count, Is.EqualTo(items), "A refused sale still sold.");
         }
 
         [UnityTest]
-        public IEnumerator The_guests_press_at_the_chest_opens_it_and_the_guest_is_told()
+        public IEnumerator The_guests_press_at_the_chest_opens_it_for_the_guest_alone()
         {
             int before = _guest.Received.Count;
             _guest.Held = CommandButtons.Light;
@@ -140,42 +136,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(NewestWhole(opened).Revision, Is.EqualTo(_guestBody.GetComponent<PlayerInventory>().Inventory.Sack.Revision),
                 "The guest's chest opened over a whole copy of an older sack.");
             Assert.That(NewestWhole(opened).State.Coins, Is.EqualTo(_guestBody.GetComponent<PlayerInventory>().Wallet.Balance));
-        }
-
-        [UnityTest]
-        public IEnumerator No_screen_is_drawn_on_the_host_for_a_remote_players_chest()
-        {
-            _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
-            yield return Steps(3);
-
-            Assert.That(_driver.TryGetOpenScreen(PlayerId.Two.Value, out _), Is.True);
-            Assert.That(GameObject.Find("Chest Screen P2"), Is.Null,
-                "The host drew the guest's chest on the host's display.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_guests_bag_reaches_it_before_the_answer_that_reads_it()
-        {
-            PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
-            bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
-            _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
-            yield return Steps(4);
-            int items = bag.Inventory.Items.Count;
-            int before = _guest.Received.Count;
-
-            _guest.SendRequest(PlayerRequest.Sell(items - 1).WithSequence(9).WithRevision(bag.Inventory.Sack.Revision));
-            yield return Until(() => _guest.Results.Count > 0, "the host never answered");
-
-            int answer = IndexOf(before, m => (NetMessageKind)m[0] == NetMessageKind.RequestResult);
-            Assert.That(answer, Is.GreaterThanOrEqualTo(0));
-            int copy = LastIndexOf(before, answer, m => IsParticipant(m, PlayerId.Two.Value, full: true));
-            Assert.That(copy, Is.GreaterThanOrEqualTo(0), "The answer arrived before the bag it describes.");
-
-            var reader = new NetReader(_guest.Received[copy]);
-            reader.ReadByte();
-            ParticipantMessage sent = ParticipantCodec.Read(reader);
-            Assert.That(sent.State.Sack.Length, Is.EqualTo(items - 1), "The copy the guest got still has the sold item.");
-            Assert.That(sent.Revision, Is.EqualTo(bag.Inventory.Sack.Revision));
+            Assert.That(GameObject.Find("Chest Screen P2"), Is.Null, "The host drew the guest's chest on the host's display.");
         }
 
         [UnityTest]
@@ -192,17 +153,9 @@ namespace BattleBomb.Tests.PlayMode
 
             int copy = LastIndexOf(before, _guest.Received.Count, m => IsParticipant(m, 0, full: false));
             Assert.That(copy, Is.GreaterThanOrEqualTo(0), "The partner's new gear never reached the guest.");
-            var reader = new NetReader(_guest.Received[copy]);
-            reader.ReadByte();
-            ParticipantMessage sent = ParticipantCodec.Read(reader);
+            ParticipantMessage sent = ParticipantCodec.Read(Skip(_guest.Received[copy]));
             Assert.That(sent.State.Sack, Is.Empty, "The host's whole sack crossed the wire; only its gear should.");
-            bool knife = false;
-            foreach (var worn in sent.State.Characters[0].Worn)
-            {
-                knife |= worn.Item.DefinitionId == KnifeDefinitionId;
-            }
-
-            Assert.That(knife, Is.True, "The partner's copy does not wear the knife the host just put on.");
+            Assert.That(sent.State.Characters[0].Worn.Any(worn => worn.Item.DefinitionId == KnifeDefinitionId), Is.True, "The partner's copy does not wear the knife the host just put on.");
         }
 
         [UnityTest]
@@ -224,9 +177,7 @@ namespace BattleBomb.Tests.PlayMode
 
             int copy = LastIndexOf(before, _guest.Received.Count, m => IsParticipant(m, PlayerId.Two.Value, full: true));
             Assert.That(copy, Is.GreaterThanOrEqualTo(0), "The drink never reached the guest's copy of its bag.");
-            var reader = new NetReader(_guest.Received[copy]);
-            reader.ReadByte();
-            Assert.That(ParticipantCodec.Read(reader).Revision, Is.EqualTo(bag.Inventory.Sack.Revision),
+            Assert.That(ParticipantCodec.Read(Skip(_guest.Received[copy])).Revision, Is.EqualTo(bag.Inventory.Sack.Revision),
                 "The guest's copy is of the bag from before the drink.");
         }
 
@@ -282,21 +233,22 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator At_the_chapters_end_the_guest_is_told_and_the_hosts_results_hear_only_the_host()
+        public IEnumerator Both_walk_the_chapter_to_its_end_the_guest_is_told_and_the_hosts_results_hear_only_the_host()
         {
             // The guest leans on Jump the whole way: a remote Player 2's held buttons must not hold the host's results shut.
             _guest.Held = CommandButtons.Jump;
-            StageRunner runner = _runner;
-            yield return PushBothRight(() => runner.StageIndex == 1, 5000, "stage two, through the airlock");
-            yield return PushBothRight(() => runner.Phase == StagePhase.Complete, 5000, "the end of the chapter");
-            _guest.Held = CommandButtons.Jump;
+            yield return PushRight(() => _runner.StageIndex == 1, "stage two, through the airlock", move => _guest.Move = move);
+            yield return PushRight(() => _runner.Phase == StagePhase.Complete, "the end of the chapter", move => _guest.Move = move);
+            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "The chapter ended without both players.");
+            Assert.That(_guest.LoadRequests, Is.EqualTo(new[] { 0, 1 }), "The guest was asked to load something other than each stage once.");
+            Assert.That(Read(_guest.Received, NetMessageKind.HandOver, StageCodec.ReadStage), Is.EqualTo(new[] { 1 }), "The guest was never told the stage was handed over.");
 
             ResultsScreen results = Object.FindAnyObjectByType<ResultsScreen>();
             yield return Until(() => results.IsOpen, "the results never opened");
             yield return Steps(4);
-            Assert.That(ReceivedMoment(MomentKind.ChapterCompleted), Is.True, "The guest was never told the chapter ended.");
+            Assert.That(Read(_guest.Received, NetMessageKind.Moment, SessionCodec.ReadMoment), Has.Member(MomentKind.ChapterCompleted), "The guest was never told the chapter ended.");
 
-            yield return Steps(90);
+            yield return RealSeconds(0.8f);
             _hostInput.Set(Vector2.zero, CommandButtons.Confirm | CommandButtons.Jump);
             for (int i = 0; i < 600 && SceneManager.GetActiveScene().name == "Gameplay"; i++)
             {
@@ -305,36 +257,6 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Frontend"),
                 "The host's A never left its results while the guest held its buttons.");
-        }
-
-        private bool ReceivedMoment(MomentKind moment)
-        {
-            foreach (byte[] message in _guest.Received)
-            {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() == NetMessageKind.Moment && SessionCodec.ReadMoment(reader) == moment)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        /// <summary>Both players push right — the host by script, the guest over the wire — until done.</summary>
-        private IEnumerator PushBothRight(System.Func<bool> done, int steps, string what)
-        {
-            _guest.Move = Vector2.right;
-            _hostInput.Set(Vector2.right, CommandButtons.None);
-            int deadline = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline && !done(); guard++)
-            {
-                yield return null;
-            }
-
-            _guest.Move = Vector2.zero;
-            _hostInput.Release();
-            Assert.That(done(), Is.True, $"Pushing right never reached {what}.");
         }
 
         [UnityTest]
@@ -392,37 +314,14 @@ namespace BattleBomb.Tests.PlayMode
         {
             int at = LastIndexOf(0, end, m => IsParticipant(m, PlayerId.Two.Value, full: true));
             Assert.That(at, Is.GreaterThanOrEqualTo(0), "The guest never had a whole copy of its bag.");
-            var reader = new NetReader(_guest.Received[at]);
-            reader.ReadByte();
-            return ParticipantCodec.Read(reader);
+            return ParticipantCodec.Read(Skip(_guest.Received[at]));
         }
 
-        private int IndexOf(int from, System.Func<byte[], bool> match)
-        {
-            for (int i = from; i < _guest.Received.Count; i++)
-            {
-                if (match(_guest.Received[i]))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
+        private int IndexOf(int from, System.Predicate<byte[]> match) => _guest.Received.FindIndex(from, match);
 
         /// <summary>The last match in [<paramref name="from"/>, <paramref name="end"/>), or -1.</summary>
-        private int LastIndexOf(int from, int end, System.Func<byte[], bool> match)
-        {
-            for (int i = end - 1; i >= from; i--)
-            {
-                if (match(_guest.Received[i]))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
+        private int LastIndexOf(int from, int end, System.Predicate<byte[]> match) =>
+            end <= from ? -1 : _guest.Received.FindLastIndex(end - 1, end - from, match);
 
         private static bool IsParticipant(byte[] message, int playerId, bool full)
         {
@@ -451,19 +350,11 @@ namespace BattleBomb.Tests.PlayMode
 
             var batch = new List<ReplicatedEvent>();
             EventCodec.Read(reader, null, batch);
-            foreach (ReplicatedEvent e in batch)
-            {
-                if (e.Kind == kind && e.Screen.PlayerId == playerId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return batch.Any(e => e.Kind == kind && e.Screen.PlayerId == playerId);
         }
 
         [UnityTest]
-        public IEnumerator The_guest_plays_from_the_bag_they_brought_and_the_hosts_is_their_own()
+        public IEnumerator The_guest_plays_from_the_bag_they_brought_and_the_host_plays_from_and_saves_its_own()
         {
             PlayerInventory guestBag = _guestBody.GetComponent<PlayerInventory>();
             PlayerInventory hostBag = _host.GetComponent<PlayerInventory>();
@@ -477,18 +368,11 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(hostBag.Inventory.Loadout.Weapon.IsEmpty || hostBag.Inventory.Loadout.Weapon.DefinitionId != KnifeDefinitionId,
                 Is.True, "The guest's worn knife landed on the host's hero.");
             Assert.That(hostBag.Inventory.Items.Count, Is.Zero, "The guest's knives landed in the host's sack.");
-            yield break;
-        }
 
-        [UnityTest]
-        public IEnumerator The_host_saves_only_its_own_player()
-        {
-            SaveService saves = Object.FindAnyObjectByType<SaveService>();
-            saves.SaveNow();
+            Object.FindAnyObjectByType<SaveService>().SaveNow();
             GameSession session = GameSession.Find();
             Assert.That(session.Store.TryRead(session.SaveName, out string text), Is.True, "The host wrote nothing.");
             SaveGame written = SaveCodec.Decode(text).Save;
-
             Assert.That(written.Sack, Is.Empty, "The guest's knives went into the host's save.");
             Assert.That(written.Coins, Is.Zero, "The guest's coins went into the host's save.");
 
@@ -504,7 +388,7 @@ namespace BattleBomb.Tests.PlayMode
             int checkpoints = 0;
             System.Action<int, int> count = (stage, arena) => checkpoints++;
             _runner.CheckpointReached += count;
-            yield return PushBothRight(() => checkpoints > 0, 5000, "a checkpoint room");
+            yield return PushRight(() => checkpoints > 0, "a checkpoint room", move => _guest.Move = move);
             _runner.CheckpointReached -= count;
             yield return Steps(2);
 
@@ -533,9 +417,7 @@ namespace BattleBomb.Tests.PlayMode
             var worn = new Inventory();
             for (int i = 0; i < 3; i++)
             {
-                (i < 2 ? inventory : worn).Add(new ItemInstance(
-                    new ItemIdentity(KnifeDefinitionId, "Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Shiny,
-                    new GearContribution(weaponDamage: 9f), new AffixRoll[0], requiredLevel: 1, new ItemInvestment(3)), 99);
+                (i < 2 ? inventory : worn).Add(Knife(), 99);
             }
 
             worn.TryEquip(0, 99);
@@ -543,19 +425,8 @@ namespace BattleBomb.Tests.PlayMode
                 new CharacterState(hero, new XpLedger(5, 0f, 0, BaseStats.Zero, 0), worn), withSack: true);
         }
 
-        private WorldInteractable FirstChest()
-        {
-            WorldInteractable first = null;
-            foreach (WorldInteractable candidate in Object.FindObjectsByType<WorldInteractable>(FindObjectsInactive.Exclude))
-            {
-                if (candidate.Kind == InteractionKind.Chest && candidate.gameObject.scene == _runner.StageScene
-                    && (first == null || candidate.Position.x < first.Position.x))
-                {
-                    first = candidate;
-                }
-            }
-
-            return first;
-        }
+        private WorldInteractable FirstChest() => Object.FindObjectsByType<WorldInteractable>()
+            .Where(each => each.Kind == InteractionKind.Chest && each.gameObject.scene == _runner.StageScene)
+            .OrderBy(each => each.Position.x).First();
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
@@ -23,8 +24,6 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public sealed class GuestStageSmokeTests : SmokeFixture
     {
-        private const int Start = 1000;
-        private const int LoadMargin = 120;
         private const int SecondPart = Start + 60;
         private const int HitAt = Start + 100;
         private const int DecoyHitAt = Start + 110;
@@ -34,8 +33,6 @@ namespace BattleBomb.Tests.PlayMode
         private const float Tolerance = 0.05f;
 
         private List<(int Frame, byte[] Payload)> _recording;
-        private PlaybackTransport _playback;
-        private NetGuest _guest;
         private TrainingDummy _dummy;
         private Vector3 _dummyAt;
 
@@ -45,59 +42,47 @@ namespace BattleBomb.Tests.PlayMode
             yield return OpenFrontDoor("guest-stage");
 
             _recording = FirstPart();
-            _playback = new PlaybackTransport(_recording);
-            NetSession.FindOrCreate().Join(_playback, "playback");
-            yield return UntilFrames(() => (_guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
-            _runner = Object.FindAnyObjectByType<StageRunner>();
+            yield return JoinRecording(_recording);
             yield return UntilFrames(() => _runner.IsStageLoaded, "The guest never streamed the launch stage it was sent");
-            foreach (TrainingDummy dummy in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
-            {
-                if (dummy.gameObject.scene == _runner.StageScene && dummy.PropIndex >= 0
-                    && (_dummy == null || dummy.PropIndex < _dummy.PropIndex))
-                {
-                    _dummy = dummy;
-                }
-            }
-
-            Assert.That(_dummy, Is.Not.Null, "The launch stage has no dummy for the host to name.");
+            _dummy = Object.FindObjectsByType<TrainingDummy>().Where(dummy => dummy.gameObject.scene == _runner.StageScene && dummy.PropIndex >= 0)
+                .OrderBy(dummy => dummy.PropIndex).First();
             _dummyAt = _dummy.transform.position;
-            StageExitMarker exit = null;
-            foreach (StageExitMarker candidate in Object.FindObjectsByType<StageExitMarker>(FindObjectsInactive.Include))
-            {
-                if (candidate.gameObject.scene == _runner.StageScene)
-                {
-                    exit = candidate;
-                }
-            }
-
-            Assert.That(exit, Is.Not.Null, "The launch stage has no exit line.");
-            Assume.That(_guest.NewestHostFrame, Is.LessThan(SecondPart),
+            StageExitMarker exit = Object.FindObjectsByType<StageExitMarker>(FindObjectsInactive.Include).First(each => each.gameObject.scene == _runner.StageScene);
+            Assume.That(_replica.NewestHostFrame, Is.LessThan(SecondPart),
                 "Set-up ran late: the recording's second half would arrive in one burst and prove less than it should.");
             AddSecondPart(_dummy.PropIndex, exit.X);
         }
 
         [UnityTest]
-        public IEnumerator The_guest_streams_the_hosts_stages_and_hands_over_when_its_picture_does()
+        public IEnumerator The_guest_hands_over_when_its_picture_does_and_names_a_dummy_by_its_stage_and_prop()
         {
             float firstRenderOnStageOne = -1f;
-            void Sample(int frame)
+            var raised = new List<HitEvent>();
+            float worst = 0f;
+            int compared = 0;
+            _driver.HitLanded += raised.Add;
+            _driver.Stepped += frame =>
             {
+                float render = _replica.RenderFrame;
                 if (firstRenderOnStageOne < 0f && _runner.StageIndex == 1)
                 {
-                    firstRenderOnStageOne = _guest.RenderFrame;
+                    firstRenderOnStageOne = render;
                 }
-            }
 
-            _driver.Stepped += Sample;
-            try
-            {
-                yield return PlayToTheEnd(_playback, _guest, End);
-            }
-            finally
-            {
-                _driver.Stepped -= Sample;
-            }
+                if (render >= SecondPart + 2 && render <= DummiesUntil - 2)
+                {
+                    worst = Mathf.Max(worst, Mathf.Abs(_dummy.Position.x - DummyX(render)));
+                    compared++;
+                }
+            };
+            yield return PlayToTheEnd(_playback, _replica, End);
+
+            Assert.That(compared, Is.GreaterThan(20), "The guest drew almost nothing of the dummy to compare.");
+            Assert.That(worst, Is.LessThan(Tolerance),
+                $"The guest's dummy was drawn {worst:F2} from where the host's snapshots put it — or another stage's moved it.");
+            Assert.That(raised.Count, Is.EqualTo(1),
+                "The hit on this stage's dummy never landed, or one on another stage's dummy with the same prop index did.");
+            Assert.That(raised[0].Target, Is.SameAs(_dummy));
 
             Assert.That(_runner.StageIndex, Is.EqualTo(1), "The guest never took the stage the host handed over.");
             Assert.That(firstRenderOnStageOne, Is.GreaterThanOrEqualTo(HandOverAt),
@@ -109,54 +94,15 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_dummy_is_named_by_its_stage_as_well_as_its_prop()
-        {
-            var raised = new List<HitEvent>();
-            float worst = 0f;
-            int compared = 0;
-            void Record(HitEvent hit) => raised.Add(hit);
-            void Sample(int frame)
-            {
-                float render = _guest.RenderFrame;
-                if (render >= SecondPart + 2 && render <= DummiesUntil - 2)
-                {
-                    worst = Mathf.Max(worst, Mathf.Abs(_dummy.Position.x - DummyX(render)));
-                    compared++;
-                }
-            }
-
-            _driver.HitLanded += Record;
-            _driver.Stepped += Sample;
-            try
-            {
-                yield return PlayToTheEnd(_playback, _guest, End);
-            }
-            finally
-            {
-                _driver.HitLanded -= Record;
-                _driver.Stepped -= Sample;
-            }
-
-            Assert.That(compared, Is.GreaterThan(20), "The guest drew almost nothing of the dummy to compare.");
-            Assert.That(worst, Is.LessThan(Tolerance),
-                $"The guest's dummy was drawn {worst:F2} from where the host's snapshots put it — or another stage's moved it.");
-            Assert.That(raised.Count, Is.EqualTo(1),
-                "The hit on this stage's dummy never landed, or one on another stage's dummy with the same prop index did.");
-            Assert.That(raised[0].Target, Is.SameAs(_dummy));
-        }
-
-        [UnityTest]
         public IEnumerator A_stage_load_hard_on_a_hand_over_does_not_strand_it()
         {
             // The next preload right behind a hand-over, as a corridor stage whose gate opens at once
             // would send it. The fixture has two stages, so the next one here is the launch stage again,
             // far along.
-            var writer = new NetWriter();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(0, false, _dummyAt.x + 400f, -1));
             int after = _recording.FindIndex(entry => entry.Frame > HandOverAt);
-            _recording.Insert(after, (HandOverAt + NetProtocol.SnapshotEverySteps, writer.ToArray()));
+            _recording.Insert(after, (HandOverAt + NetProtocol.SnapshotEverySteps, LoadStage(new LoadStageMessage(0, false, _dummyAt.x + 400f, -1))));
 
-            yield return PlayToTheEnd(_playback, _guest, End);
+            yield return PlayToTheEnd(_playback, _replica, End);
 
             Assert.That(_runner.StageIndex, Is.EqualTo(1),
                 "A stage load that landed while a hand-over waited for the picture threw the hand-over away.");
@@ -168,18 +114,8 @@ namespace BattleBomb.Tests.PlayMode
         /// held), and snapshots up to the second part.</summary>
         private List<(int Frame, byte[] Payload)> FirstPart()
         {
-            var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1));
-            recording.Add((Start - LoadMargin, writer.ToArray()));
-            writer.Reset();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(0, true, 0f, -1));
-            recording.Add((Start - LoadMargin, writer.ToArray()));
-            for (int frame = Start; frame < SecondPart; frame += NetProtocol.SnapshotEverySteps)
-            {
-                recording.Add((frame, Snapshot(writer, frame, -1)));
-            }
-
+            List<(int Frame, byte[] Payload)> recording = Recording(new[] { (Start - LoadMargin, LoadStage(new LoadStageMessage(0, true, 0f, -1))) });
+            recording.RemoveAll(message => message.Frame >= SecondPart);
             return recording;
         }
 
@@ -190,43 +126,35 @@ namespace BattleBomb.Tests.PlayMode
         /// </summary>
         private void AddSecondPart(int prop, float exitX)
         {
-            var writer = new NetWriter();
-            StageCodec.WriteLoad(writer, new LoadStageMessage(1, false, exitX, -1));
-            _recording.Add((SecondPart, writer.ToArray()));
+            _recording.Add((SecondPart, LoadStage(new LoadStageMessage(1, false, exitX, -1))));
             for (int frame = SecondPart; frame <= End; frame += NetProtocol.SnapshotEverySteps)
             {
                 if (frame == HitAt || frame == DecoyHitAt)
                 {
                     EntityRef target = EntityRef.Dummy(frame == HitAt ? 0 : 1, prop);
-                    writer.Reset();
-                    EventCodec.Write(writer, new[]
-                    {
-                        ReplicatedEvent.OfHit(new HitRecord(EntityRef.Player(0), target, 5f, _dummyAt, false, false, false)).At(frame),
-                    });
-                    _recording.Add((frame, writer.ToArray()));
+                    _recording.Add((frame, Events(ReplicatedEvent.OfHit(
+                        new HitRecord(EntityRef.Player(0), target, 5f, _dummyAt, false, false, false)).At(frame))));
                 }
 
                 // The two snapshots around the hand-over are lost on the way, as unreliable ones can be:
                 // the guest must still hand over at the host's step, not at whatever it drew last.
                 if (frame != HandOverAt - NetProtocol.SnapshotEverySteps && frame != HandOverAt)
                 {
-                    _recording.Add((frame, Snapshot(writer, frame, frame <= DummiesUntil ? prop : -1)));
+                    _recording.Add((frame, Snapshot(frame, frame <= DummiesUntil ? prop : -1)));
                 }
 
                 if (frame == HandOverAt)
                 {
-                    writer.Reset();
-                    StageCodec.WriteHandOver(writer, 1, HandOverAt);
-                    _recording.Add((frame, writer.ToArray()));
+                    _recording.Add((frame, Message(writer => StageCodec.WriteHandOver(writer, 1, HandOverAt))));
                 }
             }
         }
 
-        private byte[] Snapshot(NetWriter writer, int frame, int dummyProp)
+        private byte[] Snapshot(int frame, int dummyProp)
         {
             var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-            world.Players.Add(Player(0, 0f));
-            world.Players.Add(Player(1, 1f));
+            world.Players.Add(AtRest(0, 0f));
+            world.Players.Add(AtRest(1, 1f));
             if (dummyProp >= 0)
             {
                 world.Dummies.Add(new DummySnapshot(0, dummyProp,
@@ -235,14 +163,7 @@ namespace BattleBomb.Tests.PlayMode
                     MotorState.AtRest(_dummyAt + new Vector3(50f, 0f, 0f)), Health.FromValues(100f, 100f)));
             }
 
-            writer.Reset();
-            SnapshotCodec.Write(writer, world);
-            return writer.ToArray();
+            return Message(writer => SnapshotCodec.Write(writer, world));
         }
-
-        private static PlayerSnapshot Player(int playerId, float x) => new PlayerSnapshot(
-            playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), CombatState.Ready,
-            new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
-            ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
     }
 }

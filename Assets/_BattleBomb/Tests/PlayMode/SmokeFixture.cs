@@ -1,12 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
+using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
+using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Combat;
 using BattleBomb.Gameplay.Data;
@@ -29,9 +32,8 @@ namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
     /// What the smoke suites share: the front door, the launch, a script in a player's hands, the waits, the walk onto a
-    /// spot, and leaving nothing behind for the next case. Waits count <see cref="SimulationDriver.Frame"/> rather than
-    /// render frames, because a test renders far faster than the simulation steps and a press shorter than a step is never
-    /// sampled.
+    /// spot, and leaving nothing behind for the next case. Every drawn frame is one simulation step, with no waiting in
+    /// between; waits count <see cref="SimulationDriver.Frame"/>, because a paused or loading world takes none.
     /// </summary>
     public abstract class SmokeFixture
     {
@@ -50,6 +52,16 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>Render frames no wait may pass, so a stalled simulation cannot hang the run.</summary>
         protected const int FrameCeiling = 30000;
 
+        /// <summary>The first host step of a guest's recording, and how far ahead of it the launch goes, so that the guest's
+        /// scene load never eats into what it is meant to draw.</summary>
+        protected const int Start = 1000;
+        protected const int LoadMargin = 120;
+
+        private protected PlaybackTransport _playback;
+        protected NetGuest _replica;
+        /// <summary>The time one drawn frame takes: exactly one simulation step, however fast the machine draws.</summary>
+        protected const float StepSeconds = 1f / 60f;
+
         protected SimulationDriver _driver;
         protected StageRunner _runner;
         protected CharacterActor _host;
@@ -57,9 +69,13 @@ namespace BattleBomb.Tests.PlayMode
         private protected ScriptedCommandSource _hostInput;
         protected MemorySaveStore _store;
 
+        [SetUp]
+        public void StepOnceAFrame() => Time.captureDeltaTime = StepSeconds;
+
         [UnityTearDown]
         public IEnumerator Close()
         {
+            Time.captureDeltaTime = 0f;
             foreach (HeadlessGuest guest in Object.FindObjectsByType<HeadlessGuest>(FindObjectsInactive.Include))
             {
                 Object.Destroy(guest.gameObject);
@@ -84,6 +100,9 @@ namespace BattleBomb.Tests.PlayMode
             session.SaveName = saveName;
             return session;
         }
+
+        /// <summary>How many of the shop's coins are in the air.</summary>
+        protected static int CoinsDrawn(ParticleSystem[] coins) => coins.Sum(system => system.particleCount);
 
         protected IEnumerator OpenFrontDoor(string saveName)
         {
@@ -181,6 +200,10 @@ namespace BattleBomb.Tests.PlayMode
             _hostInput = Drive(_host);
         }
 
+        /// <summary>The first of these in the runner's current stage only: in the airlock two stages are loaded at once.</summary>
+        protected T InStage<T>(System.Func<T, bool> match = null) where T : Component =>
+            _runner.StageScene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true)).First(match ?? (_ => true));
+
         /// <summary>No enemy stands or spawns, so a stray grunt cannot turn a wiring check red. The run still announces its
         /// waves and counts them cleared, so every gate opens on schedule (D48).</summary>
         protected void QuietTheArena()
@@ -239,11 +262,118 @@ namespace BattleBomb.Tests.PlayMode
             var bag = new Inventory();
             bag.Add(item, 99);
             bag.TryEquip(0, 99);
+            SaveGame worn = SaveMapper.Participant(bag.Sack, Wallet.Empty, new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: false);
+            return Message(writer => ParticipantCodec.Write(writer, 0, 3, false, worn));
+        }
+
+        /// <summary>One message as its codec writes it.</summary>
+        protected static byte[] Message(System.Action<NetWriter> write)
+        {
             var writer = new NetWriter();
-            ParticipantCodec.Write(writer, 0, 3, false, SaveMapper.Participant(
-                bag.Sack, Wallet.Empty, new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: false));
+            write(writer);
             return writer.ToArray();
         }
+
+        protected static byte[] Events(params ReplicatedEvent[] events) => Message(writer => EventCodec.Write(writer, events));
+
+        protected static byte[] LoadStage(LoadStageMessage load) => Message(writer => StageCodec.WriteLoad(writer, load));
+
+        protected static byte[] Moment(MomentKind kind) => Message(writer => SessionCodec.WriteMoment(writer, kind));
+
+        /// <summary>The host's whole copy of the guest's bag, with this many knives and coins in it.</summary>
+        protected static byte[] GuestBag(int knives, int coins, int revision)
+        {
+            var bag = new Inventory();
+            for (int i = 0; i < knives; i++)
+            {
+                bag.Add(Knife(), 99);
+            }
+
+            return Message(writer => ParticipantCodec.Write(writer, 1, revision, true, SaveMapper.Participant(
+                bag.Sack, new Wallet(coins), new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: true)));
+        }
+
+        protected static ItemInstance Knife() => new ItemInstance(
+            new ItemIdentity(7, "Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Shiny,
+            new GearContribution(weaponDamage: 9f), new AffixRoll[0], requiredLevel: 1, new ItemInvestment(3));
+
+        protected static PlayerSnapshot AtRest(int playerId, float x) => AtRest(playerId, x, CombatState.Ready);
+
+        protected static PlayerSnapshot AtRest(int playerId, float x, CombatState combat) => new PlayerSnapshot(
+            playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), combat,
+            new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
+            ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
+
+        /// <summary>What a host would have sent, in step order: a launch, both players standing still in a snapshot every
+        /// second step, Player 2 from the step it appears in, and the extras after the snapshot of their step.</summary>
+        protected static List<(int Frame, byte[] Payload)> Recording(IEnumerable<(int, byte[])> extra, int appears = Start, bool dropIn = false)
+        {
+            var recording = new List<(int Frame, byte[] Payload)>
+            {
+                (Start - LoadMargin, Message(writer => HandshakeCodec.WriteLaunch(writer,
+                    new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1, dropIn)))),
+            };
+            for (int frame = Start; frame <= Start + 400; frame += NetProtocol.SnapshotEverySteps)
+            {
+                var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
+                world.Players.Add(AtRest(0, -2f));
+                if (frame >= appears)
+                {
+                    world.Players.Add(AtRest(1, 2f));
+                }
+
+                recording.Add((frame, Message(writer => SnapshotCodec.Write(writer, world))));
+            }
+
+            recording.AddRange(extra);
+            return recording.OrderBy(message => message.Frame).ToList();
+        }
+
+        /// <summary>Joins a host that is this recording, and waits for the guest to draw its first step.</summary>
+        private protected IEnumerator JoinRecording(List<(int Frame, byte[] Payload)> recording)
+        {
+            _playback = new PlaybackTransport(recording);
+            NetSession.FindOrCreate().Join(_playback, "playback");
+            yield return UntilFrames(() => (_replica = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
+            _driver = Object.FindAnyObjectByType<SimulationDriver>();
+            _runner = Object.FindAnyObjectByType<StageRunner>();
+            yield return UntilFrames(() => _replica.RenderFrame >= Start, "the guest never started drawing");
+        }
+
+        /// <summary>What the messages of one kind say, in order, from the one given on.</summary>
+        protected static List<T> Read<T>(List<byte[]> messages, NetMessageKind kind, System.Func<NetReader, T> read, int from = 0)
+        {
+            var said = new List<T>();
+            for (int i = from; i < messages.Count; i++)
+            {
+                var reader = new NetReader(messages[i]);
+                if ((NetMessageKind)reader.ReadByte() == kind)
+                {
+                    said.Add(read(reader));
+                }
+            }
+
+            return said;
+        }
+
+        protected static List<PlayerRequest> Requests(List<byte[]> messages, int from = 0) =>
+            Read(messages, NetMessageKind.Request, RequestCodec.ReadRequest, from);
+
+        protected static List<WireCommand> Commands(List<byte[]> messages, int from = 0) =>
+            Read(messages, NetMessageKind.Commands, reader =>
+            {
+                var batch = new List<WireCommand>();
+                CommandCodec.Read(reader, batch);
+                return batch;
+            }, from).SelectMany(batch => batch).ToList();
+
+        protected List<ReplicatedEvent> EventsIn(List<byte[]> messages, int from = 0) =>
+            Read(messages, NetMessageKind.Events, reader =>
+            {
+                var batch = new List<ReplicatedEvent>();
+                EventCodec.Read(reader, _driver.ItemSpecs, batch);
+                return batch;
+            }, from).SelectMany(batch => batch).ToList();
 
         /// <summary>The pieces alive in every system of this name, whatever they are drawn with.</summary>
         protected static List<ParticleSystem.Particle> Alive(Component fx, string name)
@@ -349,6 +479,13 @@ namespace BattleBomb.Tests.PlayMode
             Assert.Fail($"{failure} (waited {PatienceSteps} steps).");
         }
 
+        /// <summary>Waits out a time the menus measure with a real clock, which the steps run ahead of.</summary>
+        protected static IEnumerator RealSeconds(float seconds)
+        {
+            float from = Time.unscaledTime;
+            return UntilFrames(() => Time.unscaledTime - from > seconds, "time stood still");
+        }
+
         /// <summary>Waits on render frames alone, for the moments with no driver to count steps with.</summary>
         protected static IEnumerator UntilFrames(System.Func<bool> condition, string failure)
         {
@@ -363,6 +500,27 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.Fail($"{failure} (waited {PatienceFrames} frames).");
+        }
+
+        /// <summary>Holds the host's stick right, and whatever steers the other player, until this is done or the steps run
+        /// out; with no <paramref name="what"/>, running out is the point.</summary>
+        protected IEnumerator PushRight(System.Func<bool> done, string what, System.Action<Vector2> other = null, int steps = 5000)
+        {
+            void Steer(Vector2 stick)
+            {
+                _hostInput.Set(stick, CommandButtons.None);
+                other?.Invoke(stick);
+            }
+
+            Steer(Vector2.right);
+            int deadline = _driver.Frame + steps;
+            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline && !done(); guard++)
+            {
+                yield return null;
+            }
+
+            Steer(Vector2.zero);
+            Assert.That(what == null || done(), Is.True, $"Pushing right never reached {what}; the host is at x={_host.Position.x:F2}.");
         }
 
         /// <summary>Walks a body onto a spot by steering it, never by placing it, so that movement, the arena's bounds

@@ -163,20 +163,20 @@ inline from UI scripts, which would have blocked a console or mobile build outri
 
 ## 8. Testing (D7)
 
-- **EditMode tests cover Core.** Damage resolution, elemental interaction, stat aggregation, item
-  generation, affix rolling, progression. These are pure functions of their inputs — the highest-value
-  test surface in the project, and the only way a session can verify a change without a human entering
-  Play mode.
-- **Architecture fitness tests** make the rules above machine-checkable rather than aspirational.
-  At minimum, an EditMode test that reflects over `BattleBomb.Core` and fails if any type derives from
-  `MonoBehaviour` or `ScriptableObject`. Add more as rules are violated in practice.
-- **Seeded RNG** — loot tests assert exact outcomes for a given seed. Loot bugs are subtle, compounding,
-  and destroy trust in the chase.
-- **PlayMode tests are the second gate (D45):** they boot the real scene with two players and walk
-  the loop, because wiring bugs pass a green EditMode suite.
-- **A flaky bound is a measurement bug first.** Before widening a timing or distance bound, prove the
-  two samples it compares are the same thing (the same moment, the same objects); fix the
-  measurement, not the bound.
+- **EditMode tests cover Core,** whose rules are pure functions of their inputs. Loot tests assert exact
+  outcomes for a seed, and architecture fitness tests hold the code to the rules above.
+- **PlayMode tests are the second gate (D45):** the real scene, two players, the wiring EditMode cannot see.
+- **What to run when.** While working: EditMode, which takes seconds, and only the PlayMode classes the
+  change touches. Before a DONE: both in full, once. Core's folders follow the Gameplay ones they feed.
+  - `World`, `Enemies`, `Cameras`, `UI/Frontend`: `ChapterLoop`, `SameStepRemoval`, `RunSeeds`.
+  - `Items`, `Loot`, `UI/Chest`: `LootLoop`, `OnlineMenu`, `GuestMenu`.
+  - `Net`, `Session`: every `Online…` and `Guest…` class. `Players`: `SeatJoin`.
+  - `Combat`, `Effects`, `Characters`: `OnlineHost`, `GuestReplica`, `ChapterLoop`.
+  - `Simulation`, or anything the host sends: all of them, with `ReplicaReplay`.
+- **A PlayMode test draws one simulation step a frame** and never waits for the clock. A menu's own timers
+  and the network's silences still count real seconds: `SmokeFixture.RealSeconds` waits those out.
+- **One set-up, many checks.** Extend the test that already stands where the new check needs to be.
+- **A flaky bound is a measurement bug first:** prove both samples are the same moment and objects.
 
 ---
 

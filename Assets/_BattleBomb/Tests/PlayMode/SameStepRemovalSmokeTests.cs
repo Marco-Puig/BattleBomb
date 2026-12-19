@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
@@ -27,9 +28,8 @@ namespace BattleBomb.Tests.PlayMode
     {
         private const float FiveStepsAFrame = 5f / 60f;
 
-        private readonly List<ScriptedCommandSource> _inputs = new List<ScriptedCommandSource>();
+        private ScriptedCommandSource _partnerInput;
         private readonly List<string> _violations = new List<string>();
-        private CharacterActor _player;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -37,23 +37,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Load(MachineScene);
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             _runner = Object.FindAnyObjectByType<StageRunner>();
-            Assert.That(_driver, Is.Not.Null, "The gameplay scene has no SimulationDriver.");
-            Assert.That(_runner, Is.Not.Null, "The gameplay scene has no StageRunner.");
-
-            _inputs.Clear();
             _violations.Clear();
-            foreach (CharacterActor actor in _driver.Characters.Ordered)
-            {
-                _inputs.Add(Drive(actor));
-            }
-
-            _player = _driver.Characters.Ordered[0];
+            _host = _driver.Characters.Ordered[0];
+            _hostInput = Drive(_host);
+            _partnerInput = Drive(_driver.Characters.Ordered[1]);
             yield return UntilFrames(() => _runner.IsStageLoaded, "the fixture stage never streamed in");
             Time.captureDeltaTime = FiveStepsAFrame;
         }
-
-        [TearDown]
-        public void RestoreTheFrameRate() => Time.captureDeltaTime = 0f;
 
         [UnityTest]
         public IEnumerator A_cleared_attempts_enemies_are_gone_from_the_step_it_resets()
@@ -205,218 +195,83 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(bags.ConvertAll(bag => bag.Ledger), Is.EqualTo(new[] { paid, paid }), "Hard pays each player 1.5 times the XP.");
         }
 
+        /// <summary>From the step a stage is left, nothing in it can be hit or opened; it stays drawn until the camera has
+        /// passed it, and then it unloads.</summary>
         [UnityTest]
-        public IEnumerator A_left_stages_dummies_are_gone_from_the_step_it_is_left()
-        {
-            QuietTheArena();
-            Scene left = default;
-            bool handedOver = false;
-            int dummiesLeft = 0;
-            System.Action<int> onCompleted = stage =>
-            {
-                left = _runner.StageScene;
-                handedOver = true;
-                foreach (SimTarget target in _driver.Targets.Ordered)
-                {
-                    if (target is TrainingDummy dummy && dummy.gameObject.scene == left)
-                    {
-                        dummiesLeft++;
-                    }
-                }
-            };
-            System.Action<int> onStep = frame =>
-            {
-                if (!handedOver)
-                {
-                    return;
-                }
-
-                foreach (SimTarget target in _driver.Targets.Ordered)
-                {
-                    if (target is TrainingDummy dummy && dummy.gameObject.scene == left)
-                    {
-                        _violations.Add($"step {frame}: {dummy.name} from the stage left behind is still a target");
-                    }
-                }
-            };
-
-            _runner.StageCompleted += onCompleted;
-            _driver.Stepped += onStep;
-            try
-            {
-                yield return PushEveryoneRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
-                yield return Steps(10);
-            }
-            finally
-            {
-                _runner.StageCompleted -= onCompleted;
-                _driver.Stepped -= onStep;
-            }
-
-            Assert.That(dummiesLeft, Is.GreaterThan(0), "The stage left behind had no dummy, so nothing was tested.");
-            Assert.That(_violations, Is.Empty, string.Join("\n", _violations));
-        }
-
-        [UnityTest]
-        public IEnumerator A_left_stage_is_drawn_until_the_camera_has_passed_it()
+        public IEnumerator A_left_stage_is_out_of_play_from_that_step_and_drawn_until_the_camera_has_passed_it()
         {
             QuietTheArena();
             Scene left = default;
             Bounds drawn = default;
-            System.Action<int> onCompleted = stage =>
+            int dummiesLeft = 0;
+            int DummiesLeft() => _driver.Targets.Ordered.Count(target => target is TrainingDummy && target.gameObject.scene == left);
+            _runner.StageCompleted += stage =>
             {
                 left = _runner.StageScene;
                 drawn = LeftStage.DrawnBounds(left);
+                dummiesLeft = DummiesLeft();
             };
-
-            _runner.StageCompleted += onCompleted;
-            try
+            _driver.Stepped += frame =>
             {
-                yield return PushEveryoneRight(() => _runner.StageIndex == 1, "stage two, through the airlock");
-            }
-            finally
-            {
-                _runner.StageCompleted -= onCompleted;
-            }
-
-            int leftBehind = 0;
-            foreach (WorldInteractable thing in Object.FindObjectsByType<WorldInteractable>())
-            {
-                if (thing.gameObject.scene == left)
+                if (left.IsValid() && DummiesLeft() > 0)
                 {
-                    leftBehind++;
-                    if (thing.isActiveAndEnabled)
-                    {
-                        _violations.Add($"{thing.name} from the stage left behind can still be opened");
-                    }
+                    _violations.Add($"step {frame}: a dummy from the stage left behind is still a target");
                 }
-            }
+            };
+            yield return PushRight(() => _runner.StageIndex == 1, "stage two, through the airlock", PartnerMove, 2 * PatienceSteps);
+            Assert.That(dummiesLeft, Is.GreaterThan(0), "The stage left behind had no dummy, so nothing was tested.");
+            List<WorldInteractable> leftBehind = Object.FindObjectsByType<WorldInteractable>().Where(thing => thing.gameObject.scene == left).ToList();
+            Assert.That(leftBehind, Is.Not.Empty, "The stage left behind had no chest or shopkeeper, so nothing was tested.");
+            Assert.That(leftBehind, Has.None.Matches<WorldInteractable>(thing => thing.isActiveAndEnabled), "A thing in the stage left behind can still be opened.");
 
-            Assert.That(leftBehind, Is.GreaterThan(0), "The stage left behind had no chest or shopkeeper, so nothing was tested.");
-
-            var frustum = new Plane[6];
             bool seenAfterHandOver = false;
-            foreach (ScriptedCommandSource input in _inputs)
+            yield return PushRight(() =>
             {
-                input.Set(Vector2.right, CommandButtons.None);
-            }
-
-            for (int guard = 0; guard < 600; guard++)
-            {
-                GeometryUtility.CalculateFrustumPlanes(Camera.main, frustum);
-                bool inView = GeometryUtility.TestPlanesAABB(frustum, drawn);
+                bool inView = LeftStage.Shown(drawn);
                 seenAfterHandOver |= inView;
-                if (!left.isLoaded)
+                if (!left.isLoaded && inView)
                 {
-                    if (inView)
-                    {
-                        _violations.Add($"step {_driver.Frame}: the stage left behind unloaded while the camera still showed it");
-                    }
-
-                    break;
+                    _violations.Add($"step {_driver.Frame}: the stage left behind unloaded while the camera still showed it");
                 }
 
-                yield return null;
-            }
-
-            foreach (ScriptedCommandSource input in _inputs)
-            {
-                input.Release();
-            }
-
-            Assert.That(seenAfterHandOver, Is.True,
-                "The stage left behind was already out of view at the hand-over, so nothing was tested.");
+                return !left.isLoaded;
+            }, "the end of the stage left behind, once the camera had passed it", PartnerMove);
+            Assert.That(seenAfterHandOver, Is.True, "The stage left behind was already out of view at the hand-over, so nothing was tested.");
             Assert.That(_violations, Is.Empty, string.Join("\n", _violations));
-            Assert.That(left.isLoaded, Is.False, "The stage left behind was never unloaded once the camera had passed it.");
         }
 
-        private List<EnemyActor> Enemies()
-        {
-            var enemies = new List<EnemyActor>();
-            foreach (SimTarget target in _driver.Targets.Ordered)
-            {
-                if (target is EnemyActor enemy && enemy.IsConfigured)
-                {
-                    enemies.Add(enemy);
-                }
-            }
+        private void PartnerMove(Vector2 stick) => _partnerInput.Set(stick, CommandButtons.None);
 
-            return enemies;
-        }
+        private List<EnemyActor> Enemies() => _driver.Targets.Ordered.OfType<EnemyActor>().Where(enemy => enemy.IsConfigured).ToList();
 
-        private List<EnemyActor> Living()
-        {
-            var living = new List<EnemyActor>();
-            foreach (EnemyActor enemy in Enemies())
-            {
-                if (!enemy.IsDepleted)
-                {
-                    living.Add(enemy);
-                }
-            }
-
-            return living;
-        }
+        private List<EnemyActor> Living() => Enemies().Where(enemy => !enemy.IsDepleted).ToList();
 
         /// <summary>Player one walks to the nearest living enemy and swings until something dies.</summary>
         private IEnumerator FightUntil(System.Func<bool> done)
         {
-            ScriptedCommandSource input = _inputs[0];
             int deadline = _driver.Frame + PatienceSteps;
             for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline && !done(); guard++)
             {
-                EnemyActor target = null;
-                float best = float.MaxValue;
-                foreach (EnemyActor enemy in Enemies())
-                {
-                    float d = (enemy.Position - _player.Position).sqrMagnitude;
-                    if (!enemy.IsDepleted && d < best)
-                    {
-                        best = d;
-                        target = enemy;
-                    }
-                }
-
+                EnemyActor target = Living().OrderBy(enemy => (enemy.Position - _host.Position).sqrMagnitude).FirstOrDefault();
                 if (target == null)
                 {
-                    input.Release();
+                    _hostInput.Release();
                 }
                 else
                 {
-                    Vector3 to = target.Position - _player.Position;
+                    Vector3 to = target.Position - _host.Position;
                     to.y = 0f;
                     bool swing = to.magnitude <= 1.2f && (_driver.Frame / 6) % 2 == 0;
                     Vector2 move = to.magnitude > 1.2f
                         ? new Vector2(Mathf.Clamp(to.x, -1f, 1f), Mathf.Clamp(to.z, -1f, 1f))
                         : new Vector2(Mathf.Sign(to.x) * 0.05f, 0f);
-                    input.Set(move, swing ? CommandButtons.Light : CommandButtons.None);
+                    _hostInput.Set(move, swing ? CommandButtons.Light : CommandButtons.None);
                 }
 
                 yield return null;
             }
 
-            input.Release();
-        }
-
-        private IEnumerator PushEveryoneRight(System.Func<bool> done, string what)
-        {
-            foreach (ScriptedCommandSource input in _inputs)
-            {
-                input.Set(Vector2.right, CommandButtons.None);
-            }
-
-            int deadline = _driver.Frame + PatienceSteps * 2;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline && !done(); guard++)
-            {
-                yield return null;
-            }
-
-            foreach (ScriptedCommandSource input in _inputs)
-            {
-                input.Release();
-            }
-
-            Assert.That(done(), Is.True, $"Pushing right never reached {what} (x={_player.Position.x:F2}).");
+            _hostInput.Release();
         }
     }
 }

@@ -13,10 +13,7 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Now: Michael's order for the tests** (his words are in the orchestrator's brief): PlayMode under 6 minutes, fewer test lines, the
-rule for what to run when in `ARCHITECTURE.md` §8, and eight breaks to prove nothing was lost.
-
-**Then 2c: Michael's real slimes** in place of the stand-ins, which go; about 120 lines. `ArtSource/enemies/brief.md` has the
+**Now 2c: Michael's real slimes** in place of the stand-ins, which go; about 120 lines. `ArtSource/enemies/brief.md` has the
 layers and their order, the item's spot, the tint's 0.552 and each card height. They are wide: let `_bodyRadius` reach what is drawn
 (about 0.5, 1.05, 1.7) along the road but not in depth, so lanes still work, and the large one's slam pass its own edge. No swell
 where the wind-up has its own body. Earth's `_drawingColor` waits for Michael's pick: one number.
@@ -84,13 +81,15 @@ guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot wi
 - **`VerticalBillboard` draws a particle about 0.7 of its size.** To stand one upright at true size, use a plain
   billboard with its alignment set to `World`.
 - **Any enemy a test spawns may roll elite.** Where that matters, `Hold(enemy, 0)` makes it ordinary.
-- **A test can see several steps in one render frame.** Record per-step facts from `Stepped`, never from
-  `Frame` read between yields.
 
 ## PlayMode tests
 
 - Every fixture but `SeatJoinSmokeTests` (Input System's own base) derives from `SmokeFixture`: the front
   door, the waits, `Walk`, `Tap`, and a `Close` that clears the session and any headless guest.
+- `SmokeFixture` draws one simulation step a frame (`Time.captureDeltaTime`), as fast as the machine can: the full run takes
+  four minutes. `Time.unscaledTime` stays real, so `RealSeconds` waits out a menu's dwell, a stick's repeat or a silence.
 - `Steps` and `Until` count simulation steps. `UntilFrames` is for loads, menus and handshakes.
+- What to run when is in `ARCHITECTURE.md` §8. The game draws several steps in a slow frame: a test of that sets its own
+  `captureDeltaTime` and records per-step facts from `Stepped`.
 - A signature is checked through `OnlineHostSmokeTests.CastBothWays` and `WatchSignature`: host facing
   right, guest facing left. A new one adds only what is its own.

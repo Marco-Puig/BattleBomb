@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
@@ -33,6 +34,9 @@ namespace BattleBomb.Tests.PlayMode
         /// once (D57). Opening the chest with it proves the opening press cannot sell anything.</summary>
         private const CommandButtons OpenPress = CommandButtons.Light | CommandButtons.Option;
 
+        /// <summary>Escape is Back and Pause at once.</summary>
+        private const CommandButtons Escape = CommandButtons.Back | CommandButtons.Pause;
+
         private CharacterActor _player;
         private PlayerInventory _bag;
         private readonly ParticleSystem.Particle[] _coin = new ParticleSystem.Particle[128];
@@ -54,158 +58,95 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
         }
 
+        /// <summary>A drop exists, Light beside it takes it (D30), the chest opens (D42), Y locks and X sells what is under
+        /// the cursor, a worn piece reaches the stat sheet, and the chest closes.</summary>
         [UnityTest]
         public IEnumerator The_whole_loop_connects_end_to_end()
         {
-            // ── A drop exists to be taken ────────────────────────────────────────────
-            Vector3 where = _player.Position + new Vector3(1.5f, 0f, 0f);
-            _driver.SpawnDebugDrop(where, _driver.RollDebugItem(KnifeDefinitionId, 2.2f));
-            yield return null;
+            yield return TakeAKnife();
+            yield return OpenTheChest();
+            Assert.That(_driver.TryGetOpenScreen(0, out InteractionKind kind) && kind == InteractionKind.Chest, Is.True);
 
-            Assert.That(_driver.Pickups.Count, Is.GreaterThan(0), "The debug drop never landed.");
+            yield return Press(CommandButtons.Lock);
+            Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.True, "Y did not lock the item.");
+            yield return Press(CommandButtons.Option);
+            Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(1), "X sold a locked item.");
 
-            Vector3 drop = _driver.Pickups[0].Position;
-            int slotsBefore = _bag.Inventory.SlotsUsed;
+            bool Offers(string verb) => OpenChestScreen().GetComponentsInChildren<Text>().Any(text => text.text == verb);
+            yield return Press(CommandButtons.Confirm);
+            Assert.That(Offers("Unlock"), Is.True, "A locked item's menu still says Lock.");
+            yield return Press(CommandButtons.Back);
+            yield return Until(() => Offers("Unlock"), "the hint row still says Lock over a locked item");
 
-            // ── Walk to it and take it with contextual Light (D30) ───────────────────
-            yield return WalkTo(drop, "the drop");
-            yield return Press(CommandButtons.Light);
-            yield return Until(
-                () => _bag.Inventory.SlotsUsed > slotsBefore,
-                "Light beside a drop did not put anything in the sack");
+            yield return Press(CommandButtons.Lock);
+            Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.False, "Y did not release it.");
+            int coins = _bag.Wallet.Balance;
+            yield return Press(CommandButtons.Option);
+            Assert.That(_bag.Inventory.SlotsUsed, Is.Zero, "X did not sell the item.");
+            Assert.That(_bag.Wallet.Balance, Is.GreaterThan(coins), "The sale paid nothing.");
 
-            // ── Walk to the chest and open it (D42) ──────────────────────────────────
-            WorldInteractable chest = FindChest();
-            Assert.That(chest, Is.Not.Null, "The scene has no chest to open.");
+            // The sheet rebuilds itself off the changed event: no caller asks it to.
+            float bare = _player.Sheet.WeaponDamage;
+            _bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
+            Assert.That(_bag.RequestEquip(0), Is.True, "The equip request was refused.");
+            Assert.That(_bag.Inventory.Loadout.Weapon.IsEmpty, Is.False, "The equip request succeeded but nothing is being worn.");
+            Assert.That(_player.Sheet.WeaponDamage, Is.Not.EqualTo(bare), "The worn knife never reached the stat sheet.");
 
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(
-                () => _driver.TryGetOpenScreen(_player.PlayerId.Value, out InteractionKind kind)
-                    && kind == InteractionKind.Chest,
-                "Light beside the chest did not open the chest screen");
-
-            // ── Equip something out of the sack ──────────────────────────────────────
-            int wearable = FindWearable();
-            Assert.That(wearable, Is.GreaterThanOrEqualTo(0),
-                "Nothing in the sack could be worn, so the equip link cannot be tested.");
-
-            ItemSlot slot = _bag.Inventory.Items[wearable].Item.Slot;
-            Assert.That(_bag.RequestEquip(wearable), Is.True, "The equip request was refused.");
-            Assert.That(_bag.Inventory.Loadout.Worn(slot).IsEmpty, Is.False,
-                "The equip request succeeded but nothing is being worn.");
-
-            // The sheet must have rebuilt itself off the changed event — no caller asked it to.
-            Assert.That(_player.Sheet.MaxHealth, Is.GreaterThan(0f),
-                "The stat sheet is empty after equipping, so the changed event never landed.");
-
-            // ── Sell something, and see the money arrive ─────────────────────────────
-            int sellable = FindSellable();
-            if (sellable >= 0)
-            {
-                int coinsBefore = _bag.Wallet.Balance;
-                int paid = _bag.RequestSell(sellable);
-                Assert.That(paid, Is.GreaterThan(0), "Selling paid nothing.");
-                Assert.That(_bag.Wallet.Balance, Is.EqualTo(coinsBefore + paid),
-                    "The sale's coins never reached the wallet.");
-            }
-
-            // ── Close it again ───────────────────────────────────────────────────────
-            _driver.CloseScreen(_player.PlayerId.Value);
-            Assert.That(_driver.TryGetOpenScreen(_player.PlayerId.Value, out _), Is.False,
-                "The chest screen would not close.");
+            _driver.CloseScreen(0);
+            Assert.That(ChestIsOpen, Is.False, "The chest screen would not close.");
         }
 
+        /// <summary>The rack is the simulation's: rolled as the shop opens, the same all visit, untouched by a purchase it
+        /// refuses, short of exactly the slot a purchase names, and gone as the shop closes.</summary>
         [UnityTest]
-        public IEnumerator A_player_at_a_chest_takes_no_orders()
-        {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(
-                () => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-
-            Vector3 before = _player.Position;
-            _input.Set(new Vector2(1f, 0f), CommandButtons.None);
-            yield return Steps(60);
-            _input.Release();
-            Assert.That(Vector3.Distance(before, _player.Position), Is.LessThan(0.05f),
-                "A player browsing a chest walked away while their hands were on the menu (D42).");
-        }
-
-        [UnityTest]
-        public IEnumerator The_shopkeepers_rack_is_the_simulations_and_a_purchase_names_its_slot()
+        public IEnumerator The_shopkeepers_rack_lasts_the_visit_and_a_purchase_names_its_slot()
         {
             // Standing at the chest keeps any screen open (the driver closes one with nothing in reach),
             // so the shop is opened there by hand: this is about the rack, not the counter's placement.
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            int id = _player.PlayerId.Value;
+            yield return WalkTo(Chest().Position, "the chest");
             int changes = 0;
-            void Counted(int player) => changes += player == id ? 1 : 0;
-            _driver.RackChanged += Counted;
-            try
-            {
-                _driver.OpenScreen(id, InteractionKind.Shopkeeper);
-                Assert.That(changes, Is.GreaterThan(0), "Opening the shop never told anyone its rack was rolled.");
-                yield return Steps(2);
+            _driver.RackChanged += player => changes += player == 0 ? 1 : 0;
+            _driver.OpenScreen(0, InteractionKind.Shopkeeper);
+            Assert.That(changes, Is.GreaterThan(0), "Opening the shop never told anyone its rack was rolled.");
 
-                // The last slot, so a purchase that took slot 0 whatever it was asked for shows.
-                IReadOnlyList<ItemInstance> rack = _driver.RackFor(id);
-                Assert.That(rack.Count, Is.GreaterThan(1), "Opening the shop rolled too small a rack to tell one slot from another.");
-                int slot = rack.Count - 1;
-                ItemInstance wanted = rack[slot];
-                var rest = new List<ItemInstance>(rack);
-                rest.RemoveAt(slot);
-                int price = _bag.Inventory.Prices.BuyPrice(wanted);
-                _bag.GrantCoins(price + 10);
-                int coins = _bag.Wallet.Balance;
-                int items = _bag.Inventory.Items.Count;
-                changes = 0;
-
-                RequestOutcome outcome = default;
-                _driver.RequestsFor(id).Send(PlayerRequest.Buy(slot), answer => outcome = answer);
-
-                Assert.That(outcome.Ok, Is.True, $"The purchase was refused: {outcome.Refusal}.");
-                Assert.That(outcome.A, Is.EqualTo(price), "The simulation charged something other than its own price book's price.");
-                Assert.That(_bag.Wallet.Balance, Is.EqualTo(coins - price));
-                Assert.That(_bag.Inventory.Items.Count, Is.EqualTo(items + 1), "The bought piece never reached the sack.");
-                Assert.That(_bag.Inventory.Items[_bag.Inventory.Items.Count - 1].Item, Is.EqualTo(wanted),
-                    "The sack took a piece other than the one in the slot the purchase named.");
-                Assert.That(_driver.RackFor(id), Is.EqualTo(rest), "The purchase emptied a slot other than the one it named.");
-                Assert.That(changes, Is.EqualTo(1), "The purchase never told anyone the rack moved.");
-            }
-            finally
-            {
-                _driver.RackChanged -= Counted;
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator The_rack_lasts_the_visit_and_goes_with_it()
-        {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            int id = _player.PlayerId.Value;
-            _driver.OpenScreen(id, InteractionKind.Shopkeeper);
-            yield return Steps(2);
-
-            var before = new List<ItemInstance>(_driver.RackFor(id));
-            Assert.That(before, Is.Not.Empty, "Opening the shop rolled no rack.");
-
+            var rack = new List<ItemInstance>(_driver.RackFor(0));
+            Assert.That(rack.Count, Is.GreaterThan(1), "Opening the shop rolled too small a rack to tell one slot from another.");
             yield return Steps(30);
-            Assert.That(_driver.TryGetOpenScreen(id, out InteractionKind kind) && kind == InteractionKind.Shopkeeper, Is.True,
+            Assert.That(_driver.TryGetOpenScreen(0, out InteractionKind kind) && kind == InteractionKind.Shopkeeper, Is.True,
                 "The shop closed by itself, so the visit proves nothing.");
-            Assert.That(_driver.RackFor(id), Is.EqualTo(before), "The rack changed in the middle of one visit.");
 
-            int changes = 0;
-            void Counted(int player) => changes += player == id ? 1 : 0;
-            _driver.RackChanged += Counted;
-            _driver.CloseScreen(id);
-            _driver.RackChanged -= Counted;
-            Assert.That(_driver.RackFor(id), Is.Empty, "The rack outlived the visit.");
-            Assert.That(changes, Is.EqualTo(1), "Closing the shop never told anyone its rack went.");
+            _bag.Stash.TrySpend(_bag.Wallet.Balance);
+            int items = _bag.Inventory.Items.Count;
+            RequestOutcome outcome = default;
+            foreach (int refused in new[] { 0, rack.Count, -1 })
+            {
+                _driver.RequestsFor(0).Send(PlayerRequest.Buy(refused), answer => outcome = answer);
+                Assert.That(outcome.Refusal, Is.EqualTo(RequestRefusal.Refused), $"Slot {refused}: a purchase with no coin, or no piece, went through.");
+                Assert.That(_driver.RackFor(0), Is.EqualTo(rack), $"Slot {refused}: the rack changed in the middle of one visit.");
+                Assert.That(_bag.Wallet.Balance, Is.Zero, $"Slot {refused}: a refused purchase moved the wallet.");
+                Assert.That(_bag.Inventory.Items.Count, Is.EqualTo(items), $"Slot {refused}: a refused purchase reached the sack.");
+            }
+
+            // The last slot, so a purchase that took slot 0 whatever it was asked for shows.
+            int slot = rack.Count - 1;
+            ItemInstance wanted = rack[slot];
+            rack.RemoveAt(slot);
+            int price = _bag.Inventory.Prices.BuyPrice(wanted);
+            _bag.GrantCoins(price + 10);
+            changes = 0;
+            _driver.RequestsFor(0).Send(PlayerRequest.Buy(slot), answer => outcome = answer);
+            Assert.That(outcome.Ok, Is.True, $"The purchase was refused: {outcome.Refusal}.");
+            Assert.That(outcome.A, Is.EqualTo(price), "The simulation charged something other than its own price book's price.");
+            Assert.That(_bag.Wallet.Balance, Is.EqualTo(10));
+            Assert.That(_bag.Inventory.Items.Count, Is.EqualTo(items + 1), "The bought piece never reached the sack.");
+            Assert.That(_bag.Inventory.Items[items].Item, Is.EqualTo(wanted),
+                "The sack took a piece other than the one in the slot the purchase named.");
+            Assert.That(_driver.RackFor(0), Is.EqualTo(rack), "The purchase emptied a slot other than the one it named.");
+            Assert.That(changes, Is.EqualTo(1), "The purchase never told anyone the rack moved.");
+
+            _driver.CloseScreen(0);
+            Assert.That(_driver.RackFor(0), Is.Empty, "The rack outlived the visit.");
+            Assert.That(changes, Is.EqualTo(2), "Closing the shop never told anyone its rack went.");
         }
 
         [UnityTest]
@@ -236,7 +177,7 @@ namespace BattleBomb.Tests.PlayMode
             finally
             {
                 _driver.Stepped -= OnStep;
-                Time.captureDeltaTime = 0f;
+                Time.captureDeltaTime = StepSeconds;
                 if (heldAt >= 0)
                 {
                     _driver.HoldMenuPause(false);
@@ -314,33 +255,21 @@ namespace BattleBomb.Tests.PlayMode
         {
             // Everything after the walk runs inside one frame: Player 2 is out of any chest's reach, so a
             // single step would close their shop.
-            yield return WalkTo(FindChest().Position, "the chest");
-            int one = _player.PlayerId.Value;
-            CharacterActor partner = null;
-            foreach (CharacterActor actor in _driver.Characters.Ordered)
-            {
-                if (actor.PlayerId.Value != one)
-                {
-                    partner = actor;
-                }
-            }
-
-            Assert.That(partner, Is.Not.Null, "This needs the partner.");
-            int two = partner.PlayerId.Value;
-            _driver.OpenScreen(one, InteractionKind.Shopkeeper);
-            _driver.OpenScreen(two, InteractionKind.Shopkeeper);
-            var twos = new List<ItemInstance>(_driver.RackFor(two));
+            yield return WalkTo(Chest().Position, "the chest");
+            _driver.OpenScreen(0, InteractionKind.Shopkeeper);
+            _driver.OpenScreen(1, InteractionKind.Shopkeeper);
+            var twos = new List<ItemInstance>(_driver.RackFor(1));
             Assert.That(twos, Is.Not.Empty, "Player 2's shop rolled no rack.");
 
-            _bag.GrantCoins(_bag.Inventory.Prices.BuyPrice(_driver.RackFor(one)[0]) + 10);
+            _bag.GrantCoins(_bag.Inventory.Prices.BuyPrice(_driver.RackFor(0)[0]) + 10);
             RequestOutcome outcome = default;
-            _driver.RequestsFor(one).Send(PlayerRequest.Buy(0), answer => outcome = answer);
+            _driver.RequestsFor(0).Send(PlayerRequest.Buy(0), answer => outcome = answer);
             Assert.That(outcome.Ok, Is.True, $"Player 1's purchase was refused: {outcome.Refusal}.");
-            Assert.That(_driver.RackFor(two), Is.EqualTo(twos), "Player 1's purchase moved Player 2's rack.");
+            Assert.That(_driver.RackFor(1), Is.EqualTo(twos), "Player 1's purchase moved Player 2's rack.");
 
-            _driver.CloseScreen(one);
-            Assert.That(_driver.RackFor(two), Is.EqualTo(twos), "Player 1 leaving the shop took Player 2's rack.");
-            _driver.CloseScreen(two);
+            _driver.CloseScreen(0);
+            Assert.That(_driver.RackFor(1), Is.EqualTo(twos), "Player 1 leaving the shop took Player 2's rack.");
+            _driver.CloseScreen(1);
         }
 
         /// <summary>
@@ -355,16 +284,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return TakeAKnife();
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "This needs the partner.");
 
-            WorldInteractable shop = null;
-            foreach (WorldInteractable candidate in Object.FindObjectsByType<WorldInteractable>(FindObjectsInactive.Exclude))
-            {
-                if (candidate.Kind == InteractionKind.Shopkeeper)
-                {
-                    shop = candidate;
-                }
-            }
-
-            Assert.That(shop, Is.Not.Null, "The scene has no shopkeeper.");
+            WorldInteractable shop = Object.FindObjectsByType<WorldInteractable>().First(each => each.Kind == InteractionKind.Shopkeeper);
             Transform sales = shop.transform.Find("Sales");
             Assert.That(sales, Is.Not.Null, "The shopkeeper throws no coins.");
             ParticleSystem[] coins = sales.GetComponentsInChildren<ParticleSystem>();
@@ -392,35 +312,9 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_refused_purchase_takes_nothing_and_empties_no_slot()
-        {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            int id = _player.PlayerId.Value;
-            _driver.OpenScreen(id, InteractionKind.Shopkeeper);
-            yield return Steps(2);
-
-            var rack = new List<ItemInstance>(_driver.RackFor(id));
-            Assert.That(rack, Is.Not.Empty, "Opening the shop rolled no rack.");
-            _bag.Stash.TrySpend(_bag.Wallet.Balance);
-            int items = _bag.Inventory.Items.Count;
-
-            foreach (int slot in new[] { 0, rack.Count, -1 })
-            {
-                RequestOutcome outcome = default;
-                _driver.RequestsFor(id).Send(PlayerRequest.Buy(slot), answer => outcome = answer);
-
-                Assert.That(outcome.Refusal, Is.EqualTo(RequestRefusal.Refused), $"Slot {slot}: a purchase with no coin, or no piece, went through.");
-                Assert.That(_driver.RackFor(id), Is.EqualTo(rack), $"Slot {slot}: a refused purchase emptied a slot.");
-                Assert.That(_bag.Wallet.Balance, Is.Zero, $"Slot {slot}: a refused purchase moved the wallet.");
-                Assert.That(_bag.Inventory.Items.Count, Is.EqualTo(items), $"Slot {slot}: a refused purchase reached the sack.");
-            }
-        }
-
-        [UnityTest]
         public IEnumerator A_combine_pick_outlives_a_kills_xp_but_not_a_moved_sack()
         {
-            WorldInteractable chest = FindChest();
+            WorldInteractable chest = Chest();
             yield return WalkTo(chest.Position, "the chest");
             ItemInstance knife = _driver.RollDebugItem(KnifeDefinitionId, 2.2f);
             _bag.Take(knife);
@@ -445,99 +339,39 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(nav.PendingCombine, Is.LessThan(0), "The sack moved under the pick and the pick still stands.");
         }
 
-        /// <summary>
-        /// Every route out of the chest screen. A menu you can enter
-        /// and not exit is worse than one that never opens, so every route is pinned.
-        /// </summary>
+        /// <summary>Every route out of the chest screen works and none of them also opens the settings; the press that opens
+        /// the chest sells nothing (X is Light to the fight and Option to the screen). Outside a menu, Escape opens and
+        /// closes the settings.</summary>
         [UnityTest]
-        public IEnumerator Every_way_out_of_the_chest_screen_works(
-            [Values("start", "back", "escape", "close button")] string route)
+        public IEnumerator The_chests_opening_press_and_every_way_out_do_only_that()
         {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(
-                () => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-
-            switch (route)
+            yield return TakeAKnife();
+            int coins = _bag.Wallet.Balance;
+            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
+            foreach (string route in new[] { "start", "back", "escape", "close button" })
             {
-                case "start":
-                    yield return Press(CommandButtons.Pause);
-                    break;
-
-                case "back":
-                    yield return Press(CommandButtons.Back);
-                    break;
-
-                case "escape":
-                    yield return Press(CommandButtons.Back | CommandButtons.Pause);
-                    break;
-
-                default:
-                    Button close = FindCloseButton();
-                    Assert.That(close, Is.Not.Null,
-                        "The chest screen has no close button — a pointer or a tap has no way out.");
-                    close.onClick.Invoke();
+                yield return OpenTheChest();
+                yield return Steps(10);
+                Assert.That((_bag.Inventory.SlotsUsed, _bag.Wallet.Balance), Is.EqualTo((1, coins)), "Opening the chest sold something.");
+                if (route == "close button")
+                {
+                    Object.FindObjectsByType<Button>().First(button => button.name == "Close").onClick.Invoke();
                     yield return null;
-                    break;
+                }
+                else
+                {
+                    yield return Press(route == "start" ? CommandButtons.Pause : route == "back" ? CommandButtons.Back : Escape);
+                }
+
+                Assert.That(ChestIsOpen, Is.False, $"'{route}' did not close the chest screen.");
+                yield return Steps(5);
+                Assert.That(settings.IsOpen, Is.False, $"The '{route}' that closed the chest also opened the settings.");
             }
 
-            Assert.That(_driver.TryGetOpenScreen(_player.PlayerId.Value, out _), Is.False,
-                $"'{route}' did not close the chest screen.");
-        }
-
-        [UnityTest]
-        public IEnumerator The_press_that_opens_the_chest_sells_nothing()
-        {
-            yield return TakeAKnife();
-            int slots = _bag.Inventory.SlotsUsed;
-            int coins = _bag.Wallet.Balance;
-
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-            yield return Steps(10);
-
-            Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(slots),
-                "Opening the chest sold something: X is Light to the fight and Option to the screen.");
-            Assert.That(_bag.Wallet.Balance, Is.EqualTo(coins));
-        }
-
-        [UnityTest]
-        public IEnumerator X_sells_and_Y_locks_the_item_under_the_cursor()
-        {
-            yield return TakeAKnife();
-
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-
-            int slots = _bag.Inventory.SlotsUsed;
-            yield return Press(CommandButtons.Lock);
-            Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.True, "Y did not lock the item.");
-
-            yield return Press(CommandButtons.Option);
-            Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(slots), "X sold a locked item.");
-
-            bool Offers(string verb) =>
-                System.Array.Exists(OpenChestScreen().GetComponentsInChildren<Text>(), text => text.text == verb);
-            yield return Press(CommandButtons.Confirm);
-            Assert.That(Offers("Unlock"), Is.True, "A locked item's menu still says Lock.");
-            yield return Press(CommandButtons.Back);
-            yield return Until(() => Offers("Unlock"), "the hint row still says Lock over a locked item");
-
-            yield return Press(CommandButtons.Lock);
-            Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.False, "Y did not release it.");
-
-            int coins = _bag.Wallet.Balance;
-            yield return Press(CommandButtons.Option);
-            Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(slots - 1), "X did not sell the item.");
-            Assert.That(_bag.Wallet.Balance, Is.GreaterThan(coins), "The sale paid nothing.");
+            yield return Press(Escape);
+            Assert.That(settings.IsOpen, Is.True, "Escape in the world did not pause.");
+            yield return Press(Escape);
+            Assert.That(settings.IsOpen, Is.False, "Escape did not back out of the settings.");
         }
 
         /// <summary>
@@ -554,12 +388,7 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(_bag.Inventory.Items.Count, Is.EqualTo(45), "The rolls did not land as 45 separate stacks.");
 
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-
+            yield return OpenTheChest();
             for (int row = 0; row < 5; row++)
             {
                 yield return Push(Vector2.down);
@@ -583,111 +412,61 @@ namespace BattleBomb.Tests.PlayMode
             yield return Press(CommandButtons.Back);
             yield return Press(CommandButtons.Option);
             Assert.That(_bag.Inventory.Items.Count, Is.EqualTo(44), "X sold nothing.");
-            Assert.That(Holds(_bag.Inventory.Items, underCursor), Is.False,
+            Assert.That(_bag.Inventory.Items.Any(stack => stack.Item.Equals(underCursor)), Is.False,
                 "X sold something other than the item drawn under the cursor.");
         }
 
+        /// <summary>A stick held through the opening press moves neither the cursor nor, at any time in the chest, the player
+        /// (D42). Escape inside an item's menu backs out one level (D57); Start leaves from anywhere. Y acts only on the
+        /// sack's grid, so a lock proves where the cursor is.</summary>
         [UnityTest]
-        public IEnumerator A_stick_held_through_the_opening_press_does_not_move_the_cursor()
+        public IEnumerator In_the_chest_a_held_stick_moves_nothing_and_Escape_backs_out_one_level()
         {
             yield return TakeAKnife();
+            yield return WalkTo(Chest().Position, "the chest");
 
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-
-            // Still pushing up as X opens the chest, and still pushing after X comes up. Up, because
-            // from the knife's row it is the filter row; with a partner the hero is a tab, not a
+            // Up, because from the knife's row it is the filter row; with a partner the hero is a tab, not a
             // neighbour, so pushing right from a one-item sack would have nowhere to go.
             _input.Set(Vector2.up, OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
+            yield return Until(() => ChestIsOpen, "the chest screen never opened");
             _input.Set(Vector2.up, CommandButtons.None);
-            yield return Steps(40);
+            yield return RealSeconds(0.7f);
             _input.Release();
             yield return Steps(2);
-
             yield return Press(CommandButtons.Lock);
             Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.True,
                 "The cursor left the knife: a stick held while opening the chest counted as a push.");
-        }
-
-        [UnityTest]
-        public IEnumerator Escape_backs_out_one_level_and_Start_leaves_from_anywhere()
-        {
-            yield return TakeAKnife();
-
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
 
             yield return Press(CommandButtons.Confirm);
-            yield return Press(CommandButtons.Back | CommandButtons.Pause);
-            Assert.That(_driver.TryGetOpenScreen(_player.PlayerId.Value, out _), Is.True,
-                "Escape inside the knife's menu closed the whole chest; it backs out one level (D57).");
-
-            // Y acts only on the sack's grid, so a lock here proves Escape landed exactly there.
+            yield return Press(Escape);
+            Assert.That(ChestIsOpen, Is.True, "Escape inside the knife's menu closed the whole chest; it backs out one level (D57).");
             yield return Press(CommandButtons.Lock);
-            Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.True,
-                "Escape did not come back out of the knife's menu to the sack.");
+            Assert.That(_bag.Inventory.Items[0].Item.Locked, Is.False, "Escape did not come back out of the knife's menu to the sack.");
+
+            Vector3 before = _player.Position;
+            _input.Set(Vector2.right, CommandButtons.None);
+            yield return Steps(60);
+            _input.Set(Vector2.left, CommandButtons.None);
+            yield return Steps(20);
+            _input.Release();
+            Assert.That(Vector3.Distance(before, _player.Position), Is.LessThan(0.05f),
+                "A player browsing a chest walked away while their hands were on the menu (D42).");
 
             yield return Press(CommandButtons.Confirm);
             yield return Press(CommandButtons.Pause);
-            yield return Until(() => !_driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "Start inside the knife's menu did not leave the chest");
-        }
-
-        [UnityTest]
-        public IEnumerator The_press_that_leaves_the_chest_does_not_open_the_settings([Values("Escape", "Start")] string press)
-        {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
-
-            yield return Press(press == "Escape" ? CommandButtons.Back | CommandButtons.Pause : CommandButtons.Pause);
-            yield return Until(() => !_driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                $"{press} did not close the chest from its top level");
-            yield return Steps(5);
-
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
-            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
-            Assert.That(settings.IsOpen, Is.False,
-                $"The {press} that closed the chest also opened the settings.");
-        }
-
-        [UnityTest]
-        public IEnumerator Escape_outside_a_menu_opens_and_closes_the_settings()
-        {
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
-            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
-
-            yield return Press(CommandButtons.Back | CommandButtons.Pause);
-            Assert.That(settings.IsOpen, Is.True, "Escape in the world did not pause.");
-
-            yield return Press(CommandButtons.Back | CommandButtons.Pause);
-            Assert.That(settings.IsOpen, Is.False, "Escape did not back out of the settings.");
+            yield return Until(() => !ChestIsOpen, "Start inside a menu did not leave the chest");
         }
 
         [UnityTest]
         public IEnumerator Closing_the_settings_does_not_forget_a_player_still_at_a_chest()
         {
-            WorldInteractable chest = FindChest();
-            yield return WalkTo(chest.Position, "the chest");
-            yield return Press(OpenPress);
-            yield return Until(() => _driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "the chest screen never opened");
+            yield return OpenTheChest();
 
             // Player 2 opens the settings over the couch, then closes them again.
-            Assert.That(_driver.Characters.Ordered.Count, Is.GreaterThan(1), "This needs the partner.");
-            CharacterActor partner = _driver.Characters.Ordered[1];
-            ScriptedCommandSource partnerInput = Drive(partner);
+            ScriptedCommandSource partnerInput = Drive(_driver.Characters.Ordered[1]);
 
             SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
-            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
-            partnerInput.Set(Vector2.zero, CommandButtons.Back | CommandButtons.Pause);
+            partnerInput.Set(Vector2.zero, Escape);
             yield return Until(() => settings.IsOpen, "Player 2's Escape did not open the settings");
             partnerInput.Release();
             for (int i = 0; i < 4; i++)
@@ -695,14 +474,13 @@ namespace BattleBomb.Tests.PlayMode
                 yield return null;
             }
 
-            partnerInput.Set(Vector2.zero, CommandButtons.Back | CommandButtons.Pause);
+            partnerInput.Set(Vector2.zero, Escape);
             yield return Until(() => !settings.IsOpen, "Player 2's second Escape did not close the settings");
             partnerInput.Release();
 
             // On the very next step, Player 1's Escape closes the chest from its top level.
-            _input.Set(Vector2.zero, CommandButtons.Back | CommandButtons.Pause);
-            yield return Until(() => !_driver.TryGetOpenScreen(_player.PlayerId.Value, out _),
-                "Escape did not close the chest");
+            _input.Set(Vector2.zero, Escape);
+            yield return Until(() => !ChestIsOpen, "Escape did not close the chest");
             _input.Release();
             yield return Steps(5);
 
@@ -774,17 +552,6 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(CoinsDrawn(coins), Is.Zero, $"{CoinsDrawn(coins)} of {what}'s coins are still lying around after 3 s.");
         }
 
-        private static int CoinsDrawn(ParticleSystem[] coins)
-        {
-            int drawn = 0;
-            foreach (ParticleSystem system in coins)
-            {
-                drawn += system.particleCount;
-            }
-
-            return drawn;
-        }
-
         private int CoinsAt(ParticleSystem[] coins, Dictionary<float, Vector3> into)
         {
             into.Clear();
@@ -800,81 +567,26 @@ namespace BattleBomb.Tests.PlayMode
             return into.Count;
         }
 
-        private static Button FindCloseButton()
-        {
-            foreach (Button candidate in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))
-            {
-                if (candidate.name == "Close")
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
-        }
-
         // ── Helpers ──────────────────────────────────────────────────────────────────
 
-        /// <summary>
-        /// The nearest chest, not the first one the engine happens to list. A stage carries one
-        /// per checkpoint room now (D48), and only the one in the room past this arena's gate is
-        /// inside the clamp — walking at any other is a walk into a wall.
-        /// </summary>
-        private WorldInteractable FindChest()
+        /// <summary>The nearest chest: a stage carries one per checkpoint room (D48), and only the one in the room past this
+        /// arena's gate can be walked to.</summary>
+        private WorldInteractable Chest() => Object.FindObjectsByType<WorldInteractable>().Where(each => each.Kind == InteractionKind.Chest)
+            .OrderBy(each => Mathf.Abs(each.Position.x - _player.Position.x)).First();
+
+        private bool ChestIsOpen => _driver.TryGetOpenScreen(0, out _);
+
+        private IEnumerator OpenTheChest()
         {
-            WorldInteractable nearest = null;
-            float best = float.MaxValue;
-            foreach (WorldInteractable candidate in
-                Object.FindObjectsByType<WorldInteractable>(FindObjectsInactive.Exclude))
-            {
-                if (candidate.Kind != InteractionKind.Chest)
-                {
-                    continue;
-                }
-
-                float distance = Mathf.Abs(candidate.Position.x - _player.Position.x);
-                if (distance < best)
-                {
-                    best = distance;
-                    nearest = candidate;
-                }
-            }
-
-            return nearest;
-        }
-
-        private int FindWearable()
-        {
-            IReadOnlyList<ItemStack> items = _bag.Inventory.Items;
-            for (int i = 0; i < items.Count; i++)
-            {
-                if (!items[i].Item.IsConsumable && items[i].Item.RequiredLevel <= _bag.Level)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private int FindSellable()
-        {
-            IReadOnlyList<ItemStack> items = _bag.Inventory.Items;
-            for (int i = 0; i < items.Count; i++)
-            {
-                if (!items[i].Item.Locked)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
+            yield return WalkTo(Chest().Position, "the chest");
+            yield return Press(OpenPress);
+            yield return Until(() => ChestIsOpen, "the chest screen never opened");
         }
 
         private static Component OpenChestScreen()
         {
             System.Type type = typeof(ChestScreenHost).Assembly.GetType("BattleBomb.UI.Chest.ChestScreen");
-            Object[] found = Object.FindObjectsByType(type, FindObjectsInactive.Exclude);
+            Object[] found = Object.FindObjectsByType(type);
             Assert.That(found, Has.Length.EqualTo(1), "Expected exactly one open chest screen.");
             return (Component)found[0];
         }
@@ -909,19 +621,6 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.Fail($"No active '{name}' under '{parent}' on the chest screen.");
             return null;
-        }
-
-        private static bool Holds(IReadOnlyList<ItemStack> items, ItemInstance item)
-        {
-            for (int i = 0; i < items.Count; i++)
-            {
-                if (items[i].Item.Equals(item))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private IEnumerator Press(CommandButtons button) => Tap(_input, Vector2.zero, button);

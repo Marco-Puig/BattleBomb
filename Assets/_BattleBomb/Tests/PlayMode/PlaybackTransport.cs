@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Platform.Net;
+using UnityEngine;
 
 namespace BattleBomb.Tests.PlayMode
 {
@@ -66,12 +67,13 @@ namespace BattleBomb.Tests.PlayMode
                 return;
             }
 
+            // The game's clock, not the real one it is handed: a test's steps run ahead of real time.
             if (_start < 0.0)
             {
-                _start = nowSeconds;
+                _start = Time.timeAsDouble;
             }
 
-            double frame = _firstFrame + (nowSeconds - _start) * 60.0;
+            double frame = _firstFrame + (Time.timeAsDouble - _start) * 60.0;
             while (_next < _recording.Count && _recording[_next].Frame <= frame)
             {
                 _inbox.Enqueue(NetEvent.Data(Host, NetChannel.Reliable, _recording[_next].Payload));

@@ -30,12 +30,7 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public sealed class GuestReplicaSmokeTests : SmokeFixture
     {
-        private const int Start = 1000;
         private const int Length = 240;
-
-        /// <summary>The launch goes this far ahead of the first snapshot, so the guest's scene load
-        /// never eats into what it is meant to draw.</summary>
-        private const int LoadMargin = 120;
         private const int EnemyNetId = 7;
         private const int KeptDrop = 1;
         private const int RemovedDrop = 2;
@@ -63,8 +58,6 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>The seat a guest plays in — the one NetGuest sends for.</summary>
         private static int GuestOwnPlayerId => GameSession.Find().Net.GuestPlayerId.Value;
 
-        private PlaybackTransport _playback;
-        private NetGuest _guest;
         private CharacterDefinition[] _couch;
 
         [UnitySetUp]
@@ -79,35 +72,44 @@ namespace BattleBomb.Tests.PlayMode
             session.Characters[0] = _couch[0];
             session.Characters[1] = _couch[1];
 
-            _playback = new PlaybackTransport(Recording());
-            NetSession.FindOrCreate().Join(_playback, "playback");
-            yield return UntilFrames(() => (_guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
-            _driver = Object.FindAnyObjectByType<SimulationDriver>();
+            yield return JoinRecording(Recording());
         }
 
         [TearDown]
         public void DropTheCouchCopy() => Object.Destroy(_couch?[0]);
 
+        /// <summary>One recording, watched to its end: every body is drawn where the snapshots put it and jumps across a
+        /// teleport, the partner hit is raised at its own step with one spark, and only the drop the host took is gone.</summary>
         [UnityTest]
-        public IEnumerator A_drop_stays_until_the_host_says_it_is_gone()
-        {
-            yield return PlayToTheEnd(_playback, _guest, Start + Length);
-
-            Assert.That(PickupIds(), Does.Contain(KeptDrop),
-                "A drop the host never removed was deleted — snapshots carry no drops at all.");
-            Assert.That(PickupIds(), Has.No.Member(RemovedDrop), "A drop the host said had gone is still drawn.");
-        }
-
-        [UnityTest]
-        public IEnumerator The_guests_picture_follows_the_host_snapshots()
+        public IEnumerator The_guest_draws_what_the_host_sent()
         {
             int compared = 0;
             float worstPlayer = 0f;
             float worstEnemy = 0f;
-            for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
+            float widest = 0f;
+            void Sample(int frame)
+            {
+                foreach (SimTarget target in _driver.Targets.Ordered)
+                {
+                    widest = Mathf.Max(widest, Vector3.Distance(target.PreviousPosition, target.Position));
+                }
+
+                foreach (CharacterActor player in _driver.Characters.Ordered)
+                {
+                    widest = Mathf.Max(widest, Vector3.Distance(player.PreviousPosition, player.Position));
+                }
+            }
+
+            var impacts = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.ImpactFx>();
+            var raised = new List<(float Render, HitEvent Hit, int Sparks)>();
+            void Record(HitEvent hit) =>
+                raised.Add((_replica.RenderFrame, hit, impacts.GetComponentsInChildren<MeshRenderer>().Length));
+            _driver.HitLanded += Record;
+            _driver.Stepped += Sample;
+            for (int guard = 0; guard < PatienceFrames && !_playback.DrawnBy(_replica); guard++)
             {
                 yield return null;
-                float render = _guest.RenderFrame;
+                float render = _replica.RenderFrame;
                 if (render < Start || Mathf.Abs(render - TeleportAt) < NetProtocol.SnapshotEverySteps)
                 {
                     continue;
@@ -118,80 +120,58 @@ namespace BattleBomb.Tests.PlayMode
                     worstPlayer = Mathf.Max(worstPlayer, Mathf.Abs(actor.Position.x - PlayerX(actor.PlayerId.Value, render)));
                 }
 
-                foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Exclude))
+                foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>())
                 {
-                    if (enemy.NetId == EnemyNetId)
-                    {
-                        worstEnemy = Mathf.Max(worstEnemy, Mathf.Abs(enemy.Position.x - EnemyX(render)));
-                    }
+                    worstEnemy = Mathf.Max(worstEnemy, Mathf.Abs(enemy.Position.x - EnemyX(render)));
                 }
 
                 compared++;
             }
 
             Assert.That(compared, Is.GreaterThan(60), "The guest drew almost nothing to compare.");
-            Assert.That(_guest.NewestHostFrame, Is.EqualTo(Start + Length), "The guest never received the whole recording.");
+            Assert.That(_replica.NewestHostFrame, Is.EqualTo(Start + Length), "The guest never received the whole recording.");
             Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "The guest does not draw both players.");
             Assert.That(worstPlayer, Is.LessThan(Tolerance), $"A player was drawn {worstPlayer:F2} from the host's snapshots.");
             Assert.That(worstEnemy, Is.LessThan(Tolerance), $"The enemy was drawn {worstEnemy:F2} from the host's snapshots.");
-            Assert.That(EnemyOnTheGuest(), Is.True, "The host's enemy never appeared on the guest by its id.");
-        }
+            EnemyActor[] enemies = Object.FindObjectsByType<EnemyActor>();
+            Assert.That(enemies.Length == 1 && enemies[0].NetId == EnemyNetId, Is.True, "The host's enemy is not on the guest once, by its id.");
 
-        [UnityTest]
-        public IEnumerator A_hit_is_raised_on_the_guest_when_the_picture_reaches_its_step()
-        {
-            var impacts = Object.FindAnyObjectByType<BattleBomb.Presentation.Effects.ImpactFx>();
-            var raised = new List<(float Render, HitEvent Hit, int Sparks)>();
-            void Record(HitEvent hit) =>
-                raised.Add((_guest.RenderFrame, hit, impacts.GetComponentsInChildren<MeshRenderer>().Length));
-            _driver.HitLanded += Record;
-            try
-            {
-                yield return PlayToTheEnd(_playback, _guest, Start + Length);
-            }
-            finally
-            {
-                _driver.HitLanded -= Record;
-            }
+            Assert.That(_driver.Characters.Ordered[0].Position.x, Is.GreaterThan(PlayerX(0, TeleportAt) - 1f), "Player 1 never reached the far side of the teleport.");
+            Assert.That(widest, Is.LessThan(NetProtocol.ReplicaTeleportDistance), $"A body was drawn sliding {widest:F2} between two steps across a teleport.");
 
             Assert.That(raised.Count, Is.EqualTo(2), "The host's two hits were raised on the guest a different number of times.");
-            Assert.That(raised[0].Render, Is.GreaterThanOrEqualTo(HitAt), "The hit was raised before the picture reached its step.");
-            Assert.That(raised[0].Render, Is.LessThan(HitAt + 2f), "The hit was raised well after the picture reached its step.");
+            Assert.That(raised[0].Render, Is.InRange(HitAt, HitAt + 2f), "The hit was not raised as the picture reached its step.");
             Assert.That(raised[0].Sparks, Is.EqualTo(1), "The hit was raised and no spark answered it.");
             Assert.That(raised[0].Hit.IsPartner, Is.True);
-            var attacker = raised[0].Hit.Attacker as CharacterActor;
-            var target = raised[0].Hit.Target as CharacterActor;
-            Assert.That(attacker != null && attacker.PlayerId.Value == 0, Is.True, "The hit's attacker is not the guest's Player 1.");
-            Assert.That(target != null && target.PlayerId.Value == 1, Is.True, "The hit's target is not the guest's Player 2.");
+            Assert.That(raised[0].Hit.Attacker, Is.EqualTo(_driver.Characters.Ordered[0]), "The hit's attacker is not the guest's Player 1.");
+            Assert.That(raised[0].Hit.Target, Is.EqualTo(_driver.Characters.Ordered[1]), "The hit's target is not the guest's Player 2.");
+
+            Assert.That(PickupIds(), Is.EqualTo(new[] { KeptDrop }),
+                "Snapshots carry no drops: one the host never removed stays, and one it said had gone does not.");
         }
 
         /// <summary>The same recorded cast, with the guest's Player 1 wearing each element in turn: the guest draws
         /// that element's signature, filled out by the damage the host's cast carried, from where the host released it out
-        /// to the reach it carried. Fire's later looks come with the weapon the host last said its player wears: look 2 with
-        /// the first copy of their gear, look 5 when they change it in play.</summary>
+        /// to the reach it carried. Fire5 is in the look of the weapon the host last said its player wears: look 2 with the
+        /// first copy of their gear, then look 5 when they change it in play.</summary>
         [UnityTest]
-        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Fire2", "Fire5", "Earth", "Air", "Ice")] string look)
+        public IEnumerator The_guest_draws_a_signature_where_the_host_cast_it([Values("Fire", "Fire5", "Earth", "Air", "Ice")] string look)
         {
-            string element = look.TrimEnd('2', '5');
-            for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count == 0; guard++)
-            {
-                yield return null;
-            }
-
+            string element = look.TrimEnd('5');
             CharacterActor caster = _driver.Characters.Ordered[0];
             Assert.That(caster.PlayerId.Value, Is.EqualTo(0), "The guest's first player is not Player 1.");
-            Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), $"The guest drew the cast before Player 1 could wear {element}.");
+            Assert.That(_replica.RenderFrame, Is.LessThan(CastAt), $"The guest drew the cast before Player 1 could wear {element}.");
             CharacterDefinition worn = OnlineHostSmokeTests.Wear(caster, element);
             try
             {
-                int[] looks = look == "Fire2" ? new[] { 2 } : look == "Fire5" ? new[] { 2, 5 } : new int[0];
+                int[] looks = look == "Fire5" ? new[] { 2, 5 } : new int[0];
                 foreach (int next in looks)
                 {
                     _playback.Deliver(PartnerWearing(KnifeFor(caster, next)));
                     yield return UntilFrames(() => FxOf(caster).LookOf(caster.WeaponRank) == next, $"the partner's new knife never brought look {next}");
                 }
 
-                Assert.That(_guest.RenderFrame, Is.LessThan(CastAt), "The guest drew the cast before the partner's knife came.");
+                Assert.That(_replica.RenderFrame, Is.LessThan(CastAt), "The guest drew the cast before the partner's knife came.");
                 BattleBomb.Presentation.Effects.SignatureFx fx = FxOf(caster);
                 var balls = Object.FindAnyObjectByType<BattleBomb.Presentation.Enemies.ProjectileVisuals>();
                 bool ball = false;
@@ -199,7 +179,7 @@ namespace BattleBomb.Tests.PlayMode
                 float furthest = float.MinValue;
                 int most = 0;
                 int marks = 0;
-                for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_guest); guard++)
+                for (int guard = 0; guard < 6000 && !_playback.DrawnBy(_replica); guard++)
                 {
                     yield return null;
                     ball |= System.Array.Exists(balls.GetComponentsInChildren<MeshRenderer>(), each => each.name.StartsWith("Bolt"));
@@ -246,11 +226,6 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator On_a_guest_the_dev_element_switch_does_nothing()
         {
 #if UNITY_EDITOR
-            for (int guard = 0; guard < 6000 && _driver.Characters.Ordered.Count < 2; guard++)
-            {
-                yield return null;
-            }
-
             Assert.That(_driver.IsReplica, Is.True, "This machine is not a guest.");
             IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
             Assert.That(players.Count, Is.EqualTo(2), "The guest never drew both players.");
@@ -260,6 +235,7 @@ namespace BattleBomb.Tests.PlayMode
             UnityEditor.EditorApplication.ExecuteMenuItem("BattleBomb/Dev/Element/Player 2/Earth");
             Assert.That(players[0].Element, Is.EqualTo(one), "The dev switch changed the guest's picture of Player 1.");
             Assert.That(players[1].Element, Is.EqualTo(two), "The dev switch changed the guest's own player.");
+            yield break;
 #else
             Assert.Ignore("The dev element switch is an editor menu.");
             yield break;
@@ -267,43 +243,8 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_teleport_is_drawn_as_one_never_as_a_slide()
-        {
-            CharacterActor one = _driver.Characters.Ordered[0];
-            float widest = 0f;
-            float widestEnemy = 0f;
-            void Sample(int frame)
-            {
-                widest = Mathf.Max(widest, Vector3.Distance(one.PreviousPosition, one.Position));
-                foreach (SimTarget target in _driver.Targets.Ordered)
-                {
-                    widestEnemy = Mathf.Max(widestEnemy, Vector3.Distance(target.PreviousPosition, target.Position));
-                }
-            }
-
-            _driver.Stepped += Sample;
-            try
-            {
-                yield return PlayToTheEnd(_playback, _guest, Start + Length);
-            }
-            finally
-            {
-                _driver.Stepped -= Sample;
-            }
-
-            Assert.That(one.Position.x, Is.GreaterThan(PlayerX(0, TeleportAt) - 1f), "Player 1 never reached the far side of the teleport.");
-            Assert.That(widest, Is.LessThan(NetProtocol.ReplicaTeleportDistance),
-                $"Player 1 was drawn sliding {widest:F2} between two steps across a teleport.");
-            Assert.That(EnemyOnTheGuest(), Is.True, "The enemy that teleports never appeared.");
-            Assert.That(widestEnemy, Is.LessThan(NetProtocol.ReplicaTeleportDistance),
-                $"The enemy was drawn sliding {widestEnemy:F2} between two steps across a teleport.");
-        }
-
-        [UnityTest]
         public IEnumerator A_guest_who_leaves_mid_match_writes_no_save()
         {
-            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
-
             GameSession.Find().Net.Leave();
             yield return null;
 
@@ -337,8 +278,6 @@ namespace BattleBomb.Tests.PlayMode
 
             DisableDevices();
             ScriptedCommandSource source = Drive(_driver.Characters.Ordered[GuestOwnPlayerId]);
-
-            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
 
             // Stepped fires after SettingsMenu has ticked (it subscribed first, in its own OnEnable),
             // so sampling here catches the menu's state and this step's own raw buttons exactly —
@@ -384,20 +323,9 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             var sent = new Dictionary<int, WireCommand>();
-            var batch = new List<WireCommand>();
-            foreach (byte[] message in _playback.Sent)
+            foreach (WireCommand command in Commands(_playback.Sent))
             {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() != NetMessageKind.Commands)
-                {
-                    continue;
-                }
-
-                CommandCodec.Read(reader, batch);
-                foreach (WireCommand command in batch)
-                {
-                    sent[command.Frame] = command;
-                }
+                sent[command.Frame] = command;
             }
 
             var frames = new List<int>(sent.Keys);
@@ -457,7 +385,6 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_guests_action_waits_for_its_own_answer_and_a_close_lets_it_go()
         {
-            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
             IPlayerRequests requests = _driver.RequestsFor(GuestOwnPlayerId);
             Assert.That(requests.Pending, Is.False);
 
@@ -469,16 +396,16 @@ namespace BattleBomb.Tests.PlayMode
                 heard = outcome;
             });
             Assert.That(requests.Pending, Is.True, "An action sent to the host is not waiting for its answer.");
-            Assert.That(SentRequests().Count, Is.EqualTo(1));
-            int first = SentRequests()[0].Sequence;
+            Assert.That(Requests(_playback.Sent).Count, Is.EqualTo(1));
+            int first = Requests(_playback.Sent)[0].Sequence;
 
             RequestOutcome busy = default;
             requests.Send(PlayerRequest.Equip(0), outcome => busy = outcome);
             Assert.That(busy.Refusal, Is.EqualTo(RequestRefusal.Busy), "A second action was not turned away while the first was on the wire.");
-            Assert.That(SentRequests().Count, Is.EqualTo(1), "A second action went out while the first was on the wire.");
+            Assert.That(Requests(_playback.Sent).Count, Is.EqualTo(1), "A second action went out while the first was on the wire.");
 
             requests.Send(PlayerRequest.SetAutoSell(true), null);
-            Assert.That(SentRequests().Count, Is.EqualTo(2), "A setting nobody waits on was held up by the action on the wire.");
+            Assert.That(Requests(_playback.Sent).Count, Is.EqualTo(2), "A setting nobody waits on was held up by the action on the wire.");
             Assert.That(requests.Pending, Is.True);
 
             Answer(first + 100, RequestOutcome.Done(9));
@@ -486,15 +413,18 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(answered, Is.Zero, "An answer to another request was taken for this one.");
             Assert.That(requests.Pending, Is.True);
 
+            // The host's bag copy lands with its answer: a press later in that frame would act on a sack not yet drawn.
             Answer(first, RequestOutcome.Done(7));
-            yield return Steps(2);
+            yield return null;
+            Assert.That(requests.Pending, Is.True, "In the frame its answer landed, the screen was free to act on a sack not yet drawn.");
+            yield return null;
+            Assert.That(requests.Pending, Is.False, "The answer was drawn and the screen still waits.");
             Assert.That(answered, Is.EqualTo(1), "The answer was not heard exactly once.");
             Assert.That(heard.A, Is.EqualTo(7));
-            Assert.That(requests.Pending, Is.False, "The answer came and the screen still waits.");
 
             requests.Send(PlayerRequest.Sell(0), outcome => answered++);
             Assert.That(requests.Pending, Is.True);
-            int second = SentRequests()[SentRequests().Count - 1].Sequence;
+            int second = Requests(_playback.Sent)[^1].Sequence;
             requests.Send(PlayerRequest.CloseScreen(), null);
             Assert.That(requests.Pending, Is.False, "A closed screen still waits for an answer that may never come.");
 
@@ -503,59 +433,11 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(answered, Is.EqualTo(1), "An answer reached a screen that had closed.");
         }
 
-        [UnityTest]
-        public IEnumerator An_answer_holds_the_screen_through_the_frame_it_lands_in()
-        {
-            // The host's bag copy and its answer arrive together at the top of a frame; a press later in that
-            // frame would act on a sack the player has not yet seen drawn.
-            yield return UntilFrames(() => _guest.RenderFrame >= Start, "The guest never started drawing.");
-            IPlayerRequests requests = _driver.RequestsFor(GuestOwnPlayerId);
-            requests.Send(PlayerRequest.Sell(0), _ => { });
-            int sequence = SentRequests()[SentRequests().Count - 1].Sequence;
-
-            Answer(sequence, RequestOutcome.Done(5));
-            yield return null;
-            Assert.That(requests.Pending, Is.True, "In the frame its answer landed, the screen was free to act on a sack not yet drawn.");
-
-            yield return null;
-            Assert.That(requests.Pending, Is.False, "The screen still waits a frame after the answer was drawn.");
-        }
-
-        /// <summary>Every menu action the guest sent, in order.</summary>
-        private List<PlayerRequest> SentRequests()
-        {
-            var requests = new List<PlayerRequest>();
-            foreach (byte[] message in _playback.Sent)
-            {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() == NetMessageKind.Request)
-                {
-                    requests.Add(RequestCodec.ReadRequest(reader));
-                }
-            }
-
-            return requests;
-        }
-
         /// <summary>The host's answer to one of the guest's actions, delivered now.</summary>
         private void Answer(int sequence, in RequestOutcome outcome)
         {
-            var writer = new NetWriter();
-            RequestCodec.WriteResult(writer, sequence, outcome);
-            _playback.Deliver(writer.ToArray());
-        }
-
-        private static bool EnemyOnTheGuest()
-        {
-            foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsInactive.Exclude))
-            {
-                if (enemy.NetId == EnemyNetId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            RequestOutcome answer = outcome;
+            _playback.Deliver(Message(writer => RequestCodec.WriteResult(writer, sequence, answer)));
         }
 
         private static float PlayerX(int playerId, float frame) =>
@@ -577,12 +459,10 @@ namespace BattleBomb.Tests.PlayMode
         private static List<(int Frame, byte[] Payload)> Recording()
         {
             var recording = new List<(int Frame, byte[] Payload)>();
-            var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1));
-            recording.Add((Start - LoadMargin, writer.ToArray()));
+            recording.Add((Start - LoadMargin, Message(writer => HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1)))));
 
             ItemInstance knife = ItemWire.StandIn(7);
-            recording.Add((Start - LoadMargin, Events(writer,
+            recording.Add((Start - LoadMargin, Events(
                 ReplicatedEvent.OfDrop(new DropRecord(KeptDrop, new Vector3(-1f, 0.35f, 1f), knife)).At(Start - LoadMargin),
                 ReplicatedEvent.OfDrop(new DropRecord(RemovedDrop, new Vector3(1f, 0.35f, 1f), knife)).At(Start - LoadMargin))));
 
@@ -590,24 +470,24 @@ namespace BattleBomb.Tests.PlayMode
             {
                 if (frame == RemovedAt)
                 {
-                    recording.Add((frame, Events(writer, ReplicatedEvent.OfDropRemoved(RemovedDrop).At(frame))));
+                    recording.Add((frame, Events( ReplicatedEvent.OfDropRemoved(RemovedDrop).At(frame))));
                 }
 
                 if (frame == HitAt)
                 {
-                    recording.Add((frame, Events(writer, ReplicatedEvent.OfHit(new HitRecord(
+                    recording.Add((frame, Events( ReplicatedEvent.OfHit(new HitRecord(
                         EntityRef.Player(0), EntityRef.Player(1), 0f, Vector3.zero, true, false, false)).At(frame))));
                 }
 
                 if (frame == BoltHitAt)
                 {
-                    recording.Add((frame, Events(writer, ReplicatedEvent.OfHit(new HitRecord(
+                    recording.Add((frame, Events( ReplicatedEvent.OfHit(new HitRecord(
                         EntityRef.Player(0), EntityRef.Enemy(EnemyNetId), 10f, BoltHitPosition, false, false, false, 2)).At(frame))));
                 }
 
                 var world = new WorldSnapshot { HostFrame = frame, AckGuestFrame = -1 };
-                world.Players.Add(Player(0, PlayerX(0, frame), Casting(frame)));
-                world.Players.Add(Player(1, PlayerX(1, frame)));
+                world.Players.Add(AtRest(0, PlayerX(0, frame), Casting(frame)));
+                world.Players.Add(AtRest(1, PlayerX(1, frame)));
                 if (frame >= BoltAt && frame < BoltHitAt)
                 {
                     world.Projectiles.Add(new ProjectileState(
@@ -618,20 +498,11 @@ namespace BattleBomb.Tests.PlayMode
                     EnemyNetId, 0, 0, false, 0, ElementId.None, MotorState.AtRest(new Vector3(EnemyX(frame), 0f, 2f)), EnemyState.Fresh,
                     Health.FromValues(30f, 30f), -1, 0, null));
 
-                writer.Reset();
-                SnapshotCodec.Write(writer, world);
-                recording.Add((frame, writer.ToArray()));
+                recording.Add((frame, Message(writer => SnapshotCodec.Write(writer, world))));
             }
 
             return recording;
         }
-
-        private static PlayerSnapshot Player(int playerId, float x) => Player(playerId, x, CombatState.Ready);
-
-        private static PlayerSnapshot Player(int playerId, float x, CombatState combat) => new PlayerSnapshot(
-            playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), combat,
-            new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
-            ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
 
         /// <summary>Player 1's combat at a host step: wound up from <see cref="CastAt"/>, released, recovering.</summary>
         private static CombatState Casting(int frame)
@@ -649,13 +520,6 @@ namespace BattleBomb.Tests.PlayMode
             int steps = phase == AttackPhase.Startup ? into : phase == AttackPhase.Active ? into - released : into - recovered;
             return new CombatState(phase, steps, 0, 0, CommandButtons.None, 0, 0, 0, FireLine,
                 MagicCastKind.None, MagicCastKind.Splash);
-        }
-
-        private static byte[] Events(NetWriter writer, params ReplicatedEvent[] events)
-        {
-            writer.Reset();
-            EventCodec.Write(writer, events);
-            return writer.ToArray();
         }
     }
 }

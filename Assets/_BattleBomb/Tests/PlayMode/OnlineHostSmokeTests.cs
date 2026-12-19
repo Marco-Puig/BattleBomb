@@ -53,120 +53,33 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator The_guest_is_told_which_run_to_load()
+        public IEnumerator The_launch_names_the_run_and_seats_the_guest_on_the_wire()
         {
             Assert.That(_guest.Launch.HasValue, Is.True, "The host never sent the guest a Launch.");
             Assert.That(_guest.Launch.Value.ChapterId, Is.EqualTo("fixture"));
             Assert.That(_guest.Launch.Value.GuestPlayerId, Is.EqualTo(1));
             Assert.That(_guest.Launch.Value.RosterPicks[1], Is.GreaterThanOrEqualTo(0),
                 "The guest's seat went out with no hero in it.");
-            yield break;
-        }
-
-        [UnityTest]
-        public IEnumerator The_second_seat_answers_to_the_wire_not_to_a_device()
-        {
-            Assert.That(_driver.Players.TryGet(PlayerId.Two, out IPlayerCommandSource source), Is.True,
-                "Nothing is registered for Player 2.");
-            Assert.That(source, Is.InstanceOf<RemoteCommandSource>(),
-                "Player 2 is still a local device — the host's own pad would drive the guest's body.");
             Assert.That(_guestBody.PlayerId, Is.EqualTo(PlayerId.Two));
-            yield break;
-        }
-
-        [UnityTest]
-        public IEnumerator The_guests_stick_moves_player_two_and_nobody_else()
-        {
-            Vector3 hostStart = _host.Position;
-            Vector3 guestStart = _guestBody.Position;
-
-            _guest.Move = Vector2.right;
-            yield return Steps(60);
-            _guest.Move = Vector2.zero;
-            yield return Steps(10);
-
-            Assert.That(_guestBody.Position.x, Is.GreaterThan(guestStart.x + 0.5f),
-                "A second of the guest's stick moved Player 2 nowhere.");
-            Assert.That(Vector3.Distance(_host.Position, hostStart), Is.LessThan(0.5f),
-                "The guest's stick moved the host.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_guests_jump_is_one_jump()
-        {
-            _guest.Held = CommandButtons.Jump;
-            yield return Steps(4);
-            _guest.Held = CommandButtons.None;
-
-            bool leftTheGround = false;
-            for (int i = 0; i < 60 && !leftTheGround; i++)
-            {
-                yield return Steps(1);
-                leftTheGround |= !_guestBody.IsGrounded;
-            }
-
-            Assert.That(leftTheGround, Is.True, "The guest pressed Jump and Player 2 never left the ground.");
-            yield return Until(() => _guestBody.IsGrounded, "Player 2 never landed");
-        }
-
-        [UnityTest]
-        public IEnumerator The_guests_start_and_confirm_never_reach_the_hosts_menus()
-        {
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
-            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
-
-            _guest.Held = CommandButtons.Pause | CommandButtons.Confirm;
-            yield return Steps(4);
-            _guest.Held = CommandButtons.None;
-            yield return Steps(4);
-
-            Assert.That(settings.IsOpen, Is.False, "The guest's Start opened the host's settings.");
-            Assert.That(_driver.MenuPauseHeld, Is.False, "The guest's Start opened a menu on the host.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_guest_who_leaves_stops_driving_their_body()
-        {
-            _guest.Move = Vector2.left;
-            yield return Steps(20);
-            _guest.Leave();
-            yield return Steps(40);
-
-            Vector3 settled = _guestBody.Position;
-            yield return Steps(30);
-            Assert.That(Vector3.Distance(_guestBody.Position, settled), Is.LessThan(0.05f),
-                "Player 2 kept running on the last stick heard after the guest left.");
-            Assert.That(_guestBody.gameObject.activeSelf, Is.False, "The guest's body stayed in the world after they left (D61).");
-        }
-
-        [UnityTest]
-        public IEnumerator A_guest_who_leaves_is_let_go_at_once_not_after_the_silence_cap()
-        {
-            _guest.Move = Vector2.left;
-            yield return Steps(20);
-            _guest.Leave();
-            yield return Steps(5);
-
-            Assert.That(_driver.CommandFor(PlayerId.Two.Value).Move, Is.EqualTo(Vector2.zero),
-                "Player 2 ran on after the guest said goodbye — only the silence cap would have stopped them.");
-        }
-
-        [UnityTest]
-        public IEnumerator The_stand_in_hero_never_enters_the_session_that_outlives_the_match()
-        {
             Assert.That(_guestBody.gameObject.activeSelf, Is.True);
+            Assert.That(_driver.Players.TryGet(PlayerId.Two, out IPlayerCommandSource source) && source is RemoteCommandSource, Is.True,
+                "Player 2 is still a local device — the host's own pad would drive the guest's body.");
             Assert.That(GameSession.Find().Characters[1], Is.Null,
                 "The guest's stand-in was written into the session; the front door would seat it as a local Player 2.");
             yield break;
         }
 
         [UnityTest]
-        public IEnumerator Snapshots_carry_both_players_as_the_host_sees_them()
+        public IEnumerator The_guests_stick_moves_player_two_alone_until_the_guest_leaves()
         {
+            Vector3 hostStart = _host.Position;
+            Vector3 guestStart = _guestBody.Position;
             _guest.Move = Vector2.right;
-            yield return Steps(40);
+            yield return Steps(60);
             _guest.Move = Vector2.zero;
-            yield return Steps(6);
+            yield return Steps(10);
+            Assert.That(_guestBody.Position.x, Is.GreaterThan(guestStart.x + 0.5f), "A second of the guest's stick moved Player 2 nowhere.");
+            Assert.That(Vector3.Distance(_host.Position, hostStart), Is.LessThan(0.5f), "The guest's stick moved the host.");
 
             WorldSnapshot latest = LatestSnapshot();
             Assert.That(latest, Is.Not.Null, "No snapshot reached the guest.");
@@ -176,6 +89,44 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(Mathf.Abs(two.Motor.Position.x - _guestBody.Position.x), Is.LessThan(0.5f),
                 "The snapshot's Player 2 is not where the host has them.");
             Assert.That(latest.AckGuestFrame, Is.GreaterThan(0), "The host never acknowledged a guest command.");
+
+            _guest.Move = Vector2.left;
+            yield return Steps(20);
+            Assert.That(_driver.CommandFor(PlayerId.Two.Value).Move, Is.Not.EqualTo(Vector2.zero), "The stick was never down, so leaving proves nothing.");
+            _guest.Leave();
+            yield return Steps(5);
+            Assert.That(_driver.CommandFor(PlayerId.Two.Value).Move, Is.EqualTo(Vector2.zero),
+                "Player 2 ran on after the guest said goodbye — only the silence cap would have stopped them.");
+            yield return Steps(35);
+            Assert.That(_guestBody.gameObject.activeSelf, Is.False, "The guest's body stayed in the world after they left (D61).");
+        }
+
+        [UnityTest]
+        public IEnumerator A_guests_buttons_reach_their_body_and_never_the_hosts_menus()
+        {
+            int jumps = 0;
+            bool grounded = true;
+            _driver.Stepped += frame =>
+            {
+                jumps += grounded && !_guestBody.IsGrounded ? 1 : 0;
+                grounded = _guestBody.IsGrounded;
+            };
+            _guest.Held = CommandButtons.Jump;
+            yield return Steps(4);
+            _guest.Held = CommandButtons.None;
+            yield return Until(() => jumps > 0, "The guest pressed Jump and Player 2 never left the ground");
+            yield return Until(() => _guestBody.IsGrounded, "Player 2 never landed");
+            yield return Steps(20);
+            Assert.That(jumps, Is.EqualTo(1), "One press of the guest's Jump was more than one jump.");
+
+            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
+            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
+            _guest.Held = CommandButtons.Pause | CommandButtons.Confirm;
+            yield return Steps(4);
+            _guest.Held = CommandButtons.None;
+            yield return Steps(4);
+            Assert.That(settings.IsOpen, Is.False, "The guest's Start opened the host's settings.");
+            Assert.That(_driver.MenuPauseHeld, Is.False, "The guest's Start opened a menu on the host.");
         }
 
         [UnityTest]
@@ -193,83 +144,48 @@ namespace BattleBomb.Tests.PlayMode
             _hostInput.Release();
             yield return Steps(40);
 
-            bool found = false;
-            foreach (ReplicatedEvent e in AllEvents())
-            {
-                found |= e.Kind == ReplicatedEventKind.Hit && e.Hit.IsPartner
-                    && e.Hit.Attacker.Equals(EntityRef.Player(0)) && e.Hit.Target.Equals(EntityRef.Player(1));
-            }
-
-            Assert.That(found, Is.True, "The host's swing shoved Player 2 and the guest never heard about it.");
+            Assert.That(AllEvents().Any(e => e.Kind == ReplicatedEventKind.Hit && e.Hit.IsPartner
+                && e.Hit.Attacker.Equals(EntityRef.Player(0)) && e.Hit.Target.Equals(EntityRef.Player(1))), Is.True,
+                "The host's swing shoved Player 2 and the guest never heard about it.");
         }
 
+        /// <summary>A drop crosses with its item and the step it appeared in, and the guest is told when it goes: grabbed,
+        /// swept away, or cleared by a wipe.</summary>
         [UnityTest]
-        public IEnumerator A_drop_reaches_the_guest_with_its_item()
+        public IEnumerator The_guest_is_told_of_a_drop_and_of_every_way_one_goes()
         {
-            ItemInstance knife = _driver.RollDebugItem(KnifeDefinitionId, 1f);
+            int Drop(float x)
+            {
+                _driver.SpawnDebugDrop(_host.Position + new Vector3(x, 0f, 0f), _driver.RollDebugItem(KnifeDefinitionId, 1f));
+                return _driver.Pickups[_driver.Pickups.Count - 1].NetId;
+            }
+
             int spawnedAt = _driver.Frame;
-            _driver.SpawnDebugDrop(_host.Position + new Vector3(3f, 0f, 0f), knife);
-            yield return Steps(6);
-
-            ReplicatedEvent drop = default;
-            foreach (ReplicatedEvent e in AllEvents())
-            {
-                if (e.Kind == ReplicatedEventKind.DropSpawned)
-                {
-                    drop = e;
-                }
-            }
-
-            Assert.That(drop.Kind, Is.EqualTo(ReplicatedEventKind.DropSpawned), "The drop never reached the guest.");
-            Assert.That(drop.Drop.Item.DefinitionId, Is.EqualTo(KnifeDefinitionId));
-            Assert.That(drop.Drop.NetId, Is.GreaterThan(0));
-            Assert.That(drop.HostFrame, Is.EqualTo(spawnedAt),
-                "The drop crossed without the step it appeared in; the guest would place it against the wrong snapshot.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_grabbed_drop_reaches_the_guest_as_gone()
-        {
-            ItemInstance knife = _driver.RollDebugItem(KnifeDefinitionId, 1f);
-            _driver.SpawnDebugDrop(_host.Position, knife);
-            int netId = _driver.Pickups[_driver.Pickups.Count - 1].NetId;
+            int grabbed = Drop(0f);
+            int swept = Drop(5f);
+            DropPickup sweptDrop = _driver.Pickups[_driver.Pickups.Count - 1];
+            int wiped = Drop(8f);
             yield return Steps(40);
+            ReplicatedEvent told = AllEvents().Find(e => e.Kind == ReplicatedEventKind.DropSpawned && e.Drop.NetId == swept);
+            Assert.That(told.Kind, Is.EqualTo(ReplicatedEventKind.DropSpawned), "The drop never reached the guest.");
+            Assert.That(told.Drop.Item.DefinitionId, Is.EqualTo(KnifeDefinitionId));
+            Assert.That(told.HostFrame, Is.EqualTo(spawnedAt),
+                "The drop crossed without the step it appeared in; the guest would place it against the wrong snapshot.");
+            Assert.That(RemovedDropIds(), Is.Empty, "A drop still lying there was announced as gone.");
 
-            _hostInput.Set(Vector2.zero, CommandButtons.Light);
-            yield return Steps(3);
-            _hostInput.Release();
+            yield return Tap(_hostInput, Vector2.zero, CommandButtons.Light);
             yield return Steps(10);
+            Assert.That(PickupIds(), Has.No.Member(grabbed), "The host never grabbed the drop at its feet.");
+            Assert.That(RemovedDropIds(), Is.EqualTo(new[] { grabbed }), "The drop was grabbed and the guest was never told it had gone.");
 
-            Assert.That(PickupIds(), Has.No.Member(netId), "The host never grabbed the drop at its feet.");
-            Assert.That(RemovedDropIds(), Does.Contain(netId), "The drop was grabbed and the guest was never told it had gone.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_drop_swept_away_reaches_the_guest_as_gone()
-        {
-            ItemInstance knife = _driver.RollDebugItem(KnifeDefinitionId, 1f);
-            _driver.SpawnDebugDrop(_host.Position + new Vector3(5f, 0f, 0f), knife);
-            DropPickup drop = _driver.Pickups[_driver.Pickups.Count - 1];
-            int netId = drop.NetId;
-            Object.Destroy(drop.gameObject);
+            Object.Destroy(sweptDrop.gameObject);
             yield return Steps(6);
-
-            Assert.That(RemovedDropIds(), Does.Contain(netId), "A drop left the host's world and the guest was never told.");
-        }
-
-        [UnityTest]
-        public IEnumerator A_wipe_announces_every_drop_it_clears_as_gone()
-        {
-            ItemInstance knife = _driver.RollDebugItem(KnifeDefinitionId, 1f);
-            _driver.SpawnDebugDrop(_host.Position + new Vector3(5f, 0f, 0f), knife);
-            int netId = _driver.Pickups[_driver.Pickups.Count - 1].NetId;
-            yield return Steps(2);
+            Assert.That(RemovedDropIds(), Is.EqualTo(new[] { grabbed, swept }), "A drop left the host's world and the guest was never told.");
 
             _driver.DebugDownPlayers();
             yield return Steps(140);
-
-            Assert.That(PickupIds(), Has.No.Member(netId), "The wipe never cleared the drop.");
-            Assert.That(RemovedDropIds(), Does.Contain(netId), "A wipe cleared a drop and the guest was never told.");
+            Assert.That(PickupIds(), Has.No.Member(wiped), "The wipe never cleared the drop.");
+            Assert.That(RemovedDropIds(), Does.Contain(wiped), "A wipe cleared a drop and the guest was never told.");
         }
 
         /// <summary>A beaten large is two mediums from that step on, and each of those two smalls. It is paid for once, at
@@ -378,17 +294,10 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator The_airlock_waits_for_the_guest_to_have_the_next_stage()
         {
             _guest.AutoReady = false;
-            StageExitMarker exit = Object.FindObjectsByType<StageExitMarker>(FindObjectsInactive.Include)[0];
-            foreach (StageExitMarker candidate in Object.FindObjectsByType<StageExitMarker>(FindObjectsInactive.Include))
-            {
-                if (candidate.gameObject.scene == _runner.StageScene)
-                {
-                    exit = candidate;
-                }
-            }
+            StageExitMarker exit = Object.FindObjectsByType<StageExitMarker>(FindObjectsInactive.Include).First(each => each.gameObject.scene == _runner.StageScene);
 
-            yield return PushBothRight(() => _guest.LoadRequests.Contains(1) && _host.Position.x >= exit.X - 0.05f
-                && _guestBody.Position.x >= exit.X - 0.05f, 4000, "both players to stage one's exit");
+            yield return PushRight(() => _guest.LoadRequests.Contains(1) && _host.Position.x >= exit.X - 0.05f
+                && _guestBody.Position.x >= exit.X - 0.05f, "stage one's exit with both players", move => _guest.Move = move);
 
             // The host's own copy of the next stage must be in, or the wait below would prove nothing.
             yield return UntilFrames(() => SceneLoaded("FixtureStage2"), "the host never streamed the next stage");
@@ -398,82 +307,47 @@ namespace BattleBomb.Tests.PlayMode
                 "The guest was not told to put the next stage where the host's exit line is.");
 
             // At the line with the guest not ready: the clamp must not reach past it, and no hand-over.
-            yield return PushBothRight(() => false, 240, null);
+            yield return PushRight(() => false, null, move => _guest.Move = move, 240);
             Assert.That(_runner.StageIndex, Is.Zero, "The host walked through the airlock before the guest had the stage behind it.");
             Assert.That(_host.Position.x, Is.LessThanOrEqualTo(exit.X + 0.01f),
                 "The clamp opened into a stage the guest had not loaded.");
 
             _guest.Ready(1);
-            yield return PushBothRight(() => _runner.StageIndex == 1, 1200, "the hand-over once the guest was ready");
+            yield return PushRight(() => _runner.StageIndex == 1, "the hand-over once the guest was ready", move => _guest.Move = move);
 
             // The hand-over was sent this frame; the headless guest reads its inbox in its own Update,
             // which may already have run.
             yield return Steps(2);
-            bool handedOver = false;
-            foreach (byte[] message in _guest.Received)
-            {
-                var reader = new NetReader(message);
-                handedOver |= (NetMessageKind)reader.ReadByte() == NetMessageKind.HandOver && StageCodec.ReadStage(reader) == 1;
-            }
-
-            Assert.That(handedOver, Is.True, "The guest was never told the stage was handed over.");
+            Assert.That(Read(_guest.Received, NetMessageKind.HandOver, StageCodec.ReadStage), Is.EqualTo(new[] { 1 }), "The guest was never told the stage was handed over.");
         }
 
         [UnityTest]
-        public IEnumerator Every_dummy_names_the_stage_it_was_placed_in()
+        public IEnumerator Every_dummy_stands_where_its_room_put_it_and_names_its_stage()
         {
             yield return Steps(4);
-            int dummies = 0;
-            foreach (TrainingDummy dummy in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
-            {
-                if (dummy.PropIndex >= 0)
-                {
-                    dummies++;
-                    Assert.That(dummy.StageIndex, Is.EqualTo(_runner.StageIndex), "A dummy does not carry the stage it stands in.");
-                }
-            }
-
-            Assert.That(dummies, Is.GreaterThan(0), "The launch stage has no dummy to check.");
-            WorldSnapshot latest = LatestSnapshot();
-            Assert.That(latest.Dummies.Count, Is.EqualTo(dummies));
-            foreach (DummySnapshot dummy in latest.Dummies)
-            {
-                Assert.That(dummy.StageIndex, Is.EqualTo(_runner.StageIndex), "A snapshot named a dummy with a stage it does not stand in.");
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator Every_placed_dummy_stands_where_its_room_put_it()
-        {
-            yield return Steps(4);
-            var homes = new List<float>();
-            foreach (CheckpointRoomMarker room in Object.FindObjectsByType<CheckpointRoomMarker>(FindObjectsInactive.Exclude))
-            {
-                homes.Add(room.DummyPosition.x);
-            }
-
+            float[] homes = Object.FindObjectsByType<CheckpointRoomMarker>().Select(room => room.DummyPosition.x).ToArray();
             var standing = new List<float>();
-            foreach (TrainingDummy dummy in Object.FindObjectsByType<TrainingDummy>(FindObjectsInactive.Exclude))
+            foreach (TrainingDummy dummy in Object.FindObjectsByType<TrainingDummy>().Where(dummy => dummy.PropIndex >= 0))
             {
-                if (dummy.PropIndex < 0)
-                {
-                    continue;
-                }
-
                 float x = dummy.Position.x;
-                Assert.That(homes.Exists(home => Mathf.Abs(home - x) < 0.05f), Is.True,
-                    $"A dummy stands at x {x:0.00}, where no room put one.");
-                Assert.That(standing.Exists(other => Mathf.Abs(other - x) < 0.05f), Is.False,
-                    $"Two dummies stand on the same spot, x {x:0.00}.");
+                Assert.That(dummy.StageIndex, Is.EqualTo(_runner.StageIndex), "A dummy does not carry the stage it stands in.");
+                Assert.That(homes.Any(home => Mathf.Abs(home - x) < 0.05f), Is.True, $"A dummy stands at x {x:0.00}, where no room put one.");
+                Assert.That(standing.Exists(other => Mathf.Abs(other - x) < 0.05f), Is.False, $"Two dummies stand on the same spot, x {x:0.00}.");
                 standing.Add(x);
             }
 
             Assert.That(standing.Count, Is.GreaterThan(1), "The launch stage needs two dummies for this check.");
+            Assert.That(LatestSnapshot().Dummies.Select(dummy => dummy.StageIndex), Is.EqualTo(standing.Select(_ => _runner.StageIndex)),
+                "A snapshot left a dummy out, or named one with a stage it does not stand in.");
         }
 
+        /// <summary>Both knights are drawn facing their way, with the head smaller than its drawing against the torso and
+        /// still hung from the neck.</summary>
         [UnityTest]
-        public IEnumerator Every_player_is_drawn_by_a_puppet_that_faces_their_way()
+        public IEnumerator Every_player_is_drawn_by_a_puppet_that_faces_their_way_with_its_head_on_its_shoulders()
         {
+            const float DrawnHeadOverTorso = 1280f / 576f;
+            var headPivot = new Vector3(0.534f - 0.5f, 0.142f - 0.5f, 0f);
             yield return Steps(4);
             yield return Walk(_host, move => _hostInput.Set(move, CommandButtons.None),
                 _host.Position + Vector3.left * 1.5f, 0.3f, "their mark");
@@ -496,40 +370,14 @@ namespace BattleBomb.Tests.PlayMode
                     Assert.That(Vector3.Dot(card.transform.forward, view), Is.GreaterThan(0f),
                         $"Player {id}'s {card.name} is turned away from the camera.");
                 }
-            }
-        }
 
-        /// <summary>
-        /// The knight's head is drawn smaller than its
-        /// drawing, against the torso, and shrunk about the neck it hangs from, so it still sits on the shoulders.
-        /// Drawn only: the body the simulation hits is not touched.
-        /// </summary>
-        [UnityTest]
-        public IEnumerator Every_knights_head_is_drawn_smaller_and_still_sits_on_the_shoulders()
-        {
-            const float DrawnHeadOverTorso = 1280f / 576f;
-            const float HeadPivotX = 0.534f;
-            const float HeadPivotY = 0.142f;
-            yield return Steps(4);
-            IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
-            Assert.That(players.Count, Is.EqualTo(2), "This check needs both players.");
-            foreach (CharacterActor player in players)
-            {
-                int id = player.PlayerId.Value;
-                var puppet = player.GetComponentInChildren<BattleBomb.Presentation.Characters.HeroPuppet>();
-                Assert.That(puppet, Is.Not.Null, $"Player {id} has no puppet.");
                 Transform head = puppet.transform.Find("Lean/Root/Neck/hero-head-neutral");
                 Transform torso = puppet.transform.Find("Lean/Root/hero-torso-default");
                 Assert.That(head, Is.Not.Null, $"Player {id}'s puppet has no head card on its neck.");
                 Assert.That(torso, Is.Not.Null, $"Player {id}'s puppet has no torso card.");
-
-                float headOverTorso = head.lossyScale.y / torso.lossyScale.y;
-                Assert.That(headOverTorso, Is.LessThan(DrawnHeadOverTorso * 0.9f),
-                    $"Player {id}'s head is drawn {headOverTorso / DrawnHeadOverTorso:P0} of its drawing's size against the body.");
-
-                Vector3 pivot = head.TransformPoint(new Vector3(HeadPivotX - 0.5f, HeadPivotY - 0.5f, 0f));
-                Vector3 neck = head.parent.position;
-                Assert.That(Vector2.Distance(new Vector2(pivot.x, pivot.y), new Vector2(neck.x, neck.y)), Is.LessThan(0.002f),
+                Assert.That(head.lossyScale.y / torso.lossyScale.y, Is.LessThan(DrawnHeadOverTorso * 0.9f),
+                    $"Player {id}'s head is drawn as large against the body as in its drawing.");
+                Assert.That(Vector2.Distance(head.TransformPoint(headPivot), head.parent.position), Is.LessThan(0.002f),
                     $"Player {id}'s head has slid off the neck it should sit on.");
             }
         }
@@ -1397,57 +1245,17 @@ namespace BattleBomb.Tests.PlayMode
             return part.GetComponent<ParticleSystem>();
         }
 
-        [UnityTest]
-        public IEnumerator A_remote_player_two_walks_the_fixture_chapter_to_its_end()
+        private List<ReplicatedEvent> AllEvents() => EventsIn(_guest.Received);
+
+        private int[] RemovedDropIds() =>
+            AllEvents().Where(e => e.Kind == ReplicatedEventKind.DropRemoved).Select(e => e.Drop.NetId).ToArray();
+
+        private WorldSnapshot LatestSnapshot() => Read(_guest.Received, NetMessageKind.Snapshot, reader =>
         {
-            yield return PushBothRight(() => _runner.StageIndex == 1, 5000, "stage two, through the airlock");
-            yield return PushBothRight(() => _runner.Phase == StagePhase.Complete, 5000, "the end of the chapter");
-
-            Assert.That(_guest.LoadRequests, Is.EqualTo(new[] { 0, 1 }),
-                "The guest was not asked to stream exactly the chapter's two stages.");
-            Assert.That(_guest.Received.Exists(m => new NetReader(m).ReadByte() == (byte)NetMessageKind.HandOver), Is.True,
-                "The guest was never told about the hand-over.");
-            Assert.That(_driver.Characters.Ordered.Count, Is.EqualTo(2), "Player 2 did not finish the chapter with the host.");
-        }
-
-        /// <summary>Both players push right — the host by script, the guest over the wire — until done,
-        /// or the step budget runs out (null <paramref name="what"/> means running out is the point).</summary>
-        private IEnumerator PushBothRight(System.Func<bool> done, int steps, string what)
-        {
-            _guest.Move = Vector2.right;
-            _hostInput.Set(Vector2.right, CommandButtons.None);
-            int deadline = _driver.Frame + steps;
-            for (int guard = 0; guard < FrameCeiling && _driver.Frame < deadline; guard++)
-            {
-                if (done())
-                {
-                    break;
-                }
-
-                yield return null;
-            }
-
-            _guest.Move = Vector2.zero;
-            _hostInput.Release();
-            if (what != null && !done())
-            {
-                Assert.Fail($"Pushing right never reached {what} (host x={_host.Position.x:F2}, guest x={_guestBody.Position.x:F2}).");
-            }
-        }
-
-        private List<int> RemovedDropIds()
-        {
-            var ids = new List<int>();
-            foreach (ReplicatedEvent e in AllEvents())
-            {
-                if (e.Kind == ReplicatedEventKind.DropRemoved)
-                {
-                    ids.Add(e.Drop.NetId);
-                }
-            }
-
-            return ids;
-        }
+            var snapshot = new WorldSnapshot();
+            SnapshotCodec.Read(reader, snapshot);
+            return snapshot;
+        }).LastOrDefault();
 
         private static readonly PropertyInfo Paid = typeof(EnemyActor).GetProperty("IsPaid", Hidden);
 
@@ -1467,39 +1275,6 @@ namespace BattleBomb.Tests.PlayMode
             run.OnEnemiesSpawned(slimes);
             typeof(SimulationDriver).GetField("_noElementShare", Hidden).SetValue(_driver, 0f);
             return run;
-        }
-
-        private WorldSnapshot LatestSnapshot()
-        {
-            for (int i = _guest.Received.Count - 1; i >= 0; i--)
-            {
-                var reader = new NetReader(_guest.Received[i]);
-                if ((NetMessageKind)reader.ReadByte() == NetMessageKind.Snapshot)
-                {
-                    var snapshot = new WorldSnapshot();
-                    SnapshotCodec.Read(reader, snapshot);
-                    return snapshot;
-                }
-            }
-
-            return null;
-        }
-
-        private List<ReplicatedEvent> AllEvents()
-        {
-            var all = new List<ReplicatedEvent>();
-            var batch = new List<ReplicatedEvent>();
-            foreach (byte[] message in _guest.Received)
-            {
-                var reader = new NetReader(message);
-                if ((NetMessageKind)reader.ReadByte() == NetMessageKind.Events)
-                {
-                    EventCodec.Read(reader, _driver.ItemSpecs, batch);
-                    all.AddRange(batch);
-                }
-            }
-
-            return all;
         }
     }
 

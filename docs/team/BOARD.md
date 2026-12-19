@@ -9,7 +9,8 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | paused | **On wake,** in this order: finish the see-through body (uncommitted in `EnemyCard.cs` and `ChapterLoopSmokeTests.cs`; `A_stages_slimes_are_drawn_in_the_elements_they_rolled` fails on the large slime with the knight in front, cause unknown, full runs not done); small changes from Michael's answers (Earth slimes olive, the knights' heads lower, the swarm alien as stand-in); step 8c, the champion's health bar and his end; 8d, the road with the crowd in a ring and the alien's escape; his drawn body as a stand-in; the ticket booth; the five screens and four knights on the title | Michael's word to go on |
+| Builder | working, on trial | OpenCode running DeepSeek has this lane: job 1 in `.opencode/inbox.md`, the see-through body. **Then,** in this order: small changes from Michael's answers (Earth slimes olive, the knights' heads lower, the swarm alien as stand-in); step 8c, the champion's health bar and his end; 8d, the road with the crowd in a ring and the alien's escape; his drawn body as a stand-in; the ticket booth; the five screens and four knights on the title | Job 1's result |
+| Builder (Claude) | idle, ready to compact | — | Steps in if the trial fails |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | **On wake:** new looks for the big slime (as scenery) and the champion; the swarm alien cut as a stand-in; the title with four knights; the booth | Michael's word to go on; GPT steps 111–116 and 119–123 |
@@ -19,7 +20,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 ## The sim
 
-**Holder:** nobody, free for Michael · **Queue:** empty
+**Holder:** OpenCode, for job 1 · **Queue:** empty
 
 ## Quiet
 

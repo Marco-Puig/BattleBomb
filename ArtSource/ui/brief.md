@@ -217,7 +217,7 @@ is picked. Chapter 2 gets its own once its story exists.
 
 ```
 A picture for the chapter menu of a 2D side-scrolling action game: four small knights defending their
-village against slimes, in the middle of the fight.
+village against slimes, in the middle of a wild, cheerful scuffle.
 
 The place is the village in the first attached image, seen from the same side: the row of thatched cottages,
 the well, the green hills and the purple mountains behind them, and the wide sandy road in front. Leave out
@@ -228,14 +228,14 @@ one exactly: the same closed helmet with no face showing, the same armour, the s
 big-headed proportions. Each holds a plain steel sword like the one in the first image. From left to right:
 the light teal one with the scarf sprinting in, low and fast; the brown one with the square helmet planted
 firmly, sword raised high; the pale one with the fur collar in mid-swing; and in front the dark one with the
-orange cross and the cape, leaping at the enemy.
+orange cross and the cape, leaping at them.
 On the right half, seven slimes come bouncing at them: the slimes in the top row of the third attached
 image, only the grey ones, the red one and the blue one, some small and some twice as big. One of them has
-just been hit and tumbles through the air, squashed and dizzy.
+just been bounced high into the air and tumbles there, round-eyed and dizzy.
 
 Everything that matters is inside the middle half of the picture's height, because the game crops it to a
 wide strip: above it only hills and sky, below it only empty road. The knights are about 260 pixels tall.
-It is funny and full of energy, never grim: no blood, no fire, nothing broken.
+It is funny and full of energy, like a game in a playground.
 
 Style: the same as the first attached image. The knights and the slimes are clean vector cartoons with bold,
 smooth outlines in warm near-black (#1A1917), flat saturated colours and one hard-edged shadow tone each; the

@@ -250,7 +250,7 @@ def test_fire_frames_share_one_scale_and_one_ground_line(tmp_path):
     assert len(set(lefts[:6])) == 1 and [x - lefts[0] for x in lefts[6:]] == [20, 200]
 
 
-def test_floor_marks_come_out_in_the_three_greys_the_game_reads(tmp_path):
+def test_floor_marks_and_slime_parts_come_out_in_the_greys_the_game_reads(tmp_path):
     def mark(d, cx, cy):
         for w, h, v in ((400, 120, 192), (360, 80, 132), (300, 15, 71)):
             d.rectangle([cx - w, cy - h, cx + w, cy + h], fill=(v, v, v, 255))
@@ -259,6 +259,22 @@ def test_floor_marks_come_out_in_the_three_greys_the_game_reads(tmp_path):
     for kit in ('fire', 'ice', 'earth', 'air'):
         a = np.array(Image.open(tmp_path / ('effects/%s/AI/%s-floor-mark__ai_v1.png' % (kit, kit))))
         assert a.shape == (384, 1024, 4) and [a[y, 512, 0] for y in (192, 140, 85)] == [0, 128, 255]
+
+    grid_sheet(tmp_path / 'bosses/champion/AI/_raw/champion-arms.png', (2048, 1024), 2, 2, [mark] * 4)
+    cs.run('champion/arms', root=str(tmp_path))
+    a = np.array(Image.open(tmp_path / 'bosses/champion/AI/champion-hand-open__ai_v1.png'))
+    assert [a[a.shape[0] // 2 - dy, a.shape[1] // 2, 0] for dy in (0, 50, 105)] == [74, 138, 196]
+
+
+def test_the_slimes_tunnel_squeezes_shut_and_still_meets_the_room(tmp_path):
+    room, ((cx, cy), (rx, ry)) = Image.new('RGB', (1536, 1024), (200, 120, 230)), cs.TUNNEL
+    ImageDraw.Draw(room).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(60, 0, 90))
+    raw = tmp_path / (cs.INSIDE + '_raw/inside-room.png')
+    raw.parent.mkdir(parents=True)
+    room.save(raw)
+    cs.run('inside/room', root=str(tmp_path))
+    shut = np.array(Image.open(tmp_path / (cs.INSIDE + 'big-slime-inside-clenched__ai_v1.png')))
+    assert shut.shape[:2] == (8 * ry, 1536 - cx + 4 * rx) and (shut[..., :3] == (200, 120, 230)).all()
 
 
 # --- cut_sheets: the chest and the dummy ---------------------------------------------------------

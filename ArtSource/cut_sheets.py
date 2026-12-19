@@ -76,6 +76,8 @@ JOBS += [
      'effects/air/AI/air-{}__ai_v1.png', effect_canvas),
     ('effects/ko-star', 'effects/AI/_raw/ko-star.png', 1, 1, ['ko-star'],
      'effects/feedback/AI/feedback-{}__ai_v1.png', effect_canvas),
+    ('effects/floor-marks', 'effects/AI/_raw/floor-marks.png', 1, 4, ['fire', 'ice', 'earth', 'air'],
+     'effects/{0}/AI/{0}-floor-mark__ai_v1.png', lambda piece: (1024, 384)),
 ]
 
 # 'skip' marks a cell that was drawn only for reference: cut, then thrown away.
@@ -89,7 +91,7 @@ JOBS += [
     ('icons/batch-c', 'icons/items/AI/_raw/batch-c.png', 3, 1, ['terrier', 'lucky-charm', 'ember-stone'],
      ICON % 1, lambda piece: (512, 512)),
 ]
-FILLS = {'icons': 0.80}
+FILLS = {'icons': 0.80, 'effects/floor-marks': 0.94}
 
 # The tavern's furniture is placed in the world by size (layout.json), so its pieces are saved
 # trimmed to their solid edge: a canvas of None means "no canvas", and the bottom of the image is
@@ -114,6 +116,27 @@ JOBS += [('village/' + sheet, 'environments/village/AI/_raw/village-%s.png' % sh
              ('road', 1, 2, ['verge', 'road']), ('hills', 1, 1, ['hills']),
              ('cottages', 2, 2, ['cottage-a', 'cottage-b', 'cottage-c', 'cottage-d']),
              ('shed', 2, 2, ['shed', 'stall', 'fence', 'patch']), ('cart', 2, 1, ['cart', 'well']))]
+
+PIT, INSIDE = 'environments/pit/AI/', 'environments/big-slime-inside/AI/'
+CHAMPION = 'bosses/champion/AI/'
+JOBS += [(job, folder + '_raw/%s.png' % sheet, cols, rows, names, out + '-{}__ai_v1.png', lambda piece: None)
+         for job, folder, sheet, cols, rows, names, out in (
+             ('pit/fence', PIT, 'pit-fence', 3, 2, ['fence', 'gate-posts', 'gate', 'gate-flat', 'stand', 'flag'], PIT + 'pit'),
+             ('pit/crowd', PIT, 'pit-crowd', 3, 2, ['%s-%s' % (size, mood) for mood in ('cheer', 'boo')
+                                                    for size in ('small', 'medium', 'large')], PIT + 'pit-crowd'),
+             ('inside/pieces', INSIDE, 'inside-pieces', 2, 2, ['stall', 'bubble', 'lump', 'bubbles'], INSIDE + 'big-slime-inside'),
+             ('champion/arms', CHAMPION, 'champion-arms', 2, 2, ['arm-upper', 'arm-fore', 'hand-fist', 'hand-open'],
+              CHAMPION + 'champion'),
+             ('champion/faces', CHAMPION, 'champion-faces', 3, 2, ['rest', 'windup', 'swallow', 'full', 'hurt', 'dizzy'],
+              CHAMPION + 'champion-face'),
+             ('champion/goo', CHAMPION, 'champion-goo', 3, 2, ['puddle', 'slump', 'splat-a', 'splat-b', 'drop', 'drops'],
+              'effects/goo/AI/goo'))]
+
+# Greys the game colours in: as ChatGPT drew them, and as the game reads them. A floor mark's are its cracks, inside
+# and edge; a slime's are its ink, the crowd's faces, its shadow, its body and its highlight.
+SLIME_GREYS = [34, 70, 80, 122, 142, 174, 192, 246], [25, 74, 74, 138, 138, 196, 196, 255]
+GREYS = {'effects/floor-marks': ([70, 72, 130, 134, 190, 192], [0, 0, 128, 128, 255, 255]), 'pit/crowd': SLIME_GREYS,
+         'champion/arms': SLIME_GREYS, 'champion/faces': SLIME_GREYS, 'champion/goo': SLIME_GREYS}
 
 # Held weapons sit on HERO_TEMPLATE §9's canvases with the grip on the pivot, not centred.
 # name: (output, canvas, pivot fraction from bottom-left, length along the long axis, grip rule, or the
@@ -508,18 +531,24 @@ def place_frames(sheet, root=ROOT):
         ''.join('\n   ! ' + w for w in warnings)))
 
 
-# The floor marks' greys as ChatGPT drew them (cracks, inside, edge) and as the game reads them: 0, half, 1.
-MARK_GREYS, MARK_LEVELS = [70, 72, 130, 134, 190, 192], [0, 0, 128, 128, 255, 255]
+# Inside the big slime, the tunnel's round opening: its middle, at the picture's right edge, and its half width and height.
+TUNNEL = (1535, 554), (68, 73)
 
 
-def place_marks(sheet, root=ROOT):
-    # One mark a spell, laid flat by the game, which swaps each of its three greys for a colour.
-    pieces, warnings = cut(sheet, 1, 4, ['fire', 'ice', 'earth', 'air'])
-    for kit, piece in pieces.items():
-        a = np.array(on_canvas(piece, (1024, 384), 0.94))
-        a[..., :3] = np.interp(a[..., :3].mean(-1), MARK_GREYS, MARK_LEVELS).round()[..., None]
-        save_set(root, 'effects/%s/AI/%s-{}__ai_v1.png' % (kit, kit), {'floor-mark': Image.fromarray(a)})
-    print('effects/floor-marks %d pieces%s' % (len(pieces), ''.join('\n   ! ' + w for w in warnings)))
+def place_room(sheet, root=ROOT):
+    # The room as it is, and its tunnel squeezed shut: everything within REACH openings of the middle is drawn in
+    # until the wall around the opening meets there. Only the part that moved is kept, at its own place.
+    room, reach, shut = Image.open(sheet).convert('RGB'), 4, 1.05
+    a, ((cx, cy), (rx, ry)) = np.array(room).astype(float), TUNNEL
+    x0, y0, y1 = cx - reach * rx, cy - reach * ry, cy + reach * ry
+    y, x = np.mgrid[y0:y1, x0:room.width] - 1e-6
+    r = np.hypot((x - cx) / rx, (y - cy) / ry)
+    pull = np.where(r < reach, shut + (reach - shut) * (r / reach) ** (reach / (reach - shut)), r) / r
+    at = cy + (y - cy) * pull, cx + (x - cx) * pull
+    squeezed = np.dstack([ndimage.map_coordinates(a[..., c], at, order=1, mode='nearest') for c in range(3)])
+    save_set(root, INSIDE + 'big-slime-inside-{}__ai_v1.png',
+             {'room': room, 'clenched': Image.fromarray(squeezed.round().astype(np.uint8))})
+    print('inside/room      clenched goes over the room at x %d, y %d from its top left' % (x0, y0))
 
 
 # The slimes (enemies/brief.md). A sheet is four drawings: the body without a face, then at rest, winding up and
@@ -585,7 +614,7 @@ def place_slime(sheet, root=ROOT):
 PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
           ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
 PLACED += [('effects/' + name, 'effects/AI/_raw/%s.png' % name, place_frames) for name in FRAMES]
-PLACED += [('effects/floor-marks', 'effects/AI/_raw/floor-marks.png', place_marks)]
+PLACED += [('inside/room', INSIDE + '_raw/inside-room.png', place_room)]
 PLACED += [('enemies/' + name, 'enemies/AI/_raw/%s.png' % name, place_slime) for name in SLIMES]
 
 
@@ -631,8 +660,13 @@ def run(only='', root=ROOT):
             out = os.path.join(root, pattern.format(name))
             os.makedirs(os.path.dirname(out), exist_ok=True)
             size = canvas_for(name)
-            fill = FILLS.get(job.split('/')[0], FILL)
-            (solid(piece) if size is None else on_canvas(piece, size, fill, name in GROUNDED)).save(out)
+            fill = FILLS.get(job, FILLS.get(job.split('/')[0], FILL))
+            img = solid(piece) if size is None else on_canvas(piece, size, fill, name in GROUNDED)
+            if job in GREYS:
+                a = np.array(img)
+                a[..., :3] = np.interp(a[..., :3].mean(-1), *GREYS[job]).round()[..., None]
+                img = Image.fromarray(a)
+            img.save(out)
         print('%-16s %d pieces%s' % (job, len(pieces), ''.join('\n   ! ' + w for w in warnings)))
 
 

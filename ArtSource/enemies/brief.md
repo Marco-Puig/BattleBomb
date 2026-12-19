@@ -216,15 +216,15 @@ Drawn on 2026-12-18, the body above came out as three neat tiers, which read as 
 Edit the attached picture. Keep the same creature: the same two greys, the white highlight near the top, the
 same clean outline, the round nub of a tail at the lower left, the flat base, and the same size in the
 picture, about 1300 pixels wide and 850 tall. Change only its shape. Now it is three neat tiers stacked on
-each other; it must become one huge dome sitting on one fat roll.
+each other; it must become one huge dome sitting on one thick roll.
 
 Take the middle tier away completely, and let the dome grow down and outwards to fill its place:
 - the dome is nearly the whole creature: three quarters of its height, and almost as wide as the roll
-  under it. It is lopsided, like a very full sack that has slumped: its highest point is right of the
+  under it. It is lopsided, like a huge beanbag that has slumped: its highest point is right of the
   middle, its right side bulges forward, round and heavy, and its left side slopes away long and low
   towards the tail. From the roll on one side, over the top, to the roll on the other, its outline is one
   single, smooth, unbroken curve;
-- the roll is one low, thick, soft fold of fat along the bottom, squashed out by the weight above it:
+- the roll is one low, thick, soft cushion along the bottom, pressed flat by the dome on top of it:
   thicker at the front, on the right, and thinner towards the tail;
 - one line, and only one, crosses the body: where the dome sags over the roll. It droops unevenly, lowest
   under the heavy right side, and tapers to a point at both ends.

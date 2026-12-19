@@ -19,6 +19,10 @@ cheers the slimes, and a stick gate that the last large slime falls on and flatt
 - **Nothing here is outlined** (ART_BIBLE §4, and the look): the outline is for what a player can touch. So a spectator
   is never mistaken for a fighter.
 - **Measured on the look** (average brightness): the ground 73% with the fighters on it, the stands 62%, the fence 55%.
+- **Cut 2026-12-18** (`python ArtSource/cut_sheets.py pit`). Each piece is trimmed, so its bottom edge is where it
+  stands. At the sizes above, the gate fits between its posts, and copies of `fence` and `stand` join side by side.
+- **The crowd's greys are the fighters' greys,** so they take the same tints and the same brightening. Their faces are dark
+  grey, not ink, and go darker with the tint.
 - **Left out, because they are *Proposed*:** the village's own doors in the fence, slimes thrown into the fight, the
   crowd changing sides, and the ticket booth.
 

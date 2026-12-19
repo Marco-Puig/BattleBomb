@@ -7,7 +7,7 @@ them out. The look is `ArtSource/_style/AI/_raw/ch1-inside-slime.png`.
 | Piece `big-slime-inside-<piece>__ai_v1.png` | What it is | Outlined? |
 |---|---|---|
 | `room` | The whole room, empty: one card behind everything, about 16 × 10.7 u | no |
-| `clenched` | The tunnel's end of the same picture, squeezed shut, laid over `room` before the launch | no |
+| `clenched` | The tunnel's end of the room, squeezed shut, laid over `room` before the launch | no |
 | `stall` | The shop, floating | **yes**, it is used |
 | `lump` | A lump of dark jelly for the bottom of the screen, in front of the players; mirrored for the other side | no |
 | `bubble`, `bubbles` | One big bubble, and a small group | no |
@@ -16,13 +16,17 @@ them out. The look is `ArtSource/_style/AI/_raw/ch1-inside-slime.png`.
   The gear in here is ordinary gear at the players' level (Michael), so nothing the slime took is shown.
 - **The shopkeeper in here is *Proposed*,** so the stall is drawn without one.
 - **Measured on the look:** the open middle is 73 to 74% bright, inside the play band, and the walls go down to 15%.
-- **The cut:** `clenched` is cropped from its picture where the two rooms differ, so it lines up by itself.
+- **Cut 2026-12-18** (`python ArtSource/cut_sheets.py inside`), at 96 px to the unit, the room's own scale:
+  - `clenched` is made from the room itself, by drawing the wall in around the opening. It is 273 × 584 px, and its top
+    left corner goes 1263 px right and 262 px down from the room's. Its edges meet the room without a seam.
+  - The bubbles came out nearly solid, so the game makes them see-through.
+  - To stand 2.9 u tall, the stall's card is 2.8 u wide. The lump is 766 × 217 px.
 
 ---
 
 ## Inside, the empty room (landscape 1536×1024)
 
-**Attach:** the look, `ArtSource/_style/AI/_raw/ch1-inside-slime.png`. New chat; every sheet of the room stays in it.
+**Attach:** the look, `ArtSource/_style/AI/_raw/ch1-inside-slime.png`. New chat; both sheets stay in it.
 **Judge:** is it calm? It is the one quiet place in the chapter.
 
 ```
@@ -37,22 +41,6 @@ shape in it, so that small characters stand out against it anywhere. No objects,
 black outlines, no text, no watermark, no border.
 
 Output: a single image, landscape 1536x1024, painted right up to all four edges.
-```
-
-## Inside, the tunnel clenched (landscape 1536×1024)
-
-**Attach:** nothing. Same chat, straight after the empty room.
-**Judge:** flip between the two pictures. Does only the tunnel move?
-
-```
-Keep the empty room exactly as you just drew it, every wall, colour and highlight in the same place.
-Change only the round tunnel at the right: it has clenched tightly shut. The ring closes to a small,
-puckered knot of thick, soft folds, like the neck of a balloon pinched between two fingers, and the
-wall around it bulges inward a little with the effort. The same purples, the same clean, smooth,
-painted finish. Funny, not disgusting: no slime strings, no drips, no veins, nothing wet.
-
-Output: a single image, landscape 1536x1024, painted right up to all four edges, no text, no
-watermark, no border.
 ```
 
 ## Inside, the loose pieces (landscape 1536×1024)

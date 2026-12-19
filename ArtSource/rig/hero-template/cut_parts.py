@@ -18,12 +18,12 @@ import make_guides as g  # noqa: E402
 
 SHEET_A = ['head-neutral', 'torso-default', 'arm-front-default', 'arm-back-default',
            'hand-front-open', 'hand-back-open', 'leg-front-default', 'leg-back-default']
+SHEET_B = ['head-attack', 'head-hurt', 'head-ko', 'hand-front-fist', 'hand-front-grip', 'hand-back-fist', 'hand-back-grip']
 # skin: (its folder under ArtSource, [(raw sheet, drawings per row, names in reading order)])
 SKINS = {
     'hero-template': ('rig/hero-template', [
         ('sheet-a.png', [2, 4, 2], SHEET_A),
-        ('sheet-b.png', [2, 1, 4], ['head-attack', 'head-hurt', 'head-ko', 'hand-front-fist', 'hand-front-grip',
-                                    'hand-back-fist', 'hand-back-grip']),
+        ('sheet-b.png', [2, 1, 4], SHEET_B),
     ]),
     'castle-barkeep': ('npcs/castle-barkeep', [
         ('barkeep-a.png', [2, 4, 2], SHEET_A),
@@ -32,12 +32,18 @@ SKINS = {
         ('barkeep-c.png', [2, 2], ['back-piece-default', 'waist-piece-default', 'mug', 'hand-back-cloth']),
     ]),
 }
+# The four knights (heroes/brief.md); two of them have a loose part, in a fourth row.
+for knight, loose in (('ash', ['back-piece-default']), ('quake', []), ('frost', []), ('gust', ['back-piece-default'])):
+    SKINS[knight] = ('heroes/' + knight, [(knight + '-a.png', [2, 4, 2] + [1] * len(loose), SHEET_A + loose),
+                                          (knight + '-b.png', [2, 1, 4], SHEET_B)])
 # The tavern's patrons sit behind the table, so they have no legs: one sheet each (guides/parts-sheet-seated.png).
 SEATED = ['head-neutral', 'head-cheer', 'torso-default', 'arm-front-default', 'arm-back-default',
           'hand-front-grip', 'hand-back-open']
 for n in (1, 2):
     SKINS['castle-patron-%d' % n] = ('npcs/castle-patrons/castle-patron-%d' % n,
                                      [('patron-%d.png' % n, [2, 1, 4], SEATED)])
+# Where the hand starts on a drawn arm, as a share of its height, when the arm's narrowest row is not its wrist.
+WRIST = {'ash': 1, 'quake': 0.64, 'gust': 1}
 PIVOT_END = {'head': 'bottom', 'torso': 'bottom', 'arm': 'top', 'hand': 'top', 'leg': 'top'}
 HANGING = ('back-piece', 'waist-piece')
 NORMALISE_TO = {'head': 'head-neutral', 'hand-front': 'hand-front-open', 'hand-back': 'hand-back-open'}
@@ -186,11 +192,11 @@ def handle_grip(img):
     return float(bar.mean()), float(y)
 
 
-def trim_hand_off_arm(img):
+def trim_hand_off_arm(img, at=None):
     widths, _ = spans(img)
     h = len(widths)
     lo, hi = int(h * 0.45), int(h * 0.9)
-    wrist = lo + int(np.argmin(widths[lo:hi]))
+    wrist = int(h * at) if at else lo + int(np.argmin(widths[lo:hi]))
     out = img.copy()
     out[wrist + 4:] = 0
     ys = np.nonzero(out[:, :, 3] > 0)[0]
@@ -220,11 +226,12 @@ def prepare(skin='hero-template', raw=None):
     raw = raw or folders(skin)[0]
     parts = {}
     for sheet, rows, names in SKINS[skin][1]:
-        parts.update(extract(os.path.join(raw, sheet), rows, names))
+        if os.path.exists(os.path.join(raw, sheet)):
+            parts.update(extract(os.path.join(raw, sheet), rows, names))
     props = {n: parts.pop(n) for n in list(parts) if n in PROPS}
     for name in list(parts):
         if category(name) == 'arm':
-            parts[name] = trim_hand_off_arm(parts[name])
+            parts[name] = trim_hand_off_arm(parts[name], WRIST.get(skin))
     pivots = {n: pivot(n, img) for n, img in parts.items()}
     fit = {}
     for cat, ref in BASE.items():
@@ -268,6 +275,8 @@ def on_canvas(name, img, px, py):
     cw, ch, fx, fy = g.canvas_for(category(name))
     canvas = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
     ox, oy = round(cw * fx - px), round(ch * (1 - fy) - py)
+    if category(name) in HANGING:
+        ox = min(ox, cw - img.shape[1])
     canvas.alpha_composite(Image.fromarray(img), (max(ox, 0), max(oy, 0)),
                            (max(-ox, 0), max(-oy, 0)))
     clipped = area(img) - float((np.array(canvas)[:, :, 3] > 128).sum())

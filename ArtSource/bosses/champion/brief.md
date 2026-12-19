@@ -22,6 +22,25 @@
 - **The goo** is what it collapses into, and Balon's Sword is left standing in it. It must not hide the ground shadows,
   so its middle is the light grey.
 
+**Drawn and cut 2026-12-18** (`python ArtSource/cut_sheets.py champion`), all but the body, which waits for Michael. Put
+together and tried in every face, it works, and with its arms on, the body's three tiers read as head, shoulders and belly.
+- **Scale:** the body is 174 px to the unit. The arms and hands go at 85% of that, so they reach the ground at 4 u. The faces
+  go at the body's scale.
+- **Joints,** as fractions from the bottom left of each card, the same way as a hero's:
+
+| Card | Hangs from | Carries the next one at |
+|---|---|---|
+| body, 920 × 875 px | | near shoulder (0.21, 0.55) · far shoulder (0.76, 0.55) · the face's middle (0.58, 0.73) |
+| `arm-upper`, 330 × 477 px | shoulder (0.60, 0.72); it is drawn leaning 11° back | elbow (0.48, 0.31) |
+| `arm-fore`, 276 × 476 px | elbow (0.50, 0.71) | wrist (0.50, 0.16) |
+| `hand-fist`, 467 × 447 px | wrist (0.50, 0.73) | |
+| `hand-open`, 561 × 469 px | wrist (0.22, 0.49) | |
+
+- **Back to front:** the far arm, the body, its face, the near arm. The far arm's tint is 0.62 of the near one's light.
+- **The body's outline came out at 16 px,** against 9 on the arms. Its cut thins it, if it stays as drawn.
+- **The camera, for step 8** (worked out, not seen in the game): at about 6 u tall, his head is cut off at the usual distance
+  of 10; he fits from about 14. The nearest lane ends 910 px down of 1080, so a health bar below 980 hides no one.
+
 ---
 
 ## The champion's body (landscape 1536×1024)
@@ -55,6 +74,37 @@ motion marks, no ground shadow.
 
 Output: a single image, landscape 1536x1024, transparent background, the body whole with a clear
 margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+## Fix the champion's body: one head, one body (landscape 1536×1024)
+
+On its own, the body above came out as three neat tiers, like the big slime's. **This one replaces it, if Michael wants it.**
+
+**Attach:** `ArtSource/bosses/champion/AI/_raw/champion-body.png`. In the champion's chat, or a new one.
+**Judge:** put your thumbs over its sides, where the arms go. Is it one huge creature, and not a stack?
+
+```
+Edit the attached picture. Keep the same creature: the same light grey and darker grey, the two white
+highlights, the large, round, paler patch in the middle of the belly, the flat base, and the same size and
+place in the picture, about 920 pixels wide and 875 tall. Change only its outer shape and its outline. Now
+it is three tiers stacked on each other, with a notch on each side between them; it must become one round
+head on one huge body:
+- the head is the same big dome at the top, in the same place;
+- below it, one long, smooth, unbroken curve on each side runs from the head down over massive, sloping
+  shoulders and on around the great round belly to the base, like a pear. There is one soft dip on each
+  side, where the head meets the shoulders, and no other dip, notch, step or ring anywhere;
+- the shoulders are as wide as they are now, or a little wider.
+
+The outline is thinner than now: smooth, even and warm near-black (#1A1917), about 9 pixels thick around the
+whole body. The front of the head stays completely plain, ready for a face. Draw no arms, no hands, no eyes
+and no mouth.
+
+Colours: one flat light grey (#C4C4C4), exactly one darker grey (#8A8A8A) along the underside, meeting it in
+a clean, hard edge, the paler patch (#DEDEDE), and pure white for the two highlights. Style: clean 2D vector
+cartoon art, light from directly above. No gradients, no texture, no glow, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, the body whole with a clear margin,
+nothing cropped, no text, no watermark, no border.
 ```
 
 ## The champion's arms (landscape 1536×1024)

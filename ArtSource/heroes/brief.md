@@ -12,6 +12,19 @@
 - **The cut:** `ArtSource/rig/hero-template/cut_parts.py`, one row each in its `SKINS`, as for the barkeep. The loose
   part is a fourth row of sheet A. Files: `heroes/<name>/AI/<name>-<part>-<label>__ai_v1.png`.
 
+**Cut 2026-12-18:** Ash whole, 16 pieces, and the A sheets of Quake, Frost and Gust (`python
+ArtSource/rig/hero-template/cut_parts.py <name>`). All of it lands on the template's canvases with nothing cut off, and
+stands beside today's hero at the same height. What does not fit yet, for whoever puts them in the game:
+- **The hero puppet has no `back-piece`.** Ash's cape needs one: behind everything, at (−60, 330) from the hips. It hangs a
+  little further back than the template says, so it shows behind the far arm.
+- **Gust's scarf tails hang straight down, hidden behind the body.** They have to be swung back to be seen.
+- **A neck shows.** At the 85% the game draws heads at, the ball under the helmet hangs in front of the chest and covers
+  Frost's fur collar and Gust's scarf. Lowering the head by 75 px, with its ball taken off, gives the approved look; today's
+  hero has the same gap.
+- **Ash's closed hands wear an orange cuff and his open hand doesn't,** so it pops in when he makes a fist.
+- **Ash's eyes glow in the slit when he attacks and when he is hurt.** Nobody asked for them, but they make the two easy
+  to tell apart, so sheet B now asks for them on the other three.
+
 ---
 
 ## Sheet A: the parts (portrait 1024×1536)
@@ -62,8 +75,8 @@ no text, no labels, no watermark, no border.
 
 ## Sheet B: heads and hands (portrait 1024×1536)
 
-**Attach, in this order:** (1) the test knight's second sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (2) the
-layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Same chat as this knight's sheet A.
+**Attach, in this order:** (1) Ash's second sheet, `ArtSource/heroes/ash/AI/_raw/ash-b.png`; (2) the layout guide,
+`ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Same chat as this knight's sheet A.
 **Judge:** the face is hidden, so can you still tell angry from hurt?
 
 ```
@@ -73,15 +86,20 @@ position and rough size of one part. The first attached image shows the same she
 use its poses, never its armour.
 
 Row 1: the head, attacking, leaning forward, fierce and determined (left); the head flinching back in
-pain (right). The face is hidden by the helmet, so show the feeling through the shape of the eye slit
-and the tilt of the helmet.
-Row 2 (centre): the head knocked out, slumped to one side, the eye slit drooping. No stars.
+pain (right). The helmet is closed and hides the face, so show the feeling through the shape of the
+eye slit, the tilt of the helmet and two simple glowing eyes inside the dark slit, like the ones in the
+first attached image but in the colour of this knight's own band: two angry slants when attacking, a >
+and a < when flinching.
+Row 2 (centre): the head asleep on its feet, slumped to one side, the eye slit drooping, with no eyes in
+it. No stars.
 Row 3: the front hand as a clenched fist; the front hand gripping a handle (an empty grip, no weapon);
 the back hand as a fist; the back hand gripping, the same.
 
 Rules for every part:
 - Each head is exactly the head you just drew: the same size, shape, colours, band, rivets and dents.
   Only the eye slit and the tilt change.
+- Each hand is exactly the round hand you just drew, closed: the same size, with the same cuff if it had
+  one and no cuff if it had none. Nothing sits above it: no ball, no band, no piece of arm.
 - The back hands are one shade darker than the front ones.
 - No part overlaps or touches another; leave clear empty space between all parts.
 

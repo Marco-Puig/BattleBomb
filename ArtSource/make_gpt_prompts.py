@@ -20,28 +20,16 @@ ATTACH = 'ArtSource/_attach'
 # In a brief that several assets share, {slot} stands for the folder of the one being made.
 UI, MUSIC = 'ui/brief.md', 'audio/music/brief.md'
 SLIMES, CHAMPION, HEROES = 'enemies/brief.md', 'bosses/champion/brief.md', 'heroes/brief.md'
-INSIDE, PIT = 'environments/big-slime-inside', 'environments/pit'
 PHASES = [
-    ('One picture to set right', 'Skip it if you like the big slime as you drew it.', 124, [
+    ('Two pictures to set right', 'Skip either one if you like the body as you drew it.', 124, [
         (SLIMES, "Fix the big slime's body", RAW.format('props/big-slime', 'big-slime-body-2.png')),
-    ]),
-    ('Real game art: inside the big slime', 'One chat, in this order.', 100, [
-        (INSIDE + '/brief.md', 'Inside, ' + piece, RAW.format(INSIDE, 'inside-%s.png' % name))
-        for piece, name in (('the empty room', 'room'), ('the tunnel clenched', 'clenched'), ('the loose pieces', 'pieces'))
-    ]),
-    ('Real game art: the pit', 'One chat, and nothing to wait for.', 103, [
-        (PIT + '/brief.md', "The pit's " + piece, RAW.format(PIT, 'pit-%s.png' % piece.split(',')[0]))
-        for piece in ('fence, gate and stands', 'crowd')
-    ]),
-    ('Real game art: the champion', 'One chat, the body first.', 105, [
-        (CHAMPION, "The champion's " + piece, RAW.format('bosses/champion', 'champion-%s.png' % piece))
-        for piece in ('body', 'arms', 'faces', 'goo')
+        (CHAMPION, "Fix the champion's body", RAW.format('bosses/champion', 'champion-body-2.png')),
     ]),
 ] + [
     ('Real game art: %s, in parts' % knight.capitalize(), 'A new chat for this knight, sheet A first.', first, [
         (HEROES, 'Sheet ' + sheet, RAW.format('heroes/' + knight, '%s-%s.png' % (knight, sheet.lower()))) for sheet in 'AB'
     ])
-    for knight, first in (('ash', 109), ('quake', 111), ('frost', 113), ('gust', 115))
+    for knight, first in (('quake', 111), ('frost', 113), ('gust', 115))
 ] + [
     ('Real game art: the menus and the HUD', 'A new chat for each, and nothing to wait for.', 119, [
         (UI, heading, RAW.format('ui', 'ui-%s.png' % name)) for heading, name in (

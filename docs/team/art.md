@@ -13,7 +13,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-18)
 
-**Now:** nothing in hand. Steps 100–116 and 119–124 are Michael's to draw; the next new step is 125.
+**Now:** the pictures up to 115 are cut. His to draw: 112, 114, 116, 119–123, maybe 124 and 125. The next new step is 126.
 
 ## The rules of this lane
 
@@ -32,8 +32,8 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Waiting on
 
-- **Michael:** those pictures; the big slime's body (as drawn, or step 124); who steals the crown; the screens
-  `ArtSource/ui/brief.md` has no look for. Not pressed: Fire's colour, the HUD additions, pets, the sounds.
+- **Michael:** those pictures; the big slime's and champion's bodies (as drawn, or 124, 125); who steals the crown; the five
+  proposed screens (`design/hud-menus/README.md`); whether the knights' heads sit lower. Not pressed: Fire's colour, pets, the sounds.
 - **On hold until the story is finished:** the music (steps 51–57).
 - **Reaching the orchestrator:** send to the name `Battlebomb`. If a send fails, run ListAgents.
 
@@ -43,18 +43,18 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   pictures from `ArtSource/_raw/`. A redone one, or one he saved elsewhere in `ArtSource/`, is filed by hand.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
-- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (36
+- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (37
   green). Delete any `__pycache__`.
 - **ChatGPT's sheets keep lossy alpha:** run `python ArtSource/_tools/imgprep.py snap-alpha <png>` on
   every RGBA sheet before cutting (from Python, `snap_alpha(a, clear=40)` also takes off a
-  faint haze). It rewrites the file, so back up the raw in the scratchpad first.
-- **Judge a tilt, a fit or a colour by measuring, not by eye.**
+  faint haze). It rewrites the file, so back up the raw first. Never
+  inside `cut()`: it changes 80 finished pictures.
 - **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns).
-- **A new folder missing from `git status`:** run `git check-ignore -v`.
+- **Judge a tilt, a fit or a colour by measuring, not by eye.** A folder missing from `git status`: run `git check-ignore -v`.
 
 ## Next steps
 
 1. **When pictures arrive:** `--sort`, review each against the bible and its Judge line, cut as its brief says, then
-   the manifest rows. One DONE per batch. The big slime is cut once he picks its body.
+   the manifest rows. One DONE per batch. The big slime and the champion's body are cut once he picks.
 2. **Still to write:** the alien's sheets once he picks, and the crown's shot (HANDOFF-M10, step 3).
 3. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

@@ -39,7 +39,7 @@ step 5 to 28 of 33. The first player attack to author it adds it to the wire. Ch
 than a player, so lanes stay open. **Its element** is rolled by the host when
 its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
 **Its drawing** is three poses (`_rest`, `_windup`, `_hurt`), each a back, a front and a face, and `_cardHeight` on the same
-asset. `EnemyCard` picks the pose and works out the colour laid over the greys; each layer's `HitFlash` does the tinting. A
+asset. The back is the whole body; the front is only drawn over an elite's item. `EnemyCard` picks the pose and works out the colour laid over the greys; each layer's `HitFlash` does the tinting. A
 wind-up with no body of its own swells the rest one. Another enemy is data. An elite's item crosses as its id.
 **What it comes apart into** is `_splitsInto`, and the next size up is `_growsInto`: each must be in the stage's roster, where the
 guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot will; it takes `EnemyBrain.GrowSteps`.

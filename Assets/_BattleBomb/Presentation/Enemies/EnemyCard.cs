@@ -13,7 +13,7 @@ namespace BattleBomb.Presentation.Enemies
     /// definition says. It picks the pose, and works out the one colour laid over the greys of its back and its front:
     /// its element's, pulsing toward a mark's, or the crown's purple while it grows. It only hands them to each layer's
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
-    /// instead. The item an elite drops floats between its back and its front, which is see-through for it (D22).
+    /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22).
     /// Reads the simulation, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]
@@ -43,7 +43,7 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("How much bigger it stands at the end of its wind-up.")]
         [SerializeField] private float _swell = 0.35f;
 
-        [Tooltip("How solid its front is over an item. With none inside, it is solid.")]
+        [Tooltip("How solid its front is over an item. With none inside, its back is the whole body.")]
         [Range(0f, 1f)]
         [SerializeField] private float _overItem = 0.45f;
 
@@ -92,7 +92,7 @@ namespace BattleBomb.Presentation.Enemies
             color = ((grown > 0f ? _growing : Color.Lerp(color, Color.white, windup)).linear / BodyGrey).gamma;
             color.a = 1f;
             _back.Show(pose.Back, color);
-            color.a = _item.sprite != null ? _overItem : 1f;
+            color.a = _overItem;
             _front.Show(pose.Front, color);
             _face.Show(pose.Face, Color.white);
         }
@@ -102,6 +102,7 @@ namespace BattleBomb.Presentation.Enemies
         {
             _dressed = true;
             _item.sprite = _driver.ItemIcons.For(_enemy.CarriedDrop.DefinitionId);
+            _front.gameObject.SetActive(_item.sprite != null);
             if (_item.sprite != null)
             {
                 _item.transform.localScale = Vector3.one * (_itemSize / _item.sprite.bounds.size.y);

@@ -495,7 +495,7 @@ namespace BattleBomb.Tests.PlayMode
             Beat(enemy);
             yield return null;
             Assert.That(enemy.IsDepleted, Is.True, "The enemy did not die.");
-            Assert.That(DrawnWith(enemy)[2].GetTexture("_BaseMap"), Is.EqualTo(enemy.Definition.Hurt.Face), "A beaten slime keeps a straight face.");
+            Assert.That(DrawnWith(enemy).Last().GetTexture("_BaseMap"), Is.EqualTo(enemy.Definition.Hurt.Face), "A beaten slime keeps a straight face.");
             AssertWashedPale(Tinted(enemy), rest, "A dying enemy");
 
             yield return ClearInto(0);
@@ -520,7 +520,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>The stage's own wave rolls each slime an element (the switch is on its data). Each size stands at its
         /// height, in its element's colour under a face that is never tinted, and faces its way. Its face is its tell, and
-        /// only the small one, whose body keeps its shape, swells with it. An elite's front is see-through over its item.</summary>
+        /// only the small one, whose body keeps its shape, swells with it. Only an elite has a front, see-through over its item.</summary>
         [UnityTest]
         public IEnumerator A_stages_slimes_are_drawn_in_the_elements_they_rolled()
         {
@@ -545,22 +545,23 @@ namespace BattleBomb.Tests.PlayMode
                 Color Laid(int layer) => DrawnWith(slime)[layer].GetColor("_BaseColor");
                 Color Body(int layer) => (Laid(layer).linear * 0.552f).gamma;
                 Color element = _driver.ColorOf(slime.Spec.Tuning.Element, overDrawing: true);
-                for (int layer = 0; layer < 2; layer++)
+                for (int layer = 0; layer < layers.Count - 1; layer++)
                 {
                     Color body = Body(layer);
                     Assert.That(new Vector3(body.r - element.r, body.g - element.g, body.b - element.b).magnitude, Is.LessThan(0.01f), $"{sizes[i]} is not its element's colour.");
                 }
 
-                Assert.That((Laid(0).a, Laid(1).a), Is.EqualTo((1f, i == 2 ? 0.45f : 1f)), $"{sizes[i]} is see-through only in front of an item.");
-                Assert.That(Laid(2), Is.EqualTo(Color.white), $"{sizes[i]} has a tinted face.");
-                Assert.That(new[] { card, slime.GetComponentInChildren<SpriteRenderer>(), layers[1], layers[2] }.Select(part => part.sortingOrder),
+                Assert.That(layers.Select((_, layer) => Laid(layer).a), Is.EqualTo(i == 2 ? new[] { 1f, 0.45f, 1f } : new[] { 1f, 1f }),
+                    $"{sizes[i]} has a front over an item alone, or hides how see-through its back is.");
+                Assert.That(Laid(layers.Count - 1), Is.EqualTo(Color.white), $"{sizes[i]} has a tinted face.");
+                Assert.That(layers.Skip(1).Prepend(slime.GetComponentInChildren<SpriteRenderer>()).Prepend(card).Select(part => part.sortingOrder),
                     Is.Ordered.And.Unique.And.All.Negative, "Back, item, front, face, and all of it under the effects.");
                 Assert.That(layers.Select(part => part.sharedMaterial.GetFloat("_ZWrite")), Has.All.EqualTo(1f), "It must hide what stands behind it.");
                 Assert.That(card.bounds.size.y * filledOfTheCanvas[i], Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
                 Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
 
                 yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
-                Assert.That(DrawnWith(slime)[2].GetTexture("_BaseMap"), Is.EqualTo(slime.Definition.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
+                Assert.That(DrawnWith(slime).Last().GetTexture("_BaseMap"), Is.EqualTo(slime.Definition.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
                 Assert.That(card.bounds.size.y > slime.Definition.CardHeight * 1.2f, Is.EqualTo(i == 0), $"{sizes[i]} swells only if its wind-up has no body of its own.");
                 Assert.That(card.transform.lossyScale.x > 0f, Is.EqualTo(slime.Facing == Facing.Right), $"{sizes[i]} faces the wrong way.");
                 Assert.That(_runner.Grow(slime), Is.EqualTo(i < 2), $"{sizes[i]} should have a next size only if there is one.");

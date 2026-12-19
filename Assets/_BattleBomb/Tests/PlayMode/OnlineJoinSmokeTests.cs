@@ -200,6 +200,21 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(EventsIn(_guest.Received).Any(e => e.Kind == ReplicatedEventKind.DropSpawned && e.Drop.NetId == dropId), Is.True, "The drop already on the ground was never announced to the late guest.");
         }
 
+        /// <summary>A guest who drops in past the pit was not there to see its gate fall, and is told that it lies there.</summary>
+        [UnityTest]
+        public IEnumerator A_guest_dropping_in_past_the_pit_is_told_its_gate_lies_flat()
+        {
+            HostOverLoopback(out LoopbackTransport guestSide);
+            GameSession.Find().Progress.SetResume("chapter-1", 1, 1);
+            yield return LaunchTheHost(players: 1, ChapterOne);
+            yield return Steps(10);
+            _guest = HeadlessGuest.Join(guestSide);
+            yield return Until(() => _driver.Characters.Ordered.Count == 2, "the guest never stood up in the room past the pit");
+            yield return Steps(4);
+            Assert.That(string.Join(", ", EventsIn(_guest.Received).Where(each => each.Kind == ReplicatedEventKind.BeatCue).Select(each => $"{each.Cue.Who} {each.Cue.Kind} {each.Cue.Value}")),
+                Is.EqualTo("1 Appear 100, 1 Pose 1"));
+        }
+
         [UnityTest]
         public IEnumerator A_guest_still_in_their_lobby_never_holds_the_airlock_shut()
         {

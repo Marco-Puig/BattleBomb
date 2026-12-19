@@ -33,6 +33,8 @@ namespace BattleBomb.Gameplay.Characters
         private Vector3 _strikeMomentum;
         private int _depletedSteps;
         private bool _deathReported;
+        private bool _hasFallen;
+        private MovementTuning? _thrown;
         private bool _isElite;
         private ItemInstance _carriedDrop;
         private EnemyActor _other;
@@ -156,9 +158,16 @@ namespace BattleBomb.Gameplay.Characters
             if (_health.IsDepleted)
             {
                 // The dying beat: still physical, so a killing blow's knockback lands and
-                // settles before the driver despawns the corpse and rolls the drop.
-                _depletedSteps += 1;
-                _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _spec.Movement, bounds, dt);
+                // settles before the driver despawns the corpse and rolls the drop. In the air on its
+                // way to a spot that beat waits, and on the spot it lies still.
+                _depletedSteps = _thrown != null ? 0 : _depletedSteps + 1;
+                _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _thrown ?? _spec.Movement, bounds, dt);
+                if (_thrown != null && _state.IsGrounded)
+                {
+                    _thrown = null;
+                    _state = MotorState.AtRest(_state.Position, _state.Facing);
+                }
+
                 transform.position = _state.Position;
                 return false;
             }
@@ -277,11 +286,25 @@ namespace BattleBomb.Gameplay.Characters
 
         internal Vector3 Velocity => _state.Velocity;
 
-        /// <summary>The crowding nudge: position only — velocity is never cushioned.</summary>
+        /// <summary>The crowding nudge: position only — velocity is never cushioned. Nothing moves one that fell onto its spot.</summary>
         internal void ApplySeparation(Vector3 push, in ArenaBounds bounds)
         {
-            _state = _state.Nudged(push, bounds);
+            _state = _hasFallen ? _state : _state.Nudged(push, bounds);
             transform.position = _state.Position;
+        }
+
+        /// <summary>Beaten, it is thrown from where it is onto a spot, once however often this is asked.</summary>
+        /// <returns>Whether it lies there.</returns>
+        internal bool FallOnto(Vector3 spot, int steps, float dt)
+        {
+            if (!_hasFallen)
+            {
+                _hasFallen = true;
+                _thrown = _spec.Movement.Thrown(steps * dt);
+                _state = _state.Thrown(spot, _thrown.Value, steps * dt);
+            }
+
+            return _thrown == null;
         }
 
         /// <summary>

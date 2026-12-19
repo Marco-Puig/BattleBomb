@@ -24,10 +24,16 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 6, the big slime's inside and the way out of it, is built:** the knights walk into it at the end of Chapter 1's first
-stage. The second stage is its inside, a checkpoint room full of water, whose far end throws them into one empty grey arena, where
-the chapter ends for now. Wait for `COMMITTED`; the fight in that arena is step 7. Michael has the question whether touching the
-slime throws a knight back: build none of it. The gear that floats in there is scenery, until Michael says otherwise.
+**Step 7, the pit, is being built in two pieces.** 7a, the fight, is done in plain grey: the waves, the gate and the room past it,
+where the chapter ends for now. Wait for `COMMITTED`, then 7b, the look: the art, the crowd, and the slime from outside without its
+face. The crowd is the tavern's patrons with other triggers (`NpcLife`, `NpcMood`), and must pay nothing for arms and mugs it does
+not have. Build nothing that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear that floats in the big slime is scenery.
+
+**How a gate falls:** the arena has `FallSteps` above 0, its scene has the spot `Gate`, and the second of the stage's `_performers`
+is the gate, with the poses standing and flat. While one enemy is left and no more are to come (`StageRun.FallAhead`), that one does
+not come apart: `EnemyActor.FallOnto` throws it onto the spot from wherever it is beaten, and its dying beat waits until it lies
+there. `StageRunner.StepGate` holds the gate in its pose, also in the room past it. A guest who drops in there is told of it by
+`StageBeats.Recall`.
 
 **How a room throws its players on:** the arena after it has `FlightSteps` above 0, the stage has the spots `Opening` and `Landing`,
 and the first of its `_performers` is the opening, with the poses stirring and clenched. `StageRunner.StepStrain` counts while all

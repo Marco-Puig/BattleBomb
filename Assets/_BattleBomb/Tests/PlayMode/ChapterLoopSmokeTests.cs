@@ -309,8 +309,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => SceneLoaded("Chapter1Stage2"), "the next stage never streamed in behind the last arena");
             StagePerformer slime = Performer("BigSlime");
             float line = InStage<StageExitMarker>().X;
-            Assert.That(Object.FindObjectsByType<WorldInteractable>().Count(each => each.Position.x > line), Is.EqualTo(2),
-                "The next room's chest and shopkeeper were not there before anyone came in.");
+            Assert.That(Object.FindObjectsByType<WorldInteractable>().Count(each => each.Position.x > line), Is.EqualTo(4),
+                "The chest and shopkeeper of the next stage's two rooms were not there before anyone came in.");
             PlaceThem(line - 1f, line - 3f);
             (Vector3 behind, Vector3 ahead) = (_partner.Position, new Vector3(line + 3f, 0f, 1f));
             yield return WalkTo(ahead, "past the exit, alone");
@@ -342,7 +342,7 @@ namespace BattleBomb.Tests.PlayMode
             float top = room.Water.Height;
             foreach (InteractionKind kind in new[] { InteractionKind.Chest, InteractionKind.Shopkeeper })
             {
-                PlaceThem(Object.FindObjectsByType<WorldInteractable>().First(each => each.Kind == kind).Position.x, room.MinX - 1f);
+                PlaceThem(Object.FindObjectsByType<WorldInteractable>().First(each => each.Kind == kind && each.Position.x < room.MaxX).Position.x, room.MinX - 1f);
                 yield return Steps(2);
                 (Vector3 one, Vector3 two) = (_player.Position, _partner.Position);
                 _input.Set(Vector2.zero, CommandButtons.Jump);
@@ -407,6 +407,49 @@ namespace BattleBomb.Tests.PlayMode
             AssertNotMoved(body, "A downed player, as their partner was thrown");
             Assert.That(_driver.Bounds.MinX, Is.GreaterThan(body.x), "The body holds the camera back.");
             yield return PushRight(() => Object.FindAnyObjectByType<ResultsScreen>().IsOpen, "the end of the chapter");
+        }
+
+        /// <summary>The pit's last slime, beaten with nobody near it, flies whole onto the gate, and the way opens once that lies flat.
+        /// A knight who stands under it is not hurt, and nobody is past it before. A wipe as it falls stands the gate up again, and
+        /// from the room past it it stays flat.</summary>
+        [UnityTest]
+        public IEnumerator The_last_slime_falls_on_the_gate_and_only_then_lets_both_out()
+        {
+            yield return ContinueFrom("chapter-1", 1, 0, players: 2, ChapterOne);
+            Vector3 opening = InStage<NpcMarker>(spot => spot.name == "Opening").transform.position;
+            Vector3 gate = InStage<NpcMarker>(spot => spot.name == "Gate").transform.position;
+            _runner.SpawnsEnabled = true;
+            EnemyActor slime = null;
+            var seen = new List<string>();
+            _driver.Stepped += _ => seen.Add(slime == null ? "" : $"{(slime.Position.y > 0.01f ? "in the air" : "down")}, gate {Performer("Gate")?.Pose}, {_runner.Phase}");
+            foreach (bool wipes in new[] { true, false })
+            {
+                PlaceThem(opening.x, opening.x);
+                yield return Until(() => _runner.Run.ArenaIndex == 1, "they were never thrown into the pit");
+                typeof(StageRun).GetField("_nextWave", Hidden).SetValue(_runner.Run, _runner.Run.Spec.Arenas[1].WaveCount - 1);
+                yield return Until(() => _runner.Run.FallAhead > 0, "the last wave was never one slime alone");
+                slime = Object.FindAnyObjectByType<EnemyActor>();
+                Place(_player, gate);
+                Place(_partner, new Vector3(Arena(1).MaxX - 5f, 0f, -1f));
+                seen.Clear();
+                Beat(slime);
+                yield return Until(() => slime.Position.y > 1f, "the beaten slime never flew");
+                if (wipes)
+                {
+                    yield return Wipe();
+                    yield return Steps(2);
+                    Assert.That((_runner.Run.ArenaIndex, slime == null, Performer("Gate") == null), Is.EqualTo((0, true, true)), "The wipe did not put the fight back as it was.");
+                }
+            }
+
+            yield return PushRight(() => _runner.Phase == StagePhase.GateOpen || _player.Position.x > Arena(1).MaxX, "the open way");
+            yield return Steps(2);
+            Assert.That(string.Join("; ", seen.Where(line => line != "").Distinct()), Is.EqualTo("down, gate 0, Fighting; in the air, gate 0, Fighting; down, gate 1, Fighting; down, gate 1, GateOpen"));
+            Assert.That((Vector3.Distance(slime.Position, gate) < StoodStillTolerance, Object.FindObjectsByType<EnemyActor>().Length), Is.EqualTo((true, 0)), $"It came down at {slime.Position}, or in pieces.");
+            Assert.That(new[] { _player, _partner }.All(knight => knight.Condition.Health.Current == knight.Condition.Health.Max), Is.True, "It hurt a knight as it fell.");
+
+            yield return ClearInto(1);
+            Assert.That(Performer("Gate").Pose, Is.EqualTo(1), "The gate stood up behind them.");
         }
 
         private static StagePerformer Performer(string name) =>

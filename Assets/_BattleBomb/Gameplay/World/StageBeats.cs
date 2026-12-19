@@ -103,6 +103,16 @@ namespace BattleBomb.Gameplay.World
             }
         }
 
+        /// <summary>Everyone who stands here takes their place and their pose once more, for a guest who was not there to see it.</summary>
+        internal void Recall()
+        {
+            foreach (KeyValuePair<byte, StagePerformer> one in _runner.Current.Cast.ToArray())
+            {
+                Play(new BeatCue { Kind = BeatCueKind.Appear, Who = one.Key, Place = one.Value.Position, Value = Mathf.RoundToInt(one.Value.Size * 100f) });
+                Play(new BeatCue { Kind = BeatCueKind.Pose, Who = one.Key, Value = one.Value.Pose });
+            }
+        }
+
         /// <summary>How far the nearest living player is from the spot a beat waits at, on the ground.</summary>
         private float NearestPlayer(in BeatSpec beat, IReadOnlyList<CharacterActor> players)
         {

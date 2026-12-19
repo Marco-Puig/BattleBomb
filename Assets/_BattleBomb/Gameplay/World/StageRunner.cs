@@ -380,6 +380,7 @@ namespace BattleBomb.Gameplay.World
                 run.OnEnemiesSpawned(SpawnWave(wave));
             }
 
+            StepGate(run);
             StepSizes();
             if (frame % MergeEverySteps == 0)
             {
@@ -438,6 +439,26 @@ namespace BattleBomb.Gameplay.World
                 run.EnterNextArena();
                 ApplyBounds();
             }
+        }
+
+        /// <summary>The gate stands until the last enemy is beaten and has come down on it, or until the fight is over without one, and
+        /// then lies flat, in the room behind it too.</summary>
+        private void StepGate(StageRun run)
+        {
+            if (run.Spec.Arenas[run.ArenaIndex].FallSteps == 0)
+            {
+                return;
+            }
+
+            Vector3 gate = _current.Spot("Gate");
+            bool isFlat = run.Phase != StagePhase.Fighting;
+            IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
+            for (int i = 0; i < targets.Count && run.FallAhead > 0; i++)
+            {
+                isFlat |= targets[i] is EnemyActor last && last.IsDepleted && last.FallOnto(gate, run.FallAhead, _driver.StepDuration);
+            }
+
+            Beats.Hold(1, isFlat ? 1 : 0, gate);
         }
 
         /// <summary>The stage's exit is the next thing ahead of the players: standing in the last
@@ -1022,12 +1043,12 @@ namespace BattleBomb.Gameplay.World
             _current.Run.OnEnemyDied();
         }
 
-        /// <summary>What a beaten enemy comes apart into, as its data says. The guest needs no word of it: its
+        /// <summary>What a beaten enemy comes apart into, as its data says; the one that fell on the gate stays whole. The guest needs no word of it: its
         /// pictures of the arena simply hold the pieces where they held the whole.</summary>
         private int SpawnPieces(EnemyActor beaten)
         {
             int slot = SlotOf(beaten.Definition.SplitsInto);
-            return slot < 0 || _current.Run.Alive >= MaxAlive
+            return slot < 0 || _current.Run.Alive >= MaxAlive || _current.Run.FallAhead > 0
                 ? 0
                 : _spawner.Split(beaten, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, slot);
         }

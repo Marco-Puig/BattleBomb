@@ -15,18 +15,64 @@ MonoBehaviour:
   _id: chapter-1-2
   _displayName: Stage 2
   _geometryScene: Chapter1Stage2
-  _enemies: []
+  _enemies:
+  - {fileID: 11400000, guid: c1638c1fcd785b84389d572beaa2683c, type: 2}
+  - {fileID: 11400000, guid: 42f0acd82b4120a42af2e8fd833404b5, type: 2}
+  - {fileID: 11400000, guid: b6907e80fd3843f4481c67c18a63953a, type: 2}
   _arenas:
   - Waves: []
     Ending: 2
     Beats: []
     FlightSteps: 0
-  - Waves: []
-    Ending: 0
+    FallSteps: 0
+  - Waves:
+    - EnemyIndex: 0
+      Count: 4
+      DelaySteps: 120
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 0
+      Count: 6
+      DelaySteps: 60
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    - EnemyIndex: 0
+      Count: 3
+      DelaySteps: 60
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    - EnemyIndex: 1
+      Count: 2
+      DelaySteps: 0
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 1
+      Count: 4
+      DelaySteps: 60
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    - EnemyIndex: 0
+      Count: 3
+      DelaySteps: 60
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    - EnemyIndex: 2
+      Count: 1
+      DelaySteps: 0
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 2
+      Count: 1
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    Ending: 2
     Beats: []
     FlightSteps: 90
+    FallSteps: 48
   _performers:
   - {fileID: 3260279745626174221, guid: a4bf0066be9ec41458fa4fc36b7da993, type: 3}
+  - {fileID: 3216516080939840651, guid: ce01628013569724f922f6bb794fc47d, type: 3}
   _levelStamp: 1
   _lootProgress: 2
   _climate: []

@@ -61,6 +61,9 @@ namespace BattleBomb.Gameplay.Data
 
             [Tooltip("Above 0: nobody walks in here. From the spot 'Opening' in the room before, the players are thrown to the spot 'Landing', and are this many steps in the air.")]
             public int FlightSteps;
+
+            [Tooltip("Above 0: the last enemy beaten here is thrown onto the spot 'Gate', and is this many steps in the air. The stage's second performer is that gate, standing and then flat.")]
+            public int FallSteps;
         }
 
         [SerializeField] private string _id = "stage";
@@ -117,7 +120,8 @@ namespace BattleBomb.Gameplay.Data
                     arena.Ending != ArenaEnding.None,
                     arena.Ending == ArenaEnding.CheckpointWithShopkeeper,
                     arena.Beats,
-                    arena.FlightSteps);
+                    arena.FlightSteps,
+                    arena.FallSteps);
             }
 
             return new StageSpec(

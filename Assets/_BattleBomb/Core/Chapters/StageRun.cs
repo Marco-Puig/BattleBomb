@@ -73,6 +73,9 @@ namespace BattleBomb.Core.Chapters
         /// <summary>The steps the players will be in the air for, in a room that throws them into the next arena; 0 anywhere else.</summary>
         public int FlightAhead => Phase == StagePhase.AtCheckpoint && !IsFinalArena ? _spec.Arenas[_arena + 1].FlightSteps : 0;
 
+        /// <summary>The steps the one enemy left here will be in the air for once it is beaten; 0 while others stand or are still to come.</summary>
+        public int FallAhead => Phase == StagePhase.Fighting && _alive == 1 && _nextWave >= _spec.Arenas[_arena].WaveCount ? _spec.Arenas[_arena].FallSteps : 0;
+
         /// <summary>One simulation step inside the arena.</summary>
         public void Step()
         {

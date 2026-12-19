@@ -400,6 +400,25 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(Play(run, 40, near: 0f), Is.Empty, "The next arena has no beats.");
         }
 
+        [Test]
+        public void Only_the_last_one_standing_falls_on_the_gate_and_never_while_more_are_to_come()
+        {
+            var arenas = new[] { new ArenaSpec(new[] { Wave(1), Wave(2, waits: true) }, true, false, fallSteps: 40) };
+            var run = new StageRun(new StageSpec("s1", "Stage", "Geo", arenas, 1, 1f, ElementalMultipliers.Neutral));
+            string falls = string.Empty;
+            foreach (int count in new[] { 1, 2 })
+            {
+                run.Step();
+                run.TryNextWave(out _);
+                run.OnEnemiesSpawned(count);
+                falls += $"{run.FallAhead} ";
+                run.OnEnemyDied();
+                falls += $"{run.FallAhead} ";
+            }
+
+            Assert.That(falls, Is.EqualTo("0 0 0 40 "), "One alone with a wave to come, nobody, two, and the last one.");
+        }
+
         private static BeatCue Cue(BeatCueKind kind, int atStep) => new BeatCue { Kind = kind, AtStep = atStep };
 
         private static string Play(StageRun run, int steps, float near)

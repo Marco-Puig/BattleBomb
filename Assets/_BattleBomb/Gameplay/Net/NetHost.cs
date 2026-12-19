@@ -201,7 +201,7 @@ namespace BattleBomb.Gameplay.Net
 
         /// <summary>
         /// The guest stands up in the room, and is told everything a snapshot never carries before the first
-        /// snapshot with them in it: every drop on the ground, every open screen and its rack, and — forced — both
+        /// snapshot with them in it: every drop on the ground, who performs there, every open screen and its rack, and — forced — both
         /// players' inventories.
         /// </summary>
         private void Bind(Vector3 respawn)
@@ -225,6 +225,7 @@ namespace BattleBomb.Gameplay.Net
                 }
             }
 
+            _runner.Beats.Recall();
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {

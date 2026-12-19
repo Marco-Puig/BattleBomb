@@ -1151,6 +1151,9 @@ are constant forward progression; no defence-objective encounter type exists or 
   it. **The checkpoint room is the airlock** — Destiny 2's load zones on our floor plan: the
   next stage streams in behind the door while the player sells and re-equips, and the finished
   stage unloads once they cross out. No loading screen is ever shown.
+  **Amended 2026-12-19:** that room may open the next stage instead of ending this one. In Chapter 1 it is the
+  inside of the big slime, and Michael wants a wipe in the pit, Stage 2's fight, to wake the party there. So a stage
+  ends on a room, or the next one opens on a room with no fight before it.
 - **Rejected:** a scene per stage carrying its own encounters (a generator cannot emit scenes,
   so story would become structurally special); stages as pure data with prefab geometry (right
   for endless, wrong for the hand-crafted story Michael asked for). The split takes the half of

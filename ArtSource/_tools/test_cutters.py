@@ -191,7 +191,7 @@ def crack(d, cx, cy):
            fill=(235, 248, 255, 255), width=8)
 
 
-def test_tavern_coins_ice_and_fire_look_jobs(tmp_path):
+def test_tavern_coins_and_ice_jobs(tmp_path):
     root = str(tmp_path)
     grid_sheet(tmp_path / 'effects/AI/_raw/tavern.png', (1536, 1024), 3, 2, [
         flame(110), flame(140), lambda d, cx, cy: d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=CORE),
@@ -203,8 +203,6 @@ def test_tavern_coins_ice_and_fire_look_jobs(tmp_path):
         lambda d, cx, cy: d.polygon([(cx - 40, cy - 10), (cx, cy - 45), (cx + 45, cy), (cx + 5, cy + 40)],
                                     fill=ICE, outline=INK, width=6),
         crack])
-    for kit, crown in (('fire-2', None), ('fire-3', flame(200))):
-        grid_sheet(tmp_path / ('effects/AI/_raw/%s.png' % kit), (1536, 1024), 4, 2, [flame(110)] * 7 + [crown])
     cs.run('effects', root=root)
 
     def made(folder):
@@ -216,8 +214,6 @@ def test_tavern_coins_ice_and_fire_look_jobs(tmp_path):
     for folder in ('effects/tavern/AI', 'effects/coins/AI'):
         for f in made(folder):
             assert Image.open(tmp_path / folder / f).size == (256, 256), f
-    assert [len(made('effects/%s/AI' % kit)) for kit in ('fire-2', 'fire-3')] == [7, 8]
-    assert Image.open(tmp_path / 'effects/fire-3/AI/fire-3-flame-lick-b__ai_v1.png').size == (256, 256)
     sizes = {'spike-a': (512, 1024), 'spike-b': (512, 512), 'spike-c': (512, 512),
              'spike-cluster': (1024, 512), 'ice-chunk': (256, 256), 'floor-crack': (1024, 512)}
     for piece, size in sizes.items():
@@ -416,6 +412,25 @@ def test_dummy_pieces_line_up_on_one_canvas(tmp_path, stand_drop):
 
 
 # --- the sword trail's prep ------------------------------------------------------------------------
+
+def test_a_slime_is_cut_into_layers_and_no_face_stays_on_its_body(tmp_path):
+    sheet = tmp_path / 'enemies/AI/_raw/slime-ranged.png'
+    sheet.parent.mkdir(parents=True)
+    img = Image.new('RGBA', (1536, 1024))
+    d = ImageDraw.Draw(img)
+    for n, eye in enumerate((180, 23, 255, 23)):
+        x, y = n % 2 * 768 + 150, n // 2 * 512 + 100
+        d.ellipse([x, y, x + 450, y + 300], fill=(180, 180, 180, 255), outline=(23, 23, 23, 255), width=13)
+        if n:
+            d.ellipse([x + 250, y + 90, x + 310, y + 170], fill=(eye, eye, eye, 255), outline=(23, 23, 23, 255), width=6)
+    img.save(sheet)
+    cs.run('enemies', root=str(tmp_path))
+    at_eye = {key: tuple(np.array(Image.open(
+        tmp_path / ('enemies/slime-ranged/AI/slime-ranged%s__ai_v1.png' % key)))[319, 317, [0, 3]])
+        for key in ('', '-back', '-front', '-front-windup', '-face-rest', '-face-windup')}
+    assert at_eye == {'': (25, 255), '-back': (138, 255), '-front': (196, 255), '-front-windup': (196, 255),
+                      '-face-rest': (25, 255), '-face-windup': (255, 255)}
+
 
 def trail_sheet(path, flip=False, gap=True):
     a = np.zeros((1024, 1536, 3), np.uint8)

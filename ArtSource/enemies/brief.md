@@ -4,8 +4,8 @@
 in `docs/world/ENEMY_ART_BRIEF.md`. They only get bigger, with no muscles, and show their element by colour
 alone (Michael, 2026-12-18).
 
-**The pieces,** all of one slime's on one square canvas (512 px; the large one's is 768), standing on its bottom
-centre and facing right, like the stand-ins they replace:
+**The pieces,** all of one slime's on one 512 px square canvas, standing on its bottom centre
+and facing right, like the stand-ins they replace:
 
 | File `slime-<grunt, ranged or brute><piece>__ai_v1.png` | What it is |
 |---|---|
@@ -15,15 +15,24 @@ centre and facing right, like the stand-ins they replace:
 | `-face-rest`, `-face-windup`, `-face-hurt` | The face alone, never tinted, so the eyes' white stays white |
 | `-back-windup`, `-front-windup` | Medium and large only: their body changes shape to wind up (cheeks, rearing up) |
 
-- **One drawing makes both layers,** so they can't disagree. The cut makes them, and sets the greys exactly: body
-  `#C4C4C4`, shadow `#8A8A8A`, highlight white. A face is the ink inside the body that doesn't join the outline
-  (the large one's brow does, so it stays on the body); the hole it leaves is filled with the body's grey.
+- **Cut by** `python ArtSource/cut_sheets.py enemies`, which sets the greys exactly: body `#C4C4C4`, shadow
+  `#8A8A8A`, highlight white. A wind-up body keeps no face, so any face can go on it.
+- **Draw them in this order:** back, item, front, face. The back, the front and the whole take the tint. The item
+  and the face never do, and the face is never see-through. The front is 45% solid over an item and fully solid
+  without one, or the shadow grey behind it darkens every slime.
+- **The item needs one position for all three sizes,** in shares of the card's height: 0.38 tall, its middle 0.12
+  behind the card's middle and 0.23 above the ground. It stays inside the body, and no face covers more than 8% of it.
 - **The tint has to be brightened.** A tint multiplies, so a highlight only shows if the body is darker than white.
-  The body is 0.55 in linear light: dividing the element's colour by that gives the colour exactly.
-- **They are wider than tall,** so on a square canvas they fill only about three quarters of its height: a card
-  about 1.33 times as tall as the slime should stand. The cut prints each one's exact share.
-- **The line is one thickness in the game,** a hero's, 1/40 of 2 u. So on the sheets it is 1/20 of the small one's
-  height (1 u), 1/40 of the medium's (2 u) and 1/60 of the large one's (3 u).
+  The body is 0.55 in linear light: in C#, `(color.linear / 0.552f).gamma` lands on the element's colour exactly.
+  Without it Fire comes out `#C4571B` instead of `#FF7326`, and Earth `#54341E`, nearly as dark as its outline.
+- **They are wider than tall,** so on a square canvas they don't fill its height. The line comes out at 0.05 to
+  0.07 u on all three, against a hero's 0.05:
+
+| | Share of the canvas, tall | Card height, to stand 1, 2 and 3 u tall | Then this wide |
+|---|---|---|---|
+| Small | 0.703 | 1.42 | 1.4 u |
+| Medium | 0.656 | 3.05 | 2.6 u |
+| Large | 0.702 | 4.27 | 4.2 u |
 
 **The tints, for slimes only** (measured as CIEDE2000; under about 10, two colours are easy to mix up). With no
 shape to help, Fire and Earth have to differ in lightness, light against dark:

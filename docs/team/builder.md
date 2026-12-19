@@ -13,7 +13,12 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** M10 step 3b once 3a is committed: growing and merging, with a Dev menu item that grows the nearest; about 180 lines. A
+**Next, step 2c: Michael's real slimes** in place of the stand-ins, which go; about 120 lines. `ArtSource/enemies/brief.md` has the
+layers and their order, the item's spot, the tint's 0.552 and each card height. They are wide: let `_bodyRadius` reach what is drawn
+(about 0.5, 1.05, 1.7) along the road but not in depth, so lanes still work, and the large one's slam pass its own edge. No swell
+where the wind-up has its own body. Earth's `_drawingColor` waits for Michael's pick: one number.
+
+**Then 3b:** growing and merging, with a Dev menu item that grows the nearest; about 180 lines. A
 merge takes either one's element and only swells; a grown grey one rolls its own. Both keep their share of health and only
 smalls merge, never an elite. It swaps as a split does: `StageRunner.OnEnemyDied` counts the new in, then the old out.
 - **Growing** is a brain phase of about 45 steps: it stands still and cannot attack, a hit hurts but does not stop it, and
@@ -34,7 +39,6 @@ renderer. A cue that `Covers` gives each piece a system to itself, so the newest
 
 **How high a blow reaches** is `AttackTuning.ReachUp`: 2.5, or 0.8 for the small and large slimes, which a jump is above from
 step 5 to 28 of 33. The first player attack to author it adds it to the wire. Change an attack or enemy with its `With` methods.
-
 **An enemy's size** is `_bodyRadius`: the room it takes, and how far out it is hit. **Its element** is rolled by the host when
 its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
 **Its drawing** is `_card` and `_cardHeight` on the same asset: greys, whose colour `EnemyCard` works out and hands to

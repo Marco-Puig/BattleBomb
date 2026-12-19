@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FILL = 0.85
 
 SMALL = {'ember', 'snowflake', 'leaf', 'pebble', 'sparkle-a', 'sparkle-b', 'spark',
-         'hit-light', 'hit-heavy', 'hit-crit', 'flame-lick-a', 'flame-lick-b',
+         'hit-light', 'hit-heavy', 'hit-crit',
          'candle-flame-a', 'candle-flame-b', 'dust-mote', 'coin', 'coin-edge', 'ice-chunk', 'ko-star'}
 LONG = {'bolt', 'arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher', 'speed-line',
         'spike-cluster', 'floor-crack'}
@@ -37,10 +37,6 @@ def effect_canvas(piece):
 KITS = {
     'fire': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
                     'ember', 'burn-flame', 'spark', None]),
-    'fire-2': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
-                      'ember', 'flame-lick-a', 'flame-lick-b', None]),
-    'fire-3': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
-                      'ember', 'flame-lick-a', 'flame-lick-b', 'flame-crown']),
     'ice': (4, 2, ['bolt', 'shard-a', 'shard-b', 'shard-c', 'frost-puff', 'snowflake', 'frost-crust', 'spark']),
     'earth': (4, 2, ['rock-a', 'rock-b', 'rock-c', 'pillar-a', 'pillar-b', 'dust-puff', 'pebble', 'spark']),
     'air': (4, 2, ['swoosh-a', 'swoosh-b', 'swoosh-c', 'spiral', 'leaf', 'speed-line', 'spark', None]),
@@ -53,7 +49,6 @@ KITS = {
 # Soft glows and loose sparks that cross grid lines are cut by measured rectangles (x0, y0, x1, y1) instead.
 RECTS = {
     'effects/loot': {'glow-ring': (0, 540, 505, 800), 'glow-beam': (505, 40, 800, 800)},
-    'effects/fire-3': {'flame-lick-b': (740, 600, 1060, 910), 'flame-crown': (1080, 590, 1530, 950)},
     'effects/lightning': {'static-a': (1073, 595, 1254, 717), 'static-b': (1289, 576, 1465, 746), 'static-c': (1192, 695, 1290, 797),
                           'static-d': (1072, 797, 1244, 960), 'static-e': (1297, 817, 1472, 911)},
 }
@@ -513,10 +508,71 @@ def place_marks(sheet, root=ROOT):
     print('effects/floor-marks %d pieces%s' % (len(pieces), ''.join('\n   ! ' + w for w in warnings)))
 
 
+# The slimes (enemies/brief.md). A sheet is four drawings: the body without a face, then at rest, winding up and
+# hurt. A body is cut into a back (its outline, filled with its shadow) and a front (its greys), and its face
+# is lifted off. All of one slime's pieces share a canvas, its body standing in the middle.
+SLIME_CANVAS, INK, SHADOW, BODY = 512, 25, 138, 196
+# name: (its shadow, body and highlight as ChatGPT drew them, its outline's width, its body changes to wind up)
+SLIMES = {'slime-grunt': ((131, 183, 255), 18, False), 'slime-ranged': ((133, 180, 239), 13, True),
+          'slime-brute': ((128, 179, 242), 8, True)}
+
+
+def slime_layers(piece, drawn, line):
+    near = lambda m, r: ndimage.distance_transform_edt(~m) <= r
+    a = np.array(piece)
+    inside, depth = a[..., 3] > 128, ndimage.distance_transform_edt(a[..., 3] > 128)
+    v = np.interp(a[..., :3].mean(-1), (45,) + drawn, (INK, SHADOW, BODY, 255))
+    for grey in (SHADOW, BODY, 255):
+        v[np.abs(v - grey) < 10] = grey
+    dark, edge = inside & (v < 82), depth <= line + 3
+    # The face is the ink that doesn't join the outline, and eyes that do: white ringed with ink, or solid ink.
+    lab, _ = ndimage.label(dark | ~inside)
+    joined = dark & (lab == lab[0, 0])
+    eyes, count = ndimage.label(inside & (v > 235))
+    white = np.isin(eyes, [i for i in range(1, count + 1)
+                           if dark[near(eyes == i, 4) & ~near(eyes == i, 2)].mean() > 0.75])
+    thick = near(joined & (ndimage.distance_transform_edt(dark) > line * 0.8) & (depth > line * 2), line * 0.8)
+    face = near(ndimage.binary_opening(ndimage.binary_fill_holes((dark & ~joined) | thick)), 2)
+    face |= ndimage.distance_transform_edt(near(white, line + 16)) > 16
+    tone = v[tuple(ndimage.distance_transform_edt(~inside | near(dark | white, 3), return_indices=True)[1])]
+    clear = np.where(edge, np.clip((v - INK) / (tone - INK), 0, 1), 1)
+    seen = np.where(near(white, 3), 1, np.clip((BODY - v) / (BODY - INK), 0, 1)) * face
+    return [Image.fromarray(np.dstack([grey, grey, grey, alpha * a[..., 3]]).round().astype(np.uint8))
+            for grey, alpha in ((INK + (SHADOW - INK) * clear, 1), (np.where(edge | face, tone, v), clear),
+                                (np.where(near(white, 3), v, INK), seen))]
+
+
+def place_slime(sheet, root=ROOT):
+    name = os.path.splitext(os.path.basename(sheet))[0]
+    drawn, line, changes = SLIMES[name]
+    pieces, warnings = cut(sheet, 2, 2, ['body', 'rest', 'windup', 'hurt'])
+    boxes = {n: Image.fromarray(mask(p)).getbbox() for n, p in pieces.items()}
+    middle = {n: (b[0] + b[2]) / 2 for n, b in boxes.items()}
+    if changes:
+        feet = {n: np.nonzero(mask(pieces[n])[boxes[n][3] - 6])[0][[0, -1]].mean() for n in ('body', 'windup')}
+        middle['windup'] = feet['windup'] + middle['body'] - feet['body']
+    s = min((SLIME_CANVAS / 2 - 4) / max(middle[n] - b[0], b[2] - middle[n]) for n, b in boxes.items())
+    out = {}
+    for n, piece in pieces.items():
+        back, front, face = slime_layers(piece, drawn, line)
+        layers = {'-back': back, '-front': front} if n == 'body' else {'-face-' + n: face}
+        if n == 'windup' and changes:
+            layers.update({'-back-windup': back, '-front-windup': front})
+        for key, img in layers.items():
+            out[key] = Image.new('RGBA', (SLIME_CANVAS, SLIME_CANVAS), (0, 0, 0, 0))
+            put(out[key], scaled(img, s), SLIME_CANVAS / 2 - middle[n] * s, SLIME_CANVAS - 3 - boxes[n][3] * s)
+    out[''] = Image.alpha_composite(Image.alpha_composite(out['-back'], out['-front']), out['-face-rest'])
+    save_set(root, 'enemies/%s/AI/%s{}__ai_v1.png' % (name, name), out)
+    print('enemies/%-13s %d pieces, scale %.2f; its body is %.3f of the canvas tall%s' % (
+        name, len(out), s, (boxes['body'][3] - boxes['body'][1]) * s / SLIME_CANVAS,
+        ''.join('\n   ! ' + w for w in warnings)))
+
+
 PLACED = [('props/chest', 'props/chest/AI/_raw/chest.png', place_chest),
           ('props/training-dummy', 'props/training-dummy/AI/_raw/dummy.png', place_dummy)]
 PLACED += [('effects/' + name, 'effects/AI/_raw/%s.png' % name, place_frames) for name in FRAMES]
 PLACED += [('effects/floor-marks', 'effects/AI/_raw/floor-marks.png', place_marks)]
+PLACED += [('enemies/' + name, 'enemies/AI/_raw/%s.png' % name, place_slime) for name in SLIMES]
 
 
 def place_weapons(sheet, cols, names, root=ROOT):

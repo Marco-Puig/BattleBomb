@@ -16,10 +16,7 @@ for two networked players from its first day.
 
 1. **Grey shapes first, art second.** Each step is playable with plain shapes, so the fun is judged
    before anyone draws for it. Art drops in later without touching the rules.
-2. **One step at a time,** one brief each (lean rules 1–8, named files, a line limit), both test modes
-   green with two players, then committed.
-3. **The art runs alongside** and never blocks a step.
-4. **Michael judges feel** from a short checklist, at the points marked ★.
+2. **Michael judges feel** from a short checklist, at the points marked ★.
 
 ---
 
@@ -38,8 +35,6 @@ for two networked players from its first day.
 | 9 | **Four knights** | Pick Ash, Quake, Frost or Gust, each with their own look | M |
 | 10 | **The prelude** ★ | Village tutorial, castle, the king's reveal, out into Chapter 1 | L |
 | 11 | **Balance and the demo build** | Title to the end of Chapter 1, solo, couch and online | M |
-
-Steps 1–3 need no drawing and no new story answer. Steps 9 and 10 need their art.
 
 ### What each step has to solve
 

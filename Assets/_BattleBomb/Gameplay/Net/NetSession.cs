@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
 using System.Net.Sockets;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -226,16 +228,31 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>The lag profiles the development panel cycles through, by index.</summary>
         public static readonly IReadOnlyList<string> LocalLagNames = Array.AsReadOnly(new[] { "None", "Normal", "Bad" });
 
-        /// <summary>Development: host on this machine's local socket (two editors).</summary>
-        public void HostLocal(int lagIndex) =>
-            Host(WrapLocal(new LocalSocketTransport(NetProtocol.DevPort), lagIndex));
+        /// <summary>What a friend on another machine pastes to join, one to each network this one is on; none when only this
+        /// machine is heard.</summary>
+        public IReadOnlyList<string> Invites { get; private set; } = Array.Empty<string>();
+
+        /// <summary>Development: host on the local socket, for another editor here or, if asked, for other machines.</summary>
+        public void HostLocal(int lagIndex, bool otherMachines)
+        {
+            var socket = new LocalSocketTransport(NetProtocol.DevPort, otherMachines ? IPAddress.Any : null);
+            Host(WrapLocal(socket, lagIndex));
+            if (otherMachines && Role == NetRole.Host)
+            {
+                Invites = Dns.GetHostAddresses(Dns.GetHostName()).Where(each => each.AddressFamily == AddressFamily.InterNetwork)
+                    .Select(each => $"{each}:{NetProtocol.DevPort}#{socket.Code}").ToArray();
+            }
+        }
 
         /// <summary>Two editors on one PC share one save folder: the one that joins plays from a save of its own, or its
-        /// autosaves would land in the host's file. Development only — a real guest is on its own machine.</summary>
+        /// autosaves would land in the host's file. So does one that joins from another machine.</summary>
         public const string LocalGuestSave = "local-guest";
 
-        /// <summary>Development: join a host on this machine's local socket, from the joining editor's own save.</summary>
-        public void JoinLocal(int lagIndex)
+        /// <summary>The local socket's address on this machine.</summary>
+        public static readonly string ThisMachine = $"127.0.0.1:{NetProtocol.DevPort}";
+
+        /// <summary>Development: join a host on the local socket of the machine at this address, from a save of its own.</summary>
+        public void JoinLocal(int lagIndex, string address)
         {
             if (SceneManager.GetActiveScene().name != FrontendScene)
             {
@@ -252,7 +269,7 @@ namespace BattleBomb.Gameplay.Net
                 session.LoadFromStore();
             }
 
-            Join(WrapLocal(new LocalSocketTransport(0), lagIndex), $"127.0.0.1:{NetProtocol.DevPort}");
+            Join(WrapLocal(new LocalSocketTransport(0), lagIndex), address);
         }
 
         /// <summary>
@@ -417,7 +434,7 @@ namespace BattleBomb.Gameplay.Net
                         return;
                     }
 
-                    Lost("left");
+                    Lost(_welcomed ? "left" : "could not be joined: check the address and the code");
                     break;
 
                 case NetEventKind.Data:
@@ -438,9 +455,14 @@ namespace BattleBomb.Gameplay.Net
             try
             {
                 var kind = (NetMessageKind)reader.ReadByte();
+                if (Role == NetRole.Host && !_welcomed && kind != NetMessageKind.Hello)
+                {
+                    throw new NetFormatException("It did not say hello first");
+                }
+
                 switch (kind)
                 {
-                    case NetMessageKind.Hello when Role == NetRole.Host && !_welcomed:
+                    case NetMessageKind.Hello when Role == NetRole.Host && !_welcomed && _refusedAt < 0.0:
                         Greet(HandshakeCodec.ReadHello(reader));
                         return;
 
@@ -473,6 +495,7 @@ namespace BattleBomb.Gameplay.Net
                         return;
 
                     case NetMessageKind.Bye:
+                        _transport.Disconnect(Peer);
                         Lost("left");
                         return;
 
@@ -701,6 +724,7 @@ namespace BattleBomb.Gameplay.Net
             ForgetGuest();
             _refusedAt = -1.0;
             _lobbyPublished = false;
+            Invites = Array.Empty<string>();
             HostLobby = default;
             LobbyPick = -1;
             LobbyReady = false;

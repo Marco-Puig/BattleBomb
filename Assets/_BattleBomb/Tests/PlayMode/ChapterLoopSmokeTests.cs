@@ -537,7 +537,11 @@ namespace BattleBomb.Tests.PlayMode
             {
                 EnemyActor slime = Spawn(sizes[i], _partner.Position + new Vector3(4f, 0f, 0f), rollsElement: true);
                 const int Boots = 3;
-                Hold(slime, i == 2 ? Boots : 0);
+                if (i == 2)
+                {
+                    Hold(slime, Boots);
+                }
+
                 yield return null;
 
                 List<Renderer> layers = Tinted(slime);

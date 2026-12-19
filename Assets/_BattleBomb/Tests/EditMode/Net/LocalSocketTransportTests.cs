@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Threading;
 using BattleBomb.Core.Net;
@@ -20,6 +22,8 @@ namespace BattleBomb.Tests.EditMode.Net
             try
             {
                 host.Listen();
+                Assert.That(IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Where(each => each.Port == host.BoundPort)
+                    .Select(each => each.Address), Is.EqualTo(new[] { IPAddress.Loopback }), "Another machine could reach it.");
                 guest.Connect($"127.0.0.1:{host.BoundPort}");
 
                 // Both ends: the guest's connect can complete a pump after the host has accepted.
@@ -68,6 +72,33 @@ namespace BattleBomb.Tests.EditMode.Net
                     h => h.Exists(e => e.Kind == NetEventKind.Disconnected), out _);
                 Assert.That(hostEvents.Exists(e => e.Kind == NetEventKind.Data), Is.False,
                     "A frame past the limit was delivered.");
+            }
+            finally
+            {
+                guest.Dispose();
+                host.Dispose();
+            }
+        }
+
+        /// <summary>Whoever says nothing, or the wrong code, is closed on unannounced, and the next one still gets in. Only this
+        /// machine is heard here: to hear every network could raise a firewall prompt.</summary>
+        [Test]
+        public void A_host_with_a_code_lets_in_only_who_sends_it()
+        {
+            var host = new LocalSocketTransport(0, IPAddress.Loopback);
+            var guest = new LocalSocketTransport(0);
+            try
+            {
+                host.Listen();
+                foreach (string wrong in new[] { string.Empty, "#000000" })
+                {
+                    guest.Connect($"127.0.0.1:{host.BoundPort}{wrong}");
+                    PumpUntil(guest, host, g => g.Exists(e => e.Kind == NetEventKind.Disconnected), out List<NetEvent> heard);
+                    Assert.That(heard, Is.Empty, $"The host heard of someone who sent '{wrong}'.");
+                }
+
+                guest.Connect($"127.0.0.1:{host.BoundPort}#{host.Code.ToLowerInvariant()}");
+                Assert.That(PumpUntil(host, guest, h => h.Count > 0, out _)[0].Kind, Is.EqualTo(NetEventKind.Connected));
             }
             finally
             {

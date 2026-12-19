@@ -174,13 +174,10 @@ namespace BattleBomb.Tests.PlayMode
                     Hold(elite, 3);
                     Object.FindAnyObjectByType<StageRunner>().Grow(elite);
                     EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true);
-                    Hold(large, 0);
                     Beat(large);
                     for (int side = 0; side < 2; side++)
                     {
-                        EnemyActor small = Spawn("SlimeGrunt", new Vector3(driver.Bounds.MaxX - 5f * side, 0f, 0f), 1, 0, 0);
-                        Hold(small, 0);
-                        LeaveAlone(small);
+                        LeaveAlone(Spawn("SlimeGrunt", new Vector3(driver.Bounds.MaxX - 5f * side, 0f, 0f), 1, 0, 0));
                     }
                 }
 

@@ -249,11 +249,7 @@ namespace BattleBomb.Tests.PlayMode
             EnemyActor[] slimes = Enumerable.Range(0, 3).Select(i =>
                 Spawn("SlimeGrunt", new Vector3(_driver.Bounds.MaxX - 2f * i, 0f, 0f), 1, 0, 0, rollsElement: i > 0)).ToArray();
             (EnemyActor grey, EnemyActor elite, EnemyActor beaten) = (slimes[0], slimes[1], slimes[2]);
-            for (int i = 0; i < 3; i++)
-            {
-                Hold(slimes[i], i == 1 ? KnifeDefinitionId : 0);
-            }
-
+            Hold(elite, KnifeDefinitionId);
             Hurt(elite, elite.Health.Max / 2f);
             Paid.SetValue(elite, true);
             string kept = Told(elite).Replace("Grunt", "Ranged");
@@ -282,18 +278,14 @@ namespace BattleBomb.Tests.PlayMode
             float[] places = { 0f, 4f, 5f, 9f, 1f };
             EnemyActor[] slimes = places.Select(place =>
                 Spawn("SlimeGrunt", new Vector3(_driver.Bounds.MaxX - place, 0f, 0f), 1, 0, 0, rollsElement: true)).ToArray();
-            for (int i = 0; i < slimes.Length; i++)
-            {
-                Hold(slimes[i], i == 2 ? KnifeDefinitionId : 0);
-                LeaveAlone(slimes[i]);
-            }
+            Hold(slimes[2], KnifeDefinitionId);
+            System.Array.ForEach(slimes, LeaveAlone);
 
             (EnemyActor one, EnemyActor two, EnemyActor far) = (slimes[0], slimes[1], slimes[3]);
             Strike(slimes[4]);
             Hurt(one, one.Health.Max / 2f);
             Paid.SetValue(one, true);
-            float share = (one.Health.Current + two.Health.Current) / (one.Health.Max + two.Health.Max);
-            string both = Told(one).Replace("Grunt", "Ranged").Replace("at 0.50", $"at {share:0.00}").Replace("True", "False");
+            string both = Told(one).Replace("Grunt", "Ranged").Replace("at 0.50", "at 0.75").Replace("True", "False");
             var miscounted = new List<int>();
             _driver.Stepped += frame => miscounted.AddRange(run.Alive == Standing().Count ? new int[0] : new[] { frame });
             EnemyActor[] Merging() => slimes.Where(slime => slime != null && slime.Phase == EnemyPhase.Merging).ToArray();

@@ -8,13 +8,17 @@ namespace BattleBomb.UI.Debug
     /// <summary>
     /// Development only: host or join over the local socket, with a made-up connection.
     /// Two editors under Multiplayer Play Mode: one clicks Host local at the title, the
-    /// other Join local. Not a menu — the real front door is the lobby.
+    /// other Join. Two machines: the host first turns Other PCs on, which every start turns
+    /// off, and the other pastes what it then shows. Not a menu — the real front door is the lobby.
     /// Installs itself, so no scene carries it and a release build has none.
     /// </summary>
     public sealed class NetDevOverlay : MonoBehaviour
     {
         private int _lag;
         private bool _friends;
+
+        private bool _otherMachines;
+        private string _joinAt = NetSession.ThisMachine;
 
         /// <summary>When a "go quiet" ends (unscaled seconds), or 0 — while it lasts this window's session is switched
         /// off, so it neither hears nor says anything: a dead link, for the banner and the ten-second drop.</summary>
@@ -36,14 +40,14 @@ namespace BattleBomb.UI.Debug
             int fontSize = Mathf.Max(12, Screen.height / 60);
             if (_style == null || _style.fontSize != fontSize)
             {
-                _style = new GUIStyle(GUI.skin.button) { fontSize = fontSize };
+                _style = new GUIStyle(GUI.skin.button) { fontSize = fontSize, wordWrap = true };
             }
 
             float width = fontSize * 22f;
             float row = fontSize + 10f;
             // Top-left, clear of every pointer button: an IMGUI click does not stop the same click reaching a uGUI button
             // underneath, and the front door's and the results' buttons sit along the bottom, the chest's close at its top-right.
-            var area = new Rect(8f, 8f, width, row * 7f);
+            var area = new Rect(8f, 8f, width, row * 10f);
             GUILayout.BeginArea(area, GUI.skin.box);
 
             if (_session == null)
@@ -80,21 +84,35 @@ namespace BattleBomb.UI.Debug
                         }
                     }
 
-                    GUILayout.BeginHorizontal();
-                    if (GUILayout.Button("Host local", _style))
+                    if (GUILayout.Button(_otherMachines ? "Other PCs: on" : "Other PCs: off", _style))
                     {
-                        NetSession.FindOrCreate().HostLocal(_lag);
+                        _otherMachines = !_otherMachines;
                     }
 
-                    if (GUILayout.Button("Join local", _style))
+                    if (GUILayout.Button("Host local", _style))
                     {
-                        NetSession.FindOrCreate().JoinLocal(_lag);
+                        NetSession.FindOrCreate().HostLocal(_lag, _otherMachines);
+                    }
+
+                    GUILayout.BeginHorizontal();
+                    _joinAt = GUILayout.TextField(_joinAt, _style);
+                    if (GUILayout.Button("Join", _style))
+                    {
+                        NetSession.FindOrCreate().JoinLocal(_lag, _joinAt.Trim());
                     }
 
                     GUILayout.EndHorizontal();
                 }
                 else
                 {
+                    foreach (string invite in net.Invites)
+                    {
+                        if (GUILayout.Button($"Copy {invite}", _style))
+                        {
+                            GUIUtility.systemCopyBuffer = invite;
+                        }
+                    }
+
                     if (net.HasProblem)
                     {
                         GUILayout.Label("Connection problem…", _style);

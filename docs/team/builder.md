@@ -13,18 +13,20 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-3c, merging, is finished. Earth's `_drawingColor` waits for Michael's pick: one number.
+The link between two PCs is finished, for development builds and the editor only. Earth's `_drawingColor` waits for Michael's
+pick: one number.
 
-**Now a link between two PCs,** for development builds and the editor only; at most 50 changed lines. `LocalSocketTransport.Listen`
-hears this PC alone, and nothing lets a player type an address.
-- The dev panel gets a switch, off at every start: off as today, on hears every network and shows this PC's address and port.
-  Join takes a typed address. Never in a release build, never by the Friends switch.
-- A malformed first message must close the link and throw nothing: if it does not, tell the orchestrator before fixing it. A
-  version mismatch must give both sides a clear line.
-- Test it through this PC's own network address. If Windows shows a firewall prompt, leave it, stop and say so.
-- Then rewrite `docs/team/netcode/collaborator-how-to-run.md` for Marco, no longer than it is now.
+**How the link works:** `LocalSocketTransport` hears this PC alone. Given what to hear, it also makes a new code, and whoever
+does not send that code within two seconds is closed on before the session hears of them. `NetSession.HostLocal` fills `Invites`,
+the lines the dev panel copies for a friend to paste. Until it is greeted, a host closes on anything but a greeting; that is for
+every transport, Steam's too.
 
-Then Unity's five rewritten settings files, as a DONE of their own; then step 4, whose brief comes with 3c's COMMITTED.
+**Now Unity's five rewritten settings files,** as a DONE of their own: the files converted, the build's test name not in them,
+every new volume default off or without effect, both test modes green, and one fight compared before and after.
+
+**Then step 4, stage beats:** the alien on the well shoots slimes bigger, sees the knights, fires once more and runs. A beat is
+data in the stage asset, run by the simulation and told to the guest in one new kind of event; at most 350 changed lines. The
+orchestrator's brief has the rest: ask for it again if it is gone.
 
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 

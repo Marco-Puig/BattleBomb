@@ -549,7 +549,7 @@ namespace BattleBomb.Tests.PlayMode
             string name = session.SaveName;
 
             NetSession net = NetSession.FindOrCreate();
-            net.JoinLocal(0);
+            net.JoinLocal(0, NetSession.ThisMachine);
             Assert.That(session.SaveName, Is.EqualTo(name), "Join local mid-run swapped the run's save for the other window's.");
             Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "Join local mid-run joined without a save of its own.");
         }

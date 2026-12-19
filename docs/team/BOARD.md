@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | A link between two PCs for the dev panel; Unity's rewritten settings files; then 4, stage beats | — |
+| Builder | working | Unity's rewritten settings files; then 4, stage beats | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
@@ -71,7 +71,7 @@ What is waiting on Michael, in priority order.
 7. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
    damage-number and controls-view settings; "sack full" on the loot card; white-hot crit numbers;
    Settings and Quit on the title screen.
-8. **Marco's availability** for Task 105 (the Plan 2 sitting, one PC) and Task 113 (the two-PC pass). **Two PCs cannot meet until Steam's link (109–111) or the dev panel's:** is Steam next, ahead of
+8. **Marco's availability** for Task 105 (the Plan 2 sitting, one PC) and Task 113 (the two-PC pass). Two PCs can meet by the dev panel's link (`docs/team/netcode/collaborator-how-to-run.md`): is Steam's (109–111) next, ahead of
     Chapter 1? The 105 sitting also covers Groundwork item 7 (two
     controllers).
 9. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a

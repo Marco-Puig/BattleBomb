@@ -304,8 +304,7 @@ For the orchestrator to weigh before M10; none of it is decided here.
 
 1. **Are the big slime and the champion purple, with no element?** Proposed yes for both. The
    reason for the champion is fairness to all four knights.
-2. **Does the godly-looking gear ever come back?** It is drawn to look like the best loot there
-   is and cannot be had. Nothing needs deciding now. It could simply be gone, or that slime
-   could turn up again near the end of the game.
+2. **Does the godly-looking gear ever come back?** Its three swords are only some of the Godly gear
+   *(Yours)*. They could simply be gone, or that slime could turn up again near the end of the game.
 3. **Why each knight wields their element.**
 4. **Chapter 2,** and where the first fake crown turns up. Neither blocks Chapter 1.

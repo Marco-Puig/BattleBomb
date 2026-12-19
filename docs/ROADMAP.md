@@ -323,7 +323,7 @@ which reaction pairs exist; are pets beyond stat pets in Early Access.
 
 In no fixed order: hand-drawn replacements for the rest of the AI drafts · Chapter 3 onward · the
 LittleBigPlanet-style chapter map (a view over `StageSelection`, waiting on art) · the Godly rank
-(reserved, D33 as amended) · attacker and unique pets (D34) · more heroes · PvP (D4) · missions ·
+(reserved, D33 as amended), with many weapons and whole armor sets (Michael) · attacker and unique pets (D34) · more heroes · PvP (D4) · missions ·
 consoles and mobile (D5) · localisation.
 
 ---

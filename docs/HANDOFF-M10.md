@@ -61,14 +61,13 @@ for two networked players from its first day.
 
 ## The art, in two rounds
 
-The looks are picked, but for the alien. **Round 2 is the sheets the game uses,** written by the Art lane as each look is picked, since each one
+The looks are picked. **Round 2 is the sheets the game uses,** written by the Art lane as each look is picked, since each one
 attaches the winner. Slimes, and the champion, are drawn in two layers, a back and a see-through front,
 so an elite's item or a swallowed knight fits between. In the order the Builder needs them:
 
 | For step | Sheets |
 |---|---|
-| 2, 3 | Slime bodies at three sizes, faces; the crown's shot |
-| 4, 5 | The alien in parts; the village kit, with houses that can be taken away; the big slime |
+| 4, 5 | The alien in parts; the crown's shot; the big slime |
 | 6, 7 | Inside the slime; the pit's fence, gate and crowd |
 | 8 | The champion in parts; the goo |
 | 9 | Two parts sheets per knight, on the skeleton the test knight already uses |
@@ -80,7 +79,7 @@ so an elite's item or a swallowed knight fits between. In the order the Builder 
 
 | Question | Recommendation | Needed by |
 |---|---|---|
-| What the aliens look like | Pick one of the five themes, or mix two | Step 4 |
+| Which of the five aliens steals the crown | The swarm: the clearest shape when small, and no slime's colour | Step 4 |
 | The crown projected on the wreck *(Proposed)* | Keep: it says what the aliens want without a word | Step 4 |
 | The ticket booth after the pit *(Proposed)* | Keep: Stage 2 has to end in a checkpoint room anyway | Step 7 |
 | The wall of buffed slimes that covers the alien's escape *(Proposed)* | Keep: it stops a fast player catching the alien | Step 8 |

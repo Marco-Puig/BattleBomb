@@ -5,7 +5,7 @@ What the story needs drawn for Chapter 1's enemies, written for the Art lane to 
 Michael's own answers (`SESSION_NOTES.md`). **Proposed** marks a suggestion to keep or strike.
 Every look not marked settled is open.
 
-The tone is `drafts/TONE.md`: funny and relaxed. Nothing in this brief should look frightening.
+The tone is `drafts/TONE.md`: funny and relaxed. Only the aliens should look frightening.
 
 ---
 
@@ -18,9 +18,6 @@ The tone is `drafts/TONE.md`: funny and relaxed. Nothing in this brief should lo
 | 3 | **The champion** | Yes, the boss | One character with its own poses | `boss/champion`: it never gets a name |
 | 4 | **The alien soldier** | Not in this chapter | One character, holding the crown | `enemy/…` or `npc/…`, the Art lane's call |
 | 5 | **The crowd** | No | A few simple background slimes | part of the pit's environment |
-
-Suggested order: the slime first, as one concept sheet of the three sizes in gray. Everything else
-on this page is measured against it.
 
 ---
 
@@ -197,6 +194,4 @@ and the villagers (characters).
 
 ## Questions for Michael
 
-1. **What does an alien look like?** Small, rugged and intimidating, never cute, with no space suit or
-   clothes. He picks from five themes (`ArtSource/_style/chapter-1.md`).
-2. **What gray is the plain slime?** The tutorial's slimes are the same one.
+1. **Which of the five aliens steals the crown?** He likes all five; the small ones a step less intense than the giants.

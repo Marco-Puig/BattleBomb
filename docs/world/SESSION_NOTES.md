@@ -262,3 +262,10 @@ bigger, bottom row muscular), the elements (colour only, or colour and a small s
 > We want them to be a bit more rugged, they don't need space suits or typical clothing. [...]
 > We like how the knights look they don't need a redesign, we also don't want to show them without
 > the helmets.
+
+## Chapter 1 — eleventh answers (2026-12-18, Michael, on the five alien themes and the three swords)
+
+> I think the mini aliens should be slightly less intense looking than the big champions, but overall
+> I like the art style of all of them. [...] I am not much of a fan that they are all the same length
+> now. Also I called the image godly gear but its not all the godly gear the game will have there
+> will be much more and godly armor sets as well.

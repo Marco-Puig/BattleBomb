@@ -24,13 +24,16 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("StartupSteps IS the telegraph — author it long enough to read (D22).")]
         [SerializeField] private AttackSpec _attack = new AttackSpec();
 
+        [Tooltip("Set, and its attack swallows the nearest it hits. It is never an elite: the room inside it is theirs.")]
+        [SerializeField] private SwallowTuning _swallow;
+
         [Tooltip("The beat between attacks — the player's opening.")]
         [SerializeField] private int _cooldownSteps = 45;
 
         [Tooltip("Off for the brute: player hits never flinch him (D26 — dodge, don't interrupt).")]
         [SerializeField] private bool _interruptible = true;
 
-        [Tooltip("Flinch length when a player hit interrupts.")]
+        [Tooltip("Flinch length when a player hit interrupts, or once the player inside it is out.")]
         [SerializeField] private int _staggerSteps = 20;
 
         [Header("Ranged / Caster")]
@@ -102,6 +105,7 @@ namespace BattleBomb.Gameplay.Data
         public EnemyPose Windup => _windup;
         public EnemyPose Hurt => _hurt;
         public float CardHeight => _cardHeight;
+        public bool Swallows => _swallow.MostSteps > 0;
         public float BodyRadius => Mathf.Max(0.1f, _bodyRadius);
         public EnemyDefinition SplitsInto => _splitsInto;
         public EnemyDefinition GrowsInto => _growsInto;
@@ -120,7 +124,8 @@ namespace BattleBomb.Gameplay.Data
                 Mathf.Max(0f, _hoverDistanceX),
                 Mathf.Max(0, _strafePeriodSteps),
                 Mathf.Max(0, _hopPulseSteps),
-                _takesTurns),
+                _takesTurns,
+                _swallow),
             new MovementTuning(
                 Mathf.Max(0.1f, _maxSpeed),
                 Mathf.Max(1f, _acceleration),

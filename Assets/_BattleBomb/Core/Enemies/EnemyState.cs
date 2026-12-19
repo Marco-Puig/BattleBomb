@@ -16,7 +16,7 @@ namespace BattleBomb.Core.Enemies
         /// <summary>The authored beat between attacks — peels off and circles, but cannot swing.</summary>
         Cooldown,
 
-        /// <summary>Flinching from a player hit. Brutes never enter this.</summary>
+        /// <summary>Flinching from a player hit, which a brute never does, or from losing the player inside it.</summary>
         Staggered,
 
         /// <summary>Swelling into its next size: it stands still and cannot attack, and a hit does not stop it.</summary>
@@ -24,6 +24,9 @@ namespace BattleBomb.Core.Enemies
 
         /// <summary>Walking to its other half and swelling, to join it. It cannot attack, and a hit parts them.</summary>
         Merging,
+
+        /// <summary>With a player inside, whom it sees as its target: it stands still until it has none, and is then staggered.</summary>
+        Full,
     }
 
     /// <summary>

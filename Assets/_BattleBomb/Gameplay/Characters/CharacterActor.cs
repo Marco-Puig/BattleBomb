@@ -217,6 +217,12 @@ namespace BattleBomb.Gameplay.Characters
             int reviveTarget, bool lootInReach, bool interactableInReach = false)
         {
             _previous = _state;
+            if (_condition.IsSwallowed)
+            {
+                // Everything they press is spent in there, so none of it is left over once they are out.
+                _condition = _condition.With(_condition.Inside.Step((command.Pressed & NetProtocol.RemoteVerbs) != 0, command.Move.x));
+                return new ActorStepResult(-1, 0f, false);
+            }
 
             // Staggered or downed, the player's intent goes nowhere — the body still obeys
             // physics (knockback, gravity), it just takes no orders.
@@ -595,7 +601,26 @@ namespace BattleBomb.Gameplay.Characters
             _combat = CombatState.Ready;
         }
 
-        /// <summary>The stage throws them onto a spot: out of their player's hands until they come down on it.</summary>
+        /// <summary>Swallowed: nothing they had in hand goes on, and what burned them is out, so nobody goes down in there.</summary>
+        internal void GoInside(in Swallowed inside)
+        {
+            _condition = _condition.With(inside);
+            _combat = CombatState.Ready;
+            _revive = ReviveChannel.Inactive;
+            Statuses.Clear();
+        }
+
+        internal void HoldInside(Vector3 at)
+        {
+            _state = MotorState.AtRest(at, _state.Facing);
+            transform.position = at;
+        }
+
+        internal void HelpOut(int presses) => _condition = _condition.With(_condition.Inside.Helped(presses));
+
+        internal void LetOut(int graceSteps) => _condition = _condition.LetOut(graceSteps);
+
+        /// <summary>The stage throws them onto a spot, or an enemy spits them out: out of their player's hands until they come down on it.</summary>
         internal void Throw(Vector3 onto, int steps, float dt)
         {
             ApplyStun(steps);

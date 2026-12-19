@@ -116,6 +116,11 @@ namespace BattleBomb.Core.Enemies
                         ? new EnemyStepResult(Advance(state).State, new Vector2(way.x, way.z).normalized, false, false, false)
                         : new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false);
 
+                case EnemyPhase.Full:
+                    return view.HasTarget
+                        ? Advance(state)
+                        : new EnemyStepResult(Enter(EnemyPhase.Staggered, state), Vector2.zero, false, false, false);
+
                 default: // Staggered
                     return state.StepsInPhase >= tuning.StaggerSteps
                         ? new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false)

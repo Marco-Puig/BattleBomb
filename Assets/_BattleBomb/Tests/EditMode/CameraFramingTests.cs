@@ -64,6 +64,16 @@ namespace BattleBomb.Tests.EditMode
                 Is.EqualTo(Tuning.BaseDistance + (10f - Tuning.ComfortWidth) * Tuning.DistancePerUnitSpread));
         }
 
+        /// <summary>The champion stands 6 tall, and the next tallest 4.27, which must not move the camera.</summary>
+        [Test]
+        public void A_body_too_tall_for_the_picture_moves_it_back([Values(0f, 4.27f, 6f)] float tallest)
+        {
+            var tuning = new CameraTuning(new Vector3(0f, 0.45f, -1f), 10f, 10f, 22f, 8f, 0.8f, 1.4f, 4f);
+            CameraFrame frame = CameraFraming.Compute(new List<Vector3> { Vector3.zero }, tuning, Arena, tallest);
+
+            Assert.That(frame.Distance, tallest > 5f ? Is.EqualTo(14f).Within(0.05f) : Is.EqualTo(tuning.BaseDistance));
+        }
+
         [Test]
         public void Distance_clamps_at_both_ends()
         {

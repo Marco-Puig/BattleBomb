@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ddab27e6d1466643b6541112c358922, type: 3}
+  m_Name: Champion
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.EnemyDefinition
+  _archetype: 3
+  _element: {fileID: 0}
+  _attack:
+    _startupSteps: 45
+    _activeSteps: 6
+    _recoverySteps: 90
+    _damage: 10
+    _reachX: 4.2
+    _depthTolerance: 0.9
+    _lungeDistance: 0
+    _maxTargets: 2
+    _knockbackSpeed: 0
+    _launchSpeed: 0
+    _hitstopSteps: 5
+    _moveSpeedScale: 1
+    _resolvesOnLanding: 0
+    _stunSteps: 0
+    _reachUp: 2.5
+  _swallow:
+    StepsIn: 30
+    PressesOut: 10
+    HitWorth: 3
+    MostSteps: 270
+    GraceSteps: 60
+    Inside: {x: 0, y: 1.5}
+  _cooldownSteps: 60
+  _interruptible: 0
+  _staggerSteps: 120
+  _projectileSpeed: 8
+  _standoffNearX: 4
+  _standoffFarX: 7
+  _hoverDistanceX: 3
+  _strafePeriodSteps: 0
+  _hopPulseSteps: 0
+  _takesTurns: 0
+  _maxSpeed: 2
+  _acceleration: 40
+  _deceleration: 60
+  _depthSpeedScale: 0.85
+  _jumpSpeed: 0
+  _maxHealth: 450
+  _bodyRadius: 2.4
+  _rank: 4
+  _xpReward: 200
+  _rest:
+    _back: {fileID: 2800000, guid: a0c75f2487cb00443ac19f7353876da8, type: 3}
+    _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}
+    _face: {fileID: 2800000, guid: 545eaa6945df43b4f87f1a52715120b5, type: 3}
+  _windup:
+    _back: {fileID: 2800000, guid: 9edd824b6480bb6489f2cbe7f36d14c5, type: 3}
+    _front: {fileID: 2800000, guid: 47e6af8241c9e194486903edd8dd101f, type: 3}
+    _face: {fileID: 2800000, guid: a21b2b2716f64eb40a5cdd3264c49173, type: 3}
+  _hurt:
+    _back: {fileID: 2800000, guid: a0c75f2487cb00443ac19f7353876da8, type: 3}
+    _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}
+    _face: {fileID: 2800000, guid: ea381ed5637ef0a4eba022ca00117b1d, type: 3}
+  _cardHeight: 6
+  _splitsInto: {fileID: 0}
+  _growsInto: {fileID: 0}
+  _resistances: []

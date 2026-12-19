@@ -97,6 +97,24 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void One_swallowed_is_out_of_reach_until_enough_presses_or_the_longest_time()
+        {
+            var swallow = new SwallowTuning { StepsIn = 3, PressesOut = 4, MostSteps = 9 };
+            PlayerCondition inside = PlayerCondition.Fresh(100f).With(new Swallowed(7, swallow.PressesOut));
+            Assert.That((inside.InControl, inside.Hit(50f, Stagger, Grace).Health.Current), Is.EqualTo((false, 100f)));
+            Assert.That((inside.Healed(1f).Drained(1f).Held(1).Step().IsSwallowed, inside.LetOut(Grace).InControl), Is.EqualTo((true, true)));
+            Assert.That(inside.Drained(100f).IsSwallowed, Is.False, "Nobody who is down is inside.");
+
+            Swallowed wiggled = inside.Inside.Step(false, 0.9f).Step(true, 0.9f).Step(false, -0.9f);
+            Assert.That(wiggled.Fraction, Is.EqualTo(0.5f), "A press and one flick across count; the first push to a side does not.");
+            Assert.That(inside.Inside.Helped(4).IsOver(swallow), Is.False, "Nobody is out before they are in.");
+            Assert.That(wiggled.Helped(2).IsOver(swallow), Is.True);
+
+            var still = new Swallowed(7, swallow.PressesOut, 0, swallow.MostSteps - 1);
+            Assert.That((still.IsOver(swallow), still.Step(false, 0f).IsOver(swallow)), Is.EqualTo((false, true)));
+        }
+
+        [Test]
         public void Timers_clamp_at_zero()
         {
             PlayerCondition condition = PlayerCondition.Fresh(100f);

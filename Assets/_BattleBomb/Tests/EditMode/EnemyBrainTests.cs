@@ -182,6 +182,16 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void One_that_is_full_stands_through_every_hit_and_is_staggered_once_it_is_empty()
+        {
+            EnemyTuning champion = Tuning(EnemyArchetype.Brute, interruptible: false);
+            EnemyState full = EnemyBrain.Enter(EnemyPhase.Full, EnemyState.Fresh);
+            EnemyStepResult r = Run(full, At(Vector3.zero, Vector3.one), champion, 300);
+            Assert.That((EnemyBrain.Interrupted(r.State, champion).Phase, r.MoveIntent), Is.EqualTo((EnemyPhase.Full, Vector2.zero)));
+            Assert.That(EnemyBrain.Step(r.State, EnemyPerception.NoTarget(Vector3.zero), champion).State.Phase, Is.EqualTo(EnemyPhase.Staggered));
+        }
+
+        [Test]
         public void The_stagger_runs_its_steps_then_releases()
         {
             EnemyTuning grunt = Tuning(EnemyArchetype.Grunt);

@@ -88,7 +88,8 @@ namespace BattleBomb.Gameplay.Combat
                 at.z += ((i / points.Count) % 3 - 1) * 1.2f;
 
                 // The elite draw happens here, before the body exists to be looked at (D22).
-                bool isElite = _driver.RollEliteSpawn(out ItemInstance carried);
+                ItemInstance carried = default;
+                bool isElite = !definition.Swallows && _driver.RollEliteSpawn(out carried);
                 Spawn(
                     definition, at, healthMultiplier, damageMultiplier, stageIndex, rosterIndex,
                     rollsElement ? _driver.RollElement() : null, isElite, carried);

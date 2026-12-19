@@ -16,26 +16,36 @@ namespace BattleBomb.Core.Combat
         /// <summary>Steps of post-hit invulnerability remaining. Authored to outlast the stagger.</summary>
         public readonly int GraceSteps;
 
-        public PlayerCondition(Health health, int staggerSteps, int graceSteps)
+        /// <summary>The enemy they are inside, if one has swallowed them: out of everyone's reach, with no orders to give.</summary>
+        public readonly Swallowed Inside;
+
+        public PlayerCondition(Health health, int staggerSteps, int graceSteps, Swallowed inside = default)
         {
             Health = health;
+            Inside = health.IsDepleted ? default : inside;
             StaggerSteps = staggerSteps > 0 ? staggerSteps : 0;
             GraceSteps = graceSteps > 0 ? graceSteps : 0;
         }
 
         public bool IsDown => Health.IsDepleted;
 
-        public bool InControl => !IsDown && StaggerSteps <= 0;
+        public bool IsSwallowed => Inside.By != 0;
 
-        /// <summary>Down or in grace: hits pass through entirely — no damage, no shove, no stagger.</summary>
-        public bool IsInvulnerable => IsDown || GraceSteps > 0;
+        public bool InControl => !IsDown && !IsSwallowed && StaggerSteps <= 0;
+
+        /// <summary>Down, swallowed or in grace: hits pass through entirely — no damage, no shove, no stagger.</summary>
+        public bool IsInvulnerable => IsDown || IsSwallowed || GraceSteps > 0;
 
         public static PlayerCondition Fresh(float maxHealth) =>
             new PlayerCondition(new Health(maxHealth), 0, 0);
 
         /// <summary>One simulation step: both timers count down. Hitstop pauses this with everything else.</summary>
         public PlayerCondition Step() =>
-            new PlayerCondition(Health, StaggerSteps - 1, GraceSteps - 1);
+            new PlayerCondition(Health, StaggerSteps - 1, GraceSteps - 1, Inside);
+
+        public PlayerCondition With(in Swallowed inside) => new PlayerCondition(Health, StaggerSteps, GraceSteps, inside);
+
+        public PlayerCondition LetOut(int graceSteps) => new PlayerCondition(Health, StaggerSteps, graceSteps);
 
         /// <summary>
         /// A landed enemy hit. While invulnerable nothing changes; otherwise damage lands, and a
@@ -52,7 +62,7 @@ namespace BattleBomb.Core.Combat
         /// <summary>Life steal and potions: a heal touches nothing but the pool — and never
         /// stands the downed up; the revive is the only way back (D25).</summary>
         public PlayerCondition Healed(float amount) =>
-            IsDown ? this : new PlayerCondition(Health.Healed(amount), StaggerSteps, GraceSteps);
+            IsDown ? this : new PlayerCondition(Health.Healed(amount), StaggerSteps, GraceSteps, Inside);
 
         /// <summary>
         /// A status tick (D40): health only. No stagger, no grace check, no interrupt — a burn is
@@ -60,7 +70,7 @@ namespace BattleBomb.Core.Combat
         /// control away. Depletion still downs the player, so a mark can be what finishes them.
         /// </summary>
         public PlayerCondition Drained(float amount) =>
-            IsDown ? this : new PlayerCondition(Health.Damaged(amount), StaggerSteps, GraceSteps);
+            IsDown ? this : new PlayerCondition(Health.Damaged(amount), StaggerSteps, GraceSteps, Inside);
 
         /// <summary>
         /// A reaction's hold (D41): control is taken for a while, health untouched. The longer of
@@ -68,11 +78,11 @@ namespace BattleBomb.Core.Combat
         /// </summary>
         public PlayerCondition Held(int steps) =>
             IsDown ? this : new PlayerCondition(
-                Health, StaggerSteps > steps ? StaggerSteps : steps, GraceSteps);
+                Health, StaggerSteps > steps ? StaggerSteps : steps, GraceSteps, Inside);
 
         /// <summary>The stat sheet resized the pool (D32/D35); timers and the downed state stand.</summary>
         public PlayerCondition Resized(float newMax) =>
-            new PlayerCondition(Health.Resized(newMax), StaggerSteps, GraceSteps);
+            new PlayerCondition(Health.Resized(newMax), StaggerSteps, GraceSteps, Inside);
 
         public PlayerCondition Hit(float damage, int staggerSteps, int graceSteps)
         {

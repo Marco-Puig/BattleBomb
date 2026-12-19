@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/_BattleBomb/Scenes/Stages/Chapter1Stage2.unity
     guid: dbe0c085bad4c4744bb5657ccee6ced1
   - enabled: 1
+    path: Assets/_BattleBomb/Scenes/Stages/Chapter1Stage3.unity
+    guid: 6beb56161b07ab240bd3a9bbe9617b82
+  - enabled: 1
     path: Assets/_BattleBomb/Scenes/Stages/FixtureStage1.unity
     guid: 439d19b6d05a55f449daef720dcbd88f
   - enabled: 1

@@ -17,7 +17,7 @@ namespace BattleBomb.Editor.Dev
     /// <summary>
     /// Dev only, in play mode: puts one of this machine's players in another element, or a plain knife that brings one of a
     /// cast's looks in both their hands, so every cast can be seen live with the roster's one character; or grows the enemy
-    /// nearest Player 1 a size. The save files a character under its element, so from the first
+    /// nearest Player 1 a size; or starts the trial chapter. The save files a character under its element, so from the first
     /// switch until play mode ends the run saves to a copy in memory and nothing reaches the real store. A guest draws
     /// what its host sends, so on a guest every item is off; an online host's guest still sees the host's own element.
     /// </summary>
@@ -26,6 +26,7 @@ namespace BattleBomb.Editor.Dev
         private const string Menu = "BattleBomb/Dev/Element/";
         private const string Looks = "BattleBomb/Dev/Look/";
         private const string Growth = "BattleBomb/Dev/Grow the nearest enemy";
+        private const string Trial = "BattleBomb/Dev/Fight the champion";
 
         private static readonly MethodInfo SetDefinition =
             typeof(CharacterActor).GetMethod("SetDefinition", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -74,7 +75,7 @@ namespace BattleBomb.Editor.Dev
         [MenuItem(Looks + "4")] private static void LookFour() => Arm(4);
         [MenuItem(Looks + "5")] private static void LookFive() => Arm(5);
 
-        [MenuItem(Looks + "1", true), MenuItem(Looks + "2", true), MenuItem(Looks + "3", true), MenuItem(Looks + "4", true), MenuItem(Looks + "5", true), MenuItem(Growth, true)]
+        [MenuItem(Looks + "1", true), MenuItem(Looks + "2", true), MenuItem(Looks + "3", true), MenuItem(Looks + "4", true), MenuItem(Looks + "5", true), MenuItem(Growth, true), MenuItem(Trial, true)]
         private static bool CanArm() => Local(0) != null;
 
         [MenuItem(Growth)]
@@ -84,6 +85,14 @@ namespace BattleBomb.Editor.Dev
             StageRunner stage = Object.FindAnyObjectByType<StageRunner>();
             EnemyActor grown = Object.FindObjectsByType<EnemyActor>().OrderBy(enemy => (enemy.Position - from).sqrMagnitude).FirstOrDefault(stage.Grow);
             Debug.Log(grown != null ? $"Dev: {grown.name} is growing." : "Dev: no enemy here can grow.");
+        }
+
+        [MenuItem(Trial)]
+        private static void FightTheChampion()
+        {
+            HoldTheSave();
+            Object.FindAnyObjectByType<StageRunner>().Launch(
+                AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Trial.asset"), 0, 0);
         }
 
         private static void Arm(int look)

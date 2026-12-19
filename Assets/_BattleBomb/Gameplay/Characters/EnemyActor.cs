@@ -23,6 +23,13 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>Steps a corpse lingers before despawning — the fade is presentation's.</summary>
         private const int DeathBeatSteps = 45;
 
+        /// <summary>How much deeper than its front a player inside it stands, so that the front is drawn over them.</summary>
+        public const float BehindItsFront = 0.1f;
+
+        /// <summary>How far from its side a player it spits out comes down, and how long they are in the air.</summary>
+        private const float SpitOutDistance = 2.5f;
+        private const int SpitOutSteps = 30;
+
         [Tooltip("Authored archetype this enemy runs. The spawner assigns it on spawn.")]
         [SerializeField] private EnemyDefinition _definition;
 
@@ -38,6 +45,7 @@ namespace BattleBomb.Gameplay.Characters
         private bool _isElite;
         private ItemInstance _carriedDrop;
         private EnemyActor _other;
+        private CharacterActor _swallowed;
 
         public Facing Facing => _state.Facing;
         public override bool IsDepleted => !_configured || _health.IsDepleted;
@@ -90,6 +98,10 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The one it walks to while both are merging with each other, or none.</summary>
         internal EnemyActor OtherHalf =>
             _other != null && !_other.IsDepleted && _other.Phase == EnemyPhase.Merging && _other._other == this ? _other : null;
+
+        /// <summary>The player it has swallowed, if they are still in the world and in there.</summary>
+        private CharacterActor Inside =>
+            _swallowed != null && _swallowed.isActiveAndEnabled && _swallowed.Condition.Inside.By == NetId ? _swallowed : null;
 
         internal Vector3 StrikeMomentum => _strikeMomentum;
 
@@ -155,6 +167,11 @@ namespace BattleBomb.Gameplay.Characters
                 return false;
             }
 
+            if (Inside != null)
+            {
+                CarryInside(bounds, dt);
+            }
+
             if (_health.IsDepleted)
             {
                 // The dying beat: still physical, so a killing blow's knockback lands and
@@ -182,7 +199,8 @@ namespace BattleBomb.Gameplay.Characters
             _targetIndex = TargetSelection.Choose(
                 _state.Position, playerPositions, playerDowned, _targetIndex, TargetSwitchMargin);
             EnemyActor other = _brain.Phase == EnemyPhase.Merging ? OtherHalf : null;
-            EnemyPerception view = other != null ? new EnemyPerception(_state.Position, true, other.Position)
+            EnemyPerception view = _brain.Phase == EnemyPhase.Full ? new EnemyPerception(_state.Position, Inside != null, default)
+                : other != null ? new EnemyPerception(_state.Position, true, other.Position)
                 : _targetIndex >= 0 && _brain.Phase != EnemyPhase.Merging
                 ? new EnemyPerception(_state.Position, true, playerPositions[_targetIndex], mayAttack)
                 : EnemyPerception.NoTarget(_state.Position);
@@ -222,9 +240,14 @@ namespace BattleBomb.Gameplay.Characters
             return result.AttackStarted && !_spec.Tuning.FightsAtRange;
         }
 
-        /// <summary>A player's landed hit: pipeline damage, knockback, hitstop, and the flinch.</summary>
+        /// <summary>A player's landed hit: pipeline damage, knockback, hitstop, and the flinch. It helps out whoever is inside.</summary>
         internal override void ApplyHit(in HitResult hit)
         {
+            if (Inside != null)
+            {
+                Inside.HelpOut(_spec.Tuning.Swallow.HitWorth);
+            }
+
             TakeHit(hit, _spec.Movement);
             _brain = _brain.WithHitstop(hit.HitstopSteps);
             _brain = EnemyBrain.Interrupted(_brain, _spec.Tuning);
@@ -263,6 +286,46 @@ namespace BattleBomb.Gameplay.Characters
 
             _brain = EnemyBrain.Interrupted(_brain, _spec.Tuning);
             _brain = _brain.WithHitstop(steps);
+        }
+
+        /// <summary>It takes in whom it has struck, unless that put them down.</summary>
+        internal void Swallow(CharacterActor player)
+        {
+            _swallowed = player;
+            player.GoInside(new Swallowed(NetId, _spec.Tuning.Swallow.PressesOut));
+            _brain = player.Condition.IsSwallowed ? EnemyBrain.Enter(EnemyPhase.Full, _brain) : _brain;
+        }
+
+        /// <summary>
+        /// Whoever is inside goes where it goes, until they have struggled enough or time is up, which costs them its blow once
+        /// more. Then it spits them out in front of it, or behind it at the arena's edge. Beaten, it drops them where they are.
+        /// </summary>
+        private void CarryInside(in ArenaBounds bounds, float dt)
+        {
+            CharacterActor player = _swallowed;
+            Swallowed inside = player.Condition.Inside;
+            SwallowTuning swallow = _spec.Tuning.Swallow;
+            if (_health.IsDepleted)
+            {
+                player.LetOut(swallow.GraceSteps);
+            }
+            else if (!inside.IsOver(swallow))
+            {
+                Vector3 belly = _state.Position + new Vector3(swallow.Inside.x * (int)Facing, swallow.Inside.y, BehindItsFront);
+                player.HoldInside(Vector3.Lerp(player.Position, belly, 1f / Mathf.Max(1, swallow.StepsIn - inside.Steps)));
+            }
+            else
+            {
+                player.LetOut(0);
+                if (!inside.IsFree)
+                {
+                    _driver.Strike(this, _spec.Tuning.Attack, player);
+                }
+
+                Vector3 ahead = new Vector3((BodyRadius + SpitOutDistance) * (int)Facing, 0f, 0f);
+                player.LetOut(swallow.GraceSteps);
+                player.Throw(_state.Position + (bounds.Contains(_state.Position + ahead) ? ahead : -ahead), SpitOutSteps, dt);
+            }
         }
 
         internal void StartGrowing() => _brain = EnemyBrain.Enter(EnemyPhase.Growing, _brain);

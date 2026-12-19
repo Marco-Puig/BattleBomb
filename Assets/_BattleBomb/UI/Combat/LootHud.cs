@@ -135,7 +135,7 @@ namespace BattleBomb.UI.Combat
         {
             for (int i = 0; i < players.Count; i++)
             {
-                if (players[i].Condition.IsDown)
+                if (players[i].Condition.IsDown || players[i].Condition.IsSwallowed)
                 {
                     continue;
                 }

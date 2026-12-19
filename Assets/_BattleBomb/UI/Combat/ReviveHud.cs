@@ -11,7 +11,7 @@ namespace BattleBomb.UI.Combat
     /// The downed-state readout (D25/D31): a marker over each fallen player naming the rescue
     /// verb, and while a partner channels, the progress bar plus the heartbeat — a pulse that
     /// swells to its peak exactly when a press earns full accuracy, reading the same clock the
-    /// simulation prices with. The wipe banner runs during the attempt-over beat. IMGUI like the
+    /// simulation prices with. A player inside an enemy has the same bar for their struggle. The wipe banner runs during the attempt-over beat. IMGUI like the
     /// rest of the placeholder UI; purely observational.
     /// </summary>
     [DisallowMultipleComponent]
@@ -51,7 +51,8 @@ namespace BattleBomb.UI.Combat
 
             for (int i = 0; i < players.Count; i++)
             {
-                if (!players[i].Condition.IsDown)
+                bool isInside = players[i].Condition.IsSwallowed;
+                if (!players[i].Condition.IsDown && !isInside)
                 {
                     continue;
                 }
@@ -63,12 +64,12 @@ namespace BattleBomb.UI.Combat
                 }
 
                 Rect rect = new Rect(screen.x - 110f, Screen.height - screen.y - 22f, 220f, 26f);
-                string beat = PromptRow.Inline(FamilyOfReviver(players, i), PromptKey.Light);
-                string label = $"P{players[i].PlayerId.Value + 1} DOWN — {beat} on the beat";
+                string beat = PromptRow.Inline(isInside ? _driver.Players.FamilyOf(players[i].PlayerId) : FamilyOfReviver(players, i), PromptKey.Light);
+                string label = isInside ? beat : $"P{players[i].PlayerId.Value + 1} DOWN — {beat} on the beat";
                 HudText.Draw(rect, label, _style, new Color(1f, 0.4f, 0.35f));
 
                 CharacterActor reviver = ChannellingRescuerOf(players, i);
-                if (reviver != null)
+                if (isInside || reviver != null)
                 {
                     Rect back = new Rect(screen.x - 45f, rect.y + 28f, 90f, 10f);
                     Color restore = GUI.color;
@@ -76,8 +77,13 @@ namespace BattleBomb.UI.Combat
                     GUI.DrawTexture(back, Texture2D.whiteTexture);
                     GUI.color = new Color(0.35f, 0.9f, 0.4f);
                     GUI.DrawTexture(
-                        new Rect(back.x + 1f, back.y + 1f, (back.width - 2f) * reviver.ReviveProgress, back.height - 2f),
+                        new Rect(back.x + 1f, back.y + 1f, (back.width - 2f) * (isInside ? players[i].Condition.Inside.Fraction : reviver.ReviveProgress), back.height - 2f),
                         Texture2D.whiteTexture);
+                    if (isInside)
+                    {
+                        GUI.color = restore;
+                        continue;
+                    }
 
                     // The heartbeat: swells to its peak at the accuracy window's centre (D31).
                     float phase = Core.Combat.ReviveChannel.BeatPhase(

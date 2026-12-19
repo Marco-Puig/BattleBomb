@@ -308,6 +308,77 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(miscounted, Is.Empty, "The stage's count and the slimes standing came apart.");
         }
 
+        /// <summary>One grab takes in the nearer knight who stands, hurts them once and leaves the other. Never struggling costs them
+        /// the blow once more. A partner who goes down meanwhile is no wipe; the one inside going down as they come out is.</summary>
+        [UnityTest]
+        public IEnumerator The_champion_swallows_the_nearer_knight_and_spits_out_hurt_one_who_never_struggles()
+        {
+            EnemyActor champion = Spawn("Champion", Vector3.zero);
+            int wipes = 0;
+            _driver.AttemptReset += () => wipes++;
+            yield return Grab(champion, _host, _guestBody);
+            Vector3 stood = champion.Position;
+            Assert.That((_host.Condition.Health.Current, _guestBody.Condition.Health.Current, _guestBody.Condition.InControl, _runner.Grow(champion)),
+                Is.EqualTo((90f, 100f, true, false)), "One grab is one blow, to one knight, and it never grows.");
+            _driver.DebugDownPlayer(PlayerId.Two.Value);
+            yield return Steps(champion.Spec.Tuning.Swallow.MostSteps - 5);
+            Assert.That((_host.Condition.IsSwallowed, champion.Phase, wipes), Is.EqualTo((true, EnemyPhase.Full, 0)));
+            Assert.That(Vector3.Distance(_host.Position, stood), Is.LessThan(2f), "They are not carried inside it, or push it along.");
+            yield return Steps(10);
+            Assert.That((_host.Condition.IsSwallowed, _host.Condition.Health.Current), Is.EqualTo((false, 80f)));
+            Hurt(_host, 65f);
+            yield return Grab(champion, _host, _guestBody);
+            yield return Until(() => _host.Condition.IsDown && _host.IsGrounded, "the second blow never put them down");
+            Assert.That(Mathf.Abs(_host.Position.x - champion.Position.x), Is.GreaterThan(champion.Spec.BodyRadius), "They came down inside it.");
+            yield return Until(() => wipes == 1, "both are down and it is no wipe");
+            Assert.That((_host.Condition.InControl, _guestBody.Condition.InControl), Is.EqualTo((true, true)));
+        }
+
+        /// <summary>Struggling and a partner's hits let a knight out with nothing left over of what they pressed. A blow that puts them
+        /// down takes nobody in, one beaten drops whoever is in it, and a guest who leaves from inside leaves it empty.</summary>
+        [UnityTest]
+        public IEnumerator Struggle_a_partners_hits_and_beating_it_let_a_knight_out_of_the_champion()
+        {
+            EnemyActor champion = Spawn("Champion", Vector3.zero);
+            SwallowTuning swallow = champion.Spec.Tuning.Swallow;
+            yield return Grab(champion, _host, _guestBody);
+            for (int i = 0; i < swallow.PressesOut; i++)
+            {
+                Assert.That(_host.Condition.IsSwallowed, Is.True, "They are out too soon.");
+                _hostInput.Set(i / 2 % 2 == 0 ? Vector2.right : Vector2.left, i % 2 == 0 ? CommandButtons.None : CommandButtons.Heavy);
+                yield return Steps(4);
+            }
+
+            yield return Tap(_hostInput, Vector2.zero, CommandButtons.None);
+            bool acted = false;
+            _driver.Stepped += frame => acted |= _host.CombatPhase != AttackPhase.Ready;
+            _hostInput.Set(Vector2.zero, CommandButtons.Heavy);
+            yield return Until(() => !_host.Condition.IsSwallowed, "they pressed enough and stayed in");
+            yield return Tap(_hostInput, Vector2.zero, CommandButtons.None);
+            yield return Tap(_hostInput, Vector2.zero, CommandButtons.Heavy);
+            yield return Steps(60);
+            Assert.That((acted, _host.Condition.Health.Current), Is.EqualTo((false, 90f)));
+
+            yield return Grab(champion, _guestBody, _host);
+            Assert.That(LatestSnapshot().Players[1].Condition.Inside.By, Is.EqualTo(champion.NetId), "The guest is not told.");
+            for (int i = 0; i * swallow.HitWorth < swallow.PressesOut; i++)
+            {
+                Strike(champion);
+            }
+
+            yield return Until(() => !_guestBody.Condition.IsSwallowed, "their partner's hits never let them out");
+            Hurt(_guestBody, 85f);
+            yield return Grab(champion, _guestBody, _host);
+            Assert.That((_guestBody.Condition.IsDown, champion.Phase == EnemyPhase.Full, _host.Condition.Health.Current), Is.EqualTo((true, false, 90f)));
+            typeof(CharacterActor).GetMethod("ApplyRevive", Hidden).Invoke(_guestBody, new object[] { 1f });
+            yield return Grab(champion, _guestBody, _host);
+            _guest.Leave();
+            yield return Until(() => champion.Phase == EnemyPhase.Staggered, "it is full of a guest who left");
+            yield return Grab(champion, _host, _host);
+            Beat(champion);
+            yield return Until(() => _host.Condition.InControl && _host.IsGrounded, "it is beaten and they are still in it");
+        }
+
         [UnityTest]
         public IEnumerator Hundreds_of_drops_keep_the_host_sending_and_none_is_announced_gone()
         {
@@ -1293,6 +1364,17 @@ namespace BattleBomb.Tests.PlayMode
 
         private static string Told(EnemyActor slime) =>
             $"{slime.Definition.name} at {slime.Health.Current / slime.Health.Max:0.00}, element {slime.Spec.Tuning.Element.Value}, holds {slime.CarriedDrop.DefinitionId}, elite {slime.IsElite}, paid {Paid.GetValue(slime)}";
+
+        private IEnumerator Grab(EnemyActor champion, CharacterActor wanted, CharacterActor other)
+        {
+            _hostInput.Release();
+            yield return Until(() => champion.Phase == EnemyPhase.Approach && wanted.Condition.GraceSteps == 0, "it never came for them again");
+            Place(other, champion.Position + Vector3.left * (other.Condition.IsDown ? 2.6f : 3.8f));
+            Place(wanted, champion.Position + Vector3.left * 3f);
+            yield return Until(() => champion.Phase == EnemyPhase.Full || champion.Phase == EnemyPhase.Recovery, "its blow never came");
+            yield return Steps(2);
+            Assert.That(wanted.Condition.IsSwallowed || wanted.Condition.IsDown, Is.True, "It did not grab the nearer one who stands.");
+        }
 
         private static void Strike(EnemyActor slime) =>
             typeof(EnemyActor).GetMethod("ApplyHit", Hidden).Invoke(slime, new object[] { default(HitResult) });

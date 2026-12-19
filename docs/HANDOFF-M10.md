@@ -30,7 +30,7 @@ for two networked players from its first day.
 | 5 | **The big slime** ★ *(in, with stand-ins, not yet played)* | Walk toward godly-looking gear and lose it. It grows through the stage, then blocks the road and becomes the way out | L |
 | 6 | **Inside it, and the launch** ★ *(built, not yet played)* | Swim to the chest and the shop, then get fired out, both players in one shot | L |
 | 7 | **The pit** *(built, not yet played)* | Waves with a crowd watching; the last large slime flattens the gate | S |
-| 8 | **The champion** ★ | Dodge the grab by lane and the slam by jump; get swallowed, mash out or be rescued; take Balon's Sword | L |
+| 8 | **The champion** ★ *(the swallow is in, in plain shapes, not yet played)* | Dodge the grab by lane and the slam by jump; get swallowed, mash out or be rescued; take Balon's Sword | L |
 | 9 | **Four knights** | Pick Ash, Quake, Frost or Gust, each with their own look | M |
 | 10 | **The prelude** ★ | Village tutorial, castle, the king's reveal, out into Chapter 1 | L |
 | 11 | **Balance and the demo build** | Title to the end of Chapter 1, solo, couch and online | M |

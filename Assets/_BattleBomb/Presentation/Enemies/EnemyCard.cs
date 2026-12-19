@@ -13,7 +13,8 @@ namespace BattleBomb.Presentation.Enemies
     /// definition says. It picks the pose, and works out the one colour laid over the greys of its back and its front:
     /// its element's, pulsing toward a mark's, or the crown's purple while that grows it. It only hands them to each layer's
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
-    /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22).
+    /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22) or over
+    /// a player it has swallowed.
     /// Reads the simulation, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]
@@ -98,18 +99,26 @@ namespace BattleBomb.Presentation.Enemies
 
             color = OverGrey(isCrowned ? _growing : Color.Lerp(color, Color.white, windup));
             color.a = 1f;
+            _front.gameObject.SetActive(_enemy.Phase == EnemyPhase.Full || _item.sprite != null);
             _back.Show(pose.Back, color);
             color.a = _overItem;
             _front.Show(pose.Front, color);
             _face.Show(pose.Face, Color.white);
         }
 
-        /// <summary>The item inside it, if it is an elite, which never changes while it lives.</summary>
+        /// <summary>The item inside it, if it is an elite, which never changes while it lives. One that swallows stands around the
+        /// player inside it: its back behind them, its front and its face drawn over them.</summary>
         private void Dress()
         {
             _dressed = true;
+            if (_enemy.Definition.Swallows)
+            {
+                _back.transform.localPosition += Vector3.forward * (2f * EnemyActor.BehindItsFront / _enemy.Definition.CardHeight);
+                _front.GetComponent<Renderer>().sortingOrder = 1;
+                _face.GetComponent<Renderer>().sortingOrder = 2;
+            }
+
             _item.sprite = _driver.ItemIcons.For(_enemy.CarriedDrop.DefinitionId);
-            _front.gameObject.SetActive(_item.sprite != null);
             if (_item.sprite != null)
             {
                 _item.transform.localScale = Vector3.one * (_itemSize / _item.sprite.bounds.size.y);

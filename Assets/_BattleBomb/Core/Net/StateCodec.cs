@@ -100,10 +100,16 @@ namespace BattleBomb.Core.Net
             Write(w, c.Health);
             w.WriteInt(c.StaggerSteps);
             w.WriteInt(c.GraceSteps);
+            w.WriteInt(c.Inside.By);
+            w.WriteInt(c.Inside.Needed);
+            w.WriteInt(c.Inside.Presses);
+            w.WriteInt(c.Inside.Steps);
+            w.WriteInt(c.Inside.Side);
         }
 
         public static PlayerCondition ReadCondition(NetReader r) =>
-            new PlayerCondition(ReadHealth(r), r.ReadInt(), r.ReadInt());
+            new PlayerCondition(
+            ReadHealth(r), r.ReadInt(), r.ReadInt(), new Swallowed(r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadInt()));
 
         public static void Write(NetWriter w, in ReviveChannel v)
         {

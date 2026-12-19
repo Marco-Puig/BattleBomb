@@ -146,8 +146,8 @@ namespace BattleBomb.Tests.PlayMode
         protected static void LeaveAlone(EnemyActor enemy) => typeof(EnemyActor).GetField("_brain", Hidden)
             .SetValue(enemy, new EnemyState(EnemyPhase.Approach, EnemyBrain.LeftAloneSteps, 0));
 
-        protected static void Hurt(EnemyActor enemy, float damage) =>
-            typeof(EnemyActor).GetMethod("ApplyStatusDamage", Hidden).Invoke(enemy, new object[] { damage });
+        protected static void Hurt(Component body, float damage) =>
+            body.GetType().GetMethod("ApplyStatusDamage", Hidden).Invoke(body, new object[] { damage });
 
         /// <summary>The picture drawn inside an enemy, or null.</summary>
         protected static Sprite PictureIn(EnemyActor enemy)

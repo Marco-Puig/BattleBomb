@@ -24,9 +24,17 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 7, the pit, is in, and Stage 1 stands in the village's own art.** Next is the orchestrator's to say. The room past the gate is
-plain, with a grey counter: its look waits for Michael. The alien is a stand-in until Michael picks one. Build nothing
-that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear that floats in the big slime is scenery.
+**Step 8, the champion, is in pieces 8a to 8e;** 8a, the swallow, is written. He wears the large slime's drawings at 6 units and only
+grabs. Next, each on the orchestrator's word: 8b his other attacks, 8c his health bar and his end, 8d Stage 3 joins Chapter 1 (the
+`Trial` chapter and its Dev menu entry go), 8e his own body. The room past the gate is plain, with a grey counter: its look waits for
+Michael. The alien is a stand-in until Michael picks one. Build nothing that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear
+that floats in the big slime is scenery.
+
+**How the swallow works:** an enemy whose definition has a `_swallow` takes in the first standing player its blow hits, nearest first,
+so its `_maxTargets` must cover every player, or one lying down shields the rest. The player owns the state (`PlayerCondition.Inside`,
+in every snapshot) and steps their own struggle; the enemy carries them, and lets them out beaten, freed or out of time
+(`EnemyActor.CarryInside`). Nobody who is down is inside. While it is `Full` it stands still, and once it is empty it is staggered.
+The camera stays far enough back for the tallest body in the arena (`CameraFraming.RoomForHeight`); below 4.29 units nothing moves.
 
 **How the slime takes a thing:** the thing is a performer that appears on its spot and leaves. The slime runs onto it, swells, and
 only once it covers all of it does the thing leave; the yard it stood on stays, as part of the scene. The check on this walks over
@@ -109,7 +117,7 @@ ones that have neither struck nor been struck for `LeftAloneSteps` are set walki
   part of one. A room's people are `_npcs` in `layout.json`: the kit holds an `NpcMarker`, and `LoadedStage`
   places who stands or sits there with the chest and the shopkeeper.
 - **Seeing an element or a look:** `BattleBomb/Dev/Element` and `BattleBomb/Dev/Look` in play mode. Neither is saved.
-  `BattleBomb/Dev/Grow the nearest enemy` grows the one nearest Player 1.
+  `BattleBomb/Dev/Grow the nearest enemy` grows the one nearest Player 1, and `Fight the champion` starts his arena.
 
 ## Unity, learned the hard way
 

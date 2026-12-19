@@ -48,6 +48,9 @@ namespace BattleBomb.Core.Enemies
         /// <summary>False for the brute: he never waits for an attack token and never peels off (D28).</summary>
         public readonly bool TakesTurns;
 
+        /// <summary>Its attack swallows whoever it hits, if this is authored. Free of them, it stands still for <see cref="StaggerSteps"/>.</summary>
+        public readonly SwallowTuning Swallow;
+
         public EnemyTuning(
             EnemyArchetype archetype,
             AttackTuning attack,
@@ -61,7 +64,8 @@ namespace BattleBomb.Core.Enemies
             float hoverDistanceX = 3f,
             int strafePeriodSteps = 90,
             int hopPulseSteps = 0,
-            bool takesTurns = true)
+            bool takesTurns = true,
+            SwallowTuning swallow = default)
         {
             Archetype = archetype;
             Attack = attack;
@@ -76,6 +80,7 @@ namespace BattleBomb.Core.Enemies
             StrafePeriodSteps = strafePeriodSteps;
             HopPulseSteps = hopPulseSteps;
             TakesTurns = takesTurns;
+            Swallow = swallow;
         }
 
         private EnemyTuning(in EnemyTuning source, in AttackTuning attack, ElementId element)

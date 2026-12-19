@@ -10,8 +10,11 @@ namespace BattleBomb.Core.Cameras
     /// </summary>
     public static class CameraFraming
     {
+        /// <summary>How far back a body has to be seen from, for each unit it stands tall, to fit in the picture.</summary>
+        public const float RoomForHeight = 2.33f;
+
         public static CameraFrame Compute(IReadOnlyList<Vector3> targets,
-                                          in CameraTuning tuning, in ArenaBounds bounds)
+                                          in CameraTuning tuning, in ArenaBounds bounds, float tallest = 0f)
         {
             float focusHeight = bounds.GroundY + tuning.FocusHeight;
 
@@ -31,7 +34,7 @@ namespace BattleBomb.Core.Cameras
             float spread = maxX - minX;
             float distance = Mathf.Clamp(
                 tuning.BaseDistance + Mathf.Max(0f, spread - tuning.ComfortWidth) * tuning.DistancePerUnitSpread,
-                tuning.MinDistance,
+                Mathf.Max(tuning.MinDistance, tallest * RoomForHeight),
                 tuning.MaxDistance);
 
             float focusX = (minX + maxX) * 0.5f;

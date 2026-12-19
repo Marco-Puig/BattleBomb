@@ -71,6 +71,9 @@ namespace BattleBomb.Gameplay.Simulation
         /// Brutes never wait, so the real ceiling a player faces is this plus the brutes.</summary>
         private const int MaxMeleeAttackersPerTarget = 1;
 
+        /// <summary>Narrower than nothing: whoever is inside another is in nobody's way.</summary>
+        private const float NoRoom = -100f;
+
         /// <summary>Steps everyone stays down before the sandbox resets (paper value).</summary>
         private const int AttemptResetBeatSteps = 120;
 
@@ -90,6 +93,7 @@ namespace BattleBomb.Gameplay.Simulation
         private readonly List<int> _hitIndices = new List<int>();
         private readonly List<Vector3> _playerPositions = new List<Vector3>();
         private readonly List<bool> _playerDowned = new List<bool>();
+        private readonly List<bool> _playerOutOfReach = new List<bool>();
         private readonly List<int> _attackTokens = new List<int>();
         private readonly List<ProjectileState> _projectiles = new List<ProjectileState>();
         private readonly List<EnemyActor> _dying = new List<EnemyActor>();
@@ -1048,7 +1052,7 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// What the enemies may know this step: player positions and who is down. Taken once, after
+        /// What the enemies may know this step: player positions, who is down and who is out of reach. Taken once, after
         /// the players have moved, and read by every phase that follows — enemy perception, their
         /// melee resolution, and the attempt countdown all see the same picture of the step.
         /// </summary>
@@ -1056,10 +1060,12 @@ namespace BattleBomb.Gameplay.Simulation
         {
             _playerPositions.Clear();
             _playerDowned.Clear();
+            _playerOutOfReach.Clear();
             for (int i = 0; i < actors.Count; i++)
             {
                 _playerPositions.Add(actors[i].Position);
                 _playerDowned.Add(actors[i].Condition.IsDown);
+                _playerOutOfReach.Add(_playerDowned[i] || actors[i].Condition.IsSwallowed);
             }
         }
 
@@ -1101,7 +1107,7 @@ namespace BattleBomb.Gameplay.Simulation
                     }
 
                     bool started = enemy.Step(
-                        frame, _playerPositions, _playerDowned, mayAttack, bounds, StepDuration);
+                        frame, _playerPositions, _playerOutOfReach, mayAttack, bounds, StepDuration);
                     if (started && enemy.TakesMeleeTurns
                         && enemy.TargetIndex >= 0 && enemy.TargetIndex < _attackTokens.Count)
                     {
@@ -1170,7 +1176,7 @@ namespace BattleBomb.Gameplay.Simulation
             {
                 _bodyPositions.Add(players[i].Position);
                 _bodyVelocities.Add(players[i].Velocity);
-                _bodyRadii.Add(BodySeparation.PersonalRadius);
+                _bodyRadii.Add(players[i].Condition.IsSwallowed ? NoRoom : BodySeparation.PersonalRadius);
             }
 
             for (int i = 0; i < targets.Count; i++)
@@ -1685,23 +1691,34 @@ namespace BattleBomb.Gameplay.Simulation
                     continue;
                 }
 
-                HitResult hit = HitApplication.Apply(
-                    attack, attacker.Position, attacker.Facing, attacker.StrikeMomentum,
-                    attacker.Spec.Tuning.Element, 1f, TargetKind.Enemy, victim.Position,
-                    victim.Defence, Encounter.Climate);
-                float landed = victim.ApplyEnemyHit(hit);
-                victim.ApplyStun(attack.StunSteps);
-                attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                HitLanded?.Invoke(new HitEvent(attacker, victim, landed, victim.Position, false, false, false, hit.HitstopSteps));
-                ApplyElementalRider(
-                    attacker.Spec.Tuning.Element, CastSourceScale, victim.Statuses, victim.Defence,
-                    landed, victim, victim.Position);
+                attackerHitstop = Mathf.Max(attackerHitstop, Strike(attacker, attack, victim));
+                if (attacker.Definition.Swallows)
+                {
+                    attacker.Swallow(victim);
+                    break;
+                }
             }
 
             if (attackerHitstop > 0)
             {
                 attacker.ApplyHitstop(attackerHitstop);
             }
+        }
+
+        /// <returns>The steps the blow freezes them both for.</returns>
+        internal int Strike(EnemyActor attacker, in AttackTuning attack, CharacterActor victim)
+        {
+            HitResult hit = HitApplication.Apply(
+                attack, attacker.Position, attacker.Facing, attacker.StrikeMomentum,
+                attacker.Spec.Tuning.Element, 1f, TargetKind.Enemy, victim.Position,
+                victim.Defence, Encounter.Climate);
+            float landed = victim.ApplyEnemyHit(hit);
+            victim.ApplyStun(attack.StunSteps);
+            HitLanded?.Invoke(new HitEvent(attacker, victim, landed, victim.Position, false, false, false, hit.HitstopSteps));
+            ApplyElementalRider(
+                attacker.Spec.Tuning.Element, CastSourceScale, victim.Statuses, victim.Defence,
+                landed, victim, victim.Position);
+            return hit.HitstopSteps;
         }
 
         /// <summary>A ranged or caster shot leaves the muzzle aimed at the target's position now.</summary>
@@ -1910,7 +1927,7 @@ namespace BattleBomb.Gameplay.Simulation
             IReadOnlyList<CharacterActor> actors = Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {
-                if (actors[i] == except)
+                if (actors[i] == except || actors[i].Condition.IsSwallowed)
                 {
                     continue;
                 }

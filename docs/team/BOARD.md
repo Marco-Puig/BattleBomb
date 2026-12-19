@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Step 8, the champion: the parts that are Michael's own, in plain shapes | — |
+| Builder | working | Step 8b, the champion's second attack | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
@@ -59,6 +59,9 @@ What is waiting on Michael, in priority order.
      to the end leaves them behind 1.5 s later: too harsh?
      The pit: do the six waves feel like a first real test, or a wall? Is it clear, and funny, that the last slime broke the gate?
      It flies 0.8 s and lies 0.75 s: too long or too short? Is the crowd funny, or too busy behind the fight?
+   - The champion (in play, BattleBomb > Dev > Fight the champion; plain shapes): does the grab warn you in time to step to
+     another lane? Is ten presses the right amount of work, and does wiggling the stick feel as if it helps? Alone, does being
+     inside bore you? Do his 2 s of standing still read as the moment to hit him? Does the camera's step back feel right?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

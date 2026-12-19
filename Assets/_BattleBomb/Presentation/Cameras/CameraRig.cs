@@ -103,11 +103,18 @@ namespace BattleBomb.Presentation.Cameras
                 _targets.Add(actors[i].Position);
             }
 
+            float tallest = 0f;
+            IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                tallest = targets[i] is EnemyActor enemy ? Mathf.Max(tallest, enemy.Definition.CardHeight) : tallest;
+            }
+
             CameraTuning tuning = Tuning;
             FramingOneScreen = TryFrameOnScreen(actors, tuning, out CameraFrame framed);
             CameraFrame frame = FramingOneScreen
                 ? framed
-                : CameraFraming.Compute(_targets, tuning, _driver.Bounds);
+                : CameraFraming.Compute(_targets, tuning, _driver.Bounds, tallest);
             Vector3 target = frame.PositionFor(tuning);
 
             Transform rig = _camera.transform;

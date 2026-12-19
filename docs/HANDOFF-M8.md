@@ -360,7 +360,7 @@ wrong in three recurring ways.
 
 **It was stale.** It was written before Groundwork and F1–F5 landed, so every task began with a
 premise check, and most checks found something.
-- The header's premise, "destroyed enemies unregistered immediately", holds because Unity 6.5 runs
+- The header's premise, "destroyed enemies unregistered immediately", holds because Unity runs
   `OnDisable` inside `Destroy`, not because of a Despawn helper. F1 never built one.
 - Whole-file replacement blocks silently reverted later work. 92's NetHost brought back the pre-89
   SendLaunch loop, and 93's NetGuest dropped 89's RestoreCouch.

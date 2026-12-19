@@ -1,6 +1,6 @@
 # BattleBomb
 
-Unity 6.5 LTS (`6000.5.8f1`) + URP, 3D project. A side-on co-op action-RPG brawler with elemental
+Unity 6.7 LTS (`6000.7.1f1`) + URP, 3D project. A side-on co-op action-RPG brawler with elemental
 combat and a loot chase. Built for PC/console, kept viable for mobile.
 
 This file is the working brief. The three documents in `docs/` are the authority behind it:
@@ -129,17 +129,16 @@ Full detail and the reasoning for each: `docs/ARCHITECTURE.md` §§1–9.
 The Unity MCP server is connected, so a session can drive the editor directly rather than asking for
 manual steps. Useful calls:
 
-- `recompile` / `recompile_status` — after editing scripts.
-- `run_tests` with `mode: EditMode` — the primary verification gate.
-- `run_tests` with `mode: PlayMode` and `async_tests: true` — the wiring tripwire (D45). It
+- `script_recompile` / `script_recompile_status` — after editing scripts.
+- `test_run` with `mode: editor` — the primary verification gate.
+- `test_run` with `mode: playmode` and `async-tests: true` — the wiring tripwire (D45). It
   **must** be async: entering play mode domain-reloads and drops a synchronous request.
-- `console` — read editor and player logs (`level: error` to filter).
-- `capture_game_view` / `capture_scene_view` — see the result of a change. Note that a
-  ScreenSpaceOverlay canvas is invisible to these; UI must render in camera space to be checked.
-- **`run_tests` output overflows.** A full EditMode run is ~134,000 characters and gets spilled to
-  a file rather than returned. Read the summary with `head -c 400 "<path>"` and failures with
-  `grep -B3 -A8 '"Status": "Failed"' "<path>"`. Pass a `filter` while iterating.
-- **`set_transform` silently no-ops on `scale`** — it returns success and changes nothing on disk.
+- `console_get` — read editor and player logs (`level: error` to filter).
+- `capture_game_view` / `capture_scene_view` — see the result of a change, overlay UI included.
+- **`test_run` output overflows.** A full EditMode run is ~200,000 characters and gets spilled to
+  a file rather than returned. Find failures with `grep -B3 -A8 '"status": "Failed"' "<path>"`.
+  Pass a `filter` while iterating.
+- **`gameobject_set_transform` silently no-ops on `scale`** — it returns success and changes nothing on disk.
   More generally: **after any scene or asset write, verify by reading back**, never by trusting the
   return value. Two MCP calls in M7 silently did nothing.
 
@@ -148,7 +147,7 @@ manual steps. Useful calls:
 scenes under `Scenes/Stages/` load additively into it and unload behind the player. Opening
 `Gameplay` alone still works: with no session, the stage runner launches the fixture chapter.
 
-**Verify with `run_tests` before claiming anything works.** EditMode is green or the change is not
+**Verify with `test_run` before claiming anything works.** EditMode is green or the change is not
 done. **PlayMode is the second gate since D45** — it boots the real scene and walks the loop, and
 it exists because M4 and M5 each shipped a bug a green EditMode suite could not see.
 
@@ -157,7 +156,7 @@ interaction defects (one player's transition teleporting the other), and the Pla
 not see them because every test ran with one player. It has a partner in it now; keep it that way.
 
 **Live verification protocol (Michael's rule):** for slow-paced checks — positions, registrations,
-settled states — drive the editor yourself with synthetic input and `eval` sampling. For anything
+settled states — drive the editor yourself with synthetic input and `script_eval` sampling. For anything
 with fast motion (jumps, dashes, combat actions, hit feel), do **not** slow-motion-sample your way
 to it: Michael watches the screen in real time, so hand him a short checklist of what to verify and
 let him confirm what he saw. Spawning subagents is fine when a task genuinely benefits from one.
@@ -207,4 +206,4 @@ it. Do not draft placeholder lore to fill the gap; it will only be thrown away.
 - [ ] Is new Core logic covered by an EditMode test?
 - [ ] Does new Gameplay *wiring* have a PlayMode check, or a reason it does not need one?
 - [ ] Would this still work with a second player, and with Steamworks absent?
-- [ ] Is `run_tests` green — both modes?
+- [ ] Is `test_run` green — both modes?

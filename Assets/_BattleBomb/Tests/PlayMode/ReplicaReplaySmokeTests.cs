@@ -83,7 +83,7 @@ namespace BattleBomb.Tests.PlayMode
                     worstPlayer = Mathf.Max(worstPlayer, Planar(actor.Position - expected));
                 }
 
-                EnemyActor[] shown = Object.FindObjectsByType<EnemyActor>(FindObjectsSortMode.None);
+                EnemyActor[] shown = Object.FindObjectsByType<EnemyActor>();
                 int Shown(string size) => System.Array.FindAll(shown, enemy => enemy.Definition.name == size && !enemy.IsElite).Length;
                 sawItWhole |= Shown("SlimeBrute") == 1;
                 if (Shown("SlimeRanged") > 0)

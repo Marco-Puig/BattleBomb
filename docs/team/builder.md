@@ -13,7 +13,10 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next, step 2c: Michael's real slimes** in place of the stand-ins, which go; about 120 lines. `ArtSource/enemies/brief.md` has the
+**Now: Michael's order for the tests** (his words are in the orchestrator's brief): PlayMode under 6 minutes, fewer test lines, the
+rule for what to run when in `ARCHITECTURE.md` §8, and eight breaks to prove nothing was lost.
+
+**Then 2c: Michael's real slimes** in place of the stand-ins, which go; about 120 lines. `ArtSource/enemies/brief.md` has the
 layers and their order, the item's spot, the tint's 0.552 and each card height. They are wide: let `_bodyRadius` reach what is drawn
 (about 0.5, 1.05, 1.7) along the road but not in depth, so lanes still work, and the large one's slam pass its own edge. No swell
 where the wind-up has its own body. Earth's `_drawingColor` waits for Michael's pick: one number.
@@ -68,13 +71,12 @@ guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot wi
 
 ## Unity, learned the hard way
 
-- **The bridge drops after a recompile or on entering play mode** ("socket hang up", "cannot connect").
-  Run `editor_status` once and send the call again.
-- **A sync `run_tests` that meets a save prompt wedges the bridge** until a domain reload, or until Michael
-  restarts the Pipeline server. Never start one with a dirty scene: edit in one eval, `SaveScene` in
-  another, and read `isDirty` back.
-- **`run_tests`' filter** is one partial name; `a|b` matches nothing. **`eval`** takes no `using` lines: use full names.
-- **`capture_game_view` puts every `save_path` under `Assets/`:** move the PNG out and delete the folder it made there.
+- **The bridge drops after a recompile or on entering play mode.** Run `editor_status` once and send the call again.
+- **A test run that meets a save prompt wedges the bridge** until Michael restarts the Pipeline server. Never start one
+  with a dirty scene.
+- **To run some classes,** `script_eval` a `TestRunnerApi.Execute` whose filter's `groupNames` is a pattern: `A|B` works there.
+  Write nothing under `Assets/` while PlayMode runs: the recompile ends it.
+- **Since Unity 6000.7** a shader includes URP's `Core.hlsl` before `Lighting.hlsl`, and `capture_game_view` draws overlays too.
 - **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a card takes its proxy's shadow.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.
 - **A particle's height curve is in world units** once width and height have their own curves: its start size

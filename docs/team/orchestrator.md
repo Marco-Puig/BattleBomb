@@ -52,9 +52,9 @@ Pipe addresses change on every app restart; send to the session id when a pipe f
 
 ## Traps learned
 
-- **Unity bridge wedge:** a synchronous `run_tests` that times out holds the bridge's slot forever.
+- **Unity bridge wedge:** a synchronous `test_run` that times out holds the bridge's slot forever.
   Only Michael can clear it: Window → Pipeline → Stop Server, then Start Server.
-- **A scene goes dirty after a save** when a property edit is recorded in the same `eval` as the
+- **A scene goes dirty after a save** when a property edit is recorded in the same `script_eval` as the
   `SaveScene` call. Save in its own eval and check `isDirty` before any sync run.
 - **`.gitignore`'s macOS `Icon?`** matched any folder named `icons` on Windows; `![Ii]cons` fixes it.
 - **The MCP bridge reaches only the main editor.** Michael declined screen control of Unity: never

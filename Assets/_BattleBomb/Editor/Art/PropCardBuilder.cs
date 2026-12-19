@@ -339,7 +339,8 @@ namespace BattleBomb.Editor.Art
         {
             material.SetColor("_EmissionColor", Color.black);
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            material.globalIlluminationFlags =
+                MaterialGlobalIlluminationFlags.RealtimeDirectEmission | MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             EditorUtility.SetDirty(material);
         }
 

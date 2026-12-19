@@ -134,7 +134,7 @@ namespace BattleBomb.Gameplay.Session
         /// </summary>
         public static GameSession Find()
         {
-            GameSession[] found = FindObjectsByType<GameSession>(FindObjectsSortMode.None);
+            GameSession[] found = FindObjectsByType<GameSession>();
             if (found.Length == 0)
             {
                 return null;

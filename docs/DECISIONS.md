@@ -27,8 +27,8 @@ parallel incompatible damage implementations. The README already anticipated the
 
 ## D2 — Unity 6 LTS · **Locked**
 
-Target the current Unity 6 LTS line. **Unity 6.5 LTS is installed** on the dev machine as of this
-entry. The legacy project sat on 2021.1.23f1, a non-LTS release that left support years ago.
+Target the current Unity 6 LTS line. **Unity 6.7 LTS (`6000.7.1f1`) since 2026-12-18**, so that
+Michael and Marco build on the same version. The legacy project sat on 2021.1.23f1, a non-LTS release that left support years ago.
 
 **Why:** we are rewriting the code regardless, so migration cost is near zero right now and rises
 permanently from here. A multi-year project should not start on an unsupported editor.

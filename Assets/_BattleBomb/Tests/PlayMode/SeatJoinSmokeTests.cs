@@ -23,8 +23,15 @@ namespace BattleBomb.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator ClearSessions()
         {
+            // This runs before the fixture swaps the real input system out. What the last scene left listening to it
+            // must let go first, or the next move of the real mouse calls controls that are gone.
+            foreach (GameObject left in SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                Object.Destroy(left);
+            }
+
             // A session left by another test would send the front door straight to chapter select.
-            foreach (GameSession session in Object.FindObjectsByType<GameSession>(FindObjectsSortMode.None))
+            foreach (GameSession session in Object.FindObjectsByType<GameSession>())
             {
                 Object.Destroy(session.gameObject);
             }
@@ -41,7 +48,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator DropTheSession()
         {
             // The next suite loads Gameplay, and a session with nobody seated deactivates every player.
-            foreach (GameSession session in Object.FindObjectsByType<GameSession>(FindObjectsSortMode.None))
+            foreach (GameSession session in Object.FindObjectsByType<GameSession>())
             {
                 Object.Destroy(session.gameObject);
             }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Controls</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Passion+One:wght@400;700;900&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="menus.css">
+<style>
+table { width: 100%; border-spacing: 0 8px }
+td { height: 82px; padding: 0 20px; background: #1e1628; white-space: nowrap }
+td:first-child { width: 100%; border-radius: 14px 0 0 14px; font-size: 22px }
+td:last-child { border-radius: 0 14px 14px 0 }
+td .dim { display: block; font-size: 16px; font-weight: 400 }
+th { padding: 0 20px; text-align: left }
+</style>
+<div class="screen menu">
+<h1 class="name">CONTROLS</h1>
+<div class="row grow" style="gap: 40px; align-items: stretch">
+<div class="board" style="flex: 3 1 0">
+<table>
+<tr class="mono"><th>FIGHTING<th>CONTROLLER<th>KEYBOARD
+<tr><td>Move<td><span class="pad wide">Left stick</span> <span class="pad wide">D-pad</span><td><span class="key">W A S D</span> <span class="key">Arrows</span>
+<tr><td>Light attack<span class="dim">Also takes loot, opens chests and revives a friend</span><td><span class="pad x">X</span><td><span class="key">J</span>
+<tr><td>Heavy attack<span class="dim">Hold to charge it</span><td><span class="pad y">Y</span><td><span class="key">K</span>
+<tr><td>Jump<td><span class="pad a">A</span><td><span class="key">Space</span>
+<tr><td>Magic<span class="dim">With Down: a burst all round you. In the air: a second jump</span><td><span class="pad b">B</span><td><span class="key">L</span>
+<tr><td>Quick item<span class="dim">Drinks the potion, or uses the gear, in your quick slot</span><td><span class="pad wide">RB</span><td><span class="key">I</span>
+<tr><td>Pause<td><span class="pad wide">Start</span><td><span class="key">Esc</span>
+</table>
+</div>
+<div class="board" style="flex: 2 1 0">
+<table>
+<tr class="mono"><th>IN MENUS<th>PAD<th>KEYS
+<tr><td>Move<td><span class="pad wide">D-pad</span><td><span class="key">Arrows</span>
+<tr><td>Choose<td><span class="pad a">A</span><td><span class="key">Enter</span>
+<tr><td>Back<td><span class="pad b">B</span><td><span class="key">Esc</span>
+<tr><td>Sell an item<td><span class="pad x">X</span><td><span class="key">J</span>
+<tr><td>Lock an item<td><span class="pad y">Y</span><td><span class="key">K</span>
+<tr><td>Change tab<td><span class="pad wide">LB</span> <span class="pad wide">RB</span><td><span class="key">Q</span> <span class="key">E</span>
+</table>
+</div>
+</div>
+<div class="row" style="justify-content: flex-end"><span class="pad b">B</span>Back</div>
+</div>
+</html>

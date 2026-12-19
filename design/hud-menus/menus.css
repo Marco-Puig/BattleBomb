@@ -1,0 +1,17 @@
+body { margin: 0; background: #1c1424; font-family: Archivo, sans-serif; font-weight: 600; font-size: 18px; color: #f6efe2 }
+.screen { position: relative; width: 1920px; height: 1080px; box-sizing: border-box; overflow: hidden; background: #1c1424 center / cover }
+.menu { padding: 56px 100px 44px; display: flex; flex-direction: column; gap: 32px }
+.scene { background-image: linear-gradient(#bcd6ea 45%, #93b58f 45% 55%, #d9d4a4 55%) }
+.row { display: flex; align-items: center; gap: 14px }
+.grow { flex: 1 1 0 }
+.board { box-sizing: border-box; padding: 28px 36px; background: #2e2239; border: 2px solid #c9ab6a; border-radius: 20px; box-shadow: 0 6px 0 #120d18 }
+.name { font-family: 'Passion One', sans-serif; font-weight: 400; line-height: 1 }
+h1 { margin: 0; text-align: center; font-size: 68px; color: #edc65a }
+.mono { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: 0.12em; color: #c9ab6a }
+.dim { color: rgba(246, 239, 226, 0.62) }
+.tag { padding: 2px 10px; border-radius: 8px; background: #c9ab6a; color: #231a2b; letter-spacing: 0 }
+.ring { flex-shrink: 0; box-sizing: border-box; border-radius: 50%; border: 4px solid #c9ab6a; background: #1e1628 no-repeat }
+.pad, .key { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 30px; min-width: 30px; font-size: 15px; font-weight: 700; color: #fff; border-radius: 15px }
+.key { padding: 0 9px; border-radius: 7px; background: #f6efe2; color: #231a2b; font-family: 'Space Mono', monospace; font-size: 13px; box-shadow: 0 2px 0 #7d6636 }
+.wide { padding: 0 9px; border-radius: 8px; background: #4a3d58; font-size: 12px }
+.a { background: #4f9a3a } .b { background: #d0453c } .x { background: #3470cf } .y { background: #c99a1e }

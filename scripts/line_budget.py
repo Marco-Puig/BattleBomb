@@ -21,7 +21,7 @@ FOLDERS = {
     "Tests/EditMode": ("Assets/_BattleBomb/Tests/EditMode/", CODE),
     "Tests/PlayMode": ("Assets/_BattleBomb/Tests/PlayMode/", CODE),
     "ArtSource": ("ArtSource/", (".py",)),
-    "design": ("design/", (".py", ".html", ".md")),
+    "design": ("design/", (".py", ".html", ".css", ".md")),
     "docs": ("docs/", (".md",)),
     "scripts": ("scripts/", (".py",)),
 }

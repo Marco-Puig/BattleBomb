@@ -444,8 +444,10 @@ def test_a_slime_is_cut_into_layers_and_no_face_stays_on_its_body(tmp_path):
     at_eye = {key: tuple(np.array(Image.open(
         tmp_path / ('enemies/slime-ranged/AI/slime-ranged%s__ai_v1.png' % key)))[319, 317, [0, 3]])
         for key in ('', '-back', '-front', '-front-windup', '-face-rest', '-face-windup')}
-    assert at_eye == {'': (25, 255), '-back': (138, 255), '-front': (196, 255), '-front-windup': (196, 255),
+    assert at_eye == {'': (25, 255), '-back': (196, 235), '-front': (196, 255), '-front-windup': (196, 255),
                       '-face-rest': (25, 255), '-face-windup': (255, 255)}
+    back = np.array(Image.open(tmp_path / 'enemies/slime-ranged/AI/slime-ranged-back__ai_v1.png'))
+    assert tuple(back[rows_of(solid(back)).min() + 7, 256, [0, 3]]) == (25, 255)
 
 
 def trail_sheet(path, flip=False, gap=True):

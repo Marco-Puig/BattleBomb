@@ -10,7 +10,7 @@ and facing right, like the stand-ins they replace:
 | File `slime-<grunt, ranged or brute><piece>__ai_v1.png` | What it is |
 |---|---|
 | *(no piece)* | The whole slime at rest. It takes the stand-in's place as it is |
-| `-back` | The outline, filled with the shadow grey: the far side, behind an item |
+| `-back` | The outline, solid, filled with the body's three greys at 92%: the whole body when there is no item, the far side when there is |
 | `-front` | The body's three greys without the outline, so the line stays solid when the game makes this layer see-through |
 | `-face-rest`, `-face-windup`, `-face-hurt` | The face alone, never tinted, so the eyes' white stays white |
 | `-back-windup`, `-front-windup` | Medium and large only: their body changes shape to wind up (cheeks, rearing up) |
@@ -18,8 +18,9 @@ and facing right, like the stand-ins they replace:
 - **Cut by** `python ArtSource/cut_sheets.py enemies`, which sets the greys exactly: body `#C4C4C4`, shadow
   `#8A8A8A`, highlight white. A wind-up body keeps no face, so any face can go on it.
 - **Draw them in this order:** back, item, front, face. The back, the front and the whole take the tint. The item
-  and the face never do, and the face is never see-through. The front is 45% solid over an item and fully solid
-  without one, or the shadow grey behind it darkens every slime.
+  and the face never do, and the face is never see-through. The front is only drawn over an item, 45% solid.
+- **Very slightly see-through** (Michael): the 92% is in the drawing (`SOLID` in `cut_sheets.py`), so the game leaves the
+  back's own alpha alone. A front drawn fully solid would hide it.
 - **The item needs one position for all three sizes,** in shares of the card's height: 0.38 tall, its middle 0.12
   behind the card's middle and 0.23 above the ground. It stays inside the body, and no face covers more than 8% of it.
 - **The tint has to be brightened.** A tint multiplies, so a highlight only shows if the body is darker than white.

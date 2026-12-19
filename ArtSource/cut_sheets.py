@@ -552,9 +552,9 @@ def place_room(sheet, root=ROOT):
 
 
 # The slimes (enemies/brief.md). A sheet is four drawings: the body without a face, then at rest, winding up and
-# hurt. A body is cut into a back (its outline, filled with its shadow) and a front (its greys), and its face
-# is lifted off. All of one slime's pieces share a canvas, its body standing in the middle.
-SLIME_CANVAS, INK, SHADOW, BODY = 512, 25, 138, 196
+# hurt. A body is cut into a back (its outline, filled with its greys, very slightly see-through) and a front (its
+# greys alone), and its face is lifted off. All of one slime's pieces share a canvas, its body standing in the middle.
+SLIME_CANVAS, INK, SHADOW, BODY, SOLID = 512, 25, 138, 196, 0.92
 # name: (its shadow, body and highlight as ChatGPT drew them, its outline's width, its body changes to wind up)
 SLIMES = {'slime-grunt': ((131, 183, 255), 18, False), 'slime-ranged': ((133, 180, 239), 13, True),
           'slime-brute': ((128, 179, 242), 8, True)}
@@ -578,10 +578,12 @@ def slime_layers(piece, drawn, line):
     face = near(ndimage.binary_opening(ndimage.binary_fill_holes((dark & ~joined) | thick)), 2)
     face |= ndimage.distance_transform_edt(near(white, line + 16)) > 16
     tone = v[tuple(ndimage.distance_transform_edt(~inside | near(dark | white, 3), return_indices=True)[1])]
-    clear = np.where(edge, np.clip((v - INK) / (tone - INK), 0, 1), 1)
+    uninked, lifted = np.clip((v - INK) / (tone - INK), 0, 1), face & ~edge
+    clear = np.where(edge, uninked, 1)
     seen = np.where(near(white, 3), 1, np.clip((BODY - v) / (BODY - INK), 0, 1)) * face
     return [Image.fromarray(np.dstack([grey, grey, grey, alpha * a[..., 3]]).round().astype(np.uint8))
-            for grey, alpha in ((INK + (SHADOW - INK) * clear, 1), (np.where(edge | face, tone, v), clear),
+            for grey, alpha in ((np.where(lifted, tone, v), 1 - (1 - SOLID) * np.where(lifted, 1, uninked) * inside),
+                                (np.where(edge | face, tone, v), clear),
                                 (np.where(near(white, 3), v, INK), seen))]
 
 

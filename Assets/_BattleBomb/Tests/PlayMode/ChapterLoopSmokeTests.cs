@@ -16,6 +16,7 @@ using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
 using BattleBomb.Presentation.Characters;
 using BattleBomb.UI.Chest;
@@ -308,6 +309,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => SceneLoaded("Chapter1Stage2"), "the next stage never streamed in behind the last arena");
             StagePerformer slime = Performer("BigSlime");
             float line = InStage<StageExitMarker>().X;
+            Assert.That(Object.FindObjectsByType<WorldInteractable>().Count(each => each.Position.x > line), Is.EqualTo(2),
+                "The next room's chest and shopkeeper were not there before anyone came in.");
             PlaceThem(line - 1f, line - 3f);
             (Vector3 behind, Vector3 ahead) = (_partner.Position, new Vector3(line + 3f, 0f, 1f));
             yield return WalkTo(ahead, "past the exit, alone");
@@ -326,6 +329,44 @@ namespace BattleBomb.Tests.PlayMode
             yield return Wipe();
             Assert.That((_runner.StageIndex, _runner.Phase) == (1, StagePhase.AtCheckpoint), Is.True, "The wipe did not come back standing in the room.");
             Assert.That(new[] { _player, _partner }.Max(knight => Vector3.Distance(knight.Position, RoomAfter(0).RespawnPosition)), Is.LessThan(2f));
+        }
+
+        /// <summary>Inside the big slime is water: a held Jump swims up to its top and letting go sinks slowly, for the knight who is
+        /// in it and nobody else. The chest and the shop are used from up there. With the stage behind gone, walking or being
+        /// knocked back left ends at the slime's edge, on its floor.</summary>
+        [UnityTest]
+        public IEnumerator Inside_the_slime_one_knight_swims_to_the_chest_and_the_shop_and_neither_can_leave_by_the_way_in()
+        {
+            yield return ContinueFrom("chapter-1", 1, 0, players: 2, ChapterOne);
+            CheckpointRoomMarker room = RoomAfter(0);
+            float top = room.Water.Height;
+            foreach (InteractionKind kind in new[] { InteractionKind.Chest, InteractionKind.Shopkeeper })
+            {
+                PlaceThem(Object.FindObjectsByType<WorldInteractable>().First(each => each.Kind == kind).Position.x, room.MinX - 1f);
+                yield return Steps(2);
+                (Vector3 one, Vector3 two) = (_player.Position, _partner.Position);
+                _input.Set(Vector2.zero, CommandButtons.Jump);
+                _partnerInput.Set(Vector2.zero, CommandButtons.Jump);
+                yield return Until(() => _player.Position.y > top - 0.05f, "a held Jump never swam to the top");
+                yield return Steps(60);
+                Assert.That((_player.Position.y, _player.IsSwimming), Is.EqualTo((top, true)), "They did not stay at the water's top.");
+                Assert.That((_partner.Position.y, _partner.IsSwimming), Is.EqualTo((0f, false)), "Player two, not in the water, swam.");
+                AssertNotMoved(one + Vector3.up * top, "Player one, swimming straight up", _player);
+                AssertNotMoved(two, "Player two, jumping behind the slime");
+
+                yield return Press(CommandButtons.Light);
+                Assert.That(_driver.TryGetOpenScreen(0, out InteractionKind open) && open == kind, Is.True, $"The {kind} did not open from the water's top.");
+                _driver.CloseScreen(0);
+                yield return Steps(20);
+                Assert.That(_player.Position.y, Is.InRange(top - room.Water.SinkSpeed, top - 0.1f), "Letting go did not sink them slowly.");
+            }
+
+            float edge = Arena(0).MinX;
+            _input.Set(Vector2.left, CommandButtons.None);
+            typeof(CharacterActor).GetMethod("ApplyImpulse", Hidden).Invoke(_partner, new object[] { Vector3.left * 40f });
+            yield return Until(() => _player.Position.x <= edge + 0.01f, "player one never reached the way in");
+            yield return Steps(60);
+            Assert.That(new[] { _player, _partner }.All(knight => knight.Position.x >= edge && knight.IsGrounded), Is.True, "A knight left by the way they came in.");
         }
 
         private static StagePerformer Performer(string name) =>

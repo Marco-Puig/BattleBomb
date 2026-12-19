@@ -80,9 +80,9 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(compared, Is.GreaterThan(20), "The guest drew almost nothing of the dummy to compare.");
             Assert.That(worst, Is.LessThan(Tolerance),
                 $"The guest's dummy was drawn {worst:F2} from where the host's snapshots put it — or another stage's moved it.");
-            Assert.That(raised.Count, Is.EqualTo(1),
-                "The hit on this stage's dummy never landed, or one on another stage's dummy with the same prop index did.");
-            Assert.That(raised[0].Target, Is.SameAs(_dummy));
+            Assert.That(raised.Select(hit => ((TrainingDummy)hit.Target).StageIndex), Is.EquivalentTo(new[] { 0, 1 }),
+                "A hit never landed, or landed on another stage's dummy with the same prop index.");
+            Assert.That(raised.Count(hit => hit.Target == _dummy), Is.EqualTo(1));
 
             Assert.That(_runner.StageIndex, Is.EqualTo(1), "The guest never took the stage the host handed over.");
             Assert.That(firstRenderOnStageOne, Is.GreaterThanOrEqualTo(HandOverAt),

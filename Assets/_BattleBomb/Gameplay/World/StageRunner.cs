@@ -172,10 +172,10 @@ namespace BattleBomb.Gameplay.World
         /// die with it.</summary>
         public Scene StageScene => _current != null ? _current.Scene : default;
 
-        /// <summary>The guest's dummy for a host dummy — only if it stands in the stage the guest has
-        /// under its feet right now, so a snapshot from across an airlock cannot move the wrong one.</summary>
+        /// <summary>The guest's dummy for a host dummy: only one of the stage it names, so a snapshot from across an airlock
+        /// cannot move the wrong one.</summary>
         internal TrainingDummy ReplicaDummy(int stageIndex, int propIndex) =>
-            _current != null && _current.StageIndex == stageIndex ? _current.DummyAt(propIndex) : null;
+            (_current?.StageIndex == stageIndex ? _current : _next?.StageIndex == stageIndex ? _next : null)?.DummyAt(propIndex);
 
         /// <summary>Raised when the players reach a checkpoint room: stage index, and the arena
         /// the run's <em>banked</em> checkpoint follows. The save service autosaves on it (D52).
@@ -289,11 +289,12 @@ namespace BattleBomb.Gameplay.World
                     stage.Adopt(scene);
                 }
 
+                // As it lands, so nothing in a room appears in front of whoever walks in first.
+                stage.SpawnProps(_chestPrefab, _dummyPrefab, _shopkeeperPrefab);
                 if (_replica)
                 {
                     if (stage == _current)
                     {
-                        _current.SpawnProps(_chestPrefab, _dummyPrefab, _shopkeeperPrefab);
                         _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
                     }
 
@@ -315,8 +316,6 @@ namespace BattleBomb.Gameplay.World
 
         private void OnStageReady()
         {
-            _current.SpawnProps(_chestPrefab, _dummyPrefab, _shopkeeperPrefab);
-
             // A resume stands the players up in the room it saved at, and the run comes up
             // AtCheckpoint there (D49's respawn rule doubles as the resume rule). The room is
             // theirs until every one of them has walked into the arena past it.
@@ -776,7 +775,6 @@ namespace BattleBomb.Gameplay.World
                 _spawner.ResetBrood();
             }
 
-            _current.SpawnProps(_chestPrefab, _dummyPrefab, _shopkeeperPrefab);
             SetHomeToStageSpawn();
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
             ApplyBounds();
@@ -886,7 +884,6 @@ namespace BattleBomb.Gameplay.World
             LoadedStage previous = _current;
             _current = _next;
             _next = null;
-            _current.SpawnProps(_chestPrefab, _dummyPrefab, _shopkeeperPrefab);
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
             LeaveBehind(previous);
             return true;

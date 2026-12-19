@@ -1,4 +1,6 @@
+using BattleBomb.Core.Movement;
 using BattleBomb.Core.Spatial;
+using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.World.Markers
@@ -28,6 +30,13 @@ namespace BattleBomb.Gameplay.World.Markers
         [SerializeField] private Vector3 _dummyOffset = new Vector3(0f, 0f, -1.5f);
         [SerializeField] private Vector3 _respawnOffset = new Vector3(0f, 0f, 0f);
 
+        [Tooltip("What the players swim through in here, if anything.")]
+        [SerializeField] private SwimSpec _water;
+
+        private SimulationDriver _driver;
+
+        public SwimSpec Water => _water;
+
         public int AfterArena => _afterArena;
 
         /// <summary>Inclusive lower edge — this room owns x = MinX.</summary>
@@ -50,6 +59,23 @@ namespace BattleBomb.Gameplay.World.Markers
         /// <summary>The players are "in" the room once past its first third — deep enough
         /// that the fight behind them is plainly over, shallow enough to feel like arriving.</summary>
         public float EntryX => MinX + Mathf.Abs(_halfWidth) * 0.66f;
+
+        private void OnEnable()
+        {
+            _driver = SimulationDriver.Find(null);
+            if (_driver != null && _water.Height > 0f)
+            {
+                _driver.Waters.Add(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_driver != null)
+            {
+                _driver.Waters.Remove(this);
+            }
+        }
 
         private void OnDrawGizmos()
         {

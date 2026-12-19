@@ -93,6 +93,7 @@ namespace BattleBomb.Gameplay.Characters
         private MagicKit _magic;
         private MagicKit _activeMagic;
         private bool _leapAvailable = true;
+        private bool _swimming;
         private ElementId _infusion = ElementId.None;
         private float _infusionScale;
         private readonly List<GearContribution> _gearScratch = new List<GearContribution>();
@@ -120,6 +121,9 @@ namespace BattleBomb.Gameplay.Characters
         public Vector3 PreviousPosition => _previous.Position;
         public Facing Facing => _state.Facing;
         public bool IsGrounded => _state.IsGrounded;
+
+        /// <summary>Off the floor in water. Read from where they are, so a guest's copy knows it too.</summary>
+        public bool IsSwimming => !IsGrounded && _driver != null && _driver.TryGetWaterAt(Position.x, out _);
 
         public AttackPhase CombatPhase => _combat.Phase;
         public AttackTuning CurrentAttack => _combat.CurrentAttack;
@@ -436,7 +440,7 @@ namespace BattleBomb.Gameplay.Characters
         private void PhaseMovement(in PlayerCommand effective, in ArenaBounds bounds, float dt)
         {
             AttackPhase phase = _combat.Phase;
-            MovementTuning stepTuning = SlowedByStatuses(_activeTuning);
+            MovementTuning stepTuning = InWater(SlowedByStatuses(_activeTuning), phase);
             if (phase == AttackPhase.Ready)
             {
                 _attackRooted = false;
@@ -460,10 +464,30 @@ namespace BattleBomb.Gameplay.Characters
                     && (phase == AttackPhase.Startup || phase == AttackPhase.Active)
                     && !_combat.CurrentAttack.ResolvesOnLanding
                     && !_combat.IsCasting;
-                MovementTuning tuning = stallGravity ? WithoutGravity(stepTuning) : stepTuning;
+                MovementTuning tuning = stallGravity ? stepTuning.Scaled(gravity: 0f) : stepTuning;
                 _state = CharacterMotor.Step(_state, CombatMove(effective, phase), tuning, bounds, dt);
                 StepLunge(bounds);
             }
+        }
+
+        /// <summary>The tuning as water changes it where this body is. Coming into it lifts them off the floor, so it shows that they
+        /// float. The slam dives through it as through air: its blow waits for the floor.</summary>
+        private MovementTuning InWater(in MovementTuning tuning, AttackPhase phase)
+        {
+            bool wasSwimming = _swimming;
+            SwimSpec water = default;
+            _swimming = _driver != null && !_condition.IsDown && _driver.TryGetWaterAt(_state.Position.x, out water);
+            if (!_swimming || (phase != AttackPhase.Ready && _combat.CurrentAttack.ResolvesOnLanding))
+            {
+                return tuning;
+            }
+
+            if (!wasSwimming)
+            {
+                _state = WithLift(_state, water.RiseSpeed);
+            }
+
+            return tuning.Swimming(water);
         }
 
         /// <summary>An opened hit window resolves through the driver: cast, arrow, or swing.</summary>
@@ -862,7 +886,7 @@ namespace BattleBomb.Gameplay.Characters
             _shotSpeed = weapon.ShotSpeed > 0f ? weapon.ShotSpeed : 12f;
             _activeKit = _kit.ScaledBySwingSpeed(_sheet.SwingSpeedMultiplier);
             _activeMagic = _magic.ScaledByGear(_sheet.MagicDamage, _sheet.MagicRange);
-            _activeTuning = ScaledSpeed(_tuning, _sheet.NetMoveSpeedMultiplier);
+            _activeTuning = _tuning.Scaled(speed: _sheet.NetMoveSpeedMultiplier);
             _condition = _condition.Resized(_sheet.MaxHealth);
             _mana = _mana.Resized(_sheet.MaxMana);
         }
@@ -905,30 +929,8 @@ namespace BattleBomb.Gameplay.Characters
                 return tuning;
             }
 
-            return ScaledSpeed(tuning, 1f - _sheet.SlowedBy(1f - scale));
+            return tuning.Scaled(speed: 1f - _sheet.SlowedBy(1f - scale));
         }
-
-        private static MovementTuning ScaledSpeed(in MovementTuning tuning, float multiplier) => new MovementTuning(
-            tuning.MaxSpeed * Mathf.Max(0.05f, multiplier),
-            tuning.Acceleration,
-            tuning.Deceleration,
-            tuning.DepthSpeedScale,
-            tuning.Gravity,
-            tuning.JumpSpeed,
-            tuning.MaxFallSpeed,
-            tuning.CoyoteSteps,
-            tuning.JumpBufferSteps);
-
-        private static MovementTuning WithoutGravity(in MovementTuning tuning) => new MovementTuning(
-            tuning.MaxSpeed,
-            tuning.Acceleration,
-            tuning.Deceleration,
-            tuning.DepthSpeedScale,
-            0f,
-            tuning.JumpSpeed,
-            tuning.MaxFallSpeed,
-            tuning.CoyoteSteps,
-            tuning.JumpBufferSteps);
 
         /// <summary>This player as the host simulates them, for the snapshot (D58). The derived stats
         /// never travel — only what they are derived from does.</summary>

@@ -33,6 +33,10 @@ namespace BattleBomb.Core.Movement
                 grounded = false;
                 stepsSinceGrounded = tuning.CoyoteSteps + 1;
             }
+            else if (tuning.SwimHeight > 0f && command.IsHeld(CommandButtons.Jump))
+            {
+                vy = Mathf.MoveTowards(Mathf.Max(vy, -tuning.MaxFallSpeed), tuning.JumpSpeed, tuning.Gravity * dt);
+            }
             else
             {
                 vy = grounded ? 0f : Mathf.Max(vy - tuning.Gravity * dt, -tuning.MaxFallSpeed);
@@ -57,6 +61,13 @@ namespace BattleBomb.Core.Movement
             }
 
             float y = state.Position.y + vy * dt;
+            float top = Mathf.Max(state.Position.y, bounds.GroundY + tuning.SwimHeight);
+            if (tuning.SwimHeight > 0f && y > top)
+            {
+                y = top;
+                vy = 0f;
+            }
+
             if (y <= bounds.GroundY)
             {
                 y = bounds.GroundY;

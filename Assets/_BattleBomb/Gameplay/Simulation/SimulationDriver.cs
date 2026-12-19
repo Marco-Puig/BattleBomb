@@ -15,6 +15,7 @@ using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.World;
+using BattleBomb.Gameplay.World.Markers;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Simulation
@@ -596,6 +597,17 @@ namespace BattleBomb.Gameplay.Simulation
 
         internal void UnregisterInteractable(WorldInteractable interactable) =>
             _interactables.Remove(interactable);
+
+        /// <summary>The rooms full of water, in every stage that is loaded.</summary>
+        internal List<CheckpointRoomMarker> Waters { get; } = new List<CheckpointRoomMarker>();
+
+        /// <summary>Whether there is water at a place, judged by x as arenas and rooms are: one player may be in it and one out.</summary>
+        internal bool TryGetWaterAt(float x, out SwimSpec water)
+        {
+            CheckpointRoomMarker room = Waters.Find(each => x >= each.MinX && x < each.MaxX);
+            water = room != null ? room.Water : default;
+            return room != null;
+        }
 
         /// <summary>Raised when a player opens or closes a chest or shop screen (D42) — the UI
         /// listens, builds its half of the display, and never reaches into the simulation.</summary>

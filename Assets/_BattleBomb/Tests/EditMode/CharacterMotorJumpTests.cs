@@ -152,5 +152,38 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(state.Velocity.x, Is.EqualTo(Tuning.Acceleration * Dt).Within(1e-4f));
         }
+
+        [Test]
+        public void In_water_a_held_jump_rises_to_the_top_and_letting_go_sinks_slowly_to_the_floor()
+        {
+            var water = new SwimSpec { Height = 3f, SpeedScale = 0.5f, RiseSpeed = 3.5f, SinkSpeed = 1.2f, Ease = 12f };
+            MovementTuning swimming = Tuning.Swimming(water);
+            Assert.That(swimming.MaxSpeed, Is.EqualTo(Tuning.MaxSpeed * water.SpeedScale));
+            MotorState state = CharacterMotor.Step(MotorState.AtRest(Vector3.zero), JumpPress, swimming, Arena, Dt);
+            for (int i = 0; i < 90; i++)
+            {
+                state = CharacterMotor.Step(state, JumpHeld, swimming, Arena, Dt);
+                Assert.That(state.Velocity.y, Is.InRange(0f, water.RiseSpeed), "Nothing but a steady rise.");
+            }
+
+            Assert.That((state.Position.y, state.IsGrounded), Is.EqualTo((water.Height, false)), "Held to the top, and held there.");
+            int steps = 0;
+            for (; !state.IsGrounded && steps < 600; steps++)
+            {
+                state = CharacterMotor.Step(state, Idle, swimming, Arena, Dt);
+                Assert.That(state.Velocity.y, Is.GreaterThanOrEqualTo(-water.SinkSpeed));
+            }
+
+            Assert.That(steps * Dt, Is.InRange(water.Height / water.SinkSpeed, 3f), "It took its time to the floor.");
+        }
+
+        [Test]
+        public void Water_catches_a_fall_and_pulls_nobody_down_from_above_its_top()
+        {
+            MovementTuning swimming = Tuning.Swimming(new SwimSpec { Height = 3f, SpeedScale = 1f, RiseSpeed = 3.5f, SinkSpeed = 1.2f, Ease = 12f });
+
+            Assert.That(CharacterMotor.Step(Airborne(2f, -20f, 30), Idle, swimming, Arena, Dt).Velocity.y, Is.EqualTo(-1.2f));
+            Assert.That(CharacterMotor.Step(Airborne(4f, 9f, 30), JumpHeld, swimming, Arena, Dt).Position.y, Is.EqualTo(4f));
+        }
     }
 }

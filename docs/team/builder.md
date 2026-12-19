@@ -24,9 +24,15 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 5, the big slime, is built:** Chapter 1 has two grey stages. At the end of the first the slime lies across the only road
-out, and the knights walk into it; the second is one empty arena and one grey room, where the chapter ends. Wait for `COMMITTED`,
-then for the next step. Michael has the question whether touching the slime throws a knight back: build none of it.
+**Step 6a, inside the big slime, is built:** the knights walk into it at the end of Chapter 1's first stage, and the second stage is
+its inside: a checkpoint room full of water, where the chapter ends for now. Wait for `COMMITTED`, then build 6b: the strain, the
+launch and the landing in one empty grey arena. Michael has the question whether touching the slime throws a knight back: build
+none of it. The gear that floats in there is scenery, until Michael says otherwise.
+
+**How water works:** a `CheckpointRoomMarker` whose `_water` has a height is full of it. `SimulationDriver.TryGetWaterAt` judges it
+by x, for each knight alone, and `MovementTuning.Swimming` makes their tuning from it: a held Jump rises to the top, letting go
+sinks. A stage puts its chest, dummy and shopkeeper out as its scene lands, so they are there before the first knight walks in.
+The floor in there is a see-through film that only takes shadows: its glow is set so that it vanishes in the light.
 
 **How a beat works:** `ArenaAuthoring.Beats` is a list of cues and what starts it: steps into the arena, or a living player near
 a spot. One set of beats plays the whole cast: a cue's `Who` is a place in the stage's `_performers`. `BeatRun` (Core) says which

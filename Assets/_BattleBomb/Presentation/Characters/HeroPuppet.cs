@@ -9,7 +9,7 @@ namespace BattleBomb.Presentation.Characters
 {
     /// <summary>
     /// Moves the hero's cut-out parts (HERO_TEMPLATE §3–§6) from what the simulation says the
-    /// character is doing: breathing, running, jumping and landing, winding up and striking,
+    /// character is doing: breathing, running, jumping and landing, swimming, winding up and striking,
     /// charging, flinching, and lying down. Every joint follows a spring toward the pose of the
     /// moment, so a strike snaps and everything else eases. Reads the actor, never writes it, and
     /// reads only replicated state, so a guest's copy moves the same. It runs after
@@ -22,6 +22,7 @@ namespace BattleBomb.Presentation.Characters
     {
         private const float WeaponRest = -20f;
         private const float StarsLift = 0.4f;
+        private const float SwimLean = 65f;
 
         [Tooltip("Character this puppet draws. Leave empty to find one on a parent.")]
         [SerializeField] private CharacterActor _actor;
@@ -81,6 +82,7 @@ namespace BattleBomb.Presentation.Characters
         private Vector3 _lastPosition;
         private Vector3 _velocity;
         private float _run;
+        private float _level;
         private float _stride;
         private float _breath;
         private float _hurtUntil;
@@ -156,6 +158,8 @@ namespace BattleBomb.Presentation.Characters
             _run = Mathf.MoveTowards(_run, grounded && !down ? Mathf.Clamp01(speed / _fullRunSpeed) : 0f, dt * 6f);
             _stride = (_stride + speed * dt / _strideLength * Mathf.PI * 2f) % (Mathf.PI * 2f);
             _breath = (_breath + dt) % 2.4f;
+            bool swimming = _actor.IsSwimming && !down && phase == AttackPhase.Ready;
+            _level = Mathf.MoveTowards(_level, swimming ? Mathf.Clamp01(speed / _fullRunSpeed) : 0f, dt * 4f);
             float swing = Mathf.Sin(_stride) * _run;
             float sway = Mathf.Sin(_breath / 2.4f * Mathf.PI * 2f);
 
@@ -168,7 +172,18 @@ namespace BattleBomb.Presentation.Characters
             float stiffness = 260f;
             float damping = 22f;
 
-            if (!grounded && !down)
+            if (swimming)
+            {
+                // Treading water upright when still, stretched out level when on the move.
+                float paddle = Mathf.Sin(_breath / 2.4f * Mathf.PI * 6f) * Mathf.Lerp(10f, 20f, _level);
+                lean = -SwimLean * _level;
+                armFront = Mathf.Lerp(40f + 12f * sway, 150f, _level);
+                armBack = Mathf.Lerp(-40f - 12f * sway, 165f, _level);
+                legFront = paddle;
+                legBack = -paddle;
+                weapon = Mathf.Lerp(WeaponRest, -165f, _level);
+            }
+            else if (!grounded && !down)
             {
                 legFront = 25f;
                 legBack = -20f;
@@ -256,7 +271,7 @@ namespace BattleBomb.Presentation.Characters
             _legBackAngle = _legBackAngle.Step(legBack, 260f, 22f, dt);
             _weaponAngle = _weaponAngle.Step(weapon, stiffness, damping, dt);
 
-            if (grounded && !_wasGrounded)
+            if (grounded && !_wasGrounded && _velocity.y < -2f)
             {
                 _height = new Spring(0.82f, 0f);
             }
@@ -293,6 +308,8 @@ namespace BattleBomb.Presentation.Characters
             transform.rotation = Quaternion.identity;
             transform.localScale = new Vector3(facing * _scaleRest.x / Mathf.Sqrt(tall), _scaleRest.y * tall, _scaleRest.z);
             _lean.localRotation = Quaternion.Euler(0f, 0f, _leanAngle.Value + tremble);
+            _lean.localPosition = new Vector3(-0.5f, 0.4f, 0f) * _level;
+            _head.transform.parent.localRotation = Quaternion.Euler(0f, 0f, SwimLean * _level);
             _root.localPosition = _rootRest + Vector3.up * (Mathf.Abs(Mathf.Cos(_stride)) * 0.05f * _run);
             _armFront.localRotation = Quaternion.Euler(0f, 0f, _armFrontAngle.Value);
             _armFront.localScale = new Vector3(_armFrontRest.x, _armFrontRest.y * _foreshorten, _armFrontRest.z);

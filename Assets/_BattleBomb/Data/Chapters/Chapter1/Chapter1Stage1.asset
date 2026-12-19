@@ -278,11 +278,16 @@ MonoBehaviour:
         Who: 1
         Spot: Far down the road
         Value: 44
-      - Kind: 6
+      - Kind: 1
+        AtStep: 100
+        Who: 1
+        Spot: Across the road
+        Value: 200
+      - Kind: 2
         AtStep: 100
         Who: 1
         Spot: 
-        Value: 0
+        Value: -1
   - Waves:
     - EnemyIndex: 0
       Count: 4
@@ -300,7 +305,21 @@ MonoBehaviour:
       WaitsForPreviousWave: 1
       RollsElement: 1
     Ending: 0
-    Beats: []
+    Beats:
+    - AfterSteps: 1
+      WithinDistance: 0
+      FromSpot: 
+      Cues:
+      - Kind: 1
+        AtStep: 0
+        Who: 1
+        Spot: Across the road
+        Value: 200
+      - Kind: 3
+        AtStep: 0
+        Who: 1
+        Spot: 
+        Value: 1
   _performers:
   - {fileID: 154989745988706802, guid: 414a317784046cb40b516d0b0d21887d, type: 3}
   - {fileID: 6705013767301801585, guid: ac4c6020a69a69046ba865fdbb038501, type: 3}

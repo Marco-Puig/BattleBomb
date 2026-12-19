@@ -24,17 +24,16 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Now step 5, the big slime, in two DONEs.** 5a is built: the cast, what it takes, Chapter 1's grey first stage, and three
-compile warnings. Then 5b: in the last arena it lies across the only road out, and the way through is stage 2 (`chapter-1-2`), one
-empty arena and one grey room, where the chapter ends. A stage then ends on a room, or the next one opens on a room with no fight
-before it: change `Every_stage_but_the_last_ends_on_a_checkpoint` to say so. The cast must stay with the old stage at the
-hand-over, on the guest too, and a play check shows two players crossing with neither moving the other.
+**Step 5, the big slime, is built:** Chapter 1 has two grey stages. At the end of the first the slime lies across the only road
+out, and the knights walk into it; the second is one empty arena and one grey room, where the chapter ends. Wait for `COMMITTED`,
+then for the next step. Michael has the question whether touching the slime throws a knight back: build none of it.
 
 **How a beat works:** `ArenaAuthoring.Beats` is a list of cues and what starts it: steps into the arena, or a living player near
 a spot. One set of beats plays the whole cast: a cue's `Who` is a place in the stage's `_performers`. `BeatRun` (Core) says which
 cue is due, `StageBeats` finds its spot or target and tells the host's guest, and `StagePerformer` does it on both. A spot is an
 `NpcMarker` with nobody on it, called by its object's name. Every size is said, in percent: an Appear without one is invisible.
-A due beat cuts off the one before it. A wipe starts them again, and leaving the arena ends them.
+A due beat cuts off the one before it. A wipe starts them again, and leaving the arena ends them. The cast belongs to its
+`LoadedStage` and stands in its scene, so at a hand-over it stays behind in view, on the guest too.
 
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 

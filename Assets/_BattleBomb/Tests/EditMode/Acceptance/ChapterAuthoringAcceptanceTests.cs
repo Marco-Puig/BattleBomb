@@ -90,20 +90,15 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         }
 
         [Test]
-        public void Every_stage_but_the_last_ends_on_a_checkpoint(
+        public void Every_stage_but_the_last_ends_on_a_checkpoint_or_the_next_opens_on_one_with_no_fight_before_it(
             [ValueSource(nameof(AuthoredStages))] AuthoredStage stage)
         {
-            StageSpec spec = stage.Definition.ToRuntime();
-            bool isLastStage = stage.Index == stage.Chapter.Stages.Count - 1;
-            bool endsOnCheckpoint =
-                spec.ArenaCount > 0 && spec.Arenas[spec.ArenaCount - 1].CheckpointAfter;
+            ArenaSpec? last = stage.Definition.ToRuntime().Arenas?.LastOrDefault();
+            ArenaSpec? next = stage.Chapter.StageAt(stage.Index + 1)?.ToRuntime().Arenas?.FirstOrDefault();
 
-            Assert.That(isLastStage || endsOnCheckpoint, Is.True,
-                $"{stage} has another stage after it, but its last arena ends with no checkpoint " +
-                "room. That room is the airlock (D48): it is where the next stage streams in " +
-                "behind the players, where the chest that pays for the last fight sits (D42), and " +
-                "where a wipe puts them back (D49). Without it the stage runs straight from its " +
-                "last fight into the next one with none of that.");
+            Assert.That(next == null || last?.CheckpointAfter == true || (next?.CheckpointAfter == true && next?.WaveCount == 0), Is.True,
+                $"{stage} has another stage after it and no checkpoint room between the two fights (D48). That room has the " +
+                "chest that pays for the last fight (D42), and a wipe in the next one puts the players back in it (D49).");
         }
 
         [Test]

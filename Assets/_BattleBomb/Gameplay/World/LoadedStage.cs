@@ -67,6 +67,9 @@ namespace BattleBomb.Gameplay.World
 
         internal PlayerSpawnMarker Spawn { get; private set; }
 
+        /// <summary>Who is performing here. They stand in this scene and go with it, so a stage left behind keeps them in view.</summary>
+        internal Dictionary<byte, StagePerformer> Cast { get; } = new Dictionary<byte, StagePerformer>();
+
         internal int ArenaMarkerCount => _arenas.Count;
 
         /// <summary>Takes the loaded scene as authored, without moving it.</summary>
@@ -313,7 +316,7 @@ namespace BattleBomb.Gameplay.World
         /// <summary>The marker says where on the floor a prop stands; the prefab's own Y says how
         /// far above that floor its body sits. Throwing the prefab's height away would bury a
         /// chest to its lid.</summary>
-        private GameObject Place(GameObject prefab, Vector3 at)
+        internal GameObject Place(GameObject prefab, Vector3 at)
         {
             if (prefab == null)
             {

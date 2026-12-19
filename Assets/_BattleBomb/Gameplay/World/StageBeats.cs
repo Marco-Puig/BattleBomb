@@ -9,11 +9,10 @@ using UnityEngine;
 namespace BattleBomb.Gameplay.World
 {
     /// <summary>Plays the runner's beats: finds each cue that is due its spot or its target, and gives it to its performer, who stays
-    /// as long as those beats do. A guest's has no beats of its own and plays the cues its host sends.</summary>
+    /// as long as those beats do, or stays behind with the stage. A guest's has no beats of its own and plays the cues its host sends.</summary>
     internal sealed class StageBeats
     {
         private readonly StageRunner _runner;
-        private readonly Dictionary<byte, StagePerformer> _cast = new Dictionary<byte, StagePerformer>();
         private BeatRun _beats;
 
         internal StageBeats(StageRunner runner) => _runner = runner;
@@ -24,7 +23,13 @@ namespace BattleBomb.Gameplay.World
         /// <summary>One simulation step, with the beats of the arena the players are in, or null where none play.</summary>
         internal void Step(BeatRun beats, SimulationDriver driver)
         {
-            foreach (StagePerformer performer in _cast.Values)
+            if (_runner.Current == null)
+            {
+                return;
+            }
+
+            Dictionary<byte, StagePerformer> cast = _runner.Current.Cast;
+            foreach (StagePerformer performer in cast.Values)
             {
                 performer.Step();
             }
@@ -32,7 +37,7 @@ namespace BattleBomb.Gameplay.World
             if (beats != _beats)
             {
                 _beats = beats;
-                foreach (byte who in _cast.Keys.ToArray())
+                foreach (byte who in cast.Keys.ToArray())
                 {
                     Play(new BeatCue { Kind = BeatCueKind.Leave, Who = who });
                 }
@@ -45,7 +50,7 @@ namespace BattleBomb.Gameplay.World
                 {
                     cue.Place = _runner.Current.Spot(cue.Spot);
                 }
-                else if (cue.Kind == BeatCueKind.Shoot && _cast.TryGetValue(cue.Who, out StagePerformer shooter))
+                else if (cue.Kind == BeatCueKind.Shoot && cast.TryGetValue(cue.Who, out StagePerformer shooter))
                 {
                     Shoot(ref cue, shooter, driver.Targets.Ordered);
                 }
@@ -57,15 +62,21 @@ namespace BattleBomb.Gameplay.World
         /// <summary>Gives a performer their cue, and brings them in or sees them off with it.</summary>
         internal void Play(in BeatCue cue)
         {
-            StagePerformer prefab = _runner.Current?.Definition.PerformerAt(cue.Who);
-            if (!_cast.ContainsKey(cue.Who) && prefab != null && cue.Kind == BeatCueKind.Appear)
-            {
-                _cast[cue.Who] = UnityEngine.Object.Instantiate(prefab, _runner.transform);
-            }
-
-            if (!_cast.TryGetValue(cue.Who, out StagePerformer performer))
+            LoadedStage stage = _runner.Current;
+            StagePerformer prefab = stage?.Definition.PerformerAt(cue.Who);
+            if (prefab == null)
             {
                 return;
+            }
+
+            if (!stage.Cast.TryGetValue(cue.Who, out StagePerformer performer))
+            {
+                if (cue.Kind != BeatCueKind.Appear)
+                {
+                    return;
+                }
+
+                performer = stage.Cast[cue.Who] = stage.Place(prefab.gameObject, cue.Place).GetComponent<StagePerformer>();
             }
 
             performer.Take(cue);
@@ -73,7 +84,7 @@ namespace BattleBomb.Gameplay.World
             if (cue.Kind == BeatCueKind.Leave)
             {
                 UnityEngine.Object.Destroy(performer.gameObject);
-                _cast.Remove(cue.Who);
+                stage.Cast.Remove(cue.Who);
             }
         }
 

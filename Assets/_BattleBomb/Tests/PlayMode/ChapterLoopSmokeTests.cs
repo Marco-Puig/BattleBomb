@@ -292,6 +292,42 @@ namespace BattleBomb.Tests.PlayMode
                 "The wipe did not put back who was there as the stage began, at the size they were.");
         }
 
+        /// <summary>Stage 1's last arena has no room after it. Each knight crosses into the next stage without moving the other, and the
+        /// slime they walked into stays behind with its stage. A wipe past it wakes both in the room that stage opens on.</summary>
+        [UnityTest]
+        public IEnumerator A_last_arena_without_a_room_hands_over_moving_nobody_and_a_wipe_wakes_both_in_the_next_stages_room()
+        {
+            yield return ContinueFrom("chapter-1", 0, 1, players: 2, ChapterOne);
+            foreach (int arena in new[] { 2, 3 })
+            {
+                PlaceThem(Arena(arena).MinX + 1f, Arena(arena).MinX + 1f);
+                yield return Until(() => (_runner.Run.ArenaIndex, _runner.Phase) == (arena, StagePhase.GateOpen), $"arena {arena + 1} never began and went quiet");
+            }
+
+            _runner.SpawnsEnabled = true;
+            yield return Until(() => SceneLoaded("Chapter1Stage2"), "the next stage never streamed in behind the last arena");
+            StagePerformer slime = Performer("BigSlime");
+            float line = InStage<StageExitMarker>().X;
+            PlaceThem(line - 1f, line - 3f);
+            (Vector3 behind, Vector3 ahead) = (_partner.Position, new Vector3(line + 3f, 0f, 1f));
+            yield return WalkTo(ahead, "past the exit, alone");
+            yield return Steps(10);
+            AssertNotMoved(behind, "Player two, still in the last arena, as player one crossed");
+
+            ahead = _player.Position;
+            yield return Walk(_partner, move => _partnerInput.Set(move, CommandButtons.None), new Vector3(line + 1f, 0f, -1f), 0.45f, "past the exit, second");
+            yield return Until(() => _runner.StageIndex == 1, "the machine never handed over to the next stage");
+            yield return Steps(10);
+            AssertNotMoved(ahead, "Player one, as player two crossed after them", _player);
+            Assert.That(slime != null && slime.Size > 1.5f, Is.True, "The slime vanished from the road as they walked into it.");
+
+            yield return WalkToX(RoomAfter(0).EntryX + 0.5f, "the room the next stage opens on");
+            yield return Until(() => _runner.Run.CheckpointArena == 0, "the next stage's room was never banked");
+            yield return Wipe();
+            Assert.That((_runner.StageIndex, _runner.Phase) == (1, StagePhase.AtCheckpoint), Is.True, "The wipe did not come back standing in the room.");
+            Assert.That(new[] { _player, _partner }.Max(knight => Vector3.Distance(knight.Position, RoomAfter(0).RespawnPosition)), Is.LessThan(2f));
+        }
+
         private static StagePerformer Performer(string name) =>
             System.Array.Find(Object.FindObjectsByType<StagePerformer>(), each => each.name == $"StandIn{name}(Clone)");
 
@@ -301,7 +337,7 @@ namespace BattleBomb.Tests.PlayMode
             Place(_partner, new Vector3(two, 0f, -1f));
         }
 
-        private void AssertNotMoved(Vector3 from, string who) => Assert.That(Vector3.Distance(from, _partner.Position),
+        private void AssertNotMoved(Vector3 from, string who, CharacterActor body = null) => Assert.That(Vector3.Distance(from, (body ?? _partner).Position),
             Is.LessThan(StoodStillTolerance), $"{who}, went from x={from.x:F2} to x={_partner.Position.x:F2}.");
 
         private IEnumerator DownThePartner()
@@ -325,11 +361,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             // The last stage's only checkpoint room is the one after its final arena.
             const int ResumeCheckpointArena = 2;
-            var progress = new StoryProgress();
-            progress.SetResume("fixture", 1, ResumeCheckpointArena);
-            _store.Write(SaveName, SaveCodec.Encode(SaveMapper.Capture(new Sack(), new Wallet(77), new CharacterState[0], progress)));
-            yield return Boot();
-            yield return LaunchFromTheFrontDoor(expectContinue: true);
+            yield return ContinueFrom("fixture", 1, ResumeCheckpointArena);
 
             Assert.That(_runner.StageIndex, Is.EqualTo(1), "Continue did not resume at the saved stage.");
             Assert.That(SceneLoaded(StageTwoScene), Is.True, "The resumed stage's geometry is not the one that streamed in.");
@@ -885,6 +917,15 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return null;
+        }
+
+        private IEnumerator ContinueFrom(string id, int stage, int room, int players = 1, int chapter = Fixture)
+        {
+            var progress = new StoryProgress();
+            progress.SetResume(id, stage, room);
+            _store.Write(SaveName, SaveCodec.Encode(SaveMapper.Capture(new Sack(), new Wallet(77), new CharacterState[0], progress)));
+            yield return Boot();
+            yield return LaunchFromTheFrontDoor(expectContinue: true, players, chapter);
         }
 
         /// <summary>Waits out an arena, then walks into the checkpoint room past it.</summary>

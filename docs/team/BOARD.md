@@ -61,7 +61,8 @@ What is waiting on Michael, in priority order.
      It flies 0.8 s and lies 0.75 s: too long or too short? Is the crowd funny, or too busy behind the fight?
    - The champion (in play, BattleBomb > Dev > Fight the champion; plain shapes): does the grab warn you in time to step to
      another lane? Is ten presses the right amount of work, and does wiggling the stick feel as if it helps? Alone, does being
-     inside bore you? Do his 2 s of standing still read as the moment to hit him? Does the camera's step back feel right?
+     inside bore you? Do his 2 s of standing still read as the moment to hit him? Does the camera's step back feel right? Do you lose your knight when you
+     fight from behind him?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

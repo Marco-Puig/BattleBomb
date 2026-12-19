@@ -63,6 +63,7 @@ namespace BattleBomb.UI.Combat
                     continue;
                 }
 
+                GUIUtility.ScaleAroundPivot(Vector2.one * (isInside ? 2f : 1f), new Vector2(screen.x, Screen.height - screen.y));
                 Rect rect = new Rect(screen.x - 110f, Screen.height - screen.y - 22f, 220f, 26f);
                 string beat = PromptRow.Inline(isInside ? _driver.Players.FamilyOf(players[i].PlayerId) : FamilyOfReviver(players, i), PromptKey.Light);
                 string label = isInside ? beat : $"P{players[i].PlayerId.Value + 1} DOWN — {beat} on the beat";
@@ -82,6 +83,7 @@ namespace BattleBomb.UI.Combat
                     if (isInside)
                     {
                         GUI.color = restore;
+                        GUI.matrix = Matrix4x4.identity;
                         continue;
                     }
 

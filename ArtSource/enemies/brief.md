@@ -1,0 +1,151 @@
+# Brief: Chapter 1's slimes (`enemy/slime-grunt`, `-ranged`, `-brute`)
+
+**What:** the slimes the game draws, from the looks in `ArtSource/_style/chapter-1.md`. What each has to do is
+in `docs/world/ENEMY_ART_BRIEF.md`. They only get bigger, with no muscles, and show their element by colour
+alone (Michael, 2026-12-18).
+
+**The pieces,** all of one slime's on one square canvas (512 px; the large one's is 768), standing on its bottom
+centre and facing right, like the stand-ins they replace:
+
+| File `slime-<grunt, ranged or brute><piece>__ai_v1.png` | What it is |
+|---|---|
+| *(no piece)* | The whole slime at rest. It takes the stand-in's place as it is |
+| `-back` | The outline, filled with the shadow grey: the far side, behind an item |
+| `-front` | The body's three greys without the outline, so the line stays solid when the game makes this layer see-through |
+| `-face-rest`, `-face-windup`, `-face-hurt` | The face alone, never tinted, so the eyes' white stays white |
+| `-back-windup`, `-front-windup` | Medium and large only: their body changes shape to wind up (cheeks, rearing up) |
+
+- **One drawing makes both layers,** so they can't disagree. The cut makes them, and sets the greys exactly: body
+  `#C4C4C4`, shadow `#8A8A8A`, highlight white.
+- **The tint has to be brightened.** A tint multiplies, so a highlight only shows if the body is darker than white.
+  The body is 0.55 in linear light: dividing the element's colour by that gives the colour exactly.
+- **They are wider than tall,** so on a square canvas they fill only about three quarters of its height: a card
+  about 1.33 times as tall as the slime should stand. The cut prints each one's exact share.
+- **The line is one thickness in the game,** a hero's, 1/40 of 2 u. So on the sheets it is 1/20 of the small one's
+  height (1 u), 1/40 of the medium's (2 u) and 1/60 of the large one's (3 u).
+
+**The tints, for slimes only** (measured as CIEDE2000; under about 10, two colours are easy to mix up). With no
+shape to help, Fire and Earth have to differ in lightness, light against dark:
+
+| | Fire | Earth | Apart, normal sight | Red-blind | Green-blind | Blue-blind |
+|---|---|---|---|---|---|---|
+| In Michael's picture | `#FD5621` | `#9D7444` | 23 | **7** | 14 | 17 |
+| The game's element colours today | `#FF7326` | `#8C6B40` | 25 | 15 | 22 | 20 |
+| **Proposed** | `#FF7326` | `#70462B` | 34 | 27 | 36 | 29 |
+
+- **Only Earth changes,** and only on slimes. Fire stays as light as it is: if the bible's redder Fire (`#FF4A1C`) is
+  approved, slimes keep `#FF7326`.
+- Dark Earth is still 18 from the outline in its shadow tone, and at least 15 from every other slime in every view.
+- Ice, Air and gray keep their colours.
+
+---
+
+## The small slime (landscape 1536×1024)
+
+**Attach, in this order:** (1) the sizes picture, `ArtSource/_style/AI/_raw/ch1-slime-family.png`; (2) the
+village picture, `ArtSource/_style/AI/_raw/ch1-village.png` (its hurt slime). New chat; keep it for the bigger slimes.
+**Judge:** hold it at arm's length. Is the bottom left one plainly about to do something?
+
+```
+A character sheet for a 2D side-scrolling game: four drawings of the same creature, the small slime
+in the first attached image (the little one next to the knight). A 2x2 grid with clear empty space
+around each. Keep its design exactly: a smooth, low dome a little wider than it is tall, a flat base,
+and a small round nub of a tail at its back, on the left. It faces three-quarters to the right.
+
+All four have exactly the same body: the same size, about 400 pixels tall, the same outline, the same
+shading and the same highlight. Only the face changes:
+(1) top left: no face at all, just the body;
+(2) top right, at rest: the two tall black oval eyes of the first attached image, and no mouth;
+(3) bottom left, about to jump at somebody: eyes twice as big, round and white with small black pupils
+fixed on something to the right, short thick eyebrows slanting down between them, and a tight, wobbly,
+determined mouth. Silly, not scary, and so clear that it reads when the slime is the size of a thumb;
+(4) bottom right, hurt: both eyes squeezed shut into a > and a <, like the hit slime in the second
+attached image, and a small, wavy open mouth.
+Every part of a face sits inside the body, clear of the outline, the highlight and the shadow.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and one
+small pure white highlight near the top. The eyes are near-black, and white where they are wide open.
+The slime is solid, not see-through, with nothing inside it.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+20 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+drips, no motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+## The medium slime (landscape 1536×1024)
+
+**Attach:** the sizes picture again. Same chat as the small slime.
+**Judge:** cover everything but the bottom left one. Is it plainly about to spit?
+
+```
+The same kind of character sheet for the medium slime: the third figure in the top row of the attached
+image, the one with round cheeks. Four drawings in a 2x2 grid with clear empty space around each.
+Keep its design exactly: a smooth dome a little wider than it is tall, a flat base, a round nub of a
+tail at its back, on the left, and two soft, fat cheeks. No shoulders, no muscles, no arms. It faces
+three-quarters to the right.
+
+(1) top left: no face at all, just the body with its cheeks;
+(2) top right, at rest: exactly the same body, with the two tall black oval eyes and the small pursed
+mouth of the attached image;
+(3) bottom left, about to spit: the same slime holding a huge mouthful. Both cheeks are blown up like
+balloons, more than twice as big, bulging out past the sides of its body; the eyes are round, white and
+bulging with small black pupils fixed on something to the right; the lips are squeezed into a tiny
+knot. Silly, not scary, and the clearest drawing of the four;
+(4) bottom right, hurt: the same body as the first, both eyes squeezed shut into a > and a <, and a
+small, wavy open mouth.
+Draw all four at the same scale, the first about 400 pixels tall. Every eye and mouth sits inside the
+body, clear of the outline, the highlights and the shadow.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and pure
+white highlights. The eyes are near-black, and white where they are wide open. The slime is solid, not
+see-through, with nothing inside it.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+10 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+drips, no motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+## The large slime (landscape 1536×1024)
+
+**Attach:** the sizes picture again. Same chat.
+**Judge:** beside the gorilla champion, is it still plainly only a slime?
+
+```
+The same kind of character sheet for the large slime: the last figure in the top row of the attached
+image, the one with the heavy brow. Four drawings in a 2x2 grid with clear empty space around each.
+Keep its design exactly: a great wide dome with a flat base, a round nub of a tail at its back, on the
+left, and one heavy, drooping brow that sticks out over its face. No shoulders, no muscles, no arms. It
+faces three-quarters to the right.
+
+(1) top left: no eyes and no mouth, just the body with its brow;
+(2) top right, at rest: exactly the same body, with two tall black oval eyes just under the brow, not
+touching it, and no mouth;
+(3) bottom left, about to slam down on somebody: the same slime reared up, its whole body stretched a
+third taller and narrower and leaning back to the left, its base still flat on the ground; the brow
+lifted high; the eyes round and white with small black pupils glaring down to the right; a wide, flat,
+straining mouth with two blunt teeth. Silly, not scary, and the clearest drawing of the four;
+(4) bottom right, hurt: the same body as the first, both eyes squeezed shut into a > and a < just under
+the brow, and a small, wavy open mouth.
+Draw all four at the same scale, the first about 340 pixels tall. Every eye and mouth sits inside the
+body, clear of the outline, the brow, the highlight and the shadow.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and pure
+white highlights. The eyes are near-black, and white where they are wide open. The slime is solid, not
+see-through, with nothing inside it.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+6 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+drips, no motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```

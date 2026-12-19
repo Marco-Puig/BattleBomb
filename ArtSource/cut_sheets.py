@@ -111,17 +111,20 @@ JOBS += [
 ]
 
 # Held weapons sit on HERO_TEMPLATE §9's canvases with the grip on the pivot, not centred.
-# name: (output, canvas, pivot fraction from bottom-left, length along the long axis, grip rule)
+# name: (output, canvas, pivot fraction from bottom-left, length along the long axis, grip rule, or the
+# grip's centre as a fraction of the drawing from its top left)
 WEAPONS = {
     'knife': ('weapons/hunting-knife/AI/hunting-knife__ai_v1.png', (256, 640), (0.5, 0.125), 480, 'handle'),
     'bow': ('weapons/hunting-bow/AI/hunting-bow__ai_v1.png', (384, 768), (0.4, 0.5), 640, 'middle'),
     'arrow': ('weapons/hunting-bow/AI/hunting-bow-arrow__ai_v1.png', (512, 128), (0.5, 0.5), 400, 'centre'),
     'sword': ('weapons/sword/AI/sword__ai_v1.png', (512, 1152), (0.5, 0.2), 960, 'hilt'),
+    'balons-sword': ('weapons/balons-sword/AI/balons-sword__ai_v1.png', (640, 1152), (0.5, 0.2), 960, (0.341, 0.797)),
 }
 # job: (sheet, columns of its one row, the weapons in it)
 WEAPON_SHEETS = {
     'weapons': ('weapons/AI/_raw/sheet.png', 3, ['knife', 'bow', 'arrow']),
     'weapons/sword': ('weapons/AI/_raw/sword.png', 1, ['sword']),
+    'weapons/balons-sword': ('weapons/AI/_raw/balons-sword.png', 1, ['balons-sword']),
 }
 
 
@@ -218,7 +221,9 @@ def grip(piece, rule):
     a = np.array(piece)[:, :, 3] > 128
     h, w = a.shape
     if rule == 'centre':
-        return w / 2, h / 2
+        rule = 0.5, 0.5
+    if isinstance(rule, tuple):
+        return w * rule[0], h * rule[1]
     if rule == 'hilt':
         # A sword: below its guard (the widest row), the grip is the longest run of rows of about
         # the same width, whether or not a wider pommel ends it.

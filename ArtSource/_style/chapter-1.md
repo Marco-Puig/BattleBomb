@@ -480,7 +480,7 @@ above. The crown on the right stays exactly as it is.
 
 ## Aliens again: four different creatures (landscape 1536×1024)
 
-**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown.png`.
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`.
 Start a new chat, and don't attach the first aliens.
 **Judge:** the first try drew one angry face four times. Which of these would you be sorry to hit, and still want to?
 
@@ -515,24 +515,6 @@ Output: a single image, landscape 1536x1024, plain white background, everyone wh
 margin, no text, no labels, no watermark, no border.
 ```
 
-## Fix the slime sizes: real shoulders (landscape 1536×1024)
-
-**Attach:** nothing. Paste it in the slimes' chat. Skip it if you pick the top row, "only bigger".
-**Judge:** does the large one now look strong, or still only wide?
-
-```
-Keep everything the same: the whole top row, both knights, and every size, eye, mouth, colour and
-outline. Change only the bodies of the medium and the large slime in the bottom row, so that they look
-strong instead of wide. Now their sides swell into one broad shelf, like a cloud.
-
-Instead, give each of them two separate round shoulder muscles, high up beside the face, each drawn as
-its own ball with a short curved line inside and its own hard-edged shadow underneath. Below the
-shoulders the body narrows to a smaller base. The medium one's shoulders are small lumps that it is
-clearly proud of, and it gets the fat cheeks of the medium slime in the top row. The large one has great
-round shoulders and a puffed-out chest: two flat slabs with one short line between them. Both keep the
-little tail nub of the small one. Still no arms, no hands and no legs.
-```
-
 ## Fix the knights, take A: four different helmets (landscape 1536×1024)
 
 **Attach:** nothing. Paste it in the knights' chat, before take B.
@@ -558,10 +540,12 @@ No bands that form a cross on any helmet. Nothing on a head is taller than a qua
 weapons, no emblems, no purple.
 ```
 
-## What Michael said about the first pictures (2026-12-18)
+## What Michael picked, and said (2026-12-18)
 
-- Likes "a lot of it". The aliens are to be redone. Picks still open: the champion, the row of sizes, the row of
-  elements.
+- **The champion is the left one, the gorilla.** **Slimes only get bigger,** the top row, with no muscles.
+  **Elements show by colour only,** with no shape added.
+- He was never asked for the slime's look: every later picture uses the round blob (top left), so that is the one.
+- Likes "a lot of it". The aliens are to be redone.
 - **Slimes are "very slightly transparent".** Draw them solid; the game sets how see-through they are.
 - **Most slimes show no item,** and one may still drop by chance. Sometimes a slime has an item visibly inside it,
   and then that drop is guaranteed.
@@ -574,11 +558,13 @@ Colour distances are CIEDE2000; under about 10, two colours are easy to mix up a
   beside it, the slimes' 1.6 to 1.8. So every sheet says how thick its line is for its own size. The four
   knights' line and the alien's are thinner than the approved knight's (about 1/51 and 1/54 of the height, to 1/40).
 - **Slime sizes as drawn,** against the knight's height: small 0.57, medium 1.15, large 1.6 to 1.7.
-- **Elements:** by colour alone, Fire and Earth are 7 apart for a red-blind player. Earth's pebbles leave its
-  outline 99% the same as the plain slime's, so on the marker sheet they stick out past the body.
-- **Champion, at 2.5 to 3 knights tall:** the gorilla's belly holds a knight of 109 to 131% size, the
-  hand-walker's 62 to 75%, the showman's 80 to 96%. Only the showman's weight sits over one fist. The
-  gorilla's outline is 80% the same as the large slime's.
+- **Elements:** as drawn, Fire and Earth are 7 apart for a red-blind player. `ArtSource/enemies/brief.md` has the
+  tints that fix it.
+- **The champion, the gorilla:** its belly holds a knight of 109 to 131% size when it stands 2.5 to 3 knights tall.
+  Its outline is 88% the same as the large slime's, and its arms are too short to walk on. Both have one cure, and
+  his sheets draw it: **arms longer by a fifth of its height,** so the belly hangs clear of the ground with a gap
+  between the fists (73% the same). It is too wide to balance over one fist, so for the grab it sits down on its
+  base and reaches with one arm.
 - **Knights, take A:** the four helmets' outlines are 96 to 98% the same. Quake's sand armour is 6 from the
   village road; Frost's and Gust's main colours are 10 apart.
 - **Crown:** gold `#FEC522`, shades `#E9A20D` and `#CF8A09`; gem `#11800F`.

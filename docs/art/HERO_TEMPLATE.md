@@ -206,6 +206,7 @@ gripping fingers. It has its own canvas and pivot so that any weapon fits any he
 | Hunting Bow (id 8) | 384 × 768 | (0.400, 0.500) | about 0.40 H tall; string on the back (left) side |
 | its arrow (the shot) | 512 × 128 | (0.500, 0.500) | about 0.25 H long, flying right |
 | Sword (no item yet: `weapon/sword`) | 512 × 1152 | (0.500, 0.200) | about 0.60 H long; double-edged |
+| Balon's Sword (no item yet: `weapon/balons-sword`) | 640 × 1152 | (0.500, 0.200) | as long as the sword; its tip curls forward |
 
 With the hand at 0.12 H, a bow taller than 0.40 H would reach the ground in the rest pose.
 

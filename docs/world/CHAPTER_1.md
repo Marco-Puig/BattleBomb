@@ -192,8 +192,8 @@ into itself and swallows them. A solo player mashes or wiggles out. In co-op, th
 the boss to free them faster. Keep-away, punish, rescue, repeat.
 
 *Proposed, to make it fair and to give it the two dodges every boss needs (GAME_DESIGN §6):*
-- **The grab is dodged by changing lane.** Its arms are its legs, so to grab it has to balance
-  on one arm and reach straight down its own lane with the other. A hand-shaped shadow on the
+- **The grab is dodged by changing lane.** Its arms are its legs, so to grab it has to sit
+  down and reach straight along its own lane with one arm. A hand-shaped shadow on the
   ground shows where. Step to another lane and it grabs air and falls on its face, which is the
   punish window.
 - **The slam is dodged by jumping.** It does a handstand hop and comes down on both fists. A

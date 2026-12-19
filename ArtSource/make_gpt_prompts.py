@@ -16,38 +16,32 @@ INBOX = 'ArtSource/_raw'
 # (title, note, number of the first step, steps). A finished phase leaves this list; its prompts stay in
 # the briefs, and step numbers are never reused.
 STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
+SLIMES, VILLAGE = 'enemies/brief.md', 'environments/village/brief.md'
 PHASES = [
-    ('New aliens, and three small fixes', 'The fixes are edits: go back to the chat that made the picture and paste '
-     'them. Save under the new name, so the first version stays.', 80, [
+    ('New aliens, and a fixed crown', 'The crown is an edit: paste it in the chat that made the picture.', 80, [
         (STYLE, 'Fix the crown', RAW.format('_style', 'ch1-crown-2.png')),
         (STYLE, 'Aliens again', RAW.format('_style', 'ch1-alien-2.png')),
-        (STYLE, 'Fix the slime sizes', RAW.format('_style', 'ch1-slime-family-2.png')),
+    ]),
+    ('Two small fixes', 'Edits: go back to the chat that made the picture and paste them. Save under the new name, '
+     'so the first version stays.', 83, [
         (STYLE, 'Fix the knights', RAW.format('_style', 'ch1-knights-a-2.png')),
+        (WEAPONS, "Fix Balon's Sword", RAW.format('weapons', 'balons-sword-2.png')),
     ]),
-    ('Chapter 1: the slimes and the champion', 'Pictures to pick from, before any real game art. One chat for '
-     'these four; each one attaches your pick from the one before.', 66, [
-        (STYLE, 'Slime looks', RAW.format('_style', 'ch1-slime-looks.png')),
-        (STYLE, 'Slime elements', RAW.format('_style', 'ch1-slime-elements.png')),
-        (STYLE, 'Slime family', RAW.format('_style', 'ch1-slime-family.png')),
-        (STYLE, 'The champion', RAW.format('_style', 'ch1-champion.png')),
+    ('Real game art: the small slime', 'The slimes are being built right now, so these come first.', 85, [
+        (SLIMES, 'The small slime', RAW.format('enemies', 'slime-grunt.png')),
     ]),
-    ('Chapter 1: the crown and the alien', 'One chat. The crown first: the alien holds it.', 70, [
-        (STYLE, "The king's crown", RAW.format('_style', 'ch1-crown.png')),
-        (STYLE, 'The alien soldier', RAW.format('_style', 'ch1-alien.png')),
+    ('Real game art: the bigger slimes', "In the small slime's chat.", 91, [
+        (SLIMES, 'The medium slime', RAW.format('enemies', 'slime-ranged.png')),
+        (SLIMES, 'The large slime', RAW.format('enemies', 'slime-brute.png')),
+    ]),
+    ('Real game art: the village', 'One chat, and nothing to wait for.', 86, [
+        (VILLAGE, 'The village ' + piece, RAW.format('environments/village', 'village-%s.png' % piece.split()[0].strip(',')))
+        for piece in ('road', 'hills', 'cottages', 'shed, stall and fence', 'cart and well')
     ]),
     ('Ash, Quake, Frost and Gust', 'One chat, and nothing to wait for. Run both takes, then choose between them or '
      'mix them.', 72, [
         (STYLE, 'The four knights, take A', RAW.format('_style', 'ch1-knights-a.png')),
         (STYLE, 'The four knights, take B', RAW.format('_style', 'ch1-knights-b.png')),
-    ]),
-    ('Chapter 1: the places', 'After the slimes, because they are in every picture. The village and the pit share a '
-     'chat.', 74, [
-        (STYLE, 'The village', RAW.format('_style', 'ch1-village.png')),
-        (STYLE, 'Inside the big slime', RAW.format('_style', 'ch1-inside-slime.png')),
-        (STYLE, 'The pit', RAW.format('_style', 'ch1-pit.png')),
-    ]),
-    ('The prelude: the king', 'After the crown.', 77, [
-        (STYLE, 'The king and his butler', RAW.format('_style', 'ch1-king.png')),
     ]),
     ('Your own swords, redrawn', 'One chat, and nothing to wait for.', 78, [
         (WEAPONS, "Balon's Sword", RAW.format('weapons', 'balons-sword.png')),

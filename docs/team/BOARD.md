@@ -12,7 +12,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 | Builder | working | M10 step 2b, the visible slimes, then 3a, splitting | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | working | Balon's Sword; Round 2: the village kit and the three slimes | New aliens (GPT step 81) |
+| Art | idle | Next: review, file and cut each picture as Michael saves it | Pictures (GPT steps 81–92) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.

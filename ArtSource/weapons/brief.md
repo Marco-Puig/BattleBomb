@@ -131,6 +131,9 @@ can be run at any time.
   curves, so the cut needs its own line in `cut_sheets.py`'s `WEAPONS`, with the grip found by eye once.
 - **Colours are measured from the original:** lime `#CCDB44`, green `#00B77C`, grip `#A87D00`.
 - **Slot:** `weapon/<id>` once the item exists.
+- **Drawn 2026-12-18:** `weapons/balons-sword/AI/balons-sword__ai_v1.png`. It is the original's design exactly, 950 px
+  long on a canvas of its own, 640 × 1152, because the tip reaches past 512. The same pivot, and a grip 80 px wide
+  that the fist covers. The shadow tones it was asked for are missing: the next section adds them.
 
 **Attach, in this order:** (1) your original, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`;
 (2) the approved sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png` (line and finish). New chat; keep
@@ -158,6 +161,21 @@ writing.
 
 Output: a single image, portrait 1024x1536, transparent background, the whole sword inside the frame
 with a clear margin, nothing cropped, no text, no watermark, no border.
+```
+
+## Fix Balon's Sword: shade it (portrait 1024×1536)
+
+**Attach:** nothing. Paste it in the sword's chat.
+**Judge:** beside the plain steel sword, does this one now look like the reward?
+
+```
+Keep everything exactly the same: the sword's shape, size, position, outline and colours. Change only
+the finish: now every area is one flat colour. Give each area exactly one hard-edged shadow tone. The
+lime blade gets a band of darker lime (#A3B02C) all along the side that touches the green stripe; the
+green stripe gets a band of darker green (#008A5E) along its outer edge; the crossguard and both
+halves of the pommel get their darker tone along the underside. Add one small, crisp, pale highlight
+on the blade near its curve and one on the curl of the guard. No gradients, no texture, and no glow or
+haze around the sword: the background is fully transparent right up to the outline.
 ```
 
 ## The gear you can't have (landscape 1536×1024)

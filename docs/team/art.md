@@ -13,7 +13,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-18)
 
-**Idle** until Michael saves the first Chapter 1 picture (GPT steps 66–79). Then Next steps 1.
+**Idle** until Michael saves a picture (GPT steps 73, 79–81 and 83–92). Then Next steps.
 
 ## The rules of this lane
 
@@ -32,8 +32,8 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Waiting on
 
-- **Michael:** the Round 1 pictures and his picks. Not to be pressed (BOARD's queue): the bible review with
-  Fire's colour, the HUD additions, a pet art direction, and the sound library.
+- **Michael:** the pictures, then his picks of the alien and the knights. Not to be pressed (BOARD's queue):
+  the bible review with Fire's colour, the HUD additions, a pet art direction, the sounds.
 - **On hold until the story is finished:** the music (steps 51–57).
 - **Reaching the orchestrator:** send to the name `Battlebomb`. If a send fails, run ListAgents.
 
@@ -49,15 +49,14 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   every RGBA sheet before cutting (from Python, `snap_alpha(a, clear=40)` also takes off a
   faint haze). It rewrites the file, so back up the raw in the scratchpad first.
 - **Judge a tilt, a fit or a colour by measuring, not by eye.**
-- **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns, 50 rows).
+- **MANIFEST.csv:** a note with a comma needs quotes; check with `csv.reader` (12 columns).
 - **A new folder missing from `git status`:** run `git check-ignore -v`.
 
 ## Next steps
 
-1. **Each Round 1 picture:** `--sort`, review it against the bible and its "Judge" line (a weak one goes back
-   as an edit), and write Michael's pick in `ArtSource/_style/chapter-1.md`: git ignores the pictures.
-2. **Round 2, as each look is picked:** the sheets the game uses, in HANDOFF-M10's order, attaching the
-   winner. `ENEMY_ART_BRIEF.md` says what each enemy must do. Steps go on from 84.
-3. **The swords (steps 78–79) are real art:** snap-alpha, cut, manifest rows. Balon's Sword leans, so it
-   needs its own `WEAPONS` line in `cut_sheets.py`.
-4. **Pets, when Michael is ready:** a few options, each with a style reference. The terrier gets `__ai_v2`.
+1. **Round 1's last pictures** (73, 79–84, no 82): `--sort`, review against the bible and the "Judge" line (a weak one
+   goes back as an edit), and write Michael's pick in `ArtSource/_style/chapter-1.md`: git ignores the pictures.
+2. **Round 2, real art** (85–92), when a sheet arrives: write its cut as its brief describes (`ArtSource/enemies/`,
+   `ArtSource/environments/village/`), then manifest rows. Re-cut Balon's Sword from step 84's drawing.
+3. **Round 2, the next sheets:** HANDOFF-M10's order, from step 93 (the crown's shot, then the alien once picked).
+4. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

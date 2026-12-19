@@ -5,44 +5,42 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**13 left to make. Next: step 80, Fix the crown: close its underside (landscape 1536×1024).**
+**20 left to make. Next: step 81, Aliens again: four different creatures (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
-**New aliens, and three small fixes**
+**New aliens, and a fixed crown**
 
--   80. Fix the crown: close its underside (landscape 1536×1024)
+- ✓ 80. Fix the crown: close its underside (landscape 1536×1024)
 -   81. Aliens again: four different creatures (landscape 1536×1024)
--   82. Fix the slime sizes: real shoulders (landscape 1536×1024)
+
+**Two small fixes**
+
 -   83. Fix the knights, take A: four different helmets (landscape 1536×1024)
+-   84. Fix Balon's Sword: shade it (portrait 1024×1536)
 
-**Chapter 1: the slimes and the champion**
+**Real game art: the small slime**
 
-- ✓ 66. Slime looks: pick one (landscape 1536×1024)
-- ✓ 67. Slime elements: five colours, and growing (landscape 1536×1024)
-- ✓ 68. Slime family: three sizes, bigger or buffer (landscape 1536×1024)
-- ✓ 69. The champion: pick one (landscape 1536×1024)
+-   85. The small slime (landscape 1536×1024)
 
-**Chapter 1: the crown and the alien**
+**Real game art: the bigger slimes**
 
-- ✓ 70. The king's crown: pick one (landscape 1536×1024)
-- ✓ 71. The alien soldier: pick one (landscape 1536×1024)
+-   91. The medium slime (landscape 1536×1024)
+-   92. The large slime (landscape 1536×1024)
+
+**Real game art: the village**
+
+-   86. The village road (landscape 1536×1024)
+-   87. The village hills (landscape 1536×1024)
+-   88. The village cottages (landscape 1536×1024)
+-   89. The village shed, stall and fence (landscape 1536×1024)
+-   90. The village cart and well (landscape 1536×1024)
 
 **Ash, Quake, Frost and Gust**
 
 - ✓ 72. The four knights, take A: closed helmets (landscape 1536×1024)
 -   73. The four knights, take B: faces showing (landscape 1536×1024)
-
-**Chapter 1: the places**
-
-- ✓ 74. The village (landscape 1536×1024)
-- ✓ 75. Inside the big slime (landscape 1536×1024)
-- ✓ 76. The pit (landscape 1536×1024)
-
-**The prelude: the king**
-
-- ✓ 77. The king and his butler (landscape 1536×1024)
 
 **Your own swords, redrawn**
 
@@ -71,26 +69,13 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## New aliens, and three small fixes
+## New aliens, and a fixed crown
 
-*The fixes are edits: go back to the chat that made the picture and paste them. Save under the new name, so the first version stays.*
-
-### 80. Fix the crown: close its underside (landscape 1536×1024)
-
-- **Attach:** nothing. Paste it in the crown's chat.
-- **Judge:** the front view showed the hole underneath and the back points at once, which can't both be true, and it would show on the king's head.
-- **Save as:** `ch1-crown-2.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Keep everything the same. Change only the crown on the left: close its underside. The bottom of the
-band is one smooth curved edge with no opening visible beneath it, because we look at it from slightly
-above. The crown on the right stays exactly as it is.
-```
+*The crown is an edit: paste it in the chat that made the picture.*
 
 ### 81. Aliens again: four different creatures (landscape 1536×1024)
 
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown.png`. Start a new chat, and don't attach the first aliens.
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. Start a new chat, and don't attach the first aliens.
 - **Judge:** the first try drew one angry face four times. Which of these would you be sorry to hit, and still want to?
 - **Save as:** `ch1-alien-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
@@ -126,25 +111,11 @@ Output: a single image, landscape 1536x1024, plain white background, everyone wh
 margin, no text, no labels, no watermark, no border.
 ```
 
-### 82. Fix the slime sizes: real shoulders (landscape 1536×1024)
+---
 
-- **Attach:** nothing. Paste it in the slimes' chat. Skip it if you pick the top row, "only bigger".
-- **Judge:** does the large one now look strong, or still only wide?
-- **Save as:** `ch1-slime-family-2.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
+## Two small fixes
 
-```
-Keep everything the same: the whole top row, both knights, and every size, eye, mouth, colour and
-outline. Change only the bodies of the medium and the large slime in the bottom row, so that they look
-strong instead of wide. Now their sides swell into one broad shelf, like a cloud.
-
-Instead, give each of them two separate round shoulder muscles, high up beside the face, each drawn as
-its own ball with a short curved line inside and its own hard-edged shadow underneath. Below the
-shoulders the body narrows to a smaller base. The medium one's shoulders are small lumps that it is
-clearly proud of, and it gets the fat cheeks of the medium slime in the top row. The large one has great
-round shoulders and a puffed-out chest: two flat slabs with one short line between them. Both keep the
-little tail nub of the small one. Still no arms, no hands and no legs.
-```
+*Edits: go back to the chat that made the picture and paste them. Save under the new name, so the first version stays.*
 
 ### 83. Fix the knights, take A: four different helmets (landscape 1536×1024)
 
@@ -171,6 +142,306 @@ black shapes they must be four different people.
 
 No bands that form a cross on any helmet. Nothing on a head is taller than a quarter of the helmet. No
 weapons, no emblems, no purple.
+```
+
+### 84. Fix Balon's Sword: shade it (portrait 1024×1536)
+
+- **Attach:** nothing. Paste it in the sword's chat.
+- **Judge:** beside the plain steel sword, does this one now look like the reward?
+- **Save as:** `balons-sword-2.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/weapons/brief.md`
+
+```
+Keep everything exactly the same: the sword's shape, size, position, outline and colours. Change only
+the finish: now every area is one flat colour. Give each area exactly one hard-edged shadow tone. The
+lime blade gets a band of darker lime (#A3B02C) all along the side that touches the green stripe; the
+green stripe gets a band of darker green (#008A5E) along its outer edge; the crossguard and both
+halves of the pommel get their darker tone along the underside. Add one small, crisp, pale highlight
+on the blade near its curve and one on the curl of the guard. No gradients, no texture, and no glow or
+haze around the sword: the background is fully transparent right up to the outline.
+```
+
+---
+
+## Real game art: the small slime
+
+*The slimes are being built right now, so these come first.*
+
+### 85. The small slime (landscape 1536×1024)
+
+- **Attach:** (1) the sizes picture, `ArtSource/_style/AI/_raw/ch1-slime-family.png`; (2) the village picture, `ArtSource/_style/AI/_raw/ch1-village.png` (its hurt slime). New chat; keep it for the bigger slimes.
+- **Judge:** hold it at arm's length. Is the bottom left one plainly about to do something?
+- **Save as:** `slime-grunt.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/enemies/brief.md`
+
+```
+A character sheet for a 2D side-scrolling game: four drawings of the same creature, the small slime
+in the first attached image (the little one next to the knight). A 2x2 grid with clear empty space
+around each. Keep its design exactly: a smooth, low dome a little wider than it is tall, a flat base,
+and a small round nub of a tail at its back, on the left. It faces three-quarters to the right.
+
+All four have exactly the same body: the same size, about 400 pixels tall, the same outline, the same
+shading and the same highlight. Only the face changes:
+(1) top left: no face at all, just the body;
+(2) top right, at rest: the two tall black oval eyes of the first attached image, and no mouth;
+(3) bottom left, about to jump at somebody: eyes twice as big, round and white with small black pupils
+fixed on something to the right, short thick eyebrows slanting down between them, and a tight, wobbly,
+determined mouth. Silly, not scary, and so clear that it reads when the slime is the size of a thumb;
+(4) bottom right, hurt: both eyes squeezed shut into a > and a <, like the hit slime in the second
+attached image, and a small, wavy open mouth.
+Every part of a face sits inside the body, clear of the outline, the highlight and the shadow.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and one
+small pure white highlight near the top. The eyes are near-black, and white where they are wide open.
+The slime is solid, not see-through, with nothing inside it.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+20 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+drips, no motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: the bigger slimes
+
+*In the small slime's chat.*
+
+### 91. The medium slime (landscape 1536×1024)
+
+- **Attach:** the sizes picture again. Same chat as the small slime.
+- **Judge:** cover everything but the bottom left one. Is it plainly about to spit?
+- **Save as:** `slime-ranged.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/enemies/brief.md`
+
+```
+The same kind of character sheet for the medium slime: the third figure in the top row of the attached
+image, the one with round cheeks. Four drawings in a 2x2 grid with clear empty space around each.
+Keep its design exactly: a smooth dome a little wider than it is tall, a flat base, a round nub of a
+tail at its back, on the left, and two soft, fat cheeks. No shoulders, no muscles, no arms. It faces
+three-quarters to the right.
+
+(1) top left: no face at all, just the body with its cheeks;
+(2) top right, at rest: exactly the same body, with the two tall black oval eyes and the small pursed
+mouth of the attached image;
+(3) bottom left, about to spit: the same slime holding a huge mouthful. Both cheeks are blown up like
+balloons, more than twice as big, bulging out past the sides of its body; the eyes are round, white and
+bulging with small black pupils fixed on something to the right; the lips are squeezed into a tiny
+knot. Silly, not scary, and the clearest drawing of the four;
+(4) bottom right, hurt: the same body as the first, both eyes squeezed shut into a > and a <, and a
+small, wavy open mouth.
+Draw all four at the same scale, the first about 400 pixels tall. Every eye and mouth sits inside the
+body, clear of the outline, the highlights and the shadow.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and pure
+white highlights. The eyes are near-black, and white where they are wide open. The slime is solid, not
+see-through, with nothing inside it.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+10 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+drips, no motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 92. The large slime (landscape 1536×1024)
+
+- **Attach:** the sizes picture again. Same chat.
+- **Judge:** beside the gorilla champion, is it still plainly only a slime?
+- **Save as:** `slime-brute.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/enemies/brief.md`
+
+```
+The same kind of character sheet for the large slime: the last figure in the top row of the attached
+image, the one with the heavy brow. Four drawings in a 2x2 grid with clear empty space around each.
+Keep its design exactly: a great wide dome with a flat base, a round nub of a tail at its back, on the
+left, and one heavy, drooping brow that sticks out over its face. No shoulders, no muscles, no arms. It
+faces three-quarters to the right.
+
+(1) top left: no eyes and no mouth, just the body with its brow;
+(2) top right, at rest: exactly the same body, with two tall black oval eyes just under the brow, not
+touching it, and no mouth;
+(3) bottom left, about to slam down on somebody: the same slime reared up, its whole body stretched a
+third taller and narrower and leaning back to the left, its base still flat on the ground; the brow
+lifted high; the eyes round and white with small black pupils glaring down to the right; a wide, flat,
+straining mouth with two blunt teeth. Silly, not scary, and the clearest drawing of the four;
+(4) bottom right, hurt: the same body as the first, both eyes squeezed shut into a > and a < just under
+the brow, and a small, wavy open mouth.
+Draw all four at the same scale, the first about 340 pixels tall. Every eye and mouth sits inside the
+body, clear of the outline, the brow, the highlight and the shadow.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and pure
+white highlights. The eyes are near-black, and white where they are wide open. The slime is solid, not
+see-through, with nothing inside it.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+6 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+drips, no motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: the village
+
+*One chat, and nothing to wait for.*
+
+### 86. The village road (landscape 1536×1024)
+
+- **Attach:** the village picture, `ArtSource/_style/AI/_raw/ch1-village.png`. New chat; every village sheet stays in it.
+- **Judge:** is it almost boring? It should be: the shadows on it are how players judge a jump.
+- **Save as:** `village-road.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+A ground texture seen from directly above, for the floor of a side-scrolling game: the village road
+in the attached image. The lower three quarters of the image is the road: light golden packed dirt
+from the left edge to the right edge, painted in a few large, soft-edged patches of nearly the same
+colour, evenly lit, very LOW contrast. The top quarter is short, bright green grass. Where they meet,
+the grass ends in a gently wavy edge with a few small rounded tufts.
+
+Nothing on the road at all: no stones, holes, cracks, wheel tracks, puddles, flowers, dark patches or
+shadows, so that a character's dark shadow is always the darkest thing on it. The left edge must
+continue seamlessly into the right edge, with the grass edge at the same height on both sides.
+Match the colours of the road and the grass in the attached image, but calmer.
+
+Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
+exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
+clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
+Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
+realistic leaves, grass blades, straw or wood grain. No black outlines.
+
+Output: a single image, landscape 1536x1024, painted right up to all four edges, no text, no
+watermark, no border.
+```
+
+### 87. The village hills (landscape 1536×1024)
+
+- **Attach:** the village picture again. Same chat.
+- **Judge:** would a row of cottages still stand out in front of it?
+- **Save as:** `village-hills.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+One background layer for the same village: the green hills behind the cottages in the attached image,
+on their own. Rolling bright green hills with round, chunky storybook trees, a few simple flowers and
+one or two pale boulders, fading at the top into smaller, cooler blue-green hills. They fill the lower
+two thirds of the image. Everything above them is fully transparent: no sky, no clouds, no mountains.
+
+The bottom quarter is plain grass, calm and nearly empty, because houses will stand in front of it.
+No buildings, fences, paths, people or animals, and no dark leaves or rocks along the bottom edge.
+The left edge must continue seamlessly into the right edge, with the hills at the same height on both
+sides and no tree crossing either edge.
+
+Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
+exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
+clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
+Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
+realistic leaves, grass blades, straw or wood grain. No black outlines.
+
+Output: a single image, landscape 1536x1024, transparent background above the hills, no text, no
+watermark, no border.
+```
+
+### 88. The village cottages (landscape 1536×1024)
+
+- **Attach:** the village picture again. Same chat.
+- **Judge:** would you feel bad if a slime ate one?
+- **Save as:** `village-cottages.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+The four cottages from the attached image, taken out of the scene as separate pieces: a 2x2 grid with
+clear empty space around each, every one drawn straight-on from the front, as large as its quarter
+allows, with nothing in front of it. Keep each design as it is in the attached image:
+(1) top left, the first cottage from the left: low and round, with a thick layered straw roof, a stone
+chimney on its left, a flower box and a round-topped door;
+(2) top right, the second: taller, with a pointed straw roof, dark timber beams, a window with flowers
+up in the gable and a chimney on its right;
+(3) bottom left, the third: the smallest and roundest, with its chimney in the middle of the roof;
+(4) bottom right, the fourth: tall and pointed like the second, but its own house, with a small round
+window in the gable.
+
+They are crooked, well loved and a little silly. Each stands on a straight, level base. No ground, no
+grass, no fence, no people, no smoke, and no shadow underneath.
+
+Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
+exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
+clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
+Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
+realistic leaves, grass blades, straw or wood grain. No black outlines.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 89. The village shed, stall and fence (landscape 1536×1024)
+
+- **Attach:** the village picture again. Same chat.
+- **Judge:** put the bare patch where a cottage was. Does it say "there was a house here"?
+- **Save as:** `village-shed.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+Four more separate pieces of the same village, in a 2x2 grid with clear empty space around each:
+(1) top left: the open wooden hay shed from the attached image, with its straw bales, drawn straight-on
+from the front;
+(2) top right: the market stall from the attached image, with its red and white striped awning and its
+fruit, drawn straight-on from the front;
+(3) bottom left: one length of the low wooden fence, three posts and two rails, drawn straight-on from
+the front, its rails ending cleanly at both ends so that copies can stand end to end;
+(4) bottom right: the bare patch left behind where a cottage used to stand: a wide, flat oval of pale
+trampled earth in the grass, seen from slightly above, with a few loose straws and one lonely stone
+doorstep. Light and even, with no hole and nothing dark.
+
+The first three stand on a straight, level base. No people, no animals, no slime, and no shadow
+underneath anything.
+
+Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
+exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
+clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
+Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
+realistic leaves, grass blades, straw or wood grain. No black outlines.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 90. The village cart and well (landscape 1536×1024)
+
+- **Attach:** the village picture again. Same chat.
+- **Judge:** beside a knight, do they look drawn by the same hand? Could somebody small stand on the well's roof?
+- **Save as:** `village-cart.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+Two separate objects from the attached image, side by side with clear empty space between them, drawn
+at the same scale and standing on the same level line, seen straight-on from the front:
+(1) on the left, the wooden hay cart, piled high with golden hay, about half as tall as the well;
+(2) on the right, the round stone well with its little red tiled roof, its rope and its bucket, about
+850 pixels tall. The top of its roof is a broad, level ridge, sturdy enough for somebody small to
+stand on.
+
+Both carry the bold outline they have in the attached image, about 20 pixels thick around the whole
+object and half that inside, the same on both.
+
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917). Flat, saturated fill colours,
+each with exactly one hard-edged shadow tone about 25% darker and slightly cooler, and at most one
+small highlight. Light comes from directly above, so the shading is symmetrical left to right. Chunky,
+rounded, slightly exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain,
+no noise, no painted ground shadow, and no symbols, emblems or writing anywhere.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
 ---

@@ -120,7 +120,7 @@ The inside of it is a place, not a character. It belongs in an environment brief
   | Moment | What the pose shows |
   |---|---|
   | Walking | Swinging along on both fists |
-  | The grab, wind-up | Balanced on one arm, the other drawn back |
+  | The grab, wind-up | Sitting on its base, one arm drawn back |
   | The grab, missed | Flat on its face. This is when the player hits it |
   | The slam, wind-up | A handstand hop, both fists raised |
   | Full | A knight inside, slower, visibly pleased |

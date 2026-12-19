@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
+using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using UnityEngine;
@@ -80,42 +82,62 @@ namespace BattleBomb.Gameplay.Combat
                 }
             }
 
-            int spawned = 0;
             for (int i = 0; i < count; i++)
             {
                 Vector3 at = points[i % points.Count];
                 at.z += ((i / points.Count) % 3 - 1) * 1.2f;
-                _serial++;
 
-                GameObject go = Instantiate(_enemyPrefab, at, Quaternion.identity, transform);
-                go.name = $"{definition.name} {_serial:000}";
-                EnemyActor actor = go.GetComponent<EnemyActor>();
-                if (actor != null)
-                {
-                    // The elite draw happens here, before the body exists to be looked at (D22).
-                    bool isElite = _driver.RollEliteSpawn(out Core.Items.ItemInstance carried);
-                    actor.Configure(
-                        definition, _serial, isElite, carried, healthMultiplier, damageMultiplier,
-                        rollsElement ? _driver.RollElement() : null);
-                    actor.SetOrigin(++_nextNetId, stageIndex, rosterIndex);
-                    if (isElite)
-                    {
-                        go.name += " (Elite)";
-                    }
-                }
-
-                _brood.Add(go);
-                spawned++;
+                // The elite draw happens here, before the body exists to be looked at (D22).
+                bool isElite = _driver.RollEliteSpawn(out ItemInstance carried);
+                Spawn(
+                    definition, at, healthMultiplier, damageMultiplier, stageIndex, rosterIndex,
+                    rollsElement ? _driver.RollElement() : null, isElite, carried);
             }
 
-            return spawned;
+            return count;
+        }
+
+        /// <summary>
+        /// Puts the two pieces of a beaten enemy where it stood: side by side, clear of each other, inside the
+        /// arena, fresh and in its element. They are never elite and they owe nothing, because the whole was paid
+        /// for. They first act in the next step. Returns how many appeared.
+        /// </summary>
+        internal int Split(EnemyActor beaten, float healthMultiplier, float damageMultiplier, int stageIndex, int rosterIndex)
+        {
+            EnemyDefinition piece = beaten.Definition.SplitsInto;
+            ArenaBounds arena = _driver.Bounds;
+            float aside = piece.CardHeight * 0.5f;
+            Vector3 at = beaten.Position;
+            at.x = Mathf.Clamp(at.x, arena.MinX + aside, arena.MaxX - aside);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Spawn(
+                    piece, at + new Vector3(side * aside, 0f, 0f), healthMultiplier, damageMultiplier,
+                    stageIndex, rosterIndex, beaten.Spec.Tuning.Element).IsPaid = true;
+            }
+
+            return 2;
+        }
+
+        private EnemyActor Spawn(
+            EnemyDefinition definition, Vector3 at, float healthMultiplier, float damageMultiplier,
+            int stageIndex, int rosterIndex, ElementId? element, bool isElite = false, in ItemInstance carried = default)
+        {
+            _serial++;
+            GameObject go = Instantiate(_enemyPrefab, at, Quaternion.identity, transform);
+            go.name = $"{definition.name} {_serial:000}{(isElite ? " (Elite)" : string.Empty)}";
+            _brood.Add(go);
+            EnemyActor actor = go.GetComponent<EnemyActor>();
+            actor.Configure(definition, _serial, isElite, carried, healthMultiplier, damageMultiplier, element);
+            actor.SetOrigin(++_nextNetId, stageIndex, rosterIndex);
+            return actor;
         }
 
         /// <summary>
         /// The guest's copy of an enemy the host spawned: the same prefab and archetype, configured at
         /// face value — health, tier and elite toughness all arrive in every snapshot, so none of them
-        /// is recomputed here. Its element is the one the host rolled. An elite wears a stand-in carrying only its piece's quality, which is
-        /// all its tint reads; the real piece drops from the host.
+        /// is recomputed here. Its element is the one the host rolled. An elite holds a stand-in with only
+        /// its item's id, which is all its picture needs; the real item drops from the host.
         /// </summary>
         internal EnemyActor ReplicaSpawn(EnemyDefinition definition, in EnemySnapshot snapshot)
         {

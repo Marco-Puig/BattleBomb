@@ -82,11 +82,16 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("How tall its drawing stands. A hero is 2.")]
         [SerializeField] private float _cardHeight = 2f;
 
+        [Header("Size")]
+        [Tooltip("What two of stand in its place once it is beaten. Empty: nothing does.")]
+        [SerializeField] private EnemyDefinition _splitsInto;
+
         [Header("Elemental resistances (§4 — one row per element that is not neutral)")]
         [SerializeField] private ElementMultiplierSpec[] _resistances = new ElementMultiplierSpec[0];
 
         public Material Card => _card;
         public float CardHeight => _cardHeight;
+        public EnemyDefinition SplitsInto => _splitsInto;
 
         public EnemySpec ToRuntime() => new EnemySpec(
             new EnemyTuning(

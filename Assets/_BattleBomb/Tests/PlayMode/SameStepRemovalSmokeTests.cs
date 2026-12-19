@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
@@ -122,9 +121,9 @@ namespace BattleBomb.Tests.PlayMode
 
             var deaths = new List<Vector3>();
             int kills = 0;
-            System.Action<EnemyDeath> onDeath = death =>
+            System.Action<EnemyActor> onDeath = beaten =>
             {
-                deaths.Add(death.Position);
+                deaths.Add(beaten.Position);
                 kills++;
             };
             System.Action<int> onStep = frame =>
@@ -167,42 +166,21 @@ namespace BattleBomb.Tests.PlayMode
 
             // Depleted together, between two frames, so all their dying beats end in the same step.
             List<EnemyActor> doomed = Living();
-            MethodInfo deplete = typeof(EnemyActor).GetMethod(
-                "ApplyStatusDamage", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(deplete, Is.Not.Null, "EnemyActor has no ApplyStatusDamage to deplete it with.");
             float owed = 0f;
             foreach (EnemyActor enemy in doomed)
             {
-                deplete.Invoke(enemy, new object[] { 1e6f });
+                Beat(enemy);
                 owed += 1.5f * enemy.Spec.XpReward;
             }
 
-            typeof(SimulationDriver).GetMethod("SetEncounter", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(SimulationDriver).GetMethod("SetEncounter", Hidden)
                 .Invoke(_driver, new object[] { EncounterInputs.From(TierSpec.Defaults[1], _runner.Run.Spec) });
 
             var settled = new List<EnemyActor>();
             var steps = new List<int>();
-            System.Action<EnemyDeath> onDeath = death =>
+            System.Action<EnemyActor> onDeath = beaten =>
             {
-                // The corpse being settled is still registered while its death is announced.
-                EnemyActor match = null;
-                float best = 0.01f;
-                foreach (EnemyActor enemy in doomed)
-                {
-                    if (enemy == null || settled.Contains(enemy))
-                    {
-                        continue;
-                    }
-
-                    Vector3 delta = enemy.Position - death.Position;
-                    if (delta.sqrMagnitude < best)
-                    {
-                        best = delta.sqrMagnitude;
-                        match = enemy;
-                    }
-                }
-
-                settled.Add(match);
+                settled.Add(beaten);
                 steps.Add(_driver.Frame);
             };
 

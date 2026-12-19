@@ -45,10 +45,11 @@ MonoBehaviour:
   _deceleration: 60
   _depthSpeedScale: 0.85
   _jumpSpeed: 8
-  _maxHealth: 20
+  _maxHealth: 30
   _bodyRadius: 0.45
   _rank: 2
   _xpReward: 15
   _card: {fileID: 2100000, guid: 587c22b576d5a36489b5ca64972d612e, type: 2}
   _cardHeight: 2
+  _splitsInto: {fileID: 11400000, guid: c1638c1fcd785b84389d572beaa2683c, type: 2}
   _resistances: []

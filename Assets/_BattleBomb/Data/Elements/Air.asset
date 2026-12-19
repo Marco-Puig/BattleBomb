@@ -15,6 +15,7 @@ MonoBehaviour:
   _id: 4
   _displayName: Air
   _color: {r: 0.85, g: 0.95, b: 1, a: 1}
+  _drawingColor: {r: 0.85, g: 0.95, b: 1, a: 1}
   _statusName: 
   _statusDurationSteps: 180
   _statusTickSteps: 30
@@ -38,6 +39,7 @@ MonoBehaviour:
     _moveSpeedScale: 0.4
     _resolvesOnLanding: 0
     _stunSteps: 0
+    _reachUp: 2.5
   _signatureManaCost: 20
   _signatureDelivery: 0
   _signatureBoltSpeed: 0

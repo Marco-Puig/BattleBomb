@@ -36,6 +36,9 @@ namespace BattleBomb.Gameplay.World
         /// </summary>
         public const float AuthoredFirstArenaMinX = LoadedStage.AuthoredFirstArenaMinX;
 
+        /// <summary>No enemy comes apart past this many alive at once.</summary>
+        public const int MaxAlive = 48;
+
         [Tooltip("Driver this runner steps with. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
@@ -935,9 +938,32 @@ namespace BattleBomb.Gameplay.World
             ApplyBounds();
         }
 
-        private void OnEnemyDied(EnemyDeath death)
+        private void OnEnemyDied(EnemyActor beaten)
         {
-            _current?.Run.OnEnemyDied();
+            if (_current == null)
+            {
+                return;
+            }
+
+            // Counted in before the beaten one is counted out, so the gate never sees an empty arena between them.
+            int pieces = SpawnPieces(beaten);
+            if (pieces > 0)
+            {
+                _current.Run.OnEnemiesSpawned(pieces);
+            }
+
+            _current.Run.OnEnemyDied();
+        }
+
+        /// <summary>What a beaten enemy comes apart into, as its data says. The guest needs no word of it: its
+        /// pictures of the arena simply hold the pieces where they held the whole.</summary>
+        private int SpawnPieces(EnemyActor beaten)
+        {
+            EnemyDefinition piece = beaten.Definition.SplitsInto;
+            int slot = piece != null ? _current.Definition.IndexOf(piece) : -1;
+            return slot < 0 || _current.Run.Alive >= MaxAlive
+                ? 0
+                : _spawner.Split(beaten, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, slot);
         }
 
         // ── Lifecycle ────────────────────────────────────────────────────────────────

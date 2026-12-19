@@ -4,11 +4,14 @@ using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Progression;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
+using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
@@ -267,6 +270,62 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(PickupIds(), Has.No.Member(netId), "The wipe never cleared the drop.");
             Assert.That(RemovedDropIds(), Does.Contain(netId), "A wipe cleared a drop and the guest was never told.");
+        }
+
+        /// <summary>A beaten large is two mediums from that step on, and each of those two smalls. It is paid for once, at
+        /// its own death, and the gate waits for the last piece. It is beaten against the arena's wall, where the pieces
+        /// have the least room.</summary>
+        [UnityTest]
+        public IEnumerator A_large_slime_comes_apart_is_paid_for_once_and_holds_the_gate_to_the_last_piece()
+        {
+            StageRun run = _runner.Run;
+            typeof(StageRun).GetField("_nextWave", Hidden).SetValue(run, run.Spec.Arenas[0].WaveCount);
+            run.OnEnemiesSpawned(1);
+            typeof(SimulationDriver).GetField("_noElementShare", Hidden).SetValue(_driver, 0f);
+            EnemyActor large = Spawn("SlimeBrute", new Vector3(_driver.Bounds.MaxX, 0f, 0f), 1, 0, 2, rollsElement: true);
+            Hold(large, KnifeDefinitionId);
+            ElementId element = large.Spec.Tuning.Element;
+            PlayerInventory[] bags = _driver.Characters.Ordered.Select(player => player.GetComponent<PlayerInventory>()).ToArray();
+            XpLedger[] paidOnce = bags.Select(bag => bag.Ledger.Earn(large.Spec.XpReward, bag.Curve)).ToArray();
+
+            List<EnemyActor> Standing() => _driver.Targets.Ordered.OfType<EnemyActor>().ToList();
+            var known = new HashSet<EnemyActor> { large };
+            var wrong = new List<string>();
+            _driver.Stepped += frame =>
+            {
+                List<EnemyActor> standing = Standing();
+                if (run.Alive != standing.Count || (run.Phase == StagePhase.Fighting) != (standing.Count > 0))
+                {
+                    wrong.Add($"step {frame}: {standing.Count} stand, the stage counts {run.Alive} and is {run.Phase}");
+                }
+
+                List<EnemyActor> pieces = standing.Where(known.Add).ToList();
+                wrong.AddRange(pieces.Where((piece, i) =>
+                    piece.Spec.Tuning.Element != element || piece.IsElite || piece.Health.Current < piece.Health.Max
+                    || piece.Phase != EnemyPhase.Approach || !_driver.Bounds.Contains(piece.Position)
+                    || Mathf.Abs(pieces[i ^ 1].Position.x - piece.Position.x) < piece.Definition.CardHeight - 0.01f)
+                    .Select(piece => $"step {frame}: {piece.name} at {piece.Position}, {piece.Phase}, element {piece.Spec.Tuning.Element.Value}"));
+            };
+
+            foreach (string sizes in new[] { "SlimeBrute", "SlimeRanged SlimeRanged", "SlimeGrunt SlimeGrunt SlimeGrunt SlimeGrunt" })
+            {
+                List<EnemyActor> standing = Standing();
+                Assert.That(string.Join(" ", standing.Select(enemy => enemy.Definition.name)), Is.EqualTo(sizes));
+                standing.ForEach(Beat);
+                yield return Until(() => standing.All(enemy => enemy == null), $"the beaten {sizes} never left");
+            }
+
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+            Assert.That(run.Phase, Is.EqualTo(StagePhase.GateOpen), "The last piece is beaten and the gate is shut.");
+            Assert.That(bags.Select(bag => bag.Ledger), Is.EqualTo(paidOnce), "Both players are paid for the whole, and for nothing it came apart into.");
+            yield return Steps(4);
+            Assert.That(AllEvents().Count(e => e.Kind == ReplicatedEventKind.DropSpawned), Is.EqualTo(1), "The guest should see the item it held, and no other.");
+
+            run.OnEnemiesSpawned(StageRunner.MaxAlive);
+            EnemyActor oneTooMany = Spawn("SlimeBrute", _host.Position + new Vector3(4f, 0f, 0f), 1, 0, 2);
+            Beat(oneTooMany);
+            yield return Until(() => oneTooMany == null, "the one past the cap never left");
+            Assert.That(Standing(), Is.Empty, "It came apart past the most that may be alive.");
         }
 
         [UnityTest]

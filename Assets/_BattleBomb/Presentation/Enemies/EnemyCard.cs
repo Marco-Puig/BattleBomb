@@ -31,7 +31,7 @@ namespace BattleBomb.Presentation.Enemies
 
         [Tooltip("How solid its drawing is: 1 hides everything behind it.")]
         [Range(0f, 1f)]
-        [SerializeField] private float _opacity = 0.9f;
+        [SerializeField] private float _opacity = 0.95f;
 
         [Tooltip("How tall the item inside it is drawn, as a share of its own height.")]
         [SerializeField] private float _itemSize = 0.55f;
@@ -58,10 +58,10 @@ namespace BattleBomb.Presentation.Enemies
             transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha);
             transform.localScale = new Vector3(_enemy.Facing == Facing.Left ? -tall : tall, tall, tall);
 
-            Color color = _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element);
+            Color color = _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element, overDrawing: true);
             if (!_enemy.IsDepleted && _enemy.Statuses.Count > 0)
             {
-                Color mark = _driver.ColorOf(_enemy.Statuses.Active[0].Element);
+                Color mark = _driver.ColorOf(_enemy.Statuses.Active[0].Element, overDrawing: true);
                 color = Color.Lerp(color, mark, 0.45f + 0.2f * Mathf.Sin(Time.time * 9f));
             }
 

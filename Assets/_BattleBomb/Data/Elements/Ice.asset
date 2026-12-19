@@ -15,11 +15,14 @@ MonoBehaviour:
   _id: 2
   _displayName: Ice
   _color: {r: 0.35, g: 0.75, b: 1, a: 1}
+  _drawingColor: {r: 0.35, g: 0.75, b: 1, a: 1}
   _statusName: Chill
   _statusDurationSteps: 180
   _statusTickSteps: 30
   _statusDamageShare: 0
   _statusMoveScale: 0.55
+  _infusionCritChance: 0
+  _infusionKnockback: 0
   _hasSignature: 1
   _signature:
     _startupSteps: 10
@@ -36,6 +39,7 @@ MonoBehaviour:
     _moveSpeedScale: 0.4
     _resolvesOnLanding: 0
     _stunSteps: 0
+    _reachUp: 2.5
   _signatureManaCost: 15
   _signatureDelivery: 1
   _signatureBoltSpeed: 14

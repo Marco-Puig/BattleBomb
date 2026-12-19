@@ -178,7 +178,7 @@ MonoBehaviour:
   _item: {fileID: 2384194829484222942}
   _plain: {r: 0.604, g: 0.608, b: 0.549, a: 1}
   _swell: 0.35
-  _opacity: 0.9
+  _opacity: 0.95
   _itemSize: 0.55
 --- !u!1 &3415915880298838019
 GameObject:

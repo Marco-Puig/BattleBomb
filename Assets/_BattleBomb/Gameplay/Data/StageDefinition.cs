@@ -84,6 +84,8 @@ namespace BattleBomb.Gameplay.Data
         public EnemyDefinition EnemyAt(int index) =>
             _enemies != null && index >= 0 && index < _enemies.Length ? _enemies[index] : null;
 
+        public int IndexOf(EnemyDefinition enemy) => Array.IndexOf(_enemies, enemy);
+
         public StageSpec ToRuntime()
         {
             var arenas = new ArenaSpec[_arenas != null ? _arenas.Length : 0];

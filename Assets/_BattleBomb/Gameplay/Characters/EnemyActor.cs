@@ -42,8 +42,11 @@ namespace BattleBomb.Gameplay.Characters
         public EnemySpec Spec => _spec;
         public EnemyDefinition Definition => _definition;
 
-        /// <summary>D22's rare modifier: tougher, and it drops what it wears.</summary>
+        /// <summary>D22's rare modifier: tougher, and it drops what it holds.</summary>
         public bool IsElite => _isElite;
+
+        /// <summary>It is a piece of one already beaten, whose XP and loot were paid then.</summary>
+        internal bool IsPaid { get; set; }
 
         /// <summary>This enemy's id on the wire: unique for the whole launch and never reused.
         /// Zero for an enemy placed by hand in a scene.</summary>
@@ -62,8 +65,7 @@ namespace BattleBomb.Gameplay.Characters
             OriginRoster = rosterIndex;
         }
 
-        /// <summary>The piece an elite is wearing — Presentation tints its armor this item's
-        /// quality colour, and the kill hands over exactly this.</summary>
+        /// <summary>The item inside an elite: Presentation draws it, and the kill hands over exactly this.</summary>
         public ItemInstance CarriedDrop => _carriedDrop;
         public EnemyPhase Phase => _brain.Phase;
 

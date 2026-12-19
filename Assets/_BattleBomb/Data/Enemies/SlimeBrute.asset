@@ -51,4 +51,5 @@ MonoBehaviour:
   _xpReward: 40
   _card: {fileID: 2100000, guid: 38ce9ca8eb32b87449c1f2591561fc39, type: 2}
   _cardHeight: 3
+  _splitsInto: {fileID: 11400000, guid: 42f0acd82b4120a42af2e8fd833404b5, type: 2}
   _resistances: []

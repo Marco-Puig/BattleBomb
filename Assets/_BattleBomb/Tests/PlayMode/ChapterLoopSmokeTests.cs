@@ -1019,12 +1019,12 @@ namespace BattleBomb.Tests.PlayMode
             EnemyActor enemy = Spawn("Caster", _player.Position + new Vector3(3f, 0f, 0f));
             yield return Steps(5);
 
-            typeof(EnemyActor).GetField("_health", Hidden).SetValue(enemy, Health.FromValues(enemy.Health.Max, 0f));
+            Beat(enemy);
             yield return null;
             Assert.That(enemy.IsDepleted, Is.True, "The enemy did not die.");
 
             var rest = new MaterialPropertyBlock();
-            rest.SetColor("_BaseColor", _driver.ColorOf(enemy.Spec.Tuning.Element));
+            rest.SetColor("_BaseColor", _driver.ColorOf(enemy.Spec.Tuning.Element, overDrawing: true));
             rest.SetColor("_EmissionColor", Color.black);
             AssertWashedPale(Tinted(enemy), rest, "A dying enemy");
         }
@@ -1054,9 +1054,9 @@ namespace BattleBomb.Tests.PlayMode
                 var block = new MaterialPropertyBlock();
                 card.GetPropertyBlock(block);
                 Color shown = block.GetColor("_BaseColor");
-                Assert.That(shown.a, Is.InRange(0.8f, 0.95f), $"{sizes[i]} is not very slightly see-through.");
+                Assert.That(shown.a, Is.InRange(0.93f, 0.98f), $"{sizes[i]} is not very slightly see-through.");
                 shown.a = 1f;
-                Assert.That(shown == _driver.ColorOf(slime.Spec.Tuning.Element), Is.True, $"{sizes[i]} is not its element's colour.");
+                Assert.That(shown == _driver.ColorOf(slime.Spec.Tuning.Element, overDrawing: true), Is.True, $"{sizes[i]} is not its element's colour.");
                 Assert.That(card.bounds.size.y, Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
                 Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
 

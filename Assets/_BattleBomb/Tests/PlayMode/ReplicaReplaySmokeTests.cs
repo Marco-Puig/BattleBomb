@@ -62,6 +62,8 @@ namespace BattleBomb.Tests.PlayMode
             int enemiesCompared = 0;
             bool sawAnElement = false;
             bool sawAnItem = false;
+            bool sawItWhole = false;
+            bool sawItComeApart = false;
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
             float worstEnemy = 0f;
@@ -80,7 +82,16 @@ namespace BattleBomb.Tests.PlayMode
                     worstPlayer = Mathf.Max(worstPlayer, Planar(actor.Position - expected));
                 }
 
-                foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>(FindObjectsSortMode.None))
+                EnemyActor[] shown = Object.FindObjectsByType<EnemyActor>(FindObjectsSortMode.None);
+                int Shown(string size) => System.Array.FindAll(shown, enemy => enemy.Definition.name == size).Length;
+                sawItWhole |= Shown("SlimeBrute") == 1;
+                if (Shown("SlimeRanged") > 0)
+                {
+                    sawItComeApart = true;
+                    Assert.That((Shown("SlimeBrute"), Shown("SlimeRanged")), Is.EqualTo((0, 2)), "The guest drew the large slime and its pieces at once, or lost a piece.");
+                }
+
+                foreach (EnemyActor enemy in shown)
                 {
                     if (enemy.NetId > 0 && enemies.TryGetValue(enemy.NetId, out Vector3 at))
                     {
@@ -104,6 +115,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(enemiesCompared, Is.GreaterThan(0), "No replica enemy was ever matched to the truth by its id.");
             Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
             Assert.That(sawAnItem, Is.True, "The guest never saw the item inside an elite.");
+            Assert.That(sawItWhole && sawItComeApart, Is.True, "The guest never saw the large slime come apart.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
             Assert.That(worstPlayer, Is.LessThan(PlayerTolerance), $"A replica player was {worstPlayer:F2} from the truth.");
@@ -150,6 +162,7 @@ namespace BattleBomb.Tests.PlayMode
                 {
                     stop = driver.Frame + RecordSteps;
                     Hold(Spawn("SlimeGrunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true), 3);
+                    Beat(Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true));
                 }
 
                 yield return null;

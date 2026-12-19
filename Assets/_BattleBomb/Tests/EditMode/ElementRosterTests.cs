@@ -39,6 +39,13 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void Fire_and_Earth_laid_over_a_drawing_sit_apart_light_and_dark()
+        {
+            float Light(string name) => AssetDatabase.LoadAssetAtPath<ElementDefinition>($"Assets/_BattleBomb/Data/Elements/{name}.asset").DrawingColor.grayscale;
+            Assert.That(Light("Fire") - Light("Earth"), Is.GreaterThan(0.2f), "Some colour-blind players could not tell the two slimes apart.");
+        }
+
+        [Test]
         public void Fire_keeps_the_line_and_the_burn()
         {
             ElementSpec fire = Load("Fire");

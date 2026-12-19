@@ -15,11 +15,14 @@ MonoBehaviour:
   _id: 1
   _displayName: Fire
   _color: {r: 1, g: 0.45, b: 0.15, a: 1}
+  _drawingColor: {r: 1, g: 0.45, b: 0.15, a: 1}
   _statusName: Burn
   _statusDurationSteps: 180
   _statusTickSteps: 30
   _statusDamageShare: 0.5
   _statusMoveScale: 1
+  _infusionCritChance: 0
+  _infusionKnockback: 0
   _hasSignature: 1
   _signature:
     _startupSteps: 10
@@ -36,6 +39,7 @@ MonoBehaviour:
     _moveSpeedScale: 0.4
     _resolvesOnLanding: 0
     _stunSteps: 0
+    _reachUp: 2.5
   _signatureManaCost: 20
   _signatureDelivery: 0
   _signatureBoltSpeed: 0

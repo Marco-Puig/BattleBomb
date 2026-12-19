@@ -15,6 +15,7 @@ MonoBehaviour:
   _id: 3
   _displayName: Earth
   _color: {r: 0.55, g: 0.42, b: 0.25, a: 1}
+  _drawingColor: {r: 0.4392157, g: 0.27450982, b: 0.16862746, a: 1}
   _statusName: 
   _statusDurationSteps: 180
   _statusTickSteps: 30
@@ -38,6 +39,7 @@ MonoBehaviour:
     _moveSpeedScale: 0.4
     _resolvesOnLanding: 0
     _stunSteps: 45
+    _reachUp: 2.5
   _signatureManaCost: 25
   _signatureDelivery: 0
   _signatureBoltSpeed: 0

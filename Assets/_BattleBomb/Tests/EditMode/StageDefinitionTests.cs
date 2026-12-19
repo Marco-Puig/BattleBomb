@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Gameplay.Data;
+using BattleBomb.Gameplay.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -58,6 +59,32 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(two.LevelStamp, Is.GreaterThan(one.LevelStamp), "Later stage, higher stamp.");
             Assert.That(two.LootProgress, Is.GreaterThan(one.LootProgress));
             Assert.That(two.Arenas[2].CheckpointAfter, Is.True);
+        }
+
+        /// <summary>A guest is told which enemy it has by its slot in the stage's roster, so a piece left out of the
+        /// roster could never appear.</summary>
+        [Test]
+        public void Whatever_an_enemy_comes_apart_into_is_in_its_stage_and_no_fight_outgrows_the_cap()
+        {
+            int Bodies(EnemyDefinition enemy) => enemy.SplitsInto == null ? 1 : 2 * Bodies(enemy.SplitsInto);
+            foreach (StageDefinition stage in AssetDatabase.LoadAssetAtPath<ChapterDefinition>(ChapterPath).Stages)
+            {
+                foreach (EnemyDefinition enemy in stage.Enemies)
+                {
+                    Assert.That(enemy.SplitsInto == null || stage.IndexOf(enemy.SplitsInto) >= 0, Is.True, $"{stage.name} has no slot for what {enemy.name} comes apart into.");
+                    Assert.That(Bodies(enemy), Is.EqualTo(enemy.name == "SlimeBrute" ? 4 : enemy.name == "SlimeRanged" ? 2 : 1), enemy.name);
+                }
+
+                foreach (ArenaSpec arena in stage.ToRuntime().Arenas)
+                {
+                    int together = 0;
+                    foreach (WaveSpec wave in arena.Waves)
+                    {
+                        together = (wave.WaitsForPreviousWave ? 0 : together) + wave.Count * Bodies(stage.EnemyAt(wave.EnemyIndex));
+                        Assert.That(together, Is.LessThanOrEqualTo(StageRunner.MaxAlive), $"A fight in {stage.name} could not all come apart.");
+                    }
+                }
+            }
         }
 
         [Test]

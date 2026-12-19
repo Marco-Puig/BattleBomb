@@ -248,7 +248,7 @@ namespace BattleBomb.Gameplay.Simulation
         public bool AttemptEnding => _attempt.StepsAllDown > 0;
 
         /// <summary>Raised inside the fixed step when an enemy's dying beat ends.</summary>
-        public event Action<EnemyDeath> EnemyDied;
+        public event Action<EnemyActor> EnemyDied;
 
         /// <summary>Raised inside the step when a drop appears — the host sends it, with its item.</summary>
         internal event Action<DropPickup> PickupSpawned;
@@ -735,8 +735,9 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>
         /// An element's authored colour, for Presentation to tint with (D38). A new element brings
         /// its own colour, so nothing downstream carries a palette that has to be kept in sync.
+        /// It has another for laying over a grey drawing.
         /// </summary>
-        public Color ColorOf(ElementId element)
+        public Color ColorOf(ElementId element, bool overDrawing = false)
         {
             if (_elementCatalog != null)
             {
@@ -744,7 +745,7 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     if (_elementCatalog[i] != null && _elementCatalog[i].Id == element)
                     {
-                        return _elementCatalog[i].Color;
+                        return overDrawing ? _elementCatalog[i].DrawingColor : _elementCatalog[i].Color;
                     }
                 }
             }
@@ -1194,7 +1195,8 @@ namespace BattleBomb.Gameplay.Simulation
         /// it paid out, despawn the corpse. The dead are collected first and settled after: a
         /// <c>Destroy</c> runs <c>OnDisable</c> at once, which leaves <see cref="Targets"/> — the
         /// very list being walked — so settling mid-walk would skip the enemy behind each corpse to the
-        /// next step. Settled in registry order, so the loot stream draws in that order.
+        /// next step. Settled in registry order, so the loot stream draws in that order. A piece of one already
+        /// beaten pays nothing.
         /// </summary>
         private void ResolveDeaths()
         {
@@ -1212,7 +1214,12 @@ namespace BattleBomb.Gameplay.Simulation
             {
                 EnemyActor enemy = _dying[d];
                 EnemySpec spec = enemy.Spec;
-                EnemyDied?.Invoke(new EnemyDeath(spec.Rank, enemy.IsElite, enemy.Position));
+                EnemyDied?.Invoke(enemy);
+                if (enemy.IsPaid)
+                {
+                    Destroy(enemy.gameObject);
+                    continue;
+                }
 
                 // The kill's XP: every living player earns the
                 // full reward, times its tier's — co-op never punishes the reviver. Downed players earn nothing.
@@ -1233,8 +1240,7 @@ namespace BattleBomb.Gameplay.Simulation
 
                 if (enemy.IsElite && !enemy.CarriedDrop.IsEmpty)
                 {
-                    // It drops what it wears (D22) — the piece was rolled at spawn and has been
-                    // tinting its armor ever since, so the kill owes exactly that item.
+                    // It drops the item seen inside it (D22), which was rolled as it spawned.
                     SpawnPickup(enemy.Position, enemy.CarriedDrop);
                 }
                 else

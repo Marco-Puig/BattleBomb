@@ -111,6 +111,10 @@ namespace BattleBomb.Tests.PlayMode
             typeof(EnemyActor).GetField("_carriedDrop", Hidden).SetValue(enemy, item != 0 ? ItemWire.StandIn(item) : default);
         }
 
+        /// <summary>Takes all of an enemy's health, so its dying beat starts.</summary>
+        protected static void Beat(EnemyActor enemy) =>
+            typeof(EnemyActor).GetMethod("ApplyStatusDamage", Hidden).Invoke(enemy, new object[] { 1e6f });
+
         /// <summary>The picture drawn inside an enemy, or null.</summary>
         protected static Sprite PictureIn(EnemyActor enemy)
         {

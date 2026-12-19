@@ -13,9 +13,14 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** M10 step 3a once 2b is committed: one swap (some slimes out, some in, same step), splitting, the gate, pay once at the
-first death, at most 48 living; about 170 lines. **Then 3b,** growing and merging, with a Dev menu item that grows the nearest;
-about 180. Health 15/30/90. Pieces start full and keep the element; a merge takes either one, a grown grey one rolls its own.
+**Next:** M10 step 3b once 3a is committed: growing and merging, with a Dev menu item that grows the nearest; about 180 lines. A
+merge takes either one's element and only swells; a grown grey one rolls its own. Both keep their share of health and only
+smalls merge, never an elite. It swaps as a split does: `StageRunner.OnEnemyDied` counts the new in, then the old out.
+- **Growing** is a brain phase of about 45 steps: it stands still and cannot attack, a hit hurts but does not stop it, and
+  beaten first it dies at its old size. A grown elite keeps its item. The new phase raises the protocol, 13 to 14.
+- **Merging:** twice a second the host pairs the nearest two smalls left alone for 480 steps, one new pair at a time. They
+  walk together and join on touch; a hit breaks it. The medium still owes its pay if either half did.
+
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
@@ -34,6 +39,7 @@ step 5 to 28 of 33. The first player attack to author it adds it to the wire. Ch
 its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
 **Its drawing** is `_card` and `_cardHeight` on the same asset: greys, whose colour `EnemyCard` works out and hands to
 `HitFlash`, the only thing that tints a body. Another size, or the real drawing, is data. An elite's item crosses as its id.
+**What it comes apart into** is `_splitsInto`, and every piece must be in the stage's roster, where the guest looks it up.
 
 ---
 

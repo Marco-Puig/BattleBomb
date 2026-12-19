@@ -7,10 +7,8 @@ need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Kept by the orchestrator; dele
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
 
-**Why now, before M8 and M9 close:** M8's next task is a sitting with Michael and Marco (105), so the
-Builder is free, and M9's enemy and hero art was waiting for exactly this story. M8 goes first again
-the moment that sitting is done. The network code from its first two plans is in, so every step below
-is built for two networked players from its first day.
+M8 goes first again the moment its sitting with Michael and Marco (105) is done. Every step below is built
+for two networked players from its first day.
 
 ---
 
@@ -22,12 +20,6 @@ is built for two networked players from its first day.
    green with two players, then committed.
 3. **The art runs alongside** and never blocks a step.
 4. **Michael judges feel** from a short checklist, at the points marked ★.
-
-## What already works and needs only data
-
-Four elements with matchups in both directions, a neutral climate, waves, gates, checkpoint rooms,
-three stages in a chapter, enemies authored per element, a forced signature item, and four heroes as far
-as the rules go (they would all look the same).
 
 ---
 
@@ -51,9 +43,8 @@ Steps 1–3 need no drawing and no new story answer. Steps 9 and 10 need their a
 
 ### What each step has to solve
 
-- **3. Growing, splitting, merging** (all three are Michael's). A guest builds an enemy once, so a slime
-  never changes size under the same id: the old one leaves and the new one takes its place. The gate opens when nobody is left, so the new
-  ones are counted before the old one goes. One slime pays XP and loot once, however often it splits.
+- **3. Growing and merging** (both Michael's; splitting is in). A slime never changes size under the same id: the
+  old one leaves and the new one takes its place in the same step. The rules are in `docs/team/builder.md`.
 - **4. Stage beats.** Stage data run by the simulation, driven by the host, sent to the guest as one new
   kind of event. Never a script in a stage scene: the architecture test forbids it, rightly.
 - **5. The big slime.** The gear it takes is a stage prop with no item card (Michael), never a real drop. A

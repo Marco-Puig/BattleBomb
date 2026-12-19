@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | M10 step 3a, splitting; then 3b, growing and merging | — |
+| Builder | ready to compact | Next: M10 step 3b, growing and merging | Michael's `/compact`, then "go on" |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle | Next: review, file and cut each picture as Michael saves it | Pictures (GPT steps 81–92) |
@@ -42,6 +42,8 @@ What is waiting on Michael, in priority order.
    - Coins: does a purchase's arc read from straight in front of the counter?
    - Slimes: a matching element does half damage. Can you read each one's element, its wind-up (it swells and pales)
      and the item inside some of them, in the middle of a fight?
+   - Splitting: a beaten large slime fades for 0.75 s, then comes apart. Is that pause right, or should it burst at once?
+     Beside you, is there time to react? Is stage 1's last fight too long now?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

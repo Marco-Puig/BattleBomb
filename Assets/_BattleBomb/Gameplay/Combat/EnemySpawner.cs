@@ -106,7 +106,7 @@ namespace BattleBomb.Gameplay.Combat
         {
             EnemyDefinition piece = beaten.Definition.SplitsInto;
             ArenaBounds arena = _driver.Bounds;
-            float aside = piece.CardHeight * 0.5f;
+            float aside = piece.BodyRadius;
             Vector3 at = beaten.Position;
             at.x = Mathf.Clamp(at.x, arena.MinX + aside, arena.MaxX - aside);
             for (int side = -1; side <= 1; side += 2)

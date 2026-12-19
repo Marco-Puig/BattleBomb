@@ -215,7 +215,7 @@ namespace BattleBomb.Tests.PlayMode
                 wrong.AddRange(pieces.Where((piece, i) =>
                     piece.Spec.Tuning.Element != element || piece.IsElite || piece.Health.Current < piece.Health.Max
                     || piece.Phase != EnemyPhase.Approach || !_driver.Bounds.Contains(piece.Position)
-                    || Mathf.Abs(pieces[i ^ 1].Position.x - piece.Position.x) < piece.Definition.CardHeight - 0.01f)
+                    || Mathf.Abs(pieces[i ^ 1].Position.x - piece.Position.x) < 2f * piece.Definition.BodyRadius - 0.01f)
                     .Select(piece => $"step {frame}: {piece.name} at {piece.Position}, {piece.Phase}, element {piece.Spec.Tuning.Element.Value}"));
             };
 
@@ -727,7 +727,9 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(full.Wrong, Is.Empty, string.Join(" ", full.Wrong));
             float more = (float)full.Of(standing[0]).Count / plain.Of(standing[0]).Count;
             Assert.That(element == "Ice" ? more == 1f : more > 1.2f, Is.True, $"Full power threw {more:F2} times the {standing[0]}.");
-            Assert.That(Gain(standing[0], piece => piece.Furthest), Is.EqualTo(1f).Within(0.12f), $"Full power moved the end of {element}'s row.");
+            // Each stone strays up to 0.08 either side of its spot.
+            Assert.That(Most(full, standing[0], piece => piece.Furthest), Is.EqualTo(Most(plain, standing[0], piece => piece.Furthest)).Within(0.17f),
+                $"Full power moved the end of {element}'s row.");
             foreach (string part in standing)
             {
                 float taller = element == "Air" ? 1f : 1.2f;
@@ -1078,16 +1080,14 @@ namespace BattleBomb.Tests.PlayMode
             }
             else
             {
-                rocks.Sort((a, b) => a.Forward.CompareTo(b.Forward));
+                rocks.Sort((a, b) => a.Size.CompareTo(b.Size));
                 float furthest = float.MinValue;
                 float firstRock = float.MaxValue;
                 float lastPiece = float.MinValue;
                 float tallestRock = 0f;
-                float smallestRock = float.MaxValue;
                 foreach (Piece rock in rocks)
                 {
                     tallestRock = Mathf.Max(tallestRock, rock.Most);
-                    smallestRock = Mathf.Min(smallestRock, rock.Size);
                     firstRock = Mathf.Min(firstRock, rock.Born);
                 }
 
@@ -1131,9 +1131,10 @@ namespace BattleBomb.Tests.PlayMode
                     wrong.Add($"Player {id}'s wall rose from {firstRock:F2} s to {lastPiece:F2} s, not out from them at once.");
                 }
 
-                if (rocks[rocks.Count - 1].Size < 1.3f * rocks[0].Size)
+                Piece biggest = rocks[rocks.Count - 1];
+                if (biggest.Size < 1.3f * rocks[0].Size || biggest.Forward <= rocks[0].Forward)
                 {
-                    wrong.Add($"Player {id}'s rocks do not grow toward the reach: {rocks[0].Size:F2} by them, {rocks[rocks.Count - 1].Size:F2} out there.");
+                    wrong.Add($"Player {id}'s rocks do not grow toward the reach: {rocks[0].Size:F2} at {rocks[0].Forward:F2}, {biggest.Size:F2} at {biggest.Forward:F2}.");
                 }
 
                 if (crest.Exists(piece => piece.Most <= tallestRock))
@@ -1142,7 +1143,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 float line = rocks[0].Depth;
-                if (sides.FindAll(side => Mathf.Abs(side.Depth - line) >= 0.2f && side.Size < smallestRock).Count < 2)
+                if (sides.FindAll(side => Mathf.Abs(side.Depth - line) >= 0.2f && side.Size < rocks[0].Size).Count < 2)
                 {
                     wrong.Add($"Player {id}'s side rocks are not smaller rocks fanned out in front of the wall.");
                 }

@@ -14,7 +14,8 @@ namespace BattleBomb.Core.Movement
     public static class BodySeparation
     {
         /// <summary>Personal-space radius of a player, and of any body that does not author its own. Two bodies overlap
-        /// when they are nearer than their two radii together.</summary>
+        /// when they are nearer than their two radii together. However wide a body is along the road, it is no deeper than
+        /// this, so the lanes beside it stay open.</summary>
         public const float PersonalRadius = 0.45f;
 
         /// <summary>Largest nudge one step may apply — crowding pace, roughly 1.8 units/second.</summary>
@@ -46,9 +47,11 @@ namespace BattleBomb.Core.Movement
                 for (int j = i + 1; j < positions.Count; j++)
                 {
                     float dx = positions[j].x - positions[i].x;
-                    float dz = positions[j].z - positions[i].z;
+                    float wide = radii[i] + radii[j];
+                    float deep = Mathf.Min(radii[i], PersonalRadius) + Mathf.Min(radii[j], PersonalRadius);
+                    float dz = (positions[j].z - positions[i].z) * (wide / deep);
                     float distance = Mathf.Sqrt(dx * dx + dz * dz);
-                    float overlap = radii[i] + radii[j] - distance;
+                    float overlap = wide - distance;
                     if (overlap <= 0f)
                     {
                         continue;

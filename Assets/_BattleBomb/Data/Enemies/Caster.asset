@@ -46,9 +46,22 @@ MonoBehaviour:
   _depthSpeedScale: 0.85
   _jumpSpeed: 0
   _maxHealth: 25
-  _bodyRadius: 0.45
+  _bodyRadius: 1.05
   _rank: 3
   _xpReward: 20
-  _card: {fileID: 2100000, guid: 587c22b576d5a36489b5ca64972d612e, type: 2}
-  _cardHeight: 2
+  _rest:
+    _back: {fileID: 2800000, guid: 5a9f787f84f657347b1230b6ff07aa1d, type: 3}
+    _front: {fileID: 2800000, guid: 743abc19a47d4764c8b21d9424032d10, type: 3}
+    _face: {fileID: 2800000, guid: 54f39eb1425761b49ba8163fd025d2c6, type: 3}
+  _windup:
+    _back: {fileID: 2800000, guid: b9715734d2f200f46a7b82c05097fe8a, type: 3}
+    _front: {fileID: 2800000, guid: 51600ff55aec9af42858fdb8c5612457, type: 3}
+    _face: {fileID: 2800000, guid: 02b640dc2b786c3419f6c1089411fd21, type: 3}
+  _hurt:
+    _back: {fileID: 2800000, guid: 5a9f787f84f657347b1230b6ff07aa1d, type: 3}
+    _front: {fileID: 2800000, guid: 743abc19a47d4764c8b21d9424032d10, type: 3}
+    _face: {fileID: 2800000, guid: 1b4e1eb86ac025641a97581b1dfc6c16, type: 3}
+  _cardHeight: 3.05
+  _splitsInto: {fileID: 0}
+  _growsInto: {fileID: 0}
   _resistances: []

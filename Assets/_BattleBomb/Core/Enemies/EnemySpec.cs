@@ -20,7 +20,7 @@ namespace BattleBomb.Core.Enemies
         public readonly int Rank;
         public readonly int XpReward;
 
-        /// <summary>Half the room it takes up in a crowd, and how far from its middle it can be hit.</summary>
+        /// <summary>Half the room it takes up along the road, and how far from its middle it can be hit.</summary>
         public readonly float BodyRadius;
 
         public EnemySpec(

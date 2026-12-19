@@ -206,9 +206,10 @@ namespace BattleBomb.Core.Combat
             return IsInHeight(attacker, attack, candidate);
         }
 
-        /// <summary>Where an attack from here meets a body: its centre, or as much nearer as it is wider than a player.</summary>
-        public static Vector3 NearestPoint(Vector3 body, float radius, Vector3 from) => Vector3.MoveTowards(
-            body, new Vector3(from.x, body.y, from.z), Mathf.Max(0f, radius - BodySeparation.PersonalRadius));
+        /// <summary>Where an attack from here meets a body: its centre, or as much nearer along the road as it is wider than
+        /// a player.</summary>
+        public static Vector3 NearestPoint(Vector3 body, float radius, Vector3 from) => new Vector3(
+            Mathf.MoveTowards(body.x, from.x, Mathf.Max(0f, radius - BodySeparation.PersonalRadius)), body.y, body.z);
 
         private static bool IsInHeight(Vector3 attacker, in AttackTuning attack, Vector3 candidate) =>
             candidate.y - attacker.y <= attack.ReachUp && attacker.y - candidate.y <= VerticalTolerance;

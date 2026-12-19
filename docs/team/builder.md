@@ -13,12 +13,9 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Now 2c: Michael's real slimes** in place of the stand-ins, which go; about 120 lines. `ArtSource/enemies/brief.md` has the
-layers and their order, the item's spot, the tint's 0.552 and each card height. They are wide: let `_bodyRadius` reach what is drawn
-(about 0.5, 1.05, 1.7) along the road but not in depth, so lanes still work, and the large one's slam pass its own edge. No swell
-where the wind-up has its own body. Earth's `_drawingColor` waits for Michael's pick: one number.
+2c, the real slimes, is finished. Earth's `_drawingColor` waits for Michael's pick: one number.
 
-**Then 3c: merging;** about 95 lines, 35 of them tests. Twice a second the host pairs the nearest two smalls left alone for 480
+**Now 3c: merging;** about 95 lines, 35 of them tests. Twice a second the host pairs the nearest two smalls left alone for 480
 steps, one new pair at a time. They walk together and join on touch into a medium; a hit breaks it. Never an elite.
 - It takes either one's element at random and their share of health, and owes its pay if either half did. The two swell as
   they walk, with no purple: that is the crown's. Protocol 14 to 15.
@@ -38,10 +35,12 @@ renderer. A cue that `Covers` gives each piece a system to itself, so the newest
 
 **How high a blow reaches** is `AttackTuning.ReachUp`: 2.5, or 0.8 for the small and large slimes, which a jump is above from
 step 5 to 28 of 33. The first player attack to author it adds it to the wire. Change an attack or enemy with its `With` methods.
-**An enemy's size** is `_bodyRadius`: the room it takes, and how far out it is hit. **Its element** is rolled by the host when
+**An enemy's size** is `_bodyRadius`: the room it takes along the road, and how far out it is hit. However wide, it is no deeper
+than a player, so lanes stay open. **Its element** is rolled by the host when
 its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
-**Its drawing** is `_card` and `_cardHeight` on the same asset: greys, whose colour `EnemyCard` works out and hands to
-`HitFlash`, the only thing that tints a body. Another size, or the real drawing, is data. An elite's item crosses as its id.
+**Its drawing** is three poses (`_rest`, `_windup`, `_hurt`), each a back, a front and a face, and `_cardHeight` on the same
+asset. `EnemyCard` picks the pose and works out the colour laid over the greys; each layer's `HitFlash` does the tinting. A
+wind-up with no body of its own swells the rest one. Another enemy is data. An elite's item crosses as its id.
 **What it comes apart into** is `_splitsInto`, and the next size up is `_growsInto`: each must be in the stage's roster, where the
 guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot will; it takes `EnemyBrain.GrowSteps`.
 

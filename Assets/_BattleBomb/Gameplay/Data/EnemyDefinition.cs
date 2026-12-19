@@ -1,3 +1,4 @@
+using System;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
@@ -66,7 +67,7 @@ namespace BattleBomb.Gameplay.Data
         [Header("Vitals and rewards")]
         [SerializeField] private float _maxHealth = 30f;
 
-        [Tooltip("Half the room it takes up in a crowd, and how far from its middle it can be hit. A player is 0.45.")]
+        [Tooltip("Half the room it takes up along the road, and how far from its middle it can be hit. A player is 0.45.")]
         [SerializeField] private float _bodyRadius = BodySeparation.PersonalRadius;
 
         [Tooltip("D22's composition ladder position; feeds D23's drop chance. A number for now.")]
@@ -76,10 +77,15 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private int _xpReward = 10;
 
         [Header("Drawing")]
-        [Tooltip("Its drawing, in greys: its element's colour is laid over it.")]
-        [SerializeField] private Material _card;
+        [SerializeField] private EnemyPose _rest;
 
-        [Tooltip("How tall its drawing stands. A hero is 2.")]
+        [Tooltip("Shown until its blow lands. It swells through a wind-up whose body is the one it rests in.")]
+        [SerializeField] private EnemyPose _windup;
+
+        [Tooltip("Shown while it flinches and once it is beaten.")]
+        [SerializeField] private EnemyPose _hurt;
+
+        [Tooltip("How tall its canvas stands, which its drawing need not fill. A hero is 2.")]
         [SerializeField] private float _cardHeight = 2f;
 
         [Header("Size")]
@@ -92,8 +98,11 @@ namespace BattleBomb.Gameplay.Data
         [Header("Elemental resistances (§4 — one row per element that is not neutral)")]
         [SerializeField] private ElementMultiplierSpec[] _resistances = new ElementMultiplierSpec[0];
 
-        public Material Card => _card;
+        public EnemyPose Rest => _rest;
+        public EnemyPose Windup => _windup;
+        public EnemyPose Hurt => _hurt;
         public float CardHeight => _cardHeight;
+        public float BodyRadius => Mathf.Max(0.1f, _bodyRadius);
         public EnemyDefinition SplitsInto => _splitsInto;
         public EnemyDefinition GrowsInto => _growsInto;
 
@@ -126,6 +135,20 @@ namespace BattleBomb.Gameplay.Data
             ElementMultiplierSpec.ToTable(_resistances),
             Mathf.Max(1, _rank),
             Mathf.Max(0, _xpReward),
-            Mathf.Max(0.1f, _bodyRadius));
+            BodyRadius);
+    }
+
+    /// <summary>One pose of an enemy, as three layers on one canvas, back to front. The element's colour is laid over the
+    /// first two, which are greys, and never over the face; an item it holds is drawn between them.</summary>
+    [Serializable]
+    public struct EnemyPose
+    {
+        [SerializeField] private Texture2D _back;
+        [SerializeField] private Texture2D _front;
+        [SerializeField] private Texture2D _face;
+
+        public Texture2D Back => _back;
+        public Texture2D Front => _front;
+        public Texture2D Face => _face;
     }
 }

@@ -13,6 +13,7 @@ namespace BattleBomb.Presentation.Characters
     [DisallowMultipleComponent]
     public sealed class HitFlash : HitObserver
     {
+        private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
@@ -54,8 +55,12 @@ namespace BattleBomb.Presentation.Characters
             }
         }
 
-        /// <summary>The colour laid over the drawing until a flash or the wash takes it.</summary>
-        internal void Tint(Color rest) => _restColor = rest;
+        /// <summary>The drawing it shows, and the colour laid over it until a flash or the wash takes it.</summary>
+        internal void Show(Texture drawing, Color rest)
+        {
+            _block.SetTexture(BaseMap, drawing);
+            _restColor = rest;
+        }
 
         protected override void OnHit(HitEvent hit)
         {

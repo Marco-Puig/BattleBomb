@@ -7,7 +7,6 @@ using BattleBomb.Gameplay.Simulation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -79,9 +78,12 @@ namespace BattleBomb.Tests.EditMode
         public void Every_enemy_is_drawn_and_a_slime_is_neutral_to_every_element([Values("SlimeGrunt", "SlimeRanged", "SlimeBrute", "Caster")] string name)
         {
             var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
-            Assert.That(definition.Card, Is.Not.Null, "It has no drawing.");
-            Assert.That(definition.Card.renderQueue >= (int)RenderQueue.Transparent && definition.Card.GetFloat("_ZWrite") == 1f, Is.True,
-                "Its drawing must be see-through, and still hide what stands behind what it covers.");
+            foreach (EnemyPose pose in new[] { definition.Rest, definition.Windup, definition.Hurt })
+            {
+                Assert.That(pose.Back != null && pose.Front != null && pose.Face != null, Is.True, "A layer of one of its poses has no drawing.");
+            }
+
+            Assert.That(new[] { definition.Windup.Face, definition.Hurt.Face }, Has.None.EqualTo(definition.Rest.Face), "Its face is its tell.");
             EnemySpec spec = definition.ToRuntime();
             for (int element = 1; name != "Caster" && element <= 4; element++)
             {

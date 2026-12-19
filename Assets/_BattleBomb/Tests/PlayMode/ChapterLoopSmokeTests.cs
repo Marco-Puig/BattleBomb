@@ -17,6 +17,7 @@ using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World.Markers;
+using BattleBomb.Presentation.Characters;
 using BattleBomb.UI.Chest;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -473,7 +474,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
             int Stars(CharacterActor who) => Alive(who, "KoStars").Count;
-            MaterialPropertyBlock rest = AtRest(_partner);
+            List<MaterialPropertyBlock> rest = DrawnWith(_partner);
             yield return DownThePartner();
             Assert.That(new[] { Stars(_player), Stars(_partner) }, Is.EqualTo(new[] { 0, 3 }), "Three stars circle the downed player alone (D64).");
             AssertWashedPale(Tinted(_partner), rest, "A downed hero");
@@ -490,16 +491,17 @@ namespace BattleBomb.Tests.PlayMode
 
             EnemyActor enemy = Spawn("Caster", _player.Position + new Vector3(3f, 0f, 0f));
             yield return Steps(5);
-            rest = AtRest(enemy);
+            rest = DrawnWith(enemy);
             Beat(enemy);
             yield return null;
             Assert.That(enemy.IsDepleted, Is.True, "The enemy did not die.");
+            Assert.That(DrawnWith(enemy)[2].GetTexture("_BaseMap"), Is.EqualTo(enemy.Definition.Hurt.Face), "A beaten slime keeps a straight face.");
             AssertWashedPale(Tinted(enemy), rest, "A dying enemy");
 
             yield return ClearInto(0);
             yield return Steps(60);
             TrainingDummy dummy = InStage<TrainingDummy>(d => Mathf.Abs(d.Position.x - _player.Position.x) < 8f);
-            rest = AtRest(dummy);
+            rest = DrawnWith(dummy);
             typeof(TrainingDummy).GetField("_health", Hidden).SetValue(dummy, Health.FromValues(dummy.Health.Max, 0f));
             typeof(TrainingDummy).GetField("_respawnIn", Hidden).SetValue(dummy, 100000);
             yield return null;
@@ -508,17 +510,17 @@ namespace BattleBomb.Tests.PlayMode
             AssertWashedPale(Tinted(dummy), rest, "An emptied dummy");
         }
 
-        /// <summary>What this body is drawn with now.</summary>
-        private static MaterialPropertyBlock AtRest(Component who)
+        /// <summary>What each part of this body is drawn with now.</summary>
+        private static List<MaterialPropertyBlock> DrawnWith(Component who) => Tinted(who).ConvertAll(part =>
         {
             var block = new MaterialPropertyBlock();
-            Tinted(who)[0].GetPropertyBlock(block);
+            part.GetPropertyBlock(block);
             return block;
-        }
+        });
 
-        /// <summary>The stage's own wave rolls each slime an element (the switch is on its data). Each size is drawn at its
-        /// height, in its element's colour, very slightly see-through, facing its way, and swells as it winds up; an elite
-        /// shows the item it holds.</summary>
+        /// <summary>The stage's own wave rolls each slime an element (the switch is on its data). Each size stands at its
+        /// height, in its element's colour under a face that is never tinted, and faces its way. Its face is its tell, and
+        /// only the small one, whose body keeps its shape, swells with it. An elite's front is see-through over its item.</summary>
         [UnityTest]
         public IEnumerator A_stages_slimes_are_drawn_in_the_elements_they_rolled()
         {
@@ -530,6 +532,7 @@ namespace BattleBomb.Tests.PlayMode
                 "The wave's element switch never reached the spawner.");
 
             string[] sizes = { "SlimeGrunt", "SlimeRanged", "SlimeBrute" };
+            float[] filledOfTheCanvas = { 0.703f, 0.656f, 0.702f };
             for (int i = 0; i < sizes.Length; i++)
             {
                 EnemyActor slime = Spawn(sizes[i], _partner.Position + new Vector3(4f, 0f, 0f), rollsElement: true);
@@ -537,23 +540,32 @@ namespace BattleBomb.Tests.PlayMode
                 Hold(slime, i == 2 ? Boots : 0);
                 yield return null;
 
-                Renderer card = Tinted(slime)[0];
-                var block = new MaterialPropertyBlock();
-                card.GetPropertyBlock(block);
-                Color shown = block.GetColor("_BaseColor");
-                Assert.That(shown.a, Is.InRange(0.93f, 0.98f), $"{sizes[i]} is not very slightly see-through.");
-                shown.a = 1f;
-                Assert.That(shown == _driver.ColorOf(slime.Spec.Tuning.Element, overDrawing: true), Is.True, $"{sizes[i]} is not its element's colour.");
-                Assert.That(card.bounds.size.y, Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
+                List<Renderer> layers = Tinted(slime);
+                Renderer card = layers[0];
+                Color Laid(int layer) => DrawnWith(slime)[layer].GetColor("_BaseColor");
+                Color Body(int layer) => (Laid(layer).linear * 0.552f).gamma;
+                Color element = _driver.ColorOf(slime.Spec.Tuning.Element, overDrawing: true);
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    Color body = Body(layer);
+                    Assert.That(new Vector3(body.r - element.r, body.g - element.g, body.b - element.b).magnitude, Is.LessThan(0.01f), $"{sizes[i]} is not its element's colour.");
+                }
+
+                Assert.That((Laid(0).a, Laid(1).a), Is.EqualTo((1f, i == 2 ? 0.45f : 1f)), $"{sizes[i]} is see-through only in front of an item.");
+                Assert.That(Laid(2), Is.EqualTo(Color.white), $"{sizes[i]} has a tinted face.");
+                Assert.That(new[] { card, slime.GetComponentInChildren<SpriteRenderer>(), layers[1], layers[2] }.Select(part => part.sortingOrder),
+                    Is.Ordered.And.Unique.And.All.Negative, "Back, item, front, face, and all of it under the effects.");
+                Assert.That(layers.Select(part => part.sharedMaterial.GetFloat("_ZWrite")), Has.All.EqualTo(1f), "It must hide what stands behind it.");
+                Assert.That(card.bounds.size.y * filledOfTheCanvas[i], Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
                 Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
 
                 yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
-                Assert.That(card.bounds.size.y, Is.GreaterThan((i + 1f) * 1.2f), $"{sizes[i]} does not swell as it winds up.");
+                Assert.That(DrawnWith(slime)[2].GetTexture("_BaseMap"), Is.EqualTo(slime.Definition.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
+                Assert.That(card.bounds.size.y > slime.Definition.CardHeight * 1.2f, Is.EqualTo(i == 0), $"{sizes[i]} swells only if its wind-up has no body of its own.");
                 Assert.That(card.transform.lossyScale.x > 0f, Is.EqualTo(slime.Facing == Facing.Right), $"{sizes[i]} faces the wrong way.");
                 Assert.That(_runner.Grow(slime), Is.EqualTo(i < 2), $"{sizes[i]} should have a next size only if there is one.");
                 yield return Until(() => i == 2 || slime.SwellFraction > 0.9f, $"{sizes[i]} never grew");
-                card.GetPropertyBlock(block);
-                Assert.That(i == 2 || (card.bounds.size.y > i + 1.8f && block.GetColor("_BaseColor").g < 0.2f), Is.True, $"{sizes[i]} does not swell to its next size, purple, as it grows.");
+                Assert.That(i == 2 || (card.bounds.size.y > slime.Definition.GrowsInto.CardHeight * 0.9f && Body(0).g < 0.2f), Is.True, $"{sizes[i]} does not swell to its next size, purple, as it grows.");
             }
         }
 
@@ -596,7 +608,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
             float reach = UnityEditor.AssetDatabase.LoadAssetAtPath<ElementDefinition>("Assets/_BattleBomb/Data/Elements/Fire.asset")
                 .ToRuntime().SignatureCast.Attack.ReachX;
-            EnemyActor far = Spawn("SlimeBrute", _player.Position + new Vector3(reach + 0.3f, 0f, 0f));
+            EnemyActor far = Spawn("SlimeBrute", _player.Position + new Vector3(reach + 1.1f, 0f, 0f));
             float gap = 0f;
             _driver.HitLanded += hit => gap = hit.Target == far && gap == 0f ? far.Position.x - _player.Position.x : gap;
             yield return Press(CommandButtons.Magic);
@@ -606,16 +618,20 @@ namespace BattleBomb.Tests.PlayMode
             EnemyActor near = Spawn("SlimeBrute", _partner.Position + new Vector3(0.4f, 0f, 0f));
             yield return Steps(40);
             Vector3 between = near.Position - _partner.Position;
-            Assert.That(new Vector2(between.x, between.z).magnitude, Is.GreaterThan(1.3f), "The partner was left standing inside it.");
+            Assert.That(new Vector2(between.x, between.z).magnitude, Is.GreaterThan(1.9f), "The partner was left standing inside it.");
         }
 
-        /// <summary>Everything the one thing that tints this body draws it with, the body itself first.</summary>
+        /// <summary>Everything this body is drawn with that can be tinted: an enemy's back, front and face, in that order.</summary>
         private static List<Renderer> Tinted(Component who)
         {
-            var flash = who.GetComponentInChildren<BattleBomb.Presentation.Characters.HitFlash>();
-            Assert.That(flash, Is.Not.Null, $"{who.name} has nothing to tint it.");
-            var body = new List<Renderer> { (Renderer)flash.GetType().GetField("_renderer", Hidden).GetValue(flash) };
-            body.AddRange((Renderer[])flash.GetType().GetField("_parts", Hidden).GetValue(flash));
+            var body = new List<Renderer>();
+            foreach (HitFlash flash in who.GetComponentsInChildren<HitFlash>())
+            {
+                body.Add((Renderer)typeof(HitFlash).GetField("_renderer", Hidden).GetValue(flash));
+                body.AddRange((Renderer[])typeof(HitFlash).GetField("_parts", Hidden).GetValue(flash));
+            }
+
+            Assert.That(body, Is.Not.Empty, $"{who.name} has nothing to tint it.");
             return body;
         }
 
@@ -624,7 +640,7 @@ namespace BattleBomb.Tests.PlayMode
         /// drawn at rest, and no body. The body's pixels must be no darker washed than at rest, put no more
         /// of them below 45%, and lose most of their colour.
         /// </summary>
-        private static void AssertWashedPale(List<Renderer> body, MaterialPropertyBlock rest, string what)
+        private static void AssertWashedPale(List<Renderer> body, List<MaterialPropertyBlock> rest, string what)
         {
             Color[] washed = Shot();
             var drawnWith = new MaterialPropertyBlock[body.Count];
@@ -632,7 +648,7 @@ namespace BattleBomb.Tests.PlayMode
             {
                 drawnWith[i] = new MaterialPropertyBlock();
                 body[i].GetPropertyBlock(drawnWith[i]);
-                body[i].SetPropertyBlock(rest);
+                body[i].SetPropertyBlock(rest[i]);
             }
 
             Color[] atRest = Shot();

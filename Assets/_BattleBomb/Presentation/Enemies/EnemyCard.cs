@@ -1,5 +1,7 @@
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Presentation.Characters;
 using UnityEngine;
@@ -7,20 +9,29 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Enemies
 {
     /// <summary>
-    /// An enemy's drawing: a flat card square to the camera, mirrored to the way it faces and as tall as its
-    /// definition says. The drawing is greys, and this works out the one colour laid over it: its element's, pulsing
-    /// toward a mark's and paling through a wind-up, or the crown's purple while it grows. It only hands that colour to
-    /// <see cref="HitFlash"/>, which does all the tinting. The card also swells through the wind-up, so the tell reads
-    /// by size on an enemy that is already pale. The item an elite drops is drawn in front of it, faded, as if it
-    /// floated inside (D22). Reads the simulation, never writes it (§3).
+    /// An enemy's drawing: flat layers square to the camera, mirrored to the way it faces and as tall as its
+    /// definition says. It picks the pose, and works out the one colour laid over the greys of its back and its front:
+    /// its element's, pulsing toward a mark's, or the crown's purple while it grows. It only hands them to each layer's
+    /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
+    /// instead. The item an elite drops floats between its back and its front, which is see-through for it (D22).
+    /// Reads the simulation, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-10)]
     public sealed class EnemyCard : MonoBehaviour
     {
+        /// <summary>The grey every body is drawn in, in linear light. Divided out of the colour laid over it, so that the
+        /// body comes out as that colour and its highlight brighter.</summary>
+        private const float BodyGrey = 0.552f;
+
+        /// <summary>How much nearer the camera each is drawn than the last, over a few: on one line, the nearer would
+        /// otherwise be decided pixel by pixel.</summary>
+        private const float Apart = 0.01f;
+
         [SerializeField] private EnemyActor _enemy;
-        [SerializeField] private HitFlash _flash;
-        [SerializeField] private Renderer _card;
+        [SerializeField] private HitFlash _back;
+        [SerializeField] private HitFlash _front;
+        [SerializeField] private HitFlash _face;
         [SerializeField] private SpriteRenderer _item;
 
         [Tooltip("The colour of one with no element.")]
@@ -32,12 +43,12 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("How much bigger it stands at the end of its wind-up.")]
         [SerializeField] private float _swell = 0.35f;
 
-        [Tooltip("How solid its drawing is: 1 hides everything behind it.")]
+        [Tooltip("How solid its front is over an item. With none inside, it is solid.")]
         [Range(0f, 1f)]
-        [SerializeField] private float _opacity = 0.95f;
+        [SerializeField] private float _overItem = 0.45f;
 
-        [Tooltip("How tall the item inside it is drawn, as a share of its own height.")]
-        [SerializeField] private float _itemSize = 0.55f;
+        [Tooltip("How tall the item inside it is drawn, as a share of its canvas.")]
+        [SerializeField] private float _itemSize = 0.38f;
 
         private SimulationDriver _driver;
         private bool _dressed;
@@ -56,15 +67,19 @@ namespace BattleBomb.Presentation.Enemies
                 Dress();
             }
 
-            float windup = _enemy.IsDepleted ? 0f : _enemy.TelegraphFraction;
-            float tall = _enemy.Definition.CardHeight * (1f + _swell * windup);
+            EnemyDefinition look = _enemy.Definition;
+            bool isHurt = _enemy.IsDepleted || _enemy.Phase == EnemyPhase.Staggered;
+            EnemyPose pose = isHurt ? look.Hurt : _enemy.TelegraphFraction > 0f ? look.Windup : look.Rest;
+            float windup = isHurt || pose.Back != look.Rest.Back ? 0f : _enemy.TelegraphFraction;
+            float tall = look.CardHeight * (1f + _swell * windup);
             float grown = _enemy.SwellFraction;
             if (grown > 0f)
             {
-                tall = Mathf.Lerp(tall, _enemy.Definition.GrowsInto.CardHeight, grown);
+                tall = Mathf.Lerp(tall, look.GrowsInto.CardHeight, grown);
             }
 
-            transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha);
+            transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha)
+                + Vector3.back * (Apart * (_enemy.NetId % 8));
             transform.localScale = new Vector3(_enemy.Facing == Facing.Left ? -tall : tall, tall, tall);
 
             Color color = _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element, overDrawing: true);
@@ -74,16 +89,18 @@ namespace BattleBomb.Presentation.Enemies
                 color = Color.Lerp(color, mark, 0.45f + 0.2f * Mathf.Sin(Time.time * 9f));
             }
 
-            color = grown > 0f ? _growing : Color.Lerp(color, Color.white, windup);
-            color.a = _opacity;
-            _flash.Tint(color);
+            color = ((grown > 0f ? _growing : Color.Lerp(color, Color.white, windup)).linear / BodyGrey).gamma;
+            color.a = 1f;
+            _back.Show(pose.Back, color);
+            color.a = _item.sprite != null ? _overItem : 1f;
+            _front.Show(pose.Front, color);
+            _face.Show(pose.Face, Color.white);
         }
 
-        /// <summary>What never changes while it lives: its drawing, and the item inside it if it is an elite.</summary>
+        /// <summary>The item inside it, if it is an elite, which never changes while it lives.</summary>
         private void Dress()
         {
             _dressed = true;
-            _card.sharedMaterial = _enemy.Definition.Card;
             _item.sprite = _driver.ItemIcons.For(_enemy.CarriedDrop.DefinitionId);
             if (_item.sprite != null)
             {

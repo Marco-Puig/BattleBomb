@@ -60,9 +60,11 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void A_wide_body_is_given_more_room_and_a_small_one_less()
         {
-            List<Vector3> Apart(float x) => new List<Vector3> { Vector3.zero, new Vector3(x, 0f, 0f) };
+            List<Vector3> Apart(float x, float z = 0f) => new List<Vector3> { Vector3.zero, new Vector3(x, 0f, z) };
             Assert.That(Resolve(Apart(1f), AtRest(2), 0.9f, 0.45f)[1].x, Is.Positive);
             Assert.That(Resolve(Apart(0.8f), AtRest(2), 0.3f, 0.45f)[1].x, Is.Zero);
+            Assert.That(Resolve(Apart(0f, 0.8f), AtRest(2), 1.7f, 0.45f)[1].z, Is.Positive);
+            Assert.That(Resolve(Apart(0f, 0.95f), AtRest(2), 1.7f, 0.45f)[1].z, Is.Zero, "However wide, it is no deeper than a player: the next lane stays open.");
         }
 
         [Test]

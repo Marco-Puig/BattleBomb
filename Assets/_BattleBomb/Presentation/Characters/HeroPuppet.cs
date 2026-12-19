@@ -23,6 +23,7 @@ namespace BattleBomb.Presentation.Characters
         private const float WeaponRest = -20f;
         private const float StarsLift = 0.4f;
         private const float SwimLean = 65f;
+        private const float ThrownSpeed = 15f;
 
         [Tooltip("Character this puppet draws. Leave empty to find one on a parent.")]
         [SerializeField] private CharacterActor _actor;
@@ -83,6 +84,7 @@ namespace BattleBomb.Presentation.Characters
         private Vector3 _velocity;
         private float _run;
         private float _level;
+        private float _tumble;
         private float _stride;
         private float _breath;
         private float _hurtUntil;
@@ -160,6 +162,9 @@ namespace BattleBomb.Presentation.Characters
             _breath = (_breath + dt) % 2.4f;
             bool swimming = _actor.IsSwimming && !down && phase == AttackPhase.Ready;
             _level = Mathf.MoveTowards(_level, swimming ? Mathf.Clamp01(speed / _fullRunSpeed) : 0f, dt * 4f);
+            _tumble = !grounded && !down && phase == AttackPhase.Ready && speed > ThrownSpeed
+                ? _tumble - (600f - 150f * _actor.PlayerId.Value) * dt
+                : Mathf.MoveTowardsAngle(_tumble, 0f, 1200f * dt);
             float swing = Mathf.Sin(_stride) * _run;
             float sway = Mathf.Sin(_breath / 2.4f * Mathf.PI * 2f);
 
@@ -307,8 +312,8 @@ namespace BattleBomb.Presentation.Characters
 
             transform.rotation = Quaternion.identity;
             transform.localScale = new Vector3(facing * _scaleRest.x / Mathf.Sqrt(tall), _scaleRest.y * tall, _scaleRest.z);
-            _lean.localRotation = Quaternion.Euler(0f, 0f, _leanAngle.Value + tremble);
-            _lean.localPosition = new Vector3(-0.5f, 0.4f, 0f) * _level;
+            _lean.localRotation = Quaternion.Euler(0f, 0f, _leanAngle.Value + tremble + _tumble);
+            _lean.localPosition = new Vector3(-0.5f, 0.4f, 0f) * _level + (Vector3.up - Quaternion.Euler(0f, 0f, _tumble) * Vector3.up) * 0.9f;
             _head.transform.parent.localRotation = Quaternion.Euler(0f, 0f, SwimLean * _level);
             _root.localPosition = _rootRest + Vector3.up * (Mathf.Abs(Mathf.Cos(_stride)) * 0.05f * _run);
             _armFront.localRotation = Quaternion.Euler(0f, 0f, _armFrontAngle.Value);

@@ -94,6 +94,7 @@ namespace BattleBomb.Gameplay.Characters
         private MagicKit _activeMagic;
         private bool _leapAvailable = true;
         private bool _swimming;
+        private MovementTuning? _thrown;
         private ElementId _infusion = ElementId.None;
         private float _infusionScale;
         private readonly List<GearContribution> _gearScratch = new List<GearContribution>();
@@ -440,7 +441,7 @@ namespace BattleBomb.Gameplay.Characters
         private void PhaseMovement(in PlayerCommand effective, in ArenaBounds bounds, float dt)
         {
             AttackPhase phase = _combat.Phase;
-            MovementTuning stepTuning = InWater(SlowedByStatuses(_activeTuning), phase);
+            MovementTuning stepTuning = _thrown ?? InWater(SlowedByStatuses(_activeTuning), phase);
             if (phase == AttackPhase.Ready)
             {
                 _attackRooted = false;
@@ -468,6 +469,8 @@ namespace BattleBomb.Gameplay.Characters
                 _state = CharacterMotor.Step(_state, CombatMove(effective, phase), tuning, bounds, dt);
                 StepLunge(bounds);
             }
+
+            _thrown = _state.IsGrounded ? null : _thrown;
         }
 
         /// <summary>The tuning as water changes it where this body is. Coming into it lifts them off the floor, so it shows that they
@@ -590,6 +593,14 @@ namespace BattleBomb.Gameplay.Characters
 
             _condition = _condition.Held(steps);
             _combat = CombatState.Ready;
+        }
+
+        /// <summary>The stage throws them onto a spot: out of their player's hands until they come down on it.</summary>
+        internal void Throw(Vector3 onto, int steps, float dt)
+        {
+            ApplyStun(steps);
+            _thrown = _tuning.Thrown(steps * dt);
+            _state = _state.Thrown(onto, _thrown.Value, steps * dt);
         }
 
         /// <summary>Life steal's return (D35): heals never overfill, never stand the downed up.</summary>

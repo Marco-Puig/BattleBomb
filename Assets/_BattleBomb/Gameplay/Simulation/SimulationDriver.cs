@@ -604,9 +604,13 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>Whether there is water at a place, judged by x as arenas and rooms are: one player may be in it and one out.</summary>
         internal bool TryGetWaterAt(float x, out SwimSpec water)
         {
-            CheckpointRoomMarker room = Waters.Find(each => x >= each.MinX && x < each.MaxX);
-            water = room != null ? room.Water : default;
-            return room != null;
+            water = default;
+            foreach (CheckpointRoomMarker room in Waters)
+            {
+                water = x >= room.MinX && x <= room.MaxX ? room.Water : water;
+            }
+
+            return water.Height > 0f;
         }
 
         /// <summary>Raised when a player opens or closes a chest or shop screen (D42) — the UI

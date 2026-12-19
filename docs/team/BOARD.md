@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | 6b, the launch out of the slime | — |
+| Builder | working | 7, the pit | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
@@ -53,6 +53,8 @@ What is waiting on Michael, in priority order.
      one each time, and bigger? Is it ever in your way in a fight?
      At the end of the road: is it clear that it is the way on, and does walking in feel like going inside?
      Inside: is rising (hold Jump) or sinking too fast or too slow? Is it calm? Does the floating gear you cannot take bother you?
+     The launch: is it funny? Is the squeeze (1.5 s) or the flight (1.5 s) too long or too short? Does the stirring tell the first
+     knight to wait? Does it bother you that you cannot swim away in its second half, or that you slide on landing?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

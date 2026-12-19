@@ -369,6 +369,46 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(new[] { _player, _partner }.All(knight => knight.Position.x >= edge && knight.IsGrounded), Is.True, "A knight left by the way they came in.");
         }
 
+        /// <summary>The slime's far end stirs for the knight who is there first, squeezes while both are, and starts over when one leaves
+        /// in the middle of it. It throws the living at once, in no jump and a lane each, out of the opening however they swim against
+        /// it. A wipe past it wakes both inside. A knight on the floor stays, and holds back neither the camera nor the chapter's end.</summary>
+        [UnityTest]
+        public IEnumerator The_slime_throws_both_out_together_once_both_wait_at_its_end_and_leaves_a_downed_knight_in_it()
+        {
+            yield return ContinueFrom("chapter-1", 1, 0, players: 2, ChapterOne);
+            Vector3 opening = InStage<NpcMarker>(spot => spot.name == "Opening").transform.position;
+            _input.Set(Vector2.zero, CommandButtons.Jump);
+            _partnerInput.Set(Vector2.down, CommandButtons.None);
+            float furthest = 0f;
+            Vector3[] last = new Vector3[2];
+            _driver.Stepped += _ => furthest = Mathf.Max(furthest, Vector3.Distance(last[0], last[0] = _player.Position), Vector3.Distance(last[1], last[1] = _partner.Position));
+            foreach (float away in new[] { 4f, 0f, 4f, 0f })
+            {
+                PlaceThem(opening.x, opening.x - away);
+                (last[0], last[1]) = (_player.Position, _partner.Position);
+                yield return Steps(60);
+                Assert.That(_runner.Run.ArenaIndex == 0 && Performer("Opening").Pose == (away > 0f ? 0 : 1), Is.True, "It did not stir for one, squeeze for two, or start over.");
+            }
+
+            yield return Until(() => _runner.Run.ArenaIndex == 1, "it never threw them out");
+            Assert.That(new[] { _player, _partner }.Max(knight => Vector3.Distance(knight.Position, opening)), Is.LessThan(1.6f), "One went out beside the opening.");
+            yield return Until(() => _player.IsGrounded || _partner.IsGrounded, "neither came down");
+            yield return Steps(2);
+            Assert.That(new[] { _player, _partner }.All(knight => knight.IsGrounded && knight.Position.x > Arena(1).MinX), Is.True, "They did not land in the arena together.");
+            Assert.That((furthest < 0.6f, Mathf.Abs(_player.Position.z - _partner.Position.z) > 1f), Is.EqualTo((true, true)), $"One went {furthest:F2} in a step, or they share a lane.");
+
+            yield return Wipe();
+            Assert.That((_runner.Run.ArenaIndex, _runner.Phase) == (0, StagePhase.AtCheckpoint), Is.True, "The wipe did not wake them inside the slime.");
+            PlaceThem(opening.x, opening.x - 4f);
+            yield return DownThePartner();
+            Vector3 body = _partner.Position;
+            yield return Until(() => _runner.Run.ArenaIndex == 1, "one knight standing was never thrown");
+            yield return Steps(40);
+            AssertNotMoved(body, "A downed player, as their partner was thrown");
+            Assert.That(_driver.Bounds.MinX, Is.GreaterThan(body.x), "The body holds the camera back.");
+            yield return PushRight(() => Object.FindAnyObjectByType<ResultsScreen>().IsOpen, "the end of the chapter");
+        }
+
         private static StagePerformer Performer(string name) =>
             System.Array.Find(Object.FindObjectsByType<StagePerformer>(), each => each.name == $"StandIn{name}(Clone)");
 

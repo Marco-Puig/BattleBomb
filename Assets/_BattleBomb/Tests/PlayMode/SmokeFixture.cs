@@ -196,13 +196,13 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>Launches a host from its front door, its guest already ready if it has one, and takes its hands.</summary>
-        protected IEnumerator LaunchTheHost(int players)
+        protected IEnumerator LaunchTheHost(int players, int chapter = Fixture)
         {
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
             yield return UntilFrames(() => players == 1 || flow.State.IsReady(1), "the guest never readied in the lobby");
             flow.State.Confirm(0);
             flow.State.Confirm(0);
-            yield return Launch(flow);
+            yield return Launch(flow, chapter);
             yield return null;
             yield return null;
             yield return TakeTheMachine();
@@ -346,14 +346,14 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>Joins a host that is this recording, and waits for the guest to draw its first step.</summary>
-        private protected IEnumerator JoinRecording(List<(int Frame, byte[] Payload)> recording)
+        private protected IEnumerator JoinRecording(List<(int Frame, byte[] Payload)> recording, int from = Start)
         {
             _playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(_playback, "playback");
             yield return UntilFrames(() => (_replica = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             _runner = Object.FindAnyObjectByType<StageRunner>();
-            yield return UntilFrames(() => _replica.RenderFrame >= Start, "the guest never started drawing");
+            yield return UntilFrames(() => _replica.RenderFrame >= from, "the guest never started drawing");
         }
 
         /// <summary>What the messages of one kind say, in order, from the one given on.</summary>

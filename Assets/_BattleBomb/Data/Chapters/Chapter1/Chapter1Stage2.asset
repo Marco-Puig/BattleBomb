@@ -20,7 +20,13 @@ MonoBehaviour:
   - Waves: []
     Ending: 2
     Beats: []
-  _performers: []
+    FlightSteps: 0
+  - Waves: []
+    Ending: 0
+    Beats: []
+    FlightSteps: 90
+  _performers:
+  - {fileID: 3260279745626174221, guid: a4bf0066be9ec41458fa4fc36b7da993, type: 3}
   _levelStamp: 1
   _lootProgress: 2
   _climate: []

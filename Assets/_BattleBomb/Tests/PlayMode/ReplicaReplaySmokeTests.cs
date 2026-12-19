@@ -6,6 +6,7 @@ using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
+using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
@@ -139,6 +140,47 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
             Assert.That(worstPlayer, Is.LessThan(PlayerTolerance), $"A replica player was {worstPlayer:F2} from the truth.");
             Assert.That(worstEnemy, Is.LessThan(EnemyTolerance), $"A replica enemy was {worstEnemy:F2} from the truth.");
+        }
+
+        /// <summary>The way out of the big slime, as the host had it: the guest sees both swim, the squeeze before anyone flies, and
+        /// both on the host's own arc down to where they land.</summary>
+        [UnityTest]
+        public IEnumerator A_replayed_launch_shows_the_squeeze_and_flies_both_along_the_hosts_arc()
+        {
+            yield return OpenFrontDoor("launch-host");
+            HostOverLoopback(out LoopbackTransport guestSide);
+            HeadlessGuest guest = HeadlessGuest.Join(guestSide);
+            guest.Clock = () => _driver != null ? _driver.Frame : 0;
+            guest.Held = CommandButtons.Jump;
+            GameSession.Find().Progress.SetResume("chapter-1", 1, 0);
+            yield return LaunchTheHost(players: 2, ChapterOne);
+            _hostInput.Set(Vector2.zero, CommandButtons.Jump);
+            Place(_host, new Vector3(9f, 0f, 2f));
+            Place(_guestBody, new Vector3(9f, 0f, -2f));
+            yield return Steps(4);
+            int first = _driver.Frame;
+            _driver.Stepped += frame => _truth[frame] = Truth.Of(_driver, _rolled);
+            yield return Until(() => _runner.Run.ArenaIndex == 1 && _host.IsGrounded && _guestBody.IsGrounded, "the slime never threw them both out");
+            yield return Steps(10);
+            Object.Destroy(guest.gameObject);
+            Object.Destroy(GameSession.Find().gameObject);
+            yield return null;
+
+            yield return OpenFrontDoor("launch-guest");
+            yield return JoinRecording(guest.Recorded, first);
+            IReadOnlyList<CharacterActor> both = _driver.Characters.Ordered;
+            var seen = new List<string>();
+            float worst = 0f;
+            for (int guard = 0; guard < PatienceFrames && !_playback.DrawnBy(_replica); guard++)
+            {
+                yield return null;
+                seen.Add(both.All(knight => knight.IsGrounded) ? "standing" : !both.All(knight => knight.IsSwimming) ? "flying" : Cast().Any(one => one.Pose == 1) ? "squeezed" : "swimming");
+                worst = TryTruthAt(_replica.RenderFrame, out Vector3 host, out Vector3 partner, out _)
+                    ? Mathf.Max(worst, Vector3.Distance(both[0].Position, host), Vector3.Distance(both[1].Position, partner)) : worst;
+            }
+
+            Assert.That(string.Join(" ", seen.Distinct()), Does.EndWith("squeezed flying standing"), "The guest did not see them squeezed, thrown and down, in that order.");
+            Assert.That(worst, Is.LessThan(PlayerTolerance), $"A replica knight was {worst:F2} from the host's.");
         }
 
         /// <summary>A hosted fight with spawns on and nobody pressing anything but the guest's stick:

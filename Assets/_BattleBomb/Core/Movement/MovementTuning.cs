@@ -18,6 +18,9 @@ namespace BattleBomb.Core.Movement
         public readonly int CoyoteSteps;
         public readonly int JumpBufferSteps;
 
+        /// <summary>How far above a straight line to its spot a thrown body rises.</summary>
+        private const float ThrownHeight = 1.5f;
+
         /// <summary>Above 0 the body swims: a held Jump rises at <see cref="JumpSpeed"/>, no further than this above the ground.</summary>
         public readonly float SwimHeight;
 
@@ -65,5 +68,10 @@ namespace BattleBomb.Core.Movement
         public MovementTuning Swimming(in SwimSpec water) => new MovementTuning(
             MaxSpeed * water.SpeedScale, water.Ease, water.Ease, DepthSpeedScale, water.Ease, water.RiseSpeed, water.SinkSpeed,
             CoyoteSteps, JumpBufferSteps, water.Height);
+
+        /// <summary>The same body thrown through the air for this long: nothing steers it or slows it, and the higher its weight, the
+        /// shorter the throw, so that it always rises by <see cref="ThrownHeight"/>.</summary>
+        public MovementTuning Thrown(float seconds) => new MovementTuning(
+            MaxSpeed, 0f, 0f, DepthSpeedScale, 8f * ThrownHeight / (seconds * seconds), JumpSpeed, MaxFallSpeed, CoyoteSteps, JumpBufferSteps);
     }
 }

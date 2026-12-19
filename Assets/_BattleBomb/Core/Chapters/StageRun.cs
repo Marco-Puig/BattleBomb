@@ -70,6 +70,9 @@ namespace BattleBomb.Core.Chapters
         /// <summary>Standing in the last checkpoint room: the airlock to the next stage (D48).</summary>
         public bool IsAirlock => Phase == StagePhase.AtCheckpoint && IsFinalArena;
 
+        /// <summary>The steps the players will be in the air for, in a room that throws them into the next arena; 0 anywhere else.</summary>
+        public int FlightAhead => Phase == StagePhase.AtCheckpoint && !IsFinalArena ? _spec.Arenas[_arena + 1].FlightSteps : 0;
+
         /// <summary>One simulation step inside the arena.</summary>
         public void Step()
         {

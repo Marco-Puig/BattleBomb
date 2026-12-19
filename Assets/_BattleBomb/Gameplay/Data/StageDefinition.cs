@@ -58,6 +58,9 @@ namespace BattleBomb.Gameplay.Data
 
             [Tooltip("What this stage's performers do here.")]
             public BeatSpec[] Beats = new BeatSpec[0];
+
+            [Tooltip("Above 0: nobody walks in here. From the spot 'Opening' in the room before, the players are thrown to the spot 'Landing', and are this many steps in the air.")]
+            public int FlightSteps;
         }
 
         [SerializeField] private string _id = "stage";
@@ -113,7 +116,8 @@ namespace BattleBomb.Gameplay.Data
                     waves,
                     arena.Ending != ArenaEnding.None,
                     arena.Ending == ArenaEnding.CheckpointWithShopkeeper,
-                    arena.Beats);
+                    arena.Beats,
+                    arena.FlightSteps);
             }
 
             return new StageSpec(

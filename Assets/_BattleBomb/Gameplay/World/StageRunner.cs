@@ -77,6 +77,15 @@ namespace BattleBomb.Gameplay.World
         /// far enough that standing on the seam does not flip the gate back and forth.</summary>
         private const float ArenaEntryMargin = 0.5f;
 
+        /// <summary>A room that throws its players on (<see cref="StepStrain"/>): how near its opening they all have to be, for how
+        /// long, and how far its last step draws them in. They can swim away from the first half of it, and from no more.</summary>
+        private const float OpeningReach = 1.2f;
+        private const int StrainSteps = 90;
+        private const float DrawnIn = 0.3f;
+        private const float FloorBehind = 4f;
+
+        private int _strain;
+
         private ChapterDefinition _chapter;
         private int _tierIndex;
         private TierSpec _tier;
@@ -392,6 +401,43 @@ namespace BattleBomb.Gameplay.World
             {
                 StepPlayerPositions();
             }
+
+            if (run.FlightAhead > 0)
+            {
+                StepStrain(run);
+            }
+        }
+
+        /// <summary>The room strains while all the living are at its opening, drawing them together, and then throws them into the next
+        /// arena at once, each in a lane of their own. One who is there before the rest only makes it stir.</summary>
+        private void StepStrain(StageRun run)
+        {
+            Vector3 opening = _current.Spot("Opening");
+            bool isWhole = AllLivingPlayersPastX(opening.x - OpeningReach);
+            _strain = isWhole ? _strain + 1 : 0;
+            bool fires = _strain > StrainSteps;
+            Beats.Hold(0, fires || !AnyLivingPlayerPastX(opening.x - OpeningReach) ? -1 : isWhole ? 1 : 0, opening);
+
+            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            {
+                Vector3 lane = new Vector3(1.2f, 0f, 1.8f) * (knight.PlayerId.Value - 0.5f);
+                if (fires && !knight.Condition.IsDown)
+                {
+                    knight.Throw(_current.Spot("Landing") + lane, run.FlightAhead, _driver.StepDuration);
+                }
+                else if (isWhole && !knight.Condition.IsDown)
+                {
+                    knight.ApplySeparation(Vector3.MoveTowards(knight.Position, opening + lane, DrawnIn * _strain * _strain / (StrainSteps * StrainSteps)) - knight.Position, _driver.Bounds);
+                }
+            }
+
+            if (fires)
+            {
+                _strain = 0;
+                _roomBehind = _current.RoomAfter(run.ArenaIndex);
+                run.EnterNextArena();
+                ApplyBounds();
+            }
         }
 
         /// <summary>The stage's exit is the next thing ahead of the players: standing in the last
@@ -447,9 +493,9 @@ namespace BattleBomb.Gameplay.World
                 // clamp cannot touch it — so it has no need of the room and no claim on it. Were
                 // it still counted, a partner who went down in a checkpoint room would pin the
                 // clamp's floor there for as long as the stage lasted.
-                if (here != null && AllLivingPlayersPastX(here.MinX))
+                if (here != null)
                 {
-                    _roomBehind = null;
+                    _roomBehind = AllLivingPlayersPastX(here.MinX) ? null : _roomBehind;
                     ApplyBounds();
                 }
             }
@@ -620,7 +666,7 @@ namespace BattleBomb.Gameplay.World
                     // that arena, the instant the other player stepped into the room.
                     if (next != null)
                     {
-                        maxX = next.MaxX;
+                        maxX = run.FlightAhead > 0 ? _current.RoomAfter(run.ArenaIndex).MaxX : next.MaxX;
                     }
                     else if (_current.Exit != null)
                     {
@@ -651,7 +697,14 @@ namespace BattleBomb.Gameplay.World
 
             if (_roomBehind != null)
             {
-                minX = Mathf.Min(minX, _roomBehind.MinX);
+                // The floor follows the last of the living out, and with it the camera, which lets go of a body left behind.
+                float last = float.MaxValue;
+                foreach (CharacterActor knight in _driver.Characters.Ordered)
+                {
+                    last = knight.Condition.IsDown ? last : Mathf.Min(last, knight.Position.x);
+                }
+
+                minX = Mathf.Min(minX, Mathf.Max(_roomBehind.MinX, last - FloorBehind));
             }
 
             _clampedPhase = run.Phase;

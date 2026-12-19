@@ -88,6 +88,21 @@ namespace BattleBomb.Gameplay.World
             }
         }
 
+        /// <summary>Has a performer stand at a place in a pose for as long as this is asked each step, or below 0 not be there at all.</summary>
+        internal void Hold(byte who, int pose, Vector3 at)
+        {
+            bool isOn = _runner.Current.Cast.TryGetValue(who, out StagePerformer performer);
+            if (isOn == pose < 0)
+            {
+                Play(new BeatCue { Kind = isOn ? BeatCueKind.Leave : BeatCueKind.Appear, Who = who, Place = at, Value = 100 });
+            }
+
+            if (pose >= 0 && (!isOn || performer.Pose != pose))
+            {
+                Play(new BeatCue { Kind = BeatCueKind.Pose, Who = who, Value = pose });
+            }
+        }
+
         /// <summary>How far the nearest living player is from the spot a beat waits at, on the ground.</summary>
         private float NearestPlayer(in BeatSpec beat, IReadOnlyList<CharacterActor> players)
         {

@@ -51,5 +51,9 @@ namespace BattleBomb.Core.Movement
                 Position, impulse, Facing, IsGrounded && !launched,
                 launched ? tuning.CoyoteSteps + 1 : StepsSinceGrounded, jumpBufferedFor);
         }
+
+        /// <summary>Thrown from where it is, to come down on a spot this much later (<see cref="MovementTuning.Thrown"/>).</summary>
+        public MotorState Thrown(Vector3 onto, in MovementTuning thrown, float seconds) => Knocked(
+            (onto - Position) / seconds + Vector3.up * (thrown.Gravity * seconds * 0.5f), thrown, 0);
     }
 }

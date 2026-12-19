@@ -178,6 +178,26 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void A_thrown_body_comes_down_on_its_spot_on_time_whatever_its_player_does([Values(0f, 2f)] float from)
+        {
+            const int steps = 84;
+            var onto = new Vector3(34f, 0f, -1.5f);
+            MovementTuning thrown = Tuning.Thrown(steps * Dt);
+            MotorState state = MotorState.AtRest(new Vector3(0f, from, 1f)).Thrown(onto, thrown, steps * Dt);
+            var pull = PlayerCommand.FromState(0, Vector2.left * (from * 0.5f), CommandButtons.Jump, CommandButtons.None);
+            (int landed, float highest) = (0, 0f);
+            for (; !state.IsGrounded && landed < 600; landed++)
+            {
+                state = CharacterMotor.Step(state, pull, thrown, Arena, Dt);
+                highest = Mathf.Max(highest, state.Position.y);
+            }
+
+            Assert.That(landed, Is.InRange(steps - 1, steps + 1));
+            Assert.That(Vector3.Distance(state.Position, onto), Is.LessThan(0.5f));
+            Assert.That(highest, Is.InRange(1f, 3f));
+        }
+
+        [Test]
         public void Water_catches_a_fall_and_pulls_nobody_down_from_above_its_top()
         {
             MovementTuning swimming = Tuning.Swimming(new SwimSpec { Height = 3f, SpeedScale = 1f, RiseSpeed = 3.5f, SinkSpeed = 1.2f, Ease = 12f });

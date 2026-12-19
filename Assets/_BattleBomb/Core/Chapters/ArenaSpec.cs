@@ -12,8 +12,12 @@ namespace BattleBomb.Core.Chapters
         public readonly bool ShopkeeperAfter;
         public readonly BeatSpec[] Beats;
 
-        public ArenaSpec(WaveSpec[] waves, bool checkpointAfter, bool shopkeeperAfter, BeatSpec[] beats = null)
+        /// <summary>How long the players are in the air as the room before throws them in here; 0 where they walk in.</summary>
+        public readonly int FlightSteps;
+
+        public ArenaSpec(WaveSpec[] waves, bool checkpointAfter, bool shopkeeperAfter, BeatSpec[] beats = null, int flightSteps = 0)
         {
+            FlightSteps = flightSteps;
             Beats = beats ?? Array.Empty<BeatSpec>();
             Waves = waves ?? Array.Empty<WaveSpec>();
             CheckpointAfter = checkpointAfter || shopkeeperAfter;

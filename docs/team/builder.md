@@ -24,10 +24,16 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 6a, inside the big slime, is built:** the knights walk into it at the end of Chapter 1's first stage, and the second stage is
-its inside: a checkpoint room full of water, where the chapter ends for now. Wait for `COMMITTED`, then build 6b: the strain, the
-launch and the landing in one empty grey arena. Michael has the question whether touching the slime throws a knight back: build
-none of it. The gear that floats in there is scenery, until Michael says otherwise.
+**Step 6, the big slime's inside and the way out of it, is built:** the knights walk into it at the end of Chapter 1's first
+stage. The second stage is its inside, a checkpoint room full of water, whose far end throws them into one empty grey arena, where
+the chapter ends for now. Wait for `COMMITTED`; the fight in that arena is step 7. Michael has the question whether touching the
+slime throws a knight back: build none of it. The gear that floats in there is scenery, until Michael says otherwise.
+
+**How a room throws its players on:** the arena after it has `FlightSteps` above 0, the stage has the spots `Opening` and `Landing`,
+and the first of its `_performers` is the opening, with the poses stirring and clenched. `StageRunner.StepStrain` counts while all
+the living are at the opening and draws them together. `CharacterActor.Throw` then sends each from where they are to a lane of their
+own, all down at once (`MovementTuning.Thrown`). The floor, and with it the camera, follows the last of the living out of a room, so
+a body left behind does not hold it back.
 
 **How water works:** a `CheckpointRoomMarker` whose `_water` has a height is full of it. `SimulationDriver.TryGetWaterAt` judges it
 by x, for each knight alone, and `MovementTuning.Swimming` makes their tuning from it: a held Jump rises to the top, letting go

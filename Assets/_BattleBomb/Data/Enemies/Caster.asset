@@ -14,22 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.EnemyDefinition
   _archetype: 2
   _element: {fileID: 11400000, guid: c4e227b8d9270d14086365c05b1fda4f, type: 2}
-  _attack:
-    _startupSteps: 36
-    _activeSteps: 1
-    _recoverySteps: 16
-    _damage: 10
-    _reachX: 1.6
-    _depthTolerance: 1
-    _lungeDistance: 0
-    _maxTargets: 1
-    _knockbackSpeed: 5
-    _launchSpeed: 0
-    _hitstopSteps: 2
-    _moveSpeedScale: 1
-    _resolvesOnLanding: 0
-    _stunSteps: 0
-    _reachUp: 2.5
+  _attacks:
+  - _blow:
+      _startupSteps: 36
+      _activeSteps: 1
+      _recoverySteps: 16
+      _damage: 10
+      _reachX: 1.6
+      _depthTolerance: 1
+      _lungeDistance: 0
+      _maxTargets: 1
+      _knockbackSpeed: 5
+      _launchSpeed: 0
+      _hitstopSteps: 2
+      _moveSpeedScale: 1
+      _resolvesOnLanding: 0
+      _stunSteps: 0
+      _reachUp: 2.5
+    _windup:
+      _back: {fileID: 2800000, guid: b9715734d2f200f46a7b82c05097fe8a, type: 3}
+      _front: {fileID: 2800000, guid: 51600ff55aec9af42858fdb8c5612457, type: 3}
+      _face: {fileID: 2800000, guid: 02b640dc2b786c3419f6c1089411fd21, type: 3}
+    _squash: 0
   _cooldownSteps: 150
   _interruptible: 1
   _staggerSteps: 16
@@ -53,10 +59,6 @@ MonoBehaviour:
     _back: {fileID: 2800000, guid: 5a9f787f84f657347b1230b6ff07aa1d, type: 3}
     _front: {fileID: 2800000, guid: 743abc19a47d4764c8b21d9424032d10, type: 3}
     _face: {fileID: 2800000, guid: 54f39eb1425761b49ba8163fd025d2c6, type: 3}
-  _windup:
-    _back: {fileID: 2800000, guid: b9715734d2f200f46a7b82c05097fe8a, type: 3}
-    _front: {fileID: 2800000, guid: 51600ff55aec9af42858fdb8c5612457, type: 3}
-    _face: {fileID: 2800000, guid: 02b640dc2b786c3419f6c1089411fd21, type: 3}
   _hurt:
     _back: {fileID: 2800000, guid: 5a9f787f84f657347b1230b6ff07aa1d, type: 3}
     _front: {fileID: 2800000, guid: 743abc19a47d4764c8b21d9424032d10, type: 3}

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
@@ -20,11 +21,11 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("The region skin's element (D22) — an authored asset, empty for kinetic-only (D38).")]
         [SerializeField] private ElementDefinition _element;
 
-        [Header("Attack")]
-        [Tooltip("StartupSteps IS the telegraph — author it long enough to read (D22).")]
-        [SerializeField] private AttackSpec _attack = new AttackSpec();
+        [Header("Attacks")]
+        [Tooltip("It takes them in turn, beginning with the first.")]
+        [SerializeField] private EnemyAttack[] _attacks = { new EnemyAttack() };
 
-        [Tooltip("Set, and its attack swallows the nearest it hits. It is never an elite: the room inside it is theirs.")]
+        [Tooltip("Set, and the first of its attacks swallows the nearest it hits. It is never an elite: the room inside it is theirs.")]
         [SerializeField] private SwallowTuning _swallow;
 
         [Tooltip("The beat between attacks — the player's opening.")]
@@ -82,9 +83,6 @@ namespace BattleBomb.Gameplay.Data
         [Header("Drawing")]
         [SerializeField] private EnemyPose _rest;
 
-        [Tooltip("Shown until its blow lands. It swells through a wind-up whose body is the one it rests in.")]
-        [SerializeField] private EnemyPose _windup;
-
         [Tooltip("Shown while it flinches and once it is beaten.")]
         [SerializeField] private EnemyPose _hurt;
 
@@ -102,7 +100,7 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private ElementMultiplierSpec[] _resistances = new ElementMultiplierSpec[0];
 
         public EnemyPose Rest => _rest;
-        public EnemyPose Windup => _windup;
+        public IReadOnlyList<EnemyAttack> Attacks => _attacks;
         public EnemyPose Hurt => _hurt;
         public float CardHeight => _cardHeight;
         public bool Swallows => _swallow.MostSteps > 0;
@@ -113,7 +111,7 @@ namespace BattleBomb.Gameplay.Data
         public EnemySpec ToRuntime() => new EnemySpec(
             new EnemyTuning(
                 _archetype,
-                _attack.ToRuntime(),
+                Array.ConvertAll(_attacks, attack => attack.Blow),
                 Mathf.Max(1, _cooldownSteps),
                 _interruptible,
                 Mathf.Max(1, _staggerSteps),
@@ -141,6 +139,24 @@ namespace BattleBomb.Gameplay.Data
             Mathf.Max(1, _rank),
             Mathf.Max(0, _xpReward),
             BodyRadius);
+    }
+
+    /// <summary>One of an enemy's attacks: the blow, and how it winds up for it.</summary>
+    [Serializable]
+    public sealed class EnemyAttack
+    {
+        [Tooltip("StartupSteps IS the telegraph — author it long enough to read (D22).")]
+        [SerializeField] private AttackSpec _blow = new AttackSpec();
+
+        [Tooltip("Shown until its blow lands. It swells through a wind-up whose body is the one it rests in.")]
+        [SerializeField] private EnemyPose _windup;
+
+        [Tooltip("How much flatter it stands at the end of its wind-up.")]
+        [SerializeField] private float _squash;
+
+        public AttackTuning Blow => _blow.ToRuntime();
+        public EnemyPose Windup => _windup;
+        public float Squash => _squash;
     }
 
     /// <summary>One pose of an enemy, as three layers on one canvas, back to front. The element's colour is laid over the

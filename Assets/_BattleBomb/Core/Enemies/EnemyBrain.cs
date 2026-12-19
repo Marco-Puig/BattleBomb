@@ -1,3 +1,4 @@
+using BattleBomb.Core.Combat;
 using UnityEngine;
 
 namespace BattleBomb.Core.Enemies
@@ -66,17 +67,18 @@ namespace BattleBomb.Core.Enemies
             if (state.HitstopSteps > 0)
             {
                 EnemyState frozen = new EnemyState(
-                    state.Phase, state.StepsInPhase, state.HitstopSteps - 1, state.Seed, state.AgeSteps);
+                    state.Phase, state.StepsInPhase, state.HitstopSteps - 1, state.Seed, state.AgeSteps, state.Attack);
                 return new EnemyStepResult(frozen, Vector2.zero, false, false, false);
             }
 
+            AttackTuning attack = tuning.Attacks[state.Attack];
             switch (state.Phase)
             {
                 case EnemyPhase.Approach:
                     return StepApproach(state, view, tuning);
 
                 case EnemyPhase.Telegraph:
-                    if (state.StepsInPhase >= tuning.Attack.StartupSteps)
+                    if (state.StepsInPhase >= attack.StartupSteps)
                     {
                         bool ranged = tuning.FightsAtRange;
                         return new EnemyStepResult(
@@ -87,19 +89,19 @@ namespace BattleBomb.Core.Enemies
                     return Advance(state);
 
                 case EnemyPhase.Active:
-                    return state.StepsInPhase >= tuning.Attack.ActiveSteps
+                    return state.StepsInPhase >= attack.ActiveSteps
                         ? new EnemyStepResult(Enter(EnemyPhase.Recovery, state), Vector2.zero, false, false, false)
                         : Advance(state);
 
                 case EnemyPhase.Recovery:
-                    return state.StepsInPhase >= tuning.Attack.RecoverySteps
+                    return state.StepsInPhase >= attack.RecoverySteps
                         ? new EnemyStepResult(Enter(EnemyPhase.Cooldown, state), Vector2.zero, false, false, false)
                         : Advance(state);
 
                 case EnemyPhase.Cooldown:
                     if (state.StepsInPhase >= tuning.CooldownSteps)
                     {
-                        return new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false);
+                        return NextAttack(state, tuning);
                     }
 
                     // The beat between attacks moves: turn-takers peel off and circle, the brute
@@ -114,7 +116,7 @@ namespace BattleBomb.Core.Enemies
                     Vector3 way = view.TargetPosition - view.SelfPosition;
                     return view.HasTarget
                         ? new EnemyStepResult(Advance(state).State, new Vector2(way.x, way.z).normalized, false, false, false)
-                        : new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false);
+                        : NextAttack(state, tuning);
 
                 case EnemyPhase.Full:
                     return view.HasTarget
@@ -123,7 +125,7 @@ namespace BattleBomb.Core.Enemies
 
                 default: // Staggered
                     return state.StepsInPhase >= tuning.StaggerSteps
-                        ? new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false)
+                        ? NextAttack(state, tuning)
                         : Advance(state);
             }
         }
@@ -135,13 +137,13 @@ namespace BattleBomb.Core.Enemies
         /// </summary>
         public static EnemyState Interrupted(in EnemyState state, in EnemyTuning tuning) =>
             tuning.Interruptible && state.Phase != EnemyPhase.Growing
-                ? new EnemyState(EnemyPhase.Staggered, 1, state.HitstopSteps, state.Seed, state.AgeSteps)
+                ? new EnemyState(EnemyPhase.Staggered, 1, state.HitstopSteps, state.Seed, state.AgeSteps, state.Attack)
                 : state;
 
         private static EnemyStepResult StepApproach(
             in EnemyState state, in EnemyPerception view, in EnemyTuning tuning)
         {
-            if (view.HasTarget && (view.MayAttack || !tuning.TakesTurns) && InAttackPosition(view, tuning))
+            if (view.HasTarget && (view.MayAttack || !tuning.TakesTurns) && InAttackPosition(view, tuning, state))
             {
                 return new EnemyStepResult(
                     Enter(EnemyPhase.Telegraph, state), Vector2.zero, attackStarted: true, false, false);
@@ -158,7 +160,7 @@ namespace BattleBomb.Core.Enemies
             return Free(state, intent, view, tuning);
         }
 
-        private static bool InAttackPosition(in EnemyPerception view, in EnemyTuning tuning)
+        private static bool InAttackPosition(in EnemyPerception view, in EnemyTuning tuning, in EnemyState state)
         {
             float dx = Mathf.Abs(view.TargetPosition.x - view.SelfPosition.x);
             if (tuning.FightsAtRange)
@@ -169,7 +171,8 @@ namespace BattleBomb.Core.Enemies
             }
 
             float dz = Mathf.Abs(view.TargetPosition.z - view.SelfPosition.z);
-            return dx <= tuning.Attack.ReachX && dz <= tuning.Attack.DepthTolerance;
+            AttackTuning attack = tuning.Attacks[state.Attack];
+            return dx <= attack.ReachX && dz <= attack.DepthTolerance;
         }
 
         private static Vector2 ApproachIntent(in EnemyPerception view, in EnemyTuning tuning, in EnemyState state)
@@ -193,8 +196,9 @@ namespace BattleBomb.Core.Enemies
             }
 
             float dz = view.TargetPosition.z - view.SelfPosition.z;
-            float x = Mathf.Abs(dx) > tuning.Attack.ReachX * ApproachFraction ? Mathf.Sign(dx) : 0f;
-            float z = Mathf.Abs(dz) > tuning.Attack.DepthTolerance * ApproachFraction ? Mathf.Sign(dz) : 0f;
+            AttackTuning attack = tuning.Attacks[state.Attack];
+            float x = Mathf.Abs(dx) > attack.ReachX * ApproachFraction ? Mathf.Sign(dx) : 0f;
+            float z = Mathf.Abs(dz) > attack.DepthTolerance * ApproachFraction ? Mathf.Sign(dz) : 0f;
             return new Vector2(x, z);
         }
 
@@ -247,17 +251,20 @@ namespace BattleBomb.Core.Enemies
         private static EnemyStepResult Free(
             in EnemyState state, Vector2 intent, in EnemyPerception view, in EnemyTuning tuning)
         {
-            EnemyState next = new EnemyState(
-                state.Phase, state.StepsInPhase + 1, 0, state.Seed, state.AgeSteps + 1);
             bool hop = view.HasTarget && HopPulse(state, tuning);
-            return new EnemyStepResult(next, intent, false, false, false, hop);
+            return new EnemyStepResult(Advance(state).State, intent, false, false, false, hop);
         }
 
         private static EnemyStepResult Advance(in EnemyState state) => new EnemyStepResult(
-            new EnemyState(state.Phase, state.StepsInPhase + 1, 0, state.Seed, state.AgeSteps + 1),
+            new EnemyState(state.Phase, state.StepsInPhase + 1, 0, state.Seed, state.AgeSteps + 1, state.Attack),
+            Vector2.zero, false, false, false);
+
+        /// <summary>It is free to come again, with the next of its attacks.</summary>
+        private static EnemyStepResult NextAttack(in EnemyState state, in EnemyTuning tuning) => new EnemyStepResult(
+            new EnemyState(EnemyPhase.Approach, 0, 0, state.Seed, state.AgeSteps + 1, (state.Attack + 1) % tuning.Attacks.Length),
             Vector2.zero, false, false, false);
 
         public static EnemyState Enter(EnemyPhase phase, in EnemyState state) =>
-            new EnemyState(phase, phase == EnemyPhase.Approach ? 0 : 1, 0, state.Seed, state.AgeSteps + 1);
+            new EnemyState(phase, 1, 0, state.Seed, state.AgeSteps + 1, state.Attack);
     }
 }

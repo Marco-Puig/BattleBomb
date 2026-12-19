@@ -9,6 +9,7 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
+using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
@@ -359,6 +360,15 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(60);
             Assert.That((acted, _host.Condition.Health.Current), Is.EqualTo((false, 90f)));
 
+            yield return Until(() => champion.Phase == EnemyPhase.Approach && _host.Condition.GraceSteps == 0, "it never came for them again");
+            Place(_host, champion.Position + new Vector3(-3.5f, 0f, DepthBand.Min - champion.Position.z));
+            Place(_guestBody, champion.Position + new Vector3(-5f, 0f, DepthBand.Max - champion.Position.z));
+            yield return Until(() => champion.TelegraphFraction > 0.7f, "it never wound up");
+            yield return Tap(_hostInput, Vector2.zero, CommandButtons.Jump);
+            yield return Until(() => champion.Phase == EnemyPhase.Recovery, "its blow never came");
+            Assert.That((_host.Condition.Health.Current, _guestBody.Condition.Health.Current, _guestBody.Condition.IsSwallowed, LatestSnapshot().Enemies[0].Brain.Attack),
+                Is.EqualTo((90f, 85f, false, 1)), "After a grab it sweeps every lane, under whoever jumps.");
+
             yield return Grab(champion, _guestBody, _host);
             Assert.That(LatestSnapshot().Players[1].Condition.Inside.By, Is.EqualTo(champion.NetId), "The guest is not told.");
             for (int i = 0; i * swallow.HitWorth < swallow.PressesOut; i++)
@@ -367,7 +377,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return Until(() => !_guestBody.Condition.IsSwallowed, "their partner's hits never let them out");
-            Hurt(_guestBody, 85f);
+            Hurt(_guestBody, 70f);
             yield return Grab(champion, _guestBody, _host);
             Assert.That((_guestBody.Condition.IsDown, champion.Phase == EnemyPhase.Full, _host.Condition.Health.Current), Is.EqualTo((true, false, 90f)));
             typeof(CharacterActor).GetMethod("ApplyRevive", Hidden).Invoke(_guestBody, new object[] { 1f });
@@ -1369,6 +1379,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             _hostInput.Release();
             yield return Until(() => champion.Phase == EnemyPhase.Approach && wanted.Condition.GraceSteps == 0, "it never came for them again");
+            LeaveAlone(champion);
             Place(other, champion.Position + Vector3.left * (other.Condition.IsDown ? 2.6f : 3.8f));
             Place(wanted, champion.Position + Vector3.left * 3f);
             yield return Until(() => champion.Phase == EnemyPhase.Full || champion.Phase == EnemyPhase.Recovery, "its blow never came");

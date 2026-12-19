@@ -80,10 +80,15 @@ namespace BattleBomb.Gameplay.Characters
         public ItemInstance CarriedDrop => _carriedDrop;
         public EnemyPhase Phase => _brain.Phase;
 
+        /// <summary>The attack it is at, or makes next, and how that one looks.</summary>
+        public AttackTuning Attack => _spec.Tuning.Attacks[_brain.Attack];
+        public EnemyAttack AttackLook => _definition.Attacks[_brain.Attack];
+        internal bool IsGrabbing => _definition.Swallows && _brain.Attack == 0;
+
         /// <summary>How far into the telegraph, 0–1 — the tell Presentation ramps on.</summary>
         public float TelegraphFraction => _brain.Phase == EnemyPhase.Telegraph
-            && _spec.Tuning.Attack.StartupSteps > 0
-                ? Mathf.Clamp01((float)_brain.StepsInPhase / _spec.Tuning.Attack.StartupSteps)
+            && Attack.StartupSteps > 0
+                ? Mathf.Clamp01((float)_brain.StepsInPhase / Attack.StartupSteps)
                 : 0f;
 
         /// <summary>How far it has grown toward its next size, alone or with its other half, 0–1.</summary>
@@ -228,7 +233,7 @@ namespace BattleBomb.Gameplay.Characters
 
             if (result.HitWindowOpened && _driver != null)
             {
-                _driver.ResolveEnemyMelee(this, _spec.Tuning.Attack);
+                _driver.ResolveEnemyMelee(this, Attack);
             }
 
             if (result.ProjectileFired && _targetIndex >= 0 && _driver != null)
@@ -319,7 +324,7 @@ namespace BattleBomb.Gameplay.Characters
                 player.LetOut(0);
                 if (!inside.IsFree)
                 {
-                    _driver.Strike(this, _spec.Tuning.Attack, player);
+                    _driver.Strike(this, Attack, player);
                 }
 
                 Vector3 ahead = new Vector3((BodyRadius + SpitOutDistance) * (int)Facing, 0f, 0f);

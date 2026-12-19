@@ -71,9 +71,9 @@ namespace BattleBomb.Tests.EditMode
             EnemySpec scaled = EnemyScaling.Scale(spec, healthMultiplier: 2f, damageMultiplier: 1.5f);
 
             Assert.That(scaled.MaxHealth, Is.EqualTo(60f));
-            Assert.That(scaled.Tuning.Attack.Damage, Is.EqualTo(12f));
-            Assert.That(scaled.Tuning.Attack.ReachX, Is.EqualTo(spec.Tuning.Attack.ReachX), "Reach is not a difficulty dial.");
-            Assert.That(scaled.Tuning.Attack.ReachUp, Is.EqualTo(0.8f), "A blow you can jump stays one on every tier (D17).");
+            Assert.That(scaled.Tuning.Attacks[0].Damage, Is.EqualTo(12f));
+            Assert.That(scaled.Tuning.Attacks[0].ReachX, Is.EqualTo(spec.Tuning.Attacks[0].ReachX), "Reach is not a difficulty dial.");
+            Assert.That(scaled.Tuning.Attacks[0].ReachUp, Is.EqualTo(0.8f), "A blow you can jump stays one on every tier (D17).");
             Assert.That(scaled.XpReward, Is.EqualTo(spec.XpReward));
             Assert.That(scaled.Tuning.Element, Is.EqualTo(new ElementId(3)), "What it rolled is what it stays.");
             Assert.That(scaled.Tuning.HoverDistanceX, Is.EqualTo(3f));
@@ -90,7 +90,7 @@ namespace BattleBomb.Tests.EditMode
                 spec, EliteRules.Default.HealthMultiplier, EliteRules.Default.DamageMultiplier);
 
             Assert.That(elite.MaxHealth, Is.EqualTo(scaled.MaxHealth));
-            Assert.That(elite.Tuning.Attack.Damage, Is.EqualTo(scaled.Tuning.Attack.Damage));
+            Assert.That(elite.Tuning.Attacks[0].Damage, Is.EqualTo(scaled.Tuning.Attacks[0].Damage));
         }
 
         private static EnemySpec Grunt(float maxHealth, float damage)
@@ -101,7 +101,7 @@ namespace BattleBomb.Tests.EditMode
                 launchSpeed: 0f, hitstopSteps: 2, moveSpeedScale: 0f, resolvesOnLanding: false,
                 isRadial: false, stunSteps: 0, reachUp: 0.8f);
             var tuning = new EnemyTuning(
-                EnemyArchetype.Grunt, attack, 45, true, 20, ElementId.None, 8f, 4f, 7f, 3f, 90, 0, true);
+                EnemyArchetype.Grunt, new[] { attack }, 45, true, 20, ElementId.None, 8f, 4f, 7f, 3f, 90, 0, true);
             return new EnemySpec(tuning, MovementTuning.Default, maxHealth, ElementalMultipliers.Neutral, 1, 10, 0.9f);
         }
     }

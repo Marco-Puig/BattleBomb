@@ -24,8 +24,8 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 8, the champion, is in pieces 8a to 8e;** 8a, the swallow, is written. He wears the large slime's drawings at 6 units and only
-grabs. Next, each on the orchestrator's word: 8b his other attacks, 8c his health bar and his end, 8d Stage 3 joins Chapter 1 (the
+**Step 8, the champion, is in pieces 8a to 8e;** 8a, the swallow, and 8b, the sweep, are written. He wears the large slime's drawings
+at 6 units. Next, each on the orchestrator's word: 8c his health bar and his end, 8d Stage 3 joins Chapter 1 (the
 `Trial` chapter and its Dev menu entry go), 8e his own body. The room past the gate is plain, with a grey counter: its look waits for
 Michael. The alien is a stand-in until Michael picks one. Build nothing that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear
 that floats in the big slime is scenery.
@@ -35,6 +35,11 @@ so its `_maxTargets` must cover every player, or one lying down shields the rest
 in every snapshot) and steps their own struggle; the enemy carries them, and lets them out beaten, freed or out of time
 (`EnemyActor.CarryInside`). Nobody who is down is inside. While it is `Full` it stands still, and once it is empty it is staggered.
 The camera stays far enough back for the tallest body in the arena (`CameraFraming.RoomForHeight`); below 4.29 units nothing moves.
+
+**How an enemy with several attacks works:** its definition lists them, each with its own wind-up drawing, and it takes them in turn:
+the next one's turn comes whenever it is free to walk again, whatever ended the last one (`EnemyBrain.NextAttack`). Which it is at is
+part of its state, so a guest knows it too. The first of them is the one that swallows. The champion's second, the sweep, reaches
+every lane in front of him and 0.8 up, so it is jumped. The ground marker ends where the lanes do.
 
 **How the slime takes a thing:** the thing is a performer that appears on its spot and leaves. The slime runs onto it, swells, and
 only once it covers all of it does the thing leave; the yard it stood on stays, as part of the scene. The check on this walks over

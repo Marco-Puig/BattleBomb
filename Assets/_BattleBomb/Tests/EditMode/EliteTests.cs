@@ -14,10 +14,10 @@ namespace BattleBomb.Tests.EditMode
         private static EnemySpec Grunt() => new EnemySpec(
             new EnemyTuning(
                 EnemyArchetype.Grunt,
-                new AttackTuning(
+                new[] { new AttackTuning(
                     startupSteps: 30, activeSteps: 6, recoverySteps: 24, damage: 10f,
                     reachX: 1.4f, depthTolerance: 1f, lungeDistance: 0f, maxTargets: 1,
-                    knockbackSpeed: 4f, launchSpeed: 0f, hitstopSteps: 3, moveSpeedScale: 1f),
+                    knockbackSpeed: 4f, launchSpeed: 0f, hitstopSteps: 3, moveSpeedScale: 1f) },
                 cooldownSteps: 60,
                 interruptible: true,
                 staggerSteps: 15,
@@ -77,11 +77,11 @@ namespace BattleBomb.Tests.EditMode
             EnemySpec elite = EliteSpec.Promote(grunt, EliteRules.Default);
 
             Assert.That(elite.MaxHealth, Is.EqualTo(100f), "40 × 2.5");
-            Assert.That(elite.Tuning.Attack.Damage, Is.EqualTo(13f).Within(1e-4f), "10 × 1.3");
+            Assert.That(elite.Tuning.Attacks[0].Damage, Is.EqualTo(13f).Within(1e-4f), "10 × 1.3");
 
-            Assert.That(elite.Tuning.Attack.StartupSteps, Is.EqualTo(grunt.Tuning.Attack.StartupSteps),
+            Assert.That(elite.Tuning.Attacks[0].StartupSteps, Is.EqualTo(grunt.Tuning.Attacks[0].StartupSteps),
                 "The telegraph is the contract — an elite must stay readable (D22/D28).");
-            Assert.That(elite.Tuning.Attack.ReachX, Is.EqualTo(grunt.Tuning.Attack.ReachX));
+            Assert.That(elite.Tuning.Attacks[0].ReachX, Is.EqualTo(grunt.Tuning.Attacks[0].ReachX));
             Assert.That(elite.Tuning.CooldownSteps, Is.EqualTo(grunt.Tuning.CooldownSteps));
             Assert.That(elite.Tuning.Archetype, Is.EqualTo(grunt.Tuning.Archetype));
             Assert.That(elite.Rank, Is.EqualTo(grunt.Rank), "Rank composes encounters; it is not a stat.");

@@ -45,6 +45,6 @@ namespace BattleBomb.Core.Enemies
         public EnemySpec With(in EnemyTuning tuning, float maxHealth) =>
             new EnemySpec(tuning, Movement, maxHealth, Resistances, Rank, XpReward, BodyRadius);
 
-        public EnemySpec WithElement(ElementId element) => With(Tuning.With(Tuning.Attack, element), MaxHealth);
+        public EnemySpec WithElement(ElementId element) => With(Tuning.With(Tuning.Attacks, element), MaxHealth);
     }
 }

@@ -1,6 +1,7 @@
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
+using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
 using UnityEngine;
 
@@ -81,10 +82,12 @@ namespace BattleBomb.Presentation.Enemies
                 return;
             }
 
-            AttackTuning attack = _enemy.Spec.Tuning.Attack;
+            AttackTuning attack = _enemy.Attack;
             float direction = _enemy.Facing == Facing.Right ? 1f : -1f;
-            _marker.position = _enemy.Position + new Vector3(direction * attack.ReachX * 0.5f, 0.05f, 0f);
-            _marker.localScale = new Vector3(attack.ReachX, 0.04f, attack.DepthTolerance * 2f);
+            float near = DepthBand.Clamp(_enemy.Position.z - attack.DepthTolerance);
+            float far = DepthBand.Clamp(_enemy.Position.z + attack.DepthTolerance);
+            _marker.position = new Vector3(_enemy.Position.x + direction * attack.ReachX * 0.5f, _enemy.Position.y + 0.05f, (near + far) * 0.5f);
+            _marker.localScale = new Vector3(attack.ReachX, 0.04f, far - near);
 
             float heat = _enemy.Phase == EnemyPhase.Active ? 1f : _enemy.TelegraphFraction;
             _block.SetColor(BaseColor, Color.Lerp(EmberColor, HotColor, heat));

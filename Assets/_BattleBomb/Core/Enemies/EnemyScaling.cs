@@ -1,3 +1,4 @@
+using System;
 using BattleBomb.Core.Combat;
 
 namespace BattleBomb.Core.Enemies
@@ -8,9 +9,8 @@ namespace BattleBomb.Core.Enemies
     {
         public static EnemySpec Scale(in EnemySpec spec, float healthMultiplier, float damageMultiplier)
         {
-            AttackTuning attack = spec.Tuning.Attack;
-            attack = attack.WithPower(attack.Damage * damageMultiplier, attack.ReachX);
-            return spec.With(spec.Tuning.With(attack, spec.Tuning.Element), spec.MaxHealth * healthMultiplier);
+            AttackTuning[] attacks = Array.ConvertAll(spec.Tuning.Attacks, a => a.WithPower(a.Damage * damageMultiplier, a.ReachX));
+            return spec.With(spec.Tuning.With(attacks, spec.Tuning.Element), spec.MaxHealth * healthMultiplier);
         }
     }
 }

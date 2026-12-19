@@ -766,7 +766,7 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
 
                 yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
-                Assert.That(DrawnWith(slime).Last().GetTexture("_BaseMap"), Is.EqualTo(slime.Definition.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
+                Assert.That(DrawnWith(slime).Last().GetTexture("_BaseMap"), Is.EqualTo(slime.AttackLook.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
                 Assert.That(card.bounds.size.y > slime.Definition.CardHeight * 1.2f, Is.EqualTo(i == 0), $"{sizes[i]} swells only if its wind-up has no body of its own.");
                 Assert.That(card.transform.lossyScale.x > 0f, Is.EqualTo(slime.Facing == Facing.Right), $"{sizes[i]} faces the wrong way.");
                 if (i == 0)
@@ -803,12 +803,12 @@ namespace BattleBomb.Tests.PlayMode
 
             const int StepsBeforeTheBlow = 16;
             yield return Until(() => enemy.Phase == EnemyPhase.Telegraph
-                && (1f - enemy.TelegraphFraction) * enemy.Spec.Tuning.Attack.StartupSteps <= StepsBeforeTheBlow, "it never wound up");
+                && (1f - enemy.TelegraphFraction) * enemy.Attack.StartupSteps <= StepsBeforeTheBlow, "it never wound up");
             yield return Press(CommandButtons.Jump);
             yield return Until(() => enemy.Phase == EnemyPhase.Recovery, "its blow never came");
 
             var underTheJump = new Vector3(_player.Position.x, enemy.Position.y, _player.Position.z);
-            Assert.That(HitResolver.Resolve(enemy.Position, enemy.Facing, enemy.Spec.Tuning.Attack, new[] { underTheJump }, new List<int>()),
+            Assert.That(HitResolver.Resolve(enemy.Position, enemy.Facing, enemy.Attack, new[] { underTheJump }, new List<int>()),
                 Is.EqualTo(1), "The jumper was never in the blow's way, so this proves nothing.");
             Assert.That(struck, Is.EqualTo(new[] { _partner }), "One blow should miss the player in the air and hit the one on the ground.");
         }

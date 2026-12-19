@@ -1692,7 +1692,7 @@ namespace BattleBomb.Gameplay.Simulation
                 }
 
                 attackerHitstop = Mathf.Max(attackerHitstop, Strike(attacker, attack, victim));
-                if (attacker.Definition.Swallows)
+                if (attacker.IsGrabbing)
                 {
                     attacker.Swallow(victim);
                     break;
@@ -1726,7 +1726,7 @@ namespace BattleBomb.Gameplay.Simulation
         {
             _projectiles.Add(ProjectileState.Fired(
                 shooter.Position, target, shooter.Spec.Tuning.ProjectileSpeed,
-                shooter.Spec.Tuning.Attack.Damage, shooter.Spec.Tuning.Element, ProjectileLifeSteps));
+                shooter.Attack.Damage, shooter.Spec.Tuning.Element, ProjectileLifeSteps));
         }
 
         /// <summary>

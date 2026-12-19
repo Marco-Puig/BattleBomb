@@ -76,7 +76,7 @@ namespace BattleBomb.Presentation.Enemies
 
             EnemyDefinition look = _enemy.Definition;
             bool isHurt = _enemy.IsDepleted || _enemy.Phase == EnemyPhase.Staggered;
-            EnemyPose pose = isHurt ? look.Hurt : _enemy.TelegraphFraction > 0f ? look.Windup : look.Rest;
+            EnemyPose pose = isHurt ? look.Hurt : _enemy.TelegraphFraction > 0f ? _enemy.AttackLook.Windup : look.Rest;
             float windup = isHurt || pose.Back != look.Rest.Back ? 0f : _enemy.TelegraphFraction;
             float tall = look.CardHeight * (1f + _swell * windup);
             float grown = _enemy.SwellFraction;
@@ -88,7 +88,8 @@ namespace BattleBomb.Presentation.Enemies
 
             transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha)
                 + Vector3.back * (Apart * (_enemy.NetId % 8));
-            transform.localScale = new Vector3(_enemy.Facing == Facing.Left ? -tall : tall, tall, tall);
+            float squash = isHurt ? 0f : _enemy.AttackLook.Squash * _enemy.TelegraphFraction;
+            transform.localScale = new Vector3(_enemy.Facing == Facing.Left ? -tall : tall, tall * (1f - squash), tall);
 
             Color color = _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element, overDrawing: true);
             if (!_enemy.IsDepleted && _enemy.Statuses.Count > 0)

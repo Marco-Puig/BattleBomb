@@ -139,10 +139,11 @@ namespace BattleBomb.Core.Net
             w.WriteInt(s.HitstopSteps);
             w.WriteInt(s.Seed);
             w.WriteInt(s.AgeSteps);
+            w.WriteInt(s.Attack);
         }
 
         public static EnemyState ReadBrain(NetReader r) =>
-            new EnemyState((EnemyPhase)r.ReadByte(), r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadInt());
+            new EnemyState((EnemyPhase)r.ReadByte(), r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadInt(), r.ReadInt());
 
         public static void Write(NetWriter w, in StatusInstance s)
         {

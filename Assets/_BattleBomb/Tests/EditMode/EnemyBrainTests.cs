@@ -15,7 +15,7 @@ namespace BattleBomb.Tests.EditMode
 
         private static EnemyTuning Tuning(EnemyArchetype archetype, bool interruptible = true) =>
             new EnemyTuning(
-                archetype, Swing, cooldownSteps: 5, interruptible, staggerSteps: 4,
+                archetype, new[] { Swing }, cooldownSteps: 5, interruptible, staggerSteps: 4,
                 ElementId.None, projectileSpeed: 8f, standoffNearX: 4f, standoffFarX: 7f);
 
         private static EnemyPerception At(Vector3 self, Vector3 target) =>
@@ -191,6 +191,28 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(EnemyBrain.Step(r.State, EnemyPerception.NoTarget(Vector3.zero), champion).State.Phase, Is.EqualTo(EnemyPhase.Staggered));
         }
 
+        /// <summary>The target stands where only the second of its attacks reaches.</summary>
+        [Test]
+        public void Its_attacks_come_in_turn_whether_the_last_one_ran_its_course_or_filled_it()
+        {
+            EnemyTuning champion = Tuning(EnemyArchetype.Brute, interruptible: false)
+                .With(new[] { Swing, Swing.WithPhases(9, 2, 4).WithPower(6f, 4f) }, ElementId.None);
+            EnemyPerception far = At(Vector3.zero, new Vector3(3f, 0f, 0f));
+            EnemyStepResult r = EnemyBrain.Step(EnemyState.Fresh, far, champion);
+            Assert.That((r.AttackStarted, r.MoveIntent), Is.EqualTo((false, Vector2.right)), "It walks up for the first.");
+
+            foreach (EnemyPhase end in new[] { EnemyPhase.Staggered, EnemyPhase.Cooldown })
+            {
+                r = Run(EnemyBrain.Enter(end, EnemyState.Fresh), far, champion, end == EnemyPhase.Staggered ? champion.StaggerSteps : champion.CooldownSteps);
+                Assert.That(EnemyBrain.Step(r.State, far, champion).AttackStarted, Is.True, "The second reaches from here.");
+            }
+
+            r = Run(EnemyBrain.Step(r.State, far, champion).State.WithHitstop(2), far, champion, 2 + 9);
+            Assert.That(r.HitWindowOpened, Is.True, "It winds up as long as the second does, also when it is hit.");
+            r = Run(r.State, far, champion, 2 + 4 + champion.CooldownSteps + 1);
+            Assert.That((r.State.Phase, r.AttackStarted, r.MoveIntent), Is.EqualTo((EnemyPhase.Approach, false, Vector2.right)), "Then the first again.");
+        }
+
         [Test]
         public void The_stagger_runs_its_steps_then_releases()
         {
@@ -261,7 +283,7 @@ namespace BattleBomb.Tests.EditMode
         public void The_brute_ignores_the_token_entirely()
         {
             EnemyTuning brute = new EnemyTuning(
-                EnemyArchetype.Brute, Swing, cooldownSteps: 5, interruptible: false, staggerSteps: 1,
+                EnemyArchetype.Brute, new[] { Swing }, cooldownSteps: 5, interruptible: false, staggerSteps: 1,
                 ElementId.None, 0f, 0f, 0f, hoverDistanceX: 3f, strafePeriodSteps: 90,
                 hopPulseSteps: 0, takesTurns: false);
             EnemyPerception noToken = new EnemyPerception(
@@ -319,7 +341,7 @@ namespace BattleBomb.Tests.EditMode
         public void Hops_pulse_while_free_and_never_mid_attack()
         {
             EnemyTuning hopper = new EnemyTuning(
-                EnemyArchetype.Grunt, Swing, cooldownSteps: 5, interruptible: true, staggerSteps: 4,
+                EnemyArchetype.Grunt, new[] { Swing }, cooldownSteps: 5, interruptible: true, staggerSteps: 4,
                 ElementId.None, 0f, 0f, 0f, hoverDistanceX: 3f, strafePeriodSteps: 90,
                 hopPulseSteps: 4, takesTurns: true);
             EnemyPerception waiting = new EnemyPerception(

@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Step 8b, the champion's second attack | — |
+| Builder | working | Slimes see-through over a knight, then step 8c: the champion's health bar and his end | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
@@ -62,7 +62,8 @@ What is waiting on Michael, in priority order.
    - The champion (in play, BattleBomb > Dev > Fight the champion; plain shapes): does the grab warn you in time to step to
      another lane? Is ten presses the right amount of work, and does wiggling the stick feel as if it helps? Alone, does being
      inside bore you? Do his 2 s of standing still read as the moment to hit him? Does the camera's step back feel right? Do you lose your knight when you
-     fight from behind him?
+     fight from behind him? Can you tell his two wind-ups apart in time, and is the sweep fair to jump? Is a sweep always after a
+     grab too easy to predict?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

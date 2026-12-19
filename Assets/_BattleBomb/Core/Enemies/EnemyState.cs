@@ -51,8 +51,12 @@ namespace BattleBomb.Core.Enemies
         /// <summary>Unfrozen steps lived — the clock strafe flips and hop pulses run on.</summary>
         public readonly int AgeSteps;
 
-        public EnemyState(EnemyPhase phase, int stepsInPhase, int hitstopSteps, int seed = 0, int ageSteps = 0)
+        /// <summary>Which of its attacks it is at, or makes next.</summary>
+        public readonly int Attack;
+
+        public EnemyState(EnemyPhase phase, int stepsInPhase, int hitstopSteps, int seed = 0, int ageSteps = 0, int attack = 0)
         {
+            Attack = attack;
             Phase = phase;
             StepsInPhase = stepsInPhase;
             HitstopSteps = hitstopSteps;
@@ -65,6 +69,6 @@ namespace BattleBomb.Core.Enemies
         public static EnemyState Seeded(int seed) => new EnemyState(EnemyPhase.Approach, 0, 0, seed, 0);
 
         public EnemyState WithHitstop(int steps) =>
-            new EnemyState(Phase, StepsInPhase, Mathf.Max(HitstopSteps, steps), Seed, AgeSteps);
+            new EnemyState(Phase, StepsInPhase, Mathf.Max(HitstopSteps, steps), Seed, AgeSteps, Attack);
     }
 }

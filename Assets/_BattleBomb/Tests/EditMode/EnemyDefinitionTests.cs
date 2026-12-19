@@ -32,8 +32,8 @@ namespace BattleBomb.Tests.EditMode
                 SerializedProperty row = resistances.GetArrayElementAtIndex(0);
                 row.FindPropertyRelative("_element").objectReferenceValue = element;
                 row.FindPropertyRelative("_multiplier").floatValue = 0.5f;
-                serialized.FindProperty("_attack._startupSteps").intValue = 36;
-                serialized.FindProperty("_attack._damage").floatValue = 10f;
+                serialized.FindProperty("_attacks.Array.data[0]._blow._startupSteps").intValue = 36;
+                serialized.FindProperty("_attacks.Array.data[0]._blow._damage").floatValue = 10f;
                 serialized.FindProperty("_cooldownSteps").intValue = 150;
                 serialized.FindProperty("_interruptible").boolValue = true;
                 serialized.FindProperty("_staggerSteps").intValue = 18;
@@ -51,8 +51,8 @@ namespace BattleBomb.Tests.EditMode
                 Assert.That(spec.Tuning.Archetype, Is.EqualTo(EnemyArchetype.Caster));
                 Assert.That(spec.Tuning.Element, Is.EqualTo(element.Id),
                     "D38: the enemy's element is whatever asset it points at.");
-                Assert.That(spec.Tuning.Attack.StartupSteps, Is.EqualTo(36), "The telegraph.");
-                Assert.That(spec.Tuning.Attack.Damage, Is.EqualTo(10f));
+                Assert.That(spec.Tuning.Attacks[0].StartupSteps, Is.EqualTo(36), "The telegraph.");
+                Assert.That(spec.Tuning.Attacks[0].Damage, Is.EqualTo(10f));
                 Assert.That(spec.Tuning.CooldownSteps, Is.EqualTo(150));
                 Assert.That(spec.Tuning.StaggerSteps, Is.EqualTo(18));
                 Assert.That(spec.Tuning.ProjectileSpeed, Is.EqualTo(6f));
@@ -78,12 +78,12 @@ namespace BattleBomb.Tests.EditMode
         public void Every_enemy_is_drawn_and_a_slime_is_neutral_to_every_element([Values("SlimeGrunt", "SlimeRanged", "SlimeBrute", "Caster")] string name)
         {
             var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
-            foreach (EnemyPose pose in new[] { definition.Rest, definition.Windup, definition.Hurt })
+            foreach (EnemyPose pose in new[] { definition.Rest, definition.Attacks[0].Windup, definition.Hurt })
             {
                 Assert.That(pose.Back != null && pose.Front != null && pose.Face != null, Is.True, "A layer of one of its poses has no drawing.");
             }
 
-            Assert.That(new[] { definition.Windup.Face, definition.Hurt.Face }, Has.None.EqualTo(definition.Rest.Face), "Its face is its tell.");
+            Assert.That(new[] { definition.Attacks[0].Windup.Face, definition.Hurt.Face }, Has.None.EqualTo(definition.Rest.Face), "Its face is its tell.");
             EnemySpec spec = definition.ToRuntime();
             for (int element = 1; name != "Caster" && element <= 4; element++)
             {
@@ -113,7 +113,7 @@ namespace BattleBomb.Tests.EditMode
                 EnemySpec spec = definition.ToRuntime();
 
                 Assert.That(spec.MaxHealth, Is.GreaterThan(0f));
-                Assert.That(spec.Tuning.Attack.StartupSteps, Is.GreaterThan(0));
+                Assert.That(spec.Tuning.Attacks[0].StartupSteps, Is.GreaterThan(0));
                 Assert.That(spec.Tuning.CooldownSteps, Is.GreaterThan(0));
                 Assert.That(spec.Tuning.StaggerSteps, Is.GreaterThan(0));
                 Assert.That(spec.Movement.MaxSpeed, Is.GreaterThan(0f));

@@ -4,7 +4,7 @@ namespace BattleBomb.Core.Enemies
 {
     /// <summary>
     /// One enemy's authored behaviour (D22): archetype plus numbers, ScriptableObject in and this
-    /// struct out, like everything else. The attack reuses <see cref="AttackTuning"/> — its
+    /// struct out, like everything else. An attack reuses <see cref="AttackTuning"/> — its
     /// <c>StartupSteps</c> IS the telegraph, authored long. Movement speed lives in the enemy's
     /// <c>MovementTuning</c>, not here: the brain only emits intent.
     /// </summary>
@@ -12,8 +12,8 @@ namespace BattleBomb.Core.Enemies
     {
         public readonly EnemyArchetype Archetype;
 
-        /// <summary>Telegraph (startup), hit window, recovery, reach, damage, knockback — one vocabulary.</summary>
-        public readonly AttackTuning Attack;
+        /// <summary>Taken in turn. Telegraph (startup), hit window, recovery, reach, damage, knockback — one vocabulary.</summary>
+        public readonly AttackTuning[] Attacks;
 
         /// <summary>The beat between attacks — the player's opening.</summary>
         public readonly int CooldownSteps;
@@ -48,12 +48,12 @@ namespace BattleBomb.Core.Enemies
         /// <summary>False for the brute: he never waits for an attack token and never peels off (D28).</summary>
         public readonly bool TakesTurns;
 
-        /// <summary>Its attack swallows whoever it hits, if this is authored. Free of them, it stands still for <see cref="StaggerSteps"/>.</summary>
+        /// <summary>The first of its attacks swallows whoever it hits, if this is authored. Free of them, it stands still for <see cref="StaggerSteps"/>.</summary>
         public readonly SwallowTuning Swallow;
 
         public EnemyTuning(
             EnemyArchetype archetype,
-            AttackTuning attack,
+            AttackTuning[] attacks,
             int cooldownSteps,
             bool interruptible,
             int staggerSteps,
@@ -68,7 +68,7 @@ namespace BattleBomb.Core.Enemies
             SwallowTuning swallow = default)
         {
             Archetype = archetype;
-            Attack = attack;
+            Attacks = attacks;
             CooldownSteps = cooldownSteps;
             Interruptible = interruptible;
             StaggerSteps = staggerSteps;
@@ -83,15 +83,15 @@ namespace BattleBomb.Core.Enemies
             Swallow = swallow;
         }
 
-        private EnemyTuning(in EnemyTuning source, in AttackTuning attack, ElementId element)
+        private EnemyTuning(in EnemyTuning source, AttackTuning[] attacks, ElementId element)
         {
             this = source;
-            Attack = attack;
+            Attacks = attacks;
             Element = element;
         }
 
-        /// <summary>This behaviour with another attack or element; everything else carries over.</summary>
-        public EnemyTuning With(in AttackTuning attack, ElementId element) => new EnemyTuning(this, attack, element);
+        /// <summary>This behaviour with other attacks or another element; everything else carries over.</summary>
+        public EnemyTuning With(AttackTuning[] attacks, ElementId element) => new EnemyTuning(this, attacks, element);
 
         /// <summary>Ranged and Caster fight from the standoff and fire projectiles; the rest are melee.</summary>
         public bool FightsAtRange => Archetype == EnemyArchetype.Ranged || Archetype == EnemyArchetype.Caster;

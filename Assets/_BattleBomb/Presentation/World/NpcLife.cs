@@ -104,9 +104,9 @@ namespace BattleBomb.Presentation.World
             _mood = NpcMood.Calm(NextBlinkGap());
             if (_driver != null && _watchesFight)
             {
-                // Of any element, in the colour an enemy of that element has.
+                // Of any element, in the colour an enemy of that element has, paled so that a dark one's face can be read from afar.
                 var paint = new MaterialPropertyBlock();
-                paint.SetColor(BaseColor, EnemyCard.OverGrey(_driver.ColorOf(_driver.Elements.Ids[Random.Range(0, _driver.Elements.Count)], overDrawing: true)));
+                paint.SetColor(BaseColor, EnemyCard.OverGrey(Color.Lerp(_driver.ColorOf(_driver.Elements.Ids[Random.Range(0, _driver.Elements.Count)], overDrawing: true), Color.white, 0.2f)));
                 _head.SetPropertyBlock(paint);
             }
             else if (_driver != null)

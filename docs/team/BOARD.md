@@ -29,7 +29,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **The Earth slime's colour** (`docs/art/pilot/earth-slime-colours.png`): brown, moss green (recommended) or stone. **Chapter 1's pictures:** which alien steals the crown (`alien-themes.png`); the big slime's and the champion's body (steps 124, 125); the five screens in `design/hud-menus/` marked as proposals; do the knights' heads sit lower (`knights-on-the-rig.png`). What else is his to decide: `docs/HANDOFF-M10.md`. **Inside the slime:** the floating weapons are only scenery for now; should some be real pickups?
+1. **The Earth slime's colour** (`docs/art/pilot/earth-in-the-crowd.png`): brown, dark moss, lighter brown, or olive (recommended: its faces read best, and it is like no other element's). **Chapter 1's pictures:** which alien steals the crown (`alien-themes.png`); the big slime's and the champion's body (steps 124, 125); the five screens in `design/hud-menus/` marked as proposals; do the knights' heads sit lower (`knights-on-the-rig.png`). What else is his to decide: `docs/HANDOFF-M10.md`. **Inside the slime:** the floating weapons are only scenery for now; should some be real pickups?
 2. **One play session,** whenever it suits him; tell the Builder first. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?

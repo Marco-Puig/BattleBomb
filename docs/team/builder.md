@@ -24,12 +24,12 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 7, the pit, is done in both pieces:** 7a the fight, 7b the look. Wait for `COMMITTED`, then for the order for Stage 1 in its
-own art (the village's 13 pieces). The room past the gate is plain, with a grey counter: its look waits for Michael. Build nothing
+**Step 7, the pit, is done and in** (7b is `3c77c52`). Now: Stage 1 in the village's own art, ordered; its Part 0 goes to the
+orchestrator first, and nothing is built before the answer. The room past the gate is plain, with a grey counter: its look waits for Michael. Build nothing
 that is only *Proposed* in `docs/world/CHAPTER_1.md`. The gear that floats in the big slime is scenery.
 
 **How the crowd works:** a spectator is a prefab with `NpcLife` set to `_watchesFight`: one card, no arms, in a random element's
-colour on each machine. It listens to the driver's hits, so a guest's crowd does the same. `PitStand1` and `2` are a stand with 12
+colour on each machine, paled by a fifth so that a brown one's face can be read. It listens to the driver's hits, so a guest's crowd does the same. `PitStand1` and `2` are a stand with 12
 and 13 of them, and six `NpcMarker`s behind the fence bring them in. The wood is drawn unlit, a little darker than its drawing, because the
 light would shade each angle differently. The slime from outside is its drawing cut off before the face, by the material's tiling.
 The road, the hills and the sky run on past the exit, which only a chapter's last stage may do.

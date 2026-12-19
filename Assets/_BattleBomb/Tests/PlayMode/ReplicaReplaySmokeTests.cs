@@ -25,7 +25,8 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     public sealed class ReplicaReplaySmokeTests : SmokeFixture
     {
-        private const int RecordSteps = 600;
+        /// <summary>Shorter than it takes a slime to be left alone, so only the two the case sets walking can merge.</summary>
+        private const int RecordSteps = EnemyBrain.LeftAloneSteps - 10;
         private const float PlayerTolerance = 0.3f;
         private const float EnemyTolerance = 0.5f;
 

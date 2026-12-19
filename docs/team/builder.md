@@ -21,10 +21,10 @@ does not send that code within two seconds is closed on before the session hears
 the lines the dev panel copies for a friend to paste. Until it is greeted, a host closes on anything but a greeting; that is for
 every transport, Steam's too.
 
-**Now Unity's five rewritten settings files,** as a DONE of their own: the files converted, the build's test name not in them,
-every new volume default off or without effect, both test modes green, and one fight compared before and after.
+**The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
+cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Then step 4, stage beats:** the alien on the well shoots slimes bigger, sees the knights, fires once more and runs. A beat is
+**Now step 4, stage beats:** the alien on the well shoots slimes bigger, sees the knights, fires once more and runs. A beat is
 data in the stage asset, run by the simulation and told to the guest in one new kind of event; at most 350 changed lines. The
 orchestrator's brief has the rest: ask for it again if it is gone.
 

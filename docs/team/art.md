@@ -13,7 +13,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-18)
 
-**Now:** cut the batch filed on 2026-12-18 (slimes, village, sword), then write the next sheets, from step 98.
+**Now:** nothing in hand. Steps 98–118 wait for Michael's pictures; the next new step is 119.
 
 ## The rules of this lane
 
@@ -32,7 +32,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Waiting on
 
-- **Michael:** his alien theme (GPT steps 93–97). Not to be pressed (BOARD's queue):
+- **Michael:** the pictures of steps 98–118; which alien steals the crown. Not to be pressed (BOARD's queue):
   the bible review with Fire's colour, the HUD additions, a pet art direction, the sounds.
 - **On hold until the story is finished:** the music (steps 51–57).
 - **Reaching the orchestrator:** send to the name `Battlebomb`. If a send fails, run ListAgents.
@@ -43,7 +43,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
   pictures from `ArtSource/_raw/`. A redone one, or one he saved elsewhere in `ArtSource/`, is filed by hand.
 - `python ArtSource/cut_sheets.py <job prefix>` cuts grid sheets; `ArtSource/rig/hero-template/cut_parts.py
   <skin>` cuts characters; a kit's own `prepare.py` does the rest.
-- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (35
+- **Tests:** `python -m pytest <repo>/ArtSource/_tools -p no:cacheprovider`, run from the scratchpad (36
   green). Delete any `__pycache__`.
 - **ChatGPT's sheets keep lossy alpha:** run `python ArtSource/_tools/imgprep.py snap-alpha <png>` on
   every RGBA sheet before cutting (from Python, `snap_alpha(a, clear=40)` also takes off a
@@ -54,7 +54,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Next steps
 
-1. **Cut the batch of 2026-12-18** as each brief describes (`ArtSource/enemies/`, `ArtSource/environments/village/`),
-   then manifest rows. Re-cut Balon's Sword from step 84's drawing.
-2. **The next sheets,** HANDOFF-M10's order, from step 98 (the alien once picked; measure the pit first).
+1. **When pictures arrive:** `--sort`, review each against the bible and its Judge line, cut as its brief says, then
+   the manifest rows. One DONE per batch.
+2. **Still to write:** the alien's sheets once he picks, and the crown's shot (HANDOFF-M10, step 3).
 3. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

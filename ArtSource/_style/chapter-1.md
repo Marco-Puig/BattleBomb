@@ -632,6 +632,44 @@ Output: a single image, landscape 1536x1024, plain white background, everyone wh
 no labels, no watermark, no border.
 ```
 
+## The small aliens, a step less intense (landscape 1536×1024)
+
+Michael: "the mini aliens should be slightly less intense looking than the big champions, but overall I like the art
+style of all of them."
+
+**Attach, in this order:** (1) `ArtSource/_style/AI/_raw/ch1-aliens-bugs.png`; (2) `ArtSource/_style/AI/_raw/ch1-aliens-tuskers.png`;
+(3) `ArtSource/_style/AI/_raw/ch1-aliens-deep.png`; (4) `ArtSource/_style/AI/_raw/ch1-aliens-skulls.png`;
+(5) `ArtSource/_style/AI/_raw/ch1-aliens-scrap.png`. New chat.
+**Judge:** set each beside its giant. Is the small one plainly the recruit, and still somebody you would fight? Which of
+the five should run off with the crown?
+
+```
+Each of the five attached images shows one species of alien: a knight for scale, two small foot soldiers, and a
+giant. Draw the five small foot soldiers again, one of each species, side by side in one row in the order of the
+images, after the knight, who stands at the far left, unchanged, for scale. Six figures, all facing three-quarters
+to the right, with clear empty space between them, empty-handed, each a little shorter than the knight.
+
+Keep the art style, the colours and what makes each species itself: the black and green shell and mandibles; the olive
+hide, bone plates and tusks; the dark teal skin, torn fins and underbite; the bones worn outside and the broken
+horn; the pale green skin with its bolted-on metal.
+
+One thing changes. The giants are the terrifying ones. These are the ordinary recruits of the same army, so each is a
+step less intense than in its attached image:
+- about half as many spikes, plates, scars and teeth, each one bigger and simpler;
+- chunkier, cleaner shapes, with a bigger head on a smaller body, close to the knight's own proportions;
+- shorter claws, and less muscle;
+- a wary, suspicious face with the mouth shut or nearly shut, never a roar or a snarl.
+Only a step: they are still tough, worn and rugged, and still look like trouble. Never cute: no big round eyes, no
+smile, no soft baby shapes. No clothes, space suit, helmet, belt or boots.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's. Flat colours, each with exactly
+one hard-edged shadow tone, light from directly above. Shapes simple enough to read when a figure is as small as a
+thumb. No gradients, no texture, no glow, no ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
 ## What Michael picked, and said (2026-12-18)
 
 - **The champion is the left one, the gorilla.** **Slimes only get bigger,** the top row, with no muscles.
@@ -639,7 +677,8 @@ no labels, no watermark, no border.
 - He was never asked for the slime's look: every later picture uses the round blob (top left), so that is the one.
 - **The knights are settled,** as take A draws them: "they don't need a redesign", and they are never shown without
   their helmets. So their four helmets stay alike, and colour, cape, fur and scarf tell them apart.
-- **The aliens are the one look still open,** above.
+- **The aliens:** he likes "the art style of all of them", with the small ones a step less intense than the giants.
+  Which of the five steals the crown is still open.
 - **Slimes are "very slightly transparent".** Draw them solid; the game sets how see-through they are.
 - **Most slimes show no item,** and one may still drop by chance. Sometimes a slime has an item visibly inside it,
   and then that drop is guaranteed.

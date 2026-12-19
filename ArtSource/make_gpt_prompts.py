@@ -3,6 +3,7 @@
 #   python ArtSource/make_gpt_prompts.py          rebuild, ticking steps whose result exists
 #   python ArtSource/make_gpt_prompts.py --sort   first move results from the inbox to their folders
 import datetime
+import glob
 import os
 import re
 import shutil
@@ -16,17 +17,37 @@ ATTACH = 'ArtSource/_attach'
 
 # (title, note, number of the first step, steps). A finished phase leaves this list; its prompts stay in
 # the briefs, and step numbers are never reused.
+# In a brief that several assets share, {slot} stands for the folder of the one being made.
 STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
+SLIMES, CHAMPION, HEROES = 'enemies/brief.md', 'bosses/champion/brief.md', 'heroes/brief.md'
+INSIDE, PIT = 'environments/big-slime-inside', 'environments/pit'
 PHASES = [
-    ('The aliens: five themes to pick from', 'A new chat for each one, or they all get the same face. Then pick one, '
-     'or mix two.', 93, [
-        (STYLE, 'Aliens, ' + theme, RAW.format('_style', 'ch1-aliens-%s.png' % name))
-        for theme, name in (('the swarm', 'bugs'), ('the tuskers', 'tuskers'), ('the deep ones', 'deep'),
-                            ('the skulls', 'skulls'), ('the scrapped', 'scrap'))
+    ('Two pictures to set right', 'Nothing to wait for.', 117, [
+        (STYLE, 'The small aliens', RAW.format('_style', 'ch1-aliens-small.png')),
+        (WEAPONS, 'The three swords', RAW.format('weapons', 'swords-onyx-crystal-red-2.png')),
     ]),
-    ('Your own swords, redrawn', 'Nothing to wait for.', 79, [
-        (WEAPONS, "The gear you can't have", RAW.format('weapons', 'godly-gear.png')),
+    ('Real game art: the big slime', 'One chat, and nothing to wait for.', 98, [
+        (SLIMES, "The big slime's " + piece, RAW.format('props/big-slime', 'big-slime-%s.png' % piece))
+        for piece in ('body', 'faces')
     ]),
+    ('Real game art: inside the big slime', 'One chat, in this order.', 100, [
+        (INSIDE + '/brief.md', 'Inside, ' + piece, RAW.format(INSIDE, 'inside-%s.png' % name))
+        for piece, name in (('the empty room', 'room'), ('the tunnel clenched', 'clenched'), ('the loose pieces', 'pieces'))
+    ]),
+    ('Real game art: the pit', 'One chat, and nothing to wait for.', 103, [
+        (PIT + '/brief.md', "The pit's " + piece, RAW.format(PIT, 'pit-%s.png' % piece.split(',')[0]))
+        for piece in ('fence, gate and stands', 'crowd')
+    ]),
+    ('Real game art: the champion', 'One chat, the body first.', 105, [
+        (CHAMPION, "The champion's " + piece, RAW.format('bosses/champion', 'champion-%s.png' % piece))
+        for piece in ('body', 'arms', 'faces', 'goo')
+    ]),
+] + [
+    ('Real game art: %s, in parts' % knight.capitalize(), 'A new chat for this knight, sheet A first.', first, [
+        (HEROES, 'Sheet ' + sheet, RAW.format('heroes/' + knight, '%s-%s.png' % (knight, sheet.lower()))) for sheet in 'AB'
+    ])
+    for knight, first in (('ash', 109), ('quake', 111), ('frost', 113), ('gust', 115))
+] + [
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). '
      'Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', 51, [
         (MUSIC, 'Title theme', 'ArtSource/audio/music/title-theme/AI/_raw/'),
@@ -121,11 +142,17 @@ def prompt_of(body):
 
 if '--sort' in sys.argv:
     sort_inbox()
+for copies in glob.glob(os.path.join(REPO, ATTACH, '*')):
+    for copy in glob.glob(os.path.join(copies, '[0-9]* *.png')):
+        os.remove(copy)
+    if not os.listdir(copies):
+        os.rmdir(copies)
 
 steps = []
 for title, note, first, entries in PHASES:
     for number, (brief, heading, save_as) in enumerate(entries, first):
         full_heading, body = section(open(os.path.join(ROOT, brief), encoding='utf-8').read(), heading)
+        body = body.replace('{slot}', save_as.split('/')[-4])
         steps.append((number, title, note, brief, full_heading, body, save_as, is_done(save_as)))
 
 left = [st for st in steps if not st[7]]

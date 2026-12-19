@@ -1,4 +1,4 @@
-# Brief: Chapter 1's slimes (`enemy/slime-grunt`, `-ranged`, `-brute`)
+# Brief: Chapter 1's slimes (`enemy/slime-grunt`, `-ranged`, `-brute`; `prop/big-slime`)
 
 **What:** the slimes the game draws, from the looks in `ArtSource/_style/chapter-1.md`. What each has to do is
 in `docs/world/ENEMY_ART_BRIEF.md`. They only get bigger, with no muscles, and show their element by colour
@@ -157,5 +157,82 @@ Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-bl
 drips, no motion marks, no ground shadow.
 
 Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## For step 5: the big slime (`prop/big-slime`)
+
+It takes things all through Stage 1, then blocks the road. It is the same creature, with no arms and no brow, in the
+same greys: its purple is still *Proposed*, and grey keeps that open.
+- **Solid,** so it is one body with no front layer. Nothing it takes is ever seen inside it.
+- **One body, as large as the sheet allows,** because it grows to about 7 u tall and 10 u wide, with its faces on their own
+  sheet. Gulping and straining are squash and stretch, plus a face.
+- **Its line must not grow with it.** It is drawn for the biggest size, 6 px for 0.05 u. The cut thickens it for the
+  smaller ones.
+- Files: `props/big-slime/AI/big-slime-body__ai_v1.png`, and `-face-rest`, `-eyeing`, `-gulp`, `-full`, `-strain`, `-relief`.
+
+## The big slime's body (landscape 1536×1024)
+
+**Attach:** the small slime's sheet, `ArtSource/enemies/AI/_raw/slime-grunt.png`. New chat; keep it for its faces.
+**Judge:** would a knight rather not walk into that?
+
+```
+One single drawing of one creature, for a 2D side-scrolling game: the slime in the attached image,
+grown as big as a barn. It is the same creature, with the same smooth dome, the same flat base, the
+same round nub of a tail at its back on the left, the same three greys and the same clean finish. But
+now it is enormously fat and heavy: its lower half sags and spreads out into two thick, soft rolls,
+wider than the dome above them, as if it has eaten far too much and means to eat more. It faces
+three-quarters to the right.
+
+Draw only the body: no eyes, no mouth, no face at all, no arms, no brow, no muscles. The upper right
+part of the dome, where a face will go, is left completely plain. It is solid, not see-through, with
+nothing inside it and nothing stuck to it.
+
+It fills the picture: about 1300 pixels wide and 850 pixels tall.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along the underside of the dome and of each roll, meeting it in
+clean, hard edges, and one pure white highlight near the top.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+6 pixels thick around the whole body, and the edges of the rolls inside it drawn with the same line,
+tapering to a point. Light from directly above. No gradients, no texture, no glow, no motion marks, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+## The big slime's faces (landscape 1536×1024)
+
+**Attach:** nothing. Same chat as its body.
+**Judge:** is it annoying in a way that makes you laugh? It is a thief, not a monster.
+
+```
+Now six faces for that same slime, on their own: only eyes and mouths, floating on a transparent
+background with no body, no head and no outline of a head around them. A 3x2 grid with clear empty
+space between the faces. Every face looks three-quarters to the right, and all six are at the same
+scale, the size they would be on the body you just drew, each about 400 pixels wide.
+
+(1) top left, at rest: the two tall black oval eyes of the small slime, and a small, smug, closed smile;
+(2) top middle, it has spotted something it wants: eyes twice as big, round and white, their black
+pupils slid all the way to the right, over a wide, greedy, crooked grin;
+(3) top right, gulping: the eyes squeezed shut into two happy upward curves above an enormous open
+mouth, wider and taller than everything else on the face: one plain black opening, with no teeth and
+no tongue;
+(4) bottom left, full: the eyes closed in two contented downward curves, and the lips pressed shut in
+a fat, satisfied smile;
+(5) bottom middle, straining with all its might: the eyes squeezed into a > and a <, short thick
+eyebrows pressed down on them, and a tight, wobbling mouth of clenched teeth;
+(6) bottom right, pure relief: the eyes half closed and dreamy, and a small round open mouth.
+It is greedy and pleased with itself, silly, and never scary.
+
+Colours: only warm near-black (#1A1917) and pure white. Every white part has an even black line around
+it, about 8 pixels thick. No grey, no pink, no tongue, no blush, no sweat drops, no motion marks.
+Style: clean 2D vector cartoon art, flat, no gradients, no texture, no glow.
+
+Output: a single image, landscape 1536x1024, transparent background, every face whole with a clear
 margin, nothing cropped, no text, no labels, no watermark, no border.
 ```

@@ -5,22 +5,58 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**8 left to make. Next: step 79, The gear you can't have (landscape 1536×1024).**
+**27 left to make. Next: step 118, The three swords: each its own length (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
-**The aliens: five themes to pick from**
+**Two pictures to set right**
 
-- ✓ 93. Aliens, the swarm (landscape 1536×1024)
-- ✓ 94. Aliens, the tuskers (landscape 1536×1024)
-- ✓ 95. Aliens, the deep ones (landscape 1536×1024)
-- ✓ 96. Aliens, the skulls (landscape 1536×1024)
-- ✓ 97. Aliens, the scrapped (landscape 1536×1024)
+- ✓ 117. The small aliens, a step less intense (landscape 1536×1024)
+-   118. The three swords: each its own length (landscape 1536×1024)
 
-**Your own swords, redrawn**
+**Real game art: the big slime**
 
--   79. The gear you can't have (landscape 1536×1024)
+-   98. The big slime's body (landscape 1536×1024)
+-   99. The big slime's faces (landscape 1536×1024)
+
+**Real game art: inside the big slime**
+
+-   100. Inside, the empty room (landscape 1536×1024)
+-   101. Inside, the tunnel clenched (landscape 1536×1024)
+-   102. Inside, the loose pieces (landscape 1536×1024)
+
+**Real game art: the pit**
+
+-   103. The pit's fence, gate and stands (landscape 1536×1024)
+-   104. The pit's crowd (landscape 1536×1024)
+
+**Real game art: the champion**
+
+-   105. The champion's body (landscape 1536×1024)
+-   106. The champion's arms (landscape 1536×1024)
+-   107. The champion's faces (landscape 1536×1024)
+-   108. The champion's goo (landscape 1536×1024)
+
+**Real game art: Ash, in parts**
+
+-   109. Sheet A: the parts (portrait 1024×1536)
+-   110. Sheet B: heads and hands (portrait 1024×1536)
+
+**Real game art: Quake, in parts**
+
+-   111. Sheet A: the parts (portrait 1024×1536)
+-   112. Sheet B: heads and hands (portrait 1024×1536)
+
+**Real game art: Frost, in parts**
+
+-   113. Sheet A: the parts (portrait 1024×1536)
+-   114. Sheet B: heads and hands (portrait 1024×1536)
+
+**Real game art: Gust, in parts**
+
+-   115. Sheet A: the parts (portrait 1024×1536)
+-   116. Sheet B: heads and hands (portrait 1024×1536)
 
 **Temporary music (on hold until the story is finished)**
 
@@ -45,38 +81,744 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## Your own swords, redrawn
+## Two pictures to set right
 
 *Nothing to wait for.*
 
-### 79. The gear you can't have (landscape 1536×1024)
+### 118. The three swords: each its own length (landscape 1536×1024)
 
-- **Attach:** everything in the folder `ArtSource/_attach/79/`, in number order. It holds (1) to (3) your originals, `Assets/_BattleBomb/Art/UI/Items/Weapons/Onyx_Ghoul.png`, `Assets/_BattleBomb/Art/UI/Items/Weapons/crystal_sword.png` and `Assets/_BattleBomb/Art/UI/Items/Weapons/red_sword.png`; (4) your new Balon's Sword, `ArtSource/weapons/AI/_raw/balons-sword-2.png`. New chat.
-- **Judge:** shrink the picture until each sword is as tall as your thumbnail, and set it beside the ordinary sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Would you drop everything and run for each one? Are they still your swords?
-- **Save as:** `godly-gear.png` in `ArtSource/_raw/`
+- **Attach:** everything in the folder `ArtSource/_attach/118/`, in number order. It holds `ArtSource/weapons/AI/_raw/swords-onyx-crystal-red.png`. In the swords' chat, or a new one.
+- **Judge:** as black shapes, are they three different weapons, or one weapon three times?
+- **Save as:** `swords-onyx-crystal-red-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/weapons/brief.md`
 
 ```
-Redraw the first three attached swords as new game art, in exactly the style of the fourth attached
-image, side by side in one row, each standing straight up with its point at the top, the same length,
-with clear empty space between them. From left to right:
-1. the long purple and navy sword with the pale blue core, the stepped blade, the horned guard and the
-   gold details;
-2. the jagged teal crystal sword with the spiky crystal guard;
-3. the crimson sword with the pinched neck above a curved gold guard and a red-and-gold banded grip.
-Keep each design: every part and every colour, so that each is plainly the same sword. Two things
-change. First, the wobbly marker line becomes a smooth, confident one. Second, the proportions are pushed
-until each looks like the best weapon in the whole game: a broader, heavier blade, a bigger and bolder
-guard, and its most special parts made larger. A beginner who sees one small, lying in the road for a
-moment, must know at once that it is far better than anything they own. That comes from shape and colour
-alone: no glow, no sparkles.
+Keep the three swords in the attached image exactly as they are: the same designs, every part, every colour, the
+same thick outlines and shading. Change only their lengths and proportions, so that no two are alike:
+1. left, the purple and navy sword: the giant of the three, a two-handed greatsword, about 940 pixels tall. A very
+   long, slimmer blade, and a long handle with room for two hands;
+2. middle, the teal crystal sword: a normal long sword, about 740 pixels tall, its blade a little slimmer than now;
+3. right, the crimson sword: the short one, about 540 pixels tall. Stout and broad, with a much shorter blade, its
+   gold guard nearly as wide as the blade is long.
+Don't make a sword shorter by shrinking all of it. Redraw its blade and its handle, and keep the guards, the gold
+parts and the thickness of the outline the same size on all three.
 
-Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that
-inside; flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small
-highlight. No gradients, no texture, no ground shadow, no writing.
+They stand straight up in one row, points at the top, the ends of their handles on the same level line, with clear
+empty space between them.
 
-Output: a single image, landscape 1536x1024, transparent background, all three whole with a clear
-margin, nothing cropped, no text, no watermark, no border.
+Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that inside;
+flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small highlight. No glow, no
+gradients, no texture, no ground shadow, no writing.
+
+Output: a single image, landscape 1536x1024, transparent background, all three whole with a clear margin, nothing
+cropped, no text, no watermark, no border.
+```
+
+---
+
+## Real game art: the big slime
+
+*One chat, and nothing to wait for.*
+
+### 98. The big slime's body (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/98/`, in number order. It holds the small slime's sheet, `ArtSource/enemies/AI/_raw/slime-grunt.png`. New chat; keep it for its faces.
+- **Judge:** would a knight rather not walk into that?
+- **Save as:** `big-slime-body.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/enemies/brief.md`
+
+```
+One single drawing of one creature, for a 2D side-scrolling game: the slime in the attached image,
+grown as big as a barn. It is the same creature, with the same smooth dome, the same flat base, the
+same round nub of a tail at its back on the left, the same three greys and the same clean finish. But
+now it is enormously fat and heavy: its lower half sags and spreads out into two thick, soft rolls,
+wider than the dome above them, as if it has eaten far too much and means to eat more. It faces
+three-quarters to the right.
+
+Draw only the body: no eyes, no mouth, no face at all, no arms, no brow, no muscles. The upper right
+part of the dome, where a face will go, is left completely plain. It is solid, not see-through, with
+nothing inside it and nothing stuck to it.
+
+It fills the picture: about 1300 pixels wide and 850 pixels tall.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along the underside of the dome and of each roll, meeting it in
+clean, hard edges, and one pure white highlight near the top.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+6 pixels thick around the whole body, and the edges of the rolls inside it drawn with the same line,
+tapering to a point. Light from directly above. No gradients, no texture, no glow, no motion marks, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 99. The big slime's faces (landscape 1536×1024)
+
+- **Attach:** nothing. Same chat as its body.
+- **Judge:** is it annoying in a way that makes you laugh? It is a thief, not a monster.
+- **Save as:** `big-slime-faces.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/enemies/brief.md`
+
+```
+Now six faces for that same slime, on their own: only eyes and mouths, floating on a transparent
+background with no body, no head and no outline of a head around them. A 3x2 grid with clear empty
+space between the faces. Every face looks three-quarters to the right, and all six are at the same
+scale, the size they would be on the body you just drew, each about 400 pixels wide.
+
+(1) top left, at rest: the two tall black oval eyes of the small slime, and a small, smug, closed smile;
+(2) top middle, it has spotted something it wants: eyes twice as big, round and white, their black
+pupils slid all the way to the right, over a wide, greedy, crooked grin;
+(3) top right, gulping: the eyes squeezed shut into two happy upward curves above an enormous open
+mouth, wider and taller than everything else on the face: one plain black opening, with no teeth and
+no tongue;
+(4) bottom left, full: the eyes closed in two contented downward curves, and the lips pressed shut in
+a fat, satisfied smile;
+(5) bottom middle, straining with all its might: the eyes squeezed into a > and a <, short thick
+eyebrows pressed down on them, and a tight, wobbling mouth of clenched teeth;
+(6) bottom right, pure relief: the eyes half closed and dreamy, and a small round open mouth.
+It is greedy and pleased with itself, silly, and never scary.
+
+Colours: only warm near-black (#1A1917) and pure white. Every white part has an even black line around
+it, about 8 pixels thick. No grey, no pink, no tongue, no blush, no sweat drops, no motion marks.
+Style: clean 2D vector cartoon art, flat, no gradients, no texture, no glow.
+
+Output: a single image, landscape 1536x1024, transparent background, every face whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: inside the big slime
+
+*One chat, in this order.*
+
+### 100. Inside, the empty room (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/100/`, in number order. It holds the look, `ArtSource/_style/AI/_raw/ch1-inside-slime.png`. New chat; every sheet of the room stays in it.
+- **Judge:** is it calm? It is the one quiet place in the chapter.
+- **Save as:** `inside-room.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/big-slime-inside/brief.md`
+
+```
+Keep this picture exactly as it is: the same size, the same purple room, the same soft wavy walls, the
+same two big highlights at the top, the same pale floor and the same round tunnel at the right. Only
+empty it: remove both knights, the chest, the sword, the stall, the shield, the boots, the potion, the
+bucket and every bubble. Where they were there is only the smooth, pale purple of the room, with no
+marks, shadows or outlines left behind.
+
+The pale middle of the room is one calm, even colour with at most one very soft, slightly lighter
+shape in it, so that small characters stand out against it anywhere. No objects, no characters, no
+black outlines, no text, no watermark, no border.
+
+Output: a single image, landscape 1536x1024, painted right up to all four edges.
+```
+
+### 101. Inside, the tunnel clenched (landscape 1536×1024)
+
+- **Attach:** nothing. Same chat, straight after the empty room.
+- **Judge:** flip between the two pictures. Does only the tunnel move?
+- **Save as:** `inside-clenched.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/big-slime-inside/brief.md`
+
+```
+Keep the empty room exactly as you just drew it, every wall, colour and highlight in the same place.
+Change only the round tunnel at the right: it has clenched tightly shut. The ring closes to a small,
+puckered knot of thick, soft folds, like the neck of a balloon pinched between two fingers, and the
+wall around it bulges inward a little with the effort. The same purples, the same clean, smooth,
+painted finish. Funny, not disgusting: no slime strings, no drips, no veins, nothing wet.
+
+Output: a single image, landscape 1536x1024, painted right up to all four edges, no text, no
+watermark, no border.
+```
+
+### 102. Inside, the loose pieces (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/102/`, in number order. It holds the look again, `ArtSource/_style/AI/_raw/ch1-inside-slime.png`. Same chat.
+- **Judge:** put the stall beside a knight. Do they look drawn by the same hand?
+- **Save as:** `inside-pieces.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/big-slime-inside/brief.md`
+
+```
+Four separate pieces for the same room, in a 2x2 grid with clear empty space around each:
+(1) top left: the market stall from the attached image, with its red and cream striped awning, its two
+gold balls, and the bottles and the jug on its counter, but standing perfectly upright, seen
+straight-on from the front, about 420 pixels tall. Nobody is in it;
+(2) top right: one large bubble, as in the attached image: a pale, see-through lilac ball with a
+slightly lighter rim and one small white highlight;
+(3) bottom left: a low, wide mound of the room's darkest purple jelly, about 600 pixels wide, with a
+smooth wavy top and a flat bottom edge, one softer, lighter band along its top, and nothing in it;
+(4) bottom right: a small group of three bubbles of different sizes, close together, not touching,
+drawn like the large one.
+
+Only the stall has an outline: bold, smooth and even, in warm near-black (#1A1917), about 10 pixels
+thick around the whole stall and half that inside, with flat, saturated colours, each with exactly one
+hard-edged darker shadow tone. The other three have no outline at all. Light comes from directly
+above. No gradients on the stall, no texture, no wood grain, no glow, no ground shadow, no emblems and
+no writing anywhere.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: the pit
+
+*One chat, and nothing to wait for.*
+
+### 103. The pit's fence, gate and stands (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/103/`, in number order. It holds the look, `ArtSource/_style/AI/_raw/ch1-pit.png`. New chat; keep it for the crowd.
+- **Judge:** does it look built by somebody with no hands?
+- **Save as:** `pit-fence.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/pit/brief.md`
+
+```
+Six separate pieces of the arena in the attached image, taken out of the scene, in a 3x2 grid with
+clear empty space around each. Keep the design of the attached image: crooked sticks and rough logs,
+tied together with thick pale rope, put up badly by somebody very proud of it.
+(1) top left: one length of the stick fence, seen straight-on, about nine sticks wide, its rails
+ending level at both ends so that copies can stand side by side;
+(2) top middle: the gateway on its own: the two thick leaning posts, the crooked bar and the rope
+bindings, with nothing at all between the posts;
+(3) top right: the stick gate that hangs in that gateway, on its own, seen straight-on and closed;
+(4) bottom left: the same gate lying flat on the ground after something very heavy has fallen on it,
+seen from slightly above: squashed flat, its sticks splayed out and a few of them snapped, the rope
+come loose;
+(5) bottom middle: one length of the wooden stand, seen straight-on: three long, rough benches, one
+above the other like steps, on log legs, completely empty;
+(6) bottom right: one small, plain, triangular red flag on a thin crooked stick.
+All but the fourth stand upright on a straight, level base. No slimes, no people, no grass, no ground,
+and no shadow underneath anything.
+
+Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
+exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
+clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
+Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
+realistic wood grain. No black outlines.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 104. The pit's crowd (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/104/`, in number order. It holds (1) the look, `ArtSource/_style/AI/_raw/ch1-pit.png`; (2) the small slime's sheet, `ArtSource/enemies/AI/_raw/slime-grunt.png`. Same chat.
+- **Judge:** can you tell the top row from the bottom row from across the room?
+- **Save as:** `pit-crowd.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/pit/brief.md`
+
+```
+Six separate spectators for the stands of that arena, in a 3x2 grid with clear empty space around each.
+They are the slimes in the second attached image, drawn the way the crowd is drawn in the first one: a
+simple, soft, round dome with a flat base and a round nub of a tail on the left, with no black outline.
+The left column is a small slime, the middle column a medium one with two fat cheeks, and the right
+column a large, wide one. All six are at the same scale, the large one about 400 pixels wide.
+
+The top row is cheering: stretched up tall with joy, the eyes squeezed into two happy upward curves,
+the mouth wide open in a big laugh.
+The bottom row is booing: squashed down and leaning forward to the right, the eyebrows slanted down
+over two dots for eyes, the mouth a big round, downturned "boo". Grumpy and funny, never scary.
+
+Colours: greys only, because the game adds the colour. Each body is one flat light grey (#C4C4C4)
+with exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and one
+small white highlight near the top. Eyes, eyebrows and mouths are a soft dark grey (#4A4A4A), never
+black.
+Style: clean, flat, simple cartoon shapes with no outline around them, no gradients, no texture, no
+glow, no arms, no flags, no motion marks, no sweat drops and no shadow on the ground.
+
+Output: a single image, landscape 1536x1024, transparent background, every slime whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: the champion
+
+*One chat, the body first.*
+
+### 105. The champion's body (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/105/`, in number order. It holds (1) your pick, `ArtSource/_style/AI/_raw/ch1-champion.png`; (2) the large slime's sheet, `ArtSource/enemies/AI/_raw/slime-brute.png`. New chat; keep it for every sheet of the champion.
+- **Judge:** could you fit a whole knight in that belly?
+- **Save as:** `champion-body.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/bosses/champion/brief.md`
+
+```
+One single drawing, for a puppet in a 2D side-scrolling game: only the body of the creature on the left
+of the first attached image, the great heavy one sitting between its arms. Leave out its arms and
+hands, its eyes, eyebrows and mouth, the sword, and everything else in that picture.
+
+What is left is one huge, heavy, rounded lump, a little taller than it is wide: a thick domed head that
+runs straight into massive sloping shoulders with no neck, and below them a great round belly. The base
+is rounded, with one flatter stretch to sit on. Where the arms were there is only smooth, complete
+body: no stumps, no holes and no cut edges. The front of the head is completely plain, ready for a
+face. It is turned three-quarters to the right.
+
+It fills the picture: about 900 pixels tall.
+
+Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
+exactly one darker grey (#8A8A8A) along its underside and under the shoulders, meeting it in clean,
+hard edges, and two pure white highlights, on the head and on the near shoulder. The middle of the
+belly is one large, round, paler patch (#DEDEDE) with nothing in it. No light rim around the edge.
+Match the greys and the finish of the second attached image.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+9 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
+motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, the body whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 106. The champion's arms (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/106/`, in number order. It holds your pick again, `ArtSource/_style/AI/_raw/ch1-champion.png`. Same chat.
+- **Judge:** could it walk on those?
+- **Save as:** `champion-arms.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/bosses/champion/brief.md`
+
+```
+Now the arm of that creature, taken apart like a paper puppet: four separate pieces in a 2x2 grid with
+clear empty space around each, at exactly the same scale as the body you just drew, so that they fit
+it. They are the gigantic arms of the creature on the left of the attached image, strong enough to
+carry its whole weight.
+
+(1) top left: the upper arm, hanging straight down, from the shoulder to the elbow: one great bulging
+muscle, about 400 pixels long and 290 wide;
+(2) top right: the forearm, hanging straight down, from the elbow to the wrist: just as long, a little
+slimmer at the wrist;
+(3) bottom left: its fist, planted on the ground on its knuckles, as in the attached image: four fat
+fingers in front, a flat bottom, about 350 pixels wide;
+(4) bottom right: the same hand open and reaching out to the right to grab somebody, four fat fingers
+and a thumb spread wide, about 420 pixels wide.
+
+Draw each piece whole: both ends of each arm piece, and the wrist end of each hand, finish in a full
+round cap, like a ball joint, so that they can overlap and turn.
+
+Colours: greys only, exactly the body's: light grey (#C4C4C4), one darker grey (#8A8A8A) along the
+underside and between the fingers, and one white highlight on the upper arm. No light rim around the
+edges.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+9 pixels thick around every piece. Light from directly above. No gradients, no texture, no glow, no
+motion marks, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 107. The champion's faces (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/107/`, in number order. It holds your pick again, `ArtSource/_style/AI/_raw/ch1-champion.png`. Same chat.
+- **Judge:** is it having the best day of its life? And do the second and third plainly warn you?
+- **Save as:** `champion-faces.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/bosses/champion/brief.md`
+
+```
+Now six faces for that same creature, on their own: only eyes, eyebrows and mouths, floating on a
+transparent background with no head and no outline of a head around them. A 3x2 grid with clear empty
+space between the faces. Every face looks three-quarters to the right, and all six are at the same
+scale, the size they would be on the body you drew, each about 400 pixels wide.
+
+(1) top left, at rest: the face of the creature on the left of the attached image: two tall black oval
+eyes under one heavy, cocky eyebrow line, and a huge, wide, confident grin;
+(2) top middle, about to hit somebody: the eyes round and white with small black pupils glaring to the
+right, the eyebrows slammed down, and a wide mouth of big, blunt, clenched teeth;
+(3) top right, about to swallow somebody: the eyes wide and delighted, above an enormous open mouth,
+wider and taller than everything else on the face: one plain black opening, with no teeth and no
+tongue;
+(4) bottom left, with its mouth full: the eyes closed in two happy curves, the cheeks puffed out, shown
+by one short curved line at each side, and the lips pressed shut in a very pleased smile;
+(5) bottom middle, hurt: the eyes squeezed into a > and a <, and a small, wavy open mouth;
+(6) bottom right, dizzy: each eye a loose black spiral, one bigger than the other, and a crooked,
+wobbling line of a mouth.
+It is a show-off who loves a fight: funny and likeable, never frightening.
+
+Colours: only warm near-black (#1A1917) and pure white. Every white part has an even black line around
+it, about 9 pixels thick. No grey, no pink, no purple, no tongue, no sweat drops, no motion marks, no
+stars.
+Style: clean 2D vector cartoon art, flat, no gradients, no texture, no glow.
+
+Output: a single image, landscape 1536x1024, transparent background, every face whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+### 108. The champion's goo (landscape 1536×1024)
+
+- **Attach:** nothing. Same chat.
+- **Judge:** is it a happy, harmless mess? Somebody is going to slip on it.
+- **Save as:** `champion-goo.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/bosses/champion/brief.md`
+
+```
+Now what is left when that creature is beaten: it collapses into a puddle of goo. Six separate pieces
+in a 3x2 grid with clear empty space around each:
+(1) top left: the puddle, lying on the ground and seen from slightly above: one wide, flat, rounded
+pool, about 460 pixels wide and 170 tall, with a few smooth lobes around its edge;
+(2) top middle: the creature half melted: a low, sagging, lopsided heap with no arms, sinking into its
+own puddle, with two sleepy closed eyes and a small, dazed smile;
+(3) top right: one round splat on the ground, seen from slightly above, with three small drops around it;
+(4) bottom left: a second, smaller splat with a different shape;
+(5) bottom middle: one single fat drop, flying, round at the front with a short tail;
+(6) bottom right: three small round drops of different sizes, close together.
+
+Colours: greys only, because the game adds the colour. Every piece is one flat light grey (#C4C4C4)
+with exactly one darker grey (#8A8A8A) along its lower edge, meeting it in one clean, hard edge, and
+one or two small pure white highlights. The middle of the puddle is plain light grey.
+
+Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
+8 pixels thick around every piece. Light from directly above. No gradients, no texture, no glow, no
+strings, no dripping threads, no bubbles, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
+margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: Ash, in parts
+
+*A new chat for this knight, sheet A first.*
+
+### 109. Sheet A: the parts (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/109/`, in number order. It holds (1) the knight, `ArtSource/heroes/ash/AI/_raw/ash-look.png`; (2) the test knight's sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come apart, and the line); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`. New chat for this knight.
+- **Judge:** put the parts back together in your head. Is it the knight in the first picture?
+- **Save as:** `ash-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Make a body-parts sheet for a 2D cut-out animation rig of the knight in the first attached image. This
+knight has to fit exactly the same puppet skeleton as the knight in the second attached image, so draw
+each part the same size and shape as the matching part there, and lay the parts out exactly like the
+third attached image: each grey shape shows the position and rough size of one part. Replace each grey
+shape with this knight's matching part, as if the knight had been taken apart like a paper puppet.
+
+Copy the design exactly from the first image: the same closed helmet with the same eye slit, band,
+rivets, holes and dents, the same armour, gloves and brown boots, the same colours. In that picture the
+knight is posing. Here every part is straight and relaxed, and the helmet is level.
+
+Top row: the huge helmeted head (left); the short, round torso without head, arms or legs, with its
+belt and the cloth flaps that hang from it, and the fur collar if there is one (right).
+Middle row: the front arm hanging straight down from the shoulder to the wrist; the back arm, the
+same; the big round front hand, relaxed and open; the back hand, the same.
+Bottom row: the short front leg with its boot, hanging straight down from the hip, the boot pointing
+right; the back leg with its boot, the same.
+If the knight wears a cape, or a scarf with loose tails, leave it off the torso and draw it once on its
+own, below everything else in the middle: hanging straight down from its top edge, about 300 pixels
+tall. If not, leave that space empty.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm and leg
+  top, and the bottom of the head, finishes in a full round cap, like a ball joint.
+- Arms and legs hang straight down; boots point to the right; the head faces three-quarters to the
+  right.
+- The back arm, back hand and back leg are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- No weapon and no shield: those are drawn separately.
+
+Style: a bold, smooth, even outline in warm near-black (#1A1917), about 20 pixels thick around every
+part and half that inside, as heavy as in the second attached image and heavier than in the first. Flat
+colours, each with exactly one hard-edged shadow tone, light from directly above. No gradients, no
+texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+### 110. Sheet B: heads and hands (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/110/`, in number order. It holds (1) the test knight's second sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (2) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Same chat as this knight's sheet A.
+- **Judge:** the face is hidden, so can you still tell angry from hurt?
+- **Save as:** `ash-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Now a second body-parts sheet for the knight whose parts you just drew: other drawings of the head and
+the hands. Lay them out exactly like the second attached image, where each grey shape shows the
+position and rough size of one part. The first attached image shows the same sheet for another knight:
+use its poses, never its armour.
+
+Row 1: the head, attacking, leaning forward, fierce and determined (left); the head flinching back in
+pain (right). The face is hidden by the helmet, so show the feeling through the shape of the eye slit
+and the tilt of the helmet.
+Row 2 (centre): the head knocked out, slumped to one side, the eye slit drooping. No stars.
+Row 3: the front hand as a clenched fist; the front hand gripping a handle (an empty grip, no weapon);
+the back hand as a fist; the back hand gripping, the same.
+
+Rules for every part:
+- Each head is exactly the head you just drew: the same size, shape, colours, band, rivets and dents.
+  Only the eye slit and the tilt change.
+- The back hands are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+
+Style: exactly the same as the sheet you just drew: the same outline, about 20 pixels thick, the same
+flat colours, each with one hard-edged shadow tone, light from directly above. No motion marks, no
+gradients, no texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: Quake, in parts
+
+*A new chat for this knight, sheet A first.*
+
+### 111. Sheet A: the parts (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/111/`, in number order. It holds (1) the knight, `ArtSource/heroes/quake/AI/_raw/quake-look.png`; (2) the test knight's sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come apart, and the line); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`. New chat for this knight.
+- **Judge:** put the parts back together in your head. Is it the knight in the first picture?
+- **Save as:** `quake-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Make a body-parts sheet for a 2D cut-out animation rig of the knight in the first attached image. This
+knight has to fit exactly the same puppet skeleton as the knight in the second attached image, so draw
+each part the same size and shape as the matching part there, and lay the parts out exactly like the
+third attached image: each grey shape shows the position and rough size of one part. Replace each grey
+shape with this knight's matching part, as if the knight had been taken apart like a paper puppet.
+
+Copy the design exactly from the first image: the same closed helmet with the same eye slit, band,
+rivets, holes and dents, the same armour, gloves and brown boots, the same colours. In that picture the
+knight is posing. Here every part is straight and relaxed, and the helmet is level.
+
+Top row: the huge helmeted head (left); the short, round torso without head, arms or legs, with its
+belt and the cloth flaps that hang from it, and the fur collar if there is one (right).
+Middle row: the front arm hanging straight down from the shoulder to the wrist; the back arm, the
+same; the big round front hand, relaxed and open; the back hand, the same.
+Bottom row: the short front leg with its boot, hanging straight down from the hip, the boot pointing
+right; the back leg with its boot, the same.
+If the knight wears a cape, or a scarf with loose tails, leave it off the torso and draw it once on its
+own, below everything else in the middle: hanging straight down from its top edge, about 300 pixels
+tall. If not, leave that space empty.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm and leg
+  top, and the bottom of the head, finishes in a full round cap, like a ball joint.
+- Arms and legs hang straight down; boots point to the right; the head faces three-quarters to the
+  right.
+- The back arm, back hand and back leg are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- No weapon and no shield: those are drawn separately.
+
+Style: a bold, smooth, even outline in warm near-black (#1A1917), about 20 pixels thick around every
+part and half that inside, as heavy as in the second attached image and heavier than in the first. Flat
+colours, each with exactly one hard-edged shadow tone, light from directly above. No gradients, no
+texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+### 112. Sheet B: heads and hands (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/112/`, in number order. It holds (1) the test knight's second sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (2) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Same chat as this knight's sheet A.
+- **Judge:** the face is hidden, so can you still tell angry from hurt?
+- **Save as:** `quake-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Now a second body-parts sheet for the knight whose parts you just drew: other drawings of the head and
+the hands. Lay them out exactly like the second attached image, where each grey shape shows the
+position and rough size of one part. The first attached image shows the same sheet for another knight:
+use its poses, never its armour.
+
+Row 1: the head, attacking, leaning forward, fierce and determined (left); the head flinching back in
+pain (right). The face is hidden by the helmet, so show the feeling through the shape of the eye slit
+and the tilt of the helmet.
+Row 2 (centre): the head knocked out, slumped to one side, the eye slit drooping. No stars.
+Row 3: the front hand as a clenched fist; the front hand gripping a handle (an empty grip, no weapon);
+the back hand as a fist; the back hand gripping, the same.
+
+Rules for every part:
+- Each head is exactly the head you just drew: the same size, shape, colours, band, rivets and dents.
+  Only the eye slit and the tilt change.
+- The back hands are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+
+Style: exactly the same as the sheet you just drew: the same outline, about 20 pixels thick, the same
+flat colours, each with one hard-edged shadow tone, light from directly above. No motion marks, no
+gradients, no texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: Frost, in parts
+
+*A new chat for this knight, sheet A first.*
+
+### 113. Sheet A: the parts (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/113/`, in number order. It holds (1) the knight, `ArtSource/heroes/frost/AI/_raw/frost-look.png`; (2) the test knight's sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come apart, and the line); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`. New chat for this knight.
+- **Judge:** put the parts back together in your head. Is it the knight in the first picture?
+- **Save as:** `frost-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Make a body-parts sheet for a 2D cut-out animation rig of the knight in the first attached image. This
+knight has to fit exactly the same puppet skeleton as the knight in the second attached image, so draw
+each part the same size and shape as the matching part there, and lay the parts out exactly like the
+third attached image: each grey shape shows the position and rough size of one part. Replace each grey
+shape with this knight's matching part, as if the knight had been taken apart like a paper puppet.
+
+Copy the design exactly from the first image: the same closed helmet with the same eye slit, band,
+rivets, holes and dents, the same armour, gloves and brown boots, the same colours. In that picture the
+knight is posing. Here every part is straight and relaxed, and the helmet is level.
+
+Top row: the huge helmeted head (left); the short, round torso without head, arms or legs, with its
+belt and the cloth flaps that hang from it, and the fur collar if there is one (right).
+Middle row: the front arm hanging straight down from the shoulder to the wrist; the back arm, the
+same; the big round front hand, relaxed and open; the back hand, the same.
+Bottom row: the short front leg with its boot, hanging straight down from the hip, the boot pointing
+right; the back leg with its boot, the same.
+If the knight wears a cape, or a scarf with loose tails, leave it off the torso and draw it once on its
+own, below everything else in the middle: hanging straight down from its top edge, about 300 pixels
+tall. If not, leave that space empty.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm and leg
+  top, and the bottom of the head, finishes in a full round cap, like a ball joint.
+- Arms and legs hang straight down; boots point to the right; the head faces three-quarters to the
+  right.
+- The back arm, back hand and back leg are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- No weapon and no shield: those are drawn separately.
+
+Style: a bold, smooth, even outline in warm near-black (#1A1917), about 20 pixels thick around every
+part and half that inside, as heavy as in the second attached image and heavier than in the first. Flat
+colours, each with exactly one hard-edged shadow tone, light from directly above. No gradients, no
+texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+### 114. Sheet B: heads and hands (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/114/`, in number order. It holds (1) the test knight's second sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (2) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Same chat as this knight's sheet A.
+- **Judge:** the face is hidden, so can you still tell angry from hurt?
+- **Save as:** `frost-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Now a second body-parts sheet for the knight whose parts you just drew: other drawings of the head and
+the hands. Lay them out exactly like the second attached image, where each grey shape shows the
+position and rough size of one part. The first attached image shows the same sheet for another knight:
+use its poses, never its armour.
+
+Row 1: the head, attacking, leaning forward, fierce and determined (left); the head flinching back in
+pain (right). The face is hidden by the helmet, so show the feeling through the shape of the eye slit
+and the tilt of the helmet.
+Row 2 (centre): the head knocked out, slumped to one side, the eye slit drooping. No stars.
+Row 3: the front hand as a clenched fist; the front hand gripping a handle (an empty grip, no weapon);
+the back hand as a fist; the back hand gripping, the same.
+
+Rules for every part:
+- Each head is exactly the head you just drew: the same size, shape, colours, band, rivets and dents.
+  Only the eye slit and the tilt change.
+- The back hands are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+
+Style: exactly the same as the sheet you just drew: the same outline, about 20 pixels thick, the same
+flat colours, each with one hard-edged shadow tone, light from directly above. No motion marks, no
+gradients, no texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: Gust, in parts
+
+*A new chat for this knight, sheet A first.*
+
+### 115. Sheet A: the parts (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/115/`, in number order. It holds (1) the knight, `ArtSource/heroes/gust/AI/_raw/gust-look.png`; (2) the test knight's sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come apart, and the line); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`. New chat for this knight.
+- **Judge:** put the parts back together in your head. Is it the knight in the first picture?
+- **Save as:** `gust-a.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Make a body-parts sheet for a 2D cut-out animation rig of the knight in the first attached image. This
+knight has to fit exactly the same puppet skeleton as the knight in the second attached image, so draw
+each part the same size and shape as the matching part there, and lay the parts out exactly like the
+third attached image: each grey shape shows the position and rough size of one part. Replace each grey
+shape with this knight's matching part, as if the knight had been taken apart like a paper puppet.
+
+Copy the design exactly from the first image: the same closed helmet with the same eye slit, band,
+rivets, holes and dents, the same armour, gloves and brown boots, the same colours. In that picture the
+knight is posing. Here every part is straight and relaxed, and the helmet is level.
+
+Top row: the huge helmeted head (left); the short, round torso without head, arms or legs, with its
+belt and the cloth flaps that hang from it, and the fur collar if there is one (right).
+Middle row: the front arm hanging straight down from the shoulder to the wrist; the back arm, the
+same; the big round front hand, relaxed and open; the back hand, the same.
+Bottom row: the short front leg with its boot, hanging straight down from the hip, the boot pointing
+right; the back leg with its boot, the same.
+If the knight wears a cape, or a scarf with loose tails, leave it off the torso and draw it once on its
+own, below everything else in the middle: hanging straight down from its top edge, about 300 pixels
+tall. If not, leave that space empty.
+
+Rules for every part:
+- Draw each part whole, including the end that would be hidden under the next part: every arm and leg
+  top, and the bottom of the head, finishes in a full round cap, like a ball joint.
+- Arms and legs hang straight down; boots point to the right; the head faces three-quarters to the
+  right.
+- The back arm, back hand and back leg are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+- No weapon and no shield: those are drawn separately.
+
+Style: a bold, smooth, even outline in warm near-black (#1A1917), about 20 pixels thick around every
+part and half that inside, as heavy as in the second attached image and heavier than in the first. Flat
+colours, each with exactly one hard-edged shadow tone, light from directly above. No gradients, no
+texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
+```
+
+### 116. Sheet B: heads and hands (portrait 1024×1536)
+
+- **Attach:** everything in the folder `ArtSource/_attach/116/`, in number order. It holds (1) the test knight's second sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-b.png`; (2) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-b.png`. Same chat as this knight's sheet A.
+- **Judge:** the face is hidden, so can you still tell angry from hurt?
+- **Save as:** `gust-b.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/heroes/brief.md`
+
+```
+Now a second body-parts sheet for the knight whose parts you just drew: other drawings of the head and
+the hands. Lay them out exactly like the second attached image, where each grey shape shows the
+position and rough size of one part. The first attached image shows the same sheet for another knight:
+use its poses, never its armour.
+
+Row 1: the head, attacking, leaning forward, fierce and determined (left); the head flinching back in
+pain (right). The face is hidden by the helmet, so show the feeling through the shape of the eye slit
+and the tilt of the helmet.
+Row 2 (centre): the head knocked out, slumped to one side, the eye slit drooping. No stars.
+Row 3: the front hand as a clenched fist; the front hand gripping a handle (an empty grip, no weapon);
+the back hand as a fist; the back hand gripping, the same.
+
+Rules for every part:
+- Each head is exactly the head you just drew: the same size, shape, colours, band, rivets and dents.
+  Only the eye slit and the tilt change.
+- The back hands are one shade darker than the front ones.
+- No part overlaps or touches another; leave clear empty space between all parts.
+
+Style: exactly the same as the sheet you just drew: the same outline, about 20 pixels thick, the same
+flat colours, each with one hard-edged shadow tone, light from directly above. No motion marks, no
+gradients, no texture, no glow, no ground shadow.
+
+Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
+no text, no labels, no watermark, no border.
 ```
 
 ---

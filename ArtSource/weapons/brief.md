@@ -214,3 +214,33 @@ highlight. No gradients, no texture, no ground shadow, no writing.
 Output: a single image, landscape 1536x1024, transparent background, all three whole with a clear
 margin, nothing cropped, no text, no watermark, no border.
 ```
+
+## The three swords: each its own length (landscape 1536×1024)
+
+Michael: "I am not much of a fan that they are all the same length now." Only the first three of many: Godly will
+have "much more", and whole armor sets.
+
+**Attach:** `ArtSource/weapons/AI/_raw/swords-onyx-crystal-red.png`. In the swords' chat, or a new one.
+**Judge:** as black shapes, are they three different weapons, or one weapon three times?
+
+```
+Keep the three swords in the attached image exactly as they are: the same designs, every part, every colour, the
+same thick outlines and shading. Change only their lengths and proportions, so that no two are alike:
+1. left, the purple and navy sword: the giant of the three, a two-handed greatsword, about 940 pixels tall. A very
+   long, slimmer blade, and a long handle with room for two hands;
+2. middle, the teal crystal sword: a normal long sword, about 740 pixels tall, its blade a little slimmer than now;
+3. right, the crimson sword: the short one, about 540 pixels tall. Stout and broad, with a much shorter blade, its
+   gold guard nearly as wide as the blade is long.
+Don't make a sword shorter by shrinking all of it. Redraw its blade and its handle, and keep the guards, the gold
+parts and the thickness of the outline the same size on all three.
+
+They stand straight up in one row, points at the top, the ends of their handles on the same level line, with clear
+empty space between them.
+
+Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that inside;
+flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small highlight. No glow, no
+gradients, no texture, no ground shadow, no writing.
+
+Output: a single image, landscape 1536x1024, transparent background, all three whole with a clear margin, nothing
+cropped, no text, no watermark, no border.
+```

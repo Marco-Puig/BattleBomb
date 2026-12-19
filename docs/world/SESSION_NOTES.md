@@ -250,3 +250,8 @@ champion is called Balon.*
 > slimes should be very slightly transparent. They don't need to clearly have an item inside of
 > them for the item to drop, it's still a random chance, sometimes you will see an item in them
 > and then it is guarunteed. The champion slime will not have a visible item in him.
+
+*Asked to pick from the pictures: the champion (left, middle, right), the slime sizes (top row only
+bigger, bottom row muscular), the elements (colour only, or colour and a small shape).*
+
+> Left slime. Top row sizes. Color only for elements

@@ -39,9 +39,8 @@ on this page is measured against it.
   pixels (ART_BIBLE §3, the readability test). *Proposed:* the small one is round and all eyes.
   The medium one is taller, with cheeks and a mouth made for spitting. The large one is wide and
   flat-bottomed, with a heavy brow.
-- **Look more buff as it gets bigger** *(Michael's word)*. *Proposed:* the small one has no
-  muscle at all. The medium has two lumps where shoulders would be. The large has shoulders and
-  a chest. That makes a ladder that ends at the champion, who has grown actual arms.
+- **Only get bigger, with no muscles** *(Michael's pick: the top row of the sizes picture)*. The
+  champion is the one with arms.
 - **Take five colourings from one drawing.** Gray, and the four elements. The element colours
   are fixed in ART_BIBLE §5, each with its base, light and dark tone:
 
@@ -53,10 +52,8 @@ on this page is measured against it.
   | Earth | `#8C6B40` | `#E3C99A` | `#4A3320` |
   | Air | `#D9F2FF` | `#FFFFFF` | `#5FA3A0` |
 
-- **Not rely on colour alone.** *Proposed:* each element also adds one small shape from the
-  bible's shape language: a flame tuft, a crust of ice shards, a few embedded pebbles, a wisp.
-  Earth brown and Fire red-orange are close for some players, and the Air slime is nearly white
-  on a light floor.
+- **Show its element by colour only** *(Michael's pick)*. Fire and Earth look alike to some
+  colour-blind players, so on a slime the two tints sit clearly apart, light against dark.
 - **Be very slightly transparent** *(Michael)*, which the game does to a solid drawing. Most slimes
   show no item. Sometimes one has an item inside it, and that drop is guaranteed (D22), so the body is
   two layers, a back and a front, with room between them.
@@ -111,7 +108,8 @@ The inside of it is a place, not a character. It belongs in an environment brief
 - It drops Balon's Sword, from Michael's original art, to be redrawn.
 
 **What the design has to do.**
-- **Top the ladder.** It is what the slimes have been turning into all chapter. *Proposed:* it
+- **Top the ladder,** as the gorilla *(Michael's pick: the left one of the champion picture)*: a heavy
+  round body slung low between two gigantic arms. *Proposed:* it
   is purple with no element, so that no knight's magic is halved against the first boss.
 - **Show a swallowed knight inside it,** and never an item *(Michael)*. It needs the same back and
   front as the slime, with room for a whole hero.
@@ -199,9 +197,6 @@ and the villagers (characters).
 
 ## Questions for Michael
 
-Michael answers the first three by picking from a picture (`ArtSource/_style/chapter-1.md`).
-
-1. **What does an alien look like?** Nothing is settled beyond "small".
-2. **Do grown slimes look muscular, or only bigger?**
-3. **Is colour alone enough for a slime's element,** or should each also carry a small shape?
-4. **What gray is the plain slime?** The tutorial's slimes are the same one.
+1. **What does an alien look like?** Nothing is settled beyond "small"; Michael wants the first pictures
+   redone (`ArtSource/_style/chapter-1.md`).
+2. **What gray is the plain slime?** The tutorial's slimes are the same one.

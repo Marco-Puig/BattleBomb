@@ -95,7 +95,7 @@ hand-over and wipe (`ResetBrood`, `:32`). Unique within a stage attempt; not uni
 `HitLanded` (carries `Component` references for attacker and target — must become ids on the wire),
 `EnemyDied`, `Stepped`, `MenuStepped`, `AttemptReset`, `ScreenChanged`; on the runner
 `CheckpointReached`, `StageCompleted`, `ChapterCompleted`; on bags and the stash `Changed`.
-Subscribers: `DamageNumbers`, `HitFlash`, `EnemyVisual`, `CastTell`, `ChestScreenHost`,
+Subscribers: `DamageNumbers`, `HitFlash`, `EnemyCard`, `CastTell`, `ChestScreenHost`,
 `SettingsMenu`, `ResultsScreen`, `SaveService`, `StageRunner`, `EnemySpawner`.
 
 ### 2.4 The stage — `StageRunner` (`Gameplay/World/StageRunner.cs`)

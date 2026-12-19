@@ -51,13 +51,11 @@ Steps 1–3 need no drawing and no new story answer. Steps 9 and 10 need their a
 
 ### What each step has to solve
 
-- **2. One slime.** Enemies have no body size today: hits test a point, spacing uses one constant, and
-  `EnemyVisual` hard-codes a shape per archetype. Replace `EnemyVisual` with a drawn card that stays the
-  only thing tinting an enemy (two would flicker). Slimes are drawn in greys and tinted in the game, so
-  five colourings cost one drawing. The element is rolled when a slime appears, by the host, and the guest
-  is told: today an enemy's element is fixed by its data file.
-- **3. Growing, splitting, merging** (all three are Michael's). A guest builds an enemy once, so a slime never changes size under the same
-  id: the old one leaves and the new one takes its place. The gate opens when nobody is left, so the new
+- **2. One slime.** Size, job and drawing are one enemy asset; the element is rolled by the host as a slime
+  appears. Drawn in greys and tinted in the game, very slightly transparent. Sometimes one has an item visibly
+  inside, and that drop is guaranteed.
+- **3. Growing, splitting, merging** (all three are Michael's). A guest builds an enemy once, so a slime
+  never changes size under the same id: the old one leaves and the new one takes its place. The gate opens when nobody is left, so the new
   ones are counted before the old one goes. One slime pays XP and loot once, however often it splits.
 - **4. Stage beats.** Stage data run by the simulation, driven by the host, sent to the guest as one new
   kind of event. Never a script in a stage scene: the architecture test forbids it, rightly.
@@ -91,7 +89,7 @@ so an elite's item or a swallowed knight fits between. In the order the Builder 
 
 | For step | Sheets |
 |---|---|
-| 2, 3 | Slime bodies at three sizes, faces, element markers; the crown's shot |
+| 2, 3 | Slime bodies at three sizes, faces; the crown's shot |
 | 4, 5 | The alien in parts; the village kit, with houses that can be taken away; the big slime |
 | 6, 7 | Inside the slime; the pit's fence, gate and crowd |
 | 8 | The champion in parts; the goo |
@@ -104,7 +102,7 @@ so an elite's item or a swallowed knight fits between. In the order the Builder 
 
 | Question | Recommendation | Needed by |
 |---|---|---|
-| The looks, and three of the enemy brief's questions with them: what an alien is, bigger or more muscular, colour alone or a small shape too | Pick from the Round 1 pictures | As they come |
+| The looks still open: the alien, and the knights with helmets or faces | Pick from the Round 1 pictures | Steps 4 and 9 |
 | The crown projected on the wreck *(Proposed)* | Keep: it says what the aliens want without a word | Step 4 |
 | The ticket booth after the pit *(Proposed)* | Keep: Stage 2 has to end in a checkpoint room anyway | Step 7 |
 | The wall of buffed slimes that covers the alien's escape *(Proposed)* | Keep: it stops a fast player catching the alien | Step 8 |

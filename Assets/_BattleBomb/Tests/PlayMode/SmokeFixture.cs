@@ -36,6 +36,7 @@ namespace BattleBomb.Tests.PlayMode
     public abstract class SmokeFixture
     {
         protected const string MachineScene = "Gameplay";
+        protected const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
         /// <summary>The tavern's people who cheer a sale: the barkeep and his two patrons.</summary>
         protected const int TavernFolk = 3;
@@ -98,9 +99,23 @@ namespace BattleBomb.Tests.PlayMode
             var definition = UnityEditor.AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
             Assert.That(definition, Is.Not.Null, $"There is no {name} to spawn.");
             var spawner = Object.FindAnyObjectByType<EnemySpawner>();
-            typeof(EnemySpawner).GetMethod("SpawnWave", BindingFlags.Instance | BindingFlags.NonPublic)
+            typeof(EnemySpawner).GetMethod("SpawnWave", Hidden)
                 .Invoke(spawner, new object[] { definition, count, new List<Vector3> { at }, 1f, 1f, stage, roster, rollsElement });
             return spawner.transform.GetChild(spawner.transform.childCount - 1).GetComponent<EnemyActor>();
+        }
+
+        /// <summary>Makes an enemy an elite with one item in it, or an ordinary one with none.</summary>
+        protected static void Hold(EnemyActor enemy, int item)
+        {
+            typeof(EnemyActor).GetField("_isElite", Hidden).SetValue(enemy, item != 0);
+            typeof(EnemyActor).GetField("_carriedDrop", Hidden).SetValue(enemy, item != 0 ? ItemWire.StandIn(item) : default);
+        }
+
+        /// <summary>The picture drawn inside an enemy, or null.</summary>
+        protected static Sprite PictureIn(EnemyActor enemy)
+        {
+            var shown = enemy.GetComponentInChildren<SpriteRenderer>();
+            return shown != null ? shown.sprite : null;
         }
 
         /// <summary>Loads a scene alone, gives it one frame to load and one for every OnEnable, and takes the devices

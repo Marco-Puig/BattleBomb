@@ -8,8 +8,8 @@ namespace BattleBomb.Gameplay.Data
     /// <summary>
     /// Authoring format for one enemy (D22): archetype behaviour tuning, vitals, resistances, and
     /// the D23 reward inputs — a data asset in, an <see cref="EnemySpec"/> out. A region's roster
-    /// is a set of these; a new enemy is never a new class (pillar 3). Placeholder assets stay
-    /// abstractly named (§9): Grunt, Ranged, Caster, Brute.
+    /// is a set of these; a new enemy is never a new class (pillar 3). One creature at several sizes is
+    /// one of these each: the slimes are a grunt, a ranged and a brute.
     /// </summary>
     [CreateAssetMenu(menuName = "BattleBomb/Enemy Definition", fileName = "EnemyDefinition")]
     public sealed class EnemyDefinition : ScriptableObject
@@ -75,8 +75,18 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("D24 payload on the death event; nothing consumes it until M4's ladder.")]
         [SerializeField] private int _xpReward = 10;
 
+        [Header("Drawing")]
+        [Tooltip("Its drawing, in greys: its element's colour is laid over it.")]
+        [SerializeField] private Material _card;
+
+        [Tooltip("How tall its drawing stands. A hero is 2.")]
+        [SerializeField] private float _cardHeight = 2f;
+
         [Header("Elemental resistances (§4 — one row per element that is not neutral)")]
         [SerializeField] private ElementMultiplierSpec[] _resistances = new ElementMultiplierSpec[0];
+
+        public Material Card => _card;
+        public float CardHeight => _cardHeight;
 
         public EnemySpec ToRuntime() => new EnemySpec(
             new EnemyTuning(

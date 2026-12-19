@@ -13,7 +13,9 @@ that writes under `Assets/` unless the orchestrator lends it out.
 
 ## RESUME POINT
 
-**Next:** M10 step 2b, the card, the three slimes and a fixture wave with each, once 2a is committed.
+**Next:** M10 step 3a once 2b is committed: one swap (some slimes out, some in, same step), splitting, the gate, pay once at the
+first death, at most 48 living; about 170 lines. **Then 3b,** growing and merging, with a Dev menu item that grows the nearest;
+about 180. Health 15/30/90. Pieces start full and keep the element; a merge takes either one, a grown grey one rolls its own.
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 
 **How a look works:** a spell is one prefab. `CastFxBuilder.Looks` holds the rank that brings each look, a layer's
@@ -25,12 +27,13 @@ and every player shares the copy.
 are the four `cooling` textures kept in its material, and it is drawn with the floor so that shadows fall on it on every
 renderer. A cue that `Covers` gives each piece a system to itself, so the newest mark lies on top.
 
-**How high a blow reaches** is `AttackTuning.ReachUp`: 2.5 unless an asset says otherwise, and 0.8 for the Grunt and the
-Brute. A jump is above 0.8 from step 5 to step 28 of 33. It only limits upward. It never crosses the wire, because only a
-player's attack does: the first one to author it adds it there. Change an attack or an enemy with its `With` methods.
+**How high a blow reaches** is `AttackTuning.ReachUp`: 2.5, or 0.8 for the small and large slimes, which a jump is above from
+step 5 to 28 of 33. The first player attack to author it adds it to the wire. Change an attack or enemy with its `With` methods.
 
 **An enemy's size** is `_bodyRadius`: the room it takes, and how far out it is hit. **Its element** is rolled by the host when
 its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
+**Its drawing** is `_card` and `_cardHeight` on the same asset: greys, whose colour `EnemyCard` works out and hands to
+`HitFlash`, the only thing that tints a body. Another size, or the real drawing, is data. An elite's item crosses as its id.
 
 ---
 
@@ -59,9 +62,8 @@ its wave says `RollsElement`, and is in every snapshot, because an enemy has no 
 - **A sync `run_tests` that meets a save prompt wedges the bridge** until a domain reload, or until Michael
   restarts the Pipeline server. Never start one with a dirty scene: edit in one eval, `SaveScene` in
   another, and read `isDirty` back.
-- **`run_tests`' filter** is one partial name; `a|b` matches nothing.
-- **`eval` takes no `using` lines:** use full names.
-- **`capture_game_view` refuses `..` in `save_path`:** capture inline, then copy the PNG.
+- **`run_tests`' filter** is one partial name; `a|b` matches nothing. **`eval`** takes no `using` lines: use full names.
+- **`capture_game_view` puts every `save_path` under `Assets/`:** move the PNG out and delete the folder it made there.
 - **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a card takes its proxy's shadow.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.
 - **A particle's height curve is in world units** once width and height have their own curves: its start size

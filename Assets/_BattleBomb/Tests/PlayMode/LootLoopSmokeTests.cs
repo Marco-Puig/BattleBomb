@@ -883,7 +883,6 @@ namespace BattleBomb.Tests.PlayMode
         /// cursor. The screen is internal to the UI assembly, so this reads it by reflection.</summary>
         private static List<string> CursorCells(Component screen)
         {
-            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
             var cells = (IList)screen.GetType().GetField("_cells", Hidden).GetValue(screen);
             var names = new List<string>();
             foreach (object cell in cells)

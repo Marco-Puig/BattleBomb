@@ -38,7 +38,7 @@ namespace BattleBomb.Tests.PlayMode
 
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();
         private readonly HashSet<int> _jumps = new HashSet<int>();
-        private readonly Dictionary<int, ElementId> _elements = new Dictionary<int, ElementId>();
+        private readonly Dictionary<int, (ElementId Element, int Item)> _rolled = new Dictionary<int, (ElementId Element, int Item)>();
 
         [UnityTest]
         public IEnumerator A_replayed_host_run_draws_what_the_host_simulated()
@@ -61,6 +61,7 @@ namespace BattleBomb.Tests.PlayMode
             int compared = 0;
             int enemiesCompared = 0;
             bool sawAnElement = false;
+            bool sawAnItem = false;
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
             float worstEnemy = 0f;
@@ -85,9 +86,10 @@ namespace BattleBomb.Tests.PlayMode
                     {
                         worstEnemy = Mathf.Max(worstEnemy, Planar(enemy.Position - at));
                         enemiesCompared++;
-                        Assert.That(enemy.Spec.Tuning.Element, Is.EqualTo(_elements[enemy.NetId]),
-                            "The guest has an enemy of another element than the host rolled.");
+                        Assert.That(Rolled(enemy), Is.EqualTo(_rolled[enemy.NetId]),
+                            "The guest has an enemy of another element, or with another item in it, than the host rolled.");
                         sawAnElement |= !enemy.Spec.Tuning.Element.IsNone;
+                        sawAnItem |= PictureIn(enemy) != null && PictureIn(enemy) == driver.ItemIcons.For(_rolled[enemy.NetId].Item);
                     }
                 }
 
@@ -101,6 +103,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(driver.Characters.Ordered.Count, Is.EqualTo(2), "The replica does not hold both players.");
             Assert.That(enemiesCompared, Is.GreaterThan(0), "No replica enemy was ever matched to the truth by its id.");
             Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
+            Assert.That(sawAnItem, Is.True, "The guest never saw the item inside an elite.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
             Assert.That(worstPlayer, Is.LessThan(PlayerTolerance), $"A replica player was {worstPlayer:F2} from the truth.");
@@ -130,7 +133,7 @@ namespace BattleBomb.Tests.PlayMode
 
             driver.Stepped += frame =>
             {
-                Truth now = Truth.Of(driver, _elements);
+                Truth now = Truth.Of(driver, _rolled);
                 if (_truth.TryGetValue(frame - 1, out Truth before) && now.JumpedFrom(before))
                 {
                     _jumps.Add(frame);
@@ -146,7 +149,7 @@ namespace BattleBomb.Tests.PlayMode
                 if (stop == 0 && driver.Frame > 0)
                 {
                     stop = driver.Frame + RecordSteps;
-                    Spawn("Grunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true);
+                    Hold(Spawn("SlimeGrunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true), 3);
                 }
 
                 yield return null;
@@ -222,6 +225,8 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>Distance on the ground plane — the replica's height between snapshots is the one
         /// thing interpolation legitimately shaves off an arc.</summary>
+        private static (ElementId, int) Rolled(EnemyActor enemy) => (enemy.Spec.Tuning.Element, enemy.CarriedDrop.DefinitionId);
+
         private static float Planar(Vector3 delta) => new Vector2(delta.x, delta.z).magnitude;
 
         private readonly struct Truth
@@ -237,7 +242,7 @@ namespace BattleBomb.Tests.PlayMode
                 Enemies = enemies;
             }
 
-            public static Truth Of(SimulationDriver driver, Dictionary<int, ElementId> elements)
+            public static Truth Of(SimulationDriver driver, Dictionary<int, (ElementId, int)> rolled)
             {
                 Vector3 one = default;
                 Vector3 two = default;
@@ -259,7 +264,7 @@ namespace BattleBomb.Tests.PlayMode
                     if (target is EnemyActor enemy && enemy.NetId > 0)
                     {
                         enemies[enemy.NetId] = enemy.Position;
-                        elements[enemy.NetId] = enemy.Spec.Tuning.Element;
+                        rolled[enemy.NetId] = Rolled(enemy);
                     }
                 }
 

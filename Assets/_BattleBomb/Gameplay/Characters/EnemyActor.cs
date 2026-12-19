@@ -40,6 +40,7 @@ namespace BattleBomb.Gameplay.Characters
         public override bool IsDepleted => !_configured || _health.IsDepleted;
         public bool IsConfigured => _configured;
         public EnemySpec Spec => _spec;
+        public EnemyDefinition Definition => _definition;
 
         /// <summary>D22's rare modifier: tougher, and it drops what it wears.</summary>
         public bool IsElite => _isElite;
@@ -264,8 +265,7 @@ namespace BattleBomb.Gameplay.Characters
         }
 
         internal EnemySnapshot CaptureReplica() => new EnemySnapshot(
-            NetId, OriginStage, OriginRoster, _isElite,
-            _carriedDrop.IsEmpty ? -1 : (int)_carriedDrop.Quality, _spec.Tuning.Element,
+            NetId, OriginStage, OriginRoster, _isElite, _carriedDrop.DefinitionId, _spec.Tuning.Element,
             _state, _brain, _health, _targetIndex, _depletedSteps, Statuses.ToArray());
 
         /// <summary>The guest's copy of this enemy, set to what the host simulated.</summary>

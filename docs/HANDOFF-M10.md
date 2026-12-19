@@ -2,7 +2,7 @@
 
 The order of work for `docs/world/CHAPTER_1.md` and `docs/world/PRELUDE_NOTES.md`; what the enemies
 need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Kept by the orchestrator; deleted when M10 closes.
-**Started 2026-12-18, on Michael's go.** Step 1 and half of step 2 (2a) are in.
+**Started 2026-12-18, on Michael's go.** Steps 1 and 2 are in; the Builder is on step 3.
 
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
@@ -36,7 +36,7 @@ as the rules go (they would all look the same).
 | # | Step | What you can do at the end | Size |
 |---|---|---|---|
 | 1 | **Jumping dodges** ★ *(built, not yet played)* | Jump over a small enemy's bump or a large one's slam. How high a blow reaches is authored on each attack | S |
-| 2 | **One slime** | Fight small, medium and large slimes of any element or none, from two pieces of data: size sets health, reach, spacing and job; element sets the matchup and the colour | M |
+| 2 | **One slime** *(built, with stand-in drawings)* | Fight small, medium and large slimes of any element or none, from two pieces of data: size sets health, reach, spacing and job; element sets the matchup and the colour | M |
 | 3 | **Growing, splitting, merging** ★ | Watch a slime go up a size mid-fight, a large one come apart into two, and small ones left alone join up | M |
 | 4 | **Stage beats** | The alien stands on the well, shoots a slime bigger, sees you and runs. The same system later plays every beat in the prelude | L |
 | 5 | **The big slime** ★ | Walk toward godly-looking gear and lose it. It grows through the stage, then blocks the road and becomes the way out | L |
@@ -51,9 +51,6 @@ Steps 1–3 need no drawing and no new story answer. Steps 9 and 10 need their a
 
 ### What each step has to solve
 
-- **2. One slime.** Size, job and drawing are one enemy asset; the element is rolled by the host as a slime
-  appears. Drawn in greys and tinted in the game, very slightly transparent. Sometimes one has an item visibly
-  inside, and that drop is guaranteed.
 - **3. Growing, splitting, merging** (all three are Michael's). A guest builds an enemy once, so a slime
   never changes size under the same id: the old one leaves and the new one takes its place. The gate opens when nobody is left, so the new
   ones are counted before the old one goes. One slime pays XP and loot once, however often it splits.

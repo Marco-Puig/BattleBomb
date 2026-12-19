@@ -10,8 +10,8 @@ namespace BattleBomb.Presentation.Enemies
     /// The brute's ground marker: through its long windup the exact impact box glows on the
     /// ground, heating from ember to hot orange, so the dodge answer — depth or jump — is
     /// readable at real speed even when the body is buried in a crowd. Only the brute earns a
-    /// marker: it is the melee hit that must never surprise. The body's own colour ramp lives in
-    /// <c>EnemyVisual</c>; this owns nothing but the marker's pixels (§3).
+    /// marker: it is the melee hit that must never surprise. The body's own swell and colour are
+    /// <see cref="EnemyCard"/>'s; this owns nothing but the marker's pixels (§3).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TelegraphTell : MonoBehaviour
@@ -42,7 +42,7 @@ namespace BattleBomb.Presentation.Enemies
                 _renderer = marker.GetComponent<MeshRenderer>();
                 _renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-                // Unparented on purpose: EnemyVisual repositions this object's parent in world
+                // Unparented on purpose: EnemyCard repositions this object's parent in world
                 // space every frame, and the marker belongs to the ground, not the body.
                 _marker = marker.transform;
                 _marker.gameObject.SetActive(false);

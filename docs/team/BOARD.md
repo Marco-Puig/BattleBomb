@@ -9,7 +9,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | M10 step 2b, the visible slimes, then 3a, splitting | — |
+| Builder | working | M10 step 3a, splitting; then 3b, growing and merging | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
 | Art | idle | Next: review, file and cut each picture as Michael saves it | Pictures (GPT steps 81–92) |
@@ -40,7 +40,8 @@ What is waiting on Michael, in priority order.
    - Swings: does the heavy's windup (unchanged at 12 steps) still feel heavy enough?
    - Magic: is Earth's closing dust or Fire's windup lean too much? Do the floor marks run out with the spell and cool smoothly? Do the wind's two bolts feel right, and are 5 leaves too many?
    - Coins: does a purchase's arc read from straight in front of the counter?
-   - Enemies: a grunt winding up (white) and one dying (grey), easy to tell apart at full speed?
+   - Slimes: a matching element does half damage. Can you read each one's element, its wind-up (it swells and pales)
+     and the item inside some of them, in the middle of a fight?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.
@@ -49,8 +50,8 @@ What is waiting on Michael, in priority order.
    - Press Escape (Start), and in the settings choose "[ DEBUG ] grant test loot, coin and XP" once. At a
      chest, wear the Legendary pieces for a lot of Magic Damage. Cast each element with none, then with a lot: the second
      is taller, reaches exactly as far as it hits, and still shows both heroes and the enemies.
-   - Jump (M10 step 1): is jumping a Grunt's bump too easy or too hard, and does jumping non-stop in a crowd feel safe? Once
-     step 2 puts a Brute in a stage: can you read when to jump its slam?
+   - Jump (M10 step 1): is jumping a small slime's bump too easy or too hard, does jumping non-stop in a crowd feel
+     safe, and is the slam of the large one that ends stage 1 fair to jump?
    - Lock an item in the sack, then one you are wearing: the menu's last row and the hint below say Unlock.
 3. **Sound.**
    - Pick a sound-effect library; downloads need your word.

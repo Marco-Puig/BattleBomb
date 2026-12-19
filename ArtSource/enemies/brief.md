@@ -16,7 +16,8 @@ centre and facing right, like the stand-ins they replace:
 | `-back-windup`, `-front-windup` | Medium and large only: their body changes shape to wind up (cheeks, rearing up) |
 
 - **One drawing makes both layers,** so they can't disagree. The cut makes them, and sets the greys exactly: body
-  `#C4C4C4`, shadow `#8A8A8A`, highlight white.
+  `#C4C4C4`, shadow `#8A8A8A`, highlight white. A face is the ink inside the body that doesn't join the outline
+  (the large one's brow does, so it stays on the body); the hole it leaves is filled with the body's grey.
 - **The tint has to be brightened.** A tint multiplies, so a highlight only shows if the body is darker than white.
   The body is 0.55 in linear light: dividing the element's colour by that gives the colour exactly.
 - **They are wider than tall,** so on a square canvas they fill only about three quarters of its height: a card

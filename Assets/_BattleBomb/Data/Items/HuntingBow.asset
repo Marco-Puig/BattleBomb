@@ -17,6 +17,7 @@ MonoBehaviour:
   _slot: 3
   _weaponClass: 2
   _petClass: 0
+  _icon: {fileID: 21300000, guid: 83f901deb0d1b0b448c5d59e60f8574e, type: 3}
   _weaponDamage: 9
   _swingSpeedBonus: 0.06
   _shotSpeed: 14
@@ -29,4 +30,11 @@ MonoBehaviour:
   _maxManaBonus: 0
   _manaRegen: 0
   _knockbackBonus: 0
+  _magicDamage: 0
+  _magicRange: 0
   _healFraction: 0
+  _restores: 0
+  _activeWeaponDamageShare: 0
+  _activeElement: {fileID: 0}
+  _activeRadius: 2.5
+  _activeCooldownSteps: 900

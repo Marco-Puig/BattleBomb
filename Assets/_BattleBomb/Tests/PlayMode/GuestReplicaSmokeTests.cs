@@ -581,7 +581,7 @@ namespace BattleBomb.Tests.PlayMode
             HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1));
             recording.Add((Start - LoadMargin, writer.ToArray()));
 
-            ItemInstance knife = ItemWire.StandIn(QualityRank.Shiny);
+            ItemInstance knife = ItemWire.StandIn(7);
             recording.Add((Start - LoadMargin, Events(writer,
                 ReplicatedEvent.OfDrop(new DropRecord(KeptDrop, new Vector3(-1f, 0.35f, 1f), knife)).At(Start - LoadMargin),
                 ReplicatedEvent.OfDrop(new DropRecord(RemovedDrop, new Vector3(1f, 0.35f, 1f), knife)).At(Start - LoadMargin))));
@@ -615,7 +615,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 world.Enemies.Add(new EnemySnapshot(
-                    EnemyNetId, 0, 0, false, -1, ElementId.None, MotorState.AtRest(new Vector3(EnemyX(frame), 0f, 2f)), EnemyState.Fresh,
+                    EnemyNetId, 0, 0, false, 0, ElementId.None, MotorState.AtRest(new Vector3(EnemyX(frame), 0f, 2f)), EnemyState.Fresh,
                     Health.FromValues(30f, 30f), -1, 0, null));
 
                 writer.Reset();

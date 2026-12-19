@@ -171,12 +171,13 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>D22's elite modifier, on Core's paper numbers until a chapter authors them.</summary>
         private readonly EliteRules _eliteRules = EliteRules.Default;
 
-        /// <summary>What an elite can visibly wear, and therefore what it can drop (D22).</summary>
-        private static readonly ItemSlot[] EliteArmorSlots =
+        /// <summary>What an elite can be seen to hold, and therefore what it can drop (D22).</summary>
+        private static readonly ItemSlot[] EliteItemSlots =
         {
             ItemSlot.Helmet,
             ItemSlot.Chest,
             ItemSlot.Boots,
+            ItemSlot.Weapon,
         };
         private readonly List<DropPickup> _pickups = new List<DropPickup>();
         private int _nextPickupId;
@@ -383,14 +384,13 @@ namespace BattleBomb.Gameplay.Simulation
             float quality = (DropRoll.SpreadMin + spread) * Encounter.LootProgress
                 * Encounter.LootDifficulty * _eliteRules.QualityBonus;
 
-            // It drops what it *wears* (D22), so the roll is forced into an armor slot — a
-            // consumable would make the visible-armor promise a lie.
-            _spawnRng = _spawnRng.NextIndex(EliteArmorSlots.Length, out int slot);
+            // It drops what is seen inside it (D22), so the roll is forced into a slot worth seeing there.
+            _spawnRng = _spawnRng.NextIndex(EliteItemSlots.Length, out int slot);
 
             var context = new GenerationContext(
                     quality, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights,
                     _elements.Ids)
-                .WithForcedSlot(EliteArmorSlots[slot]);
+                .WithForcedSlot(EliteItemSlots[slot]);
             _spawnRng = ItemGenerator.Roll(_spawnRng, context, out carried);
             return true;
         }

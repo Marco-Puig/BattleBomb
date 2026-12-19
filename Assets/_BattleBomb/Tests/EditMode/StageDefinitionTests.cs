@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Gameplay.Data;
 using NUnit.Framework;
@@ -37,6 +38,19 @@ namespace BattleBomb.Tests.EditMode
                 "The fixture's last fight must draw from roster slot 1, or nothing proves the " +
                 "runner's index-to-definition mapping works past the trivial case — an off-by-one " +
                 "there would spawn the wrong enemy with every test still green.");
+
+            var roster = AssetDatabase.LoadAssetAtPath<StageDefinition>("Assets/_BattleBomb/Data/Chapters/Fixture/FixtureStage1.asset");
+            var rolled = new HashSet<string>();
+            foreach (ArenaSpec arena in one.Arenas)
+            {
+                foreach (WaveSpec wave in arena.Waves)
+                {
+                    rolled.Add(wave.RollsElement ? roster.EnemyAt(wave.EnemyIndex).name : "one with no element");
+                }
+            }
+
+            Assert.That(rolled, Is.EquivalentTo(new[] { "SlimeGrunt", "SlimeRanged", "SlimeBrute" }),
+                "Stage one shows every slime size, each rolling its element; stage two keeps to plain ones.");
 
             StageSpec two = spec.Stages[1];
             Assert.That(two.GeometryScene, Is.EqualTo("FixtureStage2"));

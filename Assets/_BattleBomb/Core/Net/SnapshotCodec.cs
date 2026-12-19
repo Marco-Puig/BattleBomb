@@ -41,7 +41,7 @@ namespace BattleBomb.Core.Net
                 w.WriteInt(e.StageIndex);
                 w.WriteInt(e.RosterIndex);
                 w.WriteBool(e.IsElite);
-                w.WriteInt(e.CarriedQuality);
+                w.WriteInt(e.CarriedItem);
                 w.WriteInt(e.Element.Value);
                 StateCodec.Write(w, e.Motor);
                 StateCodec.Write(w, e.Brain);

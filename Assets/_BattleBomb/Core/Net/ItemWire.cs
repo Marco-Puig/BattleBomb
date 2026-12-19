@@ -51,9 +51,9 @@ namespace BattleBomb.Core.Net
             return SaveMapper.ToInstance(save, catalog);
         }
 
-        /// <summary>A stand-in that carries only a quality — all an elite's armor tint reads on the
-        /// guest (<c>EnemyVisual</c>). Not empty, and never grabbed: the real piece drops from the host.</summary>
-        public static ItemInstance StandIn(QualityRank quality) =>
-            new ItemInstance(default, quality, default, Array.Empty<AffixRoll>(), 1);
+        /// <summary>A stand-in that says only which item it is — all the guest needs to draw it inside an
+        /// elite (<c>EnemyCard</c>). Not empty, and never grabbed: the real piece drops from the host.</summary>
+        public static ItemInstance StandIn(int definitionId) => new ItemInstance(
+            new ItemIdentity(definitionId, null, default), default, default, Array.Empty<AffixRoll>(), 1);
     }
 }

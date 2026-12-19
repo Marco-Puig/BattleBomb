@@ -28,6 +28,8 @@ MonoBehaviour:
     _hitstopSteps: 2
     _moveSpeedScale: 1
     _resolvesOnLanding: 0
+    _stunSteps: 0
+    _reachUp: 2.5
   _cooldownSteps: 150
   _interruptible: 1
   _staggerSteps: 16
@@ -44,6 +46,9 @@ MonoBehaviour:
   _depthSpeedScale: 0.85
   _jumpSpeed: 0
   _maxHealth: 25
+  _bodyRadius: 0.45
   _rank: 3
   _xpReward: 20
+  _card: {fileID: 2100000, guid: 587c22b576d5a36489b5ca64972d612e, type: 2}
+  _cardHeight: 2
   _resistances: []

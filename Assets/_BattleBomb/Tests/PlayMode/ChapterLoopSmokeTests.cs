@@ -1,11 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Items;
+using BattleBomb.Core.Movement;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
@@ -940,7 +940,6 @@ namespace BattleBomb.Tests.PlayMode
             Color[] bare = Shot();
             body.enabled = true;
 
-            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(TrainingDummy).GetField("_health", Hidden).SetValue(dummy, Health.FromValues(dummy.Health.Max, 0f));
             typeof(TrainingDummy).GetField("_respawnIn", Hidden).SetValue(dummy, 100000);
             yield return null;
@@ -999,12 +998,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_partner.Condition.IsDown, Is.True, "Player two would not stay down.");
             Assert.That(new[] { Stars(_player), Stars(_partner) }, Is.EqualTo(new[] { 0, 3 }), "Three stars circle the downed player alone (D64).");
 
-            var flash = _partner.GetComponentInChildren<BattleBomb.Presentation.Characters.HitFlash>();
-            Assert.That(flash, Is.Not.Null, "Player two has nothing to tint them.");
-            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-            var body = new List<Renderer> { (Renderer)typeof(BattleBomb.Presentation.Characters.HitFlash).GetField("_renderer", Hidden).GetValue(flash) };
-            body.AddRange((Renderer[])typeof(BattleBomb.Presentation.Characters.HitFlash).GetField("_parts", Hidden).GetValue(flash));
-            AssertWashedPale(body, new MaterialPropertyBlock(), "A downed hero");
+            AssertWashedPale(Tinted(_partner), new MaterialPropertyBlock(), "A downed hero");
 
             yield return WalkTo(_partner.Position + Vector3.left, "their downed partner");
             for (int press = 0; press < 40 && _partner.Condition.IsDown; press++)
@@ -1022,26 +1016,60 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
-            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-            EnemyActor enemy = Spawn("Grunt", _player.Position + new Vector3(3f, 0f, 0f));
+            EnemyActor enemy = Spawn("Caster", _player.Position + new Vector3(3f, 0f, 0f));
             yield return Steps(5);
 
-            var visual = enemy.GetComponentInChildren<BattleBomb.Presentation.Enemies.EnemyVisual>();
-            Assert.That(visual, Is.Not.Null, "The enemy has nothing to draw it.");
             typeof(EnemyActor).GetField("_health", Hidden).SetValue(enemy, Health.FromValues(enemy.Health.Max, 0f));
             yield return null;
             Assert.That(enemy.IsDepleted, Is.True, "The enemy did not die.");
 
             var rest = new MaterialPropertyBlock();
-            rest.SetColor("_BaseColor", (Color)typeof(BattleBomb.Presentation.Enemies.EnemyVisual).GetField("_restColor", Hidden).GetValue(visual));
+            rest.SetColor("_BaseColor", _driver.ColorOf(enemy.Spec.Tuning.Element));
             rest.SetColor("_EmissionColor", Color.black);
-            AssertWashedPale(new List<Renderer> { visual.GetComponent<Renderer>() }, rest, "A dying enemy");
+            AssertWashedPale(Tinted(enemy), rest, "A dying enemy");
+        }
+
+        /// <summary>The stage's own wave rolls each slime an element (the switch is on its data). Each size is drawn at its
+        /// height, in its element's colour, very slightly see-through, facing its way, and swells as it winds up; an elite
+        /// shows the item it holds.</summary>
+        [UnityTest]
+        public IEnumerator A_stages_slimes_are_drawn_in_the_elements_they_rolled()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
+            typeof(SimulationDriver).GetField("_noElementShare", Hidden).SetValue(_driver, 0f);
+            _runner.SpawnsEnabled = true;
+            yield return Until(() => Object.FindObjectsByType<EnemyActor>().Length == 3, "the first wave never came");
+            Assert.That(Object.FindObjectsByType<EnemyActor>(), Has.All.Matches<EnemyActor>(slime => !slime.Spec.Tuning.Element.IsNone),
+                "The wave's element switch never reached the spawner.");
+
+            string[] sizes = { "SlimeGrunt", "SlimeRanged", "SlimeBrute" };
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                EnemyActor slime = Spawn(sizes[i], _partner.Position + new Vector3(4f, 0f, 0f), rollsElement: true);
+                const int Boots = 3;
+                Hold(slime, i == 2 ? Boots : 0);
+                yield return null;
+
+                Renderer card = Tinted(slime)[0];
+                var block = new MaterialPropertyBlock();
+                card.GetPropertyBlock(block);
+                Color shown = block.GetColor("_BaseColor");
+                Assert.That(shown.a, Is.InRange(0.8f, 0.95f), $"{sizes[i]} is not very slightly see-through.");
+                shown.a = 1f;
+                Assert.That(shown == _driver.ColorOf(slime.Spec.Tuning.Element), Is.True, $"{sizes[i]} is not its element's colour.");
+                Assert.That(card.bounds.size.y, Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
+                Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
+
+                yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
+                Assert.That(card.bounds.size.y, Is.GreaterThan((i + 1f) * 1.2f), $"{sizes[i]} does not swell as it winds up.");
+                Assert.That(card.transform.lossyScale.x > 0f, Is.EqualTo(slime.Facing == Facing.Right), $"{sizes[i]} faces the wrong way.");
+            }
         }
 
         /// <summary>Evasion is jump and depth (D17). Both players stand inside one blow, the jumper nearer, so a blow
         /// that takes only the nearest would take them.</summary>
         [UnityTest]
-        public IEnumerator A_jump_clears_an_enemys_blow_and_the_partner_who_stands_takes_it([Values("Grunt", "Brute")] string name)
+        public IEnumerator A_jump_clears_an_enemys_blow_and_the_partner_who_stands_takes_it([Values("SlimeGrunt", "SlimeBrute")] string name)
         {
             yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
@@ -1077,17 +1105,27 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
             float reach = UnityEditor.AssetDatabase.LoadAssetAtPath<ElementDefinition>("Assets/_BattleBomb/Data/Elements/Fire.asset")
                 .ToRuntime().SignatureCast.Attack.ReachX;
-            EnemyActor far = Spawn("Brute", _player.Position + new Vector3(reach + 0.3f, 0f, 0f));
+            EnemyActor far = Spawn("SlimeBrute", _player.Position + new Vector3(reach + 0.3f, 0f, 0f));
             float gap = 0f;
             _driver.HitLanded += hit => gap = hit.Target == far && gap == 0f ? far.Position.x - _player.Position.x : gap;
             yield return Press(CommandButtons.Magic);
             yield return Steps(20);
             Assert.That(gap, Is.GreaterThan(reach), "The cast reached its side and missed it.");
 
-            EnemyActor near = Spawn("Brute", _partner.Position + new Vector3(0.4f, 0f, 0f));
+            EnemyActor near = Spawn("SlimeBrute", _partner.Position + new Vector3(0.4f, 0f, 0f));
             yield return Steps(40);
             Vector3 between = near.Position - _partner.Position;
             Assert.That(new Vector2(between.x, between.z).magnitude, Is.GreaterThan(1.3f), "The partner was left standing inside it.");
+        }
+
+        /// <summary>Everything the one thing that tints this body draws it with, the body itself first.</summary>
+        private static List<Renderer> Tinted(Component who)
+        {
+            var flash = who.GetComponentInChildren<BattleBomb.Presentation.Characters.HitFlash>();
+            Assert.That(flash, Is.Not.Null, $"{who.name} has nothing to tint it.");
+            var body = new List<Renderer> { (Renderer)flash.GetType().GetField("_renderer", Hidden).GetValue(flash) };
+            body.AddRange((Renderer[])flash.GetType().GetField("_parts", Hidden).GetValue(flash));
+            return body;
         }
 
         /// <summary>

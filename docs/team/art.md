@@ -13,7 +13,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-18)
 
-**Idle** until Michael saves a picture (GPT steps 73, 79–81 and 83–92). Then Next steps.
+**Idle** until Michael saves a picture (GPT steps 73, 79, 81, 83–92): `--sort`, review, cut, one DONE per batch.
 
 ## The rules of this lane
 
@@ -54,9 +54,9 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Next steps
 
-1. **Round 1's last pictures** (73, 79–84, no 82): `--sort`, review against the bible and the "Judge" line (a weak one
+1. **Round 1's last pictures** (73, 79, 81, 83, 84): review against the bible and the "Judge" line (a weak one
    goes back as an edit), and write Michael's pick in `ArtSource/_style/chapter-1.md`: git ignores the pictures.
 2. **Round 2, real art** (85–92), when a sheet arrives: write its cut as its brief describes (`ArtSource/enemies/`,
    `ArtSource/environments/village/`), then manifest rows. Re-cut Balon's Sword from step 84's drawing.
-3. **Round 2, the next sheets:** HANDOFF-M10's order, from step 93 (the crown's shot, then the alien once picked).
+3. **Round 2, the next sheets:** HANDOFF-M10's order, from step 93 (the crown's shot, the alien once picked; measure the pit first).
 4. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

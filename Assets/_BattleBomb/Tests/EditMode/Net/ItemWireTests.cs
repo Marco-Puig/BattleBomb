@@ -57,11 +57,11 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
-        public void A_stand_in_carries_only_its_quality()
+        public void A_stand_in_says_only_which_item_it_is()
         {
-            ItemInstance standIn = ItemWire.StandIn(QualityRank.Legendary);
+            ItemInstance standIn = ItemWire.StandIn(4);
             Assert.That(standIn.IsEmpty, Is.False);
-            Assert.That(standIn.Quality, Is.EqualTo(QualityRank.Legendary));
+            Assert.That(standIn.DefinitionId, Is.EqualTo(4));
         }
     }
 }

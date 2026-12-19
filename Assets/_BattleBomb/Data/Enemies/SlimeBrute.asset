@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0ddab27e6d1466643b6541112c358922, type: 3}
-  m_Name: Brute
+  m_Name: SlimeBrute
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.EnemyDefinition
   _archetype: 3
-  _element: 0
+  _element: {fileID: 0}
   _attack:
     _startupSteps: 45
     _activeSteps: 6
@@ -28,6 +28,7 @@ MonoBehaviour:
     _hitstopSteps: 5
     _moveSpeedScale: 1
     _resolvesOnLanding: 0
+    _stunSteps: 0
     _reachUp: 0.8
   _cooldownSteps: 60
   _interruptible: 0
@@ -48,7 +49,6 @@ MonoBehaviour:
   _bodyRadius: 0.9
   _rank: 4
   _xpReward: 40
-  _resistFire: 1
-  _resistWater: 1
-  _resistElectric: 1
-  _resistEarth: 1
+  _card: {fileID: 2100000, guid: 38ce9ca8eb32b87449c1f2591561fc39, type: 2}
+  _cardHeight: 3
+  _resistances: []

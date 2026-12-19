@@ -5,8 +5,8 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Characters
 {
     /// <summary>
-    /// Blinks the body red when the simulation reports a hit on it, and washes a downed player or an
-    /// emptied dummy pale until they are up or refilled: most of the drawing is traded for a pale glow,
+    /// The one thing that tints a body. It blinks red when the simulation reports a hit on it, and washes a
+    /// downed player, an emptied dummy or a dying enemy pale: most of the drawing is traded for a pale glow,
     /// so it reads as out without going dark in the play band (ART_BIBLE §4). The wash needs the
     /// body's materials to have emission on. Observes <c>HitLanded</c>; never writes gameplay state.
     /// </summary>
@@ -24,11 +24,11 @@ namespace BattleBomb.Presentation.Characters
 
         [SerializeField] private float _flashSeconds = 0.12f;
 
-        [Tooltip("How much of its own drawing a downed player or an emptied dummy keeps; the rest is the wash.")]
+        [Tooltip("How much of its own drawing a washed body keeps; the rest is the wash.")]
         [Range(0f, 1f)]
         [SerializeField] private float _emptiedKeeps = 0.4f;
 
-        [Tooltip("The pale colour a downed player or an emptied dummy is washed toward.")]
+        [Tooltip("The pale colour a body is washed toward.")]
         [SerializeField] private Color _emptiedWash = new Color(0.9f, 0.92f, 0.96f);
 
         private MaterialPropertyBlock _block;
@@ -44,7 +44,7 @@ namespace BattleBomb.Presentation.Characters
                 _renderer = GetComponentInChildren<Renderer>();
             }
 
-            Component body = GetComponentInParent<TrainingDummy>();
+            Component body = GetComponentInParent<SimTarget>();
             _body = body != null ? body : GetComponentInParent<CharacterActor>();
             _block = new MaterialPropertyBlock();
             if (_renderer != null && _renderer.sharedMaterial != null
@@ -53,6 +53,9 @@ namespace BattleBomb.Presentation.Characters
                 _restColor = _renderer.sharedMaterial.GetColor(BaseColor);
             }
         }
+
+        /// <summary>The colour laid over the drawing until a flash or the wash takes it.</summary>
+        internal void Tint(Color rest) => _restColor = rest;
 
         protected override void OnHit(HitEvent hit)
         {
@@ -71,7 +74,7 @@ namespace BattleBomb.Presentation.Characters
 
             Color color = _restColor;
             Color glow = Color.black;
-            if ((_body is TrainingDummy dummy && dummy.IsDepleted)
+            if ((_body is SimTarget target && target.IsDepleted)
                 || (_body is CharacterActor player && player.Condition.IsDown))
             {
                 color = new Color(
@@ -81,7 +84,7 @@ namespace BattleBomb.Presentation.Characters
 
             if (Time.time < _flashUntil)
             {
-                color = new Color(1f, 0.25f, 0.2f);
+                color = new Color(1f, 0.25f, 0.2f, _restColor.a);
                 glow = Color.black;
             }
 

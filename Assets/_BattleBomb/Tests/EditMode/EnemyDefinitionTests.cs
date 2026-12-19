@@ -1,9 +1,13 @@
+using System.Reflection;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Items;
 using BattleBomb.Gameplay.Data;
+using BattleBomb.Gameplay.Simulation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -68,6 +72,33 @@ namespace BattleBomb.Tests.EditMode
             {
                 Object.DestroyImmediate(definition);
                 Object.DestroyImmediate(element);
+            }
+        }
+
+        [Test]
+        public void Every_enemy_is_drawn_and_a_slime_is_neutral_to_every_element([Values("SlimeGrunt", "SlimeRanged", "SlimeBrute", "Caster")] string name)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_BattleBomb/Data/Enemies/{name}.asset");
+            Assert.That(definition.Card, Is.Not.Null, "It has no drawing.");
+            Assert.That(definition.Card.renderQueue >= (int)RenderQueue.Transparent && definition.Card.GetFloat("_ZWrite") == 1f, Is.True,
+                "Its drawing must be see-through, and still hide what stands behind what it covers.");
+            EnemySpec spec = definition.ToRuntime();
+            for (int element = 1; name != "Caster" && element <= 4; element++)
+            {
+                Assert.That(spec.Tuning.Element.IsNone && spec.Resistances.For(new ElementId(element)) == 1f, Is.True,
+                    "What a slime rolls must mean the same on every size, so its own data may lean no way.");
+            }
+        }
+
+        [Test]
+        public void Everything_an_elite_can_hold_has_a_picture_to_show_inside_it()
+        {
+            var slots = (ItemSlot[])typeof(SimulationDriver).GetField("EliteItemSlots", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            Assert.That(slots, Does.Contain(ItemSlot.Weapon));
+            foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/_BattleBomb/Data/Items" }))
+            {
+                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                Assert.That(item.Icon != null || System.Array.IndexOf(slots, item.ToRuntime().Identity.Slot) < 0, Is.True, $"{item.name} has no icon.");
             }
         }
 

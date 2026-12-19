@@ -57,8 +57,8 @@ namespace BattleBomb.Core.Net
         public readonly int RosterIndex;
         public readonly bool IsElite;
 
-        /// <summary>The quality of the piece an elite wears (D22), or -1 — all the guest's tint needs.</summary>
-        public readonly int CarriedQuality;
+        /// <summary>The definition id of the item an elite holds (D22), or 0 — all the guest needs to draw it.</summary>
+        public readonly int CarriedItem;
 
         /// <summary>Rolled by the host as the enemy appeared, so the guest cannot find it in its own data.</summary>
         public readonly ElementId Element;
@@ -71,7 +71,7 @@ namespace BattleBomb.Core.Net
         public readonly StatusInstance[] Statuses;
 
         public EnemySnapshot(
-            int netId, int stageIndex, int rosterIndex, bool isElite, int carriedQuality, ElementId element,
+            int netId, int stageIndex, int rosterIndex, bool isElite, int carriedItem, ElementId element,
             in MotorState motor, in EnemyState brain, in Health health, int targetIndex, int depletedSteps,
             StatusInstance[] statuses)
         {
@@ -79,7 +79,7 @@ namespace BattleBomb.Core.Net
             StageIndex = stageIndex;
             RosterIndex = rosterIndex;
             IsElite = isElite;
-            CarriedQuality = carriedQuality;
+            CarriedItem = carriedItem;
             Element = element;
             Motor = motor;
             Brain = brain;
@@ -90,7 +90,7 @@ namespace BattleBomb.Core.Net
         }
 
         public EnemySnapshot WithMotor(in MotorState motor) => new EnemySnapshot(
-            NetId, StageIndex, RosterIndex, IsElite, CarriedQuality, Element, motor, Brain, Health, TargetIndex, DepletedSteps, Statuses);
+            NetId, StageIndex, RosterIndex, IsElite, CarriedItem, Element, motor, Brain, Health, TargetIndex, DepletedSteps, Statuses);
     }
 
     /// <summary>A checkpoint room's training dummy, by the stage it stands in and its prop index there.</summary>

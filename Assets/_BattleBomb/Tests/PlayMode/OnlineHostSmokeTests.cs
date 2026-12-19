@@ -826,7 +826,6 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>Gives a player's casts this much more damage and range, as gear would.</summary>
         private static void Empower(CharacterActor player, float damage, float range)
         {
-            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
             var magic = (MagicKit)typeof(CharacterActor).GetField("_magic", Hidden).GetValue(player);
             typeof(CharacterActor).GetField("_activeMagic", Hidden).SetValue(player, magic.ScaledByGear(damage, range));
         }
@@ -1235,7 +1234,6 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>A copy of the player's character whose element is the one named, worn from now on.</summary>
         internal static CharacterDefinition Wear(CharacterActor player, string element)
         {
-            const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
             var worn = (CharacterDefinition)typeof(CharacterActor).GetField("_definition", Hidden).GetValue(player);
             ElementDefinition wanted = System.Array.Find(
                 Resources.FindObjectsOfTypeAll<ElementDefinition>(), candidate => candidate.name == element);

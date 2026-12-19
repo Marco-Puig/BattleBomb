@@ -133,9 +133,7 @@ namespace BattleBomb.Gameplay.Combat
                 return null;
             }
 
-            ItemInstance carried = snapshot.CarriedQuality >= 0
-                ? ItemWire.StandIn((QualityRank)snapshot.CarriedQuality)
-                : default;
+            ItemInstance carried = snapshot.CarriedItem != 0 ? ItemWire.StandIn(snapshot.CarriedItem) : default;
             actor.Configure(definition, 0, snapshot.IsElite, carried, 1f, 1f, snapshot.Element);
             actor.SetOrigin(snapshot.NetId, snapshot.StageIndex, snapshot.RosterIndex);
             _brood.Add(go);

@@ -42,7 +42,7 @@ namespace BattleBomb.Tests.PlayMode
 
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();
         private readonly HashSet<int> _jumps = new HashSet<int>();
-        private readonly Dictionary<int, (ElementId Element, int Item)> _rolled = new Dictionary<int, (ElementId Element, int Item)>();
+        private readonly Dictionary<int, (string Size, ElementId Element, int Item)> _rolled = new Dictionary<int, (string Size, ElementId Element, int Item)>();
 
         [UnityTest]
         public IEnumerator A_replayed_host_run_draws_what_the_host_simulated()
@@ -96,7 +96,8 @@ namespace BattleBomb.Tests.PlayMode
                 var alien = Alien();
                 bool HostHad(System.Func<Truth, bool> it) =>
                     Enumerable.Range(Mathf.FloorToInt(render) - 2, 5).Any(step => _truth.TryGetValue(step, out Truth then) && it(then));
-                Assert.That(HostHad(then => then.Sizes == Sizes(shown)), Is.True, $"At {render} the host never had {Sizes(shown)}.");
+                int[] ids = shown.Select(enemy => enemy.NetId).OrderBy(id => id).ToArray();
+                Assert.That(HostHad(then => then.Enemies.Keys.OrderBy(id => id).SequenceEqual(ids)), Is.True, $"At {render} the host never had {string.Join(" ", ids)} and no other.");
                 Assert.That(HostHad(then => then.Alien.HasValue == alien.HasValue && (alien == null || ((then.Alien.Value.Facing, then.Alien.Value.Pose)
                     == (alien.Value.Facing, alien.Value.Pose) && Planar(then.Alien.Value.At - alien.Value.At) < PlayerTolerance))), Is.True, $"At {render} the host's alien was not {alien}.");
 
@@ -107,7 +108,7 @@ namespace BattleBomb.Tests.PlayMode
                         worstEnemy = Mathf.Max(worstEnemy, Planar(enemy.Position - at));
                         enemiesCompared++;
                         Assert.That(Rolled(enemy), Is.EqualTo(_rolled[enemy.NetId]),
-                            "The guest has an enemy of another element, or with another item in it, than the host rolled.");
+                            "The guest has an enemy of another size or element, or with another item in it, than the host.");
                         growth.Add((enemy.IsElite ? enemy.Definition.name : "ordinary", enemy.SwellFraction > 0.5f));
                         sawTwoWalk |= enemy.Phase == EnemyPhase.Merging;
                         sawAShotGrowOne |= enemy.Phase == EnemyPhase.Growing && !enemy.IsElite;
@@ -160,9 +161,15 @@ namespace BattleBomb.Tests.PlayMode
             driver.Stepped += frame =>
             {
                 Truth now = Truth.Of(driver, _rolled);
-                if (_truth.TryGetValue(frame - 1, out Truth before) && now.JumpedFrom(before))
+                if (_truth.TryGetValue(frame - 1, out Truth before))
                 {
-                    _jumps.Add(frame);
+                    if (now.JumpedFrom(before))
+                    {
+                        _jumps.Add(frame);
+                    }
+
+                    // One taken out in a step still stands until the step is over: from then on it is not there.
+                    before.Enemies.Keys.Except(now.Enemies.Keys).ToList().ForEach(id => before.Enemies.Remove(id));
                 }
 
                 _truth[frame] = now;
@@ -195,7 +202,7 @@ namespace BattleBomb.Tests.PlayMode
                 yield return null;
             }
 
-            Assert.That(pair?.All(slime => slime == null), Is.True, "The alien never left, or the two never joined, so the guest has nothing to show of it.");
+            Assert.That(Alien() == null && pair?.All(slime => slime == null) == true, Is.True, "The alien never left, or a wipe brought it back, or the two never joined, so the guest has nothing to show of it.");
             done(new List<(int Frame, byte[] Payload)>(guest.Recorded));
             Object.Destroy(guest.gameObject);
             Object.Destroy(GameSession.Find().gameObject);
@@ -264,17 +271,14 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        /// <summary>Distance on the ground plane — the replica's height between snapshots is the one
-        /// thing interpolation legitimately shaves off an arc.</summary>
-        private static (ElementId, int) Rolled(EnemyActor enemy) => (enemy.Spec.Tuning.Element, enemy.CarriedDrop.DefinitionId);
-
-        /// <summary>Who stands here, by id and size.</summary>
-        private static string Sizes(IEnumerable<EnemyActor> enemies) => string.Join(", ",
-            enemies.Where(enemy => enemy.NetId > 0).OrderBy(enemy => enemy.NetId).Select(enemy => $"{enemy.NetId} {enemy.Definition.name}"));
+        private static (string, ElementId, int) Rolled(EnemyActor enemy) =>
+            (enemy.Definition.name, enemy.Spec.Tuning.Element, enemy.CarriedDrop.DefinitionId);
 
         private static (Vector3 At, Facing Facing, int Pose)? Alien() =>
             Object.FindAnyObjectByType<StagePerformer>() is StagePerformer one ? (one.Position, one.Facing, one.Pose) : null;
 
+        /// <summary>Distance on the ground plane — the replica's height between snapshots is the one
+        /// thing interpolation legitimately shaves off an arc.</summary>
         private static float Planar(Vector3 delta) => new Vector2(delta.x, delta.z).magnitude;
 
         private readonly struct Truth
@@ -282,7 +286,6 @@ namespace BattleBomb.Tests.PlayMode
             public readonly Vector3 One;
             public readonly Vector3 Two;
             public readonly Dictionary<int, Vector3> Enemies;
-            public readonly string Sizes;
             public readonly (Vector3 At, Facing Facing, int Pose)? Alien;
 
             private Truth(Vector3 one, Vector3 two, Dictionary<int, Vector3> enemies)
@@ -290,11 +293,10 @@ namespace BattleBomb.Tests.PlayMode
                 One = one;
                 Two = two;
                 Enemies = enemies;
-                Sizes = Sizes(Object.FindObjectsByType<EnemyActor>());
                 Alien = Alien();
             }
 
-            public static Truth Of(SimulationDriver driver, Dictionary<int, (ElementId, int)> rolled)
+            public static Truth Of(SimulationDriver driver, Dictionary<int, (string, ElementId, int)> rolled)
             {
                 Vector3 one = default;
                 Vector3 two = default;

@@ -33,7 +33,7 @@ only once it covers all of it does the thing leave; the yard it stood on stays, 
 every such thing in Chapter 1, so a new one is data. The shed follows the cart in the same beat, with a stand beside it first.
 
 **Where the road ends:** Stage 2's inside reaches back over Stage 1 at z 8.6, and loads once the last gate opens. So the village's sky
-stands at z 8.4 and starts at the ground, its sky and hills turn towards the players at the end, and the three pieces called "beyond"
+stands at z 8.4 and starts at the ground, its sky and hills turn towards the players behind the last cottage, which hides the join, and the three pieces called "beyond"
 fill what is seen past the end until then. The slime lies at x 68.6 to hide its own inside.
 
 **How the crowd works:** a spectator is a prefab with `NpcLife` set to `_watchesFight`: one card, no arms, in a random element's

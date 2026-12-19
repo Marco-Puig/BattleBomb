@@ -205,6 +205,43 @@ Output: a single image, landscape 1536x1024, transparent background, the creatur
 margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
+## Fix the big slime's body: one roll, one dome (landscape 1536×1024)
+
+Drawn on 2026-12-18, the body above came out as three neat tiers, which read as a swirl of poop. **This one replaces it.**
+
+**Attach:** `ArtSource/props/big-slime/AI/_raw/big-slime-body.png`. In its chat, or a new one.
+**Judge:** squint at it until it is only a shape. Is it a huge, slumped slime, and nothing else?
+
+```
+Edit the attached picture. Keep the same creature: the same two greys, the white highlight near the top, the
+same clean outline, the round nub of a tail at the lower left, the flat base, and the same size in the
+picture, about 1300 pixels wide and 850 tall. Change only its shape. Now it is three neat tiers stacked on
+each other; it must become one huge dome sitting on one fat roll.
+
+Take the middle tier away completely, and let the dome grow down and outwards to fill its place:
+- the dome is nearly the whole creature: three quarters of its height, and almost as wide as the roll
+  under it. It is lopsided, like a very full sack that has slumped: its highest point is right of the
+  middle, its right side bulges forward, round and heavy, and its left side slopes away long and low
+  towards the tail. From the roll on one side, over the top, to the roll on the other, its outline is one
+  single, smooth, unbroken curve;
+- the roll is one low, thick, soft fold of fat along the bottom, squashed out by the weight above it:
+  thicker at the front, on the right, and thinner towards the tail;
+- one line, and only one, crosses the body: where the dome sags over the roll. It droops unevenly, lowest
+  under the heavy right side, and tapers to a point at both ends.
+There are no tiers, no steps, no rings, no coil and no swirl, and the top is broad and round, never a tip.
+
+Draw only the body: no eyes, no mouth, no face, no arms. The upper right part of the dome, where its face will
+go, stays completely plain. It is solid, with nothing inside it and nothing stuck to it.
+
+Colours: one flat light grey (#C4C4C4), exactly one darker grey (#8A8A8A) along the underside of the dome and
+of the roll, meeting it in a clean, hard edge, and one pure white highlight. Style: clean 2D vector cartoon
+art, a bold, smooth, even outline in warm near-black (#1A1917), about 6 pixels thick. No gradients, no texture,
+no glow, no ground shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear margin,
+nothing cropped, no text, no watermark, no border.
+```
+
 ## The big slime's faces (landscape 1536×1024)
 
 **Attach:** nothing. Same chat as its body.

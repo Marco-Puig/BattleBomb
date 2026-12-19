@@ -220,6 +220,17 @@ margin, nothing cropped, no text, no watermark, no border.
 Michael: "I am not much of a fan that they are all the same length now." Only the first three of many: Godly will
 have "much more", and whole armor sets.
 
+**Drawn and cut 2026-12-18** (`python ArtSource/cut_sheets.py weapons/three`), named after his own files:
+
+| `weapons/<name>/AI/<name>__ai_v1.png` | Long | Canvas, and the grip's centre | Outline | Grip |
+|---|---|---|---|---|
+| `onyx-ghoul` | 1242 px, 0.78 H | 512 × 1408, (0.5, 0.25), the middle of its two-handed handle | 12.7 px | 70 px |
+| `crystal-sword` | 960 px, 0.60 H, as the plain sword | 512 × 1152, (0.5, 0.2) | 12.7 px | 89 px |
+| `red-sword` | 768 px, 0.48 H | 512 × 1152, (0.5, 0.2) | 10.1 px | 76 px |
+
+The sheet drew the red one as long as the crystal, so the cut makes it 80% of it. Its line still holds: the knife's
+is 11.5 px and Balon's Sword's 12.
+
 **Attach:** `ArtSource/weapons/AI/_raw/swords-onyx-crystal-red.png`. In the swords' chat, or a new one.
 **Judge:** as black shapes, are they three different weapons, or one weapon three times?
 

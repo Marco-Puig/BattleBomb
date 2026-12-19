@@ -124,12 +124,16 @@ WEAPONS = {
     'arrow': ('weapons/hunting-bow/AI/hunting-bow-arrow__ai_v1.png', (512, 128), (0.5, 0.5), 400, 'centre'),
     'sword': ('weapons/sword/AI/sword__ai_v1.png', (512, 1152), (0.5, 0.2), 960, 'hilt'),
     'balons-sword': ('weapons/balons-sword/AI/balons-sword__ai_v2.png', (640, 1152), (0.5, 0.2), 960, (0.336, 0.797)),
+    'onyx-ghoul': ('weapons/onyx-ghoul/AI/onyx-ghoul__ai_v1.png', (512, 1408), (0.5, 0.25), 1242, (0.5, 0.75)),
+    'crystal-sword': ('weapons/crystal-sword/AI/crystal-sword__ai_v1.png', (512, 1152), (0.5, 0.2), 960, 'hilt'),
+    'red-sword': ('weapons/red-sword/AI/red-sword__ai_v1.png', (512, 1152), (0.5, 0.2), 768, 'hilt'),
 }
 # job: (sheet, columns of its one row, the weapons in it)
 WEAPON_SHEETS = {
     'weapons': ('weapons/AI/_raw/sheet.png', 3, ['knife', 'bow', 'arrow']),
     'weapons/sword': ('weapons/AI/_raw/sword.png', 1, ['sword']),
     'weapons/balons-sword': ('weapons/AI/_raw/balons-sword-2.png', 1, ['balons-sword']),
+    'weapons/three': ('weapons/AI/_raw/swords-onyx-crystal-red-2.png', 3, ['onyx-ghoul', 'crystal-sword', 'red-sword']),
 }
 
 

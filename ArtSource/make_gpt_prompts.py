@@ -18,17 +18,12 @@ ATTACH = 'ArtSource/_attach'
 # (title, note, number of the first step, steps). A finished phase leaves this list; its prompts stay in
 # the briefs, and step numbers are never reused.
 # In a brief that several assets share, {slot} stands for the folder of the one being made.
-STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
+UI, MUSIC = 'ui/brief.md', 'audio/music/brief.md'
 SLIMES, CHAMPION, HEROES = 'enemies/brief.md', 'bosses/champion/brief.md', 'heroes/brief.md'
 INSIDE, PIT = 'environments/big-slime-inside', 'environments/pit'
 PHASES = [
-    ('Two pictures to set right', 'Nothing to wait for.', 117, [
-        (STYLE, 'The small aliens', RAW.format('_style', 'ch1-aliens-small.png')),
-        (WEAPONS, 'The three swords', RAW.format('weapons', 'swords-onyx-crystal-red-2.png')),
-    ]),
-    ('Real game art: the big slime', 'One chat, and nothing to wait for.', 98, [
-        (SLIMES, "The big slime's " + piece, RAW.format('props/big-slime', 'big-slime-%s.png' % piece))
-        for piece in ('body', 'faces')
+    ('One picture to set right', 'Skip it if you like the big slime as you drew it.', 124, [
+        (SLIMES, "Fix the big slime's body", RAW.format('props/big-slime', 'big-slime-body-2.png')),
     ]),
     ('Real game art: inside the big slime', 'One chat, in this order.', 100, [
         (INSIDE + '/brief.md', 'Inside, ' + piece, RAW.format(INSIDE, 'inside-%s.png' % name))
@@ -48,6 +43,11 @@ PHASES = [
     ])
     for knight, first in (('ash', 109), ('quake', 111), ('frost', 113), ('gust', 115))
 ] + [
+    ('Real game art: the menus and the HUD', 'A new chat for each, and nothing to wait for.', 119, [
+        (UI, heading, RAW.format('ui', 'ui-%s.png' % name)) for heading, name in (
+            ('The frames', 'frames'), ('The symbols', 'symbols'), ('The four element emblems', 'emblems'),
+            ('The title screen', 'title-background'), ("Chapter 1's picture", 'chapter-1'))
+    ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). '
      'Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', 51, [
         (MUSIC, 'Title theme', 'ArtSource/audio/music/title-theme/AI/_raw/'),

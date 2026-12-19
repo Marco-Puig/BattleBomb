@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Step 2c, Michael's real slimes; then 3c, merging; then 4, stage beats. The Unity 6000.7.1f1 move goes in between, as its own commit | — |
+| Builder | working | The Unity 6000.7.1f1 move (its tests green), then making the test suite faster and smaller (Michael, 2026-12-18), then 2c, his real slimes; 3c, merging; 4, stage beats | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | working | Prompts for the entire UI, from step 119; then cuts as pictures arrive | Which alien steals the crown |
+| Art | working | Files and cuts his new pictures (the inside, the pit, the champion, four knights); rewords step 101, which ChatGPT blocked | Which alien steals the crown; the big slime's body |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.

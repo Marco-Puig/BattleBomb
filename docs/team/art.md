@@ -13,7 +13,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-18)
 
-**Now:** nothing in hand. Steps 98–118 wait for Michael's pictures; the next new step is 119.
+**Now:** nothing in hand. Steps 100–116 and 119–124 are Michael's to draw; the next new step is 125.
 
 ## The rules of this lane
 
@@ -32,8 +32,8 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Waiting on
 
-- **Michael:** the pictures of steps 98–118; which alien steals the crown. Not to be pressed (BOARD's queue):
-  the bible review with Fire's colour, the HUD additions, a pet art direction, the sounds.
+- **Michael:** those pictures; the big slime's body (as drawn, or step 124); who steals the crown; the screens
+  `ArtSource/ui/brief.md` has no look for. Not pressed: Fire's colour, the HUD additions, pets, the sounds.
 - **On hold until the story is finished:** the music (steps 51–57).
 - **Reaching the orchestrator:** send to the name `Battlebomb`. If a send fails, run ListAgents.
 
@@ -55,6 +55,6 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 ## Next steps
 
 1. **When pictures arrive:** `--sort`, review each against the bible and its Judge line, cut as its brief says, then
-   the manifest rows. One DONE per batch.
+   the manifest rows. One DONE per batch. The big slime is cut once he picks its body.
 2. **Still to write:** the alien's sheets once he picks, and the crown's shot (HANDOFF-M10, step 3).
 3. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

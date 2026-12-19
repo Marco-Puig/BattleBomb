@@ -5,26 +5,20 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**27 left to make. Next: step 118, The three swords: each its own length (landscape 1536×1024).**
+**28 left to make. Next: step 124, Fix the big slime's body: one roll, one dome (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
-**Two pictures to set right**
+**One picture to set right**
 
-- ✓ 117. The small aliens, a step less intense (landscape 1536×1024)
--   118. The three swords: each its own length (landscape 1536×1024)
-
-**Real game art: the big slime**
-
--   98. The big slime's body (landscape 1536×1024)
--   99. The big slime's faces (landscape 1536×1024)
+-   124. Fix the big slime's body: one roll, one dome (landscape 1536×1024)
 
 **Real game art: inside the big slime**
 
--   100. Inside, the empty room (landscape 1536×1024)
+- ✓ 100. Inside, the empty room (landscape 1536×1024)
 -   101. Inside, the tunnel clenched (landscape 1536×1024)
--   102. Inside, the loose pieces (landscape 1536×1024)
+- ✓ 102. Inside, the loose pieces (landscape 1536×1024)
 
 **Real game art: the pit**
 
@@ -58,6 +52,14 @@ ticked ✓ once its file is there, and its prompt leaves this list. Progress as 
 -   115. Sheet A: the parts (portrait 1024×1536)
 -   116. Sheet B: heads and hands (portrait 1024×1536)
 
+**Real game art: the menus and the HUD**
+
+-   119. The frames, buttons and bars (landscape 1536×1024)
+-   120. The symbols (landscape 1536×1024)
+-   121. The four element emblems (square 1024×1024)
+-   122. The title screen's background (landscape 1536×1024)
+-   123. Chapter 1's picture (landscape 1536×1024)
+
 **Temporary music (on hold until the story is finished)**
 
 -   51. Title theme (`music/title-theme`)
@@ -81,111 +83,45 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## Two pictures to set right
+## One picture to set right
 
-*Nothing to wait for.*
+*Skip it if you like the big slime as you drew it.*
 
-### 118. The three swords: each its own length (landscape 1536×1024)
+### 124. Fix the big slime's body: one roll, one dome (landscape 1536×1024)
 
-- **Attach:** everything in the folder `ArtSource/_attach/118/`, in number order. It holds `ArtSource/weapons/AI/_raw/swords-onyx-crystal-red.png`. In the swords' chat, or a new one.
-- **Judge:** as black shapes, are they three different weapons, or one weapon three times?
-- **Save as:** `swords-onyx-crystal-red-2.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/weapons/brief.md`
-
-```
-Keep the three swords in the attached image exactly as they are: the same designs, every part, every colour, the
-same thick outlines and shading. Change only their lengths and proportions, so that no two are alike:
-1. left, the purple and navy sword: the giant of the three, a two-handed greatsword, about 940 pixels tall. A very
-   long, slimmer blade, and a long handle with room for two hands;
-2. middle, the teal crystal sword: a normal long sword, about 740 pixels tall, its blade a little slimmer than now;
-3. right, the crimson sword: the short one, about 540 pixels tall. Stout and broad, with a much shorter blade, its
-   gold guard nearly as wide as the blade is long.
-Don't make a sword shorter by shrinking all of it. Redraw its blade and its handle, and keep the guards, the gold
-parts and the thickness of the outline the same size on all three.
-
-They stand straight up in one row, points at the top, the ends of their handles on the same level line, with clear
-empty space between them.
-
-Style: bold, smooth, clean outlines in warm near-black (#1A1917), thick on the silhouette and half that inside;
-flat, saturated fills, each with exactly one hard-edged shadow tone and at most one small highlight. No glow, no
-gradients, no texture, no ground shadow, no writing.
-
-Output: a single image, landscape 1536x1024, transparent background, all three whole with a clear margin, nothing
-cropped, no text, no watermark, no border.
-```
-
----
-
-## Real game art: the big slime
-
-*One chat, and nothing to wait for.*
-
-### 98. The big slime's body (landscape 1536×1024)
-
-- **Attach:** everything in the folder `ArtSource/_attach/98/`, in number order. It holds the small slime's sheet, `ArtSource/enemies/AI/_raw/slime-grunt.png`. New chat; keep it for its faces.
-- **Judge:** would a knight rather not walk into that?
-- **Save as:** `big-slime-body.png` in `ArtSource/_raw/`
+- **Attach:** everything in the folder `ArtSource/_attach/124/`, in number order. It holds `ArtSource/props/big-slime/AI/_raw/big-slime-body.png`. In its chat, or a new one.
+- **Judge:** squint at it until it is only a shape. Is it a huge, slumped slime, and nothing else?
+- **Save as:** `big-slime-body-2.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/enemies/brief.md`
 
 ```
-One single drawing of one creature, for a 2D side-scrolling game: the slime in the attached image,
-grown as big as a barn. It is the same creature, with the same smooth dome, the same flat base, the
-same round nub of a tail at its back on the left, the same three greys and the same clean finish. But
-now it is enormously fat and heavy: its lower half sags and spreads out into two thick, soft rolls,
-wider than the dome above them, as if it has eaten far too much and means to eat more. It faces
-three-quarters to the right.
+Edit the attached picture. Keep the same creature: the same two greys, the white highlight near the top, the
+same clean outline, the round nub of a tail at the lower left, the flat base, and the same size in the
+picture, about 1300 pixels wide and 850 tall. Change only its shape. Now it is three neat tiers stacked on
+each other; it must become one huge dome sitting on one fat roll.
 
-Draw only the body: no eyes, no mouth, no face at all, no arms, no brow, no muscles. The upper right
-part of the dome, where a face will go, is left completely plain. It is solid, not see-through, with
-nothing inside it and nothing stuck to it.
+Take the middle tier away completely, and let the dome grow down and outwards to fill its place:
+- the dome is nearly the whole creature: three quarters of its height, and almost as wide as the roll
+  under it. It is lopsided, like a very full sack that has slumped: its highest point is right of the
+  middle, its right side bulges forward, round and heavy, and its left side slopes away long and low
+  towards the tail. From the roll on one side, over the top, to the roll on the other, its outline is one
+  single, smooth, unbroken curve;
+- the roll is one low, thick, soft fold of fat along the bottom, squashed out by the weight above it:
+  thicker at the front, on the right, and thinner towards the tail;
+- one line, and only one, crosses the body: where the dome sags over the roll. It droops unevenly, lowest
+  under the heavy right side, and tapers to a point at both ends.
+There are no tiers, no steps, no rings, no coil and no swirl, and the top is broad and round, never a tip.
 
-It fills the picture: about 1300 pixels wide and 850 pixels tall.
+Draw only the body: no eyes, no mouth, no face, no arms. The upper right part of the dome, where its face will
+go, stays completely plain. It is solid, with nothing inside it and nothing stuck to it.
 
-Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
-exactly one darker grey (#8A8A8A) along the underside of the dome and of each roll, meeting it in
-clean, hard edges, and one pure white highlight near the top.
+Colours: one flat light grey (#C4C4C4), exactly one darker grey (#8A8A8A) along the underside of the dome and
+of the roll, meeting it in a clean, hard edge, and one pure white highlight. Style: clean 2D vector cartoon
+art, a bold, smooth, even outline in warm near-black (#1A1917), about 6 pixels thick. No gradients, no texture,
+no glow, no ground shadow.
 
-Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
-6 pixels thick around the whole body, and the edges of the rolls inside it drawn with the same line,
-tapering to a point. Light from directly above. No gradients, no texture, no glow, no motion marks, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
-### 99. The big slime's faces (landscape 1536×1024)
-
-- **Attach:** nothing. Same chat as its body.
-- **Judge:** is it annoying in a way that makes you laugh? It is a thief, not a monster.
-- **Save as:** `big-slime-faces.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/enemies/brief.md`
-
-```
-Now six faces for that same slime, on their own: only eyes and mouths, floating on a transparent
-background with no body, no head and no outline of a head around them. A 3x2 grid with clear empty
-space between the faces. Every face looks three-quarters to the right, and all six are at the same
-scale, the size they would be on the body you just drew, each about 400 pixels wide.
-
-(1) top left, at rest: the two tall black oval eyes of the small slime, and a small, smug, closed smile;
-(2) top middle, it has spotted something it wants: eyes twice as big, round and white, their black
-pupils slid all the way to the right, over a wide, greedy, crooked grin;
-(3) top right, gulping: the eyes squeezed shut into two happy upward curves above an enormous open
-mouth, wider and taller than everything else on the face: one plain black opening, with no teeth and
-no tongue;
-(4) bottom left, full: the eyes closed in two contented downward curves, and the lips pressed shut in
-a fat, satisfied smile;
-(5) bottom middle, straining with all its might: the eyes squeezed into a > and a <, short thick
-eyebrows pressed down on them, and a tight, wobbling mouth of clenched teeth;
-(6) bottom right, pure relief: the eyes half closed and dreamy, and a small round open mouth.
-It is greedy and pleased with itself, silly, and never scary.
-
-Colours: only warm near-black (#1A1917) and pure white. Every white part has an even black line around
-it, about 8 pixels thick. No grey, no pink, no tongue, no blush, no sweat drops, no motion marks.
-Style: clean 2D vector cartoon art, flat, no gradients, no texture, no glow.
-
-Output: a single image, landscape 1536x1024, transparent background, every face whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
+Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear margin,
+nothing cropped, no text, no watermark, no border.
 ```
 
 ---
@@ -193,27 +129,6 @@ margin, nothing cropped, no text, no labels, no watermark, no border.
 ## Real game art: inside the big slime
 
 *One chat, in this order.*
-
-### 100. Inside, the empty room (landscape 1536×1024)
-
-- **Attach:** everything in the folder `ArtSource/_attach/100/`, in number order. It holds the look, `ArtSource/_style/AI/_raw/ch1-inside-slime.png`. New chat; every sheet of the room stays in it.
-- **Judge:** is it calm? It is the one quiet place in the chapter.
-- **Save as:** `inside-room.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/big-slime-inside/brief.md`
-
-```
-Keep this picture exactly as it is: the same size, the same purple room, the same soft wavy walls, the
-same two big highlights at the top, the same pale floor and the same round tunnel at the right. Only
-empty it: remove both knights, the chest, the sword, the stall, the shield, the boots, the potion, the
-bucket and every bubble. Where they were there is only the smooth, pale purple of the room, with no
-marks, shadows or outlines left behind.
-
-The pale middle of the room is one calm, even colour with at most one very soft, slightly lighter
-shape in it, so that small characters stand out against it anywhere. No objects, no characters, no
-black outlines, no text, no watermark, no border.
-
-Output: a single image, landscape 1536x1024, painted right up to all four edges.
-```
 
 ### 101. Inside, the tunnel clenched (landscape 1536×1024)
 
@@ -231,35 +146,6 @@ painted finish. Funny, not disgusting: no slime strings, no drips, no veins, not
 
 Output: a single image, landscape 1536x1024, painted right up to all four edges, no text, no
 watermark, no border.
-```
-
-### 102. Inside, the loose pieces (landscape 1536×1024)
-
-- **Attach:** everything in the folder `ArtSource/_attach/102/`, in number order. It holds the look again, `ArtSource/_style/AI/_raw/ch1-inside-slime.png`. Same chat.
-- **Judge:** put the stall beside a knight. Do they look drawn by the same hand?
-- **Save as:** `inside-pieces.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/big-slime-inside/brief.md`
-
-```
-Four separate pieces for the same room, in a 2x2 grid with clear empty space around each:
-(1) top left: the market stall from the attached image, with its red and cream striped awning, its two
-gold balls, and the bottles and the jug on its counter, but standing perfectly upright, seen
-straight-on from the front, about 420 pixels tall. Nobody is in it;
-(2) top right: one large bubble, as in the attached image: a pale, see-through lilac ball with a
-slightly lighter rim and one small white highlight;
-(3) bottom left: a low, wide mound of the room's darkest purple jelly, about 600 pixels wide, with a
-smooth wavy top and a flat bottom edge, one softer, lighter band along its top, and nothing in it;
-(4) bottom right: a small group of three bubbles of different sizes, close together, not touching,
-drawn like the large one.
-
-Only the stall has an outline: bold, smooth and even, in warm near-black (#1A1917), about 10 pixels
-thick around the whole stall and half that inside, with flat, saturated colours, each with exactly one
-hard-edged darker shadow tone. The other three have no outline at all. Light comes from directly
-above. No gradients on the stall, no texture, no wood grain, no glow, no ground shadow, no emblems and
-no writing anywhere.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
 ```
 
 ---
@@ -819,6 +705,198 @@ gradients, no texture, no glow, no ground shadow.
 
 Output: a single image, portrait 1024x1536, transparent background, no grey guide shapes left visible,
 no text, no labels, no watermark, no border.
+```
+
+---
+
+## Real game art: the menus and the HUD
+
+*A new chat for each, and nothing to wait for.*
+
+### 119. The frames, buttons and bars (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/119/`, in number order. It holds (1) the approved panels, `ArtSource/ui/AI/_raw/mockup-frames.png`; (2) the chest, for the line, `ArtSource/props/chest/AI/chest-closed__ai_v1.png`. New chat.
+- **Judge:** are they the same calm panels, only drawn by the hand that drew the chest? Is every straight edge even from one corner to the next?
+- **Save as:** `ui-frames.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/ui/brief.md`
+
+```
+Six empty interface pieces for a 2D action game, redrawn from the approved screens in the first attached
+image: its dark rounded panels with a thin brass edge and a hard shadow underneath, its round portrait
+frame, its bars and its raised buttons. Keep their calm, simple, rounded shapes. Only the line changes:
+they are now drawn with the clean, confident near-black outline of the treasure chest in the second
+attached image. The game adds every colour and every word later, so the pieces are white and grey only,
+and completely empty.
+
+Arrange them in a 3x2 grid with clear empty space between them. Each is seen flat from the front,
+perfectly level, and the same on its left and its right:
+(1) top left, the panel: a square frame about 400 pixels wide with evenly rounded corners. It is one white
+band, about 18 pixels thick, with a thin near-black line along both of its sides. Along the bottom the
+outer line is much thicker, about 28 pixels, like a hard shadow under the panel. The middle of the frame
+is an empty hole: transparent;
+(2) top middle, the button: a solid, raised slab about 440 pixels wide and 190 tall with the same rounded
+corners: a plain white face, under it a grey lip about 28 pixels tall, and one near-black line around the
+whole of it;
+(3) top right, the round frame: a perfect ring about 380 pixels wide, one white band about 18 pixels thick
+with a thin near-black line along both of its sides. The middle is an empty hole: transparent;
+(4) bottom left, the bar: a long, hollow frame with fully round ends, about 460 pixels wide and 110 tall,
+one white band about 12 pixels thick with a thin near-black line along both of its sides. The middle is an
+empty hole: transparent;
+(5) bottom middle, what fills that bar: a solid shape with fully round ends, about 420 pixels wide and 70
+tall, with no outline at all. Its upper third is white and the rest is one even light grey, and the two
+meet in a straight, hard, level edge;
+(6) bottom right, the pointer: the little triangle that hangs from the bottom edge of the orange panel in
+the first image and points down at an item. About 150 pixels wide and 90 tall, the same white band and the
+same lines along its two slanted sides, open along the top, empty inside.
+
+The game cuts the panel, the button and the bar into corners and edges, and stretches the edges to any
+size. So between its corners every edge is perfectly straight and exactly the same all the way along: no
+rivets, no scratches, no ornaments, no highlights, no breaks in the line.
+
+Colours: only pure white (#FFFFFF), one light grey (#C4C4C4) and warm near-black (#1A1917). Style: clean 2D
+vector cartoon art, flat. No gradients, no texture, no glow, no soft shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, all six pieces whole with a clear
+margin, nothing cropped, no text, no letters, no numbers, no icons, no watermark, no border.
+```
+
+### 120. The symbols (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/120/`, in number order. It holds (1) the armour icons, `ArtSource/icons/items/AI/_raw/batch-a.png`; (2) the charm, `ArtSource/icons/items/AI/_raw/batch-c.png`. New chat.
+- **Judge:** shrink the sheet until each one is as small as a word on this line. Can you still name all twelve?
+- **Save as:** `ui-symbols.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/ui/brief.md`
+
+```
+Twelve small symbols for the menus of a 2D fantasy action game, in a 4x3 grid, each centred in its own
+equal cell with clear empty space around it, and each about 230 pixels across at its longest.
+
+The game shows them as small as 20 pixels high and gives them their colour itself. So each is a flat, solid
+silhouette in one single colour, warm near-black (#1A1917), with no outline around it. The only detail is
+the few gaps a symbol needs to be understood, cut right through the shape so the transparent background
+shows, every gap at least 16 pixels wide. They are chunky, rounded and simple, and all twelve look equally
+heavy.
+
+Top row: (1) a full, bulging cloth sack, tied at the neck; (2) a short, broad sword on a diagonal, its
+point at the upper right; (3) the steel helmet with the nose guard from the bottom row of the first
+attached image; (4) the steel chestplate from the same row.
+Middle row: (5) the pair of steel boots from the same row; (6) a dog's paw print; (7) the round charm with
+the four-leaf clover from the second attached image, with a short loop of cord; (8) a round potion bottle
+with a cork.
+Bottom row: (9) a closed padlock with a keyhole; (10) a game controller seen from the front; (11) a
+computer keyboard: a wide rounded rectangle with two rows of square keys above one long key; (12) a thick
+diagonal cross with round ends.
+
+No grey, no white, no second colour, no shading, no gradients, no texture, no glow, no shadow.
+
+Output: a single image, landscape 1536x1024, transparent background, every symbol whole with a clear
+margin, nothing cropped, no text, no letters, no numbers, no watermark, no border.
+```
+
+### 121. The four element emblems (square 1024×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/121/`, in number order. It holds (1) the four emblems of the approved screen, `ArtSource/ui/AI/_raw/mockup-emblems.png`; (2) the revive heart, for the line and the finish, `ArtSource/effects/feedback/AI/feedback-heart__ai_v1.png`. New chat.
+- **Judge:** would you know each element from across the room, and do the four look like one set?
+- **Save as:** `ui-emblems.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/ui/brief.md`
+
+```
+Four emblems for a 2D fantasy action game, the signs of fire, ice, earth and air, in a 2x2 grid in the same
+order as the rough ones in the first attached image. Keep the idea of each and draw it properly: the same
+bold near-black outline, flat colours, one hard-edged shadow tone and small highlight as the heart in the
+second attached image.
+
+(1) top left, fire: one fat flame with two tips, the taller one curling over, and one small pale flame
+inside its base. Orange-red (#FF4A1C), shadow (#9E1B0F), inner flame (#FFF1B0);
+(2) top right, ice: one tall crystal, pointed at both ends, cut into three or four large flat faces. Sky
+blue (#59BFFF), shadow (#1F6FA8), palest face (#E8FBFF);
+(3) bottom left, earth: one chunky, flat-bottomed rock with big angular faces and a single crack. Brown
+(#8C6B40), shadow (#4A3320), lightest face (#E3C99A);
+(4) bottom right, air: one thick gust of wind that sweeps to the right and curls into a spiral, with a
+second, shorter sweep under it. Pale blue (#D9F2FF), shadow and lower sweep (#5FA3A0), highlight white.
+
+They are shown as small as 30 pixels, so each is one compact, solid piece with a silhouette of its own: no
+loose sparks, flakes, pebbles or leaves, and no circle or frame around it. All four are about 380 pixels
+tall or wide, whichever is larger, and look equally heavy. Keep clear empty space between them.
+
+Style: clean 2D vector cartoon art. A bold, smooth outline in warm near-black (#1A1917), about 16 pixels
+thick around each emblem and half that inside. Light from directly above. No gradients, no texture, no
+glow, no shadow on the ground.
+
+Output: a single image, square 1024x1024, transparent background, every emblem whole with a clear margin,
+nothing cropped, no text, no watermark, no border.
+```
+
+### 122. The title screen's background (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/122/`, in number order. It holds (1) the approved title screen, `ArtSource/ui/AI/_raw/mockup-title.png`; (2) the village, `ArtSource/_style/AI/_raw/ch1-village.png`. New chat.
+- **Judge:** hold your hand over the village. Is what is left calm enough to read a white logo and four buttons on?
+- **Save as:** `ui-title-background.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/ui/brief.md`
+
+```
+The background of a 2D fantasy action game's title screen: the village in the second attached image, fast
+asleep at night, seen from far away. The first attached image shows the screen it goes behind. The game lays
+the white logo and the column of buttons over it later, so leave them out, and leave the middle calm.
+
+Composition, as in the first image: a huge, quiet night sky over two broad, round, overlapping hills. The
+left hill is nearer and a little higher; the right one is lower and further off. Small, on the lower slope
+of the left hill, close to the left edge of the picture, huddle five or six of the village's thatched
+cottages and its well, with tiny warm golden windows. They are the only bright, warm thing in the picture.
+Far behind the hills stand the rounded mountains. There are a few small, faint stars near the two upper
+corners. Along the bottom runs one even, empty strip of dark grass.
+
+The middle half of the picture, from a quarter of its width to three quarters, is dark, even and empty all
+the way from the top down to the hills: no stars, no clouds, no trees, no lights. Keep everything important
+at least 100 pixels away from the top and bottom edges, which the game may crop.
+
+Colours: deep plum and night purple, as in the first image: about #1C1424 in the sky, #2E2239 on the left
+hill, #261D30 on the right one, and a little dark blue in the mountains. The windows are gold (#EDC65A).
+
+Style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified, exaggerated, rounded
+shapes with clean painted edges and no black outlines. Crisp and clear: no fog, no haze, no glow halos, no
+photographic detail, no fine textures. No people, no creatures.
+
+Output: a single image, landscape 1536x1024, the painting filling the whole frame to every edge, no text, no
+letters, no logo, no buttons, no watermark, no border.
+```
+
+### 123. Chapter 1's picture (landscape 1536×1024)
+
+- **Attach:** everything in the folder `ArtSource/_attach/123/`, in number order. It holds (1) the village, `ArtSource/_style/AI/_raw/ch1-village.png`; (2) the four knights, `ArtSource/_style/AI/_raw/ch1-knights-a.png`; (3) the slimes, `ArtSource/_style/AI/_raw/ch1-slime-elements.png`. New chat.
+- **Judge:** cover the top and bottom quarters with your hands. Does the strip that is left make you want to press Launch?
+- **Save as:** `ui-chapter-1.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/ui/brief.md`
+
+```
+A picture for the chapter menu of a 2D side-scrolling action game: four small knights defending their
+village against slimes, in the middle of the fight.
+
+The place is the village in the first attached image, seen from the same side: the row of thatched cottages,
+the well, the green hills and the purple mountains behind them, and the wide sandy road in front. Leave out
+the knight and the slimes of that picture.
+
+On the left half of the road are the four knights of the second attached image, and nobody else. Copy each
+one exactly: the same closed helmet with no face showing, the same armour, the same colours, the same
+big-headed proportions. Each holds a plain steel sword like the one in the first image. From left to right:
+the light teal one with the scarf sprinting in, low and fast; the brown one with the square helmet planted
+firmly, sword raised high; the pale one with the fur collar in mid-swing; and in front the dark one with the
+orange cross and the cape, leaping at the enemy.
+On the right half, seven slimes come bouncing at them: the slimes in the top row of the third attached
+image, only the grey ones, the red one and the blue one, some small and some twice as big. One of them has
+just been hit and tumbles through the air, squashed and dizzy.
+
+Everything that matters is inside the middle half of the picture's height, because the game crops it to a
+wide strip: above it only hills and sky, below it only empty road. The knights are about 260 pixels tall.
+It is funny and full of energy, never grim: no blood, no fire, nothing broken.
+
+Style: the same as the first attached image. The knights and the slimes are clean vector cartoons with bold,
+smooth outlines in warm near-black (#1A1917), flat saturated colours and one hard-edged shadow tone each; the
+village behind them is softer, painted, rounded and without black outlines, so the characters stand out.
+Crisp and clear: no fog, no haze, no glow, no gradients on the characters.
+
+Output: a single image, landscape 1536x1024, the painting filling the whole frame to every edge, no text, no
+letters, no watermark, no border.
 ```
 
 ---

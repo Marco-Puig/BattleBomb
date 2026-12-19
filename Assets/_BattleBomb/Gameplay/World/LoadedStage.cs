@@ -112,6 +112,14 @@ namespace BattleBomb.Gameplay.World
             return null;
         }
 
+        /// <summary>Where the spot of that name is (<see cref="NpcMarker"/>).</summary>
+        internal Vector3 Spot(string spot)
+        {
+            NpcMarker marker = _npcs.Find(each => each.name == spot);
+            Debug.Assert(marker != null, $"Stage {Definition.name}: a beat's cue names the spot '{spot}', which its scene does not have.");
+            return marker != null ? marker.transform.position : Vector3.zero;
+        }
+
         internal TrainingDummy DummyAt(int propIndex)
         {
             if (propIndex < 0 || propIndex >= _props.Count || _props[propIndex] == null)

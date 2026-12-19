@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Gameplay.Characters;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Data
@@ -54,6 +55,9 @@ namespace BattleBomb.Gameplay.Data
 
             [Tooltip("What sits between this arena and the next.")]
             public ArenaEnding Ending;
+
+            [Tooltip("What this stage's performer does here.")]
+            public BeatSpec[] Beats = new BeatSpec[0];
         }
 
         [SerializeField] private string _id = "stage";
@@ -67,6 +71,9 @@ namespace BattleBomb.Gameplay.Data
 
         [SerializeField] private ArenaAuthoring[] _arenas = new ArenaAuthoring[0];
 
+        [Tooltip("Who performs the arenas' beats.")]
+        [SerializeField] private StagePerformer _performer;
+
         [Header("The three numbers M6 left at scene level")]
         [Tooltip("D36's level stamp on drops and shop stock.")]
         [SerializeField] private int _levelStamp = 1;
@@ -78,6 +85,8 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private ElementMultiplierSpec[] _climate = new ElementMultiplierSpec[0];
 
         public string Id => _id;
+
+        public StagePerformer Performer => _performer;
 
         public IReadOnlyList<EnemyDefinition> Enemies => _enemies;
 
@@ -103,7 +112,8 @@ namespace BattleBomb.Gameplay.Data
                 arenas[i] = new ArenaSpec(
                     waves,
                     arena.Ending != ArenaEnding.None,
-                    arena.Ending == ArenaEnding.CheckpointWithShopkeeper);
+                    arena.Ending == ArenaEnding.CheckpointWithShopkeeper,
+                    arena.Beats);
             }
 
             return new StageSpec(

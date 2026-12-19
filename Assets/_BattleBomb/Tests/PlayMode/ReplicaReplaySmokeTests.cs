@@ -1,8 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Net;
@@ -67,7 +69,7 @@ namespace BattleBomb.Tests.PlayMode
             bool sawItWhole = false;
             bool sawItComeApart = false;
             bool sawTwoWalk = false;
-            bool sawTwoJoin = false;
+            bool sawAShotGrowOne = false;
             var growth = new HashSet<(string Size, bool IsSwelling)>();
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
@@ -76,7 +78,7 @@ namespace BattleBomb.Tests.PlayMode
             {
                 yield return null;
                 float render = guest.RenderFrame;
-                if (render < 0f || NearAJump(render) || !TryTruthAt(render, out Vector3 one, out Vector3 two, out Dictionary<int, Vector3> enemies))
+                if (render < 1f || NearAJump(render) || !TryTruthAt(render, out Vector3 one, out Vector3 two, out Dictionary<int, Vector3> enemies))
                 {
                     continue;
                 }
@@ -90,12 +92,13 @@ namespace BattleBomb.Tests.PlayMode
                 EnemyActor[] shown = Object.FindObjectsByType<EnemyActor>();
                 int Shown(string size) => System.Array.FindAll(shown, enemy => enemy.Definition.name == size && !enemy.IsElite).Length;
                 sawItWhole |= Shown("SlimeBrute") == 1;
-                if (Shown("SlimeRanged") > 0)
-                {
-                    sawItComeApart = true;
-                    Assert.That((Shown("SlimeBrute"), Shown("SlimeRanged")), Is.EqualTo((0, 2)).Or.EqualTo((0, 3)), "The guest drew the large slime and its pieces at once, or lost a piece.");
-                    sawTwoJoin |= Shown("SlimeRanged") == 3;
-                }
+                sawItComeApart |= sawItWhole && (Shown("SlimeBrute"), Shown("SlimeRanged")) == (0, 2);
+                var alien = Alien();
+                bool HostHad(System.Func<Truth, bool> it) =>
+                    Enumerable.Range(Mathf.FloorToInt(render) - 2, 5).Any(step => _truth.TryGetValue(step, out Truth then) && it(then));
+                Assert.That(HostHad(then => then.Sizes == Sizes(shown)), Is.True, $"At {render} the host never had {Sizes(shown)}.");
+                Assert.That(HostHad(then => then.Alien.HasValue == alien.HasValue && (alien == null || ((then.Alien.Value.Facing, then.Alien.Value.Pose)
+                    == (alien.Value.Facing, alien.Value.Pose) && Planar(then.Alien.Value.At - alien.Value.At) < PlayerTolerance))), Is.True, $"At {render} the host's alien was not {alien}.");
 
                 foreach (EnemyActor enemy in shown)
                 {
@@ -107,6 +110,7 @@ namespace BattleBomb.Tests.PlayMode
                             "The guest has an enemy of another element, or with another item in it, than the host rolled.");
                         growth.Add((enemy.IsElite ? enemy.Definition.name : "ordinary", enemy.SwellFraction > 0.5f));
                         sawTwoWalk |= enemy.Phase == EnemyPhase.Merging;
+                        sawAShotGrowOne |= enemy.Phase == EnemyPhase.Growing && !enemy.IsElite;
                         sawAnElement |= !enemy.Spec.Tuning.Element.IsNone;
                         sawAnItem |= PictureIn(enemy) != null && PictureIn(enemy) == driver.ItemIcons.For(_rolled[enemy.NetId].Item);
                     }
@@ -124,7 +128,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
             Assert.That(sawAnItem, Is.True, "The guest never saw the item inside an elite.");
             Assert.That(sawItWhole && sawItComeApart, Is.True, "The guest never saw the large slime come apart.");
-            Assert.That(sawTwoWalk && sawTwoJoin, Is.True, "The guest never saw two small ones walk together and become a medium.");
+            Assert.That((sawTwoWalk, sawAShotGrowOne), Is.EqualTo((true, true)), "The guest never saw two small ones walk together, or the alien's shot grow one.");
             Assert.That(growth, Is.SupersetOf(new[] { ("SlimeGrunt", true), ("SlimeRanged", false) }), "The guest never saw the elite grow into the next size.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
@@ -166,6 +170,7 @@ namespace BattleBomb.Tests.PlayMode
             guest.Move = new Vector2(0.4f, 0.2f);
 
             int stop = 0;
+            EnemyActor[] pair = null;
             for (int i = 0; i < 20000 && (stop == 0 || driver.Frame < stop); i++)
             {
                 if (stop == 0 && driver.Frame > 0)
@@ -176,15 +181,21 @@ namespace BattleBomb.Tests.PlayMode
                     Object.FindAnyObjectByType<StageRunner>().Grow(elite);
                     EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true);
                     Beat(large);
-                    for (int side = 0; side < 2; side++)
-                    {
-                        LeaveAlone(Spawn("SlimeGrunt", new Vector3(driver.Bounds.MaxX - 5f * side, 0f, 0f), 1, 0, 0));
-                    }
+                }
+                else if (driver.Frame == stop - 360)
+                {
+                    typeof(CharacterActor).GetMethod("PlaceAt", Hidden).Invoke(driver.Characters.Ordered[0], new object[] { new Vector3(4f, 0f, 1f) });
+                }
+                else if (pair == null && _truth.Values.Any(then => then.Alien.HasValue) && Alien() == null)
+                {
+                    pair = new[] { 0f, 3f }.Select(side => Spawn("SlimeGrunt", new Vector3(driver.Bounds.MinX + side, 0f, 0f), 1, 0, 0)).ToArray();
+                    System.Array.ForEach(pair, LeaveAlone);
                 }
 
                 yield return null;
             }
 
+            Assert.That(pair?.All(slime => slime == null), Is.True, "The alien never left, or the two never joined, so the guest has nothing to show of it.");
             done(new List<(int Frame, byte[] Payload)>(guest.Recorded));
             Object.Destroy(guest.gameObject);
             Object.Destroy(GameSession.Find().gameObject);
@@ -257,6 +268,13 @@ namespace BattleBomb.Tests.PlayMode
         /// thing interpolation legitimately shaves off an arc.</summary>
         private static (ElementId, int) Rolled(EnemyActor enemy) => (enemy.Spec.Tuning.Element, enemy.CarriedDrop.DefinitionId);
 
+        /// <summary>Who stands here, by id and size.</summary>
+        private static string Sizes(IEnumerable<EnemyActor> enemies) => string.Join(", ",
+            enemies.Where(enemy => enemy.NetId > 0).OrderBy(enemy => enemy.NetId).Select(enemy => $"{enemy.NetId} {enemy.Definition.name}"));
+
+        private static (Vector3 At, Facing Facing, int Pose)? Alien() =>
+            Object.FindAnyObjectByType<StagePerformer>() is StagePerformer one ? (one.Position, one.Facing, one.Pose) : null;
+
         private static float Planar(Vector3 delta) => new Vector2(delta.x, delta.z).magnitude;
 
         private readonly struct Truth
@@ -264,12 +282,16 @@ namespace BattleBomb.Tests.PlayMode
             public readonly Vector3 One;
             public readonly Vector3 Two;
             public readonly Dictionary<int, Vector3> Enemies;
+            public readonly string Sizes;
+            public readonly (Vector3 At, Facing Facing, int Pose)? Alien;
 
             private Truth(Vector3 one, Vector3 two, Dictionary<int, Vector3> enemies)
             {
                 One = one;
                 Two = two;
                 Enemies = enemies;
+                Sizes = Sizes(Object.FindObjectsByType<EnemyActor>());
+                Alien = Alien();
             }
 
             public static Truth Of(SimulationDriver driver, Dictionary<int, (ElementId, int)> rolled)

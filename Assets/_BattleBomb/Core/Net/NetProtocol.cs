@@ -11,7 +11,7 @@ namespace BattleBomb.Core.Net
     public static class NetProtocol
     {
         /// <summary>A mismatch refuses the join with a readable reason.</summary>
-        public const int Version = 15;
+        public const int Version = 16;
 
         /// <summary>Each command packet carries this many of the newest commands, so one lost
         /// packet costs nothing.</summary>

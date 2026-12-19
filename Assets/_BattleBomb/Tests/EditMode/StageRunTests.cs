@@ -375,6 +375,46 @@ namespace BattleBomb.Tests.EditMode
                 "And it comes back standing in that room, exactly as any other wipe does (D49).");
         }
 
+        [Test]
+        public void A_beat_plays_its_cues_in_order_until_a_knight_comes_near_and_again_from_the_start_after_a_wipe()
+        {
+            var zap = new BeatSpec { AfterSteps = 5, Cues = new[] { Cue(BeatCueKind.Appear, 0), Cue(BeatCueKind.Shoot, 10), Cue(BeatCueKind.Shoot, 20) } };
+            var flee = new BeatSpec { WithinDistance = 4f, Cues = new[] { Cue(BeatCueKind.Face, 0), Cue(BeatCueKind.Shoot, 0), Cue(BeatCueKind.Leave, 3) } };
+            var arenas = new[] { new ArenaSpec(new[] { Wave(2) }, true, false, new[] { zap, flee }), new ArenaSpec(new[] { Wave(1) }, true, false) };
+            var run = new StageRun(new StageSpec("s1", "Stage", "Geo", arenas, 1, 1f, ElementalMultipliers.Neutral));
+
+            Assert.That(Play(run, 4, near: 0f), Is.Empty, "A knight can only come near one who has appeared.");
+            Assert.That(Play(run, 12, near: 4.1f), Is.EqualTo("1 Appear, 11 Shoot, "));
+            Assert.That(Play(run, 30, near: 4f), Is.EqualTo("1 Face, 1 Shoot, 4 Leave, "), "The knight cuts the last shot off, once.");
+
+            run.ResetToCheckpoint();
+            Assert.That(Play(run, 40, near: float.PositiveInfinity), Is.EqualTo("5 Appear, 15 Shoot, 25 Shoot, "));
+
+            Clear(run, 2);
+            Assert.That(Play(run, 1, near: 4f), Is.EqualTo("1 Face, 1 Shoot, "), "An open gate does not end it: the knights still have to walk past.");
+            run.ReachCheckpoint(couchIsWhole: true);
+            Assert.That(run.Beats, Is.Null, "Nobody performs in a checkpoint room.");
+            run.EnterNextArena();
+            Assert.That(Play(run, 40, near: 0f), Is.Empty, "The next arena has no beats.");
+        }
+
+        private static BeatCue Cue(BeatCueKind kind, int atStep) => new BeatCue { Kind = kind, AtStep = atStep };
+
+        private static string Play(StageRun run, int steps, float near)
+        {
+            string played = string.Empty;
+            for (int step = 1; step <= steps; step++)
+            {
+                run.Beats.Step(near);
+                while (run.Beats.TryNextCue(out BeatCue cue))
+                {
+                    played += $"{step} {cue.Kind}, ";
+                }
+            }
+
+            return played;
+        }
+
         private static void Clear(StageRun run, int count)
         {
             run.Step();

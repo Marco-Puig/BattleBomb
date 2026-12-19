@@ -129,6 +129,8 @@ namespace BattleBomb.Gameplay.World
         /// </summary>
         private CheckpointRoomMarker _roomBehind;
 
+        private StageBeats _beats;
+
         private bool _warnedBrokenSpawn;
 
         // Two latches, not one: a scene missing the arena ahead and a scene missing the arena
@@ -141,10 +143,14 @@ namespace BattleBomb.Gameplay.World
         private bool _replica;
 
         /// <summary>Tests quiet the arena by turning this off: waves are announced and counted
-        /// as already cleared, so gates open on schedule without a fight.</summary>
+        /// as already cleared, so gates open on schedule without a fight, and no beat plays.</summary>
         public bool SpawnsEnabled { get; set; } = true;
 
         public StageRun Run => _current?.Run;
+
+        internal LoadedStage Current => _current;
+
+        internal StageBeats Beats => _beats ??= new StageBeats(this);
 
         /// <summary>The phase of the stage under the players, or null when none is running —
         /// before the first launch there is no chapter to be part-way through, and saying
@@ -343,6 +349,7 @@ namespace BattleBomb.Gameplay.World
 
         private void OnStepped(int frame)
         {
+            Beats.Step(!_replica && SpawnsEnabled && IsStageLoaded ? _current.Run.Beats : null, _driver);
             if (_replica)
             {
                 return;
@@ -979,8 +986,7 @@ namespace BattleBomb.Gameplay.World
         /// in this stage.</summary>
         public bool Grow(EnemyActor enemy)
         {
-            bool starts = !_replica && SlotOf(enemy.Definition.GrowsInto) >= 0
-                && !enemy.IsDepleted && enemy.Phase != EnemyPhase.Growing;
+            bool starts = CanGrow(enemy);
             if (starts)
             {
                 enemy.StartGrowing();
@@ -988,6 +994,9 @@ namespace BattleBomb.Gameplay.World
 
             return starts;
         }
+
+        internal bool CanGrow(EnemyActor enemy) =>
+            !_replica && SlotOf(enemy.Definition.GrowsInto) >= 0 && !enemy.IsDepleted && enemy.Phase != EnemyPhase.Growing;
 
         /// <summary>Swaps one that has finished growing, or two that have met, for the next size, one a step, so the gate's
         /// count and the guest's picture hold the new one where they held the old.</summary>

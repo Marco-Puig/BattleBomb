@@ -127,6 +127,7 @@ CharacterData (plain struct, Core)  ──▶  consumed by Core logic
 
 **Why:** Core cannot reference `ScriptableObject` (§2), and tests must construct data without loading
 assets. This split is what makes item generation and damage math testable at all.
+Plain data with nothing to convert (a stage's `BeatSpec`s) may sit in the asset as the struct Core reads.
 
 It also delivers pillar 3 of the design: characters, items, abilities, and enemies are **data**. A new
 character is an authored asset plus tuning values, never a new C# class. Any proposal requiring a

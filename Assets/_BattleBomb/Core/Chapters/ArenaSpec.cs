@@ -10,9 +10,11 @@ namespace BattleBomb.Core.Chapters
         public readonly WaveSpec[] Waves;
         public readonly bool CheckpointAfter;
         public readonly bool ShopkeeperAfter;
+        public readonly BeatSpec[] Beats;
 
-        public ArenaSpec(WaveSpec[] waves, bool checkpointAfter, bool shopkeeperAfter)
+        public ArenaSpec(WaveSpec[] waves, bool checkpointAfter, bool shopkeeperAfter, BeatSpec[] beats = null)
         {
+            Beats = beats ?? Array.Empty<BeatSpec>();
             Waves = waves ?? Array.Empty<WaveSpec>();
             CheckpointAfter = checkpointAfter || shopkeeperAfter;
             ShopkeeperAfter = shopkeeperAfter;

@@ -262,6 +262,10 @@ namespace BattleBomb.Gameplay.Net
                 {
                     _world.RemoveDrop(e.Drop.NetId);
                 }
+                else if (e.Kind == ReplicatedEventKind.BeatCue)
+                {
+                    _runner?.Beats.Play(e.Cue);
+                }
 
                 due++;
             }

@@ -1,3 +1,4 @@
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Items;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace BattleBomb.Core.Net
         ScreenOpened = 4,
         ScreenClosed = 5,
         RackChanged = 6,
+        BeatCue = 7,
     }
 
     /// <summary>A landed hit, with its two parties as entity references.</summary>
@@ -96,10 +98,13 @@ namespace BattleBomb.Core.Net
         public readonly DropRecord Drop;
         public readonly ScreenRecord Screen;
         public readonly RackRecord Rack;
+        public readonly BeatCue Cue;
 
         private ReplicatedEvent(
-            ReplicatedEventKind kind, int hostFrame, in HitRecord hit, in DropRecord drop, in ScreenRecord screen, in RackRecord rack)
+            ReplicatedEventKind kind, int hostFrame, in HitRecord hit, in DropRecord drop, in ScreenRecord screen, in RackRecord rack,
+            in BeatCue cue = default)
         {
+            Cue = cue;
             Kind = kind;
             HostFrame = hostFrame;
             Hit = hit;
@@ -129,8 +134,12 @@ namespace BattleBomb.Core.Net
         public static ReplicatedEvent OfRack(int playerId, ItemInstance[] pieces) =>
             new ReplicatedEvent(ReplicatedEventKind.RackChanged, 0, default, default, default, new RackRecord(playerId, pieces));
 
+        /// <summary>Something a stage's performer did: what, where, and its value; its step and spot stay behind.</summary>
+        public static ReplicatedEvent OfCue(in BeatCue cue) =>
+            new ReplicatedEvent(ReplicatedEventKind.BeatCue, 0, default, default, default, default, cue);
+
         /// <summary>The same event stamped with the step it happened in.</summary>
-        public ReplicatedEvent At(int hostFrame) => new ReplicatedEvent(Kind, hostFrame, Hit, Drop, Screen, Rack);
+        public ReplicatedEvent At(int hostFrame) => new ReplicatedEvent(Kind, hostFrame, Hit, Drop, Screen, Rack, Cue);
 
         /// <summary>Menu state — a screen or a rack — which the guest takes as it arrives rather than when the
         /// picture reaches its step: it is not drawn in the world, and a menu a tenth of a second late is a menu

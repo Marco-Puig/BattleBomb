@@ -32,6 +32,69 @@ MonoBehaviour:
       WaitsForPreviousWave: 1
       RollsElement: 1
     Ending: 1
+    Beats:
+    - AfterSteps: 1
+      WithinDistance: 0
+      Cues:
+      - Kind: 1
+        AtStep: 0
+        Spot: On the well
+        Value: 0
+      - Kind: 3
+        AtStep: 22
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 36
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 54
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 72
+        Spot: 
+        Value: 1
+      - Kind: 3
+        AtStep: 88
+        Spot: 
+        Value: 0
+    - AfterSteps: 0
+      WithinDistance: 4
+      Cues:
+      - Kind: 2
+        AtStep: 0
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 0
+        Spot: 
+        Value: 2
+      - Kind: 2
+        AtStep: 12
+        Spot: 
+        Value: 1
+      - Kind: 3
+        AtStep: 12
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 16
+        Spot: 
+        Value: 0
+      - Kind: 5
+        AtStep: 20
+        Spot: Beside the well
+        Value: 8
+      - Kind: 5
+        AtStep: 28
+        Spot: Away
+        Value: 40
+      - Kind: 6
+        AtStep: 68
+        Spot: 
+        Value: 0
   - Waves:
     - EnemyIndex: 0
       Count: 4
@@ -49,6 +112,8 @@ MonoBehaviour:
       WaitsForPreviousWave: 1
       RollsElement: 1
     Ending: 2
+    Beats: []
+  _performer: {fileID: 154989745988706802, guid: 414a317784046cb40b516d0b0d21887d, type: 3}
   _levelStamp: 1
   _lootProgress: 2
   _climate: []

@@ -97,6 +97,7 @@ namespace BattleBomb.Gameplay.Net
             {
                 _runner.StageLoadRequested += OnStageLoadRequested;
                 _runner.StageHandedOver += OnStageHandedOver;
+                _runner.Beats.CuePlayed += OnCuePlayed;
                 // Only a guest who is in the world holds the airlock shut: one still in their lobby, or loading to drop
                 // in, has no body at the exit line (the board's "rejoin deadlocks the airlock" item).
                 _runner.RemoteStageReady = stage => !_bound || _guestReady.Contains(stage);
@@ -306,6 +307,8 @@ namespace BattleBomb.Gameplay.Net
             _pending.Add(ReplicatedEvent.OfHit(new HitRecord(
                 RefOf(hit.Attacker), RefOf(hit.Target), hit.Damage, hit.Position,
                 hit.IsPartner, hit.IsCrit, hit.IsDamageOverTime, hit.HitstopSteps)));
+
+        private void OnCuePlayed(BeatCue cue) => _pending.Add(ReplicatedEvent.OfCue(cue));
 
         private void OnPickup(DropPickup pickup) =>
             _pending.Add(ReplicatedEvent.OfDrop(new DropRecord(pickup.NetId, pickup.Position, pickup.Item)));
@@ -715,6 +718,7 @@ namespace BattleBomb.Gameplay.Net
             {
                 _runner.StageLoadRequested -= OnStageLoadRequested;
                 _runner.StageHandedOver -= OnStageHandedOver;
+                _runner.Beats.CuePlayed -= OnCuePlayed;
                 _runner.RemoteStageReady = null;
                 _runner.ChapterCompleted -= OnChapterCompleted;
                 _runner.CheckpointReached -= OnCheckpointReached;

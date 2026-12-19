@@ -528,6 +528,7 @@ namespace BattleBomb.Tests.PlayMode
             typeof(SimulationDriver).GetField("_noElementShare", Hidden).SetValue(_driver, 0f);
             _runner.SpawnsEnabled = true;
             yield return Until(() => Object.FindObjectsByType<EnemyActor>().Length == 3, "the first wave never came");
+            _runner.SpawnsEnabled = false;
             Assert.That(Object.FindObjectsByType<EnemyActor>(), Has.All.Matches<EnemyActor>(slime => !slime.Spec.Tuning.Element.IsNone),
                 "The wave's element switch never reached the spawner.");
 

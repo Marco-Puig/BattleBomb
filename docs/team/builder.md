@@ -24,9 +24,13 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Now step 4, stage beats:** the alien on the well shoots slimes bigger, sees the knights, fires once more and runs. A beat is
-data in the stage asset, run by the simulation and told to the guest in one new kind of event; at most 350 changed lines. The
-orchestrator's brief has the rest: ask for it again if it is gone.
+**Step 4, stage beats, is built** with a plain stand-in alien in the fixture's first stage. Next, when told: `DEVELOPMENT_BUILD`,
+in 8 places.
+
+**How a beat works:** `ArenaAuthoring.Beats` is a list of cues and what starts it: steps into the arena, or a living player near
+the performer. `BeatRun` (Core) says which cue is due, `StageBeats` finds its spot or target and tells the host's guest, and
+`StagePerformer` does it on both. A spot is an `NpcMarker` with nobody on it, called by its object's name. A due beat cuts off
+the one before it. A wipe starts them again, and leaving the arena ends them.
 
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 
@@ -48,7 +52,7 @@ its wave says `RollsElement`, and is in every snapshot, because an enemy has no 
 asset. The back is the whole body; the front is only drawn over an elite's item. `EnemyCard` picks the pose and works out the colour laid over the greys; each layer's `HitFlash` does the tinting. A
 wind-up with no body of its own swells the rest one. Another enemy is data. An elite's item crosses as its id.
 **What it comes apart into** is `_splitsInto`, and the next size up is `_growsInto`: each must be in the stage's roster, where the
-guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot will; it takes `EnemyBrain.GrowSteps`. Two smallest
+guest looks it up. `StageRunner.Grow` starts one growing, as the alien's shot does; it takes `EnemyBrain.GrowSteps`. Two smallest
 ones that have neither struck nor been struck for `LeftAloneSteps` are set walking together, a pair every half second at most
 (`MergeTheNearest`), and `StepSizes` swaps them for one when they meet.
 

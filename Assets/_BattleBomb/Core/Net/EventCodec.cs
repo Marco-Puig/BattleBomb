@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Items;
 
 namespace BattleBomb.Core.Net
@@ -82,6 +83,11 @@ namespace BattleBomb.Core.Net
                         into.Add(ReplicatedEvent.OfRack(player, pieces).At(frame));
                         break;
 
+                    case ReplicatedEventKind.BeatCue:
+                        var cue = new BeatCue { Kind = (BeatCueKind)r.ReadByte(), Place = r.ReadVector3(), Value = r.ReadInt() };
+                        into.Add(ReplicatedEvent.OfCue(cue).At(frame));
+                        break;
+
                     default:
                         throw new NetFormatException($"An event of kind {(byte)kind}.");
                 }
@@ -154,6 +160,12 @@ namespace BattleBomb.Core.Net
                         ItemWire.Write(w, e.Rack.Pieces[p]);
                     }
 
+                    break;
+
+                case ReplicatedEventKind.BeatCue:
+                    w.WriteByte((byte)e.Cue.Kind);
+                    w.WriteVector3(e.Cue.Place);
+                    w.WriteInt(e.Cue.Value);
                     break;
             }
         }

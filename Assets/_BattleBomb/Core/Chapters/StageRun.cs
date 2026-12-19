@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace BattleBomb.Core.Chapters
@@ -31,6 +32,7 @@ namespace BattleBomb.Core.Chapters
         private int _stepsInArena;
         private int _stepsSinceClear;
         private bool _previousWaveCleared = true;
+        private BeatRun _beats;
 
         /// <summary>
         /// A fresh stage starts at its first arena; one resumed at a saved checkpoint stands up
@@ -55,6 +57,9 @@ namespace BattleBomb.Core.Chapters
         public int CheckpointArena { get; private set; }
 
         public int Alive => _alive;
+
+        /// <summary>The beats of the arena the players are in, from its start to the moment they leave it; null anywhere else.</summary>
+        public BeatRun Beats => Phase == StagePhase.Fighting || Phase == StagePhase.GateOpen ? _beats : null;
 
         public bool IsFinalArena => _arena >= _spec.ArenaCount - 1;
 
@@ -234,6 +239,7 @@ namespace BattleBomb.Core.Chapters
             _arena = Mathf.Clamp(index, 0, Mathf.Max(0, _spec.ArenaCount));
             ClearArenaProgress();
             Phase = _arena >= _spec.ArenaCount ? StagePhase.Complete : StagePhase.Fighting;
+            _beats = new BeatRun(Phase == StagePhase.Fighting ? _spec.Arenas[_arena].Beats : Array.Empty<BeatSpec>());
 
             if (Phase == StagePhase.Fighting && _spec.Arenas[_arena].WaveCount == 0)
             {

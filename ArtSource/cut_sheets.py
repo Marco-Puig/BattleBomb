@@ -46,11 +46,14 @@ KITS = {
     'feedback': (5, 1, ['levelup-burst', 'sparkle-rise', 'heart', 'heart-pulse', 'fizzle-puff']),
 }
 
-# Soft glows and loose sparks that cross grid lines are cut by measured rectangles (x0, y0, x1, y1) instead.
+# Soft glows and loose sparks that cross grid lines, and scenery that repeats, are cut by measured rectangles
+# (x0, y0, x1, y1) instead.
 RECTS = {
     'effects/loot': {'glow-ring': (0, 540, 505, 800), 'glow-beam': (505, 40, 800, 800)},
     'effects/lightning': {'static-a': (1073, 595, 1254, 717), 'static-b': (1289, 576, 1465, 746), 'static-c': (1192, 695, 1290, 797),
                           'static-d': (1072, 797, 1244, 960), 'static-e': (1297, 817, 1472, 911)},
+    'village/road': {'verge': (137, 0, 905, 276), 'road': (137, 276, 905, 1024)},
+    'village/hills': {'hills': (62, 0, 1448, 1024)},
 }
 
 JOBS = [('effects/' + kit, 'effects/AI/_raw/%s.png' % kit, cols, rows, names,
@@ -105,6 +108,13 @@ JOBS += [
      ['entrance-arch'], TAVERN, lambda piece: None),
 ]
 
+JOBS += [('village/' + sheet, 'environments/village/AI/_raw/village-%s.png' % sheet, cols, rows, names,
+          'environments/village/AI/village-{}__ai_v1.png', lambda piece: None)
+         for sheet, cols, rows, names in (
+             ('road', 1, 2, ['verge', 'road']), ('hills', 1, 1, ['hills']),
+             ('cottages', 2, 2, ['cottage-a', 'cottage-b', 'cottage-c', 'cottage-d']),
+             ('shed', 2, 2, ['shed', 'stall', 'fence', 'patch']), ('cart', 2, 1, ['cart', 'well']))]
+
 # Held weapons sit on HERO_TEMPLATE §9's canvases with the grip on the pivot, not centred.
 # name: (output, canvas, pivot fraction from bottom-left, length along the long axis, grip rule, or the
 # grip's centre as a fraction of the drawing from its top left)
@@ -113,13 +123,13 @@ WEAPONS = {
     'bow': ('weapons/hunting-bow/AI/hunting-bow__ai_v1.png', (384, 768), (0.4, 0.5), 640, 'middle'),
     'arrow': ('weapons/hunting-bow/AI/hunting-bow-arrow__ai_v1.png', (512, 128), (0.5, 0.5), 400, 'centre'),
     'sword': ('weapons/sword/AI/sword__ai_v1.png', (512, 1152), (0.5, 0.2), 960, 'hilt'),
-    'balons-sword': ('weapons/balons-sword/AI/balons-sword__ai_v1.png', (640, 1152), (0.5, 0.2), 960, (0.341, 0.797)),
+    'balons-sword': ('weapons/balons-sword/AI/balons-sword__ai_v2.png', (640, 1152), (0.5, 0.2), 960, (0.336, 0.797)),
 }
 # job: (sheet, columns of its one row, the weapons in it)
 WEAPON_SHEETS = {
     'weapons': ('weapons/AI/_raw/sheet.png', 3, ['knife', 'bow', 'arrow']),
     'weapons/sword': ('weapons/AI/_raw/sword.png', 1, ['sword']),
-    'weapons/balons-sword': ('weapons/AI/_raw/balons-sword.png', 1, ['balons-sword']),
+    'weapons/balons-sword': ('weapons/AI/_raw/balons-sword-2.png', 1, ['balons-sword']),
 }
 
 

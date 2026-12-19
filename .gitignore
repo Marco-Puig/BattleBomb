@@ -68,7 +68,8 @@ crashlytics-build.properties
 .Spotlight-V100
 .Trashes
 Icon?
-# Icon? is macOS's hidden 'Icon' file, but Windows git matches it case-insensitively and it
+# Icon? is macOS's hidden 'Icon
+' file, but Windows git matches it case-insensitively and it
 # swallowed a folder named 'icons'. Put such folders back.
 ![Ii]cons
 ehthumbs.db
@@ -83,3 +84,4 @@ ehthumbs.db
 
 # Raw AI image output (D55, O2): iterate outside git, commit keepers only
 ArtSource/**/_raw/
+ArtSource/_attach/

@@ -4,23 +4,31 @@
 the village picture, `ArtSource/_style/AI/_raw/ch1-village.png`. That picture is the look: every sheet
 attaches it and copies it. The big slime takes the buildings one by one, so each is its own piece.
 
-| Piece | File `village-<piece>__ai_v1.png` | Outlined? | Height to start from (a hero is 2 u) |
+| Piece `village-<piece>__ai_v1.png` | Pixels | Size in the game (a hero is 2 u) | Outlined? |
 |---|---|---|---|
-| Road, and the grass edge behind it | `road`, `verge`, both cut from one picture | no | the 6 u walkable band is all road |
-| Hills | `hills` | no | a card behind the houses |
-| Four cottages | `cottage-a` to `cottage-d` | no | 4 u |
-| Shed, stall, a length of fence | `shed`, `stall`, `fence` | no | 2.5 u, 2.5 u, 1 u |
-| The bare patch a taken building leaves | `patch` | no | flat, as wide as a cottage |
-| Hay cart, well | `cart`, `well` | **yes** | 1.2 u, 2.2 u |
+| `road` | 768 × 748 | 6.1 × 6 u, flat: the walkable band is one piece deep | no |
+| `verge`, the grass edge behind it | 768 × 276 | 6.1 × 2.2 u, flat, touching the road | no |
+| `hills` | 1386 × 861 | a card behind the houses, about 8 u tall | no |
+| `cottage-a`, `-b`, `-c`, `-d` | 470 × 466, 459 × 476, 368 × 408, 461 × 458 | 4.9, 5, 4.3 and 4.8 u tall | no |
+| `shed`, `stall` | 487 × 439, 455 × 418 | 3 u tall | no |
+| `fence` | 560 × 196 | 1 u tall, 2.9 u long | no |
+| `patch`, the bare ground a taken building leaves | 702 × 242 | flat, 4.9 u wide and 4.1 u deep | no |
+| `cart`, `well` | 564 × 507, 674 × 890 | 1.25 u and 2.2 u tall | **yes** |
 
+- **The road and the verge repeat** left to right (wrap U: repeat). The road is wrapped V: mirror, for more road
+  toward the camera. It measures 78 to 80% brightness, inside the band, and nothing on it is darker than 76%.
+- **The hills repeat by mirroring** (wrap U: mirror): the drawing's two ends don't meet, but its light comes from
+  straight above, so a mirrored copy is right. The left end is the big tree's middle, the right one a gap between trees.
+- **At 5 u, a cottage's door is 1.8 u tall.** At the 4 u first planned it was 1.4 u, too low for a knight.
+- **Fences stand end to end** every 2.5 u, so the two end posts land on each other.
+- **The patch is drawn as the camera sees it,** so it is stretched in depth to lie flat under a camera looking 24° down.
 - **Reused from the fixture kit, not drawn again:** `fixture-backdrop-far__ai_v2` (the same sky and
   mountains, from the same style frame), `fixture-backdrop-near__ai_v2` (a hedge behind the houses) and
   `fixture-frame-a` / `-b` (the screen's edges).
 - **The cart and the well are outlined** because the story uses them: the slime takes one, and the alien
   stands on the other. The houses are scenery (ART_BIBLE §4).
 - **Four cottages look like eight:** the light comes from above, so any of them can be mirrored.
-- **The cut:** the sheets go through `cut_sheets.py`, trimmed like the tavern's furniture. The road and the hills
-  are made to repeat with the fixture kit's `prepare.py`, and the road is measured (55 to 85% brightness).
+- **Cut by** `python ArtSource/cut_sheets.py village`, trimmed like the tavern's furniture: each stands on its bottom edge.
 
 ---
 

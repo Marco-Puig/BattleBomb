@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
 RAW = 'ArtSource/{}/AI/_raw/{}'
 INBOX = 'ArtSource/_raw'
+ATTACH = 'ArtSource/_attach'
 
 # (title, note, number of the first step, steps). A finished phase leaves this list; its prompts stay in
 # the briefs, and step numbers are never reused.
@@ -99,6 +100,18 @@ def save_line(save_as):
     return '- **Save as:** %s in `%s/`' % (name, INBOX)
 
 
+def gather(number, attach):
+    """Copies every picture a step attaches into one folder, numbered in the order to attach them."""
+    sources = re.findall(r'`((?:ArtSource|Assets)/[^`]+\.png)`', attach)
+    if not sources:
+        return '- **Attach:** ' + attach
+    folder = '%s/%d' % (ATTACH, number)
+    os.makedirs(os.path.join(REPO, folder), exist_ok=True)
+    for order, source in enumerate(sources, 1):
+        shutil.copyfile(os.path.join(REPO, source), os.path.join(REPO, folder, '%d %s' % (order, os.path.basename(source))))
+    return '- **Attach:** everything in the folder `%s/`, in number order. It holds %s' % (folder, attach)
+
+
 def prompt_of(body):
     match = re.search(r'```\n(.*?)\n```', body, re.S)
     if not match:
@@ -142,7 +155,8 @@ out += [
     '',
     'How to use it:',
     '1. Go down the list in order. Later prompts attach images you approved earlier.',
-    '2. For each step: attach what it says, paste the prompt, and generate.',
+    '2. For each step: open its folder in `ArtSource/_attach/`, drag every picture in it into the chat, paste',
+    '   the prompt, and generate.',
     "3. If a result is close but wrong, **edit, don't re-roll**: \"Keep everything the same; change only …\".",
     '4. Save the result into `ArtSource/_raw/` with the name the step gives, then tell the Art lane.',
     '   It files it, reviews it against the art bible, cuts sheets into parts, and records it in',
@@ -160,7 +174,7 @@ for number, title, note, brief, full_heading, body, save_as, _ in left:
     out += [
         '### %d. %s' % (number, full_heading),
         '',
-        '- **Attach:** ' + (field(body, 'Attach') or 'nothing'),
+        gather(number, field(body, 'Attach') or 'nothing'),
         *(['- **Judge:** ' + judge] if judge else []),
         save_line(save_as),
         '- *Brief:* `ArtSource/' + brief + '`',

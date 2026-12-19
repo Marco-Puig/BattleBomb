@@ -5,18 +5,18 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**13 left to make. Next: step 93, Aliens, the swarm (landscape 1536×1024).**
+**8 left to make. Next: step 79, The gear you can't have (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
 **The aliens: five themes to pick from**
 
--   93. Aliens, the swarm (landscape 1536×1024)
--   94. Aliens, the tuskers (landscape 1536×1024)
--   95. Aliens, the deep ones (landscape 1536×1024)
--   96. Aliens, the skulls (landscape 1536×1024)
--   97. Aliens, the scrapped (landscape 1536×1024)
+- ✓ 93. Aliens, the swarm (landscape 1536×1024)
+- ✓ 94. Aliens, the tuskers (landscape 1536×1024)
+- ✓ 95. Aliens, the deep ones (landscape 1536×1024)
+- ✓ 96. Aliens, the skulls (landscape 1536×1024)
+- ✓ 97. Aliens, the scrapped (landscape 1536×1024)
 
 **Your own swords, redrawn**
 
@@ -34,7 +34,8 @@ ticked ✓ once its file is there, and its prompt leaves this list. Progress as 
 
 How to use it:
 1. Go down the list in order. Later prompts attach images you approved earlier.
-2. For each step: attach what it says, paste the prompt, and generate.
+2. For each step: open its folder in `ArtSource/_attach/`, drag every picture in it into the chat, paste
+   the prompt, and generate.
 3. If a result is close but wrong, **edit, don't re-roll**: "Keep everything the same; change only …".
 4. Save the result into `ArtSource/_raw/` with the name the step gives, then tell the Art lane.
    It files it, reviews it against the art bible, cuts sheets into parts, and records it in
@@ -44,246 +45,13 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## The aliens: five themes to pick from
-
-*A new chat for each one, or they all get the same face. Then pick one, or mix two.*
-
-### 93. Aliens, the swarm (landscape 1536×1024)
-
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
-- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
-- **Save as:** `ch1-aliens-bugs.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game: one species of alien invader, a beetle that learned to walk
-upright.
-Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
-knights are the heroes; this is what they are afraid of.
-
-Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
-the right:
-(1) the knight from the first attached image, unchanged, for scale;
-(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
-wider and heavier;
-(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
-like a weapon. It never wears it;
-(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
-
-The species: A squat, armoured insect standing on two legs. Its shell is heavy, overlapping plates, chipped and
-scratched along every edge, with one shoulder plate cracked. Two thick, hooked mandibles close in front of a
-mouth full of small spikes. Four small, hard eyes sit in a row under a ridge of shell. Its forearms are big,
-jagged claws that still end in gripping fingers. Short broken spines run down its back.
-
-They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
-forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
-nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
-shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
-blood and no open wounds.
-
-Colours: near-black shell (#2B2E33) with worn, paler edges; acid green (#A6D93B) eyes, belly and joints. Nothing
-on them is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
-
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
-thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
-simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
-no labels, no watermark, no border.
-```
-
-### 94. Aliens, the tuskers (landscape 1536×1024)
-
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
-- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
-- **Save as:** `ch1-aliens-tuskers.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game: one species of alien invader, a predator lizard built like
-a bull.
-Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
-knights are the heroes; this is what they are afraid of.
-
-Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
-the right:
-(1) the knight from the first attached image, unchanged, for scale;
-(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
-wider and heavier;
-(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
-like a weapon. It never wears it;
-(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
-
-The species: A hunched, thick-necked reptile standing on two legs. Its lower jaw juts out past the upper one,
-with two tusks of different lengths, one of them snapped off. Rough bone plates grow out of its brow, its
-shoulders and the backs of its hands. Its hide is pebbled and crossed with old scars, with a torn fin along its
-spine. Small yellow-white eyes, narrow slits, deep under the brow.
-
-They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
-forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
-nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
-shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
-blood and no open wounds.
-
-Colours: swamp olive hide (#6E7F3A); dirty bone-white (#E8E0C8) plates, tusks and claws. Nothing on them is
-purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
-
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
-thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
-simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
-no labels, no watermark, no border.
-```
-
-### 95. Aliens, the deep ones (landscape 1536×1024)
-
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
-- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
-- **Save as:** `ch1-aliens-deep.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game: one species of alien invader, something from the bottom of
-the sea.
-Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
-knights are the heroes; this is what they are afraid of.
-
-Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
-the right:
-(1) the knight from the first attached image, unchanged, for scale;
-(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
-wider and heavier;
-(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
-like a weapon. It never wears it;
-(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
-
-The species: A deep-sea hunter standing on two legs. Its head is mostly mouth: a huge underbite full of long,
-uneven needle teeth that don't fit inside when it is shut. Two tiny, pale, milky eyes set far apart. Ragged gill
-slits down its neck, torn webbing between its claws, and a crooked, barbed, bony spike hooking forward from its
-forehead. Its skin is tight over the bones, with nicks bitten out of every fin.
-
-They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
-forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
-nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
-shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
-blood and no open wounds.
-
-Colours: very dark teal skin (#153A40); pale sick pink (#F2A6B8) gums and gills; off-white teeth. Nothing on
-them is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
-
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
-thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
-simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
-no labels, no watermark, no border.
-```
-
-### 96. Aliens, the skulls (landscape 1536×1024)
-
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
-- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
-- **Save as:** `ch1-aliens-skulls.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game: one species of alien invader, a creature that wears its
-skeleton on the outside.
-Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
-knights are the heroes; this is what they are afraid of.
-
-Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
-the right:
-(1) the knight from the first attached image, unchanged, for scale;
-(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
-wider and heavier;
-(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
-like a weapon. It never wears it;
-(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
-
-The species: A stocky creature whose bones are on the outside. Its face is a thick, cracked, horned skull with
-deep black sockets and a tiny white point of light in each, and a jaw of square, grinding teeth. Ribs wrap round
-its chest like a cage, and knuckles, elbows and shoulders end in blunt bone spikes. Between the bones its body
-is tightly corded dark muscle. One horn is broken.
-
-They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
-forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
-nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
-shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
-blood and no open wounds.
-
-Colours: bone white (#E8E0C8) with dirty cracks; dark magenta (#A3195B) muscle; black sockets. Nothing on them
-is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
-
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
-thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
-simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
-no labels, no watermark, no border.
-```
-
-### 97. Aliens, the scrapped (landscape 1536×1024)
-
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
-- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
-- **Save as:** `ch1-aliens-scrap.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/_style/chapter-1.md`
-
-```
-Character line-up for a cartoon fantasy action game: one species of alien invader, living things patched up with
-their own wrecked ship.
-Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
-knights are the heroes; this is what they are afraid of.
-
-Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
-the right:
-(1) the knight from the first attached image, unchanged, for scale;
-(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
-wider and heavier;
-(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
-like a weapon. It never wears it;
-(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
-
-The species: A scarred, muscular brute that has been repaired with pieces of a wrecked ship, bolted straight
-into its body. One arm is a heavy, mismatched metal claw, half its jaw is a riveted steel plate with a few big
-teeth left above it, and one eye is a cracked round lens. Dented plates are screwed over old wounds, with bent
-bolts and a short broken pipe sticking out of its back. The metal is part of it, never worn like clothes or
-armour.
-
-They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
-forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
-nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
-shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
-blood and no open wounds.
-
-Colours: sickly pale green skin (#A9C27A); dark gunmetal (#3C4248) with bare scratched edges; one acid green
-(#C6F03A) lens. Nothing on them is purple, orange, red, light blue or brown, and the crown is the only gold
-thing in the picture.
-
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
-thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
-simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
-no labels, no watermark, no border.
-```
-
----
-
 ## Your own swords, redrawn
 
 *Nothing to wait for.*
 
 ### 79. The gear you can't have (landscape 1536×1024)
 
-- **Attach:** your originals `Onyx_Ghoul.png`, `crystal_sword.png` and `red_sword.png`, from `Assets/_BattleBomb/Art/UI/Items/Weapons/`; then your approved Balon's Sword. Same chat.
+- **Attach:** everything in the folder `ArtSource/_attach/79/`, in number order. It holds (1) to (3) your originals, `Assets/_BattleBomb/Art/UI/Items/Weapons/Onyx_Ghoul.png`, `Assets/_BattleBomb/Art/UI/Items/Weapons/crystal_sword.png` and `Assets/_BattleBomb/Art/UI/Items/Weapons/red_sword.png`; (4) your new Balon's Sword, `ArtSource/weapons/AI/_raw/balons-sword-2.png`. New chat.
 - **Judge:** shrink the picture until each sword is as tall as your thumbnail, and set it beside the ordinary sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Would you drop everything and run for each one? Are they still your swords?
 - **Save as:** `godly-gear.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/weapons/brief.md`

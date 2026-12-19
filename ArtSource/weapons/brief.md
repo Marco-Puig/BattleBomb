@@ -131,9 +131,9 @@ can be run at any time.
   curves, so the cut needs its own line in `cut_sheets.py`'s `WEAPONS`, with the grip found by eye once.
 - **Colours are measured from the original:** lime `#CCDB44`, green `#00B77C`, grip `#A87D00`.
 - **Slot:** `weapon/<id>` once the item exists.
-- **Drawn 2026-12-18:** `weapons/balons-sword/AI/balons-sword__ai_v1.png`. It is the original's design exactly, 950 px
-  long on a canvas of its own, 640 × 1152, because the tip reaches past 512. The same pivot, and a grip 80 px wide
-  that the fist covers. The shadow tones it was asked for are missing: the next section adds them.
+- **Drawn 2026-12-18:** `weapons/balons-sword/AI/balons-sword__ai_v2.png`. It is the original's design exactly, 950 px
+  long on a canvas of its own, 640 × 1152, because the tip reaches past 512. The same pivot, and a grip 77 px wide
+  that the fist covers. `__ai_v1` is the same sword before the next section shaded it.
 
 **Attach, in this order:** (1) your original, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`;
 (2) the approved sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png` (line and finish). New chat; keep
@@ -185,8 +185,9 @@ haze around the sword: the background is fully transparent right up to the outli
 his own swords. They are real weapons later, whichever tier they turn out to be. The gear has no item card
 or label (Michael), so its look alone must say how good it is: his designs stay, pushed to be grander.
 
-**Attach, in this order:** your originals `Onyx_Ghoul.png`, `crystal_sword.png` and `red_sword.png`, from
-`Assets/_BattleBomb/Art/UI/Items/Weapons/`; then your approved Balon's Sword. Same chat.
+**Attach, in this order:** (1) to (3) your originals, `Assets/_BattleBomb/Art/UI/Items/Weapons/Onyx_Ghoul.png`,
+`Assets/_BattleBomb/Art/UI/Items/Weapons/crystal_sword.png` and `Assets/_BattleBomb/Art/UI/Items/Weapons/red_sword.png`;
+(4) your new Balon's Sword, `ArtSource/weapons/AI/_raw/balons-sword-2.png`. New chat.
 **Judge:** shrink the picture until each sword is as tall as your thumbnail, and set it beside the ordinary
 sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Would you drop everything and run for each one? Are they
 still your swords?

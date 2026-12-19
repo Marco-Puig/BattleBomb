@@ -72,6 +72,8 @@ guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot wi
   with a dirty scene.
 - **To run some classes,** `script_eval` a `TestRunnerApi.Execute` whose filter's `groupNames` is a pattern: `A|B` works there.
   Write nothing under `Assets/` while PlayMode runs: the recompile ends it.
+- **A build saves where the real game does,** and Unity writes settings files as it starts. Give it another `productName`, then
+  check `git status` for `ProjectSettings/` and `Assets/Settings/`. Two copies on one PC meet through `NetDevOverlay`.
 - **Since Unity 6000.7** a shader includes URP's `Core.hlsl` before `Lighting.hlsl`, and `capture_game_view` draws overlays too.
 - **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a card takes its proxy's shadow.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.

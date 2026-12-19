@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | The Unity 6000.7.1f1 move (its tests green), then making the test suite faster and smaller (Michael, 2026-12-18), then 2c, his real slimes; 3c, merging; 4, stage beats | — |
+| Builder | working | The see-through slimes; 3c, merging; a link between two PCs for the dev panel; Unity's rewritten settings files; then 4, stage beats | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | working | Files and cuts his new pictures (the inside, the pit, the champion, four knights); rewords step 101, which ChatGPT blocked | Which alien steals the crown; the big slime's body |
+| Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -29,7 +29,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **The Earth slime's colour** (`docs/art/pilot/earth-slime-colours.png`): brown, moss green or stone. **Chapter 1's pictures:** which alien steals the crown (`docs/art/pilot/alien-themes.png`); GPT steps 117 and 118, then 98–116. What else is his to decide: `docs/HANDOFF-M10.md`.
+1. **The Earth slime's colour** (`docs/art/pilot/earth-slime-colours.png`): brown, moss green (recommended) or stone. **Chapter 1's pictures:** which alien steals the crown (`alien-themes.png`); the big slime's and the champion's body (steps 124, 125); the five screens in `design/hud-menus/` marked as proposals; do the knights' heads sit lower (`knights-on-the-rig.png`). What else is his to decide: `docs/HANDOFF-M10.md`.
 2. **One play session,** whenever it suits him; tell the Builder first. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
@@ -70,8 +70,8 @@ What is waiting on Michael, in priority order.
 7. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
    damage-number and controls-view settings; "sack full" on the loot card; white-hot crit numbers;
    Settings and Quit on the title screen.
-8. *(Before M8's end)* **Marco's availability** for Task 105 (the Plan 2 sitting) and Task 113 (the
-    two-PC pass, Marco as the remote player). The 105 sitting also covers Groundwork item 7 (two
+8. **Marco's availability** for Task 105 (the Plan 2 sitting, one PC) and Task 113 (the two-PC pass). **Two PCs cannot meet until Steam's link (109–111) or the dev panel's:** is Steam next, ahead of
+    Chapter 1? The 105 sitting also covers Groundwork item 7 (two
     controllers).
 9. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
     few days ahead.

@@ -269,3 +269,31 @@ bigger, bottom row muscular), the elements (colour only, or colour and a small s
 > I like the art style of all of them. [...] I am not much of a fan that they are all the same length
 > now. Also I called the image godly gear but its not all the godly gear the game will have there
 > will be much more and godly armor sets as well.
+
+## Chapter 1 — twelfth answers (2026-12-19, Michael, on eighteen questions; the story's are here)
+
+*The boss's body as drawn?*
+> Leave it in for now but he will need to be changed.
+
+*No element for the boss?* > Yes
+
+*Does he fall on his face when a grab misses?*
+> We don't know the boss fight mechanics yet. We want each boss to have a twist, but we don't know how
+> many chapters there will be, how many bosses, etc. you don't need to implement full boss fight
+> mechanics just make it an enemy with more hp than others for now and can swallow the player.
+
+*Does the crowd form a ring round the boss fight?*
+> Yes kind of like the barbarian boss from castle crashers.
+
+*Which alien steals the crown?*
+> not decided yet, just pick the bug one temporarily.
+
+*A wall of swollen slimes covers the alien's escape?* > Yes
+
+*Keep the big slime's body, or redraw it?*
+> We will need to redo him. I thought of him more as a background scene than a character
+
+*The ticket booth as the shop after the pit?* > yes
+
+*Still unknown: whether touching the big slime throws you back, whether the gear floating inside it is
+loot, and the crown projected on the wreck.*

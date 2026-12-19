@@ -6,7 +6,7 @@ need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Deleted when M10 closes. **In:
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
 
-M8 goes first again the moment its sitting with Michael and Marco (105) is done. Every step below is built
+Chapter 1 is finished before Steam's online play (Michael). Every step below is built
 for two networked players from its first day.
 
 ---
@@ -30,7 +30,7 @@ for two networked players from its first day.
 | 5 | **The big slime** ★ *(in, with stand-ins, not yet played)* | Walk toward godly-looking gear and lose it. It grows through the stage, then blocks the road and becomes the way out | L |
 | 6 | **Inside it, and the launch** ★ *(built, not yet played)* | Swim to the chest and the shop, then get fired out, both players in one shot | L |
 | 7 | **The pit** *(built, not yet played)* | Waves with a crowd watching; the last large slime flattens the gate | S |
-| 8 | **The champion** ★ *(the swallow and the sweep are in, in plain shapes, not yet played)* | Dodge the grab by lane and the slam by jump; get swallowed, mash out or be rescued; take Balon's Sword | L |
+| 8 | **The champion** ★ *(the swallow and the sweep are in, in plain shapes, not yet played)* | Beat an enemy with more health than any other, inside a ring of the crowd; get swallowed, mash out or be rescued; take Balon's Sword; watch the alien get away behind a wall of swollen slimes | L |
 | 9 | **Four knights** | Pick Ash, Quake, Frost or Gust, each with their own look | M |
 | 10 | **The prelude** ★ | Village tutorial, castle, the king's reveal, out into Chapter 1 | L |
 | 11 | **Balance and the demo build** | Title to the end of Chapter 1, solo, couch and online | M |
@@ -50,9 +50,11 @@ for two networked players from its first day.
     the air. M7's worst bugs were one player's transition moving the other.
 - **7. The pit.** The crowd is only a picture. Anything it throws that can hurt is spawned by the
   simulation.
-- **8. The champion.** No boss exists yet: this adds a boss health bar (with no name on it), more than one attack per enemy,
-  and the swallowed state. A swallowed knight cannot be hit, targeted or pushed, and the guest sees it.
-  Chapter 2's boss reuses all of it as data.
+- **8. The champion.** For now he is an enemy with a lot of health that swallows (Michael): no phases, no missed-grab
+  fall, no new attacks. Still to come: his health bar (with no name on it), his end and the sword, the road with the crowd
+  in a ring, and the escape. The ring is rows of the pit's crowd behind the lanes, and one row nearer than the lanes along
+  the bottom of the screen, which must never hide a knight or a ground marker. His drawn body goes in as a stand-in, as
+  simply as it can, because it will be redrawn.
 
 ---
 
@@ -76,12 +78,11 @@ so an elite's item or a swallowed knight fits between. In the order the Builder 
 
 | Question | Recommendation | Needed by |
 |---|---|---|
-| Which of the five aliens steals the crown | The swarm: the clearest shape when small, and no slime's colour | Step 4 |
-| The crown projected on the wreck *(Proposed)* | Keep: it says what the aliens want without a word | Step 4 |
-| The ticket booth after the pit *(Proposed)* | Keep: Stage 2 has to end in a checkpoint room anyway | Step 7 |
-| The wall of buffed slimes that covers the alien's escape *(Proposed)* | Keep: it stops a fast player catching the alien | Step 8 |
+| Which of the five aliens steals the crown | The swarm stands in until he decides | Step 10 |
+| The crown projected on the wreck *(Proposed)* | Keep: it says what the aliens want without a word | Step 10 |
+| How the big slime looks, as part of the background | Pick from the new pictures | After step 8 |
+| How the champion's body should change | He says what is wrong with it | After step 8 |
 | The robe, the poster, the shopkeeper in the slime, the crowd changing sides *(Proposed)* | Cheap extras. Decide when there is art to look at | Step 7 on |
-| Does the champion have no element? *(Proposed: none)* | No element: with one, it would shrug off half of one knight's magic | Step 8 |
 
 ---
 

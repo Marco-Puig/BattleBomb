@@ -133,8 +133,9 @@ purple, because it never stops growing.
 The gear has no item card or label *(Yours)*. Its look alone says how good it is.
 
 The player never wants to go into it. It is the thing that keeps robbing them, and by the end it
-is the size of a barn. The level steers them round it *(Yours)*. *(Proposed:)* it cannot be
-hurt, and touching it throws a knight back.
+is the size of a barn. The level steers them round it *(Yours)*. It is more a part of the background
+than a character, and its first drawing is to be redone that way *(Yours)*. *(Proposed, still open:)* it
+cannot be hurt, and touching it throws a knight back.
 
 **No way round** *(Yours).* At the end of the stage the big slime has settled across the only
 road out of the village. There is no other way. The knights go in.
@@ -163,9 +164,9 @@ every wave, so that by the last one there is a small section cheering for the kn
 **The break-out** *(Yours).* The last large slime falls onto the stick gate and flattens it. The
 players walk out, free.
 
-**Checkpoint room: the ticket booth** *(Proposed).* Outside the pit is a booth made from
+**Checkpoint room: the ticket booth** *(Yours).* Outside the pit is a booth made from
 somebody's front door, with the chest beside it. The shopkeeper has taken it over and is selling
-to the crowd as it leaves. Nailed to the booth is a crude poster: a round blob with two big arms,
+to the crowd as it leaves. *(Proposed:)* nailed to the booth is a crude poster: a round blob with two big arms,
 and a small stick figure with a sword. The players beat the undercard. The main event has not
 happened yet.
 
@@ -173,25 +174,29 @@ happened yet.
 
 **Meeting the boss** *(Yours: freed, then the boss).* The champion is never named; what sets it
 apart is how it looks *(Yours)*. The road home. Coming up it the other way,
-late for its own fight, is the champion: a deep purple slime *(proposed, see below)* walking on
+late for its own fight, is the champion: a deep purple slime *(the colour is proposed)* walking on
 two enormous
-arms, with no item visible inside it *(Yours)*. It sees the flattened pit. It sees the knights. The crowd,
-which was leaving, pours back and forms a ring around them on the open road. *(The ring is
-proposed. It keeps your crowd in the boss fight without a second arena.)*
+arms, with no item visible inside it *(Yours)*. Its body as drawn is a stand-in and will change *(Yours)*.
+It sees the flattened pit. It sees the knights. The crowd,
+which was leaving, pours back and forms a ring around them on the open road *(Yours)*: packed rows
+behind the fight, and one row along the bottom of the screen, nearer than the fight, seen from behind
+and cut off at the shoulders. He towers over both.
 
 *(Proposed:)* the champion is wearing a small royal robe, and tears it off the way the king did
 in the prelude.
 
-*(Proposed:)* the champion has no element, and is purple like the big slime. A boss with an
-element would take half damage from one of the four knights and ignore that knight's status
-(D40), which is a poor first boss for whoever picked that knight. Purple then marks the two
-slimes in the chapter that are not ordinary.
+The champion has no element *(Yours)*. A boss with one would take half damage from one of the four knights and ignore that knight's status
+(D40), which is a poor first boss for whoever picked that knight. *(Proposed:)* it is purple like the
+big slime, so purple marks the two slimes in the chapter that are not ordinary.
 
 **The fight** *(Yours).* It walks on two oversized arms. Up close it grabs a knight, throws them
 into itself and swallows them. A solo player mashes or wiggles out. In co-op, the partner hits
 the boss to free them faster. Keep-away, punish, rescue, repeat.
 
-*Proposed, to make it fair and to give it the two dodges every boss needs (GAME_DESIGN §6):*
+**For now it is an enemy with more health than any other, that can swallow a knight** *(Yours)*. Every
+boss is to have a twist of its own, chosen once it is known how many chapters and bosses there are.
+
+*Ideas for that day, not to be built before it:*
 - **The grab is dodged by changing lane.** Its arms are its legs, so to grab it has to sit
   down and reach straight along its own lane with one arm. A hand-shaped shadow on the
   ground shows where. Step to another lane and it grabs air and falls on its face, which is the
@@ -214,7 +219,7 @@ The small alien comes back up the road to see what the noise was, crown in hand.
 puddle. It sees the knights. It panics and slips on the goo. It keeps hold of the crown, but the
 crown goes off as it falls.
 
-*(Proposed, so the alien gets away fairly and the chase has a direction:)* the stray shots hit
+The stray shots *(Yours)* hit
 the crowd of slimes that was sneaking off. They swell up, purple, into a wall across the road.
 Behind them the alien scrambles to its feet and runs off to the right, firing the crown over its
 shoulder without looking. The knights never get within reach of it. The chapter ends on that
@@ -302,8 +307,8 @@ For the orchestrator to weigh before M10; none of it is decided here.
 
 ## Open questions
 
-1. **Are the big slime and the champion purple, with no element?** Proposed yes for both. The
-   reason for the champion is fairness to all four knights.
+1. **Are the big slime and the champion purple?** Proposed yes for both. The champion has no element.
+   **Which aliens are in the game** is open too: the black and green swarm stands in for now *(Yours)*.
 2. **Does the godly-looking gear ever come back?** Its three swords are only some of the Godly gear
    *(Yours)*. They could simply be gone, or that slime could turn up again near the end of the game.
 3. **Why each knight wields their element.**

@@ -29,9 +29,9 @@ badges.
 
 Heroes appear as `[Fire hero]` and so on, with element emblems, until the story bible names them.
 
-## Proposals, not approved yet (2026-12-18)
+## Five more screens, approved, not in the game yet
 
-Five screens that had no look. They share `menus.css`; each is to be rebuilt in the game only after Michael's yes.
+They share `menus.css`. The title screen also gets all four knights (Michael).
 
 | File | Screen | What to know |
 |---|---|---|

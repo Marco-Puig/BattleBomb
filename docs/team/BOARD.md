@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | Slimes see-through over a knight, then step 8c: the champion's health bar and his end | — |
+| Builder | pausing | Slimes see-through over a knight. **On wake,** in this order: small changes from Michael's answers (Earth slimes olive, the knights' heads lower, the swarm alien as stand-in); step 8c, the champion's health bar and his end; 8d, the road with the crowd in a ring and the alien's escape; his drawn body as a stand-in; the ticket booth; the five screens and four knights on the title | Michael's word to go on |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle, ready to compact | — | Michael: the big slime's and the champion's body, the five proposed screens, which alien steals the crown, GPT steps 111–116 and 119–125 |
+| Art | working | New looks for the big slime (as scenery) and the champion; the swarm alien cut as a stand-in; the title with four knights | Michael: GPT steps 111–116 and 119–123 |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -29,7 +29,10 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **The Earth slime's colour** (`docs/art/pilot/earth-in-the-crowd.png`): brown, dark moss, lighter brown, or olive (recommended: its faces read best, and it is like no other element's). **Chapter 1's pictures:** which alien steals the crown (`alien-themes.png`); the big slime's and the champion's body (steps 124, 125); the five screens in `design/hud-menus/` marked as proposals; do the knights' heads sit lower (`knights-on-the-rig.png`). What else is his to decide: `docs/HANDOFF-M10.md`. **Inside the slime:** the floating weapons are only scenery for now; should some be real pickups?
+1. **Chapter 1, still open:** what should change about the champion's body; which of the new pictures the big slime
+   should look like (they are coming); which aliens are in the game. Not known yet, so not built: whether touching the
+   big slime throws you back, whether the gear floating inside it is loot, the crown projected on the crashed ship, and a
+   Chapter 1 picture between choosing the difficulty and starting.
 2. **One play session,** whenever it suits him; tell the Builder first. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?
@@ -89,8 +92,8 @@ What is waiting on Michael, in priority order.
 7. *(Small)* **The HUD additions, yes or no to each:** separate pause and settings menus; volume,
    damage-number and controls-view settings; "sack full" on the loot card; white-hot crit numbers;
    Settings and Quit on the title screen.
-8. **Marco's availability** for Task 105 (the Plan 2 sitting, one PC) and Task 113 (the two-PC pass). Two PCs can meet by the dev panel's link (`docs/team/netcode/collaborator-how-to-run.md`): is Steam's (109–111) next, ahead of
-    Chapter 1? The 105 sitting also covers Groundwork item 7 (two
+8. **Marco's availability** for Task 105 (the Plan 2 sitting, one PC) and Task 113 (the two-PC pass). Two PCs can meet by the dev panel's link (`docs/team/netcode/collaborator-how-to-run.md`); Steam's
+    way (109–111) comes after Chapter 1 (Michael). The 105 sitting also covers Groundwork item 7 (two
     controllers).
 9. *(At M8's close-out, Task 114)* **The Steamworks account and app ID.** Start Valve's paperwork a
     few days ahead.

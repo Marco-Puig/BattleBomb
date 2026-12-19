@@ -615,7 +615,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>A downed hero, a dying enemy and an emptied dummy are washed pale and never drawn dark. Three stars circle
-        /// the downed hero alone until the revive (D64).</summary>
+        /// the downed hero alone until the revive (D64), which a partner already in the room ahead can walk back for (D53).</summary>
         [UnityTest]
         public IEnumerator Every_body_that_is_out_is_washed_pale_and_a_downed_hero_sees_stars()
         {
@@ -627,6 +627,9 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(new[] { Stars(_player), Stars(_partner) }, Is.EqualTo(new[] { 0, 3 }), "Three stars circle the downed player alone (D64).");
             AssertWashedPale(Tinted(_partner), rest, "A downed hero");
 
+            yield return StepOutOfTheirLane();
+            yield return WalkToX(RoomAfter(0).EntryX + 0.5f, "the room ahead");
+            yield return Until(() => _runner.Phase == StagePhase.AtCheckpoint, "the room never opened for the surviving player");
             yield return WalkTo(_partner.Position + Vector3.left, "their downed partner");
             for (int press = 0; press < 40 && _partner.Condition.IsDown; press++)
             {
@@ -646,7 +649,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(DrawnWith(enemy).Last().GetTexture("_BaseMap"), Is.EqualTo(enemy.Definition.Hurt.Face), "A beaten slime keeps a straight face.");
             AssertWashedPale(Tinted(enemy), rest, "A dying enemy");
 
-            yield return ClearInto(0);
+            yield return WalkToX(RoomAfter(0).EntryX + 0.5f, "the room's dummy");
             yield return Steps(60);
             TrainingDummy dummy = InStage<TrainingDummy>(d => Mathf.Abs(d.Position.x - _player.Position.x) < 8f);
             rest = DrawnWith(dummy);

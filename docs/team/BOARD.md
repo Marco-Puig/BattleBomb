@@ -54,7 +54,8 @@ What is waiting on Michael, in priority order.
      At the end of the road: is it clear that it is the way on, and does walking in feel like going inside?
      Inside: is rising (hold Jump) or sinking too fast or too slow? Is it calm? Does the floating gear you cannot take bother you?
      The launch: is it funny? Is the squeeze (1.5 s) or the flight (1.5 s) too long or too short? Does the stirring tell the first
-     knight to wait? Does it bother you that you cannot swim away in its second half, or that you slide on landing?
+     knight to wait? Does it bother you that you cannot swim away in its second half, or that you slide on landing? With a partner down, going
+     to the end leaves them behind 1.5 s later: too harsh?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

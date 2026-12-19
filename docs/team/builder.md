@@ -32,8 +32,8 @@ slime throws a knight back: build none of it. The gear that floats in there is s
 **How a room throws its players on:** the arena after it has `FlightSteps` above 0, the stage has the spots `Opening` and `Landing`,
 and the first of its `_performers` is the opening, with the poses stirring and clenched. `StageRunner.StepStrain` counts while all
 the living are at the opening and draws them together. `CharacterActor.Throw` then sends each from where they are to a lane of their
-own, all down at once (`MovementTuning.Thrown`). The floor, and with it the camera, follows the last of the living out of a room, so
-a body left behind does not hold it back.
+own, all down at once (`MovementTuning.Thrown`). The floor, and with it the camera, flies with the last of them, so a body left
+behind does not hold it back; out of any other room it waits at that room's edge, as it always did.
 
 **How water works:** a `CheckpointRoomMarker` whose `_water` has a height is full of it. `SimulationDriver.TryGetWaterAt` judges it
 by x, for each knight alone, and `MovementTuning.Swimming` makes their tuning from it: a held Jump rises to the top, letting go

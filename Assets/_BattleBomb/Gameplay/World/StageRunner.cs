@@ -697,14 +697,14 @@ namespace BattleBomb.Gameplay.World
 
             if (_roomBehind != null)
             {
-                // The floor follows the last of the living out, and with it the camera, which lets go of a body left behind.
+                // Thrown out of it, the floor flies with the last of the living, and with it the camera, which lets go of a body left behind.
                 float last = float.MaxValue;
                 foreach (CharacterActor knight in _driver.Characters.Ordered)
                 {
                     last = knight.Condition.IsDown ? last : Mathf.Min(last, knight.Position.x);
                 }
 
-                minX = Mathf.Min(minX, Mathf.Max(_roomBehind.MinX, last - FloorBehind));
+                minX = Mathf.Min(minX, run.Spec.Arenas[run.ArenaIndex].FlightSteps > 0 ? last - FloorBehind : _roomBehind.MinX);
             }
 
             _clampedPhase = run.Phase;

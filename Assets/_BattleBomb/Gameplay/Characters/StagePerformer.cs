@@ -1,11 +1,12 @@
 using System;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Characters
 {
-    /// <summary>Somebody who performs a stage's beats, moved by its cues alone, which are the same on the host and the guest.
+    /// <summary>Somebody or something that performs a stage's beats, moved by its cues alone, which are the same on the host and the guest.
     /// Neither a body nor a target: nothing can hit it, push it or aim at it.</summary>
     [DisallowMultipleComponent]
     public sealed class StagePerformer : MonoBehaviour
@@ -14,6 +15,9 @@ namespace BattleBomb.Gameplay.Characters
         private Vector3 _to;
         private int _runSteps;
         private int _stepsRun;
+        private float _sizeFrom;
+        private float _sizeTo;
+        private int _stepsGrown = EnemyBrain.GrowSteps;
 
         public Vector3 PreviousPosition { get; private set; }
 
@@ -22,6 +26,9 @@ namespace BattleBomb.Gameplay.Characters
         public Facing Facing { get; private set; } = Facing.Left;
 
         public int Pose { get; private set; }
+
+        /// <summary>How big it stands, 1 being as drawn.</summary>
+        public float Size { get; private set; } = 1f;
 
         /// <summary>Raised as it shoots, with where the shot lands.</summary>
         public event Action<Vector3> Shot;
@@ -32,6 +39,7 @@ namespace BattleBomb.Gameplay.Characters
             {
                 case BeatCueKind.Appear:
                     PreviousPosition = Position = cue.Place;
+                    Size = cue.Value / 100f;
                     break;
                 case BeatCueKind.Pose:
                     Pose = cue.Value;
@@ -39,6 +47,9 @@ namespace BattleBomb.Gameplay.Characters
                 case BeatCueKind.Run:
                     (_from, _to, _runSteps, _stepsRun) = (Position, cue.Place, cue.Value, 0);
                     Face(_to.x - _from.x);
+                    break;
+                case BeatCueKind.Grow:
+                    (_sizeFrom, _sizeTo, _stepsGrown) = (Size, cue.Value / 100f, 0);
                     break;
                 case BeatCueKind.Face:
                     Face(cue.Value);
@@ -56,6 +67,11 @@ namespace BattleBomb.Gameplay.Characters
             if (_stepsRun < _runSteps)
             {
                 Position = Vector3.Lerp(_from, _to, (float)++_stepsRun / _runSteps);
+            }
+
+            if (_stepsGrown < EnemyBrain.GrowSteps)
+            {
+                Size = Mathf.Lerp(_sizeFrom, _sizeTo, (float)++_stepsGrown / EnemyBrain.GrowSteps);
             }
         }
 

@@ -39,7 +39,7 @@ namespace BattleBomb.Tests.EditMode
 
                 typeof(InputSystemCommandSource).GetMethod("UseSeat", Private).Invoke(source, new object[] { 0, 1 });
 
-                Assert.That(driver.Players.TryGet(new PlayerId(1), out IPlayerCommandSource held) && held == source, Is.True,
+                Assert.That(driver.Players.TryGet(new PlayerId(1), out IPlayerCommandSource held) && ReferenceEquals(held, source), Is.True,
                     "After the seat changed the source is no longer registered as the player it speaks for.");
                 object input = typeof(InputSystemCommandSource).GetField("_input", Private).GetValue(source);
                 Assert.That(input, Is.Not.Null);

@@ -205,7 +205,7 @@ namespace BattleBomb.Tests.EditMode.Net
                 ReplicatedEvent.OfScreen(1, 1, true).At(40),
                 ReplicatedEvent.OfScreen(0, 0, false).At(41),
                 ReplicatedEvent.OfRack(1, new ItemInstance[0]).At(42),
-                ReplicatedEvent.OfCue(new BeatCue { Kind = BeatCueKind.Run, Place = new Vector3(9f, 1f, -2f), Value = 80 }).At(43),
+                ReplicatedEvent.OfCue(new BeatCue { Kind = BeatCueKind.Grow, Who = 2, Place = new Vector3(9f, 1f, -2f), Value = 80 }).At(43),
             };
 
             var writer = new NetWriter();

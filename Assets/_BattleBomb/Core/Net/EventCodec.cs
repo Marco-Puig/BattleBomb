@@ -84,7 +84,7 @@ namespace BattleBomb.Core.Net
                         break;
 
                     case ReplicatedEventKind.BeatCue:
-                        var cue = new BeatCue { Kind = (BeatCueKind)r.ReadByte(), Place = r.ReadVector3(), Value = r.ReadInt() };
+                        var cue = new BeatCue { Kind = (BeatCueKind)r.ReadByte(), Who = r.ReadByte(), Place = r.ReadVector3(), Value = r.ReadInt() };
                         into.Add(ReplicatedEvent.OfCue(cue).At(frame));
                         break;
 
@@ -164,6 +164,7 @@ namespace BattleBomb.Core.Net
 
                 case ReplicatedEventKind.BeatCue:
                     w.WriteByte((byte)e.Cue.Kind);
+                    w.WriteByte(e.Cue.Who);
                     w.WriteVector3(e.Cue.Place);
                     w.WriteInt(e.Cue.Value);
                     break;

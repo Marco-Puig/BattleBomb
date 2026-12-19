@@ -5,18 +5,17 @@ using UnityEngine;
 
 namespace BattleBomb.Presentation.Characters
 {
-    /// <summary>Draws one who performs a stage's beats: turned its way, its arm at its pose's angle, and a line to where each shot
+    /// <summary>Draws one who performs a stage's beats: turned its way, at its size, in its pose, and with a line to where each shot
     /// lands. Reads and never writes (§3).</summary>
     [DisallowMultipleComponent]
     public sealed class PerformerVisual : MonoBehaviour
     {
         [SerializeField] private StagePerformer _performer;
-        [SerializeField] private Transform _arm;
 
-        [Tooltip("Where the arm is in each pose, in degrees.")]
-        [SerializeField] private float[] _armAngles = { 0f };
+        [Tooltip("What shows in each pose and in no other. None: it has but one.")]
+        [SerializeField] private GameObject[] _poses = new GameObject[0];
 
-        [Tooltip("Two points in the world: its own place, and where the shot lands.")]
+        [Tooltip("Two points in the world: its own place, and where the shot lands. None: it never shoots.")]
         [SerializeField] private LineRenderer _shot;
 
         [SerializeField] private float _shotSeconds = 0.15f;
@@ -40,10 +39,19 @@ namespace BattleBomb.Presentation.Characters
 
         private void LateUpdate()
         {
-            transform.SetPositionAndRotation(
-                Vector3.Lerp(_performer.PreviousPosition, _performer.Position, _driver.Alpha),
-                Quaternion.Euler(0f, _performer.Facing == Facing.Right ? 0f : 180f, 0f));
-            _arm.localRotation = Quaternion.Euler(0f, 0f, _armAngles[Mathf.Clamp(_performer.Pose, 0, _armAngles.Length - 1)]);
+            float size = _performer.Size;
+            transform.position = Vector3.Lerp(_performer.PreviousPosition, _performer.Position, _driver.Alpha);
+            transform.localScale = new Vector3(_performer.Facing == Facing.Right ? size : -size, size, size);
+            for (int i = 0; i < _poses.Length; i++)
+            {
+                _poses[i].SetActive(i == _performer.Pose);
+            }
+
+            if (_shot == null)
+            {
+                return;
+            }
+
             _shot.enabled = _shotLeft > 0f;
             _shot.SetPosition(0, _shot.transform.position);
             _shotLeft -= Time.deltaTime;

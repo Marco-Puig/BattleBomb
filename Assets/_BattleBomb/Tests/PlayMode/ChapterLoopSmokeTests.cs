@@ -266,6 +266,41 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_player.Position.x, Is.LessThan(room.EntryX), "The wipe stood the players up in the room they never banked (D53).");
         }
 
+        /// <summary>Two knights make for the sword in the road from both sides, and the big slime has it first and is bigger for
+        /// it. A wipe while it grows puts everything back as the stage began.</summary>
+        [UnityTest]
+        public IEnumerator The_big_slime_takes_the_sword_before_either_knight_and_a_wipe_starts_it_over()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false, players: 2, ChapterOne);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            PlaceThem(9f, 9f);
+            yield return Until(() => (_runner.Run.ArenaIndex, _runner.Phase) == (1, StagePhase.GateOpen), "the second arena never began and went quiet");
+            _runner.SpawnsEnabled = true;
+            yield return Steps(2);
+            (StagePerformer slime, StagePerformer sword) = (Performer("BigSlime"), Performer("Gear"));
+            (float lay, float was) = (sword.Position.x, slime.Size);
+            PlaceThem(lay - 7.1f, lay + 4f);
+            _input.Set(Vector2.right, CommandButtons.None);
+            _partnerInput.Set(Vector2.left, CommandButtons.None);
+            yield return Until(() => sword == null, "the big slime never took the sword");
+            Assert.That(new[] { _player, _partner }.Min(knight => Mathf.Abs(knight.Position.x - lay)), Is.GreaterThan(1f), "A knight was at the sword first.");
+            yield return Steps(20);
+            Assert.That(slime.Size, Is.GreaterThan(was), "It is no bigger for what it took.");
+            yield return Wipe();
+            yield return Steps(2);
+            Assert.That((Performer("Alien") != null, Performer("Gear") == null, Performer("BigSlime").Size < was), Is.EqualTo((true, true, true)),
+                "The wipe did not put back who was there as the stage began, at the size they were.");
+        }
+
+        private static StagePerformer Performer(string name) =>
+            System.Array.Find(Object.FindObjectsByType<StagePerformer>(), each => each.name == $"StandIn{name}(Clone)");
+
+        private void PlaceThem(float one, float two)
+        {
+            Place(_player, new Vector3(one, 0f, 1f));
+            Place(_partner, new Vector3(two, 0f, -1f));
+        }
+
         private void AssertNotMoved(Vector3 from, string who) => Assert.That(Vector3.Distance(from, _partner.Position),
             Is.LessThan(StoodStillTolerance), $"{who}, went from x={from.x:F2} to x={_partner.Position.x:F2}.");
 
@@ -803,7 +838,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>Title, characters, chapters, launch, then takes the machine over. The screens are driven through their
         /// state machine, and a second player joins through it too, since that is what wakes the second body (D51).</summary>
-        private IEnumerator LaunchFromTheFrontDoor(bool expectContinue, int players = 1)
+        private IEnumerator LaunchFromTheFrontDoor(bool expectContinue, int players = 1, int chapter = Fixture)
         {
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
             Assert.That(flow.State.TitleOptions, Is.EqualTo(expectContinue ? 2 : 1),
@@ -831,9 +866,7 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters),
                 $"Readying all {players} player(s) did not reach chapter select.");
-            Assert.That(flow.Selection.CanLaunch, Is.True,
-                "The fixture chapter on the first tier must be launchable, or nothing can be played.");
-            yield return Launch(flow);
+            yield return Launch(flow, chapter);
             yield return null;
             yield return null;
             yield return TakeTheMachine();

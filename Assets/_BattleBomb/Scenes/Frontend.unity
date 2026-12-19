@@ -242,6 +242,7 @@ MonoBehaviour:
   _roster:
   - {fileID: 11400000, guid: 5e205aa3650cd8d409146d3a74afb79f, type: 2}
   _chapters:
+  - {fileID: 11400000, guid: 1ec41544efcb4cc44b9f6ab859bd6553, type: 2}
   - {fileID: 11400000, guid: 2c0f7fe773c490e4cae54ac1655a68f3, type: 2}
   _tiers:
   - {fileID: 11400000, guid: 86309f77dca7adc4485d811a1516e42c, type: 2}

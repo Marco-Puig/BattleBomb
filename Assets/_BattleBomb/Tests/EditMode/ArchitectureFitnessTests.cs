@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Players;
 using NUnit.Framework;
+using UnityEngine.Assemblies;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -61,7 +62,7 @@ namespace BattleBomb.Tests.EditMode
                 $"{assemblyName} must not reference {forbiddenReference} — dependency direction is never negotiated (§1).");
         }
 
-        private static Assembly FindAssembly(string name) =>
-            AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == name);
+        internal static Assembly FindAssembly(string name) =>
+            CurrentAssemblies.GetLoadedAssemblies().FirstOrDefault(a => a.GetName().Name == name);
     }
 }

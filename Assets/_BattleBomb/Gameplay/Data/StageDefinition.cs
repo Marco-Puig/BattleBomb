@@ -56,7 +56,7 @@ namespace BattleBomb.Gameplay.Data
             [Tooltip("What sits between this arena and the next.")]
             public ArenaEnding Ending;
 
-            [Tooltip("What this stage's performer does here.")]
+            [Tooltip("What this stage's performers do here.")]
             public BeatSpec[] Beats = new BeatSpec[0];
         }
 
@@ -71,8 +71,8 @@ namespace BattleBomb.Gameplay.Data
 
         [SerializeField] private ArenaAuthoring[] _arenas = new ArenaAuthoring[0];
 
-        [Tooltip("Who performs the arenas' beats.")]
-        [SerializeField] private StagePerformer _performer;
+        [Tooltip("Who performs the arenas' beats; cues index into this.")]
+        [SerializeField] private StagePerformer[] _performers = new StagePerformer[0];
 
         [Header("The three numbers M6 left at scene level")]
         [Tooltip("D36's level stamp on drops and shop stock.")]
@@ -86,7 +86,7 @@ namespace BattleBomb.Gameplay.Data
 
         public string Id => _id;
 
-        public StagePerformer Performer => _performer;
+        public StagePerformer PerformerAt(int index) => index < _performers.Length ? _performers[index] : null;
 
         public IReadOnlyList<EnemyDefinition> Enemies => _enemies;
 

@@ -39,6 +39,10 @@ namespace BattleBomb.Tests.PlayMode
     public abstract class SmokeFixture
     {
         protected const string MachineScene = "Gameplay";
+
+        /// <summary>Where each stands in the front door's list.</summary>
+        protected const int ChapterOne = 0;
+        protected const int Fixture = 1;
         protected const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
         /// <summary>The tavern's people who cheer a sale: the barkeep and his two patrons.</summary>
@@ -125,6 +129,9 @@ namespace BattleBomb.Tests.PlayMode
             return spawner.transform.GetChild(spawner.transform.childCount - 1).GetComponent<EnemyActor>();
         }
 
+        protected static void Place(CharacterActor player, Vector3 at) =>
+            typeof(CharacterActor).GetMethod("PlaceAt", Hidden).Invoke(player, new object[] { at });
+
         /// <summary>Makes an enemy an elite with one item in it.</summary>
         protected static void Hold(EnemyActor enemy, int item)
         {
@@ -168,8 +175,11 @@ namespace BattleBomb.Tests.PlayMode
             return net;
         }
 
-        protected static IEnumerator Launch(FrontendFlow flow)
+        /// <summary>Chapter 1 counts as beaten, which is what opens the fixture.</summary>
+        protected static IEnumerator Launch(FrontendFlow flow, int chapter = Fixture)
         {
+            GameSession.Find().Progress.RecordCredit("chapter-1", 0);
+            flow.Selection.MoveChapter(chapter - flow.Selection.ChapterIndex);
             flow.State.Launch(flow.Selection.CanLaunch);
             yield return UntilFrames(() => SceneManager.GetActiveScene().name == MachineScene, "the machine never loaded");
         }

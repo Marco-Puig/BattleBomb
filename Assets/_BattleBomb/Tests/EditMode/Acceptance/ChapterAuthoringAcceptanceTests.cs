@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Combat;
+using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
@@ -206,6 +208,41 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                     "occupying the same plane. They do not blend: they fight, across the whole " +
                     "width of the band, in the checkpoint room the players stand in to sell.");
             });
+        }
+
+        /// <summary>What lies in the road is gone before the fastest knight can be there: the most Speed there is, a partner's hardest
+        /// blow behind them, their longest lunge at the end. Gear that adds to a blow is left out: nothing is there to pick up.</summary>
+        [Test]
+        public void What_the_big_slime_takes_is_gone_before_the_fastest_knight_can_reach_it()
+        {
+            var knight = AssetDatabase.LoadAssetAtPath<CharacterDefinition>("Assets/_BattleBomb/Data/Characters/Default.asset");
+            AttackTuning blow = knight.CombatKitToRuntime().ChargedHeavy;
+            float fastest = knight.ToRuntime().MaxSpeed * (1f + knight.ToStatTuning().MoveSpeedCapBonus);
+            float thrown = blow.KnockbackSpeed + HitApplication.MomentumBonusCap * fastest / (fastest + HitApplication.MomentumHalfSaturation) - fastest;
+            float atOnce = blow.LungeDistance + thrown * thrown / (2f * knight.ToRuntime().Acceleration);
+            int taken = 0;
+            foreach (AuthoredStage stage in AuthoredStages())
+            {
+                Inspect(stage, (scene, spec) =>
+                {
+                    string[] spots = AcceptanceFixture.FindAll<NpcMarker>(scene).Select(spot => spot.name).ToArray();
+                    foreach (BeatSpec[] beats in spec.Arenas.Select(arena => arena.Beats))
+                    {
+                        BeatCue[] cues = beats.SelectMany(beat => beat.Cues).ToArray();
+                        BeatSpec[] near = beats.Where(beat => beat.WithinDistance > 0f).ToArray();
+                        Assert.That(cues.Where(cue => cue.Kind == BeatCueKind.Appear || cue.Kind == BeatCueKind.Run).Select(cue => cue.Spot)
+                            .Concat(near.Select(beat => beat.FromSpot)).Distinct(), Is.SubsetOf(spots), $"{stage} names a spot its scene does not have.");
+                        foreach ((BeatSpec beat, BeatCue gone) in near.SelectMany(beat => beat.Cues, (beat, cue) => (beat, cue)).Where(one => one.cue.Kind == BeatCueKind.Leave
+                            && cues.Any(there => (there.Kind, there.Who, there.Spot) == (BeatCueKind.Appear, one.cue.Who, one.beat.FromSpot))))
+                        {
+                            Assert.That(atOnce + fastest * gone.AtStep / 60f, Is.LessThan(beat.WithinDistance), $"{stage}: a knight can be at '{beat.FromSpot}' first.");
+                            taken++;
+                        }
+                    }
+                });
+            }
+
+            Assert.That(taken, Is.EqualTo(2), "The sword and the cart.");
         }
 
         private static void Inspect(AuthoredStage stage, System.Action<Scene, StageSpec> check)

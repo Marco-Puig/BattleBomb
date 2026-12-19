@@ -379,13 +379,15 @@ namespace BattleBomb.Tests.EditMode
         public void A_beat_plays_its_cues_in_order_until_a_knight_comes_near_and_again_from_the_start_after_a_wipe()
         {
             var zap = new BeatSpec { AfterSteps = 5, Cues = new[] { Cue(BeatCueKind.Appear, 0), Cue(BeatCueKind.Shoot, 10), Cue(BeatCueKind.Shoot, 20) } };
-            var flee = new BeatSpec { WithinDistance = 4f, Cues = new[] { Cue(BeatCueKind.Face, 0), Cue(BeatCueKind.Shoot, 0), Cue(BeatCueKind.Leave, 3) } };
+            var flee = new BeatSpec { WithinDistance = 4f, FromSpot = "The road", Cues = new[] { Cue(BeatCueKind.Face, 0), Cue(BeatCueKind.Shoot, 0), Cue(BeatCueKind.Leave, 3) } };
             var arenas = new[] { new ArenaSpec(new[] { Wave(2) }, true, false, new[] { zap, flee }), new ArenaSpec(new[] { Wave(1) }, true, false) };
             var run = new StageRun(new StageSpec("s1", "Stage", "Geo", arenas, 1, 1f, ElementalMultipliers.Neutral));
 
-            Assert.That(Play(run, 4, near: 0f), Is.Empty, "A knight can only come near one who has appeared.");
+            Assert.That(Play(run, 4, near: 0f), Is.Empty, "A beat that waits for a knight waits for the one before it too.");
             Assert.That(Play(run, 12, near: 4.1f), Is.EqualTo("1 Appear, 11 Shoot, "));
+            Assert.That(run.Beats.Next.FromSpot, Is.EqualTo("The road"), "Nothing says which spot the knight is measured from.");
             Assert.That(Play(run, 30, near: 4f), Is.EqualTo("1 Face, 1 Shoot, 4 Leave, "), "The knight cuts the last shot off, once.");
+            Assert.That(run.Beats.Next.WithinDistance, Is.Zero, "A beat is still waiting after the last.");
 
             run.ResetToCheckpoint();
             Assert.That(Play(run, 40, near: float.PositiveInfinity), Is.EqualTo("5 Appear, 15 Shoot, 25 Shoot, "));

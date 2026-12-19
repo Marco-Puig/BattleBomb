@@ -1217,10 +1217,6 @@ namespace BattleBomb.Tests.PlayMode
             return copy;
         }
 
-        private static void Place(CharacterActor player, Vector3 at) =>
-            typeof(CharacterActor).GetMethod("PlaceAt", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(player, new object[] { at });
-
         private const int Alone = 31;
 
         /// <summary>One effect drawn alone, against black, from a view held fixed, so only the effect can change.</summary>

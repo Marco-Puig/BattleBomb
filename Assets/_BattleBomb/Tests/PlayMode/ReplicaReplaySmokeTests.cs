@@ -70,6 +70,7 @@ namespace BattleBomb.Tests.PlayMode
             bool sawItComeApart = false;
             bool sawTwoWalk = false;
             bool sawAShotGrowOne = false;
+            bool sawTheBigOneGrow = false;
             var growth = new HashSet<(string Size, bool IsSwelling)>();
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
@@ -93,13 +94,16 @@ namespace BattleBomb.Tests.PlayMode
                 int Shown(string size) => System.Array.FindAll(shown, enemy => enemy.Definition.name == size && !enemy.IsElite).Length;
                 sawItWhole |= Shown("SlimeBrute") == 1;
                 sawItComeApart |= sawItWhole && (Shown("SlimeBrute"), Shown("SlimeRanged")) == (0, 2);
-                var alien = Alien();
+                var cast = Cast();
+                sawTheBigOneGrow |= cast.Any(one => one.Size == 0.75f);
                 bool HostHad(System.Func<Truth, bool> it) =>
                     Enumerable.Range(Mathf.FloorToInt(render) - 2, 5).Any(step => _truth.TryGetValue(step, out Truth then) && it(then));
                 int[] ids = shown.Select(enemy => enemy.NetId).OrderBy(id => id).ToArray();
                 Assert.That(HostHad(then => then.Enemies.Keys.OrderBy(id => id).SequenceEqual(ids)), Is.True, $"At {render} the host never had {string.Join(" ", ids)} and no other.");
-                Assert.That(HostHad(then => then.Alien.HasValue == alien.HasValue && (alien == null || ((then.Alien.Value.Facing, then.Alien.Value.Pose)
-                    == (alien.Value.Facing, alien.Value.Pose) && Planar(then.Alien.Value.At - alien.Value.At) < PlayerTolerance))), Is.True, $"At {render} the host's alien was not {alien}.");
+                Assert.That(HostHad(then => then.Cast.Select(one => one.Who).SequenceEqual(cast.Select(one => one.Who)))
+                    && cast.All(here => HostHad(then => then.Cast.Any(host => (host.Who, host.Facing, host.Pose) == (here.Who, here.Facing, here.Pose)
+                        && Planar(host.At - here.At) < PlayerTolerance && Mathf.Abs(host.Size - here.Size) < 0.02f))),
+                    Is.True, $"At {render} the host did not have {string.Join(" ", cast)} on its stage.");
 
                 foreach (EnemyActor enemy in shown)
                 {
@@ -129,7 +133,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
             Assert.That(sawAnItem, Is.True, "The guest never saw the item inside an elite.");
             Assert.That(sawItWhole && sawItComeApart, Is.True, "The guest never saw the large slime come apart.");
-            Assert.That((sawTwoWalk, sawAShotGrowOne), Is.EqualTo((true, true)), "The guest never saw two small ones walk together, or the alien's shot grow one.");
+            Assert.That((sawTwoWalk, sawAShotGrowOne, sawTheBigOneGrow), Is.EqualTo((true, true, true)), "The guest never saw two small ones walk together, or the alien's shot grow one, or its last the big one.");
             Assert.That(growth, Is.SupersetOf(new[] { ("SlimeGrunt", true), ("SlimeRanged", false) }), "The guest never saw the elite grow into the next size.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
@@ -154,7 +158,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
             flow.State.Confirm(0);
             flow.State.Confirm(0);
-            yield return Launch(flow);
+            yield return Launch(flow, ChapterOne);
             driver = Object.FindAnyObjectByType<SimulationDriver>();
             DisableDevices();
 
@@ -191,9 +195,9 @@ namespace BattleBomb.Tests.PlayMode
                 }
                 else if (driver.Frame == stop - 360)
                 {
-                    typeof(CharacterActor).GetMethod("PlaceAt", Hidden).Invoke(driver.Characters.Ordered[0], new object[] { new Vector3(4f, 0f, 1f) });
+                    Place(driver.Characters.Ordered[0], new Vector3(4f, 0f, 1f));
                 }
-                else if (pair == null && _truth.Values.Any(then => then.Alien.HasValue) && Alien() == null)
+                else if (pair == null && _truth.Values.Any(then => then.Cast.Length > 0) && Cast().Length == 0)
                 {
                     pair = new[] { 0f, 3f }.Select(side => Spawn("SlimeGrunt", new Vector3(driver.Bounds.MinX + side, 0f, 0f), 1, 0, 0)).ToArray();
                     System.Array.ForEach(pair, LeaveAlone);
@@ -202,7 +206,7 @@ namespace BattleBomb.Tests.PlayMode
                 yield return null;
             }
 
-            Assert.That(Alien() == null && pair?.All(slime => slime == null) == true, Is.True, "The alien never left, or a wipe brought it back, or the two never joined, so the guest has nothing to show of it.");
+            Assert.That(Cast().Length == 0 && pair?.All(slime => slime == null) == true, Is.True, "The alien never left, or a wipe brought it back, or the two never joined, so the guest has nothing to show of it.");
             done(new List<(int Frame, byte[] Payload)>(guest.Recorded));
             Object.Destroy(guest.gameObject);
             Object.Destroy(GameSession.Find().gameObject);
@@ -274,8 +278,9 @@ namespace BattleBomb.Tests.PlayMode
         private static (string, ElementId, int) Rolled(EnemyActor enemy) =>
             (enemy.Definition.name, enemy.Spec.Tuning.Element, enemy.CarriedDrop.DefinitionId);
 
-        private static (Vector3 At, Facing Facing, int Pose)? Alien() =>
-            Object.FindAnyObjectByType<StagePerformer>() is StagePerformer one ? (one.Position, one.Facing, one.Pose) : null;
+        /// <summary>Everyone performing a beat, as they stand.</summary>
+        private static (string Who, Vector3 At, Facing Facing, int Pose, float Size)[] Cast() => Object.FindObjectsByType<StagePerformer>()
+            .Select(one => (one.name, one.Position, one.Facing, one.Pose, one.Size)).OrderBy(one => one.name).ToArray();
 
         /// <summary>Distance on the ground plane — the replica's height between snapshots is the one
         /// thing interpolation legitimately shaves off an arc.</summary>
@@ -286,14 +291,14 @@ namespace BattleBomb.Tests.PlayMode
             public readonly Vector3 One;
             public readonly Vector3 Two;
             public readonly Dictionary<int, Vector3> Enemies;
-            public readonly (Vector3 At, Facing Facing, int Pose)? Alien;
+            public readonly (string Who, Vector3 At, Facing Facing, int Pose, float Size)[] Cast;
 
             private Truth(Vector3 one, Vector3 two, Dictionary<int, Vector3> enemies)
             {
                 One = one;
                 Two = two;
                 Enemies = enemies;
-                Alien = Alien();
+                Cast = Cast();
             }
 
             public static Truth Of(SimulationDriver driver, Dictionary<int, (string, ElementId, int)> rolled)

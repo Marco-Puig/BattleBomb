@@ -8,81 +8,84 @@ using UnityEngine;
 
 namespace BattleBomb.Gameplay.World
 {
-    /// <summary>Plays the runner's beats: finds each cue that is due its spot or its target, and gives it to the performer, who stays
+    /// <summary>Plays the runner's beats: finds each cue that is due its spot or its target, and gives it to its performer, who stays
     /// as long as those beats do. A guest's has no beats of its own and plays the cues its host sends.</summary>
     internal sealed class StageBeats
     {
         private readonly StageRunner _runner;
-        private StagePerformer _performer;
+        private readonly Dictionary<byte, StagePerformer> _cast = new Dictionary<byte, StagePerformer>();
         private BeatRun _beats;
 
         internal StageBeats(StageRunner runner) => _runner = runner;
 
-        /// <summary>Raised for every cue the performer takes: the host forwards it to the guest's.</summary>
+        /// <summary>Raised for every cue a performer takes: the host forwards it to the guest's.</summary>
         internal event Action<BeatCue> CuePlayed;
 
         /// <summary>One simulation step, with the beats of the arena the players are in, or null where none play.</summary>
         internal void Step(BeatRun beats, SimulationDriver driver)
         {
-            if (_performer != null)
+            foreach (StagePerformer performer in _cast.Values)
             {
-                _performer.Step();
+                performer.Step();
             }
 
             if (beats != _beats)
             {
                 _beats = beats;
-                Play(new BeatCue { Kind = BeatCueKind.Leave });
+                foreach (byte who in _cast.Keys.ToArray())
+                {
+                    Play(new BeatCue { Kind = BeatCueKind.Leave, Who = who });
+                }
             }
 
-            beats?.Step(NearestPlayer(driver.Characters.Ordered));
+            beats?.Step(NearestPlayer(beats.Next, driver.Characters.Ordered));
             while (beats != null && beats.TryNextCue(out BeatCue cue))
             {
-                if (cue.Kind == BeatCueKind.Appear || cue.Kind == BeatCueKind.Run)
+                if (!string.IsNullOrEmpty(cue.Spot))
                 {
                     cue.Place = _runner.Current.Spot(cue.Spot);
                 }
-                else if (cue.Kind == BeatCueKind.Shoot && _performer != null)
+                else if (cue.Kind == BeatCueKind.Shoot && _cast.TryGetValue(cue.Who, out StagePerformer shooter))
                 {
-                    Shoot(ref cue, driver.Targets.Ordered);
+                    Shoot(ref cue, shooter, driver.Targets.Ordered);
                 }
 
                 Play(cue);
             }
         }
 
-        /// <summary>Gives the performer a cue, and brings them in or sees them off with it.</summary>
+        /// <summary>Gives a performer their cue, and brings them in or sees them off with it.</summary>
         internal void Play(in BeatCue cue)
         {
-            StagePerformer prefab = _runner.Current?.Definition.Performer;
-            if (_performer == null && prefab != null && cue.Kind == BeatCueKind.Appear)
+            StagePerformer prefab = _runner.Current?.Definition.PerformerAt(cue.Who);
+            if (!_cast.ContainsKey(cue.Who) && prefab != null && cue.Kind == BeatCueKind.Appear)
             {
-                _performer = UnityEngine.Object.Instantiate(prefab, _runner.transform);
+                _cast[cue.Who] = UnityEngine.Object.Instantiate(prefab, _runner.transform);
             }
 
-            if (_performer == null)
+            if (!_cast.TryGetValue(cue.Who, out StagePerformer performer))
             {
                 return;
             }
 
-            _performer.Take(cue);
+            performer.Take(cue);
             CuePlayed?.Invoke(cue);
             if (cue.Kind == BeatCueKind.Leave)
             {
-                UnityEngine.Object.Destroy(_performer.gameObject);
-                _performer = null;
+                UnityEngine.Object.Destroy(performer.gameObject);
+                _cast.Remove(cue.Who);
             }
         }
 
-        /// <summary>How far the nearest living player is from the performer, on the ground.</summary>
-        private float NearestPlayer(IReadOnlyList<CharacterActor> players)
+        /// <summary>How far the nearest living player is from the spot a beat waits at, on the ground.</summary>
+        private float NearestPlayer(in BeatSpec beat, IReadOnlyList<CharacterActor> players)
         {
             float nearest = float.PositiveInfinity;
             for (int i = 0; i < players.Count; i++)
             {
-                if (_performer != null && !players[i].Condition.IsDown)
+                if (beat.WithinDistance > 0f && !players[i].Condition.IsDown)
                 {
-                    nearest = Mathf.Min(nearest, Vector3.ProjectOnPlane(players[i].Position - _performer.Position, Vector3.up).magnitude);
+                    nearest = Mathf.Min(nearest, Vector3.ProjectOnPlane(players[i].Position - _runner.Current.Spot(beat.FromSpot), Vector3.up).magnitude);
                 }
             }
 
@@ -90,15 +93,15 @@ namespace BattleBomb.Gameplay.World
         }
 
         /// <summary>The shot lands at once, in the nearest of the smallest that can grow, or in the air when none can.</summary>
-        private void Shoot(ref BeatCue cue, IReadOnlyList<SimTarget> targets)
+        private void Shoot(ref BeatCue cue, StagePerformer shooter, IReadOnlyList<SimTarget> targets)
         {
-            Vector3 from = _performer.Position;
+            Vector3 from = shooter.Position;
             EnemyActor target = targets.OfType<EnemyActor>().Where(_runner.CanGrow)
                 .OrderBy(each => each.Definition.SplitsInto != null).ThenBy(each => Vector3.Distance(each.Position, from)).FirstOrDefault();
             if (target == null)
             {
                 cue.Value = 0;
-                cue.Place = from + new Vector3((int)_performer.Facing * 6f, 4f, 0f);
+                cue.Place = from + new Vector3((int)shooter.Facing * 6f, 4f, 0f);
                 return;
             }
 

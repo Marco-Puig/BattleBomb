@@ -96,8 +96,6 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         }
 
         private static Type FindOverlayType() =>
-            AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => a.GetName().Name == UiAssemblyName)
-                ?.GetType(OverlayTypeName);
+            ArchitectureFitnessTests.FindAssembly(UiAssemblyName)?.GetType(OverlayTypeName);
     }
 }

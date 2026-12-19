@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace BattleBomb.Core.Chapters
 {
-    /// <summary>What the one who performs a stage's beats can be told to do. On the wire and in assets: never renumber, only add.</summary>
+    /// <summary>What those who perform a stage's beats can be told to do. On the wire and in assets: never renumber, only add.</summary>
     public enum BeatCueKind : byte
     {
         Appear = 1,
@@ -12,19 +12,23 @@ namespace BattleBomb.Core.Chapters
         Shoot = 4,
         Run = 5,
         Leave = 6,
+        Grow = 7,
     }
 
-    /// <summary>One thing the performer does, so many steps into its beat.</summary>
+    /// <summary>One thing one performer does, so many steps into its beat.</summary>
     [Serializable]
     public struct BeatCue
     {
         public BeatCueKind Kind;
         public int AtStep;
 
-        [Tooltip("Appear, Run: the name of a spot in the stage's scene.")]
+        [Tooltip("Whose it is: which of the stage's performers.")]
+        public byte Who;
+
+        [Tooltip("Appear, Run: the name of a spot in the stage's scene. Shoot: the spot it hits, or none for the nearest small enemy.")]
         public string Spot;
 
-        [Tooltip("Face: -1 left, 1 right. Pose: which one. Shoot: 1 turns to its target, 0 does not look. Run: how many steps it takes.")]
+        [Tooltip("Face: -1 left, 1 right. Pose: which one. Shoot: 1 turns to the enemy it finds, 0 does not look, and at a spot as for Face. Run: how many steps it takes. Appear, Grow: its size, in percent.")]
         public int Value;
 
         /// <summary>Where the spot is, or where the shot landed: found by the host as the cue fires.</summary>
@@ -38,8 +42,11 @@ namespace BattleBomb.Core.Chapters
         [Tooltip("Starts this many steps into the arena.")]
         public int AfterSteps;
 
-        [Tooltip("Above 0: starts when a living player is this near the performer instead.")]
+        [Tooltip("Above 0: starts when a living player is this near the spot below instead.")]
         public float WithinDistance;
+
+        [Tooltip("The name of a spot in the stage's scene.")]
+        public string FromSpot;
 
         [Tooltip("In the order they happen.")]
         public BeatCue[] Cues;
@@ -57,12 +64,15 @@ namespace BattleBomb.Core.Chapters
 
         public BeatRun(BeatSpec[] beats) => _beats = beats;
 
-        /// <summary>One simulation step, with how far the nearest living player is from the performer.</summary>
+        /// <summary>The beat that has yet to start, or an empty one after the last.</summary>
+        public BeatSpec Next => _beat + 1 < _beats.Length ? _beats[_beat + 1] : default;
+
+        /// <summary>One simulation step, with how far the nearest living player is from the next beat's spot.</summary>
         public void Step(float nearestPlayer)
         {
             _steps++;
             _stepsInBeat++;
-            if (_beat + 1 < _beats.Length && IsDue(_beats[_beat + 1], nearestPlayer))
+            if (_beat + 1 < _beats.Length && IsDue(Next, nearestPlayer))
             {
                 _beat++;
                 _cue = 0;
@@ -80,6 +90,6 @@ namespace BattleBomb.Core.Chapters
         }
 
         private bool IsDue(in BeatSpec beat, float nearestPlayer) =>
-            beat.WithinDistance > 0f ? _beat >= 0 && nearestPlayer <= beat.WithinDistance : _steps >= beat.AfterSteps;
+            beat.WithinDistance > 0f ? nearestPlayer <= beat.WithinDistance : _steps >= beat.AfterSteps;
     }
 }

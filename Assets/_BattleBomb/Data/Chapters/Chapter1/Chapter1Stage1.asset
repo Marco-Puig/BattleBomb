@@ -1,0 +1,311 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab09d15963562944c9d49092c581c013, type: 3}
+  m_Name: Chapter1Stage1
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.StageDefinition
+  _id: chapter-1-1
+  _displayName: Stage 1
+  _geometryScene: Chapter1Stage1
+  _enemies:
+  - {fileID: 11400000, guid: c1638c1fcd785b84389d572beaa2683c, type: 2}
+  - {fileID: 11400000, guid: 42f0acd82b4120a42af2e8fd833404b5, type: 2}
+  - {fileID: 11400000, guid: b6907e80fd3843f4481c67c18a63953a, type: 2}
+  _arenas:
+  - Waves:
+    - EnemyIndex: 0
+      Count: 3
+      DelaySteps: 30
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 0
+      Count: 4
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    Ending: 0
+    Beats:
+    - AfterSteps: 1
+      WithinDistance: 0
+      FromSpot: 
+      Cues:
+      - Kind: 1
+        AtStep: 0
+        Who: 0
+        Spot: On the well
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 1
+        Spot: Back of the road
+        Value: 30
+      - Kind: 3
+        AtStep: 22
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 36
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 54
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 72
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 3
+        AtStep: 88
+        Who: 0
+        Spot: 
+        Value: 0
+    - AfterSteps: 0
+      WithinDistance: 3.6
+      FromSpot: Before the well
+      Cues:
+      - Kind: 2
+        AtStep: 0
+        Who: 0
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 0
+        Who: 0
+        Spot: 
+        Value: 2
+      - Kind: 2
+        AtStep: 12
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 3
+        AtStep: 12
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 16
+        Who: 0
+        Spot: Blind shot
+        Value: 0
+      - Kind: 3
+        AtStep: 16
+        Who: 1
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 16
+        Who: 1
+        Spot: 
+        Value: 75
+      - Kind: 5
+        AtStep: 20
+        Who: 0
+        Spot: Beside the well
+        Value: 8
+      - Kind: 5
+        AtStep: 28
+        Who: 0
+        Spot: Away
+        Value: 40
+      - Kind: 5
+        AtStep: 45
+        Who: 1
+        Spot: Down the road
+        Value: 50
+      - Kind: 6
+        AtStep: 68
+        Who: 0
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 95
+        Who: 1
+        Spot: 
+        Value: 0
+  - Waves:
+    - EnemyIndex: 0
+      Count: 4
+      DelaySteps: 30
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 1
+      Count: 2
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    Ending: 2
+    Beats:
+    - AfterSteps: 1
+      WithinDistance: 0
+      FromSpot: 
+      Cues:
+      - Kind: 1
+        AtStep: 0
+        Who: 1
+        Spot: Round the tavern
+        Value: 75
+      - Kind: 3
+        AtStep: 0
+        Who: 1
+        Spot: 
+        Value: 1
+      - Kind: 1
+        AtStep: 0
+        Who: 2
+        Spot: The sword
+        Value: 100
+    - AfterSteps: 0
+      WithinDistance: 7
+      FromSpot: The sword
+      Cues:
+      - Kind: 5
+        AtStep: 0
+        Who: 1
+        Spot: On the sword
+        Value: 24
+      - Kind: 3
+        AtStep: 14
+        Who: 1
+        Spot: 
+        Value: 2
+      - Kind: 6
+        AtStep: 24
+        Who: 2
+        Spot: 
+        Value: 0
+      - Kind: 7
+        AtStep: 24
+        Who: 1
+        Spot: 
+        Value: 100
+      - Kind: 3
+        AtStep: 40
+        Who: 1
+        Spot: 
+        Value: 1
+      - Kind: 5
+        AtStep: 56
+        Who: 1
+        Spot: Past the sword
+        Value: 16
+      - Kind: 5
+        AtStep: 72
+        Who: 1
+        Spot: Behind the tavern
+        Value: 22
+      - Kind: 6
+        AtStep: 86
+        Who: 1
+        Spot: 
+        Value: 0
+  - Waves:
+    - EnemyIndex: 0
+      Count: 4
+      DelaySteps: 30
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 1
+      Count: 4
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    Ending: 0
+    Beats:
+    - AfterSteps: 1
+      WithinDistance: 0
+      FromSpot: 
+      Cues:
+      - Kind: 1
+        AtStep: 0
+        Who: 1
+        Spot: Past the cart
+        Value: 100
+      - Kind: 3
+        AtStep: 0
+        Who: 1
+        Spot: 
+        Value: 1
+      - Kind: 1
+        AtStep: 0
+        Who: 3
+        Spot: The cart
+        Value: 100
+    - AfterSteps: 0
+      WithinDistance: 7
+      FromSpot: The cart
+      Cues:
+      - Kind: 5
+        AtStep: 0
+        Who: 1
+        Spot: On the cart
+        Value: 24
+      - Kind: 3
+        AtStep: 14
+        Who: 1
+        Spot: 
+        Value: 2
+      - Kind: 6
+        AtStep: 24
+        Who: 3
+        Spot: 
+        Value: 0
+      - Kind: 7
+        AtStep: 24
+        Who: 1
+        Spot: 
+        Value: 130
+      - Kind: 3
+        AtStep: 40
+        Who: 1
+        Spot: 
+        Value: 1
+      - Kind: 5
+        AtStep: 56
+        Who: 1
+        Spot: Far down the road
+        Value: 44
+      - Kind: 6
+        AtStep: 100
+        Who: 1
+        Spot: 
+        Value: 0
+  - Waves:
+    - EnemyIndex: 0
+      Count: 4
+      DelaySteps: 30
+      WaitsForPreviousWave: 0
+      RollsElement: 1
+    - EnemyIndex: 1
+      Count: 5
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    - EnemyIndex: 2
+      Count: 1
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 1
+    Ending: 0
+    Beats: []
+  _performers:
+  - {fileID: 154989745988706802, guid: 414a317784046cb40b516d0b0d21887d, type: 3}
+  - {fileID: 6705013767301801585, guid: ac4c6020a69a69046ba865fdbb038501, type: 3}
+  - {fileID: 4269919523627832863, guid: 949697cef819ed445ae7bf6cea6c068e, type: 3}
+  - {fileID: 5038472692103206854, guid: 238991c7edb437a47b0bd5099f267e3c, type: 3}
+  _levelStamp: 1
+  _lootProgress: 2
+  _climate: []

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Items;
 using BattleBomb.Editor.Art;
@@ -6,6 +7,7 @@ using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.Platform;
 using UnityEditor;
 using UnityEngine;
@@ -14,7 +16,8 @@ namespace BattleBomb.Editor.Dev
 {
     /// <summary>
     /// Dev only, in play mode: puts one of this machine's players in another element, or a plain knife that brings one of a
-    /// cast's looks in both their hands, so every cast can be seen live with the roster's one character. The save files a character under its element, so from the first
+    /// cast's looks in both their hands, so every cast can be seen live with the roster's one character; or grows the enemy
+    /// nearest Player 1 a size. The save files a character under its element, so from the first
     /// switch until play mode ends the run saves to a copy in memory and nothing reaches the real store. A guest draws
     /// what its host sends, so on a guest every item is off; an online host's guest still sees the host's own element.
     /// </summary>
@@ -22,6 +25,7 @@ namespace BattleBomb.Editor.Dev
     {
         private const string Menu = "BattleBomb/Dev/Element/";
         private const string Looks = "BattleBomb/Dev/Look/";
+        private const string Growth = "BattleBomb/Dev/Grow the nearest enemy";
 
         private static readonly MethodInfo SetDefinition =
             typeof(CharacterActor).GetMethod("SetDefinition", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -70,8 +74,17 @@ namespace BattleBomb.Editor.Dev
         [MenuItem(Looks + "4")] private static void LookFour() => Arm(4);
         [MenuItem(Looks + "5")] private static void LookFive() => Arm(5);
 
-        [MenuItem(Looks + "1", true), MenuItem(Looks + "2", true), MenuItem(Looks + "3", true), MenuItem(Looks + "4", true), MenuItem(Looks + "5", true)]
+        [MenuItem(Looks + "1", true), MenuItem(Looks + "2", true), MenuItem(Looks + "3", true), MenuItem(Looks + "4", true), MenuItem(Looks + "5", true), MenuItem(Growth, true)]
         private static bool CanArm() => Local(0) != null;
+
+        [MenuItem(Growth)]
+        private static void GrowTheNearest()
+        {
+            Vector3 from = Local(0).Position;
+            StageRunner stage = Object.FindAnyObjectByType<StageRunner>();
+            EnemyActor grown = Object.FindObjectsByType<EnemyActor>().OrderBy(enemy => (enemy.Position - from).sqrMagnitude).FirstOrDefault(stage.Grow);
+            Debug.Log(grown != null ? $"Dev: {grown.name} is growing." : "Dev: no enemy here can grow.");
+        }
 
         private static void Arm(int look)
         {

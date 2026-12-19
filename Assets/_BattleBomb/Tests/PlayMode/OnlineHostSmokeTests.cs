@@ -278,17 +278,13 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator A_large_slime_comes_apart_is_paid_for_once_and_holds_the_gate_to_the_last_piece()
         {
-            StageRun run = _runner.Run;
-            typeof(StageRun).GetField("_nextWave", Hidden).SetValue(run, run.Spec.Arenas[0].WaveCount);
-            run.OnEnemiesSpawned(1);
-            typeof(SimulationDriver).GetField("_noElementShare", Hidden).SetValue(_driver, 0f);
+            StageRun run = CountIn(1);
             EnemyActor large = Spawn("SlimeBrute", new Vector3(_driver.Bounds.MaxX, 0f, 0f), 1, 0, 2, rollsElement: true);
             Hold(large, KnifeDefinitionId);
             ElementId element = large.Spec.Tuning.Element;
             PlayerInventory[] bags = _driver.Characters.Ordered.Select(player => player.GetComponent<PlayerInventory>()).ToArray();
             XpLedger[] paidOnce = bags.Select(bag => bag.Ledger.Earn(large.Spec.XpReward, bag.Curve)).ToArray();
 
-            List<EnemyActor> Standing() => _driver.Targets.Ordered.OfType<EnemyActor>().ToList();
             var known = new HashSet<EnemyActor> { large };
             var wrong = new List<string>();
             _driver.Stepped += frame =>
@@ -326,6 +322,39 @@ namespace BattleBomb.Tests.PlayMode
             Beat(oneTooMany);
             yield return Until(() => oneTooMany == null, "the one past the cap never left");
             Assert.That(Standing(), Is.Empty, "It came apart past the most that may be alive.");
+        }
+
+        /// <summary>In one step the next size up takes the place of one that grew. It keeps its share of health, its item and its
+        /// element, or rolls one if it had none. A hit does not stop it, and one beaten on the way dies as it was.</summary>
+        [UnityTest]
+        public IEnumerator A_slime_grows_into_the_next_size_with_what_it_had()
+        {
+            StageRun run = CountIn(3);
+            EnemyActor[] slimes = Enumerable.Range(0, 3).Select(i =>
+                Spawn("SlimeGrunt", new Vector3(_driver.Bounds.MaxX - 2f * i, 0f, 0f), 1, 0, 0, rollsElement: i > 0)).ToArray();
+            (EnemyActor grey, EnemyActor elite, EnemyActor beaten) = (slimes[0], slimes[1], slimes[2]);
+            for (int i = 0; i < 3; i++)
+            {
+                Hold(slimes[i], i == 1 ? KnifeDefinitionId : 0);
+            }
+
+            Hurt(elite, elite.Health.Max / 2f);
+            Paid.SetValue(elite, true);
+            string kept = Told(elite).Replace("Grunt", "Ranged");
+            var miscounted = new List<int>();
+            _driver.Stepped += frame => miscounted.AddRange(run.Alive == Standing().Count ? new int[0] : new[] { frame });
+            Assert.That(slimes.Select(_runner.Grow), Has.All.True);
+            Strike(grey);
+            yield return Steps(10);
+            Beat(beaten);
+            Assert.That(LatestSnapshot().Enemies.Select(enemy => enemy.Brain.Phase), Has.All.EqualTo(EnemyPhase.Growing), "The guest should see all three growing.");
+
+            yield return Until(() => slimes.All(slime => slime == null), "a growing slime never left");
+            List<EnemyActor> grown = Standing();
+            Assert.That(grown.Select(slime => slime.Definition.name), Is.EqualTo(new[] { "SlimeRanged", "SlimeRanged" }));
+            Assert.That(grown.Select(Told), Does.Contain(kept), "It lost its share of health, its item, its element or that it was paid for.");
+            Assert.That(grown, Has.All.Matches<EnemyActor>(slime => !slime.Spec.Tuning.Element.IsNone), "A grey one that grows rolls an element.");
+            Assert.That(miscounted, Is.Empty, "The stage's count and the slimes standing came apart.");
         }
 
         [UnityTest]
@@ -1418,6 +1447,26 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             return ids;
+        }
+
+        private static readonly PropertyInfo Paid = typeof(EnemyActor).GetProperty("IsPaid", Hidden);
+
+        private static string Told(EnemyActor slime) =>
+            $"{slime.Definition.name} at {slime.Health.Current / slime.Health.Max:0.00}, element {slime.Spec.Tuning.Element.Value}, holds {slime.CarriedDrop.DefinitionId}, elite {slime.IsElite}, paid {Paid.GetValue(slime)}";
+
+        private static void Strike(EnemyActor slime) =>
+            typeof(EnemyActor).GetMethod("ApplyHit", Hidden).Invoke(slime, new object[] { default(HitResult) });
+
+        private List<EnemyActor> Standing() => _driver.Targets.Ordered.OfType<EnemyActor>().ToList();
+
+        /// <summary>Counts this many into an arena whose own waves are all out, and has every roll come up with an element.</summary>
+        private StageRun CountIn(int slimes)
+        {
+            StageRun run = _runner.Run;
+            typeof(StageRun).GetField("_nextWave", Hidden).SetValue(run, run.Spec.Arenas[0].WaveCount);
+            run.OnEnemiesSpawned(slimes);
+            typeof(SimulationDriver).GetField("_noElementShare", Hidden).SetValue(_driver, 0f);
+            return run;
         }
 
         private WorldSnapshot LatestSnapshot()

@@ -55,6 +55,9 @@ namespace BattleBomb.Core.Enemies
         /// <summary>Slack around the hover ring before the enemy corrects its distance.</summary>
         public const float HoverSlackX = 1.2f;
 
+        /// <summary>How long an enemy takes to grow a size.</summary>
+        public const int GrowSteps = 45;
+
         public static EnemyStepResult Step(in EnemyState state, in EnemyPerception view, in EnemyTuning tuning)
         {
             if (state.HitstopSteps > 0)
@@ -101,6 +104,9 @@ namespace BattleBomb.Core.Enemies
                     return Free(state, view.HasTarget ? CooldownIntent(view, tuning, state) : Vector2.zero,
                         view, tuning);
 
+                case EnemyPhase.Growing:
+                    return Advance(state);
+
                 default: // Staggered
                     return state.StepsInPhase >= tuning.StaggerSteps
                         ? new EnemyStepResult(Enter(EnemyPhase.Approach, state), Vector2.zero, false, false, false)
@@ -111,10 +117,10 @@ namespace BattleBomb.Core.Enemies
         /// <summary>
         /// A player hit landed: interruptible enemies flinch to Staggered (dropping any attack in
         /// flight); the brute is unchanged — jump and depth are his answer, not the stunlock.
-        /// Enemies get no grace, so repeated hits restart the flinch.
+        /// Enemies get no grace, so repeated hits restart the flinch. Nothing stops one that is growing.
         /// </summary>
         public static EnemyState Interrupted(in EnemyState state, in EnemyTuning tuning) =>
-            tuning.Interruptible
+            tuning.Interruptible && state.Phase != EnemyPhase.Growing
                 ? new EnemyState(EnemyPhase.Staggered, 1, state.HitstopSteps, state.Seed, state.AgeSteps)
                 : state;
 
@@ -237,7 +243,7 @@ namespace BattleBomb.Core.Enemies
             new EnemyState(state.Phase, state.StepsInPhase + 1, 0, state.Seed, state.AgeSteps + 1),
             Vector2.zero, false, false, false);
 
-        private static EnemyState Enter(EnemyPhase phase, in EnemyState state) =>
+        public static EnemyState Enter(EnemyPhase phase, in EnemyState state) =>
             new EnemyState(phase, phase == EnemyPhase.Approach ? 0 : 1, 0, state.Seed, state.AgeSteps + 1);
     }
 }

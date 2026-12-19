@@ -9,10 +9,10 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working | M10 step 3b, growing; then 2c, Michael's real slimes; then 3c, merging | — |
+| Builder | working | Step 2c, Michael's real slimes; then 3c, merging; then 4, stage beats. The Unity 6000.7.1f1 move goes in between, as its own commit | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle, ready to compact | Next: review and cut the pictures of GPT steps 98–118 as they arrive | Michael's pictures; which alien steals the crown |
+| Art | working | Prompts for the entire UI, from step 119; then cuts as pictures arrive | Which alien steals the crown |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -44,6 +44,7 @@ What is waiting on Michael, in priority order.
      and the item inside some of them, in the middle of a fight?
    - Splitting: a beaten large slime fades for 0.75 s, then comes apart. Is that pause right, or should it burst at once?
      Beside you, is there time to react? Is stage 1's last fight too long now?
+   - Growing (in play, BattleBomb > Dev > Grow the nearest enemy): is it clear, is 0.75 s enough time, is it the crown's purple?
    - Hits: do swings, casts, arrows, item bursts and lunges feel as before? Does Light beside a chest take loot first?
    - Cast each element and open the settings menu straight away: the effect holds still, then finishes when you
      close it. Ice's row still reaches the enemy as the hit lands, and cast right against one it now bursts too.

@@ -162,6 +162,15 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void One_that_is_growing_stands_still_through_a_hit_and_never_attacks()
+        {
+            EnemyTuning grunt = Tuning(EnemyArchetype.Grunt);
+            EnemyState growing = EnemyBrain.Enter(EnemyPhase.Growing, new EnemyState(EnemyPhase.Telegraph, 5, 0));
+            EnemyStepResult r = Run(EnemyBrain.Interrupted(growing, grunt), At(Vector3.zero, Vector3.right), grunt, EnemyBrain.GrowSteps);
+            Assert.That((r.State.Phase, r.MoveIntent), Is.EqualTo((EnemyPhase.Growing, Vector2.zero)));
+        }
+
+        [Test]
         public void The_stagger_runs_its_steps_then_releases()
         {
             EnemyTuning grunt = Tuning(EnemyArchetype.Grunt);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
@@ -360,6 +361,8 @@ namespace BattleBomb.Gameplay.World
             {
                 run.OnEnemiesSpawned(SpawnWave(wave));
             }
+
+            StepSizes();
 
             if (run.Phase != _clampedPhase || run.ArenaIndex != _clampedArena)
             {
@@ -959,12 +962,45 @@ namespace BattleBomb.Gameplay.World
         /// pictures of the arena simply hold the pieces where they held the whole.</summary>
         private int SpawnPieces(EnemyActor beaten)
         {
-            EnemyDefinition piece = beaten.Definition.SplitsInto;
-            int slot = piece != null ? _current.Definition.IndexOf(piece) : -1;
+            int slot = SlotOf(beaten.Definition.SplitsInto);
             return slot < 0 || _current.Run.Alive >= MaxAlive
                 ? 0
                 : _spawner.Split(beaten, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, slot);
         }
+
+        /// <summary>Starts an enemy growing into its next size. False if it is dying or growing already, or has no next size
+        /// in this stage.</summary>
+        public bool Grow(EnemyActor enemy)
+        {
+            bool starts = !_replica && SlotOf(enemy.Definition.GrowsInto) >= 0
+                && !enemy.IsDepleted && enemy.Phase != EnemyPhase.Growing;
+            if (starts)
+            {
+                enemy.StartGrowing();
+            }
+
+            return starts;
+        }
+
+        /// <summary>Swaps one that has finished growing for its next size, one a step, so the gate's count and the guest's
+        /// picture hold the new one where they held the old.</summary>
+        private void StepSizes()
+        {
+            IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (targets[i] is EnemyActor enemy && enemy.SwellFraction >= 1f)
+                {
+                    _spawner.Grow(
+                        enemy, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex,
+                        SlotOf(enemy.Definition.GrowsInto));
+                    Destroy(enemy.gameObject);
+                    return;
+                }
+            }
+        }
+
+        private int SlotOf(EnemyDefinition size) => size != null && _current != null ? _current.Definition.IndexOf(size) : -1;
 
         // ── Lifecycle ────────────────────────────────────────────────────────────────
 

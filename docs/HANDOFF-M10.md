@@ -1,8 +1,7 @@
 # M10: building Chapter 1 and the prelude
 
 The order of work for `docs/world/CHAPTER_1.md` and `docs/world/PRELUDE_NOTES.md`; what the enemies
-need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Kept by the orchestrator; deleted when M10 closes.
-**Started 2026-12-18, on Michael's go.** Steps 1 and 2 are in; the Builder is on step 3.
+need drawn is in `docs/world/ENEMY_ART_BRIEF.md`. Deleted when M10 closes. **In:** steps 1 and 2, splitting and growing.
 
 **What may be built:** what Chapter 1 marks *Yours*. Anything it marks *Proposed* waits for a yes (the
 table under "What Michael decides").
@@ -38,8 +37,6 @@ for two networked players from its first day.
 
 ### What each step has to solve
 
-- **3. Growing and merging** (both Michael's; splitting is in). A slime never changes size under the same id: the
-  old one leaves and the new one takes its place in the same step. The rules are in `docs/team/builder.md`.
 - **4. Stage beats.** Stage data run by the simulation, driven by the host, sent to the guest as one new
   kind of event. Never a script in a stage scene: the architecture test forbids it, rightly.
 - **5. The big slime.** The gear it takes is a stage prop with no item card (Michael), never a real drop. A

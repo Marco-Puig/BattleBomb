@@ -52,4 +52,5 @@ MonoBehaviour:
   _card: {fileID: 2100000, guid: ae582a452d9a45e40ac58bb696777eff, type: 2}
   _cardHeight: 1
   _splitsInto: {fileID: 0}
+  _growsInto: {fileID: 11400000, guid: 42f0acd82b4120a42af2e8fd833404b5, type: 2}
   _resistances: []

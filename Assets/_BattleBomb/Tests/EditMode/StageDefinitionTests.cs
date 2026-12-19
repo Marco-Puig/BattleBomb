@@ -61,10 +61,10 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(two.Arenas[2].CheckpointAfter, Is.True);
         }
 
-        /// <summary>A guest is told which enemy it has by its slot in the stage's roster, so a piece left out of the
+        /// <summary>A guest is told which enemy it has by its slot in the stage's roster, so a size left out of the
         /// roster could never appear.</summary>
         [Test]
-        public void Whatever_an_enemy_comes_apart_into_is_in_its_stage_and_no_fight_outgrows_the_cap()
+        public void Whatever_an_enemy_comes_apart_or_grows_into_is_in_its_stage_and_no_fight_outgrows_the_cap()
         {
             int Bodies(EnemyDefinition enemy) => enemy.SplitsInto == null ? 1 : 2 * Bodies(enemy.SplitsInto);
             foreach (StageDefinition stage in AssetDatabase.LoadAssetAtPath<ChapterDefinition>(ChapterPath).Stages)
@@ -72,6 +72,7 @@ namespace BattleBomb.Tests.EditMode
                 foreach (EnemyDefinition enemy in stage.Enemies)
                 {
                     Assert.That(enemy.SplitsInto == null || stage.IndexOf(enemy.SplitsInto) >= 0, Is.True, $"{stage.name} has no slot for what {enemy.name} comes apart into.");
+                    Assert.That((enemy.GrowsInto == null) == (enemy.name == "SlimeBrute") && (enemy.GrowsInto == null || stage.IndexOf(enemy.GrowsInto) >= 0), Is.True, $"{stage.name} has no slot for what {enemy.name} grows into.");
                     Assert.That(Bodies(enemy), Is.EqualTo(enemy.name == "SlimeBrute" ? 4 : enemy.name == "SlimeRanged" ? 2 : 1), enemy.name);
                 }
 

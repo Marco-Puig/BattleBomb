@@ -75,6 +75,11 @@ namespace BattleBomb.Gameplay.Characters
                 ? Mathf.Clamp01((float)_brain.StepsInPhase / _spec.Tuning.Attack.StartupSteps)
                 : 0f;
 
+        /// <summary>How far it has grown toward its next size, 0–1.</summary>
+        public float SwellFraction => _brain.Phase == EnemyPhase.Growing && !IsDepleted
+            ? Mathf.Clamp01((float)_brain.StepsInPhase / EnemyBrain.GrowSteps)
+            : 0f;
+
         internal Vector3 StrikeMomentum => _strikeMomentum;
 
         internal override float BodyRadius => _spec.BodyRadius;
@@ -238,6 +243,16 @@ namespace BattleBomb.Gameplay.Characters
 
             _brain = EnemyBrain.Interrupted(_brain, _spec.Tuning);
             _brain = _brain.WithHitstop(steps);
+        }
+
+        internal void StartGrowing() => _brain = EnemyBrain.Enter(EnemyPhase.Growing, _brain);
+
+        /// <summary>It stands where a smaller one did, with the share of health that one had left and what it still owes.</summary>
+        internal void TakeOver(EnemyActor smaller)
+        {
+            _health = _health.Refilled(smaller.Health.Current / smaller.Health.Max);
+            _previous = _state = MotorState.AtRest(smaller.Position, smaller.Facing);
+            IsPaid = smaller.IsPaid;
         }
 
         internal void ApplyHitstop(int steps) => _brain = _brain.WithHitstop(steps);

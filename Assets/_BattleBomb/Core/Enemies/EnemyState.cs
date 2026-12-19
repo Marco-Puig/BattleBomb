@@ -18,6 +18,9 @@ namespace BattleBomb.Core.Enemies
 
         /// <summary>Flinching from a player hit. Brutes never enter this.</summary>
         Staggered,
+
+        /// <summary>Swelling into its next size: it stands still and cannot attack, and a hit does not stop it.</summary>
+        Growing,
     }
 
     /// <summary>

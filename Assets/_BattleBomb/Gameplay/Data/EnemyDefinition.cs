@@ -86,12 +86,16 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("What two of stand in its place once it is beaten. Empty: nothing does.")]
         [SerializeField] private EnemyDefinition _splitsInto;
 
+        [Tooltip("The next size up, which it grows into. Empty: it never grows.")]
+        [SerializeField] private EnemyDefinition _growsInto;
+
         [Header("Elemental resistances (§4 — one row per element that is not neutral)")]
         [SerializeField] private ElementMultiplierSpec[] _resistances = new ElementMultiplierSpec[0];
 
         public Material Card => _card;
         public float CardHeight => _cardHeight;
         public EnemyDefinition SplitsInto => _splitsInto;
+        public EnemyDefinition GrowsInto => _growsInto;
 
         public EnemySpec ToRuntime() => new EnemySpec(
             new EnemyTuning(

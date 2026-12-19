@@ -17,32 +17,39 @@ MonoBehaviour:
   _geometryScene: FixtureStage2
   _enemies:
   - {fileID: 11400000, guid: c1638c1fcd785b84389d572beaa2683c, type: 2}
+  - {fileID: 11400000, guid: 42f0acd82b4120a42af2e8fd833404b5, type: 2}
+  - {fileID: 11400000, guid: b6907e80fd3843f4481c67c18a63953a, type: 2}
   _arenas:
   - Waves:
     - EnemyIndex: 0
       Count: 3
       DelaySteps: 30
       WaitsForPreviousWave: 0
+      RollsElement: 0
     Ending: 0
   - Waves:
     - EnemyIndex: 0
       Count: 4
       DelaySteps: 30
       WaitsForPreviousWave: 0
+      RollsElement: 0
     - EnemyIndex: 0
       Count: 4
       DelaySteps: 60
       WaitsForPreviousWave: 1
+      RollsElement: 0
     Ending: 0
   - Waves:
     - EnemyIndex: 0
       Count: 5
       DelaySteps: 30
       WaitsForPreviousWave: 0
+      RollsElement: 0
     - EnemyIndex: 0
       Count: 6
       DelaySteps: 60
       WaitsForPreviousWave: 1
+      RollsElement: 0
     Ending: 2
   _levelStamp: 6
   _lootProgress: 3

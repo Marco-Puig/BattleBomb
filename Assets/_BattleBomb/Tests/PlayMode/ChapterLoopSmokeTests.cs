@@ -1063,6 +1063,10 @@ namespace BattleBomb.Tests.PlayMode
                 yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
                 Assert.That(card.bounds.size.y, Is.GreaterThan((i + 1f) * 1.2f), $"{sizes[i]} does not swell as it winds up.");
                 Assert.That(card.transform.lossyScale.x > 0f, Is.EqualTo(slime.Facing == Facing.Right), $"{sizes[i]} faces the wrong way.");
+                Assert.That(_runner.Grow(slime), Is.EqualTo(i < 2), $"{sizes[i]} should have a next size only if there is one.");
+                yield return Until(() => i == 2 || slime.SwellFraction > 0.9f, $"{sizes[i]} never grew");
+                card.GetPropertyBlock(block);
+                Assert.That(i == 2 || (card.bounds.size.y > i + 1.8f && block.GetColor("_BaseColor").g < 0.2f), Is.True, $"{sizes[i]} does not swell to its next size, purple, as it grows.");
             }
         }
 

@@ -64,6 +64,7 @@ namespace BattleBomb.Tests.PlayMode
             bool sawAnItem = false;
             bool sawItWhole = false;
             bool sawItComeApart = false;
+            var growth = new HashSet<(string Size, bool IsSwelling)>();
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
             float worstEnemy = 0f;
@@ -83,7 +84,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
 
                 EnemyActor[] shown = Object.FindObjectsByType<EnemyActor>(FindObjectsSortMode.None);
-                int Shown(string size) => System.Array.FindAll(shown, enemy => enemy.Definition.name == size).Length;
+                int Shown(string size) => System.Array.FindAll(shown, enemy => enemy.Definition.name == size && !enemy.IsElite).Length;
                 sawItWhole |= Shown("SlimeBrute") == 1;
                 if (Shown("SlimeRanged") > 0)
                 {
@@ -99,6 +100,7 @@ namespace BattleBomb.Tests.PlayMode
                         enemiesCompared++;
                         Assert.That(Rolled(enemy), Is.EqualTo(_rolled[enemy.NetId]),
                             "The guest has an enemy of another element, or with another item in it, than the host rolled.");
+                        growth.Add((enemy.IsElite ? enemy.Definition.name : "ordinary", enemy.SwellFraction > 0.5f));
                         sawAnElement |= !enemy.Spec.Tuning.Element.IsNone;
                         sawAnItem |= PictureIn(enemy) != null && PictureIn(enemy) == driver.ItemIcons.For(_rolled[enemy.NetId].Item);
                     }
@@ -116,6 +118,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(sawAnElement, Is.True, "No enemy rolled an element, so nothing proves one crosses.");
             Assert.That(sawAnItem, Is.True, "The guest never saw the item inside an elite.");
             Assert.That(sawItWhole && sawItComeApart, Is.True, "The guest never saw the large slime come apart.");
+            Assert.That(growth, Is.SupersetOf(new[] { ("SlimeGrunt", true), ("SlimeRanged", false) }), "The guest never saw the elite grow into the next size.");
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
             Assert.That(worstPlayer, Is.LessThan(PlayerTolerance), $"A replica player was {worstPlayer:F2} from the truth.");
@@ -161,8 +164,12 @@ namespace BattleBomb.Tests.PlayMode
                 if (stop == 0 && driver.Frame > 0)
                 {
                     stop = driver.Frame + RecordSteps;
-                    Hold(Spawn("SlimeGrunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true), 3);
-                    Beat(Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true));
+                    EnemyActor elite = Spawn("SlimeGrunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true);
+                    Hold(elite, 3);
+                    Object.FindAnyObjectByType<StageRunner>().Grow(elite);
+                    EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true);
+                    Hold(large, 0);
+                    Beat(large);
                 }
 
                 yield return null;

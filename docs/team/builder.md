@@ -18,13 +18,12 @@ layers and their order, the item's spot, the tint's 0.552 and each card height. 
 (about 0.5, 1.05, 1.7) along the road but not in depth, so lanes still work, and the large one's slam pass its own edge. No swell
 where the wind-up has its own body. Earth's `_drawingColor` waits for Michael's pick: one number.
 
-**Then 3b:** growing and merging, with a Dev menu item that grows the nearest; about 180 lines. A
-merge takes either one's element and only swells; a grown grey one rolls its own. Both keep their share of health and only
-smalls merge, never an elite. It swaps as a split does: `StageRunner.OnEnemyDied` counts the new in, then the old out.
-- **Growing** is a brain phase of about 45 steps: it stands still and cannot attack, a hit hurts but does not stop it, and
-  beaten first it dies at its old size. A grown elite keeps its item. The new phase raises the protocol, 13 to 14.
-- **Merging:** twice a second the host pairs the nearest two smalls left alone for 480 steps, one new pair at a time. They
-  walk together and join on touch; a hit breaks it. The medium still owes its pay if either half did.
+**Then 3c: merging;** about 95 lines, 35 of them tests. Twice a second the host pairs the nearest two smalls left alone for 480
+steps, one new pair at a time. They walk together and join on touch into a medium; a hit breaks it. Never an elite.
+- It takes either one's element at random and their share of health, and owes its pay if either half did. The two swell as
+  they walk, with no purple: that is the crown's. Protocol 14 to 15.
+- "Left alone" is `StepsInPhase` while `Approach`: every hit and every attack restarts it. `StageRunner.StepSizes` does the pairing
+  and the swap; `EnemySpawner.Grow` and `EnemyActor.TakeOver` take a second body, and the stage counts one out.
 
 Deferred, build none: the sack while down (D64). Gear's spell damage adds whirls to Air, never leaves or bolts.
 
@@ -43,7 +42,8 @@ step 5 to 28 of 33. The first player attack to author it adds it to the wire. Ch
 its wave says `RollsElement`, and is in every snapshot, because an enemy has no message of its own when it appears.
 **Its drawing** is `_card` and `_cardHeight` on the same asset: greys, whose colour `EnemyCard` works out and hands to
 `HitFlash`, the only thing that tints a body. Another size, or the real drawing, is data. An elite's item crosses as its id.
-**What it comes apart into** is `_splitsInto`, and every piece must be in the stage's roster, where the guest looks it up.
+**What it comes apart into** is `_splitsInto`, and the next size up is `_growsInto`: each must be in the stage's roster, where the
+guest looks it up. `StageRunner.Grow` starts one growing, as the crown's shot will; it takes `EnemyBrain.GrowSteps`.
 
 ---
 
@@ -64,6 +64,7 @@ its wave says `RollsElement`, and is in every snapshot, because an enemy has no 
   part of one. A room's people are `_npcs` in `layout.json`: the kit holds an `NpcMarker`, and `LoadedStage`
   places who stands or sits there with the chest and the shopkeeper.
 - **Seeing an element or a look:** `BattleBomb/Dev/Element` and `BattleBomb/Dev/Look` in play mode. Neither is saved.
+  `BattleBomb/Dev/Grow the nearest enemy` grows the one nearest Player 1.
 
 ## Unity, learned the hard way
 
@@ -80,6 +81,7 @@ its wave says `RollsElement`, and is in every snapshot, because an enemy has no 
   multiplies the width alone, unless it is given both.
 - **`VerticalBillboard` draws a particle about 0.7 of its size.** To stand one upright at true size, use a plain
   billboard with its alignment set to `World`.
+- **Any enemy a test spawns may roll elite.** Where that matters, `Hold(enemy, 0)` makes it ordinary.
 - **A test can see several steps in one render frame.** Record per-step facts from `Stepped`, never from
   `Frame` read between yields.
 

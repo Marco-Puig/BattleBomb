@@ -112,8 +112,10 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>Takes all of an enemy's health, so its dying beat starts.</summary>
-        protected static void Beat(EnemyActor enemy) =>
-            typeof(EnemyActor).GetMethod("ApplyStatusDamage", Hidden).Invoke(enemy, new object[] { 1e6f });
+        protected static void Beat(EnemyActor enemy) => Hurt(enemy, 1e6f);
+
+        protected static void Hurt(EnemyActor enemy, float damage) =>
+            typeof(EnemyActor).GetMethod("ApplyStatusDamage", Hidden).Invoke(enemy, new object[] { damage });
 
         /// <summary>The picture drawn inside an enemy, or null.</summary>
         protected static Sprite PictureIn(EnemyActor enemy)

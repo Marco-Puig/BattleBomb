@@ -1,5 +1,7 @@
 using System.IO;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.Build;
 
 namespace BattleBomb.Tests.EditMode.Acceptance
 {
@@ -7,7 +9,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
     /// Nothing that grants loot, or shows the tier numbers, compiles into a release.
     /// The editor always defines <c>UNITY_EDITOR</c>, so no test run ever compiles the release
     /// flavour; this reads the menu's source instead and checks each debug-only member is only ever
-    /// mentioned inside a <c>DEVELOPMENT_BUILD || UNITY_EDITOR</c> region.
+    /// mentioned inside a <c>DEBUG || UNITY_EDITOR</c> region.
     /// </summary>
     public sealed class SettingsMenuReleaseAcceptanceTests
     {
@@ -30,6 +32,16 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                 "Assets/_BattleBomb/Gameplay/Items/PlayerRequestRunner.cs",
                 new[] { "RollDebugItem(", "GrantCoins(", "DebugGrantQuality" });
 
+        /// <summary>A development build defines <c>DEBUG</c>. Unity's Debug code variant defines it in a release too.</summary>
+        [Test]
+        public void No_platform_is_set_to_compile_debug_code_into_a_release()
+        {
+            foreach (NamedBuildTarget target in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS })
+            {
+                Assert.That(PlayerSettings.GetManagedCodeVariant(target), Is.Not.EqualTo(ManagedCodeVariant.Debug), target.TargetName);
+            }
+        }
+
         private static void AssertDevelopmentOnly(string path, string[] members)
         {
             string[] lines = File.ReadAllLines(path);
@@ -41,7 +53,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                 if (line.StartsWith("#if"))
                 {
                     depth++;
-                    if (line.Contains("DEVELOPMENT_BUILD") && line.Contains("UNITY_EDITOR"))
+                    if (line.Contains("DEBUG") && line.Contains("UNITY_EDITOR"))
                     {
                         developmentDepth = developmentDepth == 0 ? depth : developmentDepth;
                     }
@@ -74,7 +86,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                 foreach (string member in members)
                 {
                     Assert.That(developmentDepth > 0 || !lines[i].Contains(member), Is.True,
-                        $"{path}:{i + 1} mentions {member} outside a DEVELOPMENT_BUILD || UNITY_EDITOR region, " +
+                        $"{path}:{i + 1} mentions {member} outside a DEBUG || UNITY_EDITOR region, " +
                         "so it compiles into a release.");
                 }
             }

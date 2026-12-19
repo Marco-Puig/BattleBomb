@@ -262,7 +262,7 @@ Task numbers start at 86: 84 and 85 were taken by M7-era commits (`43cdef5`, `ae
   EditMode, two players.
 - **89 — The session and the handshake.** `NetSession`, `Hello`/`Welcome`, version refusal,
   timeouts, the host swapping the guest slot's source; a dev-only *Host local* / *Join local* pair
-  on the title (behind `DEVELOPMENT_BUILD || UNITY_EDITOR`). PlayMode: the Gameplay scene hosted,
+  on the title (behind `DEBUG || UNITY_EDITOR`). PlayMode: the Gameplay scene hosted,
   Player 2 driven through loopback by a headless scripted guest.
 - **90 — Two editors.** Multiplayer Play Mode added, the two-instance scenario, the fake-lag
   profiles selectable. **Michael tries it:** Player 2 moves from the other window.

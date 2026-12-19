@@ -36,7 +36,7 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>This build's rows.</summary>
         public static IReadOnlyList<SettingsRow> Current =>
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
             Development;
 #else
             Release;

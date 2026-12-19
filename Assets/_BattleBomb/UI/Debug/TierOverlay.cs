@@ -13,7 +13,7 @@ namespace BattleBomb.UI.Debug
     /// whether the promise is being kept, and no other surface in the game reports it.
     /// </summary>
     /// <remarks>
-    /// The class <em>declaration</em> is outside <c>#if DEVELOPMENT_BUILD || UNITY_EDITOR</c> and
+    /// The class <em>declaration</em> is outside <c>#if DEBUG || UNITY_EDITOR</c> and
     /// its entire body is inside it, so a release build ships this as an empty stub: no fields, no
     /// <c>OnGUI</c>, nothing to switch on and nothing to read. The stub is what keeps the Gameplay
     /// scene's serialised reference to this component resolvable; the numbers still cannot leak,
@@ -31,7 +31,7 @@ namespace BattleBomb.UI.Debug
     [DisallowMultipleComponent]
     public sealed class TierOverlay : MonoBehaviour
     {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
         [Tooltip("The machine's driver. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 

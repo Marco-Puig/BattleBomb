@@ -24,8 +24,8 @@ every transport, Steam's too.
 **The settings files are as Unity 6000.7 writes them,** so a build changes none of them. Its two new screen effects (surface
 cache lighting and screen space reflections) are off in `DefaultVolumeProfile.asset`.
 
-**Step 4, stage beats, is built** with a plain stand-in alien in the fixture's first stage. Next, when told: `DEVELOPMENT_BUILD`,
-in 8 places.
+**Now step 5, the big slime:** Part 0 first, then wait for the orchestrator's answer. Their brief has the rest: ask for it again
+if it is gone.
 
 **How a beat works:** `ArenaAuthoring.Beats` is a list of cues and what starts it: steps into the arena, or a living player near
 the performer. `BeatRun` (Core) says which cue is due, `StageBeats` finds its spot or target and tells the host's guest, and
@@ -86,6 +86,9 @@ ones that have neither struck nor been struck for `LeftAloneSteps` are set walki
   Write nothing under `Assets/` while PlayMode runs: the recompile ends it.
 - **A build saves where the real game does,** and Unity writes settings files as it starts. Give it another `productName`, then
   check `git status` for `ProjectSettings/` and `Assets/Settings/`. Two copies on one PC meet through `NetDevOverlay`.
+- **What only developers get** is inside `#if DEBUG || UNITY_EDITOR`. `DEBUG` follows the Development Build tick. The player
+  setting Managed Code Variant must never be Debug: that puts it in a release too. `PlayerBuildInterface.CompilePlayerScripts`
+  compiles the scripts a build would get, without a build.
 - **Since Unity 6000.7** a shader includes URP's `Core.hlsl` before `Lighting.hlsl`, and `capture_game_view` draws overlays too.
 - **URP Lit ignores a renderer's `receiveShadows`:** turn it off on the material, or a card takes its proxy's shadow.
 - **Line endings are mixed in working copies.** A scripted edit keeps each file's own; count them in bytes.

@@ -178,7 +178,7 @@ namespace BattleBomb.UI.Chest
                     ToggleSetting(SettingsRows.Current[_cursor] == SettingsRow.AutoSell);
                     return;
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
                 case SettingsRow.GrantTestLoot:
                     CollectBags();
                     if (_bags.Count > 0)
@@ -218,7 +218,7 @@ namespace BattleBomb.UI.Chest
             }
         }
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
         /// <summary>
         /// Debug only: every player on this display is handed test loot — the grant itself is the request runner's,
         /// so a guest's runs on the host, into its own bag.
@@ -432,7 +432,7 @@ namespace BattleBomb.UI.Chest
                         AppendToggle(row, "Open to friends", session == null || !session.ClosedToFriends);
                         break;
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
                     case SettingsRow.GrantTestLoot:
                         AppendLine(row, "[ DEBUG ] grant test loot, coin and XP", UiBuild.Coin);
                         break;

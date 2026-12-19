@@ -1,4 +1,4 @@
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
 using UnityEngine;

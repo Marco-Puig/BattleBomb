@@ -143,7 +143,7 @@ namespace BattleBomb.Gameplay.Items
         /// </summary>
         private static RequestOutcome DebugGrant(PlayerInventory bag, SimulationDriver driver)
         {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
             int[] definitions = { 7, 8, 9, 12, 13, 1, 2, 3 };
             for (int i = 0; i < definitions.Length; i++)
             {
@@ -177,7 +177,7 @@ namespace BattleBomb.Gameplay.Items
 #endif
         }
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
+#if DEBUG || UNITY_EDITOR
         /// <summary>Mid-ladder, so a feel judgement is never about an absurd item.</summary>
         private const float DebugGrantQuality = 2.2f;
         private const float DebugGrantLegendary = 4f;

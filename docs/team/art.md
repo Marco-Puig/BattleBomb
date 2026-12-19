@@ -13,7 +13,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## RESUME POINT (2026-12-18)
 
-**Idle** until Michael saves a picture (GPT steps 73, 79, 81, 83–92): `--sort`, review, cut, one DONE per batch.
+**Now:** cut the batch filed on 2026-12-18 (slimes, village, sword), then write the next sheets, from step 98.
 
 ## The rules of this lane
 
@@ -32,7 +32,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Waiting on
 
-- **Michael:** the pictures, then his picks of the alien and the knights. Not to be pressed (BOARD's queue):
+- **Michael:** his alien theme (GPT steps 93–97). Not to be pressed (BOARD's queue):
   the bible review with Fire's colour, the HUD additions, a pet art direction, the sounds.
 - **On hold until the story is finished:** the music (steps 51–57).
 - **Reaching the orchestrator:** send to the name `Battlebomb`. If a send fails, run ListAgents.
@@ -54,9 +54,7 @@ a ChatGPT prompt for every asset, so Michael can generate drafts now and redraw 
 
 ## Next steps
 
-1. **Round 1's last pictures** (73, 79, 81, 83, 84): review against the bible and the "Judge" line (a weak one
-   goes back as an edit), and write Michael's pick in `ArtSource/_style/chapter-1.md`: git ignores the pictures.
-2. **Round 2, real art** (85–92), when a sheet arrives: write its cut as its brief describes (`ArtSource/enemies/`,
-   `ArtSource/environments/village/`), then manifest rows. Re-cut Balon's Sword from step 84's drawing.
-3. **Round 2, the next sheets:** HANDOFF-M10's order, from step 93 (the crown's shot, the alien once picked; measure the pit first).
-4. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).
+1. **Cut the batch of 2026-12-18** as each brief describes (`ArtSource/enemies/`, `ArtSource/environments/village/`),
+   then manifest rows. Re-cut Balon's Sword from step 84's drawing.
+2. **The next sheets,** HANDOFF-M10's order, from step 98 (the alien once picked; measure the pit first).
+3. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

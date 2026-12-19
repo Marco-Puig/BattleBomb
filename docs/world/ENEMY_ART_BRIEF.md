@@ -145,8 +145,8 @@ effects (`docs/art/EFFECTS.md`).
 - It panics, slips on the goo, and gets away.
 
 **What the design has to do.**
-- **Set the look for every alien in the game.** This is the first one drawn, so the big alien
-  and the later soldiers follow from it. Its look is entirely open. See the questions.
+- **Set the look for every alien in the game:** rugged and intimidating, with no space suit or clothes
+  *(Michael)*. The big alien and the later soldiers follow from it.
 - **Be told from a slime and from a knight at a glance.**
 - **Fit the hero skeleton** *(proposed)*. Every animation the heroes have works on any skin
   built on that skeleton (HERO_TEMPLATE, D15), so soldiers that will later be fought get their
@@ -197,6 +197,6 @@ and the villagers (characters).
 
 ## Questions for Michael
 
-1. **What does an alien look like?** Nothing is settled beyond "small"; Michael wants the first pictures
-   redone (`ArtSource/_style/chapter-1.md`).
+1. **What does an alien look like?** Small, rugged and intimidating, never cute, with no space suit or
+   clothes. He picks from five themes (`ArtSource/_style/chapter-1.md`).
 2. **What gray is the plain slime?** The tutorial's slimes are the same one.

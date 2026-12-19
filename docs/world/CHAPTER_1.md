@@ -32,7 +32,7 @@ tone is `drafts/TONE.md`. Open questions are at the end.
 - After the pit's fence breaks the players are free, and then they meet the boss.
 - The boss's signature drop is Balon's Sword, from Michael's original art, to be redrawn.
 - Three stages, about twenty minutes.
-- The knights are Ash, Quake, Frost and Gust. Their looks are not designed yet.
+- The knights are Ash, Quake, Frost and Gust. Each has a look of their own *(Yours)*, always in a closed helmet.
 
 **In one breath:** the knights go back to defend the same village, find a small alien shooting
 its slimes bigger with the king's crown, lose every interesting thing they spot to one enormous
@@ -307,5 +307,5 @@ For the orchestrator to weigh before M10; none of it is decided here.
 2. **Does the godly-looking gear ever come back?** It is drawn to look like the best loot there
    is and cannot be had. Nothing needs deciding now. It could simply be gone, or that slime
    could turn up again near the end of the game.
-3. **The knights' looks,** and why each wields their element.
+3. **Why each knight wields their element.**
 4. **Chapter 2,** and where the first fake crown turns up. Neither blocks Chapter 1.

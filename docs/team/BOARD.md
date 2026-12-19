@@ -12,7 +12,7 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 | Builder | ready to compact | Next: M10 step 3b, growing and merging | Michael's `/compact`, then "go on" |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle | Next: review, file and cut each picture as Michael saves it | Pictures (GPT steps 81–92) |
+| Art | working | Cuts the three slimes, the village and the sword; then the next sheets | His alien theme (GPT steps 93–97) |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
@@ -29,7 +29,7 @@ Replies go to the address a message came from; Michael renames sessions freely.
 
 What is waiting on Michael, in priority order.
 
-1. **Chapter 1's pictures:** make what is left in `ArtSource/GPT_PROMPTS.md`, the new aliens first, and pick. What else is his to decide: `docs/HANDOFF-M10.md`.
+1. **Chapter 1's pictures:** make the five alien themes in `ArtSource/GPT_PROMPTS.md` and pick one. What else is his to decide: `docs/HANDOFF-M10.md`.
 2. **One play session,** whenever it suits him; tell the Builder first. Its checklist:
    - Downed: do the stars look dizzy at that speed, is the propped pose better than lying flat, and do the
      stars go on the revive?

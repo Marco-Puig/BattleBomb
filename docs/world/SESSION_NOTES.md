@@ -255,3 +255,10 @@ champion is called Balon.*
 bigger, bottom row muscular), the elements (colour only, or colour and a small shape).*
 
 > Left slime. Top row sizes. Color only for elements
+
+## Chapter 1 — tenth answers (2026-12-18, Michael, on the second aliens and the knights)
+
+> Still want different aliens, the ones that are getting generated are too cute and not intimidating.
+> We want them to be a bit more rugged, they don't need space suits or typical clothing. [...]
+> We like how the knights look they don't need a redesign, we also don't want to show them without
+> the helmets.

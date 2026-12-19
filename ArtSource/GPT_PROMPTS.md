@@ -5,46 +5,21 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**20 left to make. Next: step 81, Aliens again: four different creatures (landscape 1536×1024).**
+**13 left to make. Next: step 93, Aliens, the swarm (landscape 1536×1024).**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-18.
 
-**New aliens, and a fixed crown**
+**The aliens: five themes to pick from**
 
-- ✓ 80. Fix the crown: close its underside (landscape 1536×1024)
--   81. Aliens again: four different creatures (landscape 1536×1024)
-
-**Two small fixes**
-
--   83. Fix the knights, take A: four different helmets (landscape 1536×1024)
--   84. Fix Balon's Sword: shade it (portrait 1024×1536)
-
-**Real game art: the small slime**
-
--   85. The small slime (landscape 1536×1024)
-
-**Real game art: the bigger slimes**
-
--   91. The medium slime (landscape 1536×1024)
--   92. The large slime (landscape 1536×1024)
-
-**Real game art: the village**
-
--   86. The village road (landscape 1536×1024)
--   87. The village hills (landscape 1536×1024)
--   88. The village cottages (landscape 1536×1024)
--   89. The village shed, stall and fence (landscape 1536×1024)
--   90. The village cart and well (landscape 1536×1024)
-
-**Ash, Quake, Frost and Gust**
-
-- ✓ 72. The four knights, take A: closed helmets (landscape 1536×1024)
--   73. The four knights, take B: faces showing (landscape 1536×1024)
+-   93. Aliens, the swarm (landscape 1536×1024)
+-   94. Aliens, the tuskers (landscape 1536×1024)
+-   95. Aliens, the deep ones (landscape 1536×1024)
+-   96. Aliens, the skulls (landscape 1536×1024)
+-   97. Aliens, the scrapped (landscape 1536×1024)
 
 **Your own swords, redrawn**
 
-- ✓ 78. Balon's Sword (portrait 1024×1536)
 -   79. The gear you can't have (landscape 1536×1024)
 
 **Temporary music (on hold until the story is finished)**
@@ -69,424 +44,242 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## New aliens, and a fixed crown
+## The aliens: five themes to pick from
 
-*The crown is an edit: paste it in the chat that made the picture.*
+*A new chat for each one, or they all get the same face. Then pick one, or mix two.*
 
-### 81. Aliens again: four different creatures (landscape 1536×1024)
+### 93. Aliens, the swarm (landscape 1536×1024)
 
-- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. Start a new chat, and don't attach the first aliens.
-- **Judge:** the first try drew one angry face four times. Which of these would you be sorry to hit, and still want to?
-- **Save as:** `ch1-alien-2.png` in `ArtSource/_raw/`
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+- **Save as:** `ch1-aliens-bugs.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Character line-up for a cartoon fantasy action game, drawn in exactly the style of the knight in the
-first attached image. Four completely different kinds of small alien foot soldier stand side by side on
-one line, with clear empty space between them. They are four rival ideas for one character, so nothing
-repeats: each has its own body shape, head, eyes and colour, and as solid black shapes nobody could mix
-them up. Each is a little shorter than the knight.
+Character line-up for a cartoon fantasy action game: one species of alien invader, a beetle that learned to walk
+upright.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
 
-They are ordinary recruits: harmless, confused and slightly out of their depth. Wide eyes and open,
-silly faces. Nobody frowns, glares, sneers or shows gritted teeth.
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
 
-1. The spaceman: short and round, in a padded off-white suit that is far too big, sleeves hanging over
-   its hands, inside a huge round glass helmet. Behind the glass, a simple lime green face with two
-   small worried dots for eyes.
-2. The eyeball: one giant round eye is its whole head and body, with a sleepy eyelid, on two long thin
-   legs and two thin arms. Lime green, with a tiny dark teal soldier's cap on top.
-3. The snail: a soft bubblegum pink body that slides along on one foot, two eyes on long stalks looking
-   in different directions, and a dented dark teal metal bucket worn as its shell.
-4. The beanpole: very tall head, thin as a candle, on a tiny body; two big shiny black eyes set far
-   apart, a small round open mouth, lime green skin, and a short off-white tunic tied with rope.
+The species: A squat, armoured insect standing on two legs. Its shell is heavy, overlapping plates, chipped and
+scratched along every edge, with one shoulder plate cracked. Two thick, hooked mandibles close in front of a
+mouth full of small spikes. Four small, hard eyes sit in a row under a ridge of shell. Its forearms are big,
+jagged claws that still end in gripping fingers. Short broken spines run down its back.
 
-The first one holds the golden crown from the second attached image by its rim, with both hands, points
-forward, and looks into it to see what it does. The others have empty hands. Nobody wears the crown.
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
 
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's; flat colours, each
-with exactly one hard-edged shadow tone, light from directly above; no gradients, no texture, no glow, no
-ground shadow. No purple, orange, blue or brown on any alien. No symbols, no writing.
+Colours: near-black shell (#2B2E33) with worn, paler edges; acid green (#A6D93B) eyes, belly and joints. Nothing
+on them is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
 
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
 ```
 
----
+### 94. Aliens, the tuskers (landscape 1536×1024)
 
-## Two small fixes
-
-*Edits: go back to the chat that made the picture and paste them. Save under the new name, so the first version stays.*
-
-### 83. Fix the knights, take A: four different helmets (landscape 1536×1024)
-
-- **Attach:** nothing. Paste it in the knights' chat, before take B.
-- **Judge:** squint until they are black shapes. All four wore the same helmet; are they four different people now?
-- **Save as:** `ch1-knights-a-2.png` in `ArtSource/_raw/`
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+- **Save as:** `ch1-aliens-tuskers.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Keep the bodies, heights, proportions, poses, outlines and finish exactly the same. Change only the
-helmets and the colours named here. Now all four wear the same round helmet with the same eye slit; as
-black shapes they must be four different people.
+Character line-up for a cartoon fantasy action game: one species of alien invader, a predator lizard built like
+a bull.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
 
-1. Ash: a squared, upright helmet with straight sides, a narrow straight eye slit, and a short,
-   perfectly trimmed flame-coloured crest standing up along the top.
-2. Quake: a wide round helmet like an upside-down cooking pot, its rim sticking out all the way round,
-   sitting crooked. Half a loaf of bread sticks out of his belt. His armour is mostly ochre brown
-   (#8C6B40), with sand (#E3C99A) only on small trims.
-3. Frost: a smooth rounded helmet with no slit, but two round eye openings like a pair of spectacles, and
-   a small crest of clear ice points on top. Her armour is mostly sky blue (#59BFFF), with pale steel and
-   white only on trims; keep the fur collar.
-4. Gust: a sleek helmet with a small wing on each side, swept back and sticking out past the helmet; keep
-   the scarf and the pale mint.
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
 
-No bands that form a cross on any helmet. Nothing on a head is taller than a quarter of the helmet. No
-weapons, no emblems, no purple.
+The species: A hunched, thick-necked reptile standing on two legs. Its lower jaw juts out past the upper one,
+with two tusks of different lengths, one of them snapped off. Rough bone plates grow out of its brow, its
+shoulders and the backs of its hands. Its hide is pebbled and crossed with old scars, with a torn fin along its
+spine. Small yellow-white eyes, narrow slits, deep under the brow.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: swamp olive hide (#6E7F3A); dirty bone-white (#E8E0C8) plates, tusks and claws. Nothing on them is
+purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
 ```
 
-### 84. Fix Balon's Sword: shade it (portrait 1024×1536)
-
-- **Attach:** nothing. Paste it in the sword's chat.
-- **Judge:** beside the plain steel sword, does this one now look like the reward?
-- **Save as:** `balons-sword-2.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/weapons/brief.md`
-
-```
-Keep everything exactly the same: the sword's shape, size, position, outline and colours. Change only
-the finish: now every area is one flat colour. Give each area exactly one hard-edged shadow tone. The
-lime blade gets a band of darker lime (#A3B02C) all along the side that touches the green stripe; the
-green stripe gets a band of darker green (#008A5E) along its outer edge; the crossguard and both
-halves of the pommel get their darker tone along the underside. Add one small, crisp, pale highlight
-on the blade near its curve and one on the curl of the guard. No gradients, no texture, and no glow or
-haze around the sword: the background is fully transparent right up to the outline.
-```
-
----
-
-## Real game art: the small slime
-
-*The slimes are being built right now, so these come first.*
-
-### 85. The small slime (landscape 1536×1024)
-
-- **Attach:** (1) the sizes picture, `ArtSource/_style/AI/_raw/ch1-slime-family.png`; (2) the village picture, `ArtSource/_style/AI/_raw/ch1-village.png` (its hurt slime). New chat; keep it for the bigger slimes.
-- **Judge:** hold it at arm's length. Is the bottom left one plainly about to do something?
-- **Save as:** `slime-grunt.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/enemies/brief.md`
-
-```
-A character sheet for a 2D side-scrolling game: four drawings of the same creature, the small slime
-in the first attached image (the little one next to the knight). A 2x2 grid with clear empty space
-around each. Keep its design exactly: a smooth, low dome a little wider than it is tall, a flat base,
-and a small round nub of a tail at its back, on the left. It faces three-quarters to the right.
-
-All four have exactly the same body: the same size, about 400 pixels tall, the same outline, the same
-shading and the same highlight. Only the face changes:
-(1) top left: no face at all, just the body;
-(2) top right, at rest: the two tall black oval eyes of the first attached image, and no mouth;
-(3) bottom left, about to jump at somebody: eyes twice as big, round and white with small black pupils
-fixed on something to the right, short thick eyebrows slanting down between them, and a tight, wobbly,
-determined mouth. Silly, not scary, and so clear that it reads when the slime is the size of a thumb;
-(4) bottom right, hurt: both eyes squeezed shut into a > and a <, like the hit slime in the second
-attached image, and a small, wavy open mouth.
-Every part of a face sits inside the body, clear of the outline, the highlight and the shadow.
-
-Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
-exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and one
-small pure white highlight near the top. The eyes are near-black, and white where they are wide open.
-The slime is solid, not see-through, with nothing inside it.
-
-Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
-20 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
-drips, no motion marks, no ground shadow.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
----
-
-## Real game art: the bigger slimes
-
-*In the small slime's chat.*
-
-### 91. The medium slime (landscape 1536×1024)
-
-- **Attach:** the sizes picture again. Same chat as the small slime.
-- **Judge:** cover everything but the bottom left one. Is it plainly about to spit?
-- **Save as:** `slime-ranged.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/enemies/brief.md`
-
-```
-The same kind of character sheet for the medium slime: the third figure in the top row of the attached
-image, the one with round cheeks. Four drawings in a 2x2 grid with clear empty space around each.
-Keep its design exactly: a smooth dome a little wider than it is tall, a flat base, a round nub of a
-tail at its back, on the left, and two soft, fat cheeks. No shoulders, no muscles, no arms. It faces
-three-quarters to the right.
-
-(1) top left: no face at all, just the body with its cheeks;
-(2) top right, at rest: exactly the same body, with the two tall black oval eyes and the small pursed
-mouth of the attached image;
-(3) bottom left, about to spit: the same slime holding a huge mouthful. Both cheeks are blown up like
-balloons, more than twice as big, bulging out past the sides of its body; the eyes are round, white and
-bulging with small black pupils fixed on something to the right; the lips are squeezed into a tiny
-knot. Silly, not scary, and the clearest drawing of the four;
-(4) bottom right, hurt: the same body as the first, both eyes squeezed shut into a > and a <, and a
-small, wavy open mouth.
-Draw all four at the same scale, the first about 400 pixels tall. Every eye and mouth sits inside the
-body, clear of the outline, the highlights and the shadow.
-
-Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
-exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and pure
-white highlights. The eyes are near-black, and white where they are wide open. The slime is solid, not
-see-through, with nothing inside it.
-
-Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
-10 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
-drips, no motion marks, no ground shadow.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
-### 92. The large slime (landscape 1536×1024)
-
-- **Attach:** the sizes picture again. Same chat.
-- **Judge:** beside the gorilla champion, is it still plainly only a slime?
-- **Save as:** `slime-brute.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/enemies/brief.md`
-
-```
-The same kind of character sheet for the large slime: the last figure in the top row of the attached
-image, the one with the heavy brow. Four drawings in a 2x2 grid with clear empty space around each.
-Keep its design exactly: a great wide dome with a flat base, a round nub of a tail at its back, on the
-left, and one heavy, drooping brow that sticks out over its face. No shoulders, no muscles, no arms. It
-faces three-quarters to the right.
-
-(1) top left: no eyes and no mouth, just the body with its brow;
-(2) top right, at rest: exactly the same body, with two tall black oval eyes just under the brow, not
-touching it, and no mouth;
-(3) bottom left, about to slam down on somebody: the same slime reared up, its whole body stretched a
-third taller and narrower and leaning back to the left, its base still flat on the ground; the brow
-lifted high; the eyes round and white with small black pupils glaring down to the right; a wide, flat,
-straining mouth with two blunt teeth. Silly, not scary, and the clearest drawing of the four;
-(4) bottom right, hurt: the same body as the first, both eyes squeezed shut into a > and a < just under
-the brow, and a small, wavy open mouth.
-Draw all four at the same scale, the first about 340 pixels tall. Every eye and mouth sits inside the
-body, clear of the outline, the brow, the highlight and the shadow.
-
-Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
-exactly one darker grey (#8A8A8A) along its underside, meeting it in one clean, hard edge, and pure
-white highlights. The eyes are near-black, and white where they are wide open. The slime is solid, not
-see-through, with nothing inside it.
-
-Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
-6 pixels thick around the whole body. Light from directly above. No gradients, no texture, no glow, no
-drips, no motion marks, no ground shadow.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
----
-
-## Real game art: the village
-
-*One chat, and nothing to wait for.*
-
-### 86. The village road (landscape 1536×1024)
-
-- **Attach:** the village picture, `ArtSource/_style/AI/_raw/ch1-village.png`. New chat; every village sheet stays in it.
-- **Judge:** is it almost boring? It should be: the shadows on it are how players judge a jump.
-- **Save as:** `village-road.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/village/brief.md`
-
-```
-A ground texture seen from directly above, for the floor of a side-scrolling game: the village road
-in the attached image. The lower three quarters of the image is the road: light golden packed dirt
-from the left edge to the right edge, painted in a few large, soft-edged patches of nearly the same
-colour, evenly lit, very LOW contrast. The top quarter is short, bright green grass. Where they meet,
-the grass ends in a gently wavy edge with a few small rounded tufts.
-
-Nothing on the road at all: no stones, holes, cracks, wheel tracks, puddles, flowers, dark patches or
-shadows, so that a character's dark shadow is always the darkest thing on it. The left edge must
-continue seamlessly into the right edge, with the grass edge at the same height on both sides.
-Match the colours of the road and the grass in the attached image, but calmer.
-
-Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
-clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
-Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
-realistic leaves, grass blades, straw or wood grain. No black outlines.
-
-Output: a single image, landscape 1536x1024, painted right up to all four edges, no text, no
-watermark, no border.
-```
-
-### 87. The village hills (landscape 1536×1024)
-
-- **Attach:** the village picture again. Same chat.
-- **Judge:** would a row of cottages still stand out in front of it?
-- **Save as:** `village-hills.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/village/brief.md`
-
-```
-One background layer for the same village: the green hills behind the cottages in the attached image,
-on their own. Rolling bright green hills with round, chunky storybook trees, a few simple flowers and
-one or two pale boulders, fading at the top into smaller, cooler blue-green hills. They fill the lower
-two thirds of the image. Everything above them is fully transparent: no sky, no clouds, no mountains.
-
-The bottom quarter is plain grass, calm and nearly empty, because houses will stand in front of it.
-No buildings, fences, paths, people or animals, and no dark leaves or rocks along the bottom edge.
-The left edge must continue seamlessly into the right edge, with the hills at the same height on both
-sides and no tree crossing either edge.
-
-Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
-clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
-Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
-realistic leaves, grass blades, straw or wood grain. No black outlines.
-
-Output: a single image, landscape 1536x1024, transparent background above the hills, no text, no
-watermark, no border.
-```
-
-### 88. The village cottages (landscape 1536×1024)
-
-- **Attach:** the village picture again. Same chat.
-- **Judge:** would you feel bad if a slime ate one?
-- **Save as:** `village-cottages.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/village/brief.md`
-
-```
-The four cottages from the attached image, taken out of the scene as separate pieces: a 2x2 grid with
-clear empty space around each, every one drawn straight-on from the front, as large as its quarter
-allows, with nothing in front of it. Keep each design as it is in the attached image:
-(1) top left, the first cottage from the left: low and round, with a thick layered straw roof, a stone
-chimney on its left, a flower box and a round-topped door;
-(2) top right, the second: taller, with a pointed straw roof, dark timber beams, a window with flowers
-up in the gable and a chimney on its right;
-(3) bottom left, the third: the smallest and roundest, with its chimney in the middle of the roof;
-(4) bottom right, the fourth: tall and pointed like the second, but its own house, with a small round
-window in the gable.
-
-They are crooked, well loved and a little silly. Each stands on a straight, level base. No ground, no
-grass, no fence, no people, no smoke, and no shadow underneath.
-
-Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
-clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
-Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
-realistic leaves, grass blades, straw or wood grain. No black outlines.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
-### 89. The village shed, stall and fence (landscape 1536×1024)
-
-- **Attach:** the village picture again. Same chat.
-- **Judge:** put the bare patch where a cottage was. Does it say "there was a house here"?
-- **Save as:** `village-shed.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/village/brief.md`
-
-```
-Four more separate pieces of the same village, in a 2x2 grid with clear empty space around each:
-(1) top left: the open wooden hay shed from the attached image, with its straw bales, drawn straight-on
-from the front;
-(2) top right: the market stall from the attached image, with its red and white striped awning and its
-fruit, drawn straight-on from the front;
-(3) bottom left: one length of the low wooden fence, three posts and two rails, drawn straight-on from
-the front, its rails ending cleanly at both ends so that copies can stand end to end;
-(4) bottom right: the bare patch left behind where a cottage used to stand: a wide, flat oval of pale
-trampled earth in the grass, seen from slightly above, with a few loose straws and one lonely stone
-doorstep. Light and even, with no hole and nothing dark.
-
-The first three stand on a straight, level base. No people, no animals, no slime, and no shadow
-underneath anything.
-
-Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes with clean painted edges and rich, saturated, clear colour. Crisp and
-clear like the attached image: no fog, haze, mist, bloom, glow halos or soft light overlay anywhere.
-Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no
-realistic leaves, grass blades, straw or wood grain. No black outlines.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
-### 90. The village cart and well (landscape 1536×1024)
-
-- **Attach:** the village picture again. Same chat.
-- **Judge:** beside a knight, do they look drawn by the same hand? Could somebody small stand on the well's roof?
-- **Save as:** `village-cart.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/village/brief.md`
-
-```
-Two separate objects from the attached image, side by side with clear empty space between them, drawn
-at the same scale and standing on the same level line, seen straight-on from the front:
-(1) on the left, the wooden hay cart, piled high with golden hay, about half as tall as the well;
-(2) on the right, the round stone well with its little red tiled roof, its rope and its bucket, about
-850 pixels tall. The top of its roof is a broad, level ridge, sturdy enough for somebody small to
-stand on.
-
-Both carry the bold outline they have in the attached image, about 20 pixels thick around the whole
-object and half that inside, the same on both.
-
-Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
-characters. Bold, smooth, clean outlines in warm near-black (#1A1917). Flat, saturated fill colours,
-each with exactly one hard-edged shadow tone about 25% darker and slightly cooler, and at most one
-small highlight. Light comes from directly above, so the shading is symmetrical left to right. Chunky,
-rounded, slightly exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain,
-no noise, no painted ground shadow, and no symbols, emblems or writing anywhere.
-
-Output: a single image, landscape 1536x1024, transparent background, every piece whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
----
-
-## Ash, Quake, Frost and Gust
-
-*One chat, and nothing to wait for. Run both takes, then choose between them or mix them.*
-
-### 73. The four knights, take B: faces showing (landscape 1536×1024)
-
-- **Attach:** (1) your take A; (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/_raw/tavern-frame-c.png` (its two knights show their faces). Same chat.
-- **Judge:** there is no dialogue, so every joke is a pose or a look. Faces give you eyes to act with. Closed helmets look tougher and are quicker to draw.
-- **Save as:** `ch1-knights-b.png` in `ArtSource/_raw/`
+### 95. Aliens, the deep ones (landscape 1536×1024)
+
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+- **Save as:** `ch1-aliens-deep.png` in `ArtSource/_raw/`
 - *Brief:* `ArtSource/_style/chapter-1.md`
 
 ```
-Draw the same four knights from the first attached image again, in the same order, the same poses,
-the same armour and the same colours, with one change: their faces are showing. Each helmet is open
-at the front, the way the two knights in the second attached image wear theirs, so that we see two
-simple, expressive black eyes and eyebrows. Keep the shape that makes each helmet different, the
-crest, the crooked pot, the fur collar and the swept wings.
+Character line-up for a cartoon fantasy action game: one species of alien invader, something from the bottom of
+the sea.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
 
-1. ASH, the fire knight: level brows, a steady stare straight ahead, a short neat fringe.
-2. QUAKE, the earth knight: one eyebrow up and a lopsided grin, a smudge on his cheek, chewing.
-3. FROST, the ice knight, a young woman: round spectacles, eyes narrowed in thought, a wisp of pale
-   hair showing at the side.
-4. GUST, the air knight: wide, bright eyes and a fearless grin, messy hair blown forward out of the
-   helmet.
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
 
-Keep every body, height, proportion and outline exactly as in the first attached image. No weapons,
-no shields, no crosses, emblems, symbols or writing, and no purple anywhere.
+The species: A deep-sea hunter standing on two legs. Its head is mostly mouth: a huge underbite full of long,
+uneven needle teeth that don't fit inside when it is shut. Two tiny, pale, milky eyes set far apart. Ragged gill
+slits down its neck, torn webbing between its claws, and a crooked, barbed, bony spike hooking forward from its
+forehead. Its skin is tight over the bones, with nicks bitten out of every fin.
 
-Style: match the attached images exactly: bold warm near-black (#1A1917) outlines, flat colours with
-one hard-edged shadow tone, light from directly above, no gradients, no texture, no glow, no ground
-shadow.
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
 
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no names, no labels, no watermark, no border.
+Colours: very dark teal skin (#153A40); pale sick pink (#F2A6B8) gums and gills; off-white teeth. Nothing on
+them is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
+### 96. Aliens, the skulls (landscape 1536×1024)
+
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+- **Save as:** `ch1-aliens-skulls.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/_style/chapter-1.md`
+
+```
+Character line-up for a cartoon fantasy action game: one species of alien invader, a creature that wears its
+skeleton on the outside.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
+
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
+
+The species: A stocky creature whose bones are on the outside. Its face is a thick, cracked, horned skull with
+deep black sockets and a tiny white point of light in each, and a jaw of square, grinding teeth. Ribs wrap round
+its chest like a cage, and knuckles, elbows and shoulders end in blunt bone spikes. Between the bones its body
+is tightly corded dark muscle. One horn is broken.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: bone white (#E8E0C8) with dirty cracks; dark magenta (#A3195B) muscle; black sockets. Nothing on them
+is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
+### 97. Aliens, the scrapped (landscape 1536×1024)
+
+- **Attach:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+- **Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+- **Save as:** `ch1-aliens-scrap.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/_style/chapter-1.md`
+
+```
+Character line-up for a cartoon fantasy action game: one species of alien invader, living things patched up with
+their own wrecked ship.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
+
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
+
+The species: A scarred, muscular brute that has been repaired with pieces of a wrecked ship, bolted straight
+into its body. One arm is a heavy, mismatched metal claw, half its jaw is a riveted steel plate with a few big
+teeth left above it, and one eye is a cracked round lens. Dented plates are screwed over old wounds, with bent
+bolts and a short broken pipe sticking out of its back. The metal is part of it, never worn like clothes or
+armour.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: sickly pale green skin (#A9C27A); dark gunmetal (#3C4248) with bare scratched edges; one acid green
+(#C6F03A) lens. Nothing on them is purple, orange, red, light blue or brown, and the crown is the only gold
+thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
 ```
 
 ---
 
 ## Your own swords, redrawn
 
-*One chat, and nothing to wait for.*
+*Nothing to wait for.*
 
 ### 79. The gear you can't have (landscape 1536×1024)
 

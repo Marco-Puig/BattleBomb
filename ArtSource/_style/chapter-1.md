@@ -166,43 +166,6 @@ Output: a single image, landscape 1536x1024, plain white background, nothing cro
 labels, no watermark, no border.
 ```
 
-## The alien soldier: pick one (landscape 1536×1024)
-
-**Attach, in this order:** (1) the crown you picked; (2) SF1, `ArtSource/_style/AI/_raw/sf1.png` (the
-knight, for scale). Same chat as the crown.
-**Judge:** it is nobody special, one of an army, and it has no idea what it is holding. This one sets
-the look of every alien in the game. Which would still be funny when there are twenty of them?
-
-```
-Design sheet for a small alien foot soldier in a cartoon fantasy action game. It is an ordinary
-recruit in a big army, a little shorter than the knight in the second attached image, and not very
-good at its job. It has stolen a king's crown without knowing what it is, and holds it by the rim
-with both hands, the points facing forward, like a blaster. It never wears it.
-
-Show four different designs of this soldier in a 2x2 grid with clear empty space between the four, all in the
-same pose: facing three-quarters to the right, aiming the crown from the first attached image, with
-the face of someone who has just found out that it goes off.
-1. Top left, the little spaceman: a round glass helmet nearly as big as its body, a simple round face
-   inside, stubby limbs, and a padded uniform one size too large.
-2. Top right, the eye: one enormous eye that is almost the whole head, with a heavy eyelid that shows
-   every feeling, on a tiny body with two little arms and two little legs.
-3. Bottom left, the bug: round goggle eyes, two antennae, a hard curved shell for a back and two pairs
-   of arms, the spare pair gripping each other nervously.
-4. Bottom right, the classic: a huge smooth egg-shaped head, two enormous shiny black eyes, a tiny mouth
-   and a thin little body.
-
-They are silly and likeable, never creepy. The skin is lime green or bubblegum pink, whichever suits
-the design: never purple, orange, blue or brown. The uniform is plain off-white and dark teal, the kind
-hundreds of soldiers would wear. No symbols, no emblems, no writing, and no weapon except the crown.
-
-Style: match the second attached image exactly: the same big-head proportions, the same bold warm
-near-black (#1A1917) outlines, the same flat colours with one hard-edged shadow tone, light from
-directly above, no gradients, no texture, no glow, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
-```
-
 ## The champion: pick one (landscape 1536×1024)
 
 **Attach, in this order:** (1) the slime family line-up; (2) your own Balon's Sword,
@@ -248,7 +211,7 @@ margin, no text, no labels, no watermark, no border.
 
 ## The four knights, take A: closed helmets (landscape 1536×1024)
 
-**Attach:** SF1, `ArtSource/_style/AI/_raw/sf1.png`. New chat; keep it for take B.
+**Attach:** SF1, `ArtSource/_style/AI/_raw/sf1.png`. New chat.
 **Judge:** cover the colours with your hand. Are they still four different people?
 
 ```
@@ -282,39 +245,6 @@ anywhere.
 Style: match the attached image exactly: the same bold warm near-black (#1A1917) outlines, the same
 flat colours with one hard-edged shadow tone, light from directly above, no gradients, no texture,
 no glow, no ground shadow.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no names, no labels, no watermark, no border.
-```
-
-## The four knights, take B: faces showing (landscape 1536×1024)
-
-**Attach, in this order:** (1) your take A; (2) tavern frame C,
-`ArtSource/reference/castle-tavern-frame/AI/_raw/tavern-frame-c.png` (its two knights show their
-faces). Same chat.
-**Judge against take A:** there is no dialogue, so every joke is a pose or a look. Faces give you
-eyes to act with. Closed helmets look tougher and are quicker to draw.
-
-```
-Draw the same four knights from the first attached image again, in the same order, the same poses,
-the same armour and the same colours, with one change: their faces are showing. Each helmet is open
-at the front, the way the two knights in the second attached image wear theirs, so that we see two
-simple, expressive black eyes and eyebrows. Keep the shape that makes each helmet different, the
-crest, the crooked pot, the fur collar and the swept wings.
-
-1. ASH, the fire knight: level brows, a steady stare straight ahead, a short neat fringe.
-2. QUAKE, the earth knight: one eyebrow up and a lopsided grin, a smudge on his cheek, chewing.
-3. FROST, the ice knight, a young woman: round spectacles, eyes narrowed in thought, a wisp of pale
-   hair showing at the side.
-4. GUST, the air knight: wide, bright eyes and a fearless grin, messy hair blown forward out of the
-   helmet.
-
-Keep every body, height, proportion and outline exactly as in the first attached image. No weapons,
-no shields, no crosses, emblems, symbols or writing, and no purple anywhere.
-
-Style: match the attached images exactly: bold warm near-black (#1A1917) outlines, flat colours with
-one hard-edged shadow tone, light from directly above, no gradients, no texture, no glow, no ground
-shadow.
 
 Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
 margin, no text, no names, no labels, no watermark, no border.
@@ -478,66 +408,228 @@ band is one smooth curved edge with no opening visible beneath it, because we lo
 above. The crown on the right stays exactly as it is.
 ```
 
-## Aliens again: four different creatures (landscape 1536×1024)
+## The aliens: five themes to pick from
 
-**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`.
-Start a new chat, and don't attach the first aliens.
-**Judge:** the first try drew one angry face four times. Which of these would you be sorry to hit, and still want to?
+Michael and his collaborator: the first tries were "too cute and not intimidating"; aliens should be "a bit more
+rugged", and "don't need space suits or typical clothing". One picture is one kind of alien, for the whole army:
+the small soldier of this chapter, the same one with the crown, and how big they get. **A new chat for each,** or
+they all end up with the same face. Pick one, or mix: "the tuskers' body with the skulls' head".
 
-```
-Character line-up for a cartoon fantasy action game, drawn in exactly the style of the knight in the
-first attached image. Four completely different kinds of small alien foot soldier stand side by side on
-one line, with clear empty space between them. They are four rival ideas for one character, so nothing
-repeats: each has its own body shape, head, eyes and colour, and as solid black shapes nobody could mix
-them up. Each is a little shorter than the knight.
+## Aliens, the swarm (landscape 1536×1024)
 
-They are ordinary recruits: harmless, confused and slightly out of their depth. Wide eyes and open,
-silly faces. Nobody frowns, glares, sneers or shows gritted teeth.
-
-1. The spaceman: short and round, in a padded off-white suit that is far too big, sleeves hanging over
-   its hands, inside a huge round glass helmet. Behind the glass, a simple lime green face with two
-   small worried dots for eyes.
-2. The eyeball: one giant round eye is its whole head and body, with a sleepy eyelid, on two long thin
-   legs and two thin arms. Lime green, with a tiny dark teal soldier's cap on top.
-3. The snail: a soft bubblegum pink body that slides along on one foot, two eyes on long stalks looking
-   in different directions, and a dented dark teal metal bucket worn as its shell.
-4. The beanpole: very tall head, thin as a candle, on a tiny body; two big shiny black eyes set far
-   apart, a small round open mouth, lime green skin, and a short off-white tunic tied with rope.
-
-The first one holds the golden crown from the second attached image by its rim, with both hands, points
-forward, and looks into it to see what it does. The others have empty hands. Nobody wears the crown.
-
-Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's; flat colours, each
-with exactly one hard-edged shadow tone, light from directly above; no gradients, no texture, no glow, no
-ground shadow. No purple, orange, blue or brown on any alien. No symbols, no writing.
-
-Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear
-margin, no text, no labels, no watermark, no border.
-```
-
-## Fix the knights, take A: four different helmets (landscape 1536×1024)
-
-**Attach:** nothing. Paste it in the knights' chat, before take B.
-**Judge:** squint until they are black shapes. All four wore the same helmet; are they four different people now?
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+**Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
 
 ```
-Keep the bodies, heights, proportions, poses, outlines and finish exactly the same. Change only the
-helmets and the colours named here. Now all four wear the same round helmet with the same eye slit; as
-black shapes they must be four different people.
+Character line-up for a cartoon fantasy action game: one species of alien invader, a beetle that learned to walk
+upright.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
 
-1. Ash: a squared, upright helmet with straight sides, a narrow straight eye slit, and a short,
-   perfectly trimmed flame-coloured crest standing up along the top.
-2. Quake: a wide round helmet like an upside-down cooking pot, its rim sticking out all the way round,
-   sitting crooked. Half a loaf of bread sticks out of his belt. His armour is mostly ochre brown
-   (#8C6B40), with sand (#E3C99A) only on small trims.
-3. Frost: a smooth rounded helmet with no slit, but two round eye openings like a pair of spectacles, and
-   a small crest of clear ice points on top. Her armour is mostly sky blue (#59BFFF), with pale steel and
-   white only on trims; keep the fur collar.
-4. Gust: a sleek helmet with a small wing on each side, swept back and sticking out past the helmet; keep
-   the scarf and the pale mint.
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
 
-No bands that form a cross on any helmet. Nothing on a head is taller than a quarter of the helmet. No
-weapons, no emblems, no purple.
+The species: A squat, armoured insect standing on two legs. Its shell is heavy, overlapping plates, chipped and
+scratched along every edge, with one shoulder plate cracked. Two thick, hooked mandibles close in front of a
+mouth full of small spikes. Four small, hard eyes sit in a row under a ridge of shell. Its forearms are big,
+jagged claws that still end in gripping fingers. Short broken spines run down its back.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: near-black shell (#2B2E33) with worn, paler edges; acid green (#A6D93B) eyes, belly and joints. Nothing
+on them is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
+## Aliens, the tuskers (landscape 1536×1024)
+
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+**Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+
+```
+Character line-up for a cartoon fantasy action game: one species of alien invader, a predator lizard built like
+a bull.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
+
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
+
+The species: A hunched, thick-necked reptile standing on two legs. Its lower jaw juts out past the upper one,
+with two tusks of different lengths, one of them snapped off. Rough bone plates grow out of its brow, its
+shoulders and the backs of its hands. Its hide is pebbled and crossed with old scars, with a torn fin along its
+spine. Small yellow-white eyes, narrow slits, deep under the brow.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: swamp olive hide (#6E7F3A); dirty bone-white (#E8E0C8) plates, tusks and claws. Nothing on them is
+purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
+## Aliens, the deep ones (landscape 1536×1024)
+
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+**Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+
+```
+Character line-up for a cartoon fantasy action game: one species of alien invader, something from the bottom of
+the sea.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
+
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
+
+The species: A deep-sea hunter standing on two legs. Its head is mostly mouth: a huge underbite full of long,
+uneven needle teeth that don't fit inside when it is shut. Two tiny, pale, milky eyes set far apart. Ragged gill
+slits down its neck, torn webbing between its claws, and a crooked, barbed, bony spike hooking forward from its
+forehead. Its skin is tight over the bones, with nicks bitten out of every fin.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: very dark teal skin (#153A40); pale sick pink (#F2A6B8) gums and gills; off-white teeth. Nothing on
+them is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
+## Aliens, the skulls (landscape 1536×1024)
+
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+**Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+
+```
+Character line-up for a cartoon fantasy action game: one species of alien invader, a creature that wears its
+skeleton on the outside.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
+
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
+
+The species: A stocky creature whose bones are on the outside. Its face is a thick, cracked, horned skull with
+deep black sockets and a tiny white point of light in each, and a jaw of square, grinding teeth. Ribs wrap round
+its chest like a cage, and knuckles, elbows and shoulders end in blunt bone spikes. Between the bones its body
+is tightly corded dark muscle. One horn is broken.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: bone white (#E8E0C8) with dirty cracks; dark magenta (#A3195B) muscle; black sockets. Nothing on them
+is purple, orange, red, light blue or brown, and the crown is the only gold thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
+```
+
+## Aliens, the scrapped (landscape 1536×1024)
+
+**Attach, in this order:** (1) the knight, `ArtSource/_style/AI/_raw/sf1.png`; (2) the crown, `ArtSource/_style/AI/_raw/ch1-crown-2.png`. New chat.
+**Judge:** would you back away from it? Now cover the big one: is the small one still a threat?
+
+```
+Character line-up for a cartoon fantasy action game: one species of alien invader, living things patched up with
+their own wrecked ship.
+Draw it with the same thick outlines and flat shading as the knight in the first attached image. The
+knights are the heroes; this is what they are afraid of.
+
+Four figures stand side by side on one line, with clear empty space between them, all facing three-quarters to
+the right:
+(1) the knight from the first attached image, unchanged, for scale;
+(2) an ordinary foot soldier of the species, ready to attack. It is a little shorter than the knight but much
+wider and heavier;
+(3) the same soldier gripping the golden crown from the second attached image by its rim, points forward, aiming it
+like a weapon. It never wears it;
+(4) the biggest of the same species: three times as tall as the knight, older, heavier and more scarred.
+
+The species: A scarred, muscular brute that has been repaired with pieces of a wrecked ship, bolted straight
+into its body. One arm is a heavy, mismatched metal claw, half its jaw is a riveted steel plate with a few big
+teeth left above it, and one eye is a cracked round lens. Dented plates are screwed over old wounds, with bent
+bolts and a short broken pipe sticking out of its back. The metal is part of it, never worn like clothes or
+armour.
+
+They look dangerous at first glance, even as solid black shapes: hunched, heavy at the shoulders, with long thick
+forearms, big hands, short bent legs, and the head pushed forward. They are rugged: worn, scarred, chipped and uneven,
+nothing smooth, polished or matching left to right. Never cute: no big round eyes, no smile, no soft baby
+shapes, no antennae with balls on the end. No clothes, space suit, helmet, belt or boots. Cartoon menace only: no
+blood and no open wounds.
+
+Colours: sickly pale green skin (#A9C27A); dark gunmetal (#3C4248) with bare scratched edges; one acid green
+(#C6F03A) lens. Nothing on them is purple, orange, red, light blue or brown, and the crown is the only gold
+thing in the picture.
+
+Style: thick, smooth outline in warm near-black (#1A1917), as thick as the knight's on the first three and a little
+thicker on the big one. Flat colours, each with exactly one hard-edged shadow tone, light from directly above. Big,
+simple, chunky shapes that still read when the soldier is as small as a thumb. No gradients, no texture, no glow, no
+ground shadow.
+
+Output: a single image, landscape 1536x1024, plain white background, everyone whole with a clear margin, no text,
+no labels, no watermark, no border.
 ```
 
 ## What Michael picked, and said (2026-12-18)
@@ -545,7 +637,9 @@ weapons, no emblems, no purple.
 - **The champion is the left one, the gorilla.** **Slimes only get bigger,** the top row, with no muscles.
   **Elements show by colour only,** with no shape added.
 - He was never asked for the slime's look: every later picture uses the round blob (top left), so that is the one.
-- Likes "a lot of it". The aliens are to be redone.
+- **The knights are settled,** as take A draws them: "they don't need a redesign", and they are never shown without
+  their helmets. So their four helmets stay alike, and colour, cape, fur and scarf tell them apart.
+- **The aliens are the one look still open,** above.
 - **Slimes are "very slightly transparent".** Draw them solid; the game sets how see-through they are.
 - **Most slimes show no item,** and one may still drop by chance. Sometimes a slime has an item visibly inside it,
   and then that drop is guaranteed.

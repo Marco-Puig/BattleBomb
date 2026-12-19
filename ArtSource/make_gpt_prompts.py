@@ -16,35 +16,14 @@ INBOX = 'ArtSource/_raw'
 # (title, note, number of the first step, steps). A finished phase leaves this list; its prompts stay in
 # the briefs, and step numbers are never reused.
 STYLE, WEAPONS, MUSIC = '_style/chapter-1.md', 'weapons/brief.md', 'audio/music/brief.md'
-SLIMES, VILLAGE = 'enemies/brief.md', 'environments/village/brief.md'
 PHASES = [
-    ('New aliens, and a fixed crown', 'The crown is an edit: paste it in the chat that made the picture.', 80, [
-        (STYLE, 'Fix the crown', RAW.format('_style', 'ch1-crown-2.png')),
-        (STYLE, 'Aliens again', RAW.format('_style', 'ch1-alien-2.png')),
+    ('The aliens: five themes to pick from', 'A new chat for each one, or they all get the same face. Then pick one, '
+     'or mix two.', 93, [
+        (STYLE, 'Aliens, ' + theme, RAW.format('_style', 'ch1-aliens-%s.png' % name))
+        for theme, name in (('the swarm', 'bugs'), ('the tuskers', 'tuskers'), ('the deep ones', 'deep'),
+                            ('the skulls', 'skulls'), ('the scrapped', 'scrap'))
     ]),
-    ('Two small fixes', 'Edits: go back to the chat that made the picture and paste them. Save under the new name, '
-     'so the first version stays.', 83, [
-        (STYLE, 'Fix the knights', RAW.format('_style', 'ch1-knights-a-2.png')),
-        (WEAPONS, "Fix Balon's Sword", RAW.format('weapons', 'balons-sword-2.png')),
-    ]),
-    ('Real game art: the small slime', 'The slimes are being built right now, so these come first.', 85, [
-        (SLIMES, 'The small slime', RAW.format('enemies', 'slime-grunt.png')),
-    ]),
-    ('Real game art: the bigger slimes', "In the small slime's chat.", 91, [
-        (SLIMES, 'The medium slime', RAW.format('enemies', 'slime-ranged.png')),
-        (SLIMES, 'The large slime', RAW.format('enemies', 'slime-brute.png')),
-    ]),
-    ('Real game art: the village', 'One chat, and nothing to wait for.', 86, [
-        (VILLAGE, 'The village ' + piece, RAW.format('environments/village', 'village-%s.png' % piece.split()[0].strip(',')))
-        for piece in ('road', 'hills', 'cottages', 'shed, stall and fence', 'cart and well')
-    ]),
-    ('Ash, Quake, Frost and Gust', 'One chat, and nothing to wait for. Run both takes, then choose between them or '
-     'mix them.', 72, [
-        (STYLE, 'The four knights, take A', RAW.format('_style', 'ch1-knights-a.png')),
-        (STYLE, 'The four knights, take B', RAW.format('_style', 'ch1-knights-b.png')),
-    ]),
-    ('Your own swords, redrawn', 'One chat, and nothing to wait for.', 78, [
-        (WEAPONS, "Balon's Sword", RAW.format('weapons', 'balons-sword.png')),
+    ('Your own swords, redrawn', 'Nothing to wait for.', 79, [
         (WEAPONS, "The gear you can't have", RAW.format('weapons', 'godly-gear.png')),
     ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). '

@@ -14,7 +14,7 @@ namespace BattleBomb.Presentation.Enemies
     /// its element's, pulsing toward a mark's, or the crown's purple while that grows it. It only hands them to each layer's
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
     /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22) or over
-    /// a player it has swallowed.
+    /// a player it has swallowed. While it hides a knight the whole of it is see-through, so they can follow their own swing.
     /// Reads the simulation, never writes it (§3).
     /// </summary>
     [DisallowMultipleComponent]
@@ -51,11 +51,15 @@ namespace BattleBomb.Presentation.Enemies
         [Range(0f, 1f)]
         [SerializeField] private float _overItem = 0.45f;
 
+        [Tooltip("How solid it is in all, back and front together, while it hides a knight.")]
+        [SerializeField] private float _overKnight = 0.6f;
+
         [Tooltip("How tall the item inside it is drawn, as a share of its canvas.")]
         [SerializeField] private float _itemSize = 0.38f;
 
         private SimulationDriver _driver;
         private bool _dressed;
+        private float _solid = 1f;
 
         /// <summary>The colour to lay over a body drawn in that grey for it to come out as <paramref name="color"/>.</summary>
         internal static Color OverGrey(Color color) => (color.linear / BodyGrey).gamma;
@@ -91,6 +95,16 @@ namespace BattleBomb.Presentation.Enemies
             float squash = isHurt ? 0f : _enemy.AttackLook.Squash * _enemy.TelegraphFraction;
             transform.localScale = new Vector3(_enemy.Facing == Facing.Left ? -tall : tall, tall * (1f - squash), tall);
 
+            // It hides a standing knight whose eyes, 1.3 up, the camera would see through its body: the middle 0.8 of its canvas, up to 0.7.
+            bool hides = false;
+            Vector3 camera = transform.InverseTransformPoint(Camera.main.transform.position);
+            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            {
+                Vector3 eyes = transform.InverseTransformPoint(knight.Position + Vector3.up * 1.3f);
+                Vector3 seen = Vector3.Lerp(eyes, camera, eyes.z / (eyes.z - camera.z));
+                hides |= eyes.z > 0f && Mathf.Abs(seen.x) < 0.4f && seen.y < 0.7f && !knight.Condition.IsDown && !knight.Condition.IsSwallowed;
+            }
+
             Color color = _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element, overDrawing: true);
             if (!_enemy.IsDepleted && _enemy.Statuses.Count > 0)
             {
@@ -99,8 +113,9 @@ namespace BattleBomb.Presentation.Enemies
             }
 
             color = OverGrey(isCrowned ? _growing : Color.Lerp(color, Color.white, windup));
-            color.a = 1f;
             _front.gameObject.SetActive(_enemy.Phase == EnemyPhase.Full || _item.sprite != null);
+            _solid = Mathf.MoveTowards(_solid, hides ? _overKnight : 1f, 2f * Time.deltaTime);
+            color.a = _front.gameObject.activeSelf ? 1f - (1f - _solid) / (1f - _overItem) : _solid;
             _back.Show(pose.Back, color);
             color.a = _overItem;
             _front.Show(pose.Front, color);

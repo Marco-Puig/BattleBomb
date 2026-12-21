@@ -736,6 +736,7 @@ namespace BattleBomb.Tests.PlayMode
             float[] filledOfTheCanvas = { 0.703f, 0.656f, 0.702f };
             for (int i = 0; i < sizes.Length; i++)
             {
+                Place(_partner, new Vector3(_partner.Position.x, 0f, 0f));
                 EnemyActor slime = Spawn(sizes[i], _partner.Position + new Vector3(4f, 0f, 0f), rollsElement: true);
                 const int Boots = 3;
                 if (i == 2)
@@ -764,6 +765,13 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That(layers.Select(part => part.sharedMaterial.GetFloat("_ZWrite")), Has.All.EqualTo(1f), "It must hide what stands behind it.");
                 Assert.That(card.bounds.size.y * filledOfTheCanvas[i], Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
                 Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
+
+                foreach (float lane in new[] { 1f, -1f })
+                {
+                    Place(_partner, slime.Position + new Vector3(0.3f, 0f, lane));
+                    yield return Steps(15);
+                    Assert.That(Laid(0).a < 0.9f, Is.EqualTo(i > 0 && lane > 0f), $"{sizes[i]} is see-through only while it hides a knight.");
+                }
 
                 yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
                 Assert.That(DrawnWith(slime).Last().GetTexture("_BaseMap"), Is.EqualTo(slime.AttackLook.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");

@@ -36,7 +36,11 @@ namespace BattleBomb.Platform.Net
 
         public bool IsConnected => _connected;
 
-        public void Listen() => _listening = true;
+        public string Listen()
+        {
+            _listening = true;
+            return null;
+        }
 
         public void Connect(string address)
         {

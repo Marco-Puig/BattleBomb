@@ -19,6 +19,9 @@ namespace BattleBomb.Platform
         /// <summary>Where saves go (D52). Local files when no platform is present.</summary>
         ISaveStore Saves { get; }
 
+        /// <summary>Friends finding and joining games (D59). Offline, nobody can.</summary>
+        ILobbyService Lobby { get; }
+
         /// <summary>Brings the back end up. Returns false if it is unavailable; that is not an error.</summary>
         bool Initialise();
 

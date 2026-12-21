@@ -42,6 +42,22 @@ namespace BattleBomb.Tests.EditMode
                 "Core depends on nothing of ours (§1). Referenced: " + string.Join(", ", offenders));
         }
 
+        [Test]
+        public void Only_the_Steam_assembly_touches_Steamworks_and_nothing_references_it()
+        {
+            // Rule 6 and D58: Steam lives behind the Platform seam in one assembly that registers itself; every other
+            // assembly must compile and run with the package entirely absent.
+            string[] offenders = AppDomain.CurrentDomain.GetAssemblies()
+                .Where(a => a.GetName().Name.StartsWith("BattleBomb", StringComparison.Ordinal))
+                .Where(a => a.GetName().Name != "BattleBomb.Platform.Steam" && a.GetName().Name != "BattleBomb.Tests.Steam")
+                .Where(a => a.GetReferencedAssemblies().Any(r =>
+                    r.Name == "com.rlabrecque.steamworks.net" || r.Name == "BattleBomb.Platform.Steam"))
+                .Select(a => a.GetName().Name)
+                .ToArray();
+
+            Assert.That(offenders, Is.Empty, "Only BattleBomb.Platform.Steam may know Steam exists: " + string.Join(", ", offenders));
+        }
+
         [TestCase("BattleBomb.Gameplay", "BattleBomb.Presentation")]
         [TestCase("BattleBomb.Gameplay", "BattleBomb.UI")]
         [TestCase("BattleBomb.Platform", "BattleBomb.Gameplay")]

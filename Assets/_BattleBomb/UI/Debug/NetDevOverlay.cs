@@ -16,6 +16,8 @@ namespace BattleBomb.UI.Debug
     {
         private int _lag;
         private bool _friends;
+        private string _friendId = string.Empty;
+        private GUIStyle _field;
 
         private bool _otherMachines;
         private string _joinAt = NetSession.ThisMachine;
@@ -41,6 +43,7 @@ namespace BattleBomb.UI.Debug
             if (_style == null || _style.fontSize != fontSize)
             {
                 _style = new GUIStyle(GUI.skin.button) { fontSize = fontSize, wordWrap = true };
+                _field = new GUIStyle(GUI.skin.textField) { fontSize = fontSize };
             }
 
             float width = fontSize * 22f;
@@ -125,10 +128,12 @@ namespace BattleBomb.UI.Debug
                 }
             }
 
-            if (!_folded && GUILayout.Button(_friends ? "Friends: local socket" : "Friends: off", _style))
+            string platformPlayer = NetSession.PlatformPlayer;
+            if (!_folded && GUILayout.Button(
+                _friends ? "Friends: local socket" : platformPlayer != null ? "Friends: platform" : "Friends: off", _style))
             {
                 // D59's open-by-default, on the development transport: every solo launch hosts on the local socket, so
-                // a second editor can drop in (Steam's lobby, not built yet, fills the same slot).
+                // a second editor can drop in (the platform's network fills the same slot).
                 _friends = !_friends;
                 NetSession.UseLocalFriends(_friends, _lag);
             }
@@ -144,6 +149,24 @@ namespace BattleBomb.UI.Debug
                     GUILayout.BeginHorizontal();
                     GoQuietButton(net, 4f);
                     GoQuietButton(net, 12f);
+                    GUILayout.EndHorizontal();
+                }
+            }
+
+            if (!_folded && platformPlayer != null)
+            {
+                // The first two-home test's fallback (Task 113): read this line out to the friend, who types the number below
+                // if Steam's "Join Game" does not appear.
+                GUILayout.Label(platformPlayer, _style);
+                if (role == NetRole.Offline)
+                {
+                    GUILayout.BeginHorizontal();
+                    _friendId = GUILayout.TextField(_friendId, _field);
+                    if (GUILayout.Button("Join", _style) && _friendId.Trim().Length > 0)
+                    {
+                        NetSession.FindOrCreate().JoinFriend(_friendId.Trim());
+                    }
+
                     GUILayout.EndHorizontal();
                 }
             }

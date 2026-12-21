@@ -30,7 +30,7 @@ namespace BattleBomb.Platform.Net
 
         public INetTransport Inner => _inner;
 
-        public void Listen() => _inner.Listen();
+        public string Listen() => _inner.Listen();
 
         public void Connect(string address) => _inner.Connect(address);
 

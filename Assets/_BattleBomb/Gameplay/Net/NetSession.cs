@@ -8,6 +8,7 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Session;
+using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -114,16 +115,29 @@ namespace BattleBomb.Gameplay.Net
             return ending;
         }
 
-        /// <summary>Where "open to friends" gets its transport (D59): the local socket from
-        /// the development panel. Empty, nothing opens (rule 6). Steam's lobby is not built
-        /// yet. Holds no game state.</summary>
-        public static Func<INetTransport> FriendsTransport { get; set; }
+        /// <summary>Where "open to friends" gets its transport (D59): the platform's own network — Steam's (Task 110) — unless
+        /// the development panel has put the local socket in its place; nothing in a build with neither, so nothing opens
+        /// (rule 6). Set to null, it goes back to the platform's. A factory slot, holding no game state.</summary>
+        public static Func<INetTransport> FriendsTransport
+        {
+            get => _friendsTransport ?? PlatformFriends();
+            set => _friendsTransport = value;
+        }
+
+        private static Func<INetTransport> _friendsTransport;
+
+        private static Func<INetTransport> PlatformFriends()
+        {
+            ILobbyService lobby = PlatformRegistry.Current.Lobby;
+            return lobby.CanHost ? lobby.CreateTransport : (Func<INetTransport>)null;
+        }
 
         /// <summary>There is somewhere for "open to friends" to open — for the front door and the settings row, which
         /// ask without ever seeing a transport (UI reads Gameplay, never Platform).</summary>
         public static bool CanOpenToFriends => FriendsTransport != null;
 
-        /// <summary>Development: solo games open on this machine's local socket (another editor can drop in), or not.</summary>
+        /// <summary>Development: solo games open on this machine's local socket (another editor can drop in), or — switched
+        /// off — on the platform's network again.</summary>
         public static void UseLocalFriends(bool on, int lagIndex) =>
             FriendsTransport = on ? () => WrapLocal(new LocalSocketTransport(NetProtocol.DevPort), lagIndex) : (Func<INetTransport>)null;
 
@@ -146,6 +160,65 @@ namespace BattleBomb.Gameplay.Net
             else if (!open && Role == NetRole.Host && Peer.IsNone)
             {
                 Close();
+            }
+        }
+
+        /// <summary>Joins a platform friend's game (D59) over the platform's own network, from this machine's own save.</summary>
+        public void JoinFriend(string address)
+        {
+            INetTransport transport = PlatformRegistry.Current.Lobby.CreateTransport();
+            if (transport == null)
+            {
+                Status = "There is no online service to join friends through.";
+                return;
+            }
+
+            Join(transport, address);
+        }
+
+        /// <summary>
+        /// The front door's hand-off (D59, Task 111): a friend's game that waits to be joined — an accepted invite, a click on
+        /// "Join Game" — is joined now, unless this machine is already a guest or has a guest of its own, in which case it keeps
+        /// waiting. True when it joined.
+        /// </summary>
+        public static bool JoinWaitingFriend()
+        {
+            GameSession session = GameSession.Find();
+            NetSession net = session != null ? session.Net : null;
+            if (net != null && (net.Role == NetRole.Guest || !net.Peer.IsNone))
+            {
+                return false;
+            }
+
+            if (!PlatformRegistry.Current.Lobby.TryTakeJoinRequest(out string address))
+            {
+                return false;
+            }
+
+            FindOrCreate().JoinFriend(address);
+            return true;
+        }
+
+        /// <summary>A friend's game waits to be joined — for the banner. Never starts the platform (drawing code asks it).</summary>
+        public static bool FriendJoinWaiting
+        {
+            get
+            {
+                IPlatformServices platform = PlatformRegistry.Started;
+                return platform != null && platform.Lobby.HasJoinRequest;
+            }
+        }
+
+        /// <summary>Development: who this machine is on the platform — "Name (76561…)" — for the panel, so a friend can be
+        /// told the ID to join by; null offline, or before anything has started the platform.</summary>
+        public static string PlatformPlayer
+        {
+            get
+            {
+                IPlatformServices platform = PlatformRegistry.Started;
+                return platform != null && platform.IsAvailable && platform.Identity.IsSignedIn
+                    ? $"{platform.Identity.DisplayName} ({platform.Identity.UserId})"
+                    : null;
             }
         }
 
@@ -198,16 +271,13 @@ namespace BattleBomb.Gameplay.Net
                 throw new ArgumentNullException(nameof(transport));
             }
 
-            try
+            string refused = transport.Listen();
+            if (refused != null)
             {
-                transport.Listen();
-            }
-            catch (SocketException)
-            {
-                // Another copy is already hosting here. The role is committed only once something is
-                // listening, so this machine stays offline and the panel says why.
+                // Nothing is listening — another copy hosts on the port, or the platform said no. The role is committed
+                // only once something listens, so this machine stays offline and the panel says why.
                 transport.Dispose();
-                Status = $"Port {NetProtocol.DevPort} is busy";
+                Status = refused;
                 return;
             }
 

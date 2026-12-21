@@ -19,6 +19,13 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
+        public void Listening_on_the_loopback_always_works()
+        {
+            LoopbackTransport.CreatePair(out LoopbackTransport host, out LoopbackTransport _);
+            Assert.That(host.Listen(), Is.Null);
+        }
+
+        [Test]
         public void Connecting_to_nobody_listening_fails_as_a_disconnect()
         {
             LoopbackTransport.CreatePair(out LoopbackTransport host, out LoopbackTransport guest);

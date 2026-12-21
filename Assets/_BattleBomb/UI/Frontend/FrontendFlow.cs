@@ -198,6 +198,14 @@ namespace BattleBomb.UI.Frontend
             }
 
             NetSession net = _session.Net;
+
+            // A platform friend's game waits to be joined (D59, Task 111) — an accepted invite, a click on "Join Game". Taken
+            // here at the front door, and never from under a guest already playing with this machine.
+            if (NetSession.JoinWaitingFriend())
+            {
+                net = _session.Net;
+            }
+
             if (net != null && net.Role == NetRole.Guest)
             {
                 UpdateAsGuest(net);

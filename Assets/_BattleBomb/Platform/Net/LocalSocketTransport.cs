@@ -66,22 +66,24 @@ namespace BattleBomb.Platform.Net
         /// <summary>Who is on the other end right now, or <see cref="NetPeer.None"/>.</summary>
         public NetPeer Peer { get; private set; }
 
-        public void Listen()
+        public string Listen()
         {
-            // Kept only once started: a busy port throws here, and a listener that never started must
-            // not be left behind for every Update to call Pending on.
+            // Kept only once started: a listener that never started must not be left behind for every Update to call
+            // Pending on.
             var listener = new TcpListener(_hears, _port);
             try
             {
                 listener.Start(1);
             }
-            catch
+            catch (SocketException)
             {
+                // Another copy is already hosting on this port.
                 listener.Stop();
-                throw;
+                return $"Port {_port} is busy.";
             }
 
             _listener = listener;
+            return null;
         }
 
         /// <summary>To <c>host:port</c>, or <c>host:port#code</c>. Anything else is an address nobody answers at.</summary>

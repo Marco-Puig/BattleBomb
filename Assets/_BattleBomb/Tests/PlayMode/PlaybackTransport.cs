@@ -40,9 +40,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>A message the test puts in as the host's, now — an answer a recording cannot know.</summary>
         internal void Deliver(byte[] payload) => _inbox.Enqueue(NetEvent.Data(Host, NetChannel.Reliable, payload));
 
-        public void Listen()
-        {
-        }
+        public string Listen() => null;
 
         public void Connect(string address)
         {

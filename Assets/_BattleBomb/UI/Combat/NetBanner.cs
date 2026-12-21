@@ -75,6 +75,12 @@ namespace BattleBomb.UI.Combat
                     return "Waiting for the host to reach a checkpoint room.";
                 }
 
+                if (NetSession.FriendJoinWaiting)
+                {
+                    // Taken at the front door (Task 111); while it waits, the player is told how to get there.
+                    return "A friend's game is waiting — leave this one to join it.";
+                }
+
                 return null;
             }
         }

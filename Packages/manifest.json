@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.164.1",
     "com.unity.2d.animation": "17.0.4",
     "com.unity.ai.navigation": "2.0.17",
     "com.unity.cinemachine": "6.7.0",

@@ -7,7 +7,7 @@ namespace BattleBomb.Platform
     /// The implementation used when no storefront is present — editor, tests, and any build without
     /// Steamworks. Everything succeeds locally and nothing throws, so no caller needs a null check (§7).
     /// </summary>
-    public sealed class NullPlatformServices : IPlatformServices, IAchievements, IPlayerIdentity, ILeaderboards
+    public sealed class NullPlatformServices : IPlatformServices, IAchievements, IPlayerIdentity, ILeaderboards, ILobbyService
     {
         private readonly HashSet<string> _unlocked = new HashSet<string>();
         private ISaveStore _saves;
@@ -19,6 +19,8 @@ namespace BattleBomb.Platform
         public IPlayerIdentity Identity => this;
 
         public ILeaderboards Leaderboards => this;
+
+        public ILobbyService Lobby => this;
 
         /// <summary>Local files under the persistent data path — the default with no platform,
         /// and what every platform falls back to until its cloud store exists.</summary>
@@ -65,5 +67,19 @@ namespace BattleBomb.Platform
 
         public void FetchTop(string boardId, int count, Action<LeaderboardEntry[]> onComplete) =>
             onComplete?.Invoke(Array.Empty<LeaderboardEntry>());
+
+        // ILobbyService — no platform network, so nothing opens to friends and nothing is joined through one (rule 6).
+
+        public bool CanHost => false;
+
+        public Net.INetTransport CreateTransport() => null;
+
+        public bool HasJoinRequest => false;
+
+        public bool TryTakeJoinRequest(out string address)
+        {
+            address = null;
+            return false;
+        }
     }
 }

@@ -108,14 +108,16 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
-        public void Listening_on_a_busy_port_throws_once_and_leaves_nothing_behind()
+        public void Listening_on_a_busy_port_says_which_and_leaves_nothing_behind()
         {
             var squatter = new TcpListener(IPAddress.Loopback, 0);
             squatter.Start();
-            var host = new LocalSocketTransport(((IPEndPoint)squatter.LocalEndpoint).Port);
+            int port = ((IPEndPoint)squatter.LocalEndpoint).Port;
+            var host = new LocalSocketTransport(port);
             try
             {
-                Assert.Throws<SocketException>(() => host.Listen());
+                Assert.That(host.Listen(), Does.Contain("busy").And.Contain(port.ToString()),
+                    "A busy port must come back as a reason naming it — the port in use is not always 7777.");
                 Assert.DoesNotThrow(() => host.Update(0.0),
                     "A listener that never started was left behind for every Update to trip over.");
             }

@@ -94,9 +94,10 @@ namespace BattleBomb.Gameplay.Session
         {
             if (Store == null)
             {
-                IPlatformServices platform = new NullPlatformServices();
+                IPlatformServices platform = PlatformRegistry.Current;
                 Store = platform.Saves;
-                SaveName = platform.Identity.IsSignedIn ? platform.Identity.UserId : "local";
+                SaveName = platform.Identity.IsSignedIn ? platform.Identity.UserId : LocalSave;
+                AdoptLocalSave();
             }
 
             LoadedSave = null;
@@ -120,6 +121,24 @@ namespace BattleBomb.Gameplay.Session
             {
                 LoadOutcome = load.Reason;
             }
+        }
+
+        /// <summary>The one save a machine keeps when no platform names it (D51).</summary>
+        public const string LocalSave = "local";
+
+        /// <summary>
+        /// The first time a platform identity names the save (Task 109: the Steam ID), the machine's existing save is copied
+        /// under the new name, so signing in never looks like starting over. A copy, never a move — the old file stays — and
+        /// never over a save the new name already has.
+        /// </summary>
+        private void AdoptLocalSave()
+        {
+            if (SaveName == LocalSave || Store.Exists(SaveName) || !Store.TryRead(LocalSave, out string text))
+            {
+                return;
+            }
+
+            Store.Write(SaveName, text);
         }
 
         /// <summary>

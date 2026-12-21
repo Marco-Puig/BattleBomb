@@ -17,6 +17,18 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void Offline_nobody_can_host_or_join_through_a_platform()
+        {
+            IPlatformServices services = new NullPlatformServices();
+
+            Assert.That(services.Lobby.CanHost, Is.False);
+            Assert.That(services.Lobby.CreateTransport(), Is.Null);
+            Assert.That(services.Lobby.HasJoinRequest, Is.False);
+            Assert.That(services.Lobby.TryTakeJoinRequest(out string address), Is.False);
+            Assert.That(address, Is.Null);
+        }
+
+        [Test]
         public void Achievements_unlock_locally_so_UI_still_has_something_to_show()
         {
             IPlatformServices services = new NullPlatformServices();

@@ -118,24 +118,36 @@ JOBS += [('village/' + sheet, 'environments/village/AI/_raw/village-%s.png' % sh
              ('shed', 2, 2, ['shed', 'stall', 'fence', 'patch']), ('cart', 2, 1, ['cart', 'well']))]
 
 PIT, INSIDE = 'environments/pit/AI/', 'environments/big-slime-inside/AI/'
+BIG_SLIME = 'props/big-slime/AI/'
 CHAMPION = 'bosses/champion/AI/'
 JOBS += [(job, folder + '_raw/%s.png' % sheet, cols, rows, names, out + '-{}__ai_v1.png', lambda piece: None)
          for job, folder, sheet, cols, rows, names, out in (
              ('pit/fence', PIT, 'pit-fence', 3, 2, ['fence', 'gate-posts', 'gate', 'gate-flat', 'stand', 'flag'], PIT + 'pit'),
              ('pit/crowd', PIT, 'pit-crowd', 3, 2, ['%s-%s' % (size, mood) for mood in ('cheer', 'boo')
                                                     for size in ('small', 'medium', 'large')], PIT + 'pit-crowd'),
-             ('inside/pieces', INSIDE, 'inside-pieces', 2, 2, ['stall', 'bubble', 'lump', 'bubbles'], INSIDE + 'big-slime-inside'),
+              ('inside/pieces', INSIDE, 'inside-pieces', 2, 2, ['stall', 'bubble', 'lump', 'bubbles'], INSIDE + 'big-slime-inside'),
+              ('props/big-slime-faces', BIG_SLIME, 'big-slime-faces', 3, 2,
+               ['rest', 'eyeing', 'gulp', 'full', 'strain', 'relief'], BIG_SLIME + 'big-slime-face'),
              ('champion/arms', CHAMPION, 'champion-arms', 2, 2, ['arm-upper', 'arm-fore', 'hand-fist', 'hand-open'],
               CHAMPION + 'champion'),
              ('champion/faces', CHAMPION, 'champion-faces', 3, 2, ['rest', 'windup', 'swallow', 'full', 'hurt', 'dizzy'],
               CHAMPION + 'champion-face'),
-             ('champion/goo', CHAMPION, 'champion-goo', 3, 2, ['puddle', 'slump', 'splat-a', 'splat-b', 'drop', 'drops'],
-              'effects/goo/AI/goo'))]
+              ('champion/goo', CHAMPION, 'champion-goo', 3, 2, ['puddle', 'slump', 'splat-a', 'splat-b', 'drop', 'drops'],
+               'effects/goo/AI/goo'))]
+
+JOBS += [('ui/' + kit, 'ui/AI/_raw/ui-' + kit + '.png', cols, rows, names,
+          'ui/%s/AI/%s-{}__ai_v1.png' % (kit, kit), lambda piece: None)
+         for kit, cols, rows, names in (
+             ('frames', 3, 2, ['panel', 'button', 'ring', 'bar', 'bar-fill', 'pointer']),
+             ('symbols', 4, 3, ['sack', 'sword', 'helmet', 'chestplate', 'boots', 'paw', 'charm', 'potion',
+                                'padlock', 'controller', 'keyboard', 'cross']),
+             ('emblems', 2, 2, ['fire', 'ice', 'earth', 'air']))]
 
 # Greys the game colours in: as ChatGPT drew them, and as the game reads them. A floor mark's are its cracks, inside
 # and edge; a slime's are its ink, the crowd's faces, its shadow, its body and its highlight.
 SLIME_GREYS = [34, 70, 80, 122, 142, 174, 192, 246], [25, 74, 74, 138, 138, 196, 196, 255]
 GREYS = {'effects/floor-marks': ([70, 72, 130, 134, 190, 192], [0, 0, 128, 128, 255, 255]), 'pit/crowd': SLIME_GREYS,
+         'ui/frames': ([0, 255], [0, 255]), 'ui/symbols': ([0, 255], [255, 255]),
          'champion/arms': SLIME_GREYS, 'champion/faces': SLIME_GREYS, 'champion/goo': SLIME_GREYS}
 
 # Held weapons sit on HERO_TEMPLATE §9's canvases with the grip on the pivot, not centred.

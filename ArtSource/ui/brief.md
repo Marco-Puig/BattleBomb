@@ -211,6 +211,9 @@ between the difficulty and the Launch button, so the game shows the middle of th
 player meets in the first minutes: no crown, no alien, no king, no big slime. Earth's slime is left out until its colour
 is picked. Chapter 2 gets its own once its story exists.
 
+**Crop for the Builder:** keep the full painting as the source. For the 1030 × 350 strip, use the full width and
+center the crop at source y = 600 px from the top (about 59% down). A centered crop cuts off Frost's boots and swing.
+
 **Attach, in this order:** (1) the village, `ArtSource/_style/AI/_raw/ch1-village.png`; (2) the four knights,
 `ArtSource/_style/AI/_raw/ch1-knights-a.png`; (3) the slimes, `ArtSource/_style/AI/_raw/ch1-slime-elements.png`. New chat.
 **Judge:** cover the top and bottom quarters with your hands. Does the strip that is left make you want to press Launch?

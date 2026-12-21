@@ -79,8 +79,9 @@ Michael renames sessions in the app — so names are not addresses:
 - The orchestrator always replies to the `from=` address of your message, so your own name may
   change freely.
 
-**A lane that runs in OpenCode** has no SendMessage. The orchestrator writes its numbered jobs in `.opencode/inbox.md`, it answers in
-`.opencode/outbox.md`, and Michael says when there is an answer. Neither file is in git. Its setup: `docs/team/opencode.md`.
+**The Builder and Art lanes run in OpenCode** and have no SendMessage. The orchestrator writes each lane's numbered job in
+`.opencode/<lane>/inbox.md`, the lane answers in `outbox.md` beside it, and Michael says when there is an answer. None of it is
+in git. How they work: `docs/team/opencode.md`.
 
 First line of every message: **`[Lane] TYPE — one-line summary`**. Keep the body short and point at
 files for detail.

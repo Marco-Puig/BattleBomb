@@ -9,18 +9,17 @@ waiting on whom. Open work only; done work lives in git. Rules: `docs/team/PROTO
 
 | Lane | Status | Working on | Waiting on |
 |---|---|---|---|
-| Builder | working, on trial | OpenCode running DeepSeek has this lane: job 1 in `.opencode/inbox.md`, the see-through body. **Then,** in this order: small changes from Michael's answers (Earth slimes olive, the knights' heads lower, the swarm alien as stand-in); step 8c, the champion's health bar and his end; 8d, the road with the crowd in a ring and the alien's escape; his drawn body as a stand-in; the ticket booth; the five screens and four knights on the title | Job 1's result |
-| Builder (Claude) | idle, ready to compact | — | Steps in if the trial fails |
+| Builder | working | OpenCode (DeepSeek). Job 3 in `.opencode/builder/inbox.md`: Earth slimes olive, then 8c, the champion's health bar and his end. **Then:** the heads lower and the swarm alien as stand-in (after Art's job 1); 8d, the road with the crowd in a ring and the alien's escape; his drawn body as a stand-in; the ticket booth; the five screens and four knights on the title | — |
 | Netcode | idle, ready to compact | — | **On wake:** protocol is version 11 (P3: CombatState carries SwingKind, one byte after CurrentCast). Trim `docs/team/netcode.md` and `docs/team/netcode/` to open work (CLAUDE.md, lean rule 12) |
 | World | idle, ready to compact | The story moved to the session "Battlebomb story drafts"; Chapter 1 is settled | — |
-| Art | idle, ready to compact | **On wake:** new looks for the big slime (as scenery) and the champion; the swarm alien cut as a stand-in; the title with four knights; the booth | Michael's word to go on; GPT steps 111–116 and 119–123 |
+| Art | working | OpenCode (GPT), makes its own pictures. Job 1 in `.opencode/art/inbox.md`: the swarm alien cut as a stand-in, heads without a neck, the big slime as scenery and the champion's new directions (both for Michael to pick), the booth, the title with four knights | — |
 | Producer | starts at M9 | — | — |
 
 Replies go to the address a message came from; Michael renames sessions freely.
 
 ## The sim
 
-**Holder:** OpenCode, for job 1 · **Queue:** empty
+**Holder:** the Builder (OpenCode) · **Queue:** empty
 
 ## Quiet
 

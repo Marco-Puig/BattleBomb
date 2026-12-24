@@ -51,8 +51,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **The falling gate:** the arena has `FallSteps`, its scene the spot `Gate`, and the second performer is the gate.
   `EnemyActor.FallOnto` throws the last enemy onto it.
 - **The crowd** is `NpcLife` with `_watchesFight`: one card, a random colour on each PC, reacting to the driver's hits and to
-  a sale at its stage's shop, and hopping while it is moved. Round the champion it is performers: `CrowdBehind` and `CrowdBefore`, 8 wide each. The front row stands below the
-  nearest lane at every distance the camera takes. A `CrowdSneaker` turns into a big purple slime in pose 1.
+  a sale at its stage's shop, and hopping while it is moved. Round the champion it is performers: `CrowdBehind` and
+  `CrowdBefore`, 8 wide each. The front row stands below the nearest lane at every distance the camera takes. A
+  `CrowdSneaker` turns into a big purple slime in pose 1.
 - **The alien's size** is `_drawnAt` on `StandInAlien.prefab`, one number for every scene it is in. It hops as it moves (`_hop`),
   so its run is the standing drawing, tilted.
 - **Joining stages:** Stage 2's inside reaches back over Stage 1 at z 8.6 and loads when the last gate opens, so the
@@ -80,6 +81,13 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   **BattleBomb > Art** menu rebuilds each prefab; the tavern is built from `ArtSource/environments/castle-tavern/layout.json`.
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
 - **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion. Nothing there is saved.
+
+## Menus
+
+- They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Framed`, `Caps`) and `PromptRow`, after the pages in
+  `design/hud-menus/`. A hero's card reads its head from the `CharacterDefinition` and its four lines from the element.
+- `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
+- What somebody says is `_says` on their `WorldInteractable`; `SpeechBubble` draws it while a knight is in reach.
 
 ## Builds and developer tools
 

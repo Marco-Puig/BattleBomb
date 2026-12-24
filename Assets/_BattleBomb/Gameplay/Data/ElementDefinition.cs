@@ -24,6 +24,9 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("The same, where it is laid over a grey drawing. Fire's and Earth's sit apart, light and dark, for the colour-blind.")]
         [SerializeField] private Color _drawingColor = new Color(1f, 0.45f, 0.15f);
 
+        [Tooltip("What character select says of the signature, the aura, the leap and the status, in that order. An empty one is left out.")]
+        [SerializeField] private string[] _moveLines = new string[4];
+
         [Header("Status (D40) — the mark this element leaves")]
         [Tooltip("What the player calls it: Burn, Soak, Shock. Empty means this element marks nothing.")]
         [SerializeField] private string _statusName = string.Empty;
@@ -69,6 +72,8 @@ namespace BattleBomb.Gameplay.Data
 
         public Color Color => _color;
         public Color DrawingColor => _drawingColor;
+
+        public IReadOnlyList<string> MoveLines => _moveLines;
 
         public ElementSpec ToRuntime() => new ElementSpec(
             Id, DisplayName, ToStatus(), ToSignature(), _infusionCritChance, _infusionKnockback);

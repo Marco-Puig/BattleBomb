@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -8,9 +10,8 @@ namespace BattleBomb.UI.Chest
     /// rather than authored in the scene on purpose: the whole screen is placeholder until the
     /// art pass (D47), and a layout that lives in a file is one a diff can review.
     ///
-    /// Legacy <see cref="Text"/> rather than TextMeshPro because TMP's essential resources are
-    /// not imported into this project, and importing a pile of font assets for UI that gets
-    /// redrawn at the art pass buys nothing.
+    /// <see cref="Text"/> and not TextMeshPro: it draws each font at the screen's own size, so it stays sharp, and
+    /// TextMeshPro would need a baked copy of every font for nothing these screens show.
     /// </summary>
     internal static class UiBuild
     {
@@ -173,9 +174,9 @@ namespace BattleBomb.UI.Chest
             new Vector2(0f, 0.5f),
         });
 
-        /// <summary>The coin, wherever a price is written. A 32-gon rather than a real circle —
-        /// at the sizes this draws, nothing can tell.</summary>
-        internal static Sprite Disc => _disc != null ? _disc : Polygon(ref _disc, "UiBuild.Disc", Ring(32));
+        /// <summary>A coin, a round badge, the ring round a head: enough corners to pass for a circle
+        /// at each of their sizes.</summary>
+        internal static Sprite Disc => _disc != null ? _disc : Polygon(ref _disc, "UiBuild.Disc", Ring(96));
 
         /// <summary>
         /// The squared badge: Start, the shoulders, every keyboard key. Nine-sliced, so the design's
@@ -314,6 +315,58 @@ namespace BattleBomb.UI.Chest
             return rect;
         }
 
+        /// <summary>
+        /// A canvas laid out at 1920 × 1080. In the camera's space, since an overlay is missing from the editor's captures.
+        /// One that takes the pointer can be clicked or tapped (D5): the menus themselves run on commands.
+        /// </summary>
+        internal static Transform MenuCanvas(string name, Transform parent, int order, bool takesPointer = false)
+        {
+            var canvas = new GameObject(name, typeof(Canvas), typeof(CanvasScaler)).GetComponent<Canvas>();
+            canvas.transform.SetParent(parent, false);
+            Camera camera = Camera.main;
+            canvas.renderMode = camera != null ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 1f;
+            canvas.sortingOrder = order;
+
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            if (takesPointer)
+            {
+                canvas.gameObject.AddComponent<GraphicRaycaster>();
+                if (EventSystem.current == null)
+                {
+                    new GameObject("Menu Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                }
+            }
+
+            return canvas.transform;
+        }
+
+        /// <summary>A box with round corners, their radius in pixels.</summary>
+        internal static Image Round(string name, Transform parent, Color color, float radius)
+        {
+            Image box = Box(name, parent, color);
+            box.sprite = RoundedSquare;
+            box.type = Image.Type.Sliced;
+            box.pixelsPerUnitMultiplier = 18.75f / radius;
+            return box;
+        }
+
+        /// <summary>The design's board: a round box in an edge of its own colour, with a hard shadow under it. Returns the edge; the
+        /// filling is its first child.</summary>
+        internal static Image Framed(string name, Transform parent, Color fill, Color edge, float radius, float border = 2f)
+        {
+            Image frame = Round(name, parent, edge, radius);
+            var shadow = frame.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = Well;
+            shadow.effectDistance = new Vector2(0f, -6f);
+            Stretch(Round("Fill", frame.transform, fill, radius - border).rectTransform, border);
+            return frame;
+        }
+
         /// <summary>A filled box. Stretches to its parent unless the caller re-anchors it.</summary>
         internal static Image Box(string name, Transform parent, Color color)
         {
@@ -364,6 +417,26 @@ namespace BattleBomb.UI.Chest
             rect.sizeDelta = new Vector2(width, height);
             rect.anchoredPosition = new Vector2(x, -y);
             return rect;
+        }
+
+        /// <summary>A menu page's title, across its top.</summary>
+        internal static Text Heading(Transform page, string text) =>
+            Label("Heading", page, text, 68, Gold, TextAnchor.MiddleCenter, Display).At(100f, 56f, 1720f, 68f);
+
+        /// <summary>The menu pages' small bold capitals: tags and column heads.</summary>
+        internal static Text Caps(string name, Transform parent, string value, Color color, TextAnchor anchor)
+        {
+            Text text = Label(name, parent, value, 14, color, anchor, Mono);
+            text.fontStyle = FontStyle.Bold;
+            return text;
+        }
+
+        /// <summary>One line of text pinned like <see cref="Pin"/>, never cut short by its box.</summary>
+        internal static Text At(this Text text, float x, float y, float width, float height)
+        {
+            Pin(text.rectTransform, x, y, width, height);
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            return text;
         }
 
         /// <summary>

@@ -27,12 +27,17 @@ namespace BattleBomb.Gameplay.World
         [Tooltip("Planar reach, in world units — a little more generous than a loot grab.")]
         [SerializeField] private float _radius = 1.4f;
 
+        [Tooltip("What is said to a knight in reach: two short lines at most. Empty for a thing that does not talk.")]
+        [SerializeField, TextArea] private string _says = string.Empty;
+
         [Tooltip("Driver this registers with. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
         public InteractionKind Kind => _kind;
 
         public float Radius => Mathf.Max(0.1f, _radius);
+
+        public string Says => _says;
 
         public Vector3 Position => transform.position;
 

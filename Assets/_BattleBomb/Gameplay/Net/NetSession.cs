@@ -679,7 +679,7 @@ namespace BattleBomb.Gameplay.Net
             Status = "Playing as the guest";
             _held.Clear();
             _holding = true;
-            SceneManager.LoadScene(GameplayScene, LoadSceneMode.Single);
+            session.EnterMatch();
         }
 
         /// <summary>The guest's match is over, however it ended.</summary>

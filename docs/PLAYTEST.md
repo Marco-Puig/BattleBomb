@@ -7,6 +7,12 @@ Remove a line once it is answered.
 
 Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the top of Unity, while playing.
 
+**The menus** (Escape in the game, then Controls, shows the buttons)
+- Title, character select, controls: like the pages you approved? The small network box in the corner is ours, and never in a release.
+- The loading screen is gone as soon as the stage is ready, about a fifth of a second here. Fine, or should it stay long enough to
+  read the tip?
+- Walk up to the shopkeeper: is his speech bubble in the way? Its words are a placeholder until you write them.
+
 **Stage 1, the village road**
 - Earth slimes are deep olive now. Do they stand out on the grass, and from Fire?
 - Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some

@@ -13,11 +13,18 @@ namespace BattleBomb.UI.Chest
         internal readonly string Caption;
         internal readonly bool Gold;
 
+        /// <summary>A button no key here names, or null for the picture of <see cref="Key"/>.</summary>
+        internal readonly PromptGlyph? Picture;
+
+        internal Prompt(PromptGlyph picture)
+            : this(PromptKey.Move, string.Empty) => Picture = picture;
+
         internal Prompt(PromptKey key, string caption, bool gold = false)
         {
             Key = key;
             Caption = caption;
             Gold = gold;
+            Picture = null;
         }
     }
 
@@ -28,10 +35,12 @@ namespace BattleBomb.UI.Chest
     /// </summary>
     internal sealed class PromptRow
     {
-        internal const float Height = 24f;
+        private readonly float _height;
+        private readonly bool _toTheRight;
 
-        private const float Gap = 7f;
-        private const float Spacing = 18f;
+        private float Gap => _height * 0.3f;
+
+        private float Spacing => _height * 0.75f;
 
         private static readonly Color CaptionColor = new Color(0.965f, 0.937f, 0.886f, 0.75f);
 
@@ -48,8 +57,10 @@ namespace BattleBomb.UI.Chest
             internal Text Caption;
         }
 
-        internal PromptRow(RectTransform parent)
+        internal PromptRow(RectTransform parent, float height = 24f, bool toTheRight = false)
         {
+            _height = height;
+            _toTheRight = toTheRight;
             _root = UiBuild.Rect("Prompts", parent);
             _flash = UiBuild.Label("Flash", _root, string.Empty, 12, UiBuild.Gold,
                 TextAnchor.MiddleLeft, UiBuild.Ui);
@@ -65,7 +76,7 @@ namespace BattleBomb.UI.Chest
             _root.anchorMax = new Vector2(toX, 0f);
             _root.pivot = Vector2.zero;
             _root.offsetMin = new Vector2(left, bottom);
-            _root.offsetMax = new Vector2(-right, bottom + Height);
+            _root.offsetMax = new Vector2(-right, bottom + _height);
         }
 
         internal void Show(IReadOnlyList<Prompt> prompts, InputFamily family)
@@ -78,7 +89,7 @@ namespace BattleBomb.UI.Chest
             int used = 0;
             for (int i = 0; i < prompts.Count; i++)
             {
-                PromptGlyph glyph = PromptGlyphs.For(family, prompts[i].Key);
+                PromptGlyph glyph = prompts[i].Picture ?? PromptGlyphs.For(family, prompts[i].Key);
 
                 // One button, one badge. On a keyboard Escape is Back and Pause at once, and
                 // "Esc Back" beside "Esc Leave" would say two things about one key; the first wins,
@@ -99,6 +110,12 @@ namespace BattleBomb.UI.Chest
                 entry.Root.anchoredPosition = new Vector2(x, 0f);
                 x += width + Spacing;
                 used++;
+            }
+
+            for (int i = 0; _toTheRight && i < used; i++)
+            {
+                _entries[i].Root.anchorMin = _entries[i].Root.anchorMax = Vector2.one;
+                _entries[i].Root.anchoredPosition -= new Vector2(x - Spacing, 0f);
             }
 
             for (int i = used; i < _entries.Count; i++)
@@ -172,21 +189,22 @@ namespace BattleBomb.UI.Chest
             return _entries[index];
         }
 
-        private static float Draw(Entry entry, in PromptGlyph glyph, in Prompt prompt)
+        private float Draw(Entry entry, in PromptGlyph glyph, in Prompt prompt)
         {
             entry.Root.gameObject.SetActive(true);
 
             bool round = glyph.Shape == GlyphShape.Round;
-            float badge = round ? Height : Mathf.Max(Height, 12f + 7f * glyph.Label.Length);
+            float badge = round ? _height : Mathf.Max(_height, _height * (0.5f + 0.29f * glyph.Label.Length));
 
             entry.Badge.sprite = round ? UiBuild.Disc : UiBuild.RoundedSquare;
             entry.Badge.type = round ? Image.Type.Simple : Image.Type.Sliced;
             entry.Badge.pixelsPerUnitMultiplier = round ? 1f : UiBuild.RoundedSquareScale;
             entry.Badge.color = ToneColor(glyph.Tone);
-            UiBuild.Pin(entry.Badge.rectTransform, 0f, 0f, badge, Height);
+            UiBuild.Pin(entry.Badge.rectTransform, 0f, 0f, badge, _height);
 
             entry.Key.text = glyph.Label;
-            entry.Key.fontSize = glyph.Label.Length > 2 ? 11 : 12;
+            entry.Key.fontSize = Mathf.RoundToInt(_height * (glyph.Label.Length > 2 ? 0.46f : 0.5f));
+            entry.Caption.fontSize = Mathf.RoundToInt(_height * 0.5f);
             // Passion One has no ≡; Archivo does, and a font fallback would only save it on Windows.
             // Both are null until a chest host loads them, as on the front door at first boot.
             Font keyFont = glyph.Label == "≡" ? UiBuild.Ui : UiBuild.Display;
@@ -195,10 +213,10 @@ namespace BattleBomb.UI.Chest
             entry.Caption.text = prompt.Caption;
             entry.Caption.color = prompt.Gold ? UiBuild.Gold : CaptionColor;
             float caption = Mathf.Ceil(entry.Caption.preferredWidth);
-            UiBuild.Pin(entry.Caption.rectTransform, badge + Gap, 0f, caption + 2f, Height);
+            UiBuild.Pin(entry.Caption.rectTransform, badge + Gap, 0f, caption + 2f, _height);
 
             float width = badge + Gap + caption;
-            UiBuild.Pin(entry.Root, 0f, 0f, width, Height);
+            UiBuild.Pin(entry.Root, 0f, 0f, width, _height);
             return width;
         }
     }

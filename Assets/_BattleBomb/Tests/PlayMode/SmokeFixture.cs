@@ -196,7 +196,13 @@ namespace BattleBomb.Tests.PlayMode
             GameSession.Find().Progress.RecordCredit("chapter-1", 0);
             flow.Selection.MoveChapter(chapter - flow.Selection.ChapterIndex);
             flow.State.Launch(flow.Selection.CanLaunch);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == MachineScene, "the machine never loaded");
+            bool isCovered = false;
+            yield return UntilFrames(() =>
+            {
+                isCovered |= GameObject.Find("Loading Screen") != null;
+                return SceneManager.GetActiveScene().name == MachineScene;
+            }, "the machine never loaded");
+            Assert.That(isCovered, Is.True, "Nothing covered the screen while the machine loaded.");
         }
 
         /// <summary>Finds the loaded machine, quiets its arena and waits for its stage.</summary>

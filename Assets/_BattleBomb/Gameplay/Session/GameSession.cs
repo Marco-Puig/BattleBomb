@@ -7,6 +7,7 @@ using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Platform;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BattleBomb.Gameplay.Session
 {
@@ -185,6 +186,15 @@ namespace BattleBomb.Gameplay.Session
             var go = new GameObject("Game Session");
             DontDestroyOnLoad(go);
             return go.AddComponent<GameSession>();
+        }
+
+        /// <summary>Raised as this machine leaves for the match chosen above, by its own player or a host.</summary>
+        public event Action Entering;
+
+        public void EnterMatch()
+        {
+            Entering?.Invoke();
+            SceneManager.LoadScene(NetSession.GameplayScene, LoadSceneMode.Single);
         }
 
         public int PresentPlayers

@@ -2,7 +2,7 @@
 
 Approved by Michael ("I really like the general style… we may change some colors slightly"). Open any file in a browser;
 images load from the repo's art. The game's palette, fonts and controls are already in them.
-The game has plain versions of the first six rows; the rest are new (`docs/ROADMAP.md`).
+The game has `title`, `character-select`, `online-lobby`, `controls`, `loading` and `speech-bubble`. The rest are plain versions so far.
 
 | File | Screen |
 |---|---|

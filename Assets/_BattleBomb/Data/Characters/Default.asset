@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Default
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.CharacterDefinition
   _displayName: Default
+  _portrait: {fileID: 2800000, guid: 349abc12030bbcb4d83718c049956a06, type: 3}
   _maxSpeed: 6
   _acceleration: 60
   _deceleration: 80

@@ -16,6 +16,11 @@ MonoBehaviour:
   _displayName: Fire
   _color: {r: 1, g: 0.45, b: 0.15, a: 1}
   _drawingColor: {r: 1, g: 0.45, b: 0.15, a: 1}
+  _moveLines:
+  - Flames erupt in a line ahead
+  - A ring of fire bursts around you
+  - A burst of flame lifts you higher
+  - 'Burn: damage over time'
   _statusName: Burn
   _statusDurationSteps: 180
   _statusTickSteps: 30

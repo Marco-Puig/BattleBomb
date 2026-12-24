@@ -16,6 +16,11 @@ MonoBehaviour:
   _displayName: Air
   _color: {r: 0.85, g: 0.95, b: 1, a: 1}
   _drawingColor: {r: 0.85, g: 0.95, b: 1, a: 1}
+  _moveLines:
+  - A gust throws them into the air
+  - A ring of wind bursts around you
+  - A burst of wind lifts you higher
+  - 
   _statusName: 
   _statusDurationSteps: 180
   _statusTickSteps: 30

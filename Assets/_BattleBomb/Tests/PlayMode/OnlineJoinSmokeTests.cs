@@ -104,10 +104,7 @@ namespace BattleBomb.Tests.PlayMode
             // A click in the frame the join lands, before the front door has looked at the role, is the lobby's too.
             foreach (UnityEngine.UI.Button button in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Exclude))
             {
-                if (button.name == "Primary")
-                {
-                    button.onClick.Invoke();
-                }
+                button.onClick.Invoke();
             }
 
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();

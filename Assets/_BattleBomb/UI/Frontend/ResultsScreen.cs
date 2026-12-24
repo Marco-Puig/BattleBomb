@@ -41,7 +41,6 @@ namespace BattleBomb.UI.Frontend
         private readonly List<Prompt> _prompts = new List<Prompt>();
 
         private PromptRow _promptRow;
-        private Canvas _canvas;
         private GameObject _panel;
         private Text _body;
         private SaveService _saves;
@@ -226,30 +225,9 @@ namespace BattleBomb.UI.Frontend
                 return;
             }
 
-            var canvasGo = new GameObject(
-                "Results Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            _canvas = canvasGo.GetComponent<Canvas>();
-            Camera camera = Camera.main;
-            if (camera != null)
-            {
-                _canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                _canvas.worldCamera = camera;
-                _canvas.planeDistance = 1f;
-            }
-            else
-            {
-                _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            }
-
-            _canvas.sortingOrder = 300;
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
+            Transform canvas = UiBuild.MenuCanvas("Results Canvas", transform, 300, takesPointer: true);
             RectTransform panel = UiBuild.Place(
-                UiBuild.Rect("Results", _canvas.transform), 0.25f, 0.2f, 0.75f, 0.8f);
+                UiBuild.Rect("Results", canvas), 0.25f, 0.2f, 0.75f, 0.8f);
             UiBuild.Box("Back", panel, UiBuild.Panel);
             RectTransform pad = UiBuild.Place(UiBuild.Rect("Pad", panel), 0f, 0.15f, 1f, 1f, 20f);
             _body = UiBuild.Label("Text", pad, string.Empty, 18, UiBuild.Ink, TextAnchor.UpperLeft);

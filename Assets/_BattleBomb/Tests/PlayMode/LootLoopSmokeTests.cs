@@ -341,7 +341,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>Every route out of the chest screen works and none of them also opens the settings; the press that opens
         /// the chest sells nothing (X is Light to the fight and Option to the screen). Outside a menu, Escape opens and
-        /// closes the settings.</summary>
+        /// closes the settings, and backs out of their controls page first.</summary>
         [UnityTest]
         public IEnumerator The_chests_opening_press_and_every_way_out_do_only_that()
         {
@@ -370,6 +370,15 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return Press(Escape);
             Assert.That(settings.IsOpen, Is.True, "Escape in the world did not pause.");
+            for (int row = 0; SettingsRows.Current[row] != SettingsRow.Controls; row++)
+            {
+                yield return Push(Vector2.down);
+            }
+
+            yield return Press(CommandButtons.Confirm);
+            Assert.That(GameObject.Find("Controls"), Is.Not.Null, "The Controls row did not show the buttons.");
+            yield return Press(Escape);
+            Assert.That((settings.IsOpen, GameObject.Find("Controls") == null), Is.EqualTo((true, true)), "Escape on the controls did not go back one page.");
             yield return Press(Escape);
             Assert.That(settings.IsOpen, Is.False, "Escape did not back out of the settings.");
         }

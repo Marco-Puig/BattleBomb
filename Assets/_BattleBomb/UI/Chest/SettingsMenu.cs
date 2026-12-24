@@ -30,8 +30,8 @@ namespace BattleBomb.UI.Chest
         private readonly List<Prompt> _prompts = new List<Prompt>();
 
         private PromptRow _promptRow;
-        private Canvas _canvas;
         private GameObject _panel;
+        private GameObject _controls;
         private Text _body;
         private bool _open;
         private int _cursor;
@@ -124,7 +124,21 @@ namespace BattleBomb.UI.Chest
             MenuPress press = MenuPress.From(command);
             if (press.Back || press.Pause)
             {
-                Close();
+                if (_controls.activeSelf)
+                {
+                    ShowControls(false);
+                }
+                else
+                {
+                    Close();
+                }
+
+                return;
+            }
+
+            if (_controls.activeSelf)
+            {
+                _lastMove = command.Move;
                 return;
             }
 
@@ -173,6 +187,10 @@ namespace BattleBomb.UI.Chest
                     ToggleOpenToFriends();
                     return;
 
+                case SettingsRow.Controls:
+                    ShowControls(true);
+                    return;
+
                 case SettingsRow.AutoEquip:
                 case SettingsRow.AutoSell:
                     ToggleSetting(SettingsRows.Current[_cursor] == SettingsRow.AutoSell);
@@ -198,6 +216,12 @@ namespace BattleBomb.UI.Chest
                     return;
 #endif
             }
+        }
+
+        private void ShowControls(bool shown)
+        {
+            _controls.SetActive(shown);
+            _panel.SetActive(!shown);
         }
 
         private void ToggleSetting(bool autoSell)
@@ -332,7 +356,7 @@ namespace BattleBomb.UI.Chest
             _open = true;
             _cursor = 0;
             Build();
-            _panel.SetActive(true);
+            ShowControls(false);
             _driver.HoldMenuPause(true);
             Repaint();
         }
@@ -353,6 +377,7 @@ namespace BattleBomb.UI.Chest
             if (_panel != null)
             {
                 _panel.SetActive(false);
+                _controls.SetActive(false);
             }
 
             _driver.HoldMenuPause(false);
@@ -365,35 +390,16 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
-            var canvasGo = new GameObject("Settings Canvas", typeof(Canvas), typeof(CanvasScaler));
-            canvasGo.transform.SetParent(transform, false);
-            _canvas = canvasGo.GetComponent<Canvas>();
-            Camera camera = Camera.main;
-            if (camera != null)
-            {
-                _canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                _canvas.worldCamera = camera;
-                _canvas.planeDistance = 1f;
-            }
-            else
-            {
-                _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            }
-
-            _canvas.sortingOrder = 200;
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
+            Transform canvas = UiBuild.MenuCanvas("Settings Canvas", transform, 200);
             RectTransform panel = UiBuild.Place(
-                UiBuild.Rect("Settings", _canvas.transform), 0.3f, 0.3f, 0.7f, 0.7f);
+                UiBuild.Rect("Settings", canvas), 0.3f, 0.3f, 0.7f, 0.7f);
             UiBuild.Box("Back", panel, UiBuild.Panel);
             RectTransform pad = UiBuild.Place(UiBuild.Rect("Pad", panel), 0f, 0f, 1f, 1f, 18f);
             _body = UiBuild.Label("Text", pad, string.Empty, 15, UiBuild.Ink, TextAnchor.UpperLeft);
             _promptRow = new PromptRow(panel);
             _promptRow.Place(0f, 1f, 18f, 12f, 18f);
             _panel = panel.gameObject;
+            _controls = ControlsPage.Build(canvas);
         }
 
         private void Repaint()
@@ -430,6 +436,10 @@ namespace BattleBomb.UI.Chest
                     case SettingsRow.OpenToFriends:
                         Gameplay.Session.GameSession session = Gameplay.Session.GameSession.Find();
                         AppendToggle(row, "Open to friends", session == null || !session.ClosedToFriends);
+                        break;
+
+                    case SettingsRow.Controls:
+                        AppendLine(row, "Controls", UiBuild.Focus);
                         break;
 
 #if DEBUG || UNITY_EDITOR

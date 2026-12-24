@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -9,23 +8,17 @@ using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.UI.Chest;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace BattleBomb.UI.Frontend
 {
     /// <summary>
-    /// Title → Character select → Chapter select → launch (D51). Graybox text screens on the
-    /// command stream, like every menu in the game. Builds or reuses the <see cref="GameSession"/>,
-    /// loads the save, and hands the machine a launch request. A pointer gets the three big
-    /// buttons — start, launch, back — so a tap can play (D5); the stick does the rest.
+    /// Title → Character select → Chapter select → launch (D51), on the command stream like every menu in the game. Builds or
+    /// reuses the <see cref="GameSession"/>, loads the save, and hands the machine a launch request. A pointer gets the big
+    /// buttons, so a tap can play (D5); the stick does the rest. Drawn in the other half of this class.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class FrontendFlow : MonoBehaviour
+    public sealed partial class FrontendFlow : MonoBehaviour
     {
-        private const string GameplayScene = "Gameplay";
-        private const string CanvasName = "Frontend Canvas";
-
         [Tooltip("Every playable character (D46's roster).")]
         [SerializeField] private CharacterDefinition[] _roster = new CharacterDefinition[0];
 
@@ -46,18 +39,23 @@ namespace BattleBomb.UI.Frontend
 
         [SerializeField] private Font _monoFont;
 
-        private readonly StringBuilder _text = new StringBuilder();
+        [Header("Pictures")]
+        [SerializeField] private Sprite _titleBackground;
+        [SerializeField] private Sprite _logo;
+
+        [Tooltip("Left to right. The two on the right are turned to face the menu.")]
+        [SerializeField] private Sprite[] _knights = new Sprite[4];
+
+        [Tooltip("The slime that rides the loading bar, and its face.")]
+        [SerializeField] private Texture2D _slime;
+        [SerializeField] private Texture2D _slimeFace;
+
         private readonly Vector2[] _lastMove = new Vector2[FrontendState.Slots];
         private readonly List<ChapterDefinition> _live = new List<ChapterDefinition>();
-        private readonly List<Prompt> _prompts = new List<Prompt>();
 
         private GameSession _session;
         private FrontendState _state;
         private StageSelection _selection;
-        private PromptRow _promptRow;
-        private Text _body;
-        private Button _primary;
-        private Button _back;
         private bool _launched;
 
         /// <summary>This machine is a guest: its front door is a lobby (D59), null otherwise.</summary>
@@ -99,6 +97,7 @@ namespace BattleBomb.UI.Frontend
             _session.Chapters = _live.ToArray();
             _session.Tiers = _tiers;
             _session.Roster = _roster;
+            _session.Entering += Cover;
 
             LoadSave();
             _selection = new StageSelection(
@@ -117,6 +116,16 @@ namespace BattleBomb.UI.Frontend
             Build();
             Repaint();
         }
+
+        private void OnDisable()
+        {
+            if (_session != null)
+            {
+                _session.Entering -= Cover;
+            }
+        }
+
+        private void Cover() => LoadingScreen.Show(_session.Chapter.DisplayName, FamilyOf(0), _slime, _slimeFace);
 
         /// <summary>Back from the pause menu: the couch was chosen before the machine booted, so
         /// put it back as it was and land on chapter select. Every present slot joins before
@@ -417,311 +426,7 @@ namespace BattleBomb.UI.Frontend
                 net.OpenToFriends(!couch && !_session.ClosedToFriends);
             }
 
-            SceneManager.LoadScene(GameplayScene, LoadSceneMode.Single);
-        }
-
-        // ── Drawing ──────────────────────────────────────────────────────────────────
-
-        private void Build()
-        {
-            // A mid-play recompile nulls every reference below while the objects survive, so the
-            // old canvas goes rather than being left for the new one to draw on top of.
-            Transform stale = transform.Find(CanvasName);
-            if (stale != null)
-            {
-                Destroy(stale.gameObject);
-            }
-
-            var canvasGo = new GameObject(CanvasName, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
-            Camera camera = Camera.main;
-            if (camera != null)
-            {
-                canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = camera;
-                canvas.planeDistance = 1f;
-            }
-            else
-            {
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            }
-
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            RectTransform panel = UiBuild.Place(UiBuild.Rect("Panel", canvas.transform), 0.15f, 0.1f, 0.85f, 0.9f);
-            UiBuild.Box("Back", panel, UiBuild.Panel);
-            RectTransform pad = UiBuild.Place(UiBuild.Rect("Pad", panel), 0f, 0.12f, 1f, 1f, 24f);
-            _body = UiBuild.Label("Text", pad, string.Empty, 18, UiBuild.Ink, TextAnchor.UpperLeft);
-            _promptRow = new PromptRow(pad);
-            _promptRow.Place(0f, 1f, 0f, 0f, 0f);
-
-            _primary = MakeButton(panel, "Primary", 0.55f, 0.02f, 0.95f, 0.1f, () =>
-            {
-                if (IsGuest())
-                {
-                    _lobby?.Confirm();
-                }
-                else
-                {
-                    Confirm(0);
-                }
-            });
-            _back = MakeButton(panel, "Back", 0.05f, 0.02f, 0.45f, 0.1f, () =>
-            {
-                if (IsGuest())
-                {
-                    _lobby?.Back();
-                }
-                else
-                {
-                    _state.Back(0);
-                }
-            });
-
-            if (UnityEngine.EventSystems.EventSystem.current == null)
-            {
-                var es = new GameObject("Frontend Event System", typeof(UnityEngine.EventSystems.EventSystem));
-                es.transform.SetParent(transform, false);
-                es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
-            }
-        }
-
-        private static Button MakeButton(
-            RectTransform parent, string name, float x0, float y0, float x1, float y1,
-            UnityEngine.Events.UnityAction onClick)
-        {
-            Image box = UiBuild.Box(name, parent, UiBuild.PanelInner);
-            UiBuild.Place((RectTransform)box.transform, x0, y0, x1, y1);
-
-            // UiBuild's boxes are decoration and take no raycasts. This one has to: it is the
-            // whole of D5's "a tap can play" on a device with no stick.
-            box.raycastTarget = true;
-            var button = box.gameObject.AddComponent<Button>();
-            button.targetGraphic = box;
-            button.onClick.AddListener(onClick);
-            UiBuild.PointerOnly(button);
-            UiBuild.Label("Label", box.transform, name, 16, UiBuild.Ink, TextAnchor.MiddleCenter);
-            return button;
-        }
-
-        private InputFamily FamilyOf(int slot) =>
-            _input != null ? _input.Players.FamilyOf(new PlayerId(slot)) : InputFamily.Keyboard;
-
-        private void Repaint()
-        {
-            if (_body == null)
-            {
-                return;
-            }
-
-            _text.Clear();
-            if (_lobby != null)
-            {
-                RepaintLobby();
-                return;
-            }
-
-            switch (_state.Screen)
-            {
-                case FrontendScreen.Title:
-                    _text.Append("BATTLEBOMB\n\n");
-                    if (Ending != null)
-                    {
-                        _text.Append(UiBuild.Tint(Ending, UiBuild.Worse)).Append("\n\n");
-                    }
-                    int row = 0;
-                    if (_state.TitleOptions == 2)
-                    {
-                        AppendRow(row++, "Continue", _state.TitleCursor);
-                    }
-
-                    AppendRow(row, "Start", _state.TitleCursor);
-                    SetButtonLabel(_primary, "Choose");
-                    SetButtonLabel(_back, string.Empty);
-                    break;
-
-                case FrontendScreen.Characters:
-                    _text.Append("CHOOSE YOUR CHARACTER\n\n");
-                    for (int slot = 0; slot < FrontendState.Slots; slot++)
-                    {
-                        _text.Append("Player ").Append(slot + 1).Append(_state.IsRemote(slot) ? " (online):  " : ":  ");
-                        if (_state.IsRemote(slot))
-                        {
-                            string guestHero = _roster.Length > 0 && _roster[_state.PickOf(slot)] != null
-                                ? _roster[_state.PickOf(slot)].DisplayName
-                                : "?";
-                            _text.Append(UiBuild.Tint(guestHero, UiBuild.Focus))
-                                .Append(_state.IsReady(slot) ? "   READY" : "   choosing")
-                                .Append('\n');
-                            continue;
-                        }
-
-                        if (!_state.IsJoined(slot))
-                        {
-                            // Player 1 keeps the device they came in on (D57): with Player 1 on the
-                            // keyboard, Enter is theirs, and only a pad can join.
-                            string join = PromptRow.Inline(InputFamily.Gamepad, PromptKey.Confirm);
-                            if (FamilyOf(0) != InputFamily.Keyboard)
-                            {
-                                join += " or " + PromptRow.Inline(InputFamily.Keyboard, PromptKey.Confirm);
-                            }
-
-                            _text.Append(UiBuild.Tint($"press {join} to join", UiBuild.InkDim));
-                        }
-                        else
-                        {
-                            string name = _roster.Length > 0 && _roster[_state.PickOf(slot)] != null
-                                ? _roster[_state.PickOf(slot)].DisplayName
-                                : "?";
-                            _text.Append("<  ").Append(UiBuild.Tint(name, UiBuild.Focus)).Append("  >");
-                            _text.Append(_state.IsReady(slot)
-                                ? "   READY"
-                                : $"   ({PromptRow.Inline(FamilyOf(slot), PromptKey.Confirm)}: ready)");
-                        }
-
-                        _text.Append('\n');
-                    }
-
-                    SetButtonLabel(_primary, "Ready");
-                    SetButtonLabel(_back, "Back");
-                    break;
-
-                case FrontendScreen.Chapters:
-                    _text.Append("CHAPTERS\n\n");
-                    for (int i = 0; i < _selection.ChapterCount; i++)
-                    {
-                        bool open = _selection.IsUnlocked(i, 0);
-                        string label = (_live[i] != null ? _live[i].DisplayName : "?")
-                            + (open ? string.Empty : "   [locked]");
-                        AppendRow(i, open ? label : UiBuild.Tint(label, UiBuild.InkDim), _selection.ChapterIndex);
-                    }
-
-                    _text.Append("\nTier:  ");
-                    for (int t = 0; t < _selection.TierCount; t++)
-                    {
-                        bool open = _selection.IsUnlocked(_selection.ChapterIndex, t);
-                        string name = t < _tiers.Length && _tiers[t] != null ? _tiers[t].DisplayName : "?";
-                        string cell = t == _selection.TierIndex ? "[ " + name + " ]" : "  " + name + "  ";
-                        _text.Append(open ? cell : UiBuild.Tint(cell, UiBuild.InkDim));
-                    }
-
-                    if (_selection.IsResuming)
-                    {
-                        _text.Append("\n\nContinue from stage ").Append(_selection.LaunchStageIndex + 1);
-                    }
-
-                    if (_state.IsRemote(1) && !_state.IsReady(1))
-                    {
-                        _text.Append("\n\n").Append(UiBuild.Tint("Waiting for Player 2 to be ready.", UiBuild.InkDim));
-                    }
-
-                    SetButtonLabel(_primary, _selection.CanLaunch ? "Launch" : "Locked");
-                    SetButtonLabel(_back, "Back");
-                    break;
-
-                default:
-                    _text.Append("Loading...");
-                    break;
-            }
-
-            _body.text = _text.ToString();
-
-            _prompts.Clear();
-            switch (_state.Screen)
-            {
-                case FrontendScreen.Title:
-                    _prompts.Add(new Prompt(PromptKey.Move, "Move"));
-                    _prompts.Add(new Prompt(PromptKey.Confirm, "Choose"));
-                    break;
-
-                case FrontendScreen.Characters:
-                    _prompts.Add(new Prompt(PromptKey.Move, "Pick"));
-                    _prompts.Add(new Prompt(PromptKey.Confirm, "Ready"));
-                    _prompts.Add(new Prompt(PromptKey.Back, "Back"));
-                    break;
-
-                case FrontendScreen.Chapters:
-                    _prompts.Add(new Prompt(PromptKey.Move, "Chapter and tier"));
-                    _prompts.Add(new Prompt(PromptKey.Confirm, _selection.CanLaunch ? "Launch" : "Locked"));
-                    _prompts.Add(new Prompt(PromptKey.Back, "Back"));
-                    break;
-            }
-
-            _promptRow.Show(_prompts, FamilyOf(0));
-        }
-
-        private void RepaintLobby()
-        {
-            NetSession net = _session.Net;
-            _text.Append("ONLINE — PLAYER 2\n\n");
-            if (net == null || !net.IsConnected)
-            {
-                _text.Append(net != null ? net.Status : "Offline");
-            }
-            else
-            {
-                string hero = _roster.Length > 0 && _roster[_lobby.Pick] != null ? _roster[_lobby.Pick].DisplayName : "?";
-                _text.Append("Your hero:  <  ").Append(UiBuild.Tint(hero, UiBuild.Focus)).Append("  >")
-                    .Append(_lobby.Ready ? "   READY" : $"   ({PromptRow.Inline(FamilyOf(0), PromptKey.Confirm)}: ready)")
-                    .Append("\n\n").Append(HostLine(net.HostLobby));
-            }
-
-            _body.text = _text.ToString();
-            SetButtonLabel(_primary, _lobby.Ready ? string.Empty : "Ready");
-            SetButtonLabel(_back, _lobby.Ready ? "Not ready" : "Leave");
-
-            _prompts.Clear();
-            if (!_lobby.Ready)
-            {
-                _prompts.Add(new Prompt(PromptKey.Move, "Pick"));
-                _prompts.Add(new Prompt(PromptKey.Confirm, "Ready"));
-            }
-
-            _prompts.Add(new Prompt(PromptKey.Back, _lobby.Ready ? "Not ready" : "Leave"));
-            _promptRow.Show(_prompts, FamilyOf(0));
-        }
-
-        private string HostLine(in LobbyState host)
-        {
-            if (host.InMatch)
-            {
-                return "The host is playing. You will join at the next checkpoint room.";
-            }
-
-            switch (host.HostScreen)
-            {
-                case FrontendScreen.Chapters:
-                    return "The host is choosing a chapter.";
-                case FrontendScreen.Launching:
-                    return "Starting…";
-                default:
-                    return "The host is choosing a hero.";
-            }
-        }
-
-        private void AppendRow(int row, string label, int cursor)
-        {
-            string line = $"  {(row == cursor ? ">" : " ")} {label}";
-            _text.Append(row == cursor ? UiBuild.Tint(line, UiBuild.Focus) : line).Append('\n');
-        }
-
-        private static void SetButtonLabel(Button button, string label)
-        {
-            if (button == null)
-            {
-                return;
-            }
-
-            button.gameObject.SetActive(label.Length > 0);
-            Text text = button.GetComponentInChildren<Text>();
-            if (text != null)
-            {
-                text.text = label;
-            }
+            _session.EnterMatch();
         }
     }
 }

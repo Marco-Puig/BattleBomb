@@ -5945,6 +5945,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.WorldInteractable
   _kind: 1
   _radius: 1.6
+  _says: '[What the shopkeeper says goes here.]'
   _driver: {fileID: 0}
 --- !u!1 &7307536061523812552
 GameObject:

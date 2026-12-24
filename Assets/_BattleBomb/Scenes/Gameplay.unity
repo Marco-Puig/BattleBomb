@@ -861,6 +861,7 @@ GameObject:
   - component: {fileID: 1619851946}
   - component: {fileID: 1619851947}
   - component: {fileID: 1619851948}
+  - component: {fileID: 1619851949}
   m_Layer: 0
   m_Name: Debug Overlay
   m_TagString: Untagged
@@ -988,6 +989,19 @@ MonoBehaviour:
   _driver: {fileID: 463551038}
   _paleSeconds: 0.6
   _drain: 0.35
+--- !u!114 &1619851949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619851940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 376a6b6cc2268234d8e32fe66e147329, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.SpeechBubble
+  _mouth: {x: -0.6, y: 2.1, z: 0}
 --- !u!1 &1778134439
 GameObject:
   m_ObjectHideFlags: 0

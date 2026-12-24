@@ -5,9 +5,6 @@ using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
-using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
 {
@@ -37,7 +34,7 @@ namespace BattleBomb.UI.Chest
 
         private readonly Dictionary<int, ChestScreen> _screens = new Dictionary<int, ChestScreen>();
         private readonly List<int> _scratch = new List<int>();
-        private Canvas _canvas;
+        private Transform _canvas;
 
         internal void RequestClose(int playerId) => _driver?.RequestClose(playerId);
 
@@ -101,53 +98,7 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
-            var go = new GameObject("Chest Canvas", typeof(Canvas), typeof(CanvasScaler));
-            go.transform.SetParent(transform, false);
-            _canvas = go.GetComponent<Canvas>();
-
-            // Camera space rather than overlay: an overlay canvas is composited outside the
-            // camera, so it is invisible to every screenshot the editor can take — which would
-            // make this screen unverifiable by anything but a human staring at the monitor.
-            Camera camera = Camera.main;
-            if (camera != null)
-            {
-                _canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                _canvas.worldCamera = camera;
-                _canvas.planeDistance = 1f;
-            }
-            else
-            {
-                _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            }
-
-            // Above the placeholder IMGUI HUD, which draws in its own pass anyway.
-            _canvas.sortingOrder = 100;
-
-            var scaler = go.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            // Pointer input only. Navigation stays on the command stream — this exists so a
-            // click or a touch can hit the close button, which is the route out that does not
-            // require knowing which gamepad button means "back" (D5's mobile viability).
-            go.AddComponent<GraphicRaycaster>();
-            EnsureEventSystem();
-        }
-
-        /// <summary>
-        /// One event system for pointer hits. The project has none otherwise, because the menus
-        /// are driven by commands — so this is created rather than assumed, and only once.
-        /// </summary>
-        private static void EnsureEventSystem()
-        {
-            if (EventSystem.current != null)
-            {
-                return;
-            }
-
-            var go = new GameObject("Chest Event System", typeof(EventSystem));
-            go.AddComponent<InputSystemUIInputModule>();
+            _canvas = UiBuild.MenuCanvas("Chest Canvas", transform, 100, takesPointer: true);
         }
 
         private void OnScreenChanged(int playerId, InteractionKind kind, bool opened)
@@ -204,7 +155,7 @@ namespace BattleBomb.UI.Chest
             bool split = _driver.Players.LocalCount > 1;
 
             var go = new GameObject($"Chest Screen P{playerId + 1}", typeof(RectTransform));
-            go.transform.SetParent(_canvas.transform, false);
+            go.transform.SetParent(_canvas, false);
             var screen = go.AddComponent<ChestScreen>();
             screen.Host = this;
             LayOut((RectTransform)go.transform, playerId, split, _driver.Players.LocalCount);

@@ -14,6 +14,9 @@ namespace BattleBomb.Gameplay.Data
     {
         [SerializeField] private string _displayName = "Unnamed";
 
+        [Tooltip("The head the front door shows for them.")]
+        [SerializeField] private Texture2D _portrait;
+
         [Header("Movement")]
         [SerializeField] private float _maxSpeed = 6f;
         [SerializeField] private float _acceleration = 60f;
@@ -140,6 +143,11 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private float _auraRadius = 2.6f;
 
         public string DisplayName => _displayName;
+
+        public Texture2D Portrait => _portrait;
+
+        /// <summary>The element's asset, for what a menu says of it. Null for a character with no magic.</summary>
+        public ElementDefinition Magic => _element;
 
         public float MaxHealth => Mathf.Max(1f, _maxHealth);
 

@@ -19,6 +19,7 @@ using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.Gameplay.World.Markers;
 using BattleBomb.Presentation.Characters;
+using BattleBomb.UI.Combat;
 using BattleBomb.UI.Chest;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -354,8 +355,13 @@ namespace BattleBomb.Tests.PlayMode
                 AssertNotMoved(one + Vector3.up * top, "Player one, swimming straight up", _player);
                 AssertNotMoved(two, "Player two, jumping behind the slime");
 
+                bool isShop = kind == InteractionKind.Shopkeeper;
+                SpeechBubble bubble = Object.FindAnyObjectByType<SpeechBubble>();
+                Assert.That(!isShop || bubble.Saying != null, Is.True, "The shopkeeper says nothing to a knight in his reach.");
                 yield return Press(CommandButtons.Light);
                 Assert.That(_driver.TryGetOpenScreen(0, out InteractionKind open) && open == kind, Is.True, $"The {kind} did not open from the water's top.");
+                yield return null;
+                Assert.That(!isShop || bubble.Saying == null, Is.True, "The shopkeeper went on talking over his open shop.");
                 _driver.CloseScreen(0);
                 yield return Steps(20);
                 Assert.That(_player.Position.y, Is.InRange(top - room.Water.SinkSpeed, top - 0.1f), "Letting go did not sink them slowly.");
@@ -1048,6 +1054,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return null;
             yield return null;
             yield return TakeTheMachine();
+            yield return null;
+            Assert.That(GameObject.Find("Loading Screen"), Is.Null, "The loading screen stayed up over a stage that stands.");
 
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             Assert.That(actors.Count, Is.EqualTo(players), "A slot nobody sits in must not wake, and a slot somebody does sit in must (D51).");

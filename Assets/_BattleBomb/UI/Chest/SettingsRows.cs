@@ -11,6 +11,7 @@ namespace BattleBomb.UI.Chest
         GrantTestLoot = 3,
         TierOverlay = 4,
         OpenToFriends = 5,
+        Controls = 6,
     }
 
     /// <summary>
@@ -24,12 +25,13 @@ namespace BattleBomb.UI.Chest
         private static readonly SettingsRow[] Release =
         {
             SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
+            SettingsRow.Controls,
         };
 
         private static readonly SettingsRow[] Development =
         {
             SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
-            SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
+            SettingsRow.Controls, SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
         };
 
         public static IReadOnlyList<SettingsRow> For(bool development) => development ? Development : Release;

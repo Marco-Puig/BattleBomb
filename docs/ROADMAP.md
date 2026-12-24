@@ -37,7 +37,7 @@ Notes for what is left:
 - **The prelude** uses the stage beats already built. It teaches the five verbs, Light on things, and the chest,
   through prompts rather than text, and it opens with a short text crawl.
 - **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons, the ticket booth's drawing
-  (`TicketBooth.prefab` is grey shapes), the five approved screens (`design/hud-menus/`).
+  (`TicketBooth.prefab` is grey shapes).
 - **If something has to shrink,** the swimming inside the big slime goes first.
 - **Being swallowed must never bore a solo player.** Judge it alone, then with a partner.
 
@@ -56,7 +56,8 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
 - **Sound,** all of it: a mixer (music, effects, UI), sounds triggered by simulation events, music per place.
   `docs/art/AUDIO.md` has the list. The music waits for the finished story.
 - **The HUD** from an approved HTML mockup, replacing the placeholder: health, mana, revive, loot card, the prestige
-  badge. Settle the text rendering first (TextMeshPro is the likely answer; the Archivo weights come with it).
+  badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import. Chapter select,
+  results and settings are still plain text.
 - **The manifest test** (D55): shipping art missing from `MANIFEST.csv` fails.
 - **A combat feel pass** with real art on screen.
 

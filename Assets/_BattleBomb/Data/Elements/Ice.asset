@@ -16,6 +16,11 @@ MonoBehaviour:
   _displayName: Ice
   _color: {r: 0.35, g: 0.75, b: 1, a: 1}
   _drawingColor: {r: 0.35, g: 0.75, b: 1, a: 1}
+  _moveLines:
+  - A bolt of ice flies down your lane
+  - A ring of ice bursts around you
+  - A burst of ice lifts you higher
+  - 'Chill: they move slower'
   _statusName: Chill
   _statusDurationSteps: 180
   _statusTickSteps: 30

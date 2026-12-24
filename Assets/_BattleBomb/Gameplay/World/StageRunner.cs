@@ -91,6 +91,7 @@ namespace BattleBomb.Gameplay.World
         private int _tierIndex;
         private TierSpec _tier;
 
+        private AsyncOperation _loading;
         private LoadedStage _current;
         private LoadedStage _next;
 
@@ -182,6 +183,9 @@ namespace BattleBomb.Gameplay.World
 
         public TierSpec Tier => _tier;
 
+        /// <summary>How much of the stage last asked for is in memory, from 0 to 1.</summary>
+        public float LoadProgress => _loading != null ? _loading.progress : 0f;
+
         public bool IsStageLoaded => _current != null && _current.IsReady;
 
         /// <summary>The stage scene currently under the players, for anything that must live and
@@ -270,6 +274,8 @@ namespace BattleBomb.Gameplay.World
                 Debug.LogError($"{name}: stage scene '{sceneName}' is not in the build settings.", this);
                 return;
             }
+
+            _loading = op;
 
             // The handle the load just created, taken now rather than looked up by name when it
             // lands: a chapter may reuse a geometry scene, and GetSceneByName cannot tell two

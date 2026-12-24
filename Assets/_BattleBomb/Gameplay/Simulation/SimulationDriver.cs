@@ -595,6 +595,8 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>Drops waiting on the ground, for the inspect panel to read (D30).</summary>
         public IReadOnlyList<DropPickup> Pickups => _pickups;
 
+        public IReadOnlyList<WorldInteractable> Interactables => _interactables;
+
         internal void RegisterInteractable(WorldInteractable interactable)
         {
             if (interactable != null && !_interactables.Contains(interactable))

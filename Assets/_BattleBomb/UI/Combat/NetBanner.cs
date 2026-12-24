@@ -1,4 +1,5 @@
 using BattleBomb.Gameplay.Net;
+using BattleBomb.UI.Frontend;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -93,6 +94,7 @@ namespace BattleBomb.UI.Combat
                 return;
             }
 
+            GUI.depth = LoadingScreen.Depth - 1;
             int fontSize = Mathf.Max(14, Screen.height / 40);
             if (_style == null || _style.fontSize != fontSize)
             {

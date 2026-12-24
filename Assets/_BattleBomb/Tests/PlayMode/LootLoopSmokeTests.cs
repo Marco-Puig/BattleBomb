@@ -364,6 +364,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return TakeAKnife();
             int coins = _bag.Wallet.Balance;
             GameSession.FindOrCreate().Store = new MemorySaveStore();
+            GameSession.Find().LoadFromStore();
             PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();
             foreach (string route in new[] { "start", "back", "escape", "close button" })
             {
@@ -531,6 +532,12 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(settings.IsOpen, Is.False,
                 "Closing the settings forgot Player 1 was still at a chest, so the Escape that " +
                 "closed it opened the settings again.");
+
+            partnerInput.Set(Vector2.zero, Escape);
+            yield return Until(() => settings.IsOpen, "Player 2's Escape did not open the settings");
+            partnerInput.Release();
+            yield return Press(CommandButtons.Pause);
+            Assert.That(settings.IsOpen, Is.False, "Only the one who paused could let the game go on.");
         }
 
         /// <summary>Drops the starter knife beside the player and grabs it, so the sack holds exactly

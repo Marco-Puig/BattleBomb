@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BattleBomb.Gameplay.Characters;
 using NUnit.Framework;
 using UnityEngine;
@@ -28,8 +29,9 @@ namespace BattleBomb.Tests.EditMode
                 Assert.That(registry.Ordered[0], Is.SameAs(dummyA),
                     "Name order, not registration order (D10).");
 
+                IReadOnlyList<SimTarget> walked = registry.Ordered;
                 registry.Unregister(dummyA);
-                Assert.That(registry.Ordered.Count, Is.EqualTo(1));
+                Assert.That((registry.Ordered.Count, walked.Count), Is.EqualTo((1, 2)), "One that left mid-walk moved the rest up under the walker.");
             }
             finally
             {

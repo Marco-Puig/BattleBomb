@@ -49,11 +49,10 @@ namespace BattleBomb.UI.Frontend
         private bool _open;
         private bool _holdingPause;
         private bool _leaving;
-        private bool _swallowUntilRelease;
 
         /// <summary>How long the results stay up before A can leave, in real time — offline the world is
-        /// paused. Letting go and pressing again takes a blink, so the swallow alone would let a
-        /// mashed A skip the lines, a NOT SAVED warning among them.</summary>
+        /// paused. A fight can end mid-mash, and A is Jump as well as Confirm: without it a mashed A would
+        /// skip the lines, a NOT SAVED warning among them.</summary>
         private const float MinimumDwell = 0.75f;
 
         private float _openedAt;
@@ -127,7 +126,6 @@ namespace BattleBomb.UI.Frontend
 
             Build();
             _open = true;
-            _swallowUntilRelease = true;
             _openedAt = Time.unscaledTime;
             _panel.SetActive(true);
             HoldPause(true);
@@ -144,28 +142,6 @@ namespace BattleBomb.UI.Frontend
             Repaint();
 
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-
-            // A fight can end mid-mash, and A is Jump as well as Confirm: nobody leaves the
-            // results until every hand has come off the buttons once.
-            if (_swallowUntilRelease)
-            {
-                for (int i = 0; i < actors.Count; i++)
-                {
-                    // This display's hands only: a remote player's last buttons stay held on the host while their
-                    // own machine shows its own results, and would hold these shut.
-                    if (!_driver.Players.IsLocal(actors[i].PlayerId))
-                    {
-                        continue;
-                    }
-
-                    if (MenuPress.AnyHeld(_driver.CommandFor(actors[i].PlayerId.Value)))
-                    {
-                        return;
-                    }
-                }
-
-                _swallowUntilRelease = false;
-            }
 
             if (Time.unscaledTime - _openedAt < MinimumDwell)
             {

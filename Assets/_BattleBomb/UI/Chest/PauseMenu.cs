@@ -13,7 +13,7 @@ namespace BattleBomb.UI.Chest
 {
     /// <summary>
     /// The pause menu (`design/hud-menus/pause.html`): resume, the settings, or leave the run. Any player opens it with Pause and
-    /// is the one who steers it. The settings that belong to a run are switched here, one each for the whole machine, since a
+    /// is the one who steers it; anybody else on this display can close it with theirs. The settings that belong to a run are switched here, one each for the whole machine, since a
     /// couch shares one save (D51).
     /// </summary>
     [DisallowMultipleComponent]
@@ -116,6 +116,17 @@ namespace BattleBomb.UI.Chest
                 }
 
                 return;
+            }
+
+            for (int i = 0; i < actors.Count; i++)
+            {
+                PlayerId other = actors[i].PlayerId;
+                if (other.Value != _owner && _driver.Players.IsLocal(other) && !_busy.Contains(other.Value)
+                    && !_busyBefore.Contains(other.Value) && _driver.CommandFor(other.Value).WasPressed(CommandButtons.Pause))
+                {
+                    Close();
+                    return;
+                }
             }
 
             PlayerCommand command = _driver.CommandFor(_owner);

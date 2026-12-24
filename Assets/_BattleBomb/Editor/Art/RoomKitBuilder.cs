@@ -114,9 +114,10 @@ namespace BattleBomb.Editor.Art
             Texture2D texture = ImportTexture($"{layout.ArtFolder}/{card.File}",
                 card.Repeats ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
                 card.Repeats && card.Flat ? TextureWrapMode.Repeat : TextureWrapMode.Clamp);
-            Vector3 scale = RoomKitLayout.CardScale(card, texture.width, texture.height);
+            Vector2Int drawn = ArtImport.DrawnSize(texture);
+            Vector3 scale = RoomKitLayout.CardScale(card, drawn.x, drawn.y);
             GameObject quad = Quad(parent, card.Piece, MaterialFor(layout, card.Piece, texture, !card.Repeats,
-                RoomKitLayout.CardTiling(card, scale, texture.width, texture.height)));
+                RoomKitLayout.CardTiling(card, scale, drawn.x, drawn.y)));
             quad.transform.localPosition = RoomKitLayout.CardCentre(card, scale);
             quad.transform.localRotation = card.Flat ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
             quad.transform.localScale = scale;
@@ -132,17 +133,13 @@ namespace BattleBomb.Editor.Art
                     $"No texture at {assetPath}. Run prepare.py --unity first.", assetPath);
             }
 
-            // A drawing keeps its own size: scaled to a power of two, its width and height would no
-            // longer give the card its shape.
             if (importer.textureType != TextureImporterType.Default || !importer.alphaIsTransparency ||
-                importer.wrapModeU != across || importer.wrapModeV != up || importer.maxTextureSize != 2048 || !importer.mipmapEnabled ||
-                importer.npotScale != TextureImporterNPOTScale.None)
+                importer.wrapModeU != across || importer.wrapModeV != up || !importer.mipmapEnabled)
             {
                 importer.textureType = TextureImporterType.Default;
                 importer.alphaIsTransparency = true;
                 importer.wrapModeU = across;
                 importer.wrapModeV = up;
-                importer.maxTextureSize = 2048;
                 importer.mipmapEnabled = true;
                 importer.npotScale = TextureImporterNPOTScale.None;
                 importer.sRGBTexture = true;

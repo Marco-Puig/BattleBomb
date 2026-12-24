@@ -147,7 +147,7 @@ namespace BattleBomb.Editor.Art
             return new Layer
             {
                 Name = name, Order = order, Cues = new[] { cue }, Life = Vector2.one * all / 60f, Sized3D = true,
-                Pivot = 0.5f - 16f * grid.y / drawings.height, Material = Living(sheet, drawings), Grid = grid,
+                Pivot = 0.5f - 16f * grid.y / ArtImport.DrawnSize(drawings).y, Material = Living(sheet, drawings), Grid = grid,
                 Third = tips, Fourth = tips, Fifth = blue, Grows = true,
                 Drawing = Curve(Enumerable.Range(0, steps.Length + 1).SelectMany(i => new[] { steps.Take(i).Sum() / all, (float)i / steps.Length }).ToArray()),
             };

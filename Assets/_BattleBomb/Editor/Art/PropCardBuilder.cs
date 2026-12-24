@@ -316,7 +316,8 @@ namespace BattleBomb.Editor.Art
         private static Renderer Card(Transform parent, string name, string art, float pixel, Vector2 pivot, int layer)
         {
             Texture2D texture = RoomKitBuilder.ImportTexture(art, TextureWrapMode.Clamp);
-            var scale = new Vector3(texture.width * pixel, texture.height * pixel, 1f);
+            Vector2Int drawn = ArtImport.DrawnSize(texture);
+            var scale = new Vector3(drawn.x * pixel, drawn.y * pixel, 1f);
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = name;
             UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());

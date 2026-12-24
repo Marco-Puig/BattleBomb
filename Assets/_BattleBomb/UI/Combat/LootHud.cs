@@ -58,8 +58,7 @@ namespace BattleBomb.UI.Combat
 
             for (int i = 0; i < pickups.Count; i++)
             {
-                CharacterActor over = pickups[i] != null ? FirstOver(players, pickups[i].Position) : null;
-                if (over == null)
+                if (pickups[i] == null || !StandsOver(players, pickups[i], out PlayerInventory full, out string buttons))
                 {
                     continue;
                 }
@@ -73,21 +72,16 @@ namespace BattleBomb.UI.Combat
                 var item = pickups[i].Item;
                 ItemText.BuildLines(item, _lines, _driver.Elements);
 
-                // A guest holds its own sack only (D61): its partner's is the host's.
-                PlayerInventory bag = over.GetComponent<PlayerInventory>();
-                bool isKnown = bag != null && (!_driver.IsReplica || _driver.Players.IsLocal(over.PlayerId));
-                bool isFull = isKnown && !bag.Inventory.HasRoomFor(item);
-
                 float lineHeight = (UiBuild.MinText + 8f) * unit;
                 float width = 900f * unit;
                 float x = screen.x - width * 0.5f;
                 float y = Mathf.Max(0f, Screen.height - screen.y - (_lines.Count + 2) * lineHeight);
                 Color name = QualityColors.For(item.Quality);
-                name.a = isFull ? 0.55f : 1f;
+                name.a = full != null ? 0.55f : 1f;
                 Line(item.DisplayName, name);
-                if (isFull)
+                if (full != null)
                 {
-                    Line($"SACK FULL  {bag.Inventory.SlotsUsed} / {bag.Inventory.Rules.Capacity}", UiBuild.Down);
+                    Line($"SACK FULL  {full.Inventory.SlotsUsed} / {full.Inventory.Rules.Capacity}", UiBuild.Down);
                     Line("Sell or combine at the chest to make room.", UiBuild.Bone);
                     continue;
                 }
@@ -97,7 +91,7 @@ namespace BattleBomb.UI.Combat
                     Line(_lines[line], new Color(0.92f, 0.92f, 0.92f));
                 }
 
-                Line($"{PromptRow.Inline(_driver.Players.FamilyOf(over.PlayerId), PromptKey.Light)} to grab", Grey);
+                Line($"{buttons} to grab", Grey);
 
                 void Line(string text, Color color)
                 {
@@ -127,25 +121,39 @@ namespace BattleBomb.UI.Combat
             }
         }
 
-        /// <summary>The first standing player close enough to take this drop, or null.</summary>
-        private static CharacterActor FirstOver(IReadOnlyList<CharacterActor> players, Vector3 position)
+        /// <summary>
+        /// Whether anybody stands close enough to take this drop: each different button that takes it, or the sack that is full
+        /// when nobody there has room.
+        /// </summary>
+        private bool StandsOver(IReadOnlyList<CharacterActor> players, DropPickup drop, out PlayerInventory full, out string buttons)
         {
+            full = null;
+            buttons = null;
             for (int i = 0; i < players.Count; i++)
             {
-                if (players[i].Condition.IsDown || players[i].Condition.IsSwallowed)
+                Vector3 to = players[i].Position - drop.Position;
+                to.y = 0f;
+                if (players[i].Condition.IsDown || players[i].Condition.IsSwallowed
+                    || to.sqrMagnitude > SimulationDriver.GrabRadius * SimulationDriver.GrabRadius)
                 {
                     continue;
                 }
 
-                Vector3 to = players[i].Position - position;
-                to.y = 0f;
-                if (to.sqrMagnitude <= SimulationDriver.GrabRadius * SimulationDriver.GrabRadius)
+                // A guest holds its own sack only (D61): its partner's is the host's.
+                PlayerInventory bag = players[i].GetComponent<PlayerInventory>();
+                bool isKnown = bag != null && (!_driver.IsReplica || _driver.Players.IsLocal(players[i].PlayerId));
+                if (isKnown && !bag.Inventory.HasRoomFor(drop.Item))
                 {
-                    return players[i];
+                    full = full != null ? full : bag;
+                    continue;
                 }
+
+                string button = PromptRow.Inline(_driver.Players.FamilyOf(players[i].PlayerId), PromptKey.Light);
+                buttons = buttons == null || buttons == button ? button : $"{buttons} / {button}";
             }
 
-            return null;
+            full = buttons == null ? full : null;
+            return buttons != null || full != null;
         }
     }
 }

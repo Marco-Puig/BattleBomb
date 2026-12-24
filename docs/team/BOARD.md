@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits; builds what needs judgement | |
-| Builder | Claude, holds Unity | Job 15: loading, speed and the small input faults | |
+| Builder | Claude, holds Unity | Job 16: display settings, and one key that saves a bug report | |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -29,5 +29,6 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
 7. **Free button pictures:** may we download Kenney's Input Prompts (CC0, free in a paid game)?
 8. **The prelude:** the crawl's words and three pictures; is the castle on the road between the two villages; who are the
    minions; may somebody who has beaten Chapter 1 play it again?
-9. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
+9. **Unity's logo** at the start takes about 2 of the 3.6 seconds to the title. Leave it on, or turn it off?
+10. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; tests on GitHub (needs a Unity login stored there; free only while the repo is public); the Steamworks account when online play closes out.

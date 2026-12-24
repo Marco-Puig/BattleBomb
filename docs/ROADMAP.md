@@ -91,15 +91,12 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
   log, the save and a screenshot together, for Marco to send.
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**
-  - Steam Input can show a PlayStation pad twice.
-  - One stuck button blocks everyone's A on the results screen.
-  - Only the pause menu's owner can close it.
-  - A game started by mouse gives Player 1 no device, so the first press at character select becomes theirs.
-  - Two identical pads asleep together can wake swapped.
-  - The loot card names only the first player's button when both stand on one drop.
-  - Chest scrolling by wheel or drag.
+  - Steam Input can show a PlayStation pad twice, and its shadow could join as Player 2. Needs a PlayStation pad to see.
+  - A game started by mouse gives Player 1 no device, so the first press at character select becomes theirs. That suits
+    one player who reaches for a pad, and wrongs a couch where Player 2 presses first.
+  - Two identical pads asleep together can wake swapped: nothing they report tells them apart.
+  - The chest takes no mouse but its Close button, so no wheel or drag either.
   - Ultrawide couch play draws the doll over the stats.
-  - `TargetRegistry.Ordered` hands out its live list: collect first if anything can despawn mid-walk.
 
 ## Business
 

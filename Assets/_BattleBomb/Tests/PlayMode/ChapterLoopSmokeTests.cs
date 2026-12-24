@@ -564,9 +564,10 @@ namespace BattleBomb.Tests.PlayMode
             yield return TapWhilePaused(CommandButtons.Back | CommandButtons.Pause);
             Assert.That(Object.FindAnyObjectByType<PauseMenu>().IsOpen, Is.False, "Escape on the results screen opened the settings under it.");
 
+            _input.Set(Vector2.zero, CommandButtons.Light);
             yield return RealSeconds(0.8f);
-            yield return TapWhilePaused(CommandButtons.Confirm);
-            yield return UntilFrames(() => SceneManager.GetActiveScene().name == FrontendScene, "A on the results screen did not go back to the front door");
+            yield return TapWhilePaused(CommandButtons.Light | CommandButtons.Confirm);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == FrontendScene, "A on the results screen did not go back to the front door while another button was stuck down");
         }
 
         /// <summary>A file this build refused, from a newer version or corrupt, is somebody's whole save, and the session that

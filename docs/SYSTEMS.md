@@ -96,6 +96,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 - PNGs are copied from `ArtSource/` to the same path under `Assets/_BattleBomb/Art/`, never with a `.meta`. The
   **BattleBomb > Art** menu rebuilds each prefab; the tavern is built from `ArtSource/environments/castle-tavern/layout.json`.
+- `ArtImport` decides how a big drawing is stored. Unity leaves one with smaller copies of itself uncompressed, and does not say so, unless
+  its sides are powers of two, so it is stretched to that. Size its card by `ArtImport.DrawnSize`, never by the texture.
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
 - **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion. Nothing there is saved.
 

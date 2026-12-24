@@ -8,6 +8,7 @@ using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
@@ -45,6 +46,23 @@ namespace BattleBomb.Tests.PlayMode
         private readonly HashSet<int> _jumps = new HashSet<int>();
         private readonly Dictionary<int, (string Size, ElementId Element, int Item)> _rolled = new Dictionary<int, (string Size, ElementId Element, int Item)>();
 
+        private ChapterDefinition _chapter;
+        private object _stages;
+
+        /// <summary>Stage 3 is not in Chapter 1 yet, and a guest only builds an enemy its chapter names. In memory alone.</summary>
+        [SetUp]
+        public void LendTheChapterItsThirdStage()
+        {
+            const string Chapter = "Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1";
+            _chapter = UnityEditor.AssetDatabase.LoadAssetAtPath<ChapterDefinition>($"{Chapter}.asset");
+            FieldInfo stages = typeof(ChapterDefinition).GetField("_stages", Hidden);
+            _stages = stages.GetValue(_chapter);
+            stages.SetValue(_chapter, ((StageDefinition[])_stages).Append(UnityEditor.AssetDatabase.LoadAssetAtPath<StageDefinition>($"{Chapter}Stage3.asset")).ToArray());
+        }
+
+        [TearDown]
+        public void TakeItBack() => typeof(ChapterDefinition).GetField("_stages", Hidden).SetValue(_chapter, _stages);
+
         [UnityTest]
         public IEnumerator A_replayed_host_run_draws_what_the_host_simulated()
         {
@@ -72,6 +90,9 @@ namespace BattleBomb.Tests.PlayMode
             bool sawTwoWalk = false;
             bool sawAShotGrowOne = false;
             bool sawTheBigOneGrow = false;
+            Vector3? champion = null;
+            var bar = Object.FindAnyObjectByType<BattleBomb.UI.Combat.BossBar>();
+            bool sawItsBar = false;
             var growth = new HashSet<(string Size, bool IsSwelling)>();
             var drawn = new HashSet<int>();
             float worstPlayer = 0f;
@@ -122,6 +143,8 @@ namespace BattleBomb.Tests.PlayMode
                     }
                 }
 
+                champion = shown.FirstOrDefault(enemy => enemy.Definition.name == "Champion")?.Position ?? champion;
+                sawItsBar |= bar.IsShowing;
                 drawn.Add(Mathf.FloorToInt(render));
                 compared++;
             }
@@ -136,6 +159,8 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(sawItWhole && sawItComeApart, Is.True, "The guest never saw the large slime come apart.");
             Assert.That((sawTwoWalk, sawAShotGrowOne, sawTheBigOneGrow), Is.EqualTo((true, true, true)), "The guest never saw two small ones walk together, or the alien's shot grow one, or its last the big one.");
             Assert.That(growth, Is.SupersetOf(new[] { ("SlimeGrunt", true), ("SlimeRanged", false) }), "The guest never saw the elite grow into the next size.");
+            Assert.That(champion.HasValue && sawItsBar && !bar.IsShowing, Is.True, "The guest never saw the champion and its bar come and go.");
+            AssertItsEnd(champion.Value);
             AssertSteppedSubscribersAreVetted(driver);
             Assert.That(compared, Is.GreaterThan(100), "The replica drew almost nothing worth comparing.");
             Assert.That(worstPlayer, Is.LessThan(PlayerTolerance), $"A replica player was {worstPlayer:F2} from the truth.");
@@ -234,6 +259,7 @@ namespace BattleBomb.Tests.PlayMode
                     Object.FindAnyObjectByType<StageRunner>().Grow(elite);
                     EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true);
                     Beat(large);
+                    Beat(Spawn("Champion", driver.Characters.Ordered[0].Position + new Vector3(12f, 0f, 0f), 1, 2, 0));
                 }
                 else if (driver.Frame == stop - 360)
                 {

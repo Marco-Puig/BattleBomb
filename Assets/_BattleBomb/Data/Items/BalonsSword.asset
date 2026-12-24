@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c51264c73b6d08d44a2ebdff4000071a, type: 3}
+  m_Name: BalonsSword
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.ItemDefinition
+  _id: 14
+  _displayName: Balon's Sword
+  _slot: 3
+  _weaponClass: 1
+  _petClass: 0
+  _icon: {fileID: 21300000, guid: 60a0a946fc2d4b947b5bba1e8e4fa859, type: 3}
+  _weaponDamage: 14
+  _swingSpeedBonus: 0.1
+  _shotSpeed: 0
+  _defence: 0
+  _weight: 0
+  _critChance: 0
+  _critDamageBonus: 0
+  _lifeSteal: 0
+  _maxHealthBonus: 0
+  _maxManaBonus: 0
+  _manaRegen: 0
+  _knockbackBonus: 0
+  _magicDamage: 0
+  _magicRange: 0
+  _healFraction: 0
+  _restores: 0
+  _activeWeaponDamageShare: 0
+  _activeElement: {fileID: 0}
+  _activeRadius: 2.5
+  _activeCooldownSteps: 900
+  _signatureOnly: 1

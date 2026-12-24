@@ -131,7 +131,7 @@ namespace BattleBomb.Core.Items
             int target = Mathf.Min(matches - 1, (int)(pickDraw * matches));
             for (int i = 0; i < catalog.Count; i++)
             {
-                if (catalog[i].Slot != slot)
+                if (catalog[i].Slot != slot || catalog[i].SignatureOnly)
                 {
                     continue;
                 }
@@ -201,7 +201,7 @@ namespace BattleBomb.Core.Items
             int count = 0;
             for (int i = 0; i < catalog.Count; i++)
             {
-                if (catalog[i].Slot == slot)
+                if (catalog[i].Slot == slot && !catalog[i].SignatureOnly)
                 {
                     count++;
                 }

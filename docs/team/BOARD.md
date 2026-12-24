@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits; builds what needs judgement | |
-| Builder | Claude, holds Unity | Jobs 3 to 10: the rest of Chapter 1. First job 3, which DeepSeek left half done: olive Earth slimes, the champion's health bar and end | The lower heads and the standing alien; the road with the crowd ring and the escape; the ticket booth; the other approved screens; four knights; the prelude; balance and a demo |
+| Builder | Claude, holds Unity | Jobs 4 to 10, the rest of Chapter 1. Now job 4: the lower heads and the standing alien | The road with the crowd ring and the escape; the ticket booth; the other approved screens; four knights; the prelude; balance and a demo |
 | Art | OpenCode (GPT) | Job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -30,4 +30,4 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    controls settings; "sack full" on the loot card; white-hot crit numbers; Settings and Quit on the title.
 8. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; the Steamworks account when online play closes out.
-9. **Olive Earth slimes** look like Fire's to a red-green colour-blind player. The Builder is preparing fixes to pick from.
+9. **Olive Earth slimes** look like Fire's to a red-green colour-blind player. Pick 1, 2 or 3 in `docs/art/pilot/job3-earth-options.png`.

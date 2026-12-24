@@ -375,6 +375,11 @@ namespace BattleBomb.Gameplay.Characters
             return _thrown == null;
         }
 
+        /// <summary>Raised on every PC as its beaten body leaves the world, while it still stands where it fell.</summary>
+        public event System.Action Gone;
+
+        internal void RaiseGone() => Gone?.Invoke();
+
         /// <summary>
         /// True exactly once, when the dying beat has run out — the driver's cue to announce the
         /// death, roll the drop, and despawn.

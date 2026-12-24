@@ -8,6 +8,7 @@ Remove a line once it is answered.
 Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the top of Unity, while playing.
 
 **Stage 1, the village road**
+- Earth slimes are olive now. Do they stand out on the grass, and from Fire?
 - Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some
   of them, in the middle of a fight?
 - Jumping a small one's bump: too easy, too hard? Is the large one's slam fair to jump?
@@ -29,6 +30,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Can you tell his grab from his sweep in time? Is the sweep fair to jump, and worth keeping?
 - Swallowed: is ten presses the right amount? Alone, is it boring?
 - Do his 2 s of standing still read as the moment to hit him? Do you lose your knight behind him?
+- His health bar: does the pale part show what your last hits did? Does the bar ever cover something you need to see?
+- His end: he sinks into goo in 0.6 s. Too quick? Does Balon's Sword, standing in it, look like the prize?
 
 **Magic** (*Dev > Look* and *Dev > Element*)
 - Every spell at looks 1 to 5: is each clearly better than the last? With both players casting look 5, can you

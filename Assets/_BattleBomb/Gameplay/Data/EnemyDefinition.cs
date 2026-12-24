@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using UnityEngine;
 
@@ -99,6 +100,19 @@ namespace BattleBomb.Gameplay.Data
         [Header("Elemental resistances (§4 — one row per element that is not neutral)")]
         [SerializeField] private ElementMultiplierSpec[] _resistances = new ElementMultiplierSpec[0];
 
+        [Header("Boss")]
+        [Tooltip("Set, and its health is drawn along the bottom of the screen, beside this face.")]
+        [SerializeField] private Texture2D _barFace;
+
+        [Tooltip("Beaten, it sinks into a puddle that stays where it fell.")]
+        [SerializeField] private bool _leavesGoo;
+
+        [Tooltip("What it always drops, once for the party, in place of an ordinary drop (D23). Empty: nothing.")]
+        [SerializeField] private ItemDefinition _signatureDrop;
+
+        [Tooltip("The least its signature can be.")]
+        [SerializeField] private QualityRank _signatureFloor;
+
         public EnemyPose Rest => _rest;
         public IReadOnlyList<EnemyAttack> Attacks => _attacks;
         public EnemyPose Hurt => _hurt;
@@ -107,6 +121,10 @@ namespace BattleBomb.Gameplay.Data
         public float BodyRadius => Mathf.Max(0.1f, _bodyRadius);
         public EnemyDefinition SplitsInto => _splitsInto;
         public EnemyDefinition GrowsInto => _growsInto;
+        public Texture2D BarFace => _barFace;
+        public bool LeavesGoo => _leavesGoo;
+        public ItemDefinition SignatureDrop => _signatureDrop;
+        public QualityRank SignatureFloor => _signatureFloor;
 
         public EnemySpec ToRuntime() => new EnemySpec(
             new EnemyTuning(

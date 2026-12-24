@@ -24,6 +24,10 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   `_maxTargets` must cover every player. The player owns being inside (`PlayerCondition.Inside`) and steps their own
   struggle; the enemy carries them and lets them out (`EnemyActor.CarryInside`). Full, it stands still; emptied, it staggers.
 - The camera keeps the tallest body in the arena in view (`CameraFraming.RoomForHeight`).
+- **A boss** is four fields on its definition. `_barFace` gives it the bar at the bottom of the screen (`BossBar`), `_leavesGoo` the
+  puddle, `_signatureDrop` and `_signatureFloor` its item. That item is ticked `_signatureOnly`, so no other roll finds it. It
+  replaces the boss's ordinary drop, and stands in the ground.
+- **A beaten body leaves** through `EnemyActor.Gone`, raised on both PCs. Hang what it leaves behind on that.
 
 ## Stages
 
@@ -47,7 +51,6 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   sky must stop at its exit, x 70; today they run to 95.2.
 - **Stage scenes hold nothing that reacts** (`StageSceneAcceptanceTests`). People in a room are markers; `LoadedStage`
   puts out who stands there, with the chest and the shopkeeper.
-- **A guaranteed drop** needs little: `GenerationContext` already takes a `ForcedDefinitionId` and a `MinQuality`.
 
 ## Spells
 

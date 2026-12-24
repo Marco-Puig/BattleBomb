@@ -16,18 +16,23 @@ namespace BattleBomb.Core.Items
         public readonly RestorePayload Consumable;
         public readonly ActivePayload Active;
 
+        /// <summary>D23: a boss's own. Only a roll that names it can give it.</summary>
+        public readonly bool SignatureOnly;
+
         public ItemSpec(
             in ItemIdentity identity,
             in GearContribution baseStats,
             float shotSpeed = 0f,
             in RestorePayload consumable = default,
-            in ActivePayload active = default)
+            in ActivePayload active = default,
+            bool signatureOnly = false)
         {
             Identity = identity;
             BaseStats = baseStats;
             ShotSpeed = shotSpeed;
             Consumable = consumable;
             Active = active;
+            SignatureOnly = signatureOnly;
         }
 
         public int Id => Identity.DefinitionId;

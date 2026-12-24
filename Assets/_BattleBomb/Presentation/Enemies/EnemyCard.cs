@@ -3,8 +3,10 @@ using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.Presentation.Characters;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BattleBomb.Presentation.Enemies
 {
@@ -15,6 +17,7 @@ namespace BattleBomb.Presentation.Enemies
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
     /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22) or over
     /// a player it has swallowed. While it hides a knight the whole of it is see-through, so they can follow their own swing.
+    /// One that leaves goo sinks as it dies, into a puddle that stays with the stage.
     /// Reads the simulation, never writes it (rule 2).
     /// </summary>
     [DisallowMultipleComponent]
@@ -28,6 +31,8 @@ namespace BattleBomb.Presentation.Enemies
         /// <summary>How much nearer the camera each is drawn than the last, over a few: on one line, the nearer would
         /// otherwise be decided pixel by pixel.</summary>
         private const float Apart = 0.01f;
+
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private EnemyActor _enemy;
         [SerializeField] private HitFlash _back;
@@ -57,14 +62,52 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("How tall the item inside it is drawn, as a share of its canvas.")]
         [SerializeField] private float _itemSize = 0.38f;
 
+        [Tooltip("What one that leaves goo turns into: a grey drawing lying on the ground.")]
+        [SerializeField] private MeshRenderer _goo;
+
+        [Tooltip("How long it takes to sink, within its dying beat.")]
+        [SerializeField] private float _sinkSeconds = 0.6f;
+
+        [Tooltip("How tall it still is when it has sunk, as a share of its height.")]
+        [SerializeField] private float _sunkTo = 0.12f;
+
         private SimulationDriver _driver;
         private bool _dressed;
         private float _solid = 1f;
+        private float _sunk;
 
         /// <summary>The colour to lay over a body drawn in that grey for it to come out as <paramref name="color"/>.</summary>
         internal static Color OverGrey(Color color) => (color.linear / BodyGrey).gamma;
 
-        private void OnEnable() => _driver = SimulationDriver.Find(_driver);
+        private void OnEnable()
+        {
+            _driver = SimulationDriver.Find(_driver);
+            _enemy.Gone += LeaveGoo;
+        }
+
+        private void OnDisable() => _enemy.Gone -= LeaveGoo;
+
+        private void LeaveGoo()
+        {
+            if (!_enemy.Definition.LeavesGoo)
+            {
+                return;
+            }
+
+            MeshRenderer goo = Instantiate(_goo, _enemy.Position + _goo.transform.position, _goo.transform.rotation);
+            var block = new MaterialPropertyBlock();
+            Color color = OverGrey(BodyColor);
+            color.a = 1f;
+            block.SetColor(BaseColor, color);
+            goo.SetPropertyBlock(block);
+            Scene stage = Object.FindAnyObjectByType<StageRunner>().StageScene;
+            if (stage.isLoaded)
+            {
+                SceneManager.MoveGameObjectToScene(goo.gameObject, stage);
+            }
+        }
+
+        private Color BodyColor => _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element, overDrawing: true);
 
         private void LateUpdate()
         {
@@ -93,7 +136,10 @@ namespace BattleBomb.Presentation.Enemies
             transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha)
                 + Vector3.back * (Apart * (_enemy.NetId % 8));
             float squash = isHurt ? 0f : _enemy.AttackLook.Squash * _enemy.TelegraphFraction;
-            transform.localScale = new Vector3(_enemy.Facing == Facing.Left ? -tall : tall, tall * (1f - squash), tall);
+            _sunk = look.LeavesGoo && _enemy.IsDepleted ? Mathf.MoveTowards(_sunk, 1f, Time.deltaTime / _sinkSeconds) : 0f;
+            float wide = tall * (1f + 0.25f * _sunk);
+            transform.localScale = new Vector3(
+                _enemy.Facing == Facing.Left ? -wide : wide, tall * (1f - squash) * Mathf.Lerp(1f, _sunkTo, _sunk * _sunk), tall);
 
             // It hides a standing knight whose eyes, 1.3 up, the camera would see through its body: the middle 0.8 of its canvas, up to 0.7.
             bool hides = false;
@@ -105,10 +151,10 @@ namespace BattleBomb.Presentation.Enemies
                 hides |= eyes.z > 0f && Mathf.Abs(seen.x) < 0.4f && seen.y < 0.7f && !knight.Condition.IsDown && !knight.Condition.IsSwallowed;
             }
 
-            Color color = _enemy.Spec.Tuning.Element.IsNone ? _plain : _driver.ColorOf(_enemy.Spec.Tuning.Element, overDrawing: true);
+            Color color = BodyColor;
             if (!_enemy.IsDepleted && _enemy.Statuses.Count > 0)
             {
-                Color mark = _driver.ColorOf(_enemy.Statuses.Active[0].Element, overDrawing: true);
+                Color mark = _driver.ColorOf(_enemy.Statuses.Active[0].Element);
                 color = Color.Lerp(color, mark, 0.45f + 0.2f * Mathf.Sin(Time.time * 9f));
             }
 

@@ -28,7 +28,7 @@ shapes first and dress it after, and build each step for two networked players f
 | Step | What it gives | State |
 |---|---|---|
 | 1–7 | Slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit | in, not yet played by Michael |
-| 8 | The champion: the swallow and the sweep are in. Left: his health bar and end, Balon's Sword, the road with the crowd in a ring, the alien's escape, his drawn body as a stand-in | building |
+| 8 | The champion: the swallow, the sweep, his health bar and end, and Balon's Sword are in. Left: the road with the crowd in a ring, the alien's escape, his drawn body as a stand-in | building |
 | 9 | Four knights to choose from, each with their own look | next |
 | 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | |
 | 11 | Balance and a demo build: the XP curve (D24), prices, tiers, difficulty by player count | |

@@ -77,6 +77,10 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("The active's own cooldown in steps. A moment, never a rotation.")]
         [SerializeField] private int _activeCooldownSteps = 900;
 
+        [Header("Signature (D23)")]
+        [Tooltip("A boss's own: no ordinary roll, rack or elite can give it. It stands point down where it drops, drawn as its icon.")]
+        [SerializeField] private bool _signatureOnly;
+
         public int Id => _id;
 
         /// <summary>
@@ -85,6 +89,8 @@ namespace BattleBomb.Gameplay.Data
         /// The UI resolves an icon by definition id through <see cref="ItemIconLibrary"/>.
         /// </summary>
         public Sprite Icon => _icon;
+
+        public bool IsSignature => _signatureOnly;
 
         public ItemSpec ToRuntime() => new ItemSpec(
             new ItemIdentity(_id, _displayName, _slot, _weaponClass, _petClass),
@@ -108,6 +114,7 @@ namespace BattleBomb.Gameplay.Data
                 _activeWeaponDamageShare,
                 _activeElement != null ? _activeElement.Id : Core.Combat.ElementId.None,
                 _activeRadius,
-                _activeCooldownSteps));
+                _activeCooldownSteps),
+            _signatureOnly);
     }
 }

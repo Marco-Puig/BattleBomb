@@ -1,7 +1,9 @@
+using System.Linq;
 using System.Reflection;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Items;
+using BattleBomb.Core.Loot;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Simulation;
 using NUnit.Framework;
@@ -89,6 +91,29 @@ namespace BattleBomb.Tests.EditMode
             {
                 Assert.That(spec.Tuning.Element.IsNone && spec.Resistances.For(new ElementId(element)) == 1f, Is.True,
                     "What a slime rolls must mean the same on every size, so its own data may lean no way.");
+            }
+        }
+
+        [Test]
+        public void A_boss_gives_its_signature_above_what_its_stage_can_drop_and_nothing_else_gives_it()
+        {
+            const string Data = "Assets/_BattleBomb/Data";
+            var champion = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{Data}/Enemies/Champion.asset");
+            Assert.That(champion.SignatureDrop.IsSignature && champion.SignatureDrop.Icon != null, Is.True);
+
+            var catalog = AssetDatabase.FindAssets("t:ItemDefinition", new[] { $"{Data}/Items" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)).ToRuntime()).ToArray();
+            Assert.That(catalog.Count(item => item.Id == champion.SignatureDrop.Id), Is.EqualTo(1), "Two items share its id.");
+
+            QualityTable ladder = AssetDatabase.LoadAssetAtPath<QualityLadder>($"{Data}/Items/QualityLadder.asset").ToTable();
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"{Data}/Chapters/Chapter1/Chapter1Stage3.asset");
+            var context = new GenerationContext(stage.ToRuntime().LootProgress * (DropRoll.SpreadMin + 1f), 1, catalog, ladder, DropWeights.Default);
+            var rng = new DeterministicRandom(5u);
+            for (int i = 0; i < 2000; i++)
+            {
+                rng = ItemGenerator.Roll(rng, i % 2 == 0 ? context : context.WithForcedSlot(ItemSlot.Weapon), out ItemInstance item);
+                Assert.That(item.DefinitionId, Is.Not.EqualTo(champion.SignatureDrop.Id));
+                Assert.That(item.Quality, Is.LessThan(champion.SignatureFloor));
             }
         }
 

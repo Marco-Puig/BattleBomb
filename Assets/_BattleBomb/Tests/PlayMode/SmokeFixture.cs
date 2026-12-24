@@ -43,6 +43,7 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>Where each stands in the front door's list.</summary>
         protected const int ChapterOne = 0;
         protected const int Fixture = 1;
+        protected const int BalonsSword = 14;
         protected const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
         /// <summary>The tavern's people who cheer a sale: the barkeep and his two patrons.</summary>
@@ -141,6 +142,20 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>Takes all of an enemy's health, so its dying beat starts.</summary>
         protected static void Beat(EnemyActor enemy) => Hurt(enemy, 1e6f);
+
+        /// <summary>The champion's end: one puddle where it fell, on its stage, and Balon's Sword alone standing there.</summary>
+        protected static void AssertItsEnd(Vector3 fell)
+        {
+            GameObject goo = GameObject.Find("GooPuddle(Clone)");
+            Assert.That(goo, Is.Not.Null, "It left no goo.");
+            Assert.That(goo.scene, Is.EqualTo(Object.FindAnyObjectByType<StageRunner>().StageScene), "Its goo would outlast the stage.");
+            Assert.That(new Vector2(goo.transform.position.x - fell.x, goo.transform.position.z - fell.z).magnitude, Is.LessThan(0.5f), "Its goo is not where it fell.");
+            DropPickup[] swords = Object.FindObjectsByType<DropPickup>().Where(drop => drop.Item.DefinitionId == BalonsSword).ToArray();
+            Assert.That(swords.Length, Is.EqualTo(1), "The party is owed one sword.");
+            Assert.That(swords[0].GetComponentInChildren<SpriteRenderer>().sprite, Is.Not.Null, "The sword is not drawn.");
+            Assert.That(Vector3.Distance(swords[0].Position, goo.transform.position), Is.LessThan(0.5f), "The sword does not stand in the goo.");
+            Assert.That(swords[0].Item.Quality, Is.GreaterThanOrEqualTo(QualityRank.Legendary));
+        }
 
         /// <summary>As if it had neither struck nor been struck for a while.</summary>
         protected static void LeaveAlone(EnemyActor enemy) => typeof(EnemyActor).GetField("_brain", Hidden)

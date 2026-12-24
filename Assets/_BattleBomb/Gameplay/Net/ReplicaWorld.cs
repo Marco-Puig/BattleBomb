@@ -163,9 +163,15 @@ namespace BattleBomb.Gameplay.Net
 
             for (int i = 0; i < _gone.Count; i++)
             {
+                EnemyActor gone = _enemies[_gone[i]];
+                if (gone.IsDepleted)
+                {
+                    gone.RaiseGone();
+                }
+
                 if (_spawner != null)
                 {
-                    _spawner.ReplicaDespawn(_enemies[_gone[i]]);
+                    _spawner.ReplicaDespawn(gone);
                 }
 
                 _enemies.Remove(_gone[i]);

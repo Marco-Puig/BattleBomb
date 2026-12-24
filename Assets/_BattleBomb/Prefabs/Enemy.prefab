@@ -163,8 +163,13 @@ MonoBehaviour:
   _plain: {r: 0.604, g: 0.608, b: 0.549, a: 1}
   _growing: {r: 0.604, g: 0.184, b: 0.769, a: 1}
   _swell: 0.35
+  _halfSwells: 0.5
   _overItem: 0.45
+  _overKnight: 0.6
   _itemSize: 0.38
+  _goo: {fileID: 2155628308725774732, guid: 807c949b2179691488caa627412a0b06, type: 3}
+  _sinkSeconds: 0.6
+  _sunkTo: 0.12
 --- !u!1 &3415915880298838019
 GameObject:
   m_ObjectHideFlags: 0

@@ -385,8 +385,17 @@ namespace BattleBomb.Tests.PlayMode
             _guest.Leave();
             yield return Until(() => champion.Phase == EnemyPhase.Staggered, "it is full of a guest who left");
             yield return Grab(champion, _host, _host);
+            var bar = Object.FindAnyObjectByType<BattleBomb.UI.Combat.BossBar>();
+            Assert.That((bar.IsShowing, bar.Fraction), Is.EqualTo((true, champion.Health.Current / champion.Health.Max)), "Its bar is not up, or not its health.");
             Beat(champion);
+            yield return Until(() => champion.Position.y < 0.01f, "it never lay still");
+            Vector3 fell = champion.Position;
             yield return Until(() => _host.Condition.InControl && _host.IsGrounded, "it is beaten and they are still in it");
+            Assert.That(bar.PaleFraction, Is.GreaterThan(bar.Fraction), "The bar does not show what the last hit took.");
+            yield return Until(() => champion == null, "it never left");
+            yield return null;
+            AssertItsEnd(fell);
+            Assert.That(bar.IsShowing, Is.False, "Its bar outlived it.");
         }
 
         [UnityTest]

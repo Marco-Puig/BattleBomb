@@ -12,7 +12,8 @@ namespace BattleBomb.Gameplay.Loot
     /// Its presentation is the loop made legible: it pops out
     /// of the corpse with a small arc instead of appearing, and it glows *from beneath* in its
     /// quality colour — subtle at the bottom of the ladder, a real light source at the top — so
-    /// a good drop is readable across the arena without a beam announcing it.
+    /// a good drop is readable across the arena without a beam announcing it. A boss's own item (D23) neither
+    /// pops nor spins: it stands point down where the boss fell.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DropPickup : MonoBehaviour
@@ -22,6 +23,9 @@ namespace BattleBomb.Gameplay.Loot
 
         /// <summary>Resting height of the token above the ground.</summary>
         private const float RestHeight = 0.35f;
+
+        /// <summary>How much bigger than in a hand a signature item stands. Its point is under the ground, which hides it.</summary>
+        private const float SignatureScale = 2.2f;
 
         /// <summary>How high the pop arcs, and how long it takes to settle.</summary>
         private const float BounceHeight = 0.85f;
@@ -47,47 +51,69 @@ namespace BattleBomb.Gameplay.Loot
 
         public Vector3 Position => _rest;
 
-        internal static DropPickup Spawn(Vector3 corpse, in ItemInstance item, int netId = 0)
+        internal static DropPickup Spawn(Vector3 corpse, in ItemInstance item, int netId = 0, Sprite standing = null)
         {
             // The root never moves: the driver grabs from here, and the HUD projects from here.
             // Only the token child bounces and spins, so the animation is pure decoration.
             var root = new GameObject("Drop");
             root.transform.position = new Vector3(corpse.x, RestHeight, corpse.z);
 
-            GameObject token = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            token.name = "Token";
-            Destroy(token.GetComponent<Collider>());
-            token.transform.SetParent(root.transform, false);
-            token.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
-
             Color quality = QualityColors.For(item.Quality);
             float fraction = RankFraction(item.Quality);
-            MeshRenderer renderer = token.GetComponent<MeshRenderer>();
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            block.SetColor(BaseColor, quality);
-            block.SetColor(EmissionColor, quality * fraction);
-            renderer.SetPropertyBlock(block);
+            Transform token = standing != null ? null : Token(root.transform, quality, fraction);
+            float glowHeight = 0.08f;
+            float glowShare = 1f;
+            if (standing != null)
+            {
+                glowHeight = 0.9f;
+                glowShare = 0.4f;
+                var sword = new GameObject("Signature");
+                sword.transform.SetParent(root.transform, false);
+                sword.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+                sword.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
+                sword.transform.localScale = Vector3.one * SignatureScale;
+                sword.AddComponent<SpriteRenderer>().sprite = standing;
+            }
 
             // The glow sits *under* the item, so what the player reads is the ground lighting up
             // like a light source.
             var glow = new GameObject("Glow");
             glow.transform.SetParent(root.transform, false);
-            glow.transform.localPosition = new Vector3(0f, -RestHeight + 0.08f, 0f);
+            glow.transform.localPosition = new Vector3(0f, -RestHeight + glowHeight, 0f);
             var light = glow.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = quality;
             light.range = Mathf.Lerp(GlowRangeLow, GlowRangeHigh, fraction);
-            light.intensity = Mathf.Lerp(GlowIntensityLow, GlowIntensityHigh, fraction);
+            light.intensity = glowShare * Mathf.Lerp(GlowIntensityLow, GlowIntensityHigh, fraction);
             light.shadows = LightShadows.None;
 
             DropPickup pickup = root.AddComponent<DropPickup>();
             pickup._item = item;
             pickup._rest = root.transform.position;
             pickup._from = new Vector3(corpse.x, corpse.y + 0.2f, corpse.z);
-            pickup._token = token.transform;
-            token.transform.position = pickup._from;
+            pickup._token = token;
+            if (token != null)
+            {
+                token.position = pickup._from;
+            }
+
             pickup.NetId = netId;
             return pickup;
+        }
+
+        private static Transform Token(Transform root, Color quality, float fraction)
+        {
+            GameObject token = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            token.name = "Token";
+            Destroy(token.GetComponent<Collider>());
+            token.transform.SetParent(root, false);
+            token.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
+
+            MaterialPropertyBlock block = new MaterialPropertyBlock();
+            block.SetColor(BaseColor, quality);
+            block.SetColor(EmissionColor, quality * fraction);
+            token.GetComponent<MeshRenderer>().SetPropertyBlock(block);
+            return token.transform;
         }
 
         /// <summary>Where this rank sits on the ladder, 0 at the bottom and 1 at the top rung.</summary>

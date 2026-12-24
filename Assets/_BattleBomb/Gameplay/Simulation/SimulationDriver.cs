@@ -23,10 +23,10 @@ namespace BattleBomb.Gameplay.Simulation
     /// <summary>
     /// Pumps the fixed-step simulation. It is the only thing that reads <c>Time</c>: it converts real
     /// time into whole steps, samples every player's command for each step, and announces the step.
-    /// Presentation reads <see cref="Alpha"/> to interpolate between them (§4, D10).
+    /// Presentation reads <see cref="Alpha"/> to interpolate between them (D10).
     /// </summary>
     /// <remarks>
-    /// Not a singleton (§9). A scene has one, and things that need it hold a reference.
+    /// Not a singleton. A scene has one, and things that need it hold a reference.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class SimulationDriver : MonoBehaviour, IPlayerRegistryHost
@@ -516,10 +516,14 @@ namespace BattleBomb.Gameplay.Simulation
         /// guest about it once and name it in every snapshot after.</summary>
         private void SpawnPickup(Vector3 at, in ItemInstance item)
         {
-            DropPickup pickup = DropPickup.Spawn(at, item, ++_nextPickupId);
+            DropPickup pickup = DropPickup.Spawn(at, item, ++_nextPickupId, SignatureDrawing(item.DefinitionId));
             _pickups.Add(pickup);
             PickupSpawned?.Invoke(pickup);
         }
+
+        /// <summary>A signature item's drawing, or null: every other drop is a plain token.</summary>
+        private Sprite SignatureDrawing(int id) =>
+            Array.Exists(_itemCatalog, each => each != null && each.Id == id && each.IsSignature) ? _itemIcons.For(id) : null;
 
         /// <summary>
         /// Debug and tests only: puts a drop on the ground without a kill behind it. The smoke
@@ -1237,6 +1241,7 @@ namespace BattleBomb.Gameplay.Simulation
                 EnemyActor enemy = _dying[d];
                 EnemySpec spec = enemy.Spec;
                 EnemyDied?.Invoke(enemy);
+                enemy.RaiseGone();
                 if (enemy.IsPaid)
                 {
                     Destroy(enemy.gameObject);
@@ -1260,7 +1265,15 @@ namespace BattleBomb.Gameplay.Simulation
                     }
                 }
 
-                if (enemy.IsElite && !enemy.CarriedDrop.IsEmpty)
+                if (enemy.Definition.SignatureDrop != null)
+                {
+                    GenerationContext signature = new GenerationContext(
+                        Encounter.LootProgress * Encounter.LootDifficulty, Encounter.LevelStamp, _itemSpecs, _qualityTable,
+                        _dropWeights, _elements.Ids).WithSignature(enemy.Definition.SignatureDrop.Id, enemy.Definition.SignatureFloor);
+                    _lootRng = ItemGenerator.Roll(_lootRng, signature, out ItemInstance own);
+                    SpawnPickup(enemy.Position, own);
+                }
+                else if (enemy.IsElite && !enemy.CarriedDrop.IsEmpty)
                 {
                     // It drops the item seen inside it (D22), which was rolled as it spawned.
                     SpawnPickup(enemy.Position, enemy.CarriedDrop);
@@ -2065,7 +2078,7 @@ namespace BattleBomb.Gameplay.Simulation
                 }
             }
 
-            _pickups.Add(DropPickup.Spawn(position, item, netId));
+            _pickups.Add(DropPickup.Spawn(position, item, netId, SignatureDrawing(item.DefinitionId)));
         }
 
         internal void RemoveReplicaPickup(int netId)

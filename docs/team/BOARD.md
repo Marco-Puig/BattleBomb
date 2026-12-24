@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits; builds what needs judgement | |
-| Builder | Claude, holds Unity | Jobs 5 to 10, the rest of Chapter 1. Now job 5: the road with the crowd ring and the escape | The ticket booth; the other approved screens; four knights; the prelude; balance and a demo |
+| Builder | Claude, holds Unity | Jobs 6 to 10, the rest of Chapter 1. Now job 6: the ticket booth | The other approved screens; four knights; the prelude; balance and a demo |
 | Art | OpenCode (GPT) | Job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says

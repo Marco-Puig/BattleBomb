@@ -92,7 +92,7 @@ namespace BattleBomb.Editor.Dev
         {
             HoldTheSave();
             Object.FindAnyObjectByType<StageRunner>().Launch(
-                AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Trial.asset"), 0, 0);
+                AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), 2, 0);
         }
 
         private static void Arm(int look)

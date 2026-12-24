@@ -51,6 +51,9 @@ namespace BattleBomb.Gameplay.Loot
 
         public Vector3 Position => _rest;
 
+        /// <summary>A boss's own item, standing where it fell.</summary>
+        internal bool IsSignature { get; private set; }
+
         internal static DropPickup Spawn(Vector3 corpse, in ItemInstance item, int netId = 0, Sprite standing = null)
         {
             // The root never moves: the driver grabs from here, and the HUD projects from here.
@@ -98,6 +101,7 @@ namespace BattleBomb.Gameplay.Loot
             }
 
             pickup.NetId = netId;
+            pickup.IsSignature = standing != null;
             return pickup;
         }
 

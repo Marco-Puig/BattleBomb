@@ -13,6 +13,7 @@ namespace BattleBomb.Core.Chapters
         Run = 5,
         Leave = 6,
         Grow = 7,
+        Watch = 8,
     }
 
     /// <summary>One thing one performer does, so many steps into its beat.</summary>
@@ -28,7 +29,7 @@ namespace BattleBomb.Core.Chapters
         [Tooltip("Appear, Run: the name of a spot in the stage's scene. Shoot: the spot it hits, or none for the nearest small enemy.")]
         public string Spot;
 
-        [Tooltip("Face: -1 left, 1 right. Pose: which one. Shoot: 1 turns to the enemy it finds, 0 does not look, and at a spot as for Face. Run: how many steps it takes. Appear, Grow: its size, in percent.")]
+        [Tooltip("Face: -1 left, 1 right. Pose: which one. Shoot: 1 turns to the enemy it finds, 0 does not look, and at a spot as for Face. Run: how many steps it takes. Appear, Grow: its size, in percent. Watch: 1 keeps it in the picture with the players, 0 lets it go.")]
         public int Value;
 
         /// <summary>Where the spot is, or where the shot landed: found by the host as the cue fires.</summary>
@@ -41,6 +42,9 @@ namespace BattleBomb.Core.Chapters
     {
         [Tooltip("Starts this many steps into the arena.")]
         public int AfterSteps;
+
+        [Tooltip("Above 0: starts this many steps after the arena's last enemy is beaten instead. In a stage's last arena, nobody leaves until the last cue has played.")]
+        public int AfterClear;
 
         [Tooltip("Above 0: starts when a living player is this near the spot below instead.")]
         public float WithinDistance;
@@ -61,17 +65,25 @@ namespace BattleBomb.Core.Chapters
         private int _cue;
         private int _steps;
         private int _stepsInBeat;
+        private int _stepsSinceClear = -1;
 
         public BeatRun(BeatSpec[] beats) => _beats = beats;
 
         /// <summary>The beat that has yet to start, or an empty one after the last.</summary>
         public BeatSpec Next => _beat + 1 < _beats.Length ? _beats[_beat + 1] : default;
 
+        /// <summary>Every cue of every beat has played.</summary>
+        public bool IsOver => _beat == _beats.Length - 1 && (_beat < 0 || _cue == _beats[_beat].Cues.Length);
+
+        /// <summary>The arena's last enemy is beaten.</summary>
+        internal void Clear() => _stepsSinceClear = 0;
+
         /// <summary>One simulation step, with how far the nearest living player is from the next beat's spot.</summary>
         public void Step(float nearestPlayer)
         {
             _steps++;
             _stepsInBeat++;
+            _stepsSinceClear += _stepsSinceClear < 0 ? 0 : 1;
             if (_beat + 1 < _beats.Length && IsDue(Next, nearestPlayer))
             {
                 _beat++;
@@ -90,6 +102,7 @@ namespace BattleBomb.Core.Chapters
         }
 
         private bool IsDue(in BeatSpec beat, float nearestPlayer) =>
-            beat.WithinDistance > 0f ? nearestPlayer <= beat.WithinDistance : _steps >= beat.AfterSteps;
+            beat.AfterClear > 0 ? _stepsSinceClear >= beat.AfterClear
+            : beat.WithinDistance > 0f ? nearestPlayer <= beat.WithinDistance : _steps >= beat.AfterSteps;
     }
 }

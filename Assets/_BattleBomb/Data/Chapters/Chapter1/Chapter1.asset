@@ -17,3 +17,4 @@ MonoBehaviour:
   _stages:
   - {fileID: 11400000, guid: a5a034bfc6b211f4cb3294ab8d9ca4f4, type: 2}
   - {fileID: 11400000, guid: ad994837bb98b0d4ea8ddedbeeb3ab07, type: 2}
+  - {fileID: 11400000, guid: 4f8e358b65aec004bb7f9d6df76c89f5, type: 2}

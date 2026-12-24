@@ -27,6 +27,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **A boss** is four fields on its definition. `_barFace` gives it the bar at the bottom of the screen (`BossBar`), `_leavesGoo` the
   puddle, `_signatureDrop` and `_signatureFloor` its item. That item is ticked `_signatureOnly`, so no other roll finds it. It
   replaces the boss's ordinary drop, and stands in the ground.
+- **The champion's poses** are put together from his drawn parts by `ArtSource/bosses/champion/pose.py`. A new body means one
+  new picture there. Its canvas is his `_cardHeight`, and that sets how far back the camera stands.
 - **A beaten body leaves** through `EnemyActor.Gone`, raised on both PCs. Hang what it leaves behind on that.
 
 ## Stages
@@ -36,6 +38,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   finds the spot and tells the guest, `StagePerformer` acts on both PCs. A spot is an `NpcMarker` with nobody on it,
   called by its object's name. Sizes are percentages, and an Appear without one is invisible. A due beat cuts off the
   one before. A wipe starts them again.
+- **What follows a last enemy** is a beat with `AfterClear`. In a stage's last arena the players stay in until its last cue has played,
+  and the stage ends there, not at the exit. While a boss's own item lies on the ground it stays open instead. A `Watch` cue
+  keeps a performer in the picture with the players, past the arena's edge too.
 - **What the big slime takes** is a performer that appears on its spot and leaves once the slime covers it. A test
   walks over every such thing in Chapter 1, so a new one is data.
 - **Water:** a `CheckpointRoomMarker` with a `_water` height is full of it. `MovementTuning.Swimming` makes each knight's
@@ -45,10 +50,14 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   each in a lane of their own, all at once.
 - **The falling gate:** the arena has `FallSteps`, its scene the spot `Gate`, and the second performer is the gate.
   `EnemyActor.FallOnto` throws the last enemy onto it.
-- **The crowd** is `NpcLife` with `_watchesFight`: one card, a random colour on each PC, reacting to the driver's hits.
+- **The crowd** is `NpcLife` with `_watchesFight`: one card, a random colour on each PC, reacting to the driver's hits, and hopping
+  while it is moved. Round the champion it is performers: `CrowdBehind` and `CrowdBefore`, 8 wide each. The front row stands below the
+  nearest lane at every distance the camera takes. A `CrowdSneaker` turns into a big purple slime in pose 1.
+- **The alien's size** is `_drawnAt` on `StandInAlien.prefab`, one number for every scene it is in.
 - **Joining stages:** Stage 2's inside reaches back over Stage 1 at z 8.6 and loads when the last gate opens, so the
-  village's sky stands at z 8.4 and the slime, at x 68.6, hides the join. For Stage 3 the pit's road, verge, hills and
-  sky must stop at its exit, x 70; today they run to 95.2.
+  village's sky stands at z 8.4 and the slime, at x 68.6, hides the join. The pit and the road
+  share one road, verge, hills and sky (`RoomKits/pit`) in lengths of 48, each a whole number of tiles, so any two meet. Stage 3
+  begins with an empty arena: from the fight behind it the camera never sees the pit.
 - **Stage scenes hold nothing that reacts** (`StageSceneAcceptanceTests`). People in a room are markers; `LoadedStage`
   puts out who stands there, with the chest and the shopkeeper.
 

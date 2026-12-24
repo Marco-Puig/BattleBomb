@@ -31,7 +31,16 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Swallowed: is ten presses the right amount? Alone, is it boring?
 - Do his 2 s of standing still read as the moment to hit him? Do you lose your knight behind him?
 - His health bar: does the pale part show what your last hits did? Does the bar ever cover something you need to see?
+- The road (stage 3): do the crowds pour in and close a ring? Does the row along the bottom feel like standing in one, or is it in
+  the way? He is taller now, 7 with his arm up: does he tower?
+- His drawn body: can you tell the raised hand (grab) from the crossed arm (sweep)?
 - His end: he sinks into goo in 0.6 s. Too quick? Does Balon's Sword, standing in it, look like the prize?
+
+**The alien's escape** (it starts 2.5 s after he is beaten, and the chapter ends on it)
+- Do you see why it panics? Is the slip funny? Its run is still a grey stand-in.
+- The purple wall with the alien running off behind it: is this the picture to end the demo on? Long enough before the results?
+- Did you have time to take Balon's Sword? The chapter waits for it: was that clear?
+- With one of you far to the left, that knight may leave the picture for a moment. Does it bother you?
 
 **Magic** (*Dev > Look* and *Dev > Element*)
 - Every spell at looks 1 to 5: is each clearly better than the last? With both players casting look 5, can you

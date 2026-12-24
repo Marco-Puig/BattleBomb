@@ -27,15 +27,12 @@ shapes first and dress it after, and build each step for two networked players f
 
 | Step | What it gives | State |
 |---|---|---|
-| 1–7 | Slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit | in, not yet played by Michael |
-| 8 | The champion: the swallow, the sweep, his health bar and end, and Balon's Sword are in. Left: the road with the crowd in a ring, the alien's escape, his drawn body as a stand-in | building |
+| 1–8 | Slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
 | 9 | Four knights to choose from, each with their own look | next |
 | 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | |
 | 11 | Balance and a demo build: the XP curve (D24), prices, tiers, difficulty by player count | |
 
 Notes for what is left:
-- **The ring of crowd** is rows of the pit's crowd behind the lanes and one row in front, along the bottom of the
-  screen. The front row never hides a knight or a ground marker.
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.
 - **The prelude** uses the stage beats already built. It teaches the five verbs, Light on things, and the chest,
   through prompts rather than text, and it opens with a short text crawl.

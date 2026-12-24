@@ -8,7 +8,6 @@ using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
-using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
@@ -45,23 +44,6 @@ namespace BattleBomb.Tests.PlayMode
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();
         private readonly HashSet<int> _jumps = new HashSet<int>();
         private readonly Dictionary<int, (string Size, ElementId Element, int Item)> _rolled = new Dictionary<int, (string Size, ElementId Element, int Item)>();
-
-        private ChapterDefinition _chapter;
-        private object _stages;
-
-        /// <summary>Stage 3 is not in Chapter 1 yet, and a guest only builds an enemy its chapter names. In memory alone.</summary>
-        [SetUp]
-        public void LendTheChapterItsThirdStage()
-        {
-            const string Chapter = "Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1";
-            _chapter = UnityEditor.AssetDatabase.LoadAssetAtPath<ChapterDefinition>($"{Chapter}.asset");
-            FieldInfo stages = typeof(ChapterDefinition).GetField("_stages", Hidden);
-            _stages = stages.GetValue(_chapter);
-            stages.SetValue(_chapter, ((StageDefinition[])_stages).Append(UnityEditor.AssetDatabase.LoadAssetAtPath<StageDefinition>($"{Chapter}Stage3.asset")).ToArray());
-        }
-
-        [TearDown]
-        public void TakeItBack() => typeof(ChapterDefinition).GetField("_stages", Hidden).SetValue(_chapter, _stages);
 
         [UnityTest]
         public IEnumerator A_replayed_host_run_draws_what_the_host_simulated()

@@ -90,6 +90,7 @@ namespace BattleBomb.Presentation.World
         private float _breath;
         private float _polish;
         private float _wave;
+        private float _lastX;
 
         protected override void OnEnable()
         {
@@ -180,6 +181,13 @@ namespace BattleBomb.Presentation.World
             }
 
             float dt = Time.deltaTime;
+            float x = transform.position.x;
+            if (_watchesFight && Mathf.Abs(x - _lastX) > 0.5f * dt && _lift.Value <= 0f && _lift.Velocity <= 0f)
+            {
+                _lift = Spring.At(0f).Kicked(_saleBounce * Random.Range(0.5f, 1f));
+            }
+
+            _lastX = x;
             _lift = _lift.Step(0f, _stiffness, _damping, dt);
             _breath = (_breath + dt) % _breathSeconds;
             float breath = Mathf.Sin(_breath / _breathSeconds * Mathf.PI * 2f);

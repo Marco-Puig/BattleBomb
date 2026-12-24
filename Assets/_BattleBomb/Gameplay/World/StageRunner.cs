@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Net;
@@ -158,6 +159,12 @@ namespace BattleBomb.Gameplay.World
         public StageRun Run => _current?.Run;
 
         internal LoadedStage Current => _current;
+
+        /// <summary>Who is performing in the stage under the players.</summary>
+        public IReadOnlyCollection<StagePerformer> Performers => _current != null ? _current.Cast.Values : (IReadOnlyCollection<StagePerformer>)Array.Empty<StagePerformer>();
+
+        /// <summary>What this stage ends on is still being played, so nobody leaves it yet.</summary>
+        private bool IsPlayingOut => SpawnsEnabled && _current.Run.EndsOnItsBeats && !_current.Run.Beats.IsOver;
 
         internal StageBeats Beats => _beats ??= new StageBeats(this);
 
@@ -550,9 +557,17 @@ namespace BattleBomb.Gameplay.World
                     {
                         TryEnterNextArena(run);
                     }
-                    else
+                    else if (!IsPlayingOut)
                     {
+                        // Its picture has been seen. A boss's own item left on the ground holds the stage open to the exit.
+                        if (SpawnsEnabled && run.EndsOnItsBeats && !_driver.Pickups.Any(drop => drop != null && drop.IsSignature))
+                        {
+                            FinishStage();
+                            break;
+                        }
+
                         // A final arena an author gave no room: the exit is the airlock line.
+                        ApplyBounds();
                         TryLeaveStage();
                     }
 
@@ -674,7 +689,7 @@ namespace BattleBomb.Gameplay.World
                     {
                         maxX = next.MaxX;
                     }
-                    else if (_current.Exit != null)
+                    else if (_current.Exit != null && !IsPlayingOut)
                     {
                         maxX = _current.Exit.X;
                     }
@@ -719,12 +734,7 @@ namespace BattleBomb.Gameplay.World
             if (_roomBehind != null)
             {
                 // Thrown out of it, the floor flies with the last of the living, and with it the camera, which lets go of a body left behind.
-                float last = float.MaxValue;
-                foreach (CharacterActor knight in _driver.Characters.Ordered)
-                {
-                    last = knight.Condition.IsDown ? last : Mathf.Min(last, knight.Position.x);
-                }
-
+                float last = Living.Select(knight => knight.Position.x).DefaultIfEmpty(float.MaxValue).Min();
                 minX = Mathf.Min(minX, run.Spec.Arenas[run.ArenaIndex].FlightSteps > 0 ? last - FloorBehind : _roomBehind.MinX);
             }
 
@@ -733,59 +743,18 @@ namespace BattleBomb.Gameplay.World
             _driver.SetArena(new ArenaBounds(minX, maxX, arena.Bounds.GroundY));
         }
 
-        private bool AnyLivingPlayerPastX(float x)
-        {
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (!actors[i].Condition.IsDown && actors[i].Position.x >= x)
-                {
-                    return true;
-                }
-            }
+        private IEnumerable<CharacterActor> Living => _driver.Characters.Ordered.Where(knight => !knight.Condition.IsDown);
 
-            return false;
-        }
+        private bool AnyLivingPlayerPastX(float x) => Living.Any(knight => knight.Position.x >= x);
 
-        private bool AllLivingPlayersPastX(float x)
-        {
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            bool any = false;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (actors[i].Condition.IsDown)
-                {
-                    continue;
-                }
-
-                any = true;
-                if (actors[i].Position.x < x)
-                {
-                    return false;
-                }
-            }
-
-            return any;
-        }
+        private bool AllLivingPlayersPastX(float x) => Living.Any() && Living.All(knight => knight.Position.x >= x);
 
         /// <summary>
         /// Whether the couch is whole (D53): every player who is here is on their feet. Solo, it
         /// is the one player, and one player down is a wipe (D25), so this only ever decides
         /// anything with a partner on the couch.
         /// </summary>
-        private bool CouchIsWhole()
-        {
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (actors[i].Condition.IsDown)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
+        private bool CouchIsWhole() => _driver.Characters.Ordered.All(knight => !knight.Condition.IsDown);
 
         // ── The airlock ──────────────────────────────────────────────────────────────
 

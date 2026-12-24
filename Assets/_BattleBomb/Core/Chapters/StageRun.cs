@@ -61,6 +61,9 @@ namespace BattleBomb.Core.Chapters
         /// <summary>The beats of the arena the players are in, from its start to the moment they leave it; null anywhere else.</summary>
         public BeatRun Beats => Phase == StagePhase.Fighting || Phase == StagePhase.GateOpen ? _beats : null;
 
+        /// <summary>The stage does not end at its exit but on what its performers do once the last enemy is beaten.</summary>
+        public bool EndsOnItsBeats => IsFinalArena && !NextIsCheckpoint && Beats != null && Array.Exists(_spec.Arenas[_arena].Beats, beat => beat.AfterClear > 0);
+
         public bool IsFinalArena => _arena >= _spec.ArenaCount - 1;
 
         /// <summary>The open gate leads into a checkpoint room rather than the next fight.</summary>
@@ -251,6 +254,7 @@ namespace BattleBomb.Core.Chapters
             {
                 // An empty arena is a corridor: nothing to fight, the way is already open.
                 Phase = StagePhase.GateOpen;
+                _beats.Clear();
             }
         }
 
@@ -270,6 +274,7 @@ namespace BattleBomb.Core.Chapters
             if (_arena < _spec.ArenaCount && _nextWave >= _spec.Arenas[_arena].WaveCount)
             {
                 Phase = StagePhase.GateOpen;
+                _beats.Clear();
             }
         }
     }

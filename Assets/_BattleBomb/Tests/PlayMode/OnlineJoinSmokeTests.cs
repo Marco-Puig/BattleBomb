@@ -215,6 +215,56 @@ namespace BattleBomb.Tests.PlayMode
                 Is.EqualTo("1 Appear 100, 1 Pose 1"));
         }
 
+        /// <summary>Once the champion is beaten the alien comes back, slips, and runs behind a wall of swollen slimes. Neither knight ever
+        /// gets near it, the camera shows it, the guest is told all of it, and the chapter ends there: but not over Balon's Sword.</summary>
+        [UnityTest]
+        public IEnumerator The_alien_gets_away_behind_a_purple_wall_and_the_chapter_ends_on_that_but_waits_for_the_sword()
+        {
+            HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            GameSession.Find().Progress.SetResume("chapter-1", 2, -1);
+            yield return LaunchTheHost(players: 2, ChapterOne);
+            _runner.SpawnsEnabled = true;
+            CharacterActor guestBody = _driver.Characters.Ordered[1];
+            Place(_host, new Vector3(14f, 0f, 0f));
+            Place(guestBody, new Vector3(12f, 0f, 1f));
+            yield return Until(() => Object.FindAnyObjectByType<EnemyActor>() != null, "the champion never came");
+            yield return Steps(200);
+            Assert.That((_runner.Performers.Count, _runner.Performers.Count(each => each.name.StartsWith("CrowdBe"))), Is.EqualTo((12, 12)), "The crowd made no ring, or the alien came before he was beaten.");
+            Beat(Object.FindAnyObjectByType<EnemyActor>());
+
+            float nearest = float.PositiveInfinity;
+            string poses = string.Empty;
+            bool isSeen = true;
+            void Look(int frame)
+            {
+                StagePerformer alien = _runner.Performers.FirstOrDefault(each => each.name.StartsWith("StandInAlien"));
+                if (alien != null && _runner.Performers.Any(each => each.IsWatched))
+                {
+                    nearest = Mathf.Min(nearest, alien.Position.x - _host.Position.x);
+                    poses += poses.EndsWith($"{alien.Pose}") ? "" : $"{alien.Pose}";
+                    isSeen &= alien.Position.x > 60f || alien.Pose == 0 || Mathf.Abs(Camera.main.WorldToViewportPoint(alien.Position).x - 0.5f) < 0.5f;
+                }
+            }
+
+            _driver.Stepped += Look;
+            yield return PushRight(() => _runner.Run.Beats.IsOver, "the end of the escape");
+            _driver.Stepped -= Look;
+            Assert.That((poses, isSeen), Is.EqualTo(("0243", true)), "It did not stand, start, slip and run where the camera shows it.");
+            Assert.That(nearest, Is.GreaterThan(8f), "A knight came near it.");
+            Assert.That(_runner.Performers.Count(each => each.name.StartsWith("CrowdSneaker") && each.Pose == 1 && each.Size > 1.2f), Is.EqualTo(6), "The wall has a gap.");
+
+            yield return Steps(30);
+            Assert.That(EventsIn(_guest.Received).Count(each => each.Kind == ReplicatedEventKind.BeatCue), Is.EqualTo(_runner.Run.Spec.Arenas[1].Beats.Sum(beat => beat.Cues.Length)));
+            Assert.That((_runner.Phase, _driver.Pickups.Count), Is.EqualTo(((StagePhase?)StagePhase.GateOpen, 1)), "The chapter ended with the sword still on the ground.");
+            Place(guestBody, _driver.Pickups[0].Position);
+            Place(_host, _driver.Pickups[0].Position);
+            yield return Tap(_hostInput, Vector2.zero, CommandButtons.Light);
+            yield return Until(() => _runner.Phase == StagePhase.Complete, "the chapter never ended");
+            yield return null;
+            Assert.That(Read(_guest.Received, NetMessageKind.Moment, SessionCodec.ReadMoment), Has.Member(MomentKind.ChapterCompleted));
+        }
+
         [UnityTest]
         public IEnumerator A_guest_still_in_their_lobby_never_holds_the_airlock_shut()
         {

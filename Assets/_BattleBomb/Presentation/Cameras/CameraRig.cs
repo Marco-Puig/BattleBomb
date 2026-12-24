@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Cameras;
+using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
@@ -16,6 +17,9 @@ namespace BattleBomb.Presentation.Cameras
     [DisallowMultipleComponent]
     public sealed class CameraRig : MonoBehaviour, IStageView
     {
+        /// <summary>How far from one it watches it still shows a player: what fits at its greatest distance.</summary>
+        private const float WatchedReach = 33f;
+
         [Tooltip("Driver whose characters are framed. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
@@ -34,6 +38,7 @@ namespace BattleBomb.Presentation.Cameras
         [SerializeField] private float _focusHeight = 1.4f;
         [SerializeField] private float _edgeInset = 4f;
 
+        private StageRunner _runner;
         private readonly Plane[] _frustum = new Plane[6];
 
         [Header("Screen framing (UI Pass 01)")]
@@ -110,11 +115,27 @@ namespace BattleBomb.Presentation.Cameras
                 tallest = targets[i] is EnemyActor enemy ? Mathf.Max(tallest, enemy.Definition.CardHeight) : tallest;
             }
 
+            _runner = _runner != null ? _runner : FindAnyObjectByType<StageRunner>();
+            ArenaBounds bounds = _driver.Bounds;
+            foreach (StagePerformer performer in _runner != null ? _runner.Performers : System.Array.Empty<StagePerformer>())
+            {
+                if (performer.IsWatched)
+                {
+                    _targets.Add(performer.Position);
+                    bounds = new ArenaBounds(bounds.MinX, Mathf.Max(bounds.MaxX, performer.Position.x + _edgeInset), bounds.GroundY);
+                    for (int i = 0; i < actors.Count; i++)
+                    {
+                        // One too far behind to fit in the same picture is left out of it, and not the one it is about.
+                        _targets[i] = new Vector3(Mathf.Max(_targets[i].x, performer.Position.x - WatchedReach), _targets[i].y, _targets[i].z);
+                    }
+                }
+            }
+
             CameraTuning tuning = Tuning;
             FramingOneScreen = TryFrameOnScreen(actors, tuning, out CameraFrame framed);
             CameraFrame frame = FramingOneScreen
                 ? framed
-                : CameraFraming.Compute(_targets, tuning, _driver.Bounds, tallest);
+                : CameraFraming.Compute(_targets, tuning, bounds, tallest);
             Vector3 target = frame.PositionFor(tuning);
 
             Transform rig = _camera.transform;

@@ -32,9 +32,9 @@ MonoBehaviour:
       _stunSteps: 0
       _reachUp: 2.5
     _windup:
-      _back: {fileID: 2800000, guid: 9edd824b6480bb6489f2cbe7f36d14c5, type: 3}
-      _front: {fileID: 2800000, guid: 47e6af8241c9e194486903edd8dd101f, type: 3}
-      _face: {fileID: 2800000, guid: a21b2b2716f64eb40a5cdd3264c49173, type: 3}
+      _back: {fileID: 2800000, guid: 47491e8ba51885849b77aac1aa5c1e87, type: 3}
+      _front: {fileID: 2800000, guid: d8c1a4efb1484264e94d54a8c5a483f7, type: 3}
+      _face: {fileID: 2800000, guid: d468f9f8a278aa240903322a421b33f6, type: 3}
     _squash: 0
   - _blow:
       _startupSteps: 45
@@ -53,10 +53,10 @@ MonoBehaviour:
       _stunSteps: 0
       _reachUp: 0.8
     _windup:
-      _back: {fileID: 2800000, guid: a0c75f2487cb00443ac19f7353876da8, type: 3}
-      _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}
-      _face: {fileID: 2800000, guid: a21b2b2716f64eb40a5cdd3264c49173, type: 3}
-    _squash: 0.45
+      _back: {fileID: 2800000, guid: 7328cc3230b79d54e8c771ddb8517fc7, type: 3}
+      _front: {fileID: 2800000, guid: c1981cbafb95ef046859f3b13b294fdc, type: 3}
+      _face: {fileID: 2800000, guid: e4dc985258ef6ee47a268d8a3a7d0c59, type: 3}
+    _squash: 0.2
   _swallow:
     StepsIn: 30
     PressesOut: 10
@@ -84,14 +84,14 @@ MonoBehaviour:
   _rank: 4
   _xpReward: 200
   _rest:
-    _back: {fileID: 2800000, guid: a0c75f2487cb00443ac19f7353876da8, type: 3}
-    _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}
-    _face: {fileID: 2800000, guid: 545eaa6945df43b4f87f1a52715120b5, type: 3}
+    _back: {fileID: 2800000, guid: 8e91427e2f3ee0e4d91159b3879e9ef0, type: 3}
+    _front: {fileID: 2800000, guid: 9ff18a85ae37e3a4b9d923756fc57ed0, type: 3}
+    _face: {fileID: 2800000, guid: 6c7cce44ce3fff74893f39d2ac162828, type: 3}
   _hurt:
-    _back: {fileID: 2800000, guid: a0c75f2487cb00443ac19f7353876da8, type: 3}
-    _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}
-    _face: {fileID: 2800000, guid: ea381ed5637ef0a4eba022ca00117b1d, type: 3}
-  _cardHeight: 6
+    _back: {fileID: 2800000, guid: 53d59d232fe12f74fbe73c8af8d005cf, type: 3}
+    _front: {fileID: 2800000, guid: 67499963e6192e844a71ea977aa04810, type: 3}
+    _face: {fileID: 2800000, guid: 35927cfc74b92f143be4140df8bbfddf, type: 3}
+  _cardHeight: 7
   _splitsInto: {fileID: 0}
   _growsInto: {fileID: 0}
   _resistances: []

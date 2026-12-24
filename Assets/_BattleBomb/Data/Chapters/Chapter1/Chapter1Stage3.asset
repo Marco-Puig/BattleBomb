@@ -18,17 +18,541 @@ MonoBehaviour:
   _enemies:
   - {fileID: 11400000, guid: 2f13d35d97b599d41bbb12c0e201377e, type: 2}
   _arenas:
-  - Waves:
-    - EnemyIndex: 0
-      Count: 1
-      DelaySteps: 60
-      WaitsForPreviousWave: 0
-      RollsElement: 0
+  - Waves: []
     Ending: 0
     Beats: []
     FlightSteps: 0
     FallSteps: 0
-  _performers: []
+  - Waves:
+    - EnemyIndex: 0
+      Count: 1
+      DelaySteps: 90
+      WaitsForPreviousWave: 0
+      RollsElement: 0
+    Ending: 0
+    Beats:
+    - AfterSteps: 1
+      AfterClear: 0
+      WithinDistance: 0
+      FromSpot: 
+      Cues:
+      - Kind: 1
+        AtStep: 0
+        Who: 1
+        Spot: Behind 0 from
+        Value: 100
+      - Kind: 5
+        AtStep: 0
+        Who: 1
+        Spot: Behind 0
+        Value: 110
+      - Kind: 1
+        AtStep: 0
+        Who: 2
+        Spot: Behind 1 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 3
+        Spot: Behind 2 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 4
+        Spot: Behind 3 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 5
+        Spot: Behind 4 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 6
+        Spot: Behind 5 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 7
+        Spot: Behind 6 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 8
+        Spot: Before 0 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 9
+        Spot: Before 1 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 10
+        Spot: Before 2 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 11
+        Spot: Before 3 from
+        Value: 100
+      - Kind: 1
+        AtStep: 0
+        Who: 12
+        Spot: Before 4 from
+        Value: 100
+      - Kind: 5
+        AtStep: 3
+        Who: 6
+        Spot: Behind 5
+        Value: 110
+      - Kind: 5
+        AtStep: 6
+        Who: 11
+        Spot: Before 3
+        Value: 110
+      - Kind: 5
+        AtStep: 8
+        Who: 4
+        Spot: Behind 3
+        Value: 110
+      - Kind: 5
+        AtStep: 11
+        Who: 9
+        Spot: Before 1
+        Value: 110
+      - Kind: 5
+        AtStep: 13
+        Who: 2
+        Spot: Behind 1
+        Value: 110
+      - Kind: 5
+        AtStep: 16
+        Who: 7
+        Spot: Behind 6
+        Value: 110
+      - Kind: 5
+        AtStep: 19
+        Who: 12
+        Spot: Before 4
+        Value: 110
+      - Kind: 5
+        AtStep: 21
+        Who: 5
+        Spot: Behind 4
+        Value: 110
+      - Kind: 5
+        AtStep: 24
+        Who: 10
+        Spot: Before 2
+        Value: 110
+      - Kind: 5
+        AtStep: 26
+        Who: 3
+        Spot: Behind 2
+        Value: 110
+      - Kind: 5
+        AtStep: 29
+        Who: 8
+        Spot: Before 0
+        Value: 110
+    - AfterSteps: 0
+      AfterClear: 150
+      WithinDistance: 0
+      FromSpot: 
+      Cues:
+      - Kind: 5
+        AtStep: 0
+        Who: 1
+        Spot: Behind 0 from
+        Value: 200
+      - Kind: 5
+        AtStep: 0
+        Who: 8
+        Spot: Before 0 from
+        Value: 80
+      - Kind: 5
+        AtStep: 0
+        Who: 9
+        Spot: Before 1 from
+        Value: 80
+      - Kind: 5
+        AtStep: 0
+        Who: 10
+        Spot: Before 2 from
+        Value: 80
+      - Kind: 5
+        AtStep: 0
+        Who: 11
+        Spot: Before 3 from
+        Value: 80
+      - Kind: 5
+        AtStep: 0
+        Who: 12
+        Spot: Before 4 from
+        Value: 80
+      - Kind: 1
+        AtStep: 0
+        Who: 13
+        Spot: Wall 0 from
+        Value: 30
+      - Kind: 1
+        AtStep: 0
+        Who: 14
+        Spot: Wall 1 from
+        Value: 30
+      - Kind: 1
+        AtStep: 0
+        Who: 15
+        Spot: Wall 2 from
+        Value: 30
+      - Kind: 1
+        AtStep: 0
+        Who: 16
+        Spot: Wall 3 from
+        Value: 30
+      - Kind: 1
+        AtStep: 0
+        Who: 17
+        Spot: Wall 4 from
+        Value: 30
+      - Kind: 1
+        AtStep: 0
+        Who: 18
+        Spot: Wall 5 from
+        Value: 30
+      - Kind: 5
+        AtStep: 3
+        Who: 6
+        Spot: Behind 5 from
+        Value: 200
+      - Kind: 5
+        AtStep: 8
+        Who: 4
+        Spot: Behind 3 from
+        Value: 200
+      - Kind: 5
+        AtStep: 10
+        Who: 13
+        Spot: Wall 0
+        Value: 200
+      - Kind: 5
+        AtStep: 13
+        Who: 2
+        Spot: Behind 1 from
+        Value: 200
+      - Kind: 5
+        AtStep: 16
+        Who: 7
+        Spot: Behind 6 from
+        Value: 200
+      - Kind: 5
+        AtStep: 19
+        Who: 14
+        Spot: Wall 1
+        Value: 200
+      - Kind: 5
+        AtStep: 21
+        Who: 5
+        Spot: Behind 4 from
+        Value: 200
+      - Kind: 5
+        AtStep: 26
+        Who: 3
+        Spot: Behind 2 from
+        Value: 200
+      - Kind: 5
+        AtStep: 28
+        Who: 15
+        Spot: Wall 2
+        Value: 200
+      - Kind: 5
+        AtStep: 37
+        Who: 16
+        Spot: Wall 3
+        Value: 200
+      - Kind: 5
+        AtStep: 46
+        Who: 17
+        Spot: Wall 4
+        Value: 200
+      - Kind: 5
+        AtStep: 55
+        Who: 18
+        Spot: Wall 5
+        Value: 200
+      - Kind: 6
+        AtStep: 81
+        Who: 8
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 81
+        Who: 9
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 81
+        Who: 10
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 81
+        Who: 11
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 81
+        Who: 12
+        Spot: 
+        Value: 0
+      - Kind: 1
+        AtStep: 85
+        Who: 0
+        Spot: Alien from
+        Value: 100
+      - Kind: 8
+        AtStep: 85
+        Who: 0
+        Spot: 
+        Value: 1
+      - Kind: 5
+        AtStep: 85
+        Who: 0
+        Spot: Lookout
+        Value: 90
+      - Kind: 6
+        AtStep: 201
+        Who: 1
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 204
+        Who: 6
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 209
+        Who: 4
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 214
+        Who: 2
+        Spot: 
+        Value: 0
+      - Kind: 3
+        AtStep: 215
+        Who: 0
+        Spot: 
+        Value: 2
+      - Kind: 6
+        AtStep: 217
+        Who: 7
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 222
+        Who: 5
+        Spot: 
+        Value: 0
+      - Kind: 6
+        AtStep: 227
+        Who: 3
+        Spot: 
+        Value: 0
+      - Kind: 5
+        AtStep: 235
+        Who: 0
+        Spot: Slip
+        Value: 14
+      - Kind: 2
+        AtStep: 235
+        Who: 0
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 246
+        Who: 0
+        Spot: 
+        Value: 4
+      - Kind: 4
+        AtStep: 248
+        Who: 0
+        Spot: Stray
+        Value: 0
+      - Kind: 4
+        AtStep: 258
+        Who: 0
+        Spot: Wall 1
+        Value: 0
+      - Kind: 2
+        AtStep: 262
+        Who: 14
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 262
+        Who: 14
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 262
+        Who: 14
+        Spot: 
+        Value: 145
+      - Kind: 4
+        AtStep: 268
+        Who: 0
+        Spot: Wall 3
+        Value: 0
+      - Kind: 2
+        AtStep: 272
+        Who: 16
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 272
+        Who: 16
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 272
+        Who: 16
+        Spot: 
+        Value: 185
+      - Kind: 4
+        AtStep: 278
+        Who: 0
+        Spot: Wall 5
+        Value: 0
+      - Kind: 2
+        AtStep: 282
+        Who: 18
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 282
+        Who: 18
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 282
+        Who: 18
+        Spot: 
+        Value: 225
+      - Kind: 3
+        AtStep: 306
+        Who: 0
+        Spot: 
+        Value: 3
+      - Kind: 5
+        AtStep: 310
+        Who: 0
+        Spot: Alien gone
+        Value: 480
+      - Kind: 8
+        AtStep: 310
+        Who: 15
+        Spot: 
+        Value: 1
+      - Kind: 4
+        AtStep: 322
+        Who: 0
+        Spot: Wall 0
+        Value: 0
+      - Kind: 2
+        AtStep: 326
+        Who: 13
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 326
+        Who: 13
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 326
+        Who: 13
+        Spot: 
+        Value: 125
+      - Kind: 4
+        AtStep: 340
+        Who: 0
+        Spot: Wall 2
+        Value: 0
+      - Kind: 2
+        AtStep: 344
+        Who: 15
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 344
+        Who: 15
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 344
+        Who: 15
+        Spot: 
+        Value: 165
+      - Kind: 4
+        AtStep: 358
+        Who: 0
+        Spot: Wall 4
+        Value: 0
+      - Kind: 2
+        AtStep: 362
+        Who: 17
+        Spot: 
+        Value: -1
+      - Kind: 3
+        AtStep: 362
+        Who: 17
+        Spot: 
+        Value: 1
+      - Kind: 7
+        AtStep: 362
+        Who: 17
+        Spot: 
+        Value: 205
+      - Kind: 4
+        AtStep: 400
+        Who: 0
+        Spot: Wall 5
+        Value: 0
+      - Kind: 4
+        AtStep: 440
+        Who: 0
+        Spot: Wall 1
+        Value: 0
+      - Kind: 8
+        AtStep: 500
+        Who: 0
+        Spot: 
+        Value: 0
+    FlightSteps: 0
+    FallSteps: 0
+  _performers:
+  - {fileID: 154989745988706802, guid: 414a317784046cb40b516d0b0d21887d, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
+  - {fileID: 8713228974045429042, guid: dcdec463dcc23c349aa6a209f18d38a7, type: 3}
+  - {fileID: 8713228974045429042, guid: dcdec463dcc23c349aa6a209f18d38a7, type: 3}
+  - {fileID: 8713228974045429042, guid: dcdec463dcc23c349aa6a209f18d38a7, type: 3}
+  - {fileID: 8713228974045429042, guid: dcdec463dcc23c349aa6a209f18d38a7, type: 3}
+  - {fileID: 8713228974045429042, guid: dcdec463dcc23c349aa6a209f18d38a7, type: 3}
+  - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
+  - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
+  - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
+  - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
+  - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
+  - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
   _levelStamp: 1
   _lootProgress: 2
   _climate: []

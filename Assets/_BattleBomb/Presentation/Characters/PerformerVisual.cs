@@ -12,6 +12,9 @@ namespace BattleBomb.Presentation.Characters
     {
         [SerializeField] private StagePerformer _performer;
 
+        [Tooltip("How big it is drawn where a cue says 100%.")]
+        [SerializeField] private float _drawnAt = 1f;
+
         [Tooltip("What shows in each pose and in no other. None: it has but one.")]
         [SerializeField] private GameObject[] _poses = new GameObject[0];
 
@@ -39,7 +42,7 @@ namespace BattleBomb.Presentation.Characters
 
         private void LateUpdate()
         {
-            float size = _performer.Size;
+            float size = _performer.Size * _drawnAt;
             transform.position = Vector3.Lerp(_performer.PreviousPosition, _performer.Position, _driver.Alpha);
             transform.localScale = new Vector3(_performer.Facing == Facing.Right ? size : -size, size, size);
             for (int i = 0; i < _poses.Length; i++)
@@ -53,7 +56,7 @@ namespace BattleBomb.Presentation.Characters
             }
 
             _shot.enabled = _shotLeft > 0f;
-            _shot.SetPosition(0, _shot.transform.position);
+            _shot.SetPosition(0, _poses[_performer.Pose].transform.TransformPoint(_shot.transform.localPosition));
             _shotLeft -= Time.deltaTime;
         }
     }

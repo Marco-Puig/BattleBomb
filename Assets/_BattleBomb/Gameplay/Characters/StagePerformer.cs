@@ -30,6 +30,9 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>How big it stands, 1 being as drawn.</summary>
         public float Size { get; private set; } = 1f;
 
+        /// <summary>The camera keeps it in the picture with the players.</summary>
+        public bool IsWatched { get; private set; }
+
         /// <summary>Raised as it shoots, with where the shot lands.</summary>
         public event Action<Vector3> Shot;
 
@@ -53,6 +56,9 @@ namespace BattleBomb.Gameplay.Characters
                     break;
                 case BeatCueKind.Face:
                     Face(cue.Value);
+                    break;
+                case BeatCueKind.Watch:
+                    IsWatched = cue.Value > 0;
                     break;
                 case BeatCueKind.Shoot:
                     Face(cue.Value);

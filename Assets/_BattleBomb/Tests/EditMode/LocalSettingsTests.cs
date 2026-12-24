@@ -1,4 +1,5 @@
 using System.Linq;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
 using NUnit.Framework;
@@ -30,6 +31,8 @@ namespace BattleBomb.Tests.EditMode
         {
             var settings = new LocalSettings();
             settings.StepVolume(-3);
+            settings.StepVolume(SoundBus.Music, -4);
+            settings.StepVolume(SoundBus.Menus, 1);
             settings.StepDamageNumbers(-2);
             settings.KeepDisplay(new DisplayChoice(true, 1280, 720));
             settings.SwitchVSync();
@@ -38,6 +41,7 @@ namespace BattleBomb.Tests.EditMode
             settings.Buttons.Choose(InputFamily.Keyboard, PromptKey.Magic, "leftShift");
             LocalSettings read = LocalSettings.FromJson(settings.ToJson());
             Assert.That((read.Volume, LocalSettings.DamageNumberSizes[read.DamageNumbers]), Is.EqualTo((50, "Off")));
+            Assert.That((read.VolumeOf(SoundBus.Music), read.VolumeOf(SoundBus.Effects), read.VolumeOf(SoundBus.Menus)), Is.EqualTo((60, 100, 100)));
             Assert.That((read.Display, read.IsVSync, read.FrameCap, read.ShakeShare), Is.EqualTo((new DisplayChoice(true, 1280, 720), false, 240, 0.5f)));
             Assert.That(read.Buttons.Of(InputFamily.Keyboard, PromptKey.Magic), Is.EqualTo("leftShift"));
             foreach (string broken in new[] { "[\"j\",\"j\",\"l\",\"i\",\"space\"]", "[\"j\"]", "[\"j\",\"k\",\"escape\",\"i\",\"space\"]", "[\"j\",\"k\",\"no such key\",\"i\",\"space\"]" })

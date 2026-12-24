@@ -112,6 +112,19 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `HudPrompt` is a button with a word beside it: `Over` puts a thing above a place in the world, `Part` moves two that overlap aside.
 - `ItemComparison` is better-or-worse against what is worn, for the card and the chest alike.
 
+## Sound
+
+- **A sound is a slot, never a file.** `SoundId` names what happens; `Audio/Resources/SoundLibrary.asset` gives each one a clip or an Audio
+  Random Container, a bus, a volume and how many may play at once. To change a sound, change its slot. An empty slot is silent. Give
+  `SwingLight`, `DropPop` and `BowShot` a plain clip: the game sets their pitch, and Unity ignores that on a container.
+- `FightSounds` (Presentation) compares each step with the one before and asks; menus ask through `MenuSounds`. A guest steps the same way,
+  so it hears the same without a message of its own. What a guest cannot see for itself (a checkpoint, a cleared stage) comes with the host's moment.
+- `SoundBoard` (Gameplay, made on first use, kept between scenes, holds the only `AudioListener`) plays the loudest of a step first, and
+  gives a full slot's place only to a louder one. Far from the middle of the picture is quieter.
+- **Which sound:** an enemy's telegraph, blow, hurt and death are on its asset, a spell's on its element, a place's music on its stage, or
+  on one arena of it. Music follows the first knight on this PC and crossfades.
+- `Audio/Mixer.mixer` has the buses Music, Effects and Menus, each exposed as a volume of the same name; Master sits at -6 dB so a crowd does not crackle.
+
 ## Menus
 
 - They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`, after the pages in

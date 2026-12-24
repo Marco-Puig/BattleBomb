@@ -771,19 +771,13 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         public Color ColorOf(ElementId element, bool overDrawing = false)
         {
-            if (_elementCatalog != null)
-            {
-                for (int i = 0; i < _elementCatalog.Length; i++)
-                {
-                    if (_elementCatalog[i] != null && _elementCatalog[i].Id == element)
-                    {
-                        return overDrawing ? _elementCatalog[i].DrawingColor : _elementCatalog[i].Color;
-                    }
-                }
-            }
-
-            return Color.white;
+            ElementDefinition found = DefinitionOf(element);
+            return found == null ? Color.white : overDrawing ? found.DrawingColor : found.Color;
         }
+
+        /// <summary>What was authored of an element, or null.</summary>
+        public ElementDefinition DefinitionOf(ElementId element) =>
+            _elementCatalog != null ? Array.Find(_elementCatalog, one => one != null && one.Id == element) : null;
 
         public PlayerRegistry Players => _players;
 

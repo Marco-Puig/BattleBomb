@@ -20,6 +20,10 @@ namespace BattleBomb.UI.Chest
         VSync = 12,
         FrameCap = 13,
         ScreenShake = 14,
+        Sound = 15,
+        MusicVolume = 16,
+        EffectsVolume = 17,
+        MenusVolume = 18,
     }
 
     /// <summary>
@@ -31,7 +35,13 @@ namespace BattleBomb.UI.Chest
     {
         public static readonly IReadOnlyList<SettingsRow> Title = new[]
         {
-            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+            SettingsRow.DamageNumbers, SettingsRow.Sound, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+        };
+
+        /// <summary>The sound page: everything's volume, then each kind's.</summary>
+        public static readonly IReadOnlyList<SettingsRow> SoundPage = new[]
+        {
+            SettingsRow.Volume, SettingsRow.MusicVolume, SettingsRow.EffectsVolume, SettingsRow.MenusVolume,
         };
 
         /// <summary>The display page. A phone has one screen, and its own ways with it.</summary>
@@ -42,13 +52,13 @@ namespace BattleBomb.UI.Chest
         private static readonly SettingsRow[] Release =
         {
             SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
-            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+            SettingsRow.DamageNumbers, SettingsRow.Sound, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
         };
 
         private static readonly SettingsRow[] Development =
         {
             SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
-            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+            SettingsRow.DamageNumbers, SettingsRow.Sound, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
             SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
         };
 

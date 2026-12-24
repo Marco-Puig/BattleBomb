@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Spatial;
@@ -221,6 +222,9 @@ namespace BattleBomb.Gameplay.World
 
         /// <summary>Raised when the chapter's last stage is left behind.</summary>
         public event Action ChapterCompleted;
+
+        /// <summary>Raised at each of those three on both PCs, for a display to show. Nothing is decided by it.</summary>
+        public event Action<MomentKind> Reached;
 
         /// <summary>
         /// Raised when this runner asks for a stage scene — a launch (<c>isLaunch</c>, with its resume
@@ -596,6 +600,7 @@ namespace BattleBomb.Gameplay.World
 
                             ApplyBounds();
                             CheckpointReached?.Invoke(_current.StageIndex, run.CheckpointArena);
+                            RaiseReached(MomentKind.CheckpointReached);
                         }
                     }
                     else if (!run.IsFinalArena)
@@ -832,6 +837,7 @@ namespace BattleBomb.Gameplay.World
             int finished = _current.StageIndex;
             _current.Run.EnterNextArena();
             StageCompleted?.Invoke(finished);
+            RaiseReached(MomentKind.StageCompleted);
 
             if (_next == null)
             {
@@ -847,6 +853,7 @@ namespace BattleBomb.Gameplay.World
                 // The geometry stays under their feet: there is nowhere else to stand, and the
                 // next launch unloads it. What ends here is the chapter, not the scene.
                 ChapterCompleted?.Invoke();
+                RaiseReached(MomentKind.ChapterCompleted);
                 return;
             }
 
@@ -975,6 +982,25 @@ namespace BattleBomb.Gameplay.World
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
             LeaveBehind(previous);
             return true;
+        }
+
+        internal void RaiseReached(MomentKind moment) => Reached?.Invoke(moment);
+
+        /// <summary>The music where <paramref name="x"/> is on this stage, or none while there is no stage.</summary>
+        public SoundId MusicAt(float x)
+        {
+            if (_current == null || !_current.IsReady)
+            {
+                return SoundId.None;
+            }
+
+            int arena = 0;
+            for (int i = 1; _current.Arena(i) != null && x >= _current.Arena(i).MinX; i++)
+            {
+                arena = i;
+            }
+
+            return _current.Definition.MusicOf(arena);
         }
 
         /// <summary>The host's chapter ended: the guest's results — and its own save's credit for

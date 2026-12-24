@@ -5,6 +5,7 @@ using System.Reflection;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -39,11 +40,12 @@ namespace BattleBomb.Tests.PlayMode
         /// decides which it is.</summary>
         private static readonly string[] VettedGuestSubscribers =
         {
-            "StageRunner", "ChestScreenHost", "PauseMenu", "ResultsScreen", "CastTell", "WorldInteractable", "LessonHud",
+            "StageRunner", "ChestScreenHost", "PauseMenu", "ResultsScreen", "CastTell", "FightSounds", "WorldInteractable", "LessonHud",
         };
 
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();
         private readonly HashSet<int> _jumps = new HashSet<int>();
+        private readonly List<SoundId> _heard = new List<SoundId>();
         private readonly Dictionary<int, (string Size, ElementId Element, int Item)> _rolled = new Dictionary<int, (string Size, ElementId Element, int Item)>();
 
         [UnityTest]
@@ -65,6 +67,9 @@ namespace BattleBomb.Tests.PlayMode
 
             AssertSteppedSubscribersAreVetted(driver);
 
+            var heard = new List<SoundId>();
+            System.Action<SoundId> hear = heard.Add;
+            SoundBoard.Asked += hear;
             int compared = 0;
             int enemiesCompared = 0;
             bool sawAnElement = false;
@@ -133,6 +138,14 @@ namespace BattleBomb.Tests.PlayMode
                 compared++;
             }
 
+            SoundBoard.Asked -= hear;
+            foreach (SoundId sound in _heard.Concat(heard).Distinct())
+            {
+                int host = _heard.Count(one => one == sound);
+                Assert.That(heard.Count(one => one == sound), Is.EqualTo(host).Within(1 + host / 10), $"The host asked for {sound} {host} times.");
+            }
+
+            Assert.That(_heard, Is.SupersetOf(new[] { SoundId.SlimeTell, SoundId.SlimeBlow, SoundId.Hurt, SoundId.DropPop, SoundId.AlienShot }), "The host's fight was too quiet to prove anything.");
             Assert.That(playback.DrawnBy(guest), Is.True,
                 "The replica never drew the end of the recording: a picture stuck on one step compares only with itself.");
             Assert.That(drawn.Count, Is.GreaterThan(RecordSteps / 4), "The replica drew too few of the host's steps to prove it follows them.");
@@ -235,6 +248,8 @@ namespace BattleBomb.Tests.PlayMode
                 _truth[frame] = now;
             };
             guest.Move = new Vector2(0.4f, 0.2f);
+            System.Action<SoundId> hear = _heard.Add;
+            SoundBoard.Asked += hear;
 
             int stop = 0;
             EnemyActor[] pair = null;
@@ -264,6 +279,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(Cast().Length == 0 && pair?.All(slime => slime == null) == true, Is.True, "The alien never left, or a wipe brought it back, or the two never joined, so the guest has nothing to show of it.");
+            SoundBoard.Asked -= hear;
             done(new List<(int Frame, byte[] Payload)>(guest.Recorded));
             Object.Destroy(guest.gameObject);
             Object.Destroy(GameSession.Find().gameObject);

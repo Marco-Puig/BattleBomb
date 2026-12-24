@@ -20,6 +20,7 @@ MonoBehaviour:
   _arenas:
   - Waves: []
     Ending: 0
+    Music: 0
     Beats: []
     FlightSteps: 0
     FallSteps: 0
@@ -32,6 +33,7 @@ MonoBehaviour:
       Elites: 0
       ExtraForTwo: 0
     Ending: 0
+    Music: 0
     Beats:
     - AfterSteps: 1
       AfterClear: 0
@@ -540,6 +542,7 @@ MonoBehaviour:
         Value: 0
     FlightSteps: 0
     FallSteps: 0
+  _music: 205
   _performers:
   - {fileID: 154989745988706802, guid: 414a317784046cb40b516d0b0d21887d, type: 3}
   - {fileID: 8603312034834834589, guid: b41bf2736b56a784aa4048c9cab66ace, type: 3}
@@ -563,3 +566,4 @@ MonoBehaviour:
   _levelStamp: 40
   _lootProgress: 2
   _climate: []
+  _lessons: 

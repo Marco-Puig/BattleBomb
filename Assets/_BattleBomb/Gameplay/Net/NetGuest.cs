@@ -242,6 +242,7 @@ namespace BattleBomb.Gameplay.Net
         /// the host sent just before.</summary>
         private void OnMoment(MomentKind moment)
         {
+            _runner?.RaiseReached(moment);
             if (moment == MomentKind.ChapterCompleted)
             {
                 _runner?.ReplicaChapterCompleted();

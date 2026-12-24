@@ -21,6 +21,11 @@ MonoBehaviour:
   - A ring of ice bursts around you
   - A burst of ice lifts you higher
   - 'Chill: they move slower'
+  _signatureSound: 35
+  _auraSound: 36
+  _leapSound: 37
+  _hitSound: 38
+  _statusSound: 39
   _statusName: Chill
   _statusDurationSteps: 180
   _statusTickSteps: 30

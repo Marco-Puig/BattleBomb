@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1233149941 &-5362421126834139085
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Footstep_2
+  m_AudioClip: {fileID: 8300000, guid: 58408ff14880617459c250b7a687df52, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-4538735165509633995
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Footstep_5
+  m_AudioClip: {fileID: 8300000, guid: 2757b78fd7a582e4b849a4f70c017408, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-3650450724167346351
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Footstep_1
+  m_AudioClip: {fileID: 8300000, guid: dfabdb6a9927f82429640738bfb2e41c, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &367230430110513273
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Footstep_4
+  m_AudioClip: {fileID: 8300000, guid: ef356378eb302fb4da7cfe543cdc29f4, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1307931743 &6418180475301049370
+AudioRandomContainer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Footstep
+  m_Volume: 0
+  m_Pitch: 0
+  m_AutomaticTriggerTime: 0
+  m_LoopCount: 1
+  m_VolumeRandomizationRange: {x: 0, y: 0}
+  m_PitchRandomizationRange: {x: -120, y: 120}
+  m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
+  m_LoopCountRandomizationRange: {x: 0, y: 0}
+  m_Elements:
+  - {fileID: -3650450724167346351}
+  - {fileID: -5362421126834139085}
+  - {fileID: 8853382388278979991}
+  - {fileID: 367230430110513273}
+  - {fileID: -4538735165509633995}
+  m_AvoidRepeatingLast: 1
+  m_PlaybackMode: 2
+  m_TriggerMode: 1
+  m_AutomaticTriggerMode: 1
+  m_LoopMode: 2
+  m_VolumeRandomizationEnabled: 0
+  m_PitchRandomizationEnabled: 1
+  m_AutomaticTriggerTimeRandomizationEnabled: 0
+  m_LoopCountRandomizationEnabled: 0
+--- !u!1233149941 &8853382388278979991
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Footstep_3
+  m_AudioClip: {fileID: 8300000, guid: 2a8cf83a4aff67748ad6eaa90e469d5b, type: 3}
+  m_Volume: 0
+  m_Enabled: 1

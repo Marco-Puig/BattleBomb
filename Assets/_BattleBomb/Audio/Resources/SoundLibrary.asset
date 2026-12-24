@@ -1,0 +1,516 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 128257e353781ce4cbfb7e53ec07f686, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.SoundLibrary
+  _mixer: {fileID: 24100000, guid: 1d2745e398241574cbec4c99b371c31f, type: 2}
+  _slots:
+  - _id: 10
+    _plays: {fileID: 8300000, guid: 29ee9f3924c600947a7e93ece8e8d389, type: 3}
+    _bus: 1
+    _volume: 0.45
+    _most: 2
+  - _id: 11
+    _plays: {fileID: 6418180475301049370, guid: 028de644a400bcf419df38465142c41e, type: 2}
+    _bus: 1
+    _volume: 0.55
+    _most: 2
+  - _id: 12
+    _plays: {fileID: 6418180475301049370, guid: 7dc4678aa1c3f054c96e5df6a21869af, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 13
+    _plays: {fileID: 6418180475301049370, guid: 8b6a56a42dfbb214da2659fde77fae20, type: 2}
+    _bus: 1
+    _volume: 0.55
+    _most: 2
+  - _id: 14
+    _plays: {fileID: 6418180475301049370, guid: eb923d3c1e70be34caf616d48f9c3291, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 15
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 16
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 20
+    _plays: {fileID: 6418180475301049370, guid: 471889d7f8b54f242a971d1a781824f3, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 4
+  - _id: 21
+    _plays: {fileID: 6418180475301049370, guid: 45a6b0b2e6e396647800917cb91e718f, type: 2}
+    _bus: 1
+    _volume: 0.9
+    _most: 3
+  - _id: 22
+    _plays: {fileID: 6418180475301049370, guid: 6bbd1250761b70c4eb913f0f24c160a0, type: 2}
+    _bus: 1
+    _volume: 1
+    _most: 2
+  - _id: 23
+    _plays: {fileID: 6418180475301049370, guid: 53025e26716d6014da0438ea0bfbb3e8, type: 2}
+    _bus: 1
+    _volume: 0.5
+    _most: 2
+  - _id: 24
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 30
+    _plays: {fileID: 6418180475301049370, guid: 6f0b67b9023ab38449d43ab51018574c, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 31
+    _plays: {fileID: 6418180475301049370, guid: a308861d578dca54289b7289971e058a, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 32
+    _plays: {fileID: 6418180475301049370, guid: da6c5321331f6af4a80ace29768faa44, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 33
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 34
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 35
+    _plays: {fileID: 6418180475301049370, guid: 5e90faf015582a142a5cf06a65935360, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 36
+    _plays: {fileID: 6418180475301049370, guid: 3de30e32dc0cd7d43b3078d1b6d064b3, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 37
+    _plays: {fileID: 6418180475301049370, guid: 938f61562d8285b4a981ee3fabab197d, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 38
+    _plays: {fileID: 6418180475301049370, guid: 2cbd4bc0ffc31fa4fbddf1f13bb7d2a1, type: 2}
+    _bus: 1
+    _volume: 0.5
+    _most: 3
+  - _id: 39
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 40
+    _plays: {fileID: 6418180475301049370, guid: 214bf271ee210f6469de961b53e9c82d, type: 2}
+    _bus: 1
+    _volume: 0.85
+    _most: 2
+  - _id: 41
+    _plays: {fileID: 6418180475301049370, guid: 8c3d8320afd387346abfabdb597d4dd5, type: 2}
+    _bus: 1
+    _volume: 0.9
+    _most: 2
+  - _id: 42
+    _plays: {fileID: 6418180475301049370, guid: ae38f0ccf6b69644a87162aefee6ea72, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 43
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 44
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 45
+    _plays: {fileID: 6418180475301049370, guid: b048d422fb6c54d408f81cb608a3ed69, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 46
+    _plays: {fileID: 6418180475301049370, guid: e483338de7261304c911dbef689323a3, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 47
+    _plays: {fileID: 6418180475301049370, guid: 594b7f575d58a3249baa84b9c6792367, type: 2}
+    _bus: 1
+    _volume: 0.5
+    _most: 2
+  - _id: 48
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 49
+    _plays: {fileID: 0}
+    _bus: 1
+    _volume: 0.7
+    _most: 2
+  - _id: 50
+    _plays: {fileID: 6418180475301049370, guid: 6e7106b0025aeef4493db8f97545fbc8, type: 2}
+    _bus: 1
+    _volume: 0.25
+    _most: 2
+  - _id: 51
+    _plays: {fileID: 6418180475301049370, guid: 3e97c4c2036c8ac4f8fb9859bc080cd2, type: 2}
+    _bus: 1
+    _volume: 0.35
+    _most: 2
+  - _id: 52
+    _plays: {fileID: 6418180475301049370, guid: b90e7b16260519f4284c42101eee41c8, type: 2}
+    _bus: 1
+    _volume: 0.16
+    _most: 2
+  - _id: 60
+    _plays: {fileID: 6418180475301049370, guid: ce9ccdefa07a92c4f9640194904466c9, type: 2}
+    _bus: 1
+    _volume: 0.85
+    _most: 2
+  - _id: 61
+    _plays: {fileID: 6418180475301049370, guid: 79757949b431a724496e4dbc90eecefc, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 62
+    _plays: {fileID: 8300000, guid: d78448d1f16f8884281d0fb7b2d75001, type: 3}
+    _bus: 1
+    _volume: 0.5
+    _most: 1
+  - _id: 63
+    _plays: {fileID: 6418180475301049370, guid: e061c0cbaaefbc542a5b58105279b070, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 1
+  - _id: 64
+    _plays: {fileID: 6418180475301049370, guid: 2a72c16b7952a62478f4afca25780dfc, type: 2}
+    _bus: 1
+    _volume: 0.5
+    _most: 1
+  - _id: 65
+    _plays: {fileID: 8300000, guid: c76d1aad90bde0a46a6bb25518828e89, type: 3}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 66
+    _plays: {fileID: 8300000, guid: 1efcc51c1ab0b0542beccf63050a3086, type: 3}
+    _bus: 1
+    _volume: 0.9
+    _most: 1
+  - _id: 70
+    _plays: {fileID: 6418180475301049370, guid: eda67f01daa93524fb72dd5b6ad6a55c, type: 2}
+    _bus: 1
+    _volume: 0.75
+    _most: 3
+  - _id: 71
+    _plays: {fileID: 6418180475301049370, guid: d3c7fd543e2e45b43b41cf17765b1326, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 3
+  - _id: 72
+    _plays: {fileID: 6418180475301049370, guid: 1c39b80e591d903419dbb029f77c33b7, type: 2}
+    _bus: 1
+    _volume: 0.75
+    _most: 2
+  - _id: 73
+    _plays: {fileID: 6418180475301049370, guid: 79697ba1626830641bdf61c72726d898, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 3
+  - _id: 74
+    _plays: {fileID: 6418180475301049370, guid: b59a181a2009e2a41b70a3f08df7e244, type: 2}
+    _bus: 1
+    _volume: 1
+    _most: 2
+  - _id: 75
+    _plays: {fileID: 6418180475301049370, guid: 416ad0620f51eeb40ac488f61456f35c, type: 2}
+    _bus: 1
+    _volume: 1
+    _most: 2
+  - _id: 76
+    _plays: {fileID: 6418180475301049370, guid: c3b9227dd4b681a4d8129db70d4c58ac, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 77
+    _plays: {fileID: 6418180475301049370, guid: e9ca99893997a6a439c97c1782cd9fc5, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 78
+    _plays: {fileID: 6418180475301049370, guid: 111c55df7877438429adfe6602fe7304, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 3
+  - _id: 79
+    _plays: {fileID: 6418180475301049370, guid: 668d2390e27fe1d4f841f56468a398e3, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 3
+  - _id: 80
+    _plays: {fileID: 8300000, guid: 64f392d6f834cef4a98c66cb1178ef7c, type: 3}
+    _bus: 1
+    _volume: 1
+    _most: 1
+  - _id: 81
+    _plays: {fileID: 8300000, guid: 6e8f105136cad8f4aa36b0cb6df17324, type: 3}
+    _bus: 1
+    _volume: 1
+    _most: 1
+  - _id: 82
+    _plays: {fileID: 8300000, guid: 84c0978daee36854689614c8df3fea63, type: 3}
+    _bus: 1
+    _volume: 1
+    _most: 1
+  - _id: 83
+    _plays: {fileID: 8300000, guid: 3bd2bfd36b7a19b46b176a03585a70d9, type: 3}
+    _bus: 1
+    _volume: 1
+    _most: 1
+  - _id: 84
+    _plays: {fileID: 6418180475301049370, guid: a378665f6e0d09d44805e69468555337, type: 2}
+    _bus: 1
+    _volume: 0.4
+    _most: 3
+  - _id: 85
+    _plays: {fileID: 6418180475301049370, guid: 6dc72b9a28cef274cab092f0bcd4a703, type: 2}
+    _bus: 1
+    _volume: 0.7
+    _most: 3
+  - _id: 86
+    _plays: {fileID: 6418180475301049370, guid: 9c8bc9bb1af85a948b7b090c115589f6, type: 2}
+    _bus: 1
+    _volume: 0.35
+    _most: 3
+  - _id: 87
+    _plays: {fileID: 6418180475301049370, guid: ebd0c5447112c134e8f6551cb32fc6c0, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 3
+  - _id: 88
+    _plays: {fileID: 6418180475301049370, guid: 50f038e1c7f42ef46acde2a7d90bdafc, type: 2}
+    _bus: 1
+    _volume: 0.45
+    _most: 2
+  - _id: 89
+    _plays: {fileID: 8300000, guid: bd2aa84c9a64e614b882f9239b215caf, type: 3}
+    _bus: 1
+    _volume: 1
+    _most: 1
+  - _id: 90
+    _plays: {fileID: 6418180475301049370, guid: 849bc9c5100dca849bcbb28b0ac10b03, type: 2}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 91
+    _plays: {fileID: 6418180475301049370, guid: 8ee62773079b36a4f995e9f36379fa10, type: 2}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 92
+    _plays: {fileID: 8300000, guid: 9665eb30e1df0ca45bff27ae63a37317, type: 3}
+    _bus: 1
+    _volume: 0.9
+    _most: 1
+  - _id: 100
+    _plays: {fileID: 8300000, guid: f9b9d2a40fe65c24ebe2f7b61cdf6b25, type: 3}
+    _bus: 1
+    _volume: 0.6
+    _most: 4
+  - _id: 101
+    _plays: {fileID: 8300000, guid: 937223ecfa585df4887088b8f2f97f11, type: 3}
+    _bus: 1
+    _volume: 0.9
+    _most: 2
+  - _id: 102
+    _plays: {fileID: 6418180475301049370, guid: 704a274e98780a64a9fdbbbc49ed34dd, type: 2}
+    _bus: 1
+    _volume: 0.5
+    _most: 2
+  - _id: 103
+    _plays: {fileID: 8300000, guid: fd39d8e0db7c62541b3a74d72d403c5b, type: 3}
+    _bus: 1
+    _volume: 0.5
+    _most: 1
+  - _id: 110
+    _plays: {fileID: 8300000, guid: 114ba1f462c6e67429912be9c3c180f5, type: 3}
+    _bus: 1
+    _volume: 0.6
+    _most: 2
+  - _id: 111
+    _plays: {fileID: 8300000, guid: e94c370edcc241d45a0df430a6392925, type: 3}
+    _bus: 1
+    _volume: 0.55
+    _most: 2
+  - _id: 112
+    _plays: {fileID: 8300000, guid: dfcf6706cd5ae954eb53102ec0b26344, type: 3}
+    _bus: 2
+    _volume: 0.3
+    _most: 1
+  - _id: 113
+    _plays: {fileID: 8300000, guid: b01787b16608c9e4383ec920c839b846, type: 3}
+    _bus: 2
+    _volume: 0.45
+    _most: 1
+  - _id: 114
+    _plays: {fileID: 8300000, guid: 04f2505e10a33aa4bb8f8574559f6fe2, type: 3}
+    _bus: 2
+    _volume: 0.4
+    _most: 1
+  - _id: 115
+    _plays: {fileID: 8300000, guid: 25c32b3533b90854e984a8ad2c164227, type: 3}
+    _bus: 2
+    _volume: 0.35
+    _most: 1
+  - _id: 116
+    _plays: {fileID: 8300000, guid: 8a1b538479887e24394098a2751084a4, type: 3}
+    _bus: 2
+    _volume: 0.4
+    _most: 1
+  - _id: 117
+    _plays: {fileID: 6418180475301049370, guid: eddb36535e7efdc41955a4ff06c56d11, type: 2}
+    _bus: 2
+    _volume: 0.5
+    _most: 1
+  - _id: 118
+    _plays: {fileID: 6418180475301049370, guid: f5a7068a1be39fb48be31607480f5fe5, type: 2}
+    _bus: 2
+    _volume: 0.45
+    _most: 1
+  - _id: 119
+    _plays: {fileID: 8300000, guid: 386d2eb7755c8a6498cc9288d111d60a, type: 3}
+    _bus: 2
+    _volume: 0.45
+    _most: 1
+  - _id: 120
+    _plays: {fileID: 6418180475301049370, guid: cc40e18562b2e514fb6c96436cacef84, type: 2}
+    _bus: 2
+    _volume: 0.5
+    _most: 2
+  - _id: 121
+    _plays: {fileID: 8300000, guid: d601e02a415152e4b890734e3279e24d, type: 3}
+    _bus: 2
+    _volume: 0.55
+    _most: 1
+  - _id: 122
+    _plays: {fileID: 8300000, guid: e9de5633a2c653b4598cc4be733d3bcf, type: 3}
+    _bus: 2
+    _volume: 0.6
+    _most: 1
+  - _id: 123
+    _plays: {fileID: 6418180475301049370, guid: f3570e7c68c1ddf4191bb9c35c50f141, type: 2}
+    _bus: 2
+    _volume: 0.5
+    _most: 1
+  - _id: 124
+    _plays: {fileID: 8300000, guid: 571a73b34fba72446aee592ac4c7e92d, type: 3}
+    _bus: 2
+    _volume: 0.55
+    _most: 1
+  - _id: 125
+    _plays: {fileID: 8300000, guid: 1eaef80cf1a3e1a48a0aa4c881b368e0, type: 3}
+    _bus: 2
+    _volume: 0.8
+    _most: 1
+  - _id: 126
+    _plays: {fileID: 8300000, guid: c947772934dfcf142b32038c816cfd82, type: 3}
+    _bus: 2
+    _volume: 0.5
+    _most: 1
+  - _id: 127
+    _plays: {fileID: 8300000, guid: 889bb93a187dff94a8a059e47127fc47, type: 3}
+    _bus: 1
+    _volume: 0.8
+    _most: 2
+  - _id: 130
+    _plays: {fileID: 8300000, guid: ef773d8bea0d33049b9cd9f053c91f96, type: 3}
+    _bus: 1
+    _volume: 0.7
+    _most: 1
+  - _id: 131
+    _plays: {fileID: 8300000, guid: 714f8f0696f1f1b4e81d3de9a45feb06, type: 3}
+    _bus: 1
+    _volume: 0.9
+    _most: 1
+  - _id: 132
+    _plays: {fileID: 8300000, guid: c56c6bdb15abecf40805bb8e902a7656, type: 3}
+    _bus: 2
+    _volume: 0.6
+    _most: 1
+  - _id: 133
+    _plays: {fileID: 8300000, guid: f42747da0fb31054ca6b3f5b45cd686d, type: 3}
+    _bus: 2
+    _volume: 0.6
+    _most: 1
+  - _id: 134
+    _plays: {fileID: 8300000, guid: a48ccbbb6466fbb42b03817d1a92c870, type: 3}
+    _bus: 2
+    _volume: 0.4
+    _most: 1
+  - _id: 135
+    _plays: {fileID: 8300000, guid: 8581c434f445c1b42b0c88be6eb5365c, type: 3}
+    _bus: 2
+    _volume: 0.4
+    _most: 1
+  - _id: 136
+    _plays: {fileID: 8300000, guid: f8dd5fd47b276ea4fb91e622e8aaf7c6, type: 3}
+    _bus: 2
+    _volume: 0.7
+    _most: 1
+  - _id: 200
+    _plays: {fileID: 0}
+    _bus: 0
+    _volume: 0.7
+    _most: 2
+  - _id: 201
+    _plays: {fileID: 0}
+    _bus: 0
+    _volume: 0.7
+    _most: 2
+  - _id: 202
+    _plays: {fileID: 0}
+    _bus: 0
+    _volume: 0.7
+    _most: 2
+  - _id: 203
+    _plays: {fileID: 0}
+    _bus: 0
+    _volume: 0.7
+    _most: 2
+  - _id: 204
+    _plays: {fileID: 0}
+    _bus: 0
+    _volume: 0.7
+    _most: 2
+  - _id: 205
+    _plays: {fileID: 0}
+    _bus: 0
+    _volume: 0.7
+    _most: 2

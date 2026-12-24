@@ -21,6 +21,11 @@ MonoBehaviour:
   - A ring of fire bursts around you
   - A burst of flame lifts you higher
   - 'Burn: damage over time'
+  _signatureSound: 30
+  _auraSound: 31
+  _leapSound: 32
+  _hitSound: 33
+  _statusSound: 34
   _statusName: Burn
   _statusDurationSteps: 180
   _statusTickSteps: 30

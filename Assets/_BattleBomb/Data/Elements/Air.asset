@@ -21,6 +21,11 @@ MonoBehaviour:
   - A ring of wind bursts around you
   - A burst of wind lifts you higher
   - 
+  _signatureSound: 45
+  _auraSound: 46
+  _leapSound: 47
+  _hitSound: 48
+  _statusSound: 49
   _statusName: 
   _statusDurationSteps: 180
   _statusTickSteps: 30

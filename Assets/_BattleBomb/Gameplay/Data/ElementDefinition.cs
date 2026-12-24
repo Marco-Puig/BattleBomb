@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Feel;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Data
@@ -26,6 +27,17 @@ namespace BattleBomb.Gameplay.Data
 
         [Tooltip("What character select says of the signature, the aura, the leap and the status, in that order. An empty one is left out.")]
         [SerializeField] private string[] _moveLines = new string[4];
+
+        [Header("Sound")]
+        [SerializeField] private SoundId _signatureSound;
+        [SerializeField] private SoundId _auraSound;
+        [SerializeField] private SoundId _leapSound;
+
+        [Tooltip("As one of its casts lands on somebody.")]
+        [SerializeField] private SoundId _hitSound;
+
+        [Tooltip("As its mark is put on somebody.")]
+        [SerializeField] private SoundId _statusSound;
 
         [Header("Status (D40) — the mark this element leaves")]
         [Tooltip("What the player calls it: Burn, Soak, Shock. Empty means this element marks nothing.")]
@@ -74,6 +86,12 @@ namespace BattleBomb.Gameplay.Data
         public Color DrawingColor => _drawingColor;
 
         public IReadOnlyList<string> MoveLines => _moveLines;
+
+        public SoundId HitSound => _hitSound;
+        public SoundId StatusSound => _statusSound;
+
+        public SoundId SoundOf(MagicCastKind cast) =>
+            cast == MagicCastKind.Aura ? _auraSound : cast == MagicCastKind.Leap ? _leapSound : _signatureSound;
 
         public ElementSpec ToRuntime() => new ElementSpec(
             Id, DisplayName, ToStatus(), ToSignature(), _infusionCritChance, _infusionKnockback);

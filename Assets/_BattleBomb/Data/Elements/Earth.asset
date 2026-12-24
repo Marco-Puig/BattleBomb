@@ -21,6 +21,11 @@ MonoBehaviour:
   - A ring of rock bursts around you
   - A burst of rock lifts you higher
   - 
+  _signatureSound: 40
+  _auraSound: 41
+  _leapSound: 42
+  _hitSound: 43
+  _statusSound: 44
   _statusName: 
   _statusDurationSteps: 180
   _statusTickSteps: 30

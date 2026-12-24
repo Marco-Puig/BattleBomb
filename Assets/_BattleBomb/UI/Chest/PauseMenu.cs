@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
@@ -139,7 +140,13 @@ namespace BattleBomb.UI.Chest
             }
 
             MenuPress press = MenuPress.From(command);
-            _cursor = SettingsRows.Step(_cursor, _stick.Step(command.Move).y, _choices.Length);
+            Vector2Int step = _stick.Step(command.Move);
+            _cursor = SettingsRows.Step(_cursor, step.y, _choices.Length);
+            if (!press.Back && !press.Pause)
+            {
+                MenuSounds.Hear(press, new Vector2Int(0, step.y));
+            }
+
             if (press.Back || press.Pause)
             {
                 Close();
@@ -340,6 +347,7 @@ namespace BattleBomb.UI.Chest
             Build();
             _seat.text = "P" + (playerId + 1);
             _page.SetActive(true);
+            SoundBoard.Play(SoundId.PauseIn);
             _driver.HoldMenuPause(true);
             Paint(_driver.Players.FamilyOf(new PlayerId(playerId)));
         }
@@ -357,6 +365,7 @@ namespace BattleBomb.UI.Chest
 
             _open = false;
             _owner = -1;
+            SoundBoard.Play(SoundId.PauseOut);
             if (_page != null)
             {
                 _page.SetActive(false);

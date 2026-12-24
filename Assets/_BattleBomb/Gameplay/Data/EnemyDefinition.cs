@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using UnityEngine;
@@ -90,6 +91,10 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("How tall its canvas stands, which its drawing need not fill. A hero is 2.")]
         [SerializeField] private float _cardHeight = 2f;
 
+        [Header("Sound")]
+        [SerializeField] private SoundId _hurtSound;
+        [SerializeField] private SoundId _deathSound;
+
         [Header("Size")]
         [Tooltip("What two of stand in its place once it is beaten. Empty: nothing does.")]
         [SerializeField] private EnemyDefinition _splitsInto;
@@ -117,6 +122,8 @@ namespace BattleBomb.Gameplay.Data
         public IReadOnlyList<EnemyAttack> Attacks => _attacks;
         public EnemyPose Hurt => _hurt;
         public float CardHeight => _cardHeight;
+        public SoundId HurtSound => _hurtSound;
+        public SoundId DeathSound => _deathSound;
         public bool Swallows => _swallow.MostSteps > 0;
         public float BodyRadius => Mathf.Max(0.1f, _bodyRadius);
         public EnemyDefinition SplitsInto => _splitsInto;
@@ -172,9 +179,17 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("How much flatter it stands at the end of its wind-up.")]
         [SerializeField] private float _squash;
 
+        [Tooltip("As its wind-up begins: the warning.")]
+        [SerializeField] private SoundId _windupSound;
+
+        [Tooltip("As its blow goes out.")]
+        [SerializeField] private SoundId _blowSound;
+
         public AttackTuning Blow => _blow.ToRuntime();
         public EnemyPose Windup => _windup;
         public float Squash => _squash;
+        public SoundId WindupSound => _windupSound;
+        public SoundId BlowSound => _blowSound;
     }
 
     /// <summary>One pose of an enemy, as three layers on one canvas, back to front. The element's colour is laid over the

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Session;
@@ -11,7 +12,8 @@ namespace BattleBomb.UI.Chest
 {
     /// <summary>
     /// The settings (`design/hud-menus/settings.html`), from the title and from the pause menu. The machine's own it changes
-    /// itself; the switches that belong to a run are its opener's. How the machine draws has a page of its own, made of the same rows.
+    /// itself; the switches that belong to a run are its opener's. How the machine draws and sounds have pages of their own, made of the
+    /// same rows.
     /// </summary>
     internal sealed class SettingsPage
     {
@@ -26,6 +28,7 @@ namespace BattleBomb.UI.Chest
         private readonly GameObject _page;
         private readonly ControlsPage _controls;
         private readonly SettingsPage _display;
+        private readonly SettingsPage _sound;
         private readonly DisplayPicker _picker;
         private readonly Action _closed;
         private readonly Image[] _edges;
@@ -46,6 +49,7 @@ namespace BattleBomb.UI.Chest
             _controls = new ControlsPage(canvas, session, () => _page.SetActive(true), Application.isMobilePlatform);
             _display = new SettingsPage(
                 canvas, session, SettingsRows.DisplayFor(Application.isMobilePlatform), "DISPLAY", () => _page.SetActive(true));
+            _sound = new SettingsPage(canvas, session, SettingsRows.SoundPage, "SOUND", () => _page.SetActive(true));
         }
 
         private SettingsPage(Transform canvas, GameSession session, IReadOnlyList<SettingsRow> rows, string heading, Action closed = null)
@@ -74,7 +78,10 @@ namespace BattleBomb.UI.Chest
             _page.SetActive(false);
         }
 
-        internal bool IsOpen => _page.activeSelf || (_controls != null && _controls.IsOpen) || (_display != null && _display.IsOpen);
+        internal bool IsOpen => _page.activeSelf || (_controls != null && _controls.IsOpen) || Inner != null;
+
+        /// <summary>The page of rows open over this one, if any.</summary>
+        private SettingsPage Inner => _display != null && _display.IsOpen ? _display : _sound != null && _sound.IsOpen ? _sound : null;
 
         internal void Open()
         {
@@ -88,14 +95,15 @@ namespace BattleBomb.UI.Chest
             _page.SetActive(false);
             _picker?.Close();
             _display?.Close();
+            _sound?.Close();
             _controls?.Close();
         }
 
         internal void Step(in PlayerCommand command, InputFamily family)
         {
-            if (_display != null && _display.IsOpen)
+            if (Inner != null)
             {
-                _display.Step(command, family);
+                Inner.Step(command, family);
                 return;
             }
 
@@ -107,6 +115,7 @@ namespace BattleBomb.UI.Chest
 
             MenuPress press = MenuPress.From(command);
             Vector2Int step = _stick.Step(command.Move);
+            MenuSounds.Hear(press, step);
             if (_picker != null && _picker.IsAsking)
             {
                 _picker.Answer(press, step);
@@ -131,11 +140,15 @@ namespace BattleBomb.UI.Chest
             Paint(family);
         }
 
-        private static bool HasSteps(SettingsRow row) => IsPicked(row) || row == SettingsRow.DamageNumbers || row == SettingsRow.Volume
+        private static bool HasSteps(SettingsRow row) => IsPicked(row) || row == SettingsRow.DamageNumbers || row == SettingsRow.Volume || BusOf(row) != null
             || row == SettingsRow.FrameCap || row == SettingsRow.ScreenShake;
 
         /// <summary>Picked first and then tried, and its value is long.</summary>
         private static bool IsPicked(SettingsRow row) => row == SettingsRow.WindowMode || row == SettingsRow.Resolution;
+
+        private static SoundBus? BusOf(SettingsRow row) => row == SettingsRow.MusicVolume ? SoundBus.Music
+            : row == SettingsRow.EffectsVolume ? SoundBus.Effects
+            : row == SettingsRow.MenusVolume ? SoundBus.Menus : (SoundBus?)null;
 
         private void Back()
         {
@@ -157,6 +170,11 @@ namespace BattleBomb.UI.Chest
                 case SettingsRow.Display:
                     _page.SetActive(false);
                     _display.Open();
+                    return;
+
+                case SettingsRow.Sound:
+                    _page.SetActive(false);
+                    _sound.Open();
                     return;
 
                 case SettingsRow.BugReport:
@@ -189,6 +207,12 @@ namespace BattleBomb.UI.Chest
 
                 case SettingsRow.Volume:
                     settings.StepVolume(by);
+                    break;
+
+                case SettingsRow.MusicVolume:
+                case SettingsRow.EffectsVolume:
+                case SettingsRow.MenusVolume:
+                    settings.StepVolume(BusOf(_rows[row]).Value, by);
                     break;
 
                 default:
@@ -236,6 +260,12 @@ namespace BattleBomb.UI.Chest
                         _values[i].text = settings.Volume + "%";
                         break;
 
+                    case SettingsRow.MusicVolume:
+                    case SettingsRow.EffectsVolume:
+                    case SettingsRow.MenusVolume:
+                        _values[i].text = settings.VolumeOf(BusOf(_rows[i]).Value) + "%";
+                        break;
+
                     case SettingsRow.WindowMode:
                         _values[i].text = _picker.Choice.IsWindow ? "Window" : "Full screen";
                         break;
@@ -256,6 +286,7 @@ namespace BattleBomb.UI.Chest
 
                     case SettingsRow.Controls:
                     case SettingsRow.Display:
+                    case SettingsRow.Sound:
                     case SettingsRow.BugReport:
                     case SettingsRow.GrantTestLoot:
                         break;
@@ -291,6 +322,14 @@ namespace BattleBomb.UI.Chest
                     return "Damage numbers";
                 case SettingsRow.BugReport:
                     return Application.isMobilePlatform ? "Save a bug report" : "Save a bug report (F8)";
+                case SettingsRow.Volume:
+                    return "Everything";
+                case SettingsRow.MusicVolume:
+                    return "Music";
+                case SettingsRow.EffectsVolume:
+                    return "Fights and the world";
+                case SettingsRow.MenusVolume:
+                    return "Menus";
                 case SettingsRow.WindowMode:
                     return "Window mode";
                 case SettingsRow.VSync:

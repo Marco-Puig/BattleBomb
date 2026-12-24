@@ -1,4 +1,6 @@
 using System.Linq;
+using BattleBomb.Core.Feel;
+using BattleBomb.Gameplay.Session;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -443,6 +445,7 @@ namespace BattleBomb.UI.Chest
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(onClick);
+            button.onClick.AddListener(() => SoundBoard.Play(SoundId.MenuConfirm));
             PointerOnly(button);
             return button;
         }

@@ -32,6 +32,16 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   the chapter is beaten on it, so nobody skips to the boss: right?
 - The buttons are pictures now, on keyboard, Xbox and PlayStation. Try your own controller: are they the buttons in your hands?
 
+**Sound** (new; nobody has heard it yet, only measured it. No music so far, only short jingles)
+- Fight a few slimes with your eyes half shut: do you hear an attack coming before it lands? Each kind should warn in its own voice.
+- Your hits: do light, heavy and critical feel different, and does the sound land with the blow? Do slimes sound wet, the small aliens like aliens?
+- Is anything too loud, too thin, or tiring after ten minutes? Footsteps and menu clicks are the likely ones. Name it and it is changed in a minute.
+- A crowd dying together, and the champion's grab and slam: still clear, or mush?
+- Loot: does a good drop make you look? Does its pop rise with how good it is?
+- Reviving: does the heartbeat help you press in time?
+- The jingles for a cleared stage, a level, a checkpoint and a wipe: right mood, or silly?
+- Settings, then Sound: four volumes. Is the start (80% of everything) right beside your other games?
+
 **The prelude** (pick it under Chapter 1 in chapter select; *Dev > Start as a new player* shows it as a stranger gets it)
 - It is all grey shapes. Judge what happens and how fast, not the look.
 - The crawl has your words: is it the right speed? Should a press skip all of it, as now, or only hurry it?

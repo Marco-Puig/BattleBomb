@@ -36,8 +36,10 @@ MonoBehaviour:
       Elites: 0
       ExtraForTwo: 1
     Ending: 0
+    Music: 0
     Beats:
     - AfterSteps: 1
+      AfterClear: 0
       WithinDistance: 0
       FromSpot: 
       Cues:
@@ -77,6 +79,7 @@ MonoBehaviour:
         Spot: 
         Value: 0
     - AfterSteps: 0
+      AfterClear: 0
       WithinDistance: 3.6
       FromSpot: Before the well
       Cues:
@@ -163,8 +166,10 @@ MonoBehaviour:
       Elites: 0
       ExtraForTwo: 1
     Ending: 2
+    Music: 0
     Beats:
     - AfterSteps: 1
+      AfterClear: 0
       WithinDistance: 0
       FromSpot: 
       Cues:
@@ -184,6 +189,7 @@ MonoBehaviour:
         Spot: The sword
         Value: 100
     - AfterSteps: 0
+      AfterClear: 0
       WithinDistance: 7
       FromSpot: The sword
       Cues:
@@ -245,8 +251,10 @@ MonoBehaviour:
       Elites: 0
       ExtraForTwo: 1
     Ending: 0
+    Music: 0
     Beats:
     - AfterSteps: 1
+      AfterClear: 0
       WithinDistance: 0
       FromSpot: 
       Cues:
@@ -276,6 +284,7 @@ MonoBehaviour:
         Spot: The house
         Value: 100
     - AfterSteps: 0
+      AfterClear: 0
       WithinDistance: 8
       FromSpot: The cart
       Cues:
@@ -369,8 +378,10 @@ MonoBehaviour:
       Elites: 0
       ExtraForTwo: 0
     Ending: 0
+    Music: 0
     Beats:
     - AfterSteps: 1
+      AfterClear: 0
       WithinDistance: 0
       FromSpot: 
       Cues:
@@ -431,6 +442,7 @@ MonoBehaviour:
         Value: -1
     FlightSteps: 0
     FallSteps: 0
+  _music: 202
   _performers:
   - {fileID: 154989745988706802, guid: 414a317784046cb40b516d0b0d21887d, type: 3}
   - {fileID: 6705013767301801585, guid: ac4c6020a69a69046ba865fdbb038501, type: 3}
@@ -441,3 +453,4 @@ MonoBehaviour:
   _levelStamp: 20
   _lootProgress: 1.7
   _climate: []
+  _lessons: 

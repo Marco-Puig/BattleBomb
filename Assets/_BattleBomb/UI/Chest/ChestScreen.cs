@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Items;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -214,6 +216,7 @@ namespace BattleBomb.UI.Chest
 
             StepCursor(command, deltaTime);
             MenuPress press = MenuPress.From(command);
+            MenuSounds.HearMoves(press, Vector2Int.zero);
 
             if (press.Pause)
             {
@@ -303,6 +306,7 @@ namespace BattleBomb.UI.Chest
         {
             CollectVisible();
             _nav.Move(dx, dy, Layout());
+            MenuSounds.HearMoves(default, new Vector2Int(dx, dy));
         }
 
         private void Cancel()
@@ -358,6 +362,7 @@ namespace BattleBomb.UI.Chest
                     return;
                 }
 
+                MenuSounds.Answer(request, outcome);
                 answered?.Invoke(outcome);
                 if (outcome.Refusal == RequestRefusal.StaleSack)
                 {
@@ -407,6 +412,7 @@ namespace BattleBomb.UI.Chest
                     break;
 
                 case ChestOutcome.MenuOpened:
+                    SoundBoard.Play(SoundId.MenuConfirm);
                     _nav.SetOnWorn(false);
                     break;
 
@@ -433,6 +439,7 @@ namespace BattleBomb.UI.Chest
                         break;
                     }
 
+                    SoundBoard.Play(SoundId.MenuConfirm);
                     _nav.SetOnWorn(true);
                     BuildWornMenu(WornItem);
                     _nav.OpenWornMenu();

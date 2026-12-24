@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using BattleBomb.Gameplay.Data;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
@@ -156,6 +157,7 @@ namespace BattleBomb.UI.Frontend
                 MenuPress press = MenuPress.From(_driver.CommandFor(actors[i].PlayerId.Value));
                 if (_driver.Players.IsLocal(actors[i].PlayerId) && (_driver.IsReplica ? press.Back : press.Confirm))
                 {
+                    SoundBoard.Play(SoundId.MenuConfirm);
                     Leave();
                     return;
                 }

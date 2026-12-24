@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -399,13 +400,21 @@ namespace BattleBomb.Tests.PlayMode
             float loudness = AudioListener.volume;
             for (int row = 0; SettingsRows.Current[row] != SettingsRow.Controls; row++)
             {
-                if (SettingsRows.Current[row] == SettingsRow.Volume)
+                if (SettingsRows.Current[row] == SettingsRow.Sound)
                 {
+                    yield return Press(CommandButtons.Confirm);
+                    PhoneSizes.AssertOn("Pause Canvas");
                     yield return Push(Vector2.left);
                     Assert.That(AudioListener.volume, Is.EqualTo(loudness - 0.1f).Within(0.001f), "The volume row did not turn the game down.");
                     GameSession.Find().LoadFromStore();
                     Assert.That(AudioListener.volume, Is.EqualTo(loudness - 0.1f).Within(0.001f), "The volume was not kept for the next start.");
                     yield return Push(Vector2.right);
+                    yield return Push(Vector2.down);
+                    yield return Push(Vector2.left);
+                    Resources.Load<SoundLibrary>(nameof(SoundLibrary)).Mixer.GetFloat("Music", out float music);
+                    Assert.That(music, Is.EqualTo(SoundMix.Decibels(90)).Within(0.01f), "The music's own volume did not reach the mixer.");
+                    yield return Press(Escape);
+                    Assert.That(GameObject.Find("SETTINGS"), Is.Not.Null, "Escape on the sound page did not go back one page.");
                 }
 
                 if (SettingsRows.Current[row] == SettingsRow.Display)

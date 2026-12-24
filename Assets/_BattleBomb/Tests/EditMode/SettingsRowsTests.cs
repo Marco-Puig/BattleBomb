@@ -12,7 +12,7 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(SettingsRows.For(development: false), Is.EqualTo(new[]
             {
                 SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
-                SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+                SettingsRow.DamageNumbers, SettingsRow.Sound, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
             }));
         }
 

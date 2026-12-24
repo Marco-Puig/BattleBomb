@@ -36,6 +36,15 @@ MonoBehaviour:
       _front: {fileID: 2800000, guid: 47e6af8241c9e194486903edd8dd101f, type: 3}
       _face: {fileID: 2800000, guid: a21b2b2716f64eb40a5cdd3264c49173, type: 3}
     _squash: 0
+    _windupSound: 74
+    _blowSound: 75
+  _swallow:
+    StepsIn: 0
+    PressesOut: 0
+    HitWorth: 0
+    MostSteps: 0
+    GraceSteps: 0
+    Inside: {x: 0, y: 0}
   _cooldownSteps: 60
   _interruptible: 0
   _staggerSteps: 1
@@ -64,6 +73,12 @@ MonoBehaviour:
     _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}
     _face: {fileID: 2800000, guid: ea381ed5637ef0a4eba022ca00117b1d, type: 3}
   _cardHeight: 4.27
+  _hurtSound: 84
+  _deathSound: 85
   _splitsInto: {fileID: 11400000, guid: 42f0acd82b4120a42af2e8fd833404b5, type: 2}
   _growsInto: {fileID: 0}
   _resistances: []
+  _barFace: {fileID: 0}
+  _leavesGoo: 0
+  _signatureDrop: {fileID: 0}
+  _signatureFloor: 0

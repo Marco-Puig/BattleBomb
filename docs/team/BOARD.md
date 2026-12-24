@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | Job 22: sound, with first sounds | 23: prestige · 24: text size, versions, old saves |
+| Builder | Claude, holds Unity | Job 23: prestige | 24: text size, versions, old saves |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -21,7 +21,7 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    shown on the crashed ship, a chapter picture before starting.
 3. **A play session:** `../PLAYTEST.md` part 1. Start with stage 1 alone: is its last fight a wall, and is
    being sent back two rooms after losing it too far? **One with Marco:** part 2.
-4. **Sound:** the first sounds are Kenney's free ones (job 22). Pick a bigger library if they fall short. Most licences forbid sharing the raw files, so the repo should go
+4. **Sound:** the first sounds are Kenney's free ones, for you to judge; there is no music yet. Pick a bigger library if they fall short. Most licences forbid sharing the raw files, so the repo should go
    private first (recommended), or the files stay out of git.
 5. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
    `origin/Redo` branch is merged: delete it there too?

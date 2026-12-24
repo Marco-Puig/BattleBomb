@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Data;
@@ -104,6 +105,7 @@ namespace BattleBomb.UI.Frontend
             _session.Tiers = _tiers;
             _session.Roster = _roster;
             _session.Entering += Cover;
+            SoundBoard.PlayMusic(SoundId.MusicTitle);
 
             LoadSave();
             _state = new FrontendState(_roster.Length, _session.LoadedSave != null, canQuit: !Application.isMobilePlatform);
@@ -269,6 +271,8 @@ namespace BattleBomb.UI.Frontend
                 return;
             }
 
+            bool wasJoined = _state.IsJoined(1);
+            FrontendScreen before = _state.Screen;
             for (int slot = 0; slot < FrontendState.Slots; slot++)
             {
                 if (_state.IsRemote(slot))
@@ -298,6 +302,16 @@ namespace BattleBomb.UI.Frontend
                 }
 
                 _left = slot == 0 ? _state.Screen : _left;
+            }
+
+            if (before == FrontendScreen.Title && _state.Screen != before)
+            {
+                SoundBoard.Play(SoundId.TitleStart);
+            }
+
+            if (wasJoined != _state.IsJoined(1))
+            {
+                SoundBoard.Play(wasJoined ? SoundId.PlayerLeave : SoundId.PlayerJoin);
             }
 
             _session.Seats.Follow(
@@ -352,7 +366,9 @@ namespace BattleBomb.UI.Frontend
                 _lobby.HearHost(net.HostLobby.Value.HostPick);
             }
 
-            _lobby.MovePick(_sticks[0].Step(command.Move).x);
+            Vector2Int step = _sticks[0].Step(command.Move);
+            MenuSounds.Hear(press, step);
+            _lobby.MovePick(step.x);
 
             if (press.Confirm)
             {
@@ -390,6 +406,7 @@ namespace BattleBomb.UI.Frontend
         private void Steer(int slot, in PlayerCommand command)
         {
             Vector2Int step = _sticks[slot].Step(command.Move);
+            MenuSounds.Hear(MenuPress.From(command), step);
 
             switch (_state.Screen)
             {

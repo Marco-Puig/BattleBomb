@@ -42,6 +42,7 @@ MonoBehaviour:
       Elites: 0
       ExtraForTwo: 1
     Ending: 1
+    Music: 0
     Beats:
     - AfterSteps: 1
       AfterClear: 0
@@ -96,6 +97,7 @@ MonoBehaviour:
       Elites: 1
       ExtraForTwo: 1
     Ending: 1
+    Music: 0
     Beats:
     - AfterSteps: 1
       AfterClear: 0
@@ -319,6 +321,7 @@ MonoBehaviour:
         Value: 0
     FlightSteps: 0
     FallSteps: 0
+  _music: 201
   _performers:
   - {fileID: 4744047802288362426, guid: 312ceacc7b9e29c469810df311ed2ce4, type: 3}
   - {fileID: 8375432890297290907, guid: 274d072e03e468e4f9c75eccf635754f, type: 3}

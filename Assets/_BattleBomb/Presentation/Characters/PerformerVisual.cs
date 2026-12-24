@@ -1,5 +1,7 @@
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
 
@@ -28,6 +30,7 @@ namespace BattleBomb.Presentation.Characters
 
         private SimulationDriver _driver;
         private float _shotLeft;
+        private bool _wasQuaking;
 
         private void OnEnable()
         {
@@ -41,12 +44,19 @@ namespace BattleBomb.Presentation.Characters
         {
             _shotLeft = _shotSeconds;
             _shot.SetPosition(1, at);
+            SoundBoard.PlayAt(SoundId.AlienShot, transform.position);
         }
 
         private void LateUpdate()
         {
             float size = _performer.Size * _drawnAt;
             Vector3 at = Vector3.Lerp(_performer.PreviousPosition, _performer.Position, _driver.Alpha);
+            if (_performer.IsQuaking && !_wasQuaking)
+            {
+                SoundBoard.PlayAt(SoundId.Quake, at);
+            }
+
+            _wasQuaking = _performer.IsQuaking;
             bool moves = _performer.PreviousPosition != _performer.Position;
             transform.position = at + Vector3.up * (moves ? _hop.x * Mathf.Abs(Mathf.Sin(at.x / _hop.y * Mathf.PI)) : 0f);
             transform.localScale = new Vector3(_performer.Facing == Facing.Right ? size : -size, size, size);

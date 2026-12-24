@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using UnityEngine;
@@ -63,6 +64,9 @@ namespace BattleBomb.Gameplay.Data
             [Tooltip("What sits between this arena and the next.")]
             public ArenaEnding Ending;
 
+            [Tooltip("Heard from here on. None: the stage's own.")]
+            public SoundId Music;
+
             [Tooltip("What this stage's performers do here.")]
             public BeatSpec[] Beats = new BeatSpec[0];
 
@@ -84,6 +88,8 @@ namespace BattleBomb.Gameplay.Data
 
         [SerializeField] private ArenaAuthoring[] _arenas = new ArenaAuthoring[0];
 
+        [SerializeField] private SoundId _music;
+
         [Tooltip("Who performs the arenas' beats; cues index into this.")]
         [SerializeField] private StagePerformer[] _performers = new StagePerformer[0];
 
@@ -101,6 +107,17 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private Lesson[] _lessons = new Lesson[0];
 
         public string Id => _id;
+
+        public SoundId MusicOf(int arena)
+        {
+            SoundId own = SoundId.None;
+            for (int i = 0; i <= arena && i < _arenas.Length; i++)
+            {
+                own = _arenas[i].Music != SoundId.None ? _arenas[i].Music : own;
+            }
+
+            return own != SoundId.None ? own : _music;
+        }
 
         public IReadOnlyList<Lesson> Lessons => _lessons;
 

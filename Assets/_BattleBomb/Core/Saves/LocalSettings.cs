@@ -1,4 +1,5 @@
 using System;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Loot;
 using BattleBomb.Core.Players;
 using UnityEngine;
@@ -21,6 +22,9 @@ namespace BattleBomb.Core.Saves
         private static readonly int[] FrameCaps = { 0, 30, 60, 120, 144, 240 };
 
         [SerializeField] private int _volume = 80;
+        [SerializeField] private int _musicVolume = 100;
+        [SerializeField] private int _effectsVolume = 100;
+        [SerializeField] private int _menusVolume = 100;
         [SerializeField] private int _damageNumbers = 2;
         [SerializeField] private bool _isWindow;
         [SerializeField] private int _width;
@@ -32,8 +36,11 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private uint _lineSeed;
         [SerializeField] private int _linesSaid;
 
-        /// <summary>0 to 100.</summary>
+        /// <summary>Of everything, 0 to 100.</summary>
         public int Volume => Mathf.Clamp(_volume, 0, 100);
+
+        /// <summary>Of one kind of sound beside the others, 0 to 100.</summary>
+        public int VolumeOf(SoundBus bus) => Mathf.Clamp(VolumeIn(bus), 0, 100);
 
         /// <summary>A place in <see cref="DamageNumberSizes"/>.</summary>
         public int DamageNumbers => Mathf.Clamp(_damageNumbers, 0, DamageNumberSizes.Length - 1);
@@ -62,7 +69,24 @@ namespace BattleBomb.Core.Saves
 
         public void StepScreenShake(int by) => _screenShake = (ScreenShake + by + ScreenShakes.Length) % ScreenShakes.Length;
 
-        public void StepVolume(int by) => _volume = Mathf.Clamp(Volume + by * VolumeStep, 0, 100);
+        public void StepVolume(int by) => _volume = Stepped(Volume, by);
+
+        public void StepVolume(SoundBus bus, int by) => VolumeIn(bus) = Stepped(VolumeOf(bus), by);
+
+        private static int Stepped(int volume, int by) => Mathf.Clamp(volume + by * VolumeStep, 0, 100);
+
+        private ref int VolumeIn(SoundBus bus)
+        {
+            switch (bus)
+            {
+                case SoundBus.Music:
+                    return ref _musicVolume;
+                case SoundBus.Effects:
+                    return ref _effectsVolume;
+                default:
+                    return ref _menusVolume;
+            }
+        }
 
         public void StepDamageNumbers(int by) =>
             _damageNumbers = (DamageNumbers + by + DamageNumberSizes.Length) % DamageNumberSizes.Length;

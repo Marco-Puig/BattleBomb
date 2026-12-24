@@ -498,6 +498,7 @@ GameObject:
   m_Component:
   - component: {fileID: 868317174}
   - component: {fileID: 868317173}
+  - component: {fileID: 868317175}
   m_Layer: 0
   m_Name: Cast Tells
   m_TagString: Untagged
@@ -538,6 +539,21 @@ Transform:
   - {fileID: 360681671}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &868317175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 868317172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f568cde5cd92bcd48a533d5a41762b75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Audio.FightSounds
+  _driver: {fileID: 0}
+  _stride: 1.5
+  _rise: 0.08
 --- !u!1 &869505447
 GameObject:
   m_ObjectHideFlags: 0
@@ -1004,7 +1020,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1778134442}
   - component: {fileID: 1778134441}
-  - component: {fileID: 1778134440}
   - component: {fileID: 1778134443}
   m_Layer: 0
   m_Name: Main Camera
@@ -1013,14 +1028,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &1778134440
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1778134439}
-  m_Enabled: 1
 --- !u!20 &1778134441
 Camera:
   m_ObjectHideFlags: 0

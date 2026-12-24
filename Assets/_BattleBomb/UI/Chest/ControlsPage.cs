@@ -129,6 +129,11 @@ namespace BattleBomb.UI.Chest
         {
             MenuPress press = MenuPress.From(command);
             Vector2Int step = _stick.Step(command.Move);
+            if (_listener == null && !_isLettingGo)
+            {
+                MenuSounds.Hear(press, step);
+            }
+
             if (_listener != null)
             {
                 Listen();

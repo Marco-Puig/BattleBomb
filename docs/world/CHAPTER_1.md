@@ -2,7 +2,7 @@
 
 **Yours** is Michael's and Marco's decision and may be built. **Proposed** waits for their yes.
 
-**In one breath:** the knights go back to defend the same village, find a small alien shooting its slimes bigger with
+**In one breath:** the knights go back to defend the same village, find an alien shooting its slimes bigger with
 the king's crown, lose every interesting thing they spot to one enormous slime, are finally forced to walk into it, come out
 the other end at speed into a slime fighting pit, break out, beat the champion on the road, and watch the alien get away.
 
@@ -31,7 +31,7 @@ One body at three sizes, in any of the four elements or none. Size is the job; c
 
 ## Stage 1: the village
 
-- **The alien** *(Yours)*. The same village, an hour after it was saved, with the same grey slimes. A small alien soldier, nobody
+- **The alien** *(Yours)*. The same village, an hour after it was saved, with the same grey slimes. An alien soldier, a knight's size, nobody
   special, stands on the well holding the king's crown by the rim and firing it like a blaster, without knowing what it is.
   It never wears it. Each shot makes a slime a size bigger. It sees the knights, fires once more without looking, and runs.
   The player knows at once that this is the real crown.
@@ -64,7 +64,7 @@ One body at three sizes, in any of the four elements or none. Size is the job; c
   shoulders. It towers over them all. Its body as drawn is a stand-in.
 - **The fight** *(Yours)*. Up close it grabs a knight, throws them into itself and swallows them. Alone, you mash or wiggle out; a
   partner hits it to free you faster. For now it is an enemy with more health than any other that can swallow a knight.
-- **The hook** *(Yours)*. It collapses into goo, with **Balon's Sword** standing in the middle. The small alien comes back to see
+- **The hook** *(Yours)*. It collapses into goo, with **Balon's Sword** standing in the middle. The alien comes back to see
   what the noise was, sees the puddle, sees the knights, panics and slips. It keeps the crown, which goes off as it falls, and
   the stray shots swell the crowd sneaking away into a purple wall across the road. Behind it the alien runs off to the right,
   firing over its shoulder. Nobody ever gets within reach. The chapter ends on that picture: probably the last thing a

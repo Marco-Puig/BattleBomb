@@ -30,6 +30,7 @@ does not say what happened to him for a long while.
 after, an alien blasted the butler and took it. It happens in the background of the prelude, out of reach, and most players miss it.
 
 **Enemies** have ranks in the way of Halo or Dungeon Defenders, not one kind that only gains health.
+A grunt alien is about a knight's size, so it feels like an equal. The final boss is significantly larger.
 
 **The end** is one big fight, after a game of exploring, collecting, learning and levelling.
 

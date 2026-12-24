@@ -24,6 +24,8 @@ Endless is next; PvP and missions may follow.
 
 ## D5: PC and console first, mobile kept viable
 That means the Input System, a platform interface, touch-sized targets, and a budget set by the weakest machine.
+Every screen built or reworked from now on works on a phone: at 1920 × 1080, text no smaller than 30, anything to tap
+at least 120 high with its invisible margin, and nothing that needs a key or a hover. The chest and shop are still too small.
 
 ## D6: The plan covers the whole game and changes as we learn
 `ROADMAP.md`.
@@ -233,7 +235,7 @@ the hero panel has stats and the worn loadout.
 - Enemies never drop coins: a flat drop means nothing in a game without a cap. An item sells for half its
   value, which grows with rank × required level.
 - **Shopkeepers** buy anything and sell potions and a rack of four rolled pieces. The counter has a Buy and
-  a Sell side, and no hero panel.
+  a Sell side, and no hero panel. They greet a knight with a random joke or a friendly line, out of about a hundred.
 - **The sack holds 200**; consumables stack to 5. Auto-sell at the cap is a setting and takes the
   worst unlocked item. Locks are absolute.
 - **"Clear the junk"** sells everything unlocked below a chosen rank, up to Clean at most, because it has

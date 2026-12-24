@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits; builds what needs judgement | |
-| Builder | Claude, holds Unity | Jobs 8 to 10, the rest of Chapter 1. Now job 8: four knights to choose from | The prelude; balance and a demo |
+| Builder | Claude, holds Unity | Jobs 8 to 11, the rest of Chapter 1. Now job 8: four knights to choose from | The shopkeeper's jokes and the menu extras, sized for phones; the prelude; balance and a demo |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -26,9 +26,5 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    `origin/Redo` branch is merged: delete it there too?
 6. **Small:** two couch players on the same hero share one character save, and the second overwrites the first.
    Stop equal picks, or save per seat?
-7. **The HUD additions, yes or no to each:** separate pause and settings menus; volume, damage-number and
-   controls settings; "sack full" on the loot card; white-hot crit numbers; Settings and Quit on the title.
-8. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
+7. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; the Steamworks account when online play closes out.
-9. **The alien's size:** as drawn it is a little taller than a knight, and the story calls it small. Shorter than the knights?
-10. **The shopkeeper's words:** one or two short lines for his speech bubble. A placeholder shows until then.

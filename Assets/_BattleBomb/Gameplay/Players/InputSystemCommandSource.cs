@@ -52,6 +52,7 @@ namespace BattleBomb.Gameplay.Players
             }
 
             _input.Own(Seats());
+            _input.Use(MachineButtons.Choices);
             return _input.Sample(frame);
         }
 

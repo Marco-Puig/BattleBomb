@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Players;
+using BattleBomb.Gameplay.Players;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -104,7 +105,7 @@ namespace BattleBomb.UI.Chest
             int used = 0;
             for (int i = 0; i < prompts.Count; i++)
             {
-                PromptGlyph glyph = prompts[i].Picture ?? PromptGlyphs.For(family, prompts[i].Key);
+                PromptGlyph glyph = prompts[i].Picture ?? MachineButtons.Glyph(family, prompts[i].Key);
 
                 // One button, one badge. On a keyboard Escape is Back and Pause at once, and
                 // "Esc Back" beside "Esc Leave" would say two things about one key; the first wins,
@@ -177,7 +178,7 @@ namespace BattleBomb.UI.Chest
         /// </summary>
         internal static string Inline(InputFamily family, PromptKey key)
         {
-            PromptGlyph glyph = PromptGlyphs.For(family, key);
+            PromptGlyph glyph = MachineButtons.Glyph(family, key);
             return UiBuild.Tint(glyph.Label.Length > 0 ? glyph.Label : "Stick", ToneColor(glyph.Tone));
         }
 

@@ -80,7 +80,7 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 
 ## 6. Early Access readiness (M13)
 
-- **Settings** still missing: rebinding (applied to every seat's copy of the controls), text size, quality readable without colour.
+- **Settings** still missing: text size, quality readable without colour.
 - **Steam Deck** at 1280×800, performance on the weakest machine we mean to support, achievements, cloud saves.
 - **Builds:** versions, a beta branch, save migration across versions, the tests on every push (GameCI).
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.

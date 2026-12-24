@@ -4,82 +4,65 @@ using NUnit.Framework;
 
 namespace BattleBomb.Tests.EditMode
 {
-    /// <summary>The picture for every prompt (D57; UI Pass 01's hint row).</summary>
+    /// <summary>The picture for every prompt (D57; UI Pass 01's hint row), and the buttons a player chose for it.</summary>
     public sealed class PromptGlyphsTests
     {
+        private const InputFamily Pad = InputFamily.Gamepad;
+        private const InputFamily Keys = InputFamily.Keyboard;
+
         [Test]
-        public void Every_prompt_has_a_picture_on_both_families()
+        public void Every_prompt_has_its_label_shape_and_colour()
         {
-            foreach (PromptKey key in Enum.GetValues(typeof(PromptKey)))
+            var expected = new (PromptKey Key, string Label, GlyphShape Shape, GlyphTone Tone, string Cap)[]
             {
-                Assert.That(PromptGlyphs.For(InputFamily.Keyboard, key).Label, Is.Not.Empty,
-                    $"No key cap for {key}.");
-                Assert.That(PromptGlyphs.For(InputFamily.Gamepad, key).Label, Is.Not.Null,
-                    $"No pad picture for {key}.");
-            }
-        }
-
-        [Test]
-        public void Face_buttons_are_round_and_coloured_and_system_buttons_are_square()
-        {
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Confirm).Shape, Is.EqualTo(GlyphShape.Round));
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Confirm).Tone, Is.EqualTo(GlyphTone.Green));
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Back).Tone, Is.EqualTo(GlyphTone.Red));
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Option).Tone, Is.EqualTo(GlyphTone.Blue));
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Lock).Tone, Is.EqualTo(GlyphTone.Yellow));
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Pause).Shape, Is.EqualTo(GlyphShape.Square));
-            Assert.That(PromptGlyphs.For(InputFamily.Gamepad, PromptKey.Tabs).Shape, Is.EqualTo(GlyphShape.Square));
-        }
-
-        [Test]
-        public void Every_keyboard_key_is_a_key_cap()
-        {
-            foreach (PromptKey key in Enum.GetValues(typeof(PromptKey)))
-            {
-                PromptGlyph glyph = PromptGlyphs.For(InputFamily.Keyboard, key);
-                Assert.That(glyph.Shape, Is.EqualTo(GlyphShape.Square), key.ToString());
-                Assert.That(glyph.Tone, Is.EqualTo(GlyphTone.Key), key.ToString());
-            }
-        }
-
-        [Test]
-        public void A_button_the_fight_and_the_menu_share_shows_the_same_picture()
-        {
-            Assert.That(Label(PromptKey.Confirm), Is.EqualTo(Label(PromptKey.Jump)), "A");
-            Assert.That(Label(PromptKey.Back), Is.EqualTo(Label(PromptKey.Magic)), "B");
-            Assert.That(Label(PromptKey.Option), Is.EqualTo(Label(PromptKey.Light)), "X");
-            Assert.That(Label(PromptKey.Lock), Is.EqualTo(Label(PromptKey.Heavy)), "Y");
-        }
-
-        [Test]
-        public void Every_pad_prompt_has_its_label_shape_and_colour()
-        {
-            var expected = new (PromptKey Key, string Label, GlyphShape Shape, GlyphTone Tone)[]
-            {
-                (PromptKey.Move, "", GlyphShape.Round, GlyphTone.Brass),
-                (PromptKey.Confirm, "A", GlyphShape.Round, GlyphTone.Green),
-                (PromptKey.Jump, "A", GlyphShape.Round, GlyphTone.Green),
-                (PromptKey.Back, "B", GlyphShape.Round, GlyphTone.Red),
-                (PromptKey.Magic, "B", GlyphShape.Round, GlyphTone.Red),
-                (PromptKey.Option, "X", GlyphShape.Round, GlyphTone.Blue),
-                (PromptKey.Light, "X", GlyphShape.Round, GlyphTone.Blue),
-                (PromptKey.Lock, "Y", GlyphShape.Round, GlyphTone.Yellow),
-                (PromptKey.Heavy, "Y", GlyphShape.Round, GlyphTone.Yellow),
-                (PromptKey.Tabs, "LB/RB", GlyphShape.Square, GlyphTone.Brass),
-                (PromptKey.QuickUse, "RB", GlyphShape.Square, GlyphTone.Brass),
-                (PromptKey.Pause, "≡", GlyphShape.Square, GlyphTone.Brass),
+                (PromptKey.Move, "", GlyphShape.Round, GlyphTone.Brass, "WASD"),
+                (PromptKey.Confirm, "A", GlyphShape.Round, GlyphTone.Green, "Enter"),
+                (PromptKey.Jump, "A", GlyphShape.Round, GlyphTone.Green, "Space"),
+                (PromptKey.Back, "B", GlyphShape.Round, GlyphTone.Red, "Esc"),
+                (PromptKey.Magic, "B", GlyphShape.Round, GlyphTone.Red, "L"),
+                (PromptKey.Option, "X", GlyphShape.Round, GlyphTone.Blue, "J"),
+                (PromptKey.Light, "X", GlyphShape.Round, GlyphTone.Blue, "J"),
+                (PromptKey.Lock, "Y", GlyphShape.Round, GlyphTone.Yellow, "K"),
+                (PromptKey.Heavy, "Y", GlyphShape.Round, GlyphTone.Yellow, "K"),
+                (PromptKey.Tabs, "LB/RB", GlyphShape.Square, GlyphTone.Brass, "Q/E"),
+                (PromptKey.QuickUse, "RB", GlyphShape.Square, GlyphTone.Brass, "I"),
+                (PromptKey.Pause, "≡", GlyphShape.Square, GlyphTone.Brass, "Esc"),
             };
 
             Assert.That(expected.Length, Is.EqualTo(Enum.GetValues(typeof(PromptKey)).Length),
                 "A prompt was added without a row here.");
             foreach (var row in expected)
             {
-                PromptGlyph glyph = PromptGlyphs.For(InputFamily.Gamepad, row.Key);
-                Assert.That((glyph.Label, glyph.Shape, glyph.Tone), Is.EqualTo((row.Label, row.Shape, row.Tone)),
-                    row.Key.ToString());
+                PromptGlyph glyph = PromptGlyphs.For(Pad, row.Key);
+                Assert.That((glyph.Label, glyph.Shape, glyph.Tone), Is.EqualTo((row.Label, row.Shape, row.Tone)), row.Key.ToString());
+                PromptGlyph cap = PromptGlyphs.For(Keys, row.Key);
+                Assert.That((cap.Label, cap.Shape, cap.Tone), Is.EqualTo((row.Cap, GlyphShape.Square, GlyphTone.Key)), row.Key.ToString());
             }
+
+            Assert.That(PromptGlyphs.For(Keys, PromptKey.Tabs, null, key => key == "q" ? "A" : null).Label, Is.EqualTo("A/E"),
+                "A French keyboard prints A where ours has Q.");
         }
 
-        private static string Label(PromptKey key) => PromptGlyphs.For(InputFamily.Gamepad, key).Label;
+        [Test]
+        public void Two_actions_never_share_a_button_and_the_menus_ones_stay()
+        {
+            var choices = new ButtonChoices();
+            Assert.That(choices.Choose(Pad, PromptKey.Light, "buttonSouth"), Is.True);
+            Assert.That((Label(choices, PromptKey.Light), Label(choices, PromptKey.Jump), Label(choices, PromptKey.Confirm)), Is.EqualTo(("A", "X", "A")),
+                "Jump's button did not swap with Light's, or a menu's changed.");
+            Assert.That(choices.Choose(Pad, PromptKey.Heavy, "rightTrigger") && choices.Choose(Pad, PromptKey.Heavy, "rightTrigger"), Is.True);
+            Assert.That((Label(choices, PromptKey.Heavy), choices.Of(Keys, PromptKey.Light)), Is.EqualTo(("RT", "j")));
+
+            foreach ((InputFamily family, string button) in new[] { (Pad, "start"), (Pad, "leftStick"), (Pad, "up"), (Keys, "escape"), (Keys, "w"), (Keys, "upArrow"), (Keys, "f8"), (Keys, null) })
+            {
+                Assert.That(choices.Choose(family, PromptKey.Magic, button), Is.False, $"{button} was given away.");
+            }
+
+            Assert.That((choices.Of(Pad, PromptKey.Magic), choices.Of(Keys, PromptKey.Magic)), Is.EqualTo(("buttonEast", "l")));
+            choices.Reset();
+            Assert.That((Label(choices, PromptKey.Light), Label(choices, PromptKey.Heavy), Label(choices, PromptKey.Jump)), Is.EqualTo(("X", "Y", "A")));
+        }
+
+        private static string Label(ButtonChoices choices, PromptKey key) => PromptGlyphs.For(Pad, key, choices).Label;
     }
 }

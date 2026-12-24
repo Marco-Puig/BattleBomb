@@ -5,6 +5,7 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
+using BattleBomb.Gameplay.Players;
 using BattleBomb.Platform;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -104,6 +105,7 @@ namespace BattleBomb.Gameplay.Session
         {
             AudioListener.volume = Settings.Volume / 100f;
             DisplayModes.Pace(Settings);
+            MachineButtons.Choices = Settings.Buttons;
         }
 
         /// <summary>The next line from a list somebody in the world says: a machine that skipped the front door keeps no count.</summary>

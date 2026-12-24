@@ -109,8 +109,10 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
 - **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
   its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.
-- `LocalSettings` is the machine's own file beside the save: volume, damage numbers, the display, and which of the shopkeeper's lines
+- `LocalSettings` is the machine's own file beside the save: volume, damage numbers, the display, the fight buttons, and which of the shopkeeper's lines
   are still to come. What belongs to a save (auto-equip, auto-sell) stays in the save.
+- **Buttons:** `MachineButtons` holds the machine's `ButtonChoices`. Every seat binds them and every prompt draws them: `PromptGlyphs` goes
+  from an action to its buttons, and from a button to its picture. Buttons go by the Input System's names; one with no picture there cannot be chosen.
 - `DisplayModes` tries a new screen mode for 10 s and puts the old one back unless it is kept. Only a build changes its screen or its pace.
 - `BugReport` (F8, the settings' row, a run's first unhandled error) writes `reports/<date and time>` beside the `saves` folder: picture,
   end of the log, save copy, notes. The newest ten stay. It sends nothing and never writes to the save.

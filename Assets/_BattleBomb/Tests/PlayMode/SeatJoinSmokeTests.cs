@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Players;
+using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Platform;
 using BattleBomb.UI.Frontend;
@@ -24,8 +26,9 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator ClearSessions()
         {
             // This runs before the fixture swaps the real input system out. What the last scene left listening to it
-            // must let go first, or the next move of the real mouse calls controls that are gone.
-            foreach (GameObject left in SceneManager.GetActiveScene().GetRootGameObjects())
+            // must let go first, or the next move of the real mouse calls controls that are gone. Run first, the scene is the test runner's own.
+            Scene last = SceneManager.GetActiveScene();
+            foreach (GameObject left in last.name.StartsWith("InitTestScene") ? new GameObject[0] : last.GetRootGameObjects())
             {
                 Object.Destroy(left);
             }
@@ -160,6 +163,47 @@ namespace BattleBomb.Tests.PlayMode
             yield return Tap(pad.startButton);
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters), "Start at chapter select launched a run.");
         }
+
+        /// <summary>One at a time: a call-off, a button that cannot be had, one that another action had, and the usual ones again.</summary>
+        [UnityTest]
+        public IEnumerator A_button_is_chosen_on_the_controls_page_by_pressing_it()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var pad = InputSystem.AddDevice<Gamepad>();
+            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            Click("Settings");
+            Click("Controls");
+            yield return null;
+            PhoneSizes.AssertOn("Frontend Canvas");
+            string Chosen(PromptKey key) => MachineButtons.Choices.Of(InputFamily.Gamepad, key);
+            bool Says(string text) => Object.FindObjectsByType<Text>().Any(each => each.text == text);
+
+            yield return Tap(pad.buttonSouth);
+            Assert.That(Says("Press a button"), Is.True, "A on Light's button did not ask for a new one.");
+            PhoneSizes.AssertOn("Frontend Canvas");
+            yield return Tap(keyboard.escapeKey);
+            Assert.That((Says("Press a button"), GameObject.Find("Controls") != null, Chosen(PromptKey.Light)), Is.EqualTo((false, true, "buttonWest")), "Escape did more than call it off.");
+
+            yield return Tap(pad.buttonSouth);
+            yield return Tap(pad.dpad.down);
+            Assert.That(Says("Not that one"), Is.True, "The D-pad was not turned down.");
+            yield return Tap(pad.buttonSouth);
+            Assert.That((Chosen(PromptKey.Light), Chosen(PromptKey.Jump), Says("Press a button")), Is.EqualTo(("buttonSouth", "buttonWest", false)),
+                "A was not swapped with Jump's, or the press that chose it pressed the page too.");
+            GameSession.Find().LoadFromStore();
+            Assert.That(Chosen(PromptKey.Light), Is.EqualTo("buttonSouth"), "The choice was not kept for the next start.");
+
+            Click("Reset all");
+            GameSession.Find().LoadFromStore();
+            Assert.That(Chosen(PromptKey.Light), Is.EqualTo("buttonWest"), "The usual buttons did not come back.");
+            yield return null;
+            yield return Tap(pad.buttonEast);
+            Assert.That(GameObject.Find("SETTINGS"), Is.Not.Null, "B did not go back one page.");
+        }
+
+        private static void Click(string label) => Object.FindObjectsByType<Button>().Single(each => each.GetComponentInChildren<Text>()?.text == label).onClick.Invoke();
 
         private IEnumerator Tap(ButtonControl button)
         {

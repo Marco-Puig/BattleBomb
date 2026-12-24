@@ -1,12 +1,13 @@
 using System;
 using BattleBomb.Core.Loot;
+using BattleBomb.Core.Players;
 using UnityEngine;
 
 namespace BattleBomb.Core.Saves
 {
     /// <summary>
-    /// What belongs to this machine and not to a save: how loud, how big the damage numbers are, how it draws, and which of
-    /// the shopkeeper's lines have been said. Kept in a file of its own beside the saves.
+    /// What belongs to this machine and not to a save: how loud, how big the damage numbers are, how it draws, the
+    /// fight buttons, and which of the shopkeeper's lines have been said. Kept in a file of its own beside the saves.
     /// </summary>
     [Serializable]
     public sealed class LocalSettings
@@ -27,6 +28,7 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private bool _isVSync = true;
         [SerializeField] private int _frameCap;
         [SerializeField] private int _screenShake = 2;
+        [SerializeField] private ButtonChoices _buttons = new ButtonChoices();
         [SerializeField] private uint _lineSeed;
         [SerializeField] private int _linesSaid;
 
@@ -48,6 +50,8 @@ namespace BattleBomb.Core.Saves
 
         /// <summary>How much of a shake is drawn, 0 to 1.</summary>
         public float ShakeShare => ScreenShake / (ScreenShakes.Length - 1f);
+
+        public ButtonChoices Buttons => _buttons;
 
         public void KeepDisplay(DisplayChoice choice) => (_isWindow, _width, _height) = (choice.IsWindow, choice.Width, choice.Height);
 
@@ -94,6 +98,7 @@ namespace BattleBomb.Core.Saves
             try
             {
                 JsonUtility.FromJsonOverwrite(text, settings);
+                settings._buttons.Mend();
             }
             catch (ArgumentException)
             {

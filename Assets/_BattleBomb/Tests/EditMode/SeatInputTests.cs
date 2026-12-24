@@ -7,6 +7,7 @@ using BattleBomb.Tests.EditMode.Acceptance;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.Layouts;
 
 namespace BattleBomb.Tests.EditMode
@@ -190,6 +191,40 @@ namespace BattleBomb.Tests.EditMode
             Press(_padA.rightShoulder);
             PlayerCommand rb = Next(one, seats);
             Assert.That(rb.WasPressed(CommandButtons.Equipment) && rb.WasPressed(CommandButtons.TabNext), Is.True);
+        }
+
+        [Test]
+        public void A_chosen_button_fights_and_leaves_the_menus_theirs()
+        {
+            var seats = new SeatAssignment();
+            SeatInput one = Seat(0, seats);
+            var choices = new ButtonChoices();
+            Assert.That(choices.Choose(InputFamily.Gamepad, PromptKey.Light, "rightTrigger") && choices.Choose(InputFamily.Keyboard, PromptKey.Light, "space"), Is.True);
+
+            Press(_padA.rightTrigger);
+            one.Use(choices);
+            InputSystem.Update();
+            Assert.That(Next(one, seats).Pressed, Is.EqualTo(CommandButtons.None), "The press that chose the button also used it.");
+            Release(_padA.rightTrigger);
+            Next(one, seats);
+
+            foreach ((ButtonControl button, CommandButtons does) in new (ButtonControl, CommandButtons)[]
+            {
+                (_padA.rightTrigger, CommandButtons.Light), (_padA.buttonWest, CommandButtons.Option),
+                (_keyboard.spaceKey, CommandButtons.Light | CommandButtons.Confirm), (_keyboard.jKey, CommandButtons.Jump | CommandButtons.Option),
+            })
+            {
+                Press(button);
+                Assert.That(Next(one, seats).Pressed, Is.EqualTo(does), button.name);
+                Release(button);
+                Next(one, seats);
+            }
+
+            choices.Reset();
+            one.Use(choices);
+            Next(one, seats);
+            Press(_padA.buttonWest);
+            Assert.That(Next(one, seats).WasPressed(CommandButtons.Light), Is.True, "The usual button did not come back.");
         }
 
         [Test]

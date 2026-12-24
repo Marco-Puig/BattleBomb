@@ -24,7 +24,7 @@ namespace BattleBomb.UI.Chest
         private readonly Action<SettingsRow> _toggle;
         private readonly GameSession _session;
         private readonly GameObject _page;
-        private readonly GameObject _controls;
+        private readonly ControlsPage _controls;
         private readonly SettingsPage _display;
         private readonly DisplayPicker _picker;
         private readonly Action _closed;
@@ -43,8 +43,7 @@ namespace BattleBomb.UI.Chest
         {
             _isOn = isOn;
             _toggle = toggle;
-            _controls = ControlsPage.Build(canvas, Back);
-            _controls.SetActive(false);
+            _controls = new ControlsPage(canvas, session, () => _page.SetActive(true), Application.isMobilePlatform);
             _display = new SettingsPage(
                 canvas, session, SettingsRows.DisplayFor(Application.isMobilePlatform), "DISPLAY", () => _page.SetActive(true));
         }
@@ -75,7 +74,7 @@ namespace BattleBomb.UI.Chest
             _page.SetActive(false);
         }
 
-        internal bool IsOpen => _page.activeSelf || (_controls != null && _controls.activeSelf) || (_display != null && _display.IsOpen);
+        internal bool IsOpen => _page.activeSelf || (_controls != null && _controls.IsOpen) || (_display != null && _display.IsOpen);
 
         internal void Open()
         {
@@ -89,10 +88,7 @@ namespace BattleBomb.UI.Chest
             _page.SetActive(false);
             _picker?.Close();
             _display?.Close();
-            if (_controls != null)
-            {
-                _controls.SetActive(false);
-            }
+            _controls?.Close();
         }
 
         internal void Step(in PlayerCommand command, InputFamily family)
@@ -100,6 +96,12 @@ namespace BattleBomb.UI.Chest
             if (_display != null && _display.IsOpen)
             {
                 _display.Step(command, family);
+                return;
+            }
+
+            if (_controls != null && _controls.IsOpen)
+            {
+                _controls.Step(command, family);
                 return;
             }
 
@@ -113,7 +115,7 @@ namespace BattleBomb.UI.Chest
             {
                 Back();
             }
-            else if (_page.activeSelf)
+            else
             {
                 _cursor = SettingsRows.Step(_cursor, step.y, _rows.Count);
                 if (press.Confirm && _picker != null && _picker.IsNew && IsPicked(_rows[_cursor]))
@@ -137,9 +139,7 @@ namespace BattleBomb.UI.Chest
 
         private void Back()
         {
-            bool wasControls = _controls != null && _controls.activeSelf;
             Close();
-            _page.SetActive(wasControls);
             _closed?.Invoke();
         }
 
@@ -151,7 +151,7 @@ namespace BattleBomb.UI.Chest
             {
                 case SettingsRow.Controls:
                     _page.SetActive(false);
-                    _controls.SetActive(true);
+                    _controls.Open();
                     return;
 
                 case SettingsRow.Display:

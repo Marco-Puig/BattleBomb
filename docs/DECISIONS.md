@@ -326,6 +326,8 @@ it is right. Online came before content, because adding it late means rebuilding
   things reachable by pointing, so touch stays possible. X sells instantly; the lock is the safety.
 - The results screen closes only with A (or its button), after every button is up and ¾ s has passed.
   Start starts the game at the title. A button held across a scene change is not a press.
+- **The five fight buttons can be changed**, for controller and keyboard each, for everyone on the machine. A button another
+  action has is swapped. Moving, Pause and the menus' buttons never change, so nobody can lock themselves out.
 - **Seats:** Player 2 owns the device they joined with, Player 1 every other one. A controller that sleeps
   keeps its seat. Prompts show the device last pressed, with Xbox letters on every controller.
 

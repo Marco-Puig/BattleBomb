@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Players;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,6 +30,8 @@ namespace BattleBomb.Gameplay.Players
             new List<(InputAction, CommandButtons)>();
         private readonly List<InputDevice> _owned = new List<InputDevice>();
         private readonly InputAction _move;
+        private readonly (InputFamily Family, PromptKey Key, InputAction Action)[] _choosable;
+        private readonly string[] _chosen;
         private readonly Dictionary<InputDevice, int> _vanished = new Dictionary<InputDevice, int>();
         private readonly List<(int previous, int returned)> _returned = new List<(int, int)>();
 
@@ -61,6 +64,16 @@ namespace BattleBomb.Gameplay.Players
             AddButton(PlayerActions.MenuMap, PlayerActions.Lock, CommandButtons.Lock);
             AddButton(PlayerActions.MenuMap, PlayerActions.TabPrevious, CommandButtons.TabPrevious);
             AddButton(PlayerActions.MenuMap, PlayerActions.TabNext, CommandButtons.TabNext);
+
+            var fight = new[]
+            {
+                (PromptKey.Light, PlayerActions.Light), (PromptKey.Heavy, PlayerActions.Heavy), (PromptKey.Magic, PlayerActions.Magic),
+                (PromptKey.QuickUse, PlayerActions.Equipment), (PromptKey.Jump, PlayerActions.Jump),
+            };
+            _choosable = (from family in new[] { InputFamily.Gamepad, InputFamily.Keyboard }
+                from each in fight
+                select (family, each.Item1, _actions.FindAction($"{PlayerActions.Map}/{each.Item2}"))).ToArray();
+            _chosen = _choosable.Select(each => PromptGlyphs.ButtonsOf(each.Family, each.Key)[0]).ToArray();
 
             // Owns nothing until the first Own call says otherwise.
             _actions.devices = Array.Empty<InputDevice>();
@@ -130,6 +143,24 @@ namespace BattleBomb.Gameplay.Players
             if (_lastDevice == null)
             {
                 _lastDevice = MostRecentlyUpdated(_owned);
+            }
+        }
+
+        /// <summary>Binds the fight to the buttons the machine's players chose. Cheap when nothing changed, like <see cref="Own"/>.</summary>
+        public void Use(ButtonChoices choices)
+        {
+            for (int i = 0; i < _choosable.Length; i++)
+            {
+                (InputFamily family, PromptKey key, InputAction action) = _choosable[i];
+                string button = choices.Of(family, key);
+                if (action != null && button != _chosen[i])
+                {
+                    _chosen[i] = button;
+                    action.ApplyBindingOverride($"<{family}>/{button}", group: family.ToString());
+
+                    // The press that chose it is still down, and is not a press of what it now does.
+                    _primed = false;
+                }
             }
         }
 

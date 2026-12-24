@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BattleBomb.Core.Players;
@@ -8,70 +9,49 @@ using UnityEngine.InputSystem;
 namespace BattleBomb.Tests.EditMode.Acceptance
 {
     /// <summary>
-    /// The prompt table and the input asset must agree: a prompt that names a button the asset
-    /// does not bind to that action is a lie on screen. Rebinding is not built; once it is, this is the
-    /// test that says the table has to become the binding's own display name.
+    /// The usual buttons and the input asset must agree: a prompt that names a button the asset does not bind to that action is
+    /// a lie on screen, and a seat rebinds only what differs from the usual ones.
     /// </summary>
     public sealed class PromptGlyphsAcceptanceTests
     {
-        private static readonly (PromptKey Key, InputFamily Family, string Map, string Action, string Path, string Label)[] Expected =
+        private static readonly Dictionary<PromptKey, string[]> Actions = new Dictionary<PromptKey, string[]>
         {
-            (PromptKey.Confirm, InputFamily.Gamepad, "Menu", "Confirm", "<Gamepad>/buttonSouth", "A"),
-            (PromptKey.Back, InputFamily.Gamepad, "Menu", "Back", "<Gamepad>/buttonEast", "B"),
-            (PromptKey.Option, InputFamily.Gamepad, "Menu", "Option", "<Gamepad>/buttonWest", "X"),
-            (PromptKey.Lock, InputFamily.Gamepad, "Menu", "Lock", "<Gamepad>/buttonNorth", "Y"),
-            (PromptKey.Tabs, InputFamily.Gamepad, "Menu", "TabPrevious", "<Gamepad>/leftShoulder", "LB/RB"),
-            (PromptKey.Tabs, InputFamily.Gamepad, "Menu", "TabNext", "<Gamepad>/rightShoulder", "LB/RB"),
-            (PromptKey.Pause, InputFamily.Gamepad, "Gameplay", "Pause", "<Gamepad>/start", "≡"),
-            (PromptKey.Light, InputFamily.Gamepad, "Gameplay", "Light", "<Gamepad>/buttonWest", "X"),
-            (PromptKey.Heavy, InputFamily.Gamepad, "Gameplay", "Heavy", "<Gamepad>/buttonNorth", "Y"),
-            (PromptKey.Magic, InputFamily.Gamepad, "Gameplay", "Magic", "<Gamepad>/buttonEast", "B"),
-            (PromptKey.QuickUse, InputFamily.Gamepad, "Gameplay", "Equipment", "<Gamepad>/rightShoulder", "RB"),
-            (PromptKey.Jump, InputFamily.Gamepad, "Gameplay", "Jump", "<Gamepad>/buttonSouth", "A"),
-            (PromptKey.Move, InputFamily.Gamepad, "Gameplay", "Move", "<Gamepad>/leftStick", ""),
-            (PromptKey.Confirm, InputFamily.Keyboard, "Menu", "Confirm", "<Keyboard>/enter", "Enter"),
-            (PromptKey.Back, InputFamily.Keyboard, "Menu", "Back", "<Keyboard>/escape", "Esc"),
-            (PromptKey.Option, InputFamily.Keyboard, "Menu", "Option", "<Keyboard>/j", "J"),
-            (PromptKey.Lock, InputFamily.Keyboard, "Menu", "Lock", "<Keyboard>/k", "K"),
-            (PromptKey.Tabs, InputFamily.Keyboard, "Menu", "TabPrevious", "<Keyboard>/q", "Q/E"),
-            (PromptKey.Tabs, InputFamily.Keyboard, "Menu", "TabNext", "<Keyboard>/e", "Q/E"),
-            (PromptKey.Pause, InputFamily.Keyboard, "Gameplay", "Pause", "<Keyboard>/escape", "Esc"),
-            (PromptKey.Light, InputFamily.Keyboard, "Gameplay", "Light", "<Keyboard>/j", "J"),
-            (PromptKey.Heavy, InputFamily.Keyboard, "Gameplay", "Heavy", "<Keyboard>/k", "K"),
-            (PromptKey.Magic, InputFamily.Keyboard, "Gameplay", "Magic", "<Keyboard>/l", "L"),
-            (PromptKey.QuickUse, InputFamily.Keyboard, "Gameplay", "Equipment", "<Keyboard>/i", "I"),
-            (PromptKey.Jump, InputFamily.Keyboard, "Gameplay", "Jump", "<Keyboard>/space", "Space"),
-            (PromptKey.Move, InputFamily.Keyboard, "Gameplay", "Move", "<Keyboard>/w", "WASD"),
+            [PromptKey.Move] = new[] { "Gameplay/Move" },
+            [PromptKey.Confirm] = new[] { "Menu/Confirm" },
+            [PromptKey.Back] = new[] { "Menu/Back" },
+            [PromptKey.Option] = new[] { "Menu/Option" },
+            [PromptKey.Lock] = new[] { "Menu/Lock" },
+            [PromptKey.Tabs] = new[] { "Menu/TabPrevious", "Menu/TabNext" },
+            [PromptKey.Pause] = new[] { "Gameplay/Pause" },
+            [PromptKey.Light] = new[] { "Gameplay/Light" },
+            [PromptKey.Heavy] = new[] { "Gameplay/Heavy" },
+            [PromptKey.Magic] = new[] { "Gameplay/Magic" },
+            [PromptKey.QuickUse] = new[] { "Gameplay/Equipment" },
+            [PromptKey.Jump] = new[] { "Gameplay/Jump" },
         };
 
         [Test]
         public void Every_prompt_names_a_button_the_asset_really_binds()
         {
-            InputActionAsset asset =
-                AssetDatabase.LoadAssetAtPath<InputActionAsset>(AcceptanceFixture.ControlsAssetPath);
+            InputActionAsset asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(AcceptanceFixture.ControlsAssetPath);
             Assert.That(asset, Is.Not.Null);
 
-            // Every row is checked and every mismatch reported at once. Unity's NUnit has no
-            // Assert.Multiple, and a rebind usually breaks several rows together.
+            // Every mismatch is reported at once: a changed asset usually breaks several together.
             var mismatches = new List<string>();
-            foreach (var row in Expected)
+            foreach (InputFamily family in Enum.GetValues(typeof(InputFamily)))
             {
-                InputActionMap map = asset.FindActionMap(row.Map);
-                if (map == null)
+                foreach (PromptKey key in Enum.GetValues(typeof(PromptKey)))
                 {
-                    mismatches.Add($"The asset has no '{row.Map}' map.");
-                    continue;
-                }
-
-                if (!map.bindings.Any(b => b.action == row.Action && b.path == row.Path))
-                {
-                    mismatches.Add($"The asset does not bind {row.Path} to {row.Map}/{row.Action}.");
-                }
-
-                string label = PromptGlyphs.For(row.Family, row.Key).Label;
-                if (label != row.Label)
-                {
-                    mismatches.Add($"{row.Family} {row.Key} shows '{label}', not '{row.Label}'.");
+                    string[] buttons = PromptGlyphs.ButtonsOf(family, key);
+                    for (int i = 0; i < buttons.Length; i++)
+                    {
+                        string action = Actions[key][Math.Min(i, Actions[key].Length - 1)];
+                        string path = $"<{family}>/{buttons[i]}";
+                        if (!asset.FindAction(action, throwIfNotFound: true).bindings.Any(b => b.path == path))
+                        {
+                            mismatches.Add($"The asset does not bind {path} to {action}.");
+                        }
+                    }
                 }
             }
 

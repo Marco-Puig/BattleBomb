@@ -1,4 +1,5 @@
 using System.Linq;
+using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
 using NUnit.Framework;
 using UnityEngine;
@@ -34,9 +35,17 @@ namespace BattleBomb.Tests.EditMode
             settings.SwitchVSync();
             settings.StepFrameCap(-1);
             settings.StepScreenShake(-1);
+            settings.Buttons.Choose(InputFamily.Keyboard, PromptKey.Magic, "leftShift");
             LocalSettings read = LocalSettings.FromJson(settings.ToJson());
             Assert.That((read.Volume, LocalSettings.DamageNumberSizes[read.DamageNumbers]), Is.EqualTo((50, "Off")));
             Assert.That((read.Display, read.IsVSync, read.FrameCap, read.ShakeShare), Is.EqualTo((new DisplayChoice(true, 1280, 720), false, 240, 0.5f)));
+            Assert.That(read.Buttons.Of(InputFamily.Keyboard, PromptKey.Magic), Is.EqualTo("leftShift"));
+            foreach (string broken in new[] { "[\"j\",\"j\",\"l\",\"i\",\"space\"]", "[\"j\"]", "[\"j\",\"k\",\"escape\",\"i\",\"space\"]", "[\"j\",\"k\",\"no such key\",\"i\",\"space\"]" })
+            {
+                read = LocalSettings.FromJson("{\"_volume\":50,\"_buttons\":{\"_keys\":" + broken + "}}");
+                Assert.That((read.Volume, read.Buttons.Of(InputFamily.Keyboard, PromptKey.Magic)), Is.EqualTo((50, "l")), broken);
+            }
+
             Assert.That(new LocalSettings().Display.IsSet, Is.False, "A new player's screen is left as the machine has it.");
 
             settings.StepVolume(-9);

@@ -13,14 +13,14 @@ namespace BattleBomb.Presentation.World
     /// buys or sells, as the shop's <see cref="ShopSales"/> reports it. The barkeep polishes and
     /// blinks, and waves and hops to greet a player who comes within his shop's reach. A patron, who
     /// stands in no shop, sways and sips, and cheers for any shop in their stage. A spectator is one card without
-    /// arms: it cheers when a knight is hurt and boos when an enemy is beaten. Observes only.
+    /// arms: it cheers for a sale as a patron does, and when a knight is hurt, and boos when an enemy is beaten. Observes only.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class NpcLife : HitObserver
     {
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-        [Tooltip("A spectator: watches the fight, and no shop, and bounces at most as high as after a sale.")]
+        [Tooltip("A spectator: watches the fight too, and bounces at most as high as after a sale.")]
         [SerializeField] private bool _watchesFight;
 
         [SerializeField] private float _breathDepth = 0.018f;
@@ -110,7 +110,8 @@ namespace BattleBomb.Presentation.World
                 paint.SetColor(BaseColor, EnemyCard.OverGrey(Color.Lerp(_driver.ColorOf(_driver.Elements.Ids[Random.Range(0, _driver.Elements.Count)], overDrawing: true), Color.white, 0.2f)));
                 _head.SetPropertyBlock(paint);
             }
-            else if (_driver != null)
+
+            if (_driver != null)
             {
                 _driver.ScreenChanged += OnScreenChanged;
             }
@@ -141,7 +142,7 @@ namespace BattleBomb.Presentation.World
             }
         }
 
-        /// <summary>A shop's screen opened. The barkeep listens for sales at his own; a patron at any in their stage.</summary>
+        /// <summary>A shop's screen opened. The barkeep listens for sales at his own; a patron or a spectator at any in their stage.</summary>
         private void OnScreenChanged(int player, InteractionKind kind, bool open)
         {
             if (open && kind == InteractionKind.Shopkeeper && _driver.TryGetOpenInteractable(player, out WorldInteractable shop)

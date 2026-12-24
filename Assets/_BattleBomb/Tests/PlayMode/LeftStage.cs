@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,34 +12,15 @@ namespace BattleBomb.Tests.PlayMode
     /// </summary>
     internal static class LeftStage
     {
-        internal static Bounds DrawnBounds(Scene scene)
-        {
-            var drawn = new Bounds();
-            bool any = false;
-            foreach (GameObject root in scene.GetRootGameObjects())
-            {
-                foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
-                {
-                    if (any)
-                    {
-                        drawn.Encapsulate(part.bounds);
-                    }
-                    else
-                    {
-                        drawn = part.bounds;
-                        any = true;
-                    }
-                }
-            }
+        /// <summary>Each thing the scene draws: one box round them all would show long after they had gone.</summary>
+        internal static Bounds[] Drawn(Scene scene, float widened = 0f) =>
+            scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Renderer>())
+                .Select(part => new Bounds(part.bounds.center, part.bounds.size + Vector3.one * widened)).ToArray();
 
-            return drawn;
-        }
-
-        internal static bool Shown(Bounds drawn)
+        internal static bool Shown(Bounds[] drawn)
         {
-            var frustum = new Plane[6];
-            GeometryUtility.CalculateFrustumPlanes(Camera.main, frustum);
-            return GeometryUtility.TestPlanesAABB(frustum, drawn);
+            Plane[] frustum = GeometryUtility.CalculateFrustumPlanes(Camera.main);
+            return drawn.Any(each => GeometryUtility.TestPlanesAABB(frustum, each));
         }
 
         /// <summary>Loaded only while the camera shows it, give or take a unit and the few frames an
@@ -53,9 +35,7 @@ namespace BattleBomb.Tests.PlayMode
                     yield break;
                 }
 
-                Bounds drawn = DrawnBounds(scene);
-                drawn.Expand(2f);
-                if (Shown(drawn))
+                if (Shown(Drawn(scene, widened: 2f)))
                 {
                     yield break;
                 }

@@ -451,6 +451,11 @@ MonoBehaviour:
         Who: 0
         Spot: Alien gone
         Value: 480
+      - Kind: 2
+        AtStep: 310
+        Who: 0
+        Spot: 
+        Value: -1
       - Kind: 8
         AtStep: 310
         Who: 15

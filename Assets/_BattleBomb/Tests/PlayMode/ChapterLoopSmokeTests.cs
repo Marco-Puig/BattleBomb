@@ -736,6 +736,11 @@ namespace BattleBomb.Tests.PlayMode
             float[] filledOfTheCanvas = { 0.703f, 0.656f, 0.702f };
             for (int i = 0; i < sizes.Length; i++)
             {
+                foreach (EnemyActor other in Object.FindObjectsByType<EnemyActor>())
+                {
+                    Beat(other); // Left alive, they sometimes knock out the knight the next one is to hide.
+                }
+
                 Place(_partner, new Vector3(_partner.Position.x, 0f, 0f));
                 EnemyActor slime = Spawn(sizes[i], _partner.Position + new Vector3(4f, 0f, 0f), rollsElement: true);
                 const int Boots = 3;

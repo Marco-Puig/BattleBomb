@@ -202,13 +202,13 @@ namespace BattleBomb.Tests.PlayMode
         {
             QuietTheArena();
             Scene left = default;
-            Bounds drawn = default;
+            Bounds[] drawn = null;
             int dummiesLeft = 0;
             int DummiesLeft() => _driver.Targets.Ordered.Count(target => target is TrainingDummy && target.gameObject.scene == left);
             _runner.StageCompleted += stage =>
             {
                 left = _runner.StageScene;
-                drawn = LeftStage.DrawnBounds(left);
+                drawn = LeftStage.Drawn(left);
                 dummiesLeft = DummiesLeft();
             };
             _driver.Stepped += frame =>

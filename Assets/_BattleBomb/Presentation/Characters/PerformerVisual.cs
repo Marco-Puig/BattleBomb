@@ -15,6 +15,9 @@ namespace BattleBomb.Presentation.Characters
         [Tooltip("How big it is drawn where a cue says 100%.")]
         [SerializeField] private float _drawnAt = 1f;
 
+        [Tooltip("How high it hops as it moves along the road, and how far each hop takes it. No height: it glides.")]
+        [SerializeField] private Vector2 _hop = new Vector2(0f, 1.2f);
+
         [Tooltip("What shows in each pose and in no other. None: it has but one.")]
         [SerializeField] private GameObject[] _poses = new GameObject[0];
 
@@ -43,7 +46,9 @@ namespace BattleBomb.Presentation.Characters
         private void LateUpdate()
         {
             float size = _performer.Size * _drawnAt;
-            transform.position = Vector3.Lerp(_performer.PreviousPosition, _performer.Position, _driver.Alpha);
+            Vector3 at = Vector3.Lerp(_performer.PreviousPosition, _performer.Position, _driver.Alpha);
+            bool moves = _performer.PreviousPosition != _performer.Position;
+            transform.position = at + Vector3.up * (moves ? _hop.x * Mathf.Abs(Mathf.Sin(at.x / _hop.y * Mathf.PI)) : 0f);
             transform.localScale = new Vector3(_performer.Facing == Facing.Right ? size : -size, size, size);
             for (int i = 0; i < _poses.Length; i++)
             {

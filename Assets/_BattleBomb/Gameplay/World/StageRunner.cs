@@ -828,7 +828,7 @@ namespace BattleBomb.Gameplay.World
         /// players just left never vanishes on screen (D48: no loading screen is ever shown).</summary>
         private void LateUpdate()
         {
-            if (_behind != null && !(_behind.Drawn is Bounds drawn && ViewShows(drawn)))
+            if (_behind != null && !_behind.Drawn.Any(ViewShows))
             {
                 UnloadBehind();
             }

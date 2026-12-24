@@ -36,8 +36,8 @@ Notes for what is left:
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.
 - **The prelude** uses the stage beats already built. It teaches the five verbs, Light on things, and the chest,
   through prompts rather than text, and it opens with a short text crawl.
-- **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons, a ticket booth as
-  the pit's checkpoint, the five approved screens (`design/hud-menus/`).
+- **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons, the ticket booth's drawing
+  (`TicketBooth.prefab` is grey shapes), the five approved screens (`design/hud-menus/`).
 - **If something has to shrink,** the swimming inside the big slime goes first.
 - **Being swallowed must never bore a solo player.** Judge it alone, then with a partner.
 

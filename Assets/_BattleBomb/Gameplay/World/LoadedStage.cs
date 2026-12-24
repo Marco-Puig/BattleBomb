@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
@@ -173,9 +174,9 @@ namespace BattleBomb.Gameplay.World
             }
         }
 
-        /// <summary>Everything this scene draws, widened a little, measured when the stage is retired;
-        /// null when it draws nothing.</summary>
-        internal Bounds? Drawn { get; private set; }
+        /// <summary>Each thing this scene draws, widened a little, measured when the stage is retired. One box round them all
+        /// would stay on screen long after they had left it.</summary>
+        internal IReadOnlyList<Bounds> Drawn { get; private set; } = new Bounds[0];
 
         /// <summary>
         /// The players walked out (D48): from this step nothing here is the simulation's. The markers
@@ -212,38 +213,10 @@ namespace BattleBomb.Gameplay.World
             Drawn = MeasureDrawn();
         }
 
-        private Bounds? MeasureDrawn()
-        {
-            if (!Scene.IsValid() || !Scene.isLoaded)
-            {
-                return null;
-            }
-
-            Bounds? drawn = null;
-            foreach (GameObject root in Scene.GetRootGameObjects())
-            {
-                foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
-                {
-                    if (drawn is Bounds sofar)
-                    {
-                        sofar.Encapsulate(part.bounds);
-                        drawn = sofar;
-                    }
-                    else
-                    {
-                        drawn = part.bounds;
-                    }
-                }
-            }
-
-            if (drawn is Bounds all)
-            {
-                all.Expand(1f);
-                return all;
-            }
-
-            return null;
-        }
+        private Bounds[] MeasureDrawn() => !Scene.IsValid() || !Scene.isLoaded
+            ? new Bounds[0]
+            : Scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Renderer>())
+                .Select(part => new Bounds(part.bounds.center, part.bounds.size + Vector3.one)).ToArray();
 
         /// <summary>Everything this stage put into the world goes with it. Safe on a stage whose
         /// scene never finished loading: there is nothing to unload yet, and the load's own

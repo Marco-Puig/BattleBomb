@@ -27,6 +27,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 
 **The pit and the champion** (*Dev > Fight the champion* skips there)
 - Six waves: a real first test, or a wall? Is the last slime breaking the gate clear and funny? Is the crowd too busy?
+- The ticket booth after it, still in grey shapes: is it clearly a stall you can buy at? Is the queue of slimes funny or in the way?
 - Can you tell his grab from his sweep in time? Is the sweep fair to jump, and worth keeping?
 - Swallowed: is ten presses the right amount? Alone, is it boring?
 - Do his 2 s of standing still read as the moment to hit him? Do you lose your knight behind him?
@@ -37,7 +38,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - His end: he sinks into goo in 0.6 s. Too quick? Does Balon's Sword, standing in it, look like the prize?
 
 **The alien's escape** (it starts 2.5 s after he is beaten, and the chapter ends on it)
-- Do you see why it panics? Is the slip funny? Its run is still a grey stand-in.
+- Do you see why it panics? Is the slip funny? It now hops off backwards in its standing drawing: does that
+  read as fleeing?
 - The purple wall with the alien running off behind it: is this the picture to end the demo on? Long enough before the results?
 - Did you have time to take Balon's Sword? The chapter waits for it: was that clear?
 - With one of you far to the left, that knight may leave the picture for a moment. Does it bother you?

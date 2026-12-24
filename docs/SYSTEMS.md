@@ -50,14 +50,16 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   each in a lane of their own, all at once.
 - **The falling gate:** the arena has `FallSteps`, its scene the spot `Gate`, and the second performer is the gate.
   `EnemyActor.FallOnto` throws the last enemy onto it.
-- **The crowd** is `NpcLife` with `_watchesFight`: one card, a random colour on each PC, reacting to the driver's hits, and hopping
-  while it is moved. Round the champion it is performers: `CrowdBehind` and `CrowdBefore`, 8 wide each. The front row stands below the
+- **The crowd** is `NpcLife` with `_watchesFight`: one card, a random colour on each PC, reacting to the driver's hits and to
+  a sale at its stage's shop, and hopping while it is moved. Round the champion it is performers: `CrowdBehind` and `CrowdBefore`, 8 wide each. The front row stands below the
   nearest lane at every distance the camera takes. A `CrowdSneaker` turns into a big purple slime in pose 1.
-- **The alien's size** is `_drawnAt` on `StandInAlien.prefab`, one number for every scene it is in.
+- **The alien's size** is `_drawnAt` on `StandInAlien.prefab`, one number for every scene it is in. It hops as it moves (`_hop`),
+  so its run is the standing drawing, tilted.
 - **Joining stages:** Stage 2's inside reaches back over Stage 1 at z 8.6 and loads when the last gate opens, so the
   village's sky stands at z 8.4 and the slime, at x 68.6, hides the join. The pit and the road
   share one road, verge, hills and sky (`RoomKits/pit`) in lengths of 48, each a whole number of tiles, so any two meet. Stage 3
-  begins with an empty arena: from the fight behind it the camera never sees the pit.
+  begins with an empty arena, so the pit leaves the view as the fight begins. A stage walked out of is unloaded once no piece
+  of it is on screen.
 - **Stage scenes hold nothing that reacts** (`StageSceneAcceptanceTests`). People in a room are markers; `LoadedStage`
   puts out who stands there, with the chest and the shopkeeper.
 

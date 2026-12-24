@@ -22,8 +22,8 @@
 - **The goo** is what it collapses into, and Balon's Sword is left standing in it. It must not hide the ground shadows,
   so its middle is the light grey.
 
-**Drawn and cut 2026-12-18** (`python ArtSource/cut_sheets.py champion`), all but the body, which waits for Michael. Put
-together and tried in every face, it works, and with its arms on, the body's three tiers read as head, shoulders and belly.
+**Drawn and cut** (`python ArtSource/cut_sheets.py champion`), all but the body. Use the original
+`AI/_raw/champion-body.png` as the temporary body; the next design will be picked from new directions.
 - **Scale:** the body is 174 px to the unit. The arms and hands go at 85% of that, so they reach the ground at 4 u. The faces
   go at the body's scale.
 - **Joints,** as fractions from the bottom left of each card, the same way as a hero's:
@@ -78,7 +78,7 @@ margin, nothing cropped, no text, no labels, no watermark, no border.
 
 ## Fix the champion's body: one head, one body (landscape 1536×1024)
 
-On its own, the body above came out as three neat tiers, like the big slime's. **This one replaces it, if Michael wants it.**
+An earlier revision to the silhouette. The original remains the stand-in while the new directions are explored.
 
 **Attach:** `ArtSource/bosses/champion/AI/_raw/champion-body.png`. In the champion's chat, or a new one.
 **Judge:** put your thumbs over its sides, where the arms go. Is it one huge creature, and not a stack?
@@ -105,6 +105,15 @@ cartoon art, light from directly above. No gradients, no texture, no glow, no gr
 
 Output: a single image, landscape 1536x1024, transparent background, the body whole with a clear margin,
 nothing cropped, no text, no watermark, no border.
+```
+
+## The champion's new directions
+
+**Attach:** `ArtSource/_style/AI/_raw/ch1-champion.png`; then `ArtSource/_style/AI/_raw/ch1-pit.png`.
+**Judge:** do the three silhouettes offer genuinely different directions while keeping the same fight?
+
+```
+One wide concept sheet with three distinct side-by-side silhouettes of the same giant slime boss, with clean gutters and no text. Each towers above two rows of little slime spectators and walks on two huge arms, with fists as its ground contact and no legs. Set a small closed-helmet knight in each belly for scale; the knight is visibly behind the translucent front and in front of the denser rear jelly. Work only in neutral greys with bold clean near-black lines on the boss and flat cel shading; no element. Left: low heavy torso, wide planted arms and a broad smug face; firm jelly. Middle: tallest with high sloping shoulders, long arms, a small stern face and a soft sagging waist. Right: asymmetrical rounded shoulders, one fist planted more forward, a wild expressive face and softer drooping jelly. Use three-quarter side views at a common ground line, equal scale, the crowd smaller and visually secondary. No writing, weapons, robe, effects, bloom, glow, haze, fog or vignette.
 ```
 
 ## The champion's arms (landscape 1536×1024)

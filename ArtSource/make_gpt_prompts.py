@@ -21,9 +21,11 @@ ATTACH = 'ArtSource/_attach'
 UI, MUSIC = 'ui/brief.md', 'audio/music/brief.md'
 SLIMES, CHAMPION, HEROES = 'enemies/brief.md', 'bosses/champion/brief.md', 'heroes/brief.md'
 PHASES = [
-    ('Two pictures to set right', 'Skip either one if you like the body as you drew it.', 124, [
-        (SLIMES, "Fix the big slime's body", RAW.format('props/big-slime', 'big-slime-body-2.png')),
-        (CHAMPION, "Fix the champion's body", RAW.format('bosses/champion', 'champion-body-2.png')),
+    ('Chapter 1 art handoff', 'The Art lane generates these directly.', 126, [
+        ('npcs/swarm-alien/brief.md', 'Swarm alien running', RAW.format('npcs/swarm-alien', 'swarm-alien-run.png')),
+        (SLIMES, 'The big slime as scenery', RAW.format('props/big-slime', 'big-slime-scenery-looks.png')),
+        (CHAMPION, "The champion's new directions", RAW.format('bosses/champion', 'champion-directions.png')),
+        ('environments/pit/ticket-booth.md', 'The ticket booth', RAW.format('environments/pit', 'ticket-booth.png')),
     ]),
 ] + [
     ('Real game art: %s, in parts' % knight.capitalize(), 'A new chat for this knight, sheet A first.', first, [

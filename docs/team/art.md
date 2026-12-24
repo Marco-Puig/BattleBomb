@@ -13,9 +13,9 @@ drafts that Michael can redraw by hand over time. OpenCode runs the Art lane.
 
 ## Resume point
 
-**Now:** Quake, Frost and Gust have both sheets cut (111–116). The five UI drafts (119–123) and
-the big slime's six faces are cut and in the manifest. The two revised bodies (124–125) are filed as
-raw pictures pending Michael's pick. The next new step is 126; wait for Michael's board handoff.
+**Now:** Job 1 has the standing swarm alien stand-in, twenty v2 head cards without neck balls,
+and the title mockup with all four knights. New generation steps 126–129 are briefed; the
+configured image tool failed at step 126 because its OpenRouter account has no credits.
 
 ## The rules of this lane
 
@@ -34,10 +34,10 @@ raw pictures pending Michael's pick. The next new step is 126; wait for Michael'
 
 ## Waiting on
 
-- **Michael:** the Art board handoff; the big slime's and champion's bodies (as drawn, or 124, 125); who steals the crown; the five
-  proposed screens (`design/hud-menus/README.md`); whether the knights' heads sit lower. Not pressed: Fire's colour, pets, the sounds.
+- **Michael:** an image generation connection that can generate from this session, then picks for
+  the big slime and champion comparison sheets. The swarm stands in for the unresolved final alien.
 - **On hold until the story is finished:** the music (steps 51–57).
-- **Reaching the orchestrator:** OpenCode uses `.opencode/inbox.md` and `.opencode/outbox.md` for numbered jobs (PROTOCOL §6).
+- **Reaching the orchestrator:** use `.opencode/art/inbox.md` and `.opencode/art/outbox.md` (PROTOCOL §6).
 
 ## Tools and traps (run from the repo root)
 
@@ -55,7 +55,8 @@ raw pictures pending Michael's pick. The next new step is 126; wait for Michael'
 
 ## Next steps
 
-1. **When pictures arrive:** `--sort`, review each against the bible and its Judge line, cut as its brief says, then
-   the manifest rows. One DONE per batch. The big slime and the champion's body are cut once he picks.
-2. **Still to write:** the alien's sheets once he picks, and the crown's shot (HANDOFF-M10, step 3).
+1. **When the image connection is ready:** generate the running alien, both comparison sheets, and
+   the ticket booth. Review each against its Judge line; cut the run and booth, and record provenance.
+2. **After the picks:** prepare the selected slime scenery and champion body. Final alien sheets
+   and the crown's shot wait for the remaining alien decision.
 3. **Pets, when Michael is ready:** a few options, each with a style reference (the terrier as `__ai_v2`).

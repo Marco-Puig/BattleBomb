@@ -5,15 +5,17 @@ ask the Art lane to change a brief or to refresh your progress.**
 
 ## Where you are
 
-**7 left to make. Next: step 51, Title theme (`music/title-theme`).**
+**11 left to make. Next: step 126, Swarm alien running.**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-20.
 
-**Two pictures to set right**
+**Chapter 1 art handoff**
 
-- ✓ 124. Fix the big slime's body: one roll, one dome (landscape 1536×1024)
-- ✓ 125. Fix the champion's body: one head, one body (landscape 1536×1024)
+-   126. Swarm alien running
+-   127. The big slime as scenery
+-   128. The champion's new directions
+-   129. The ticket booth
 
 **Real game art: Quake, in parts**
 
@@ -58,6 +60,56 @@ How to use it:
    the manifest.
 
 Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
+
+---
+
+## Chapter 1 art handoff
+
+*The Art lane generates these directly.*
+
+### 126. Swarm alien running
+
+- **Attach:** everything in the folder `ArtSource/_attach/126/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-aliens-bugs.png`.
+- **Judge:** is this unmistakably the same small soldier running off with the same crown?
+- **Save as:** `swarm-alien-run.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/npcs/swarm-alien/brief.md`
+
+```
+Draw a single 2D game sprite, full body, of the third figure from the left in the reference: the small black and acid-green beetle soldier gripping the gold crown sideways. Keep its exact charcoal shell plates, lime segmented underside, lime slit eyes, pale mandibles, claws and feet. Keep the exact gold crown and its single green gem, clenched in both hands in front of it; it never wears it. Change only the pose: the soldier is sprinting away to the right, head and shell leaning forward, one leg thrown far back and the other bent forward. Match the near-black outlines, flat cel tones and three-quarter side view. No knight, no other alien, no ground shadow, no effects or speed lines, no text. Whole figure with clear margins, isolated on true transparent alpha.
+```
+
+### 127. The big slime as scenery
+
+- **Attach:** everything in the folder `ArtSource/_attach/127/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; then `ArtSource/props/big-slime/AI/_raw/big-slime-body-2.png` as the old silhouette to move away from.
+- **Judge:** does each version read as part of the village landscape until you notice it is a slime?
+- **Save as:** `big-slime-scenery-looks.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/enemies/brief.md`
+
+```
+Make one wide comparison sheet with three equal side-by-side village scenes and narrow clean gutters, no text. Match the reference village's painted, rounded storybook roofs, trees and roadside. In every panel, show exactly one cottage and one tiny big-headed knight in a fully closed helmet on the road for scale. A massive slime lies beyond the road behind the roofs and trees, the size of a small hill. Give it soft painted edges and the same low contrast as the hills; no character outline. Left: no face, broad low mound half-hidden behind a row of trees. Middle: a single partly hidden eye above the roofs, higher asymmetrical mound with its bulk spreading sideways. Right: a long sleepy hill with two subtle closed eyes between tree crowns, its weight sagging toward one end. Every silhouette can be staged later lying across the road as the way inside: keep the base broad and one lower side clear enough for entry, with no painted doorway. Keep the road clear in these views. These are three visibly different silhouettes of the same creature; no powers, no glow, no bloom, fog, vignette or colour grade.
+```
+
+### 128. The champion's new directions
+
+- **Attach:** everything in the folder `ArtSource/_attach/128/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-champion.png`; then `ArtSource/_style/AI/_raw/ch1-pit.png`.
+- **Judge:** do the three silhouettes offer genuinely different directions while keeping the same fight?
+- **Save as:** `champion-directions.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/bosses/champion/brief.md`
+
+```
+One wide concept sheet with three distinct side-by-side silhouettes of the same giant slime boss, with clean gutters and no text. Each towers above two rows of little slime spectators and walks on two huge arms, with fists as its ground contact and no legs. Set a small closed-helmet knight in each belly for scale; the knight is visibly behind the translucent front and in front of the denser rear jelly. Work only in neutral greys with bold clean near-black lines on the boss and flat cel shading; no element. Left: low heavy torso, wide planted arms and a broad smug face; firm jelly. Middle: tallest with high sloping shoulders, long arms, a small stern face and a soft sagging waist. Right: asymmetrical rounded shoulders, one fist planted more forward, a wild expressive face and softer drooping jelly. Use three-quarter side views at a common ground line, equal scale, the crowd smaller and visually secondary. No writing, weapons, robe, effects, bloom, glow, haze, fog or vignette.
+```
+
+### 129. The ticket booth
+
+- **Attach:** everything in the folder `ArtSource/_attach/129/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; then `ArtSource/environments/village/AI/village-cottage-b__ai_v1.png`.
+- **Judge:** does it read as somebody's front door turned into a little booth, with room for a knight behind the counter?
+- **Save as:** `ticket-booth.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/pit/ticket-booth.md`
+
+```
+One cutout scenery card for a 2D side-scrolling village. An old rounded front door from the reference cottages has been made into a little ticket booth: the original wood jamb and curved lintel still show, with a shallow roof, an open serving hatch where the top half of the door was, and one simple counter board at waist height. Keep the opening transparent for a separately placed shopkeeper. Draw the booth alone from directly in front, upright, flat-bottomed and with clear margins. Match the reference village's simple rounded storybook timber, clean painted edges and flat warm colours; no heavy black outline. Leave the chest, shopkeeper and customers out of the card; they are placed separately. True transparent background, no painted ground shadow, signage, words, poster, fog, bloom, glow, vignette or colour grade.
+```
 
 ---
 

@@ -165,6 +165,9 @@ margin, nothing cropped, no text, no labels, no watermark, no border.
 
 ## For step 5: the big slime (`prop/big-slime`)
 
+The body is being redesigned as village scenery. The body cuts described below are earlier drafts;
+the six separate expressions stay available for scenes that need them.
+
 It takes things all through Stage 1, then blocks the road. It is the same creature, with no arms and no brow, in the
 same greys: its purple is still *Proposed*, and grey keeps that open.
 - **Solid,** so it is one body with no front layer. Nothing it takes is ever seen inside it.
@@ -273,4 +276,13 @@ Style: clean 2D vector cartoon art, flat, no gradients, no texture, no glow.
 
 Output: a single image, landscape 1536x1024, transparent background, every face whole with a clear
 margin, nothing cropped, no text, no labels, no watermark, no border.
+```
+
+## The big slime as scenery
+
+**Attach:** `ArtSource/_style/AI/_raw/ch1-village.png`; then `ArtSource/props/big-slime/AI/_raw/big-slime-body-2.png` as the old silhouette to move away from.
+**Judge:** does each version read as part of the village landscape until you notice it is a slime?
+
+```
+Make one wide comparison sheet with three equal side-by-side village scenes and narrow clean gutters, no text. Match the reference village's painted, rounded storybook roofs, trees and roadside. In every panel, show exactly one cottage and one tiny big-headed knight in a fully closed helmet on the road for scale. A massive slime lies beyond the road behind the roofs and trees, the size of a small hill. Give it soft painted edges and the same low contrast as the hills; no character outline. Left: no face, broad low mound half-hidden behind a row of trees. Middle: a single partly hidden eye above the roofs, higher asymmetrical mound with its bulk spreading sideways. Right: a long sleepy hill with two subtle closed eyes between tree crowns, its weight sagging toward one end. Every silhouette can be staged later lying across the road as the way inside: keep the base broad and one lower side clear enough for entry, with no painted doorway. Keep the road clear in these views. These are three visibly different silhouettes of the same creature; no powers, no glow, no bloom, fog, vignette or colour grade.
 ```

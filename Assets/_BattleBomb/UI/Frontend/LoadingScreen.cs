@@ -30,7 +30,7 @@ namespace BattleBomb.UI.Frontend
         private Texture _face;
         private StageRunner _stages;
         private GUIStyle _style;
-        private bool _hasLeft;
+        private Scene _from;
         private float _filled;
 
         internal static void Show(string title, InputFamily family, Texture slime, Texture face)
@@ -38,6 +38,7 @@ namespace BattleBomb.UI.Frontend
             var screen = new GameObject("Loading Screen").AddComponent<LoadingScreen>();
             DontDestroyOnLoad(screen.gameObject);
             (PromptKey key, string text) = Tips[Random.Range(0, Tips.Length)];
+            screen._from = SceneManager.GetActiveScene();
             screen._title = title;
             screen._tip = string.Format(text, PromptRow.Inline(family, key));
             screen._slime = slime;
@@ -46,14 +47,14 @@ namespace BattleBomb.UI.Frontend
 
         private void Update()
         {
-            bool isThere = SceneManager.GetActiveScene().name == NetSession.GameplayScene;
-            _hasLeft |= isThere;
+            Scene now = SceneManager.GetActiveScene();
+            bool isThere = now.name == NetSession.GameplayScene;
             if (isThere && _stages == null)
             {
                 _stages = FindAnyObjectByType<StageRunner>();
             }
 
-            if (_hasLeft && (!isThere || (_stages != null && _stages.IsStageLoaded)))
+            if (now != _from && (!isThere || (_stages != null && _stages.IsStageLoaded)))
             {
                 Destroy(gameObject);
                 return;

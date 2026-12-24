@@ -1,3 +1,4 @@
+using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Platform;
 using NUnit.Framework;
@@ -53,6 +54,18 @@ namespace BattleBomb.Tests.EditMode
 
             store.TryRead("76561190000000001", out string kept);
             Assert.That(kept, Is.EqualTo("{\"mine\":true}"));
+        }
+
+        [Test]
+        public void A_save_this_build_cannot_read_opens_its_game_to_nobody()
+        {
+            var store = new MemorySaveStore();
+            store.Write("local", SaveCodec.Encode(SaveGame.Fresh().WithVersion(SaveCodec.CurrentVersion + 1)));
+            GameSession session = _go.AddComponent<GameSession>();
+            session.Store = store;
+            session.LoadFromStore();
+
+            Assert.That(session.ClosedToFriends, Is.True, "It may say closed, and nobody could tell.");
         }
     }
 }

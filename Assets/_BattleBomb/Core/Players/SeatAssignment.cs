@@ -68,9 +68,7 @@ namespace BattleBomb.Core.Players
         {
             if (screen == FrontendScreen.Title)
             {
-                FirstSeatHome = NoDevice;
-                SecondSeatDevice = NoDevice;
-                Joining = false;
+                AllToTheFirst();
                 return;
             }
 
@@ -99,6 +97,9 @@ namespace BattleBomb.Core.Players
                 SecondSeatDevice = secondSeatLastDevice;
             }
         }
+
+        /// <summary>Every device is Player 1's: at the title, and online, where a machine has one player.</summary>
+        public void AllToTheFirst() => StandIn(NoDevice);
 
         /// <summary>
         /// A controller that sleeps and wakes comes back as the same device under a new id — the

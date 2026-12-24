@@ -6,8 +6,9 @@ namespace BattleBomb.Platform.Net
 {
     /// <summary>
     /// Wraps any transport and holds each outgoing message back by half a <see cref="LagProfile"/>
-    /// round trip, give or take jitter, dropping some unreliable ones. Seeded, so a test that loses
-    /// packets loses the same ones every run. Each machine wraps its own transport, so the two
+    /// round trip, give or take jitter. A lost unreliable one is gone; a lost reliable one comes a round
+    /// trip late, when it has been missed and sent again, and holds up those behind it. Seeded, so a test
+    /// that loses packets loses the same ones every run. Each machine wraps its own transport, so the two
     /// one-way delays add up to the profile's round trip.
     /// </summary>
     public sealed class LagSimulator : INetTransport
@@ -43,7 +44,8 @@ namespace BattleBomb.Platform.Net
             }
 
             _random = _random.NextFloat(out float lossRoll);
-            if (channel == NetChannel.Unreliable && lossRoll < Profile.UnreliableLoss)
+            bool isLost = lossRoll < Profile.Loss;
+            if (channel == NetChannel.Unreliable && isLost)
             {
                 return;
             }
@@ -53,7 +55,7 @@ namespace BattleBomb.Platform.Net
             double at = _now + Math.Max(0.0, oneWay);
             if (channel == NetChannel.Reliable)
             {
-                at = Math.Max(at, _lastReliableAt);
+                at = Math.Max(at + (isLost ? Profile.RoundTripMs / 1000.0 : 0.0), _lastReliableAt);
                 _lastReliableAt = at;
             }
 

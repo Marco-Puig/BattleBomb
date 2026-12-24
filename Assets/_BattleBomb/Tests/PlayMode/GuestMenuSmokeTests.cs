@@ -193,6 +193,11 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(written.Story.ResumeChapterId, Is.EqualTo("fixture"),
                 "Finishing the host's run cleared the guest's own resume point in that chapter; only the credit is theirs (D61).");
             Assert.That(written.Story.ResumeStageIndex, Is.EqualTo(1));
+
+            // Its hands cannot end them, but it is never held at them either.
+            yield return Tap(hands, Vector2.zero, CommandButtons.Back | CommandButtons.Magic);
+            yield return UntilFrames(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene, "The guest had no way out of the host's results.");
+            Assert.That(_playback.Sent.Exists(message => message[0] == (byte)NetMessageKind.Bye), Is.True, "The host was never told the guest left.");
         }
 
         /// <summary>The guest's settings: a flag is the host's to change, and the session row leaves the game, which is the

@@ -67,6 +67,9 @@ namespace BattleBomb.Gameplay.Net
 
         /// <summary>The guest has been sent a run to load. Until then it hears only the lobby.</summary>
         private bool _launchSent;
+
+        /// <summary>The hero the guest was sent it with, which their machine is loading.</summary>
+        private int _launchedPick;
         private Action<NetWriter> _sendReliable;
 
         internal void Begin(
@@ -130,6 +133,7 @@ namespace BattleBomb.Gameplay.Net
                 chapterId, stage, tier, resume, picks, _net.GuestPlayerId.Value, dropIn));
             _net.Send(NetChannel.Reliable, _writer);
             _launchSent = true;
+            _launchedPick = _net.GuestPick;
         }
 
         private void OnPeerJoined() =>
@@ -152,10 +156,10 @@ namespace BattleBomb.Gameplay.Net
         /// </summary>
         private void Admit()
         {
-            if (!_bound && _launchSent && !_net.GuestReady)
+            if (!_bound && _launchSent && (!_net.GuestReady || _net.GuestPick != _launchedPick))
             {
-                // The guest took their ready back as the run went out to them (D59), and with it what they brought: they
-                // cannot be bound, so they go back to their lobby to ready again rather than wait unseen for the whole run.
+                // The guest took their ready back as the run went out to them (D59), and with it what they brought, or
+                // readied on another hero: they cannot be bound, so they go back to their lobby to ready again rather than wait unseen for the whole run.
                 _writer.Reset();
                 HandshakeCodec.WriteBare(_writer, NetMessageKind.SessionEnd);
                 _net.Send(NetChannel.Reliable, _writer);
@@ -467,6 +471,17 @@ namespace BattleBomb.Gameplay.Net
             _participant.Reset();
             ParticipantCodec.Write(_participant, playerId, sack.Revision, full, state);
             _net.Send(NetChannel.Reliable, _participant);
+        }
+
+        /// <summary>What the guest saves as the match ends is its copy (D61): whatever that is still owed goes now. Never as the
+        /// scene comes down, when the bag it is read from may have gone first.</summary>
+        internal void SendLastCopy()
+        {
+            if (_bound && _watched.TryGetValue(_net.GuestPlayerId.Value, out Watched guest) && guest.Dirty)
+            {
+                SendParticipant(_net.GuestPlayerId.Value, guest);
+                guest.Dirty = false;
+            }
         }
 
         private void SendAnswers()

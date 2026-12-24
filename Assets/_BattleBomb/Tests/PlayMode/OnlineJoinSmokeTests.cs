@@ -69,8 +69,18 @@ namespace BattleBomb.Tests.PlayMode
             yield return RealSeconds(0.1f);
             Assert.That((net.GuestReady, flow.State.Screen), Is.EqualTo((false, FrontendScreen.Characters)), "A guest readied on the host's hero.");
 
+            ScriptedCommandSource hands = new GameObject("Hands").AddComponent<ScriptedCommandSource>();
+            hands.Bind(0);
+            Object.FindAnyObjectByType<CommandSampler>().Players.Register(hands);
             _guest.SendPick(3, true, null);
-            yield return UntilFrames(() => flow.State.Screen == FrontendScreen.Chapters, "the guest's ready never moved the host on");
+            for (int i = 0; i < 24; i++)
+            {
+                hands.Set(Vector2.zero, i % 2 == 0 ? CommandButtons.Confirm : CommandButtons.None);
+                yield return null;
+            }
+
+            hands.Release();
+            Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters), "The guest's ready never moved the host on, or a mashed A launched whatever chapter was there.");
             yield return Launch(flow);
 
             yield return UntilFrames(() => _guest.Launch.HasValue, "the guest was never told which run to load");
@@ -107,6 +117,8 @@ namespace BattleBomb.Tests.PlayMode
         {
             var playback = new PlaybackTransport(new System.Collections.Generic.List<(int Frame, byte[] Payload)>());
             NetSession net = NetSession.FindOrCreate();
+            SeatAssignment seats = GameSession.Find().Seats;
+            seats.Follow(FrontendScreen.Characters, false, 5, SeatAssignment.NoDevice);
             net.Join(playback, "playback");
 
             // A click in the frame the join lands, before the front door has looked at the role, is the lobby's too.
@@ -119,6 +131,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => flow.Lobby != null && net.IsConnected, "the guest's front door never became a lobby");
             yield return null;
             PhoneSizes.AssertOn("Frontend Canvas");
+            Assert.That(seats.Owns(0, 9), Is.True, "The lobby hears only the device its player came to character select on.");
 
             flow.Lobby.Confirm();
             yield return null;
@@ -157,6 +170,48 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => net.Role == NetRole.Offline, "Back from not-ready never left the game");
             yield return null;
             Assert.That(flow.Lobby, Is.Null, "The lobby outlived the connection.");
+        }
+
+        /// <summary>Leaving, or losing the host, in the frame the host's launch lands: the guest's own front door, never the host's
+        /// run played alone.</summary>
+        [UnityTest]
+        public IEnumerator A_guest_gone_as_the_launch_lands_is_back_at_its_own_front_door([Values] bool leaves)
+        {
+            GameSession session = GameSession.Find();
+            var couch = (Gameplay.Data.CharacterDefinition[])session.Characters.Clone();
+            var playback = new PlaybackTransport(new List<(int Frame, byte[] Payload)>());
+            NetSession net = NetSession.FindOrCreate();
+            net.Join(playback, "playback");
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => flow.Lobby != null && net.IsConnected, "the guest's front door never became a lobby");
+            yield return null;
+
+            bool isLaunched = false;
+            void Go()
+            {
+                isLaunched = true;
+                if (leaves)
+                {
+                    flow.Lobby.Back();
+                }
+                else
+                {
+                    playback.Disconnect(default);
+                }
+            }
+
+            session.Entering += Go;
+            playback.Deliver(Recording(new (int, byte[])[0])[0].Payload);
+            yield return UntilFrames(() => isLaunched, "the launch never landed");
+            session.Entering -= Go;
+            for (int i = 0; i < 10; i++)
+            {
+                yield return null;
+            }
+
+            Assert.That((SceneManager.GetActiveScene().name, net.Role), Is.EqualTo((NetSession.FrontendScene, NetRole.Offline)));
+            Assert.That(session.Characters, Is.EqualTo(couch), "The host's heroes sat down on this machine's couch.");
+            Assert.That(GameObject.Find("Loading Screen"), Is.Null, "The loading screen never went.");
         }
 
         [UnityTest]
@@ -475,7 +530,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_guest_who_unreadies_as_the_run_goes_out_is_sent_back_to_their_lobby()
+        public IEnumerator A_guest_who_changes_their_mind_as_the_run_goes_out_is_sent_back_to_their_lobby([Values] bool unreadies)
         {
             // The guest takes their ready back as the host sends them the run (D59): with nothing brought they cannot be
             // bound, so they go back to their lobby to ready again rather than wait unseen for the rest of the run.
@@ -486,8 +541,9 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
             yield return PushRight(() => _guest.Launch.HasValue, "the first checkpoint room");
 
-            _guest.SendPick(1, false, null);
-            yield return UntilFrames(() => !net.GuestReady, "the guest's un-ready never reached the host");
+            // Another hero, readied, counts too: their machine is loading the one the run was sent out with.
+            _guest.SendPick(unreadies ? 1 : 2, !unreadies, null);
+            yield return UntilFrames(() => net.GuestReady != unreadies && net.GuestPick == (unreadies ? 1 : 2), "the guest's change never reached the host");
             foreach (int stage in _guest.LoadRequests)
             {
                 _guest.Ready(stage);
@@ -689,29 +745,43 @@ namespace BattleBomb.Tests.PlayMode
             // Two editors share one save folder: a window that joins plays from a save of its own, swapped in at
             // its front door. Mid-run the save in use is this run's, and swapping it would land the run's autosaves in the
             // other window's file.
-            yield return LaunchTheHost(players: 1);
             GameSession session = GameSession.Find();
             string name = session.SaveName;
-
             NetSession net = NetSession.FindOrCreate();
+            net.JoinLocal(0, "nowhere");
+            Assert.That(session.SaveName, Is.EqualTo(NetSession.LocalGuestSave), "It joined with the save the other window is using.");
+            yield return UntilFrames(() => net.Role == NetRole.Offline, "nobody answers there");
+            yield return null;
+            Assert.That(session.SaveName, Is.EqualTo(name), "Its own game went on in the guest's save.");
+
+            yield return LaunchTheHost(players: 1);
             net.JoinLocal(0, NetSession.ThisMachine);
             Assert.That(session.SaveName, Is.EqualTo(name), "Join local mid-run swapped the run's save for the other window's.");
             Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "Join local mid-run joined without a save of its own.");
         }
 
         [UnityTest]
-        public IEnumerator A_game_launched_closed_and_opened_mid_run_takes_a_friend()
+        public IEnumerator A_game_launched_closed_and_opened_mid_run_takes_a_friend([Values] bool byHand)
         {
             // The settings row reopens a solo game at once (D59), even one launched closed: the host's half is there to take a
             // friend at the next checkpoint room.
             LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
-            NetSession.FriendsTransport = () => hostSide;
+            NetSession.FriendsTransport = byHand ? null : () => hostSide;
             GameSession.Find().ClosedToFriends = true;
             yield return LaunchTheHost(players: 1);
-            NetSession net = GameSession.Find().Net;
-            Assert.That(net.Role, Is.EqualTo(NetRole.Offline), "The closed game opened anyway, so the case proves nothing.");
+            Assert.That(NetSession.RoleOf(GameSession.Find()), Is.EqualTo(NetRole.Offline), "The closed game opened anyway, so the case proves nothing.");
 
-            net.OpenToFriends(true);
+            // By hand, from the development panel, where nothing could have opened it at the launch.
+            NetSession net = NetSession.FindOrCreate();
+            if (byHand)
+            {
+                net.Host(hostSide);
+            }
+            else
+            {
+                net.OpenToFriends(true);
+            }
+
             _guest = HeadlessGuest.Join(guestSide);
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
             yield return PushRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");

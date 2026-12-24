@@ -118,8 +118,8 @@ only, with WASD and not the arrows. A window that joins plays from its own test 
 - **Two old bugs to confirm.** At the title, press Lag a few times in the guest's window: it must stay on the title.
   Join, then press Enter once: it readies in the lobby and does not start a game of its own. Hold an arrow key in one window:
   only that window's hero may move.
-- **Wording:** the banner says "waiting for the host to reach a checkpoint room" even while the host is in one, and
-  "The host left." shows for any lost connection. Good enough?
+- **Wording,** all ours to change: "You join the host in a checkpoint room.", "Waiting for Player 2 to load.", and "Leave the game"
+  on the guest's results. Is it right that the guest can leave the results before the host does?
 
 **When prediction is in**, the guest's Net panel has **Prediction: on / off**. Compare moving, attacking and jumping at
 None, Normal and Bad lag. The hero may slide to the host's answer; it must never snap.
@@ -128,4 +128,5 @@ None, Normal and Bad lag. The hero may slide to the host's answer; it must never
 
 - Two pads: each moves only its own hero, and B at character select leaves.
 - One of you browses the chest while the other sells. Does an item sliding under your cursor bother you?
+- Mash a button as fast as you can: every tap counts now, even on a slow frame. Does anything fire that you did not mean?
 - Everything works as it did before online play; opening a chest alone still pauses.

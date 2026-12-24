@@ -7,7 +7,6 @@ using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -161,6 +160,11 @@ namespace BattleBomb.UI.Chest
             }
         }
 
+        private GameSession _session;
+
+        /// <summary>Found once: the menu repaints every step while it is open.</summary>
+        private GameSession Session => _session != null ? _session : _session = GameSession.Find();
+
         private bool IsOn(SettingsRow row)
         {
             CollectBags();
@@ -171,8 +175,7 @@ namespace BattleBomb.UI.Chest
                 case SettingsRow.AutoSell:
                     return _bags.Count > 0 && _bags[0].Inventory.AutoSell;
                 case SettingsRow.OpenToFriends:
-                    GameSession session = GameSession.Find();
-                    return session == null || !session.ClosedToFriends;
+                    return Session == null || !Session.ClosedToFriends;
 #if DEBUG || UNITY_EDITOR
                 case SettingsRow.TierOverlay:
                     return Overlay != null && Overlay.Visible;
@@ -259,23 +262,20 @@ namespace BattleBomb.UI.Chest
         private void Leave()
         {
             Close();
+            NetSession net = Session != null ? Session.Net : null;
+            if (net != null && net.Role == NetRole.Guest)
+            {
+                net.LeaveToFrontDoor();
+                return;
+            }
+
             SaveService saves = FindAnyObjectByType<SaveService>();
             if (saves != null)
             {
                 saves.SaveNow();
             }
 
-            if (_driver.IsReplica)
-            {
-                GameSession session = GameSession.Find();
-                NetSession net = session != null ? session.Net : null;
-                if (net != null)
-                {
-                    net.Leave();
-                }
-            }
-
-            SceneManager.LoadScene(NetSession.FrontendScene, LoadSceneMode.Single);
+            NetSession.EndMatch();
         }
 
         /// <summary>
@@ -285,7 +285,7 @@ namespace BattleBomb.UI.Chest
         /// </summary>
         private void ToggleOpenToFriends()
         {
-            GameSession session = GameSession.Find();
+            GameSession session = Session;
             if (session == null || _driver.IsReplica)
             {
                 return;
@@ -382,7 +382,7 @@ namespace BattleBomb.UI.Chest
             }
 
             _promptRow = PromptRow.AtFoot(page);
-            _settings = new SettingsPage(canvas, GameSession.Find(), SettingsRows.Current, IsOn, Toggle);
+            _settings = new SettingsPage(canvas, Session, SettingsRows.Current, IsOn, Toggle);
         }
 
         private void Paint(InputFamily family)

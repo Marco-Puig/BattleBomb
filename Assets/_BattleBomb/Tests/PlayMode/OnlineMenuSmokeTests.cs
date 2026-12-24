@@ -283,6 +283,17 @@ namespace BattleBomb.Tests.PlayMode
                 Is.GreaterThanOrEqualTo(0), "A sale never sent the guest its whole bag.");
             Assert.That(NewestWhole(_guest.Received.Count).Revision, Is.EqualTo(bag.Inventory.Sack.Revision),
                 "The guest's whole copy is of the sack from before the sale.");
+
+            // XP earned a moment before the host ends the run is still in what the guest saves at that end (D61).
+            yield return Steps(NetProtocol.ParticipantMinSteps + 4);
+            bag.Earn(500f);
+            yield return Steps(2);
+            bag.Earn(500f);
+            int last = _guest.Received.Count;
+            NetSession.EndMatch();
+            yield return UntilFrames(() => _guest.SessionEnded, "the guest was never told the match ended");
+            Assert.That(LastIndexOf(last, _guest.Received.Count, m => IsParticipant(m, PlayerId.Two.Value, full: false)),
+                Is.GreaterThanOrEqualTo(0), "The guest's last XP never reached it.");
         }
 
         [UnityTest]

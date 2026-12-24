@@ -240,7 +240,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// guest never arrives in a fight already under way. The host's menus stay live throughout,
         /// so a guest that never finishes loading cannot trap it.
         /// </summary>
-        internal bool HoldForPeer { get; set; }
+        public bool HoldForPeer { get; internal set; }
 
         /// <summary>Raised inside the fixed step for every landed hit (D20/D21 feedback).</summary>
         public event Action<HitEvent> HitLanded;

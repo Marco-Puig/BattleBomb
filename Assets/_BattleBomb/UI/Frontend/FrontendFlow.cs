@@ -58,6 +58,12 @@ namespace BattleBomb.UI.Frontend
         private StageSelection _selection;
         private bool _launched;
 
+        /// <summary>The screen as Player 1's own hands left it, and when somebody else last moved it on: a mashed A must not
+        /// launch the chapters the moment they come up.</summary>
+        private FrontendScreen _left;
+        private float _movedOnAt = float.NegativeInfinity;
+        private const float HandsOffSeconds = 0.75f;
+
         /// <summary>This machine is a guest: its front door is a lobby (D59), null otherwise.</summary>
         private GuestLobby _lobby;
         private bool _sentAny;
@@ -100,8 +106,6 @@ namespace BattleBomb.UI.Frontend
             _session.Entering += Cover;
 
             LoadSave();
-            _selection = new StageSelection(
-                ChapterDefinition.ToRuntime(_live), TierDefinition.ToRuntime(_tiers), _session.Progress);
             _state = new FrontendState(_roster.Length, _session.LoadedSave != null, canQuit: !Application.isMobilePlatform);
             _launched = false;
 
@@ -206,6 +210,12 @@ namespace BattleBomb.UI.Frontend
         /// the autosave is what would.</summary>
         private void LoadSave()
         {
+            NetSession net = _session.Net;
+            if (net != null)
+            {
+                net.TakeBackOwnSave();
+            }
+
             _session.LoadFromStore();
             if (!_session.LoadedCleanly)
             {
@@ -213,6 +223,9 @@ namespace BattleBomb.UI.Frontend
                     $"{name}: save '{_session.SaveName}' refused: {_session.LoadOutcome}. Starting fresh, " +
                     "and the file will be left alone rather than overwritten.", this);
             }
+
+            _selection = new StageSelection(
+                ChapterDefinition.ToRuntime(_live), TierDefinition.ToRuntime(_tiers), _session.Progress);
         }
 
         private void Update()
@@ -238,7 +251,17 @@ namespace BattleBomb.UI.Frontend
             }
 
             _lobby = null;
+            if (net != null && net.TakeBackOwnSave())
+            {
+                LoadSave();
+            }
+
             SyncRemote(net);
+            if (_state.Screen != _left)
+            {
+                _movedOnAt = Time.unscaledTime;
+                _left = _state.Screen;
+            }
 
             if (_settings.IsOpen)
             {
@@ -260,6 +283,11 @@ namespace BattleBomb.UI.Frontend
 
                 // Start starts the game from the title and does nothing else here — anywhere else
                 // it would be a second A (D57). Escape backs out.
+                if (press.Confirm && Time.unscaledTime - _movedOnAt < HandsOffSeconds)
+                {
+                    continue;
+                }
+
                 if (press.Confirm || (slot == 0 && press.Pause && _state.Screen == FrontendScreen.Title))
                 {
                     Confirm(slot);
@@ -268,6 +296,8 @@ namespace BattleBomb.UI.Frontend
                 {
                     _state.Back(slot);
                 }
+
+                _left = slot == 0 ? _state.Screen : _left;
             }
 
             _session.Seats.Follow(
@@ -314,6 +344,7 @@ namespace BattleBomb.UI.Frontend
                 _settings.Close();
             }
 
+            _session.Seats.AllToTheFirst();
             PlayerCommand command = _input.CommandFor(0);
             MenuPress press = MenuPress.From(command);
             if (net.HostLobby.HasValue)
@@ -334,9 +365,7 @@ namespace BattleBomb.UI.Frontend
 
             if (_lobby.LeaveRequested)
             {
-                net.Leave();
-                _lobby = null;
-                Repaint();
+                net.LeaveToFrontDoor();
                 return;
             }
 
@@ -447,18 +476,10 @@ namespace BattleBomb.UI.Frontend
             _session.DrawRunSeeds();
 
             // D59: a solo game is open to platform friends unless the player closed it; a couch game is full and never is.
-            // With no friends transport — a release without Steam — nothing opens, and nothing is created to try.
-            NetSession net = _session.Net;
-            if (net == null && NetSession.CanOpenToFriends)
-            {
-                net = NetSession.FindOrCreate();
-            }
-
-            if (net != null)
-            {
-                bool couch = _state.IsJoined(1) && !_state.IsRemote(1);
-                net.OpenToFriends(!couch && !_session.ClosedToFriends);
-            }
+            // With no friends transport — a release without Steam — nothing opens. Made either way: a run that starts with
+            // none could take nobody in if it is hosted later.
+            bool couch = _state.IsJoined(1) && !_state.IsRemote(1);
+            NetSession.FindOrCreate().OpenToFriends(!couch && !_session.ClosedToFriends);
 
             _session.EnterMatch();
         }

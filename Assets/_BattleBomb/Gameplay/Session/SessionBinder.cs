@@ -206,7 +206,7 @@ namespace BattleBomb.Gameplay.Session
 
             // Every local device drives the host's own player now: the second seat is the guest's.
             // Without this, a couch Player 2 who joined at character select keeps their pad from Player 1.
-            _session.Seats.Follow(FrontendScreen.Title, false, SeatAssignment.NoDevice, SeatAssignment.NoDevice);
+            _session.Seats.AllToTheFirst();
             _remoteSeat = slot;
 
             // The guest plays from their own save (D61): a stash of their own, beside the
@@ -243,7 +243,7 @@ namespace BattleBomb.Gameplay.Session
             // This machine has one player, and every local device is theirs (D57's seat 0 rule with
             // nobody joining). The front door may have left seat 0 held to one device — the guest may
             // have joined from character select — so the seats start clean for the match.
-            _session.Seats.Follow(FrontendScreen.Title, false, SeatAssignment.NoDevice, SeatAssignment.NoDevice);
+            _session.Seats.AllToTheFirst();
 
             for (int i = 0; i < _players.Length; i++)
             {

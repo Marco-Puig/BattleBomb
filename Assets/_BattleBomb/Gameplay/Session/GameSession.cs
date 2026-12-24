@@ -146,7 +146,9 @@ namespace BattleBomb.Gameplay.Session
             }
             else
             {
+                // It may say closed, and nobody can tell.
                 LoadOutcome = load.Reason;
+                ClosedToFriends = true;
             }
         }
 

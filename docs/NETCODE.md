@@ -18,7 +18,7 @@ Two players in any shape: alone, on one couch, or one per PC. The couch plays ex
 | Where | What |
 |---|---|
 | `Core/Net/` | The bytes: writer, reader, one codec per message, the input and snapshot buffers. Pure and tested |
-| `Platform/Net/` | `INetTransport` and its versions: in-memory for tests, a local socket for two windows, and a lag simulator that wraps either |
+| `Platform/Net/` | `INetTransport` and its versions: in-memory for tests, a local socket for two windows, and a lag simulator that wraps either (Normal loses 0.5%, Bad 2%; a lost reliable message comes a round trip late) |
 | `Platform/Steam/` | Steam: identity, joining a friend, the relay connection. Compiled only with Steamworks.NET (`STEAMWORKS_NET`); nothing references it, it registers itself in `PlatformRegistry` |
 | `Gameplay/Net/` | `NetSession` (lives across scenes), `NetHost`, `NetGuest`, `ReplicaWorld`, the remote command source and menu requests |
 
@@ -61,36 +61,20 @@ So the guest's own hero must react at once on their own screen (D62). That is no
 
 ## 4. What is left
 
-1. **A tap between two samples is lost** on a slow frame. Remember it until the next step reads it.
-2. **Prediction, the guest's own hero only.** Run its movement, swing and mana from its own presses, log each step, and when the
+1. **Prediction, the guest's own hero only.** Run its movement, swing and mana from its own presses, log each step, and when the
    host's state arrives take it and replay the steps since. No hits, grabs, revives or shops: those stay the host's.
    Test it by replaying the guest's logged steps and expecting the same state, and by counting corrections: none while nothing touches the hero.
-3. **Smoothing.** A correction eases away over a few frames. The clock keeps its six-step cushion through a host pause, and the
+2. **Smoothing.** A correction eases away over a few frames. The clock keeps its six-step cushion through a host pause, and the
    "this was a teleport" distance grows with the gap between snapshots.
-4. **Michael's feel pass** at both lag settings, with prediction switched on and off. First let `LagSimulator` delay a lost reliable
-   message by a resend: today only unreliable ones get lost, so its bad line is kinder than a real one.
-5. **Steam Cloud** as a second save store, only on our own app ID.
-6. **A real session between two homes,** then our own app ID and the close-out.
+3. **Michael's feel pass** at both lag settings, with prediction switched on and off.
+4. **Steam Cloud** as a second save store, only on our own app ID.
+5. **A real session between two homes,** then our own app ID and the close-out.
 
-The detailed plan for these: `git show 9c14289:docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md` (Tasks F4, 106 to
+The detailed plan for these: `git show 9c14289:docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md` (Tasks 106 to
 108, 112 to 114). It was written before the code around it: treat it as a direction and check each step against what is there.
 
-**Known faults,** each to be checked against the code before it is fixed:
-
-- *Leaving and joining:* a Leave in the frame a launch lands strands the guest in an offline couch game. A guest at the results
-  screen has no way out while the host stays. A closed game keeps listening after its guest leaves. Opening to friends
-  mid-run leaves a game that cannot host. `PeerLeft` fires at quit. The host's request queue outlives the guest who filled it. After a
-  guest session the save name is not put back.
-- *Joining late:* `BindLate` uses the current pick while the guest loads the launch's. A refused one logs every step.
-  "Host local" started mid-match never admits anyone.
-- *Lobby:* the guest's follows only the first seat's device. A host mashing A launches the default chapter the moment the guest is ready.
-- *Saving:* the guest's save at the end can be up to 15 steps old. A save this build refuses loads as open to friends, and
-  remapping a ladder drops the closed setting (use `.WithClosedToFriends`).
-- *Banner:* none while the guest is loading. It overlaps the test panel in small windows, and says "waiting for a checkpoint
-  room" while the host is in one.
-- *Input:* a Heavy charged through a 250 ms stall fires by itself (`StarvedRepeatSteps`). A jump in a skipped frame lands one step late.
-- *Tidying:* a busy port is caught as a socket error in Gameplay and always named 7777; `INetTransport` should report it. Settings
-  searches the scene every step.
+**Left as it is:** when the host plays two of the guest's steps in one to catch up, a jump in the first lands a step late. Nobody
+can see that today. Prediction will correct it, and its easing should hide it.
 
 ## 5. Testing it
 

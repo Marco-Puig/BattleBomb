@@ -1449,6 +1449,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(menuSteps, Is.GreaterThan(0),
                 "The hold froze the host's menus too: a guest that never loads would leave no way out.");
             Assert.That(guest.LoadRequests, Does.Contain(0), "The guest was never asked to load the launch stage.");
+            Assert.That(Object.FindAnyObjectByType<UI.Combat.NetBanner>().Line, Does.Contain("load"), "The host stands still and is not told why.");
 
             guest.Ready(0);
             yield return UntilFrames(() => driver.Frame > 10, "The guest reported ready and the host never started");

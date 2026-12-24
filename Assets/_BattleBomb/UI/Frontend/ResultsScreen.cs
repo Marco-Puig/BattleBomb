@@ -4,12 +4,12 @@ using BattleBomb.Gameplay.Data;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
+using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Frontend
@@ -143,13 +143,6 @@ namespace BattleBomb.UI.Frontend
 
             Repaint();
 
-            // A guest's results follow the host's (D60): its hands never end the host's run's last screen. When
-            // the host leaves the results the guest's machine follows it to the front door.
-            if (_driver.IsReplica)
-            {
-                return;
-            }
-
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
 
             // A fight can end mid-mash, and A is Jump as well as Confirm: nobody leaves the
@@ -179,10 +172,12 @@ namespace BattleBomb.UI.Frontend
                 return;
             }
 
+            // A guest's results follow the host's (D60): its A never ends the host's run's last screen, and when the host
+            // leaves them the guest's machine follows. Its B leaves the host's game.
             for (int i = 0; i < actors.Count; i++)
             {
-                if (_driver.Players.IsLocal(actors[i].PlayerId)
-                    && MenuPress.From(_driver.CommandFor(actors[i].PlayerId.Value)).Confirm)
+                MenuPress press = MenuPress.From(_driver.CommandFor(actors[i].PlayerId.Value));
+                if (_driver.Players.IsLocal(actors[i].PlayerId) && (_driver.IsReplica ? press.Back : press.Confirm))
                 {
                     Leave();
                     return;
@@ -192,11 +187,6 @@ namespace BattleBomb.UI.Frontend
 
         private void Leave()
         {
-            if (_driver != null && _driver.IsReplica)
-            {
-                return;
-            }
-
             if (_leaving)
             {
                 return;
@@ -204,7 +194,13 @@ namespace BattleBomb.UI.Frontend
 
             _leaving = true;
             HoldPause(false);
-            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
+            if (_driver.IsReplica)
+            {
+                NetSession.FindOrCreate().LeaveToFrontDoor();
+                return;
+            }
+
+            NetSession.EndMatch();
         }
 
         /// <summary>Held as a bool of our own, not inferred: the driver counts holders, so
@@ -248,9 +244,7 @@ namespace BattleBomb.UI.Frontend
             _newsText = UiBuild.Label("News", page, string.Empty, 44, UiBuild.Up, TextAnchor.UpperCenter, UiBuild.Display).At(100f, 600f, 1720f, 200f);
             _promptRow = PromptRow.AtFoot(page);
 
-            // A guest's results follow the host's (D60): there is nothing on them for its hands to press.
-            UiBuild.Mark(UiBuild.Button(page, "Continue", 760f, 850f, 400f, 104f, 48, Leave), true);
-            page.Find("Continue").gameObject.SetActive(!_driver.IsReplica);
+            UiBuild.Mark(UiBuild.Button(page, _driver.IsReplica ? "Leave the game" : "Continue", 760f, 850f, 400f, 104f, 48, Leave), !_driver.IsReplica);
             _panel = page.parent.gameObject;
         }
 
@@ -301,6 +295,7 @@ namespace BattleBomb.UI.Frontend
             if (_driver.IsReplica)
             {
                 _news.Append(UiBuild.Tint("Waiting for the host.", UiBuild.InkDim));
+                _prompts.Add(new Prompt(PromptKey.Back, "Leave the game"));
             }
             else
             {

@@ -44,14 +44,16 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
-        public void Loss_only_ever_touches_the_unreliable_channel()
+        public void A_lost_reliable_message_is_held_up_by_a_resend_and_a_lost_unreliable_one_is_gone()
         {
-            Lagged(new LagProfile("Test", 0f, 0f, 1f), 3u, out LagSimulator sender, out LoopbackTransport receiver);
+            Lagged(new LagProfile("Test", 100f, 0f, 1f), 3u, out LagSimulator sender, out LoopbackTransport receiver);
 
             sender.Update(0.0);
             sender.Send(LoopbackTransport.HostPeer, NetChannel.Unreliable, new byte[] { 1 }, 1);
             sender.Send(LoopbackTransport.HostPeer, NetChannel.Reliable, new byte[] { 2 }, 1);
-            sender.Update(1.0);
+            sender.Update(0.149);
+            Assert.That(LoopbackTransportTests.Drain(receiver), Is.Empty, "A lost message came as if it had never been lost.");
+            sender.Update(0.151);
 
             List<NetEvent> events = LoopbackTransportTests.Drain(receiver);
             Assert.That(events.Count, Is.EqualTo(1));
@@ -70,8 +72,9 @@ namespace BattleBomb.Tests.EditMode.Net
         {
             Assert.That(LagProfile.Bad.RoundTripMs, Is.EqualTo(200f));
             Assert.That(LagProfile.Bad.JitterMs, Is.EqualTo(30f));
-            Assert.That(LagProfile.Bad.UnreliableLoss, Is.EqualTo(0.02f));
+            Assert.That(LagProfile.Bad.Loss, Is.EqualTo(0.02f));
             Assert.That(LagProfile.Normal.RoundTripMs, Is.EqualTo(100f));
+            Assert.That(LagProfile.Normal.Loss, Is.GreaterThan(0f), "Nothing is ever held up on the normal line.");
             Assert.That(LagProfile.None.IsNone, Is.True);
         }
 

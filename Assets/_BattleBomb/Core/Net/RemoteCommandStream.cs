@@ -9,7 +9,8 @@ namespace BattleBomb.Core.Net
     /// per step. Past <c>max</c> deep it plays two in one step, merging their edges so neither press
     /// is lost; held above <c>target</c> for <see cref="NetProtocol.InputBufferDrainSteps"/> it merges
     /// one step, so the lag a stall added drains away. If it runs dry it repeats what was held and
-    /// never a press, then lets go after <see cref="NetProtocol.StarvedRepeatSteps"/>. Edges are
+    /// never a press, then lets go after <see cref="NetProtocol.StarvedRepeatSteps"/> of all but a
+    /// charge, since letting go of that is what throws it. Edges are
     /// always re-derived from consecutive held states, so a redundant copy cannot press twice, and a
     /// step sampled twice — a paused host's menus — consumes nothing the second time.
     /// </summary>
@@ -106,7 +107,7 @@ namespace BattleBomb.Core.Net
                 // heard. What was held stays the base for edges, so a button still held when the guest
                 // comes back is not pressed a second time.
                 _letGo = true;
-                return new PlayerCommand(hostFrame, Vector2.zero, CommandButtons.None, CommandButtons.None, _held);
+                return new PlayerCommand(hostFrame, Vector2.zero, _held & CommandButtons.Heavy, CommandButtons.None, _held & ~CommandButtons.Heavy);
             }
 
             _starvedRun = 0;
@@ -137,7 +138,7 @@ namespace BattleBomb.Core.Net
 
         /// <summary>What the body is doing now, with no new edges.</summary>
         private PlayerCommand Unchanged(int hostFrame) => _letGo
-            ? new PlayerCommand(hostFrame, Vector2.zero, CommandButtons.None, CommandButtons.None, CommandButtons.None)
+            ? new PlayerCommand(hostFrame, Vector2.zero, _held & CommandButtons.Heavy, CommandButtons.None, CommandButtons.None)
             : new PlayerCommand(hostFrame, _move, _held, CommandButtons.None, CommandButtons.None);
     }
 }

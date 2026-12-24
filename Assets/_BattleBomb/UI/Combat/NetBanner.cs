@@ -1,4 +1,5 @@
 using BattleBomb.Gameplay.Net;
+using BattleBomb.Gameplay.Simulation;
 using BattleBomb.UI.Frontend;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,6 +15,7 @@ namespace BattleBomb.UI.Combat
     {
         private GUIStyle _style;
         private NetGuest _guest;
+        private SimulationDriver _driver;
         private float _nextLook;
         private Gameplay.Session.GameSession _session;
 
@@ -44,11 +46,16 @@ namespace BattleBomb.UI.Combat
             get
             {
                 // Looked for at most twice a second, never every frame: searching the scene is slow.
-                if ((_guest == null || _session == null) && Time.unscaledTime >= _nextLook)
+                if ((_guest == null || _session == null || _driver == null) && Time.unscaledTime >= _nextLook)
                 {
                     if (_guest == null)
                     {
                         _guest = FindAnyObjectByType<NetGuest>();
+                    }
+
+                    if (_driver == null)
+                    {
+                        _driver = FindAnyObjectByType<SimulationDriver>();
                     }
 
                     if (_session == null)
@@ -66,14 +73,20 @@ namespace BattleBomb.UI.Combat
                     return "Connection problem…";
                 }
 
-                if (net != null && net.Role == NetRole.Host && Time.unscaledTimeAsDouble - net.GuestLeftAt < LeftSeconds)
+                if (net != null && Time.unscaledTimeAsDouble - net.GuestLeftAt < LeftSeconds)
                 {
                     return "Player 2 left.";
                 }
 
+                if (_driver != null && _driver.HoldForPeer)
+                {
+                    return "Waiting for Player 2 to load.";
+                }
+
                 if (_guest != null && _guest.WaitingToAppear)
                 {
-                    return "Waiting for the host to reach a checkpoint room.";
+                    // True while they walk to one, and in one for the moment it takes.
+                    return "You join the host in a checkpoint room.";
                 }
 
                 if (NetSession.FriendJoinWaiting)

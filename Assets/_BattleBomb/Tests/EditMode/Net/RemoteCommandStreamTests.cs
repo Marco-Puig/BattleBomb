@@ -176,10 +176,10 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
-        public void A_guest_silent_past_the_cap_lets_go_and_is_not_pressed_again_on_return()
+        public void A_guest_silent_past_the_cap_lets_go_of_all_but_a_charge_and_is_not_pressed_again_on_return()
         {
             var stream = new RemoteCommandStream(target: 1, max: 6);
-            stream.Receive(new WireCommand(1, Vector2.right, CommandButtons.Heavy));
+            stream.Receive(new WireCommand(1, Vector2.right, CommandButtons.Heavy | CommandButtons.Jump));
             stream.Next(0);
 
             for (int step = 1; step <= NetProtocol.StarvedRepeatSteps; step++)
@@ -191,8 +191,8 @@ namespace BattleBomb.Tests.EditMode.Net
 
             PlayerCommand letGo = stream.Next(NetProtocol.StarvedRepeatSteps + 1);
             Assert.That(letGo.Move, Is.EqualTo(Vector2.zero), "A silent guest ran on with the last stick heard.");
-            Assert.That(letGo.Held, Is.EqualTo(CommandButtons.None));
-            Assert.That(letGo.WasReleased(CommandButtons.Heavy), Is.True);
+            Assert.That(letGo.Held, Is.EqualTo(CommandButtons.Heavy), "A charge the guest never let go of fired by itself.");
+            Assert.That(letGo.Released, Is.EqualTo(CommandButtons.Jump));
             Assert.That(stream.Next(NetProtocol.StarvedRepeatSteps + 2).Released, Is.EqualTo(CommandButtons.None), "Let go twice.");
 
             stream.Receive(new WireCommand(2, Vector2.right, CommandButtons.Heavy | CommandButtons.Light));
@@ -200,6 +200,8 @@ namespace BattleBomb.Tests.EditMode.Net
             Assert.That(back.WasPressed(CommandButtons.Heavy), Is.False, "Held through the silence: coming back is not a new press.");
             Assert.That(back.WasPressed(CommandButtons.Light), Is.True);
             Assert.That(back.Move, Is.EqualTo(Vector2.right));
+            stream.Receive(new WireCommand(3, Vector2.right, CommandButtons.None));
+            Assert.That(stream.Next(NetProtocol.StarvedRepeatSteps + 4).WasReleased(CommandButtons.Heavy), Is.True, "The guest let go and the charge never fired.");
         }
 
         [Test]

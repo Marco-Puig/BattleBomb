@@ -51,6 +51,9 @@ namespace BattleBomb.Gameplay.Net
         private int _couchTier;
         private int _couchResume = -1;
 
+        /// <summary>This machine's own save, while it plays from <see cref="LocalGuestSave"/>.</summary>
+        private string _ownSave;
+
         private double _refusedAt = -1.0;
         private bool _lobbyPublished;
         private int _guestAsked = -1;
@@ -340,11 +343,26 @@ namespace BattleBomb.Gameplay.Net
             GameSession session = GetComponent<GameSession>();
             if (session != null && session.SaveName != LocalGuestSave)
             {
+                _ownSave = session.SaveName;
                 session.SaveName = LocalGuestSave;
                 session.LoadFromStore();
             }
 
             Join(WrapLocal(new LocalSocketTransport(0), lagIndex), address);
+        }
+
+        /// <summary>The front door asks as it reads the save, and never sooner: a guest who has left still stands in the host's
+        /// world until then, and whatever that writes must not land in this machine's own.</summary>
+        public bool TakeBackOwnSave()
+        {
+            if (Role == NetRole.Guest || _ownSave == null)
+            {
+                return false;
+            }
+
+            GetComponent<GameSession>().SaveName = _ownSave;
+            _ownSave = null;
+            return true;
         }
 
         /// <summary>
@@ -407,9 +425,9 @@ namespace BattleBomb.Gameplay.Net
             }
 
             Leave();
-            if (guest && SceneManager.GetActiveScene().name != FrontendScene)
+            if (guest)
             {
-                SceneManager.LoadScene(FrontendScene, LoadSceneMode.Single);
+                ReturnToFrontend();
             }
         }
 
@@ -726,12 +744,28 @@ namespace BattleBomb.Gameplay.Net
             }
         }
 
+        /// <summary>Out of a match and back to the front door, by the player whose game it is.</summary>
+        public static void EndMatch()
+        {
+            NetHost host = FindAnyObjectByType<NetHost>();
+            if (host != null)
+            {
+                host.SendLastCopy();
+            }
+
+            SceneManager.LoadScene(FrontendScene, LoadSceneMode.Single);
+        }
+
         private void ReturnToFrontend()
         {
             _held.Clear();
             _holding = false;
+
+            // Still at the front door with the couch put aside, the host's run is loading and cannot be called back: the
+            // front door is loaded again behind it.
+            bool isAway = _couch != null || SceneManager.GetActiveScene().name != FrontendScene;
             RestoreCouch();
-            if (SceneManager.GetActiveScene().name != FrontendScene)
+            if (isAway)
             {
                 SceneManager.LoadScene(FrontendScene, LoadSceneMode.Single);
             }
@@ -781,6 +815,11 @@ namespace BattleBomb.Gameplay.Net
             if (wasJoined)
             {
                 PeerLeft?.Invoke();
+            }
+
+            if (ClosedToFriends)
+            {
+                Close();
             }
         }
 
@@ -844,6 +883,11 @@ namespace BattleBomb.Gameplay.Net
             _quietSends.Clear();
         }
 
-        private void OnDestroy() => Leave();
+        private void OnDestroy()
+        {
+            // Nobody has left a world that is going too.
+            PeerLeft = null;
+            Leave();
+        }
     }
 }

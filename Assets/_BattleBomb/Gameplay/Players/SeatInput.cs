@@ -37,6 +37,11 @@ namespace BattleBomb.Gameplay.Players
         private InputDevice _lastDevice;
         private InputDevice _lastPressed;
 
+        /// <summary>Buttons pressed since the last sample, still down or not, and on what: a sample sees one instant, and a
+        /// quick tap or a slow frame puts the whole press between two.</summary>
+        private CommandButtons _tapped;
+        private InputDevice _tappedOn;
+
         public SeatInput(InputActionAsset controls, int seat)
         {
             _actions = Object.Instantiate(controls);
@@ -155,18 +160,18 @@ namespace BattleBomb.Gameplay.Players
             CommandButtons before = _primed ? _previouslyHeld : held;
             _primed = true;
 
+            // A new press counts though it has let go again. One of a button that was down at the last sample had to let go
+            // first: this step says so, and the press waits for the next.
+            CommandButtons again = _tapped & before & held;
+            held = (held | (_tapped & ~before)) & ~again;
+            _tapped = again;
+
             // The device of a fresh press, not of whichever held action came last in the list:
             // someone resting on another pad's shoulder must not take Player 2's join press.
-            CommandButtons pressed = held & ~before;
-            for (int i = 0; i < _buttons.Count && pressed != CommandButtons.None; i++)
+            if ((held & ~before) != CommandButtons.None && _tappedOn != null)
             {
-                InputControl control = _buttons[i].action.activeControl;
-                if ((pressed & _buttons[i].button) != 0 && control != null)
-                {
-                    _lastPressed = control.device;
-                    _lastDevice = control.device;
-                    break;
-                }
+                _lastPressed = _tappedOn;
+                _lastDevice = _tappedOn;
             }
 
             PlayerCommand command = PlayerCommand.FromState(frame, move, held, before);
@@ -266,6 +271,11 @@ namespace BattleBomb.Gameplay.Players
             if (action != null)
             {
                 _buttons.Add((action, button));
+                action.performed += press =>
+                {
+                    _tapped |= button;
+                    _tappedOn = press.control.device;
+                };
             }
         }
 

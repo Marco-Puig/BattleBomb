@@ -108,7 +108,7 @@ namespace BattleBomb.Core.Saves
 
             return new SaveGame(
                 2, save.Coins, save.AutoEquip, save.AutoSell,
-                remappedSack, remappedCharacters, save.Story);
+                remappedSack, remappedCharacters, save.Story, save.ClosedToFriends);
         }
 
         private static ItemSave Remap(ItemSave item)

@@ -113,6 +113,33 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(Next(one, seats).WasPressed(CommandButtons.Light), Is.True, "The first pad.");
         }
 
+        /// <summary>Down and up before the next sample, as a quick tap or a slow frame does: pressed for one step, let go on the
+        /// next, and the front door still knows whose pad it was (D57). A button let go and pressed again between two samples
+        /// is a second press.</summary>
+        [Test]
+        public void A_tap_between_two_samples_is_never_lost()
+        {
+            var seats = new SeatAssignment();
+            SeatInput one = Seat(0, seats);
+
+            Press(_padB.buttonSouth);
+            Release(_padB.buttonSouth);
+            PlayerCommand tapped = Next(one, seats);
+            Assert.That((tapped.WasPressed(CommandButtons.Jump), tapped.IsHeld(CommandButtons.Jump)), Is.EqualTo((true, true)), "The tap was lost.");
+            Assert.That(one.LastDeviceId, Is.EqualTo(_padB.deviceId), "The tap was nobody's.");
+            PlayerCommand after = Next(one, seats);
+            Assert.That((after.Pressed, after.WasReleased(CommandButtons.Jump), after.Held), Is.EqualTo((CommandButtons.None, true, CommandButtons.None)));
+
+            Press(_keyboard.jKey);
+            Next(one, seats);
+            Release(_keyboard.jKey);
+            Press(_keyboard.jKey);
+            Assert.That(Next(one, seats).WasReleased(CommandButtons.Light), Is.True, "The first press never let go.");
+            Assert.That(Next(one, seats).WasPressed(CommandButtons.Light), Is.True, "The second press was lost.");
+            PlayerCommand kept = Next(one, seats);
+            Assert.That((kept.Pressed, kept.IsHeld(CommandButtons.Light)), Is.EqualTo((CommandButtons.None, true)));
+        }
+
         [Test]
         public void The_prompts_follow_whatever_was_pressed_last()
         {

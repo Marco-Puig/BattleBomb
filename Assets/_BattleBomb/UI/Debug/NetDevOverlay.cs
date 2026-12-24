@@ -50,7 +50,8 @@ namespace BattleBomb.UI.Debug
             float row = fontSize + 10f;
             // Top-left, clear of every pointer button: an IMGUI click does not stop the same click reaching a uGUI button
             // underneath, and the front door's and the results' buttons sit along the bottom, the chest's close at its top-right.
-            var area = new Rect(8f, 8f, width, row * 10f);
+            // Below the banner, which reaches over this corner in a small window.
+            var area = new Rect(8f, 24f + Mathf.Max(14, Screen.height / 40) * 2.2f, width, row * 10f);
             GUILayout.BeginArea(area, GUI.skin.box);
 
             if (_session == null)

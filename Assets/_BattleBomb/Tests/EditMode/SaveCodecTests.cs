@@ -103,7 +103,10 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(SaveCodec.Decode(SaveCodec.Encode(closed)).Save.ClosedToFriends, Is.True);
             Assert.That(SaveCodec.Decode(SaveCodec.Encode(SaveGame.Fresh())).Save.ClosedToFriends, Is.False,
                 "D59: a save that never said reads as open.");
-            Assert.That(closed.WithVersion(2).ClosedToFriends, Is.True, "A migration step dropped the setting.");
+            for (int version = 0; version < SaveCodec.CurrentVersion; version++)
+            {
+                Assert.That(SaveCodec.Decode(SaveCodec.Encode(closed.WithVersion(version))).Save.ClosedToFriends, Is.True, $"The step from version {version} dropped the setting.");
+            }
         }
     }
 }

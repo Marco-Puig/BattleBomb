@@ -102,10 +102,9 @@ namespace BattleBomb.UI.Combat
                 // A tick is small and quiet: the same information, styled so it never competes
                 // with the strike that started it.
                 float scale = crit ? 1.4f : (overTime ? 0.7f : 1f);
-                float unit = HudText.Unit;
-                HudText.Size(ref _style, Mathf.RoundToInt(_sizes[size - 1] * scale * unit));
-                _style.font = UiBuild.Display;
-                _style.fontStyle = FontStyle.Normal;
+                float unit = Screen.height / 1080f;
+                _style = _style ?? new GUIStyle(GUI.skin.label) { font = UiBuild.Display, alignment = TextAnchor.MiddleCenter };
+                _style.fontSize = Mathf.Max(8, Mathf.RoundToInt(_sizes[size - 1] * scale * unit));
 
                 float alpha = Mathf.Clamp01(2f - 2f * age / _lifetimeSeconds);
                 Rect rect = new Rect(screen.x - 150f * unit, Screen.height - screen.y - 70f * unit, 300f * unit, 140f * unit);
@@ -115,8 +114,23 @@ namespace BattleBomb.UI.Combat
                     : overTime
                         ? new Color(1f, 0.62f, 0.30f, alpha * 0.85f)
                         : new Color(1f, 0.93f, 0.35f, alpha);
-                HudText.DrawEdged(rect, _entries[i].Amount.ToString(), _style, color, 3f * unit);
+                DrawEdged(rect, _entries[i].Amount.ToString(), color, 3f * unit);
             }
+        }
+
+        /// <summary>The number in a dark edge of its own all round, to be read over anything.</summary>
+        private void DrawEdged(Rect rect, string text, Color color, float edge)
+        {
+            // Eight on top of each other are as faint as the text they fade with.
+            _style.normal.textColor = new Color(0.1f, 0.1f, 0.09f, 1f - Mathf.Pow(1f - color.a, 0.125f));
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * Mathf.PI / 4f;
+                GUI.Label(new Rect(rect.x + Mathf.Cos(angle) * edge, rect.y + Mathf.Sin(angle) * edge, rect.width, rect.height), text, _style);
+            }
+
+            _style.normal.textColor = color;
+            GUI.Label(rect, text, _style);
         }
     }
 }

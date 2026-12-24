@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using BattleBomb.Gameplay.Players;
@@ -12,13 +11,10 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.Tests.EditMode.Acceptance
 {
     /// <summary>
-    /// Two players in the scene, and something on screen proving their commands arrive.
+    /// Two players in the scene, in their seats.
     /// </summary>
     public sealed class PlayersInSceneAcceptanceTests
     {
-        private const string OverlayTypeName = "BattleBomb.UI.Debug.CommandDebugOverlay";
-        private const string UiAssemblyName = "BattleBomb.UI";
-
         private Scene _scene;
         private bool _openedByTest;
 
@@ -64,38 +60,5 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                     "a solo player could come out labelled P2.");
             }
         }
-
-        [Test]
-        public void A_debug_overlay_exists_in_the_UI_assembly()
-        {
-            Type overlay = FindOverlayType();
-
-            Assert.That(overlay, Is.Not.Null,
-                $"No type {OverlayTypeName} in assembly {UiAssemblyName}. It is the only thing that " +
-                "shows a command actually arrived.");
-            Assert.That(typeof(MonoBehaviour).IsAssignableFrom(overlay), Is.True,
-                "The overlay is a scene component.");
-        }
-
-        [Test]
-        public void The_overlay_is_in_the_scene_and_wired_to_the_driver()
-        {
-            List<Component> overlays = AcceptanceFixture.FindAllByTypeName(_scene, OverlayTypeName);
-
-            Assert.That(overlays.Count, Is.EqualTo(1),
-                $"Expected exactly one {OverlayTypeName} in the scene, found {overlays.Count}.");
-
-            SerializedObject serialized = new SerializedObject(overlays[0]);
-            SerializedProperty driver = serialized.FindProperty("_driver");
-
-            Assert.That(driver, Is.Not.Null,
-                "The overlay has no serialized '_driver' field — it must be handed the driver, not hunt " +
-                "for one through a singleton.");
-            Assert.That(driver.objectReferenceValue, Is.Not.Null,
-                "The overlay's driver reference is empty, so it will render nothing. Wire it in the scene.");
-        }
-
-        private static Type FindOverlayType() =>
-            ArchitectureFitnessTests.FindAssembly(UiAssemblyName)?.GetType(OverlayTypeName);
     }
 }

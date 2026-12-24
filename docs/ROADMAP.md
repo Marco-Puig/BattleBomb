@@ -18,7 +18,7 @@ Done work is in git, not here.
 
 **In:** movement, combat, elements, enemies, gear, the chest and shop, elites, the stage machine, saves, tiers, the
 menus, online play over our own layer and over Steam's test app, and Chapter 1 from its prelude to the
-champion's fight, with stand-in art. **Missing:** all sound, the real HUD, Endless, Chapter 2.
+champion's fight, with stand-in art. **Missing:** all sound, Endless, Chapter 2.
 
 ## 1. Finish Chapter 1 (M10): the core game
 
@@ -54,8 +54,7 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
 - **Sound,** all of it: a mixer (music, effects, UI), sounds triggered by simulation events, a volume each in the settings (one for all is there), music per place.
   `docs/art/AUDIO.md` has the list. The music waits for the finished story. Unity's own Audio Random Container does the ×N
   variations without code.
-- **The HUD** from an approved HTML mockup, replacing the placeholder: health, mana, revive, loot card, the prestige
-  badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import.
+- **The prestige badge** in the HUD: its place is kept free, between the name and the level.
 - **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
   1280 × 800, about 13 in our sizes; theirs start at 10.
 - **A combat feel pass** with real art on screen.

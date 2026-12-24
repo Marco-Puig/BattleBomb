@@ -9,7 +9,7 @@ namespace BattleBomb.UI.Combat
 {
     /// <summary>
     /// One line at the top of the screen when the connection has something to say, a guest
-    /// dropping in waits for a checkpoint room here, or where a bug report went. Placeholder IMGUI like the rest of the HUD, whose drawn one is not built yet.
+    /// dropping in waits for a checkpoint room here, or where a bug report went. In a fight it is under the player panels. IMGUI, so it shows over the loading screen.
     /// Installs itself, so no scene carries it; with nothing to say it draws nothing.
     /// </summary>
     public sealed class NetBanner : MonoBehaviour
@@ -114,7 +114,7 @@ namespace BattleBomb.UI.Combat
             }
 
             GUI.depth = LoadingScreen.Depth - 1;
-            int fontSize = Mathf.Max(14, Screen.height / 40);
+            int fontSize = Mathf.Max(14, Screen.height / 36);
             if (_style == null || _style.fontSize != fontSize)
             {
                 _style = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter, wordWrap = true };
@@ -122,7 +122,7 @@ namespace BattleBomb.UI.Combat
 
             float width = Mathf.Min(Screen.width - 32f, fontSize * 30f);
             float height = Mathf.Max(fontSize * 2.2f, _style.CalcHeight(new GUIContent(line), width));
-            var area = new Rect((Screen.width - width) * 0.5f, 16f, width, height);
+            var area = new Rect((Screen.width - width) * 0.5f, _driver != null ? Screen.height * 0.16f : 16f, width, height);
             GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, UiBuild.Bed, 0f, 0f);
             GUI.Box(area, line, _style);
         }

@@ -104,6 +104,14 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
 - **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion. Nothing there is saved.
 
+## The HUD
+
+- `UI/Combat`, one canvas each, built from `UiBuild` like the menus: `PlayerHud` (a `PlayerPanel` for each player, their own first on a guest),
+  `LootHud` (a `LootCard` over the drop a grab would take), `ReviveHud` (a `ReviveMarker` over whoever is down or swallowed, and WIPED OUT).
+- It only watches, and writes a text or a bar again only when it changed. Keep it so: a text that changes is drawn anew.
+- `HudPrompt` is a button with a word beside it: `Over` puts a thing above a place in the world, `Part` moves two that overlap aside.
+- `ItemComparison` is better-or-worse against what is worn, for the card and the chest alike.
+
 ## Menus
 
 - They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`, after the pages in

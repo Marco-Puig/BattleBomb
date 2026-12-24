@@ -353,12 +353,16 @@ namespace BattleBomb.Tests.PlayMode
             new ItemIdentity(7, "Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Shiny,
             new GearContribution(weaponDamage: 9f), new AffixRoll[0], requiredLevel: 1, new ItemInvestment(3));
 
+        /// <summary>Whether one of the fight's canvases shows this text.</summary>
+        protected static bool HudSays(string canvas, string text) =>
+            GameObject.Find(canvas) is GameObject hud && hud.GetComponentsInChildren<UnityEngine.UI.Text>().Any(each => each.enabled && each.text == text);
+
         protected static PlayerSnapshot AtRest(int playerId, float x) => AtRest(playerId, x, CombatState.Ready);
 
         protected static PlayerSnapshot AtRest(int playerId, float x, CombatState combat) => new PlayerSnapshot(
             playerId, MotorState.AtRest(new Vector3(x, 0f, 0f)), combat,
             new PlayerCondition(Health.FromValues(100f, 100f), 0, 0), ReviveChannel.Inactive,
-            ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0);
+            ManaPool.FromValues(50f, 50f), true, null, -1, 0, 0, 90);
 
         /// <summary>What a host would have sent, in step order: a launch, both players standing still in a snapshot every
         /// second step, Player 2 from the step it appears in, and the extras after the snapshot of their step.</summary>

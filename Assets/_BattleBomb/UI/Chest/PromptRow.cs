@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Players;
 using UnityEngine;
@@ -180,8 +179,8 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>
-        /// A button written into a sentence — "X to grab" — in its badge's colour, for the screens
-        /// that are still one block of text: the front door, and the HUD's IMGUI cards.
+        /// A button written into a sentence — "X to grab" — in its badge's colour, for the front door's
+        /// blocks of text and the loading screen's tip.
         /// </summary>
         internal static string Inline(InputFamily family, PromptKey key)
         {
@@ -206,13 +205,6 @@ namespace BattleBomb.UI.Chest
 
             return picture;
         }
-
-        /// <summary>The text with its colour tags taken out, for a drop shadow drawn under a rich
-        /// line: IMGUI lets a tag override the style's colour, so a tinted button would otherwise
-        /// cast a tinted shadow.</summary>
-        internal static string Plain(string text) => ColourTags.Replace(text, string.Empty);
-
-        private static readonly Regex ColourTags = new Regex("</?color[^>]*>", RegexOptions.Compiled);
 
         private Entry EntryAt(int index)
         {

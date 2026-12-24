@@ -667,6 +667,9 @@ namespace BattleBomb.Tests.PlayMode
             _driver.SpawnDebugDrop(where, _driver.RollDebugItem(KnifeDefinitionId, 2.2f));
             yield return null;
             yield return WalkTo(where, "the knife");
+            yield return Until(() => HudSays("Loot Canvas", "Damage") && HudSays("Loot Canvas", "Take"), "the knife's card never came up");
+            PhoneSizes.AssertOn("Loot Canvas");
+            PhoneSizes.AssertOn("Player Canvas");
             yield return Press(CommandButtons.Light);
             yield return Until(() => _bag.Inventory.SlotsUsed > before, "the knife was never taken");
             Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(1),

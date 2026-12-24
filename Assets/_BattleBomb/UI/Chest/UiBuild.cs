@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -80,6 +81,7 @@ namespace BattleBomb.UI.Chest
         private static Sprite _octagon;
         private static Sprite _hexagon;
         private static Sprite _disc;
+        private static Sprite _heart;
         private static Sprite _roundedSquare;
 
         internal static Font Font =>
@@ -189,6 +191,15 @@ namespace BattleBomb.UI.Chest
         /// at each of their sizes.</summary>
         internal static Sprite Disc => _disc != null ? _disc : Polygon(ref _disc, "UiBuild.Disc", Ring(96));
 
+        /// <summary>The heart over a downed player.</summary>
+        internal static Sprite Heart => _heart != null ? _heart : Polygon(ref _heart, "UiBuild.Heart", Enumerable.Range(0, 64).Select(i =>
+        {
+            float t = i / 32f * Mathf.PI;
+            float x = 16f * Mathf.Pow(Mathf.Sin(t), 3f);
+            float y = 13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t) - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t);
+            return new Vector2(0.5f + x / 34f, 0.57f + y / 34f);
+        }).ToArray());
+
         /// <summary>
         /// The squared badge: Start, the shoulders, every keyboard key. Nine-sliced, so the design's
         /// 4px corners stay 4px however wide the label makes it — "Enter" is twice the width of "J".
@@ -240,7 +251,7 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>
-        /// A filled convex polygon as a white sprite, for an <see cref="Image"/> to tint. Sampled
+        /// A filled polygon as a white sprite, for an <see cref="Image"/> to tint. Sampled
         /// four times per axis so the diagonals do not stair-step at cell size.
         /// </summary>
         private static Sprite Polygon(ref Sprite cache, string name, Vector2[] points, float border = 0f)
@@ -298,7 +309,7 @@ namespace BattleBomb.UI.Chest
             return cache;
         }
 
-        /// <summary>Even-odd crossing test. The shapes here are convex, but this costs nothing.</summary>
+        /// <summary>Even-odd crossing test.</summary>
         private static bool Inside(Vector2[] points, float x, float y)
         {
             bool inside = false;

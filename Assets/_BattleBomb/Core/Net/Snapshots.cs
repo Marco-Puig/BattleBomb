@@ -48,12 +48,16 @@ namespace BattleBomb.Core.Net
 
         public readonly int GrabCount;
         public readonly int RefusedSteps;
+
+        /// <summary>Steps until their quick item can be used again.</summary>
+        public readonly int QuickCooldown;
+
         public readonly CarriedMotion Carried;
 
         public PlayerSnapshot(
             int playerId, in MotorState motor, in CombatState combat, in PlayerCondition condition,
             in ReviveChannel revive, in ManaPool mana, bool leapAvailable, StatusInstance[] statuses,
-            int openScreen, int grabCount, int refusedSteps, in CarriedMotion carried = default)
+            int openScreen, int grabCount, int refusedSteps, int quickCooldown, in CarriedMotion carried = default)
         {
             PlayerId = playerId;
             Motor = motor;
@@ -66,11 +70,12 @@ namespace BattleBomb.Core.Net
             OpenScreen = openScreen;
             GrabCount = grabCount;
             RefusedSteps = refusedSteps;
+            QuickCooldown = quickCooldown;
             Carried = carried;
         }
 
         public PlayerSnapshot WithMotor(in MotorState motor) => new PlayerSnapshot(
-            PlayerId, motor, Combat, Condition, Revive, Mana, LeapAvailable, Statuses, OpenScreen, GrabCount, RefusedSteps, Carried);
+            PlayerId, motor, Combat, Condition, Revive, Mana, LeapAvailable, Statuses, OpenScreen, GrabCount, RefusedSteps, QuickCooldown, Carried);
     }
 
     /// <summary>One enemy. Its archetype travels as the stage and roster index it was spawned from,

@@ -80,9 +80,7 @@ namespace BattleBomb.UI.Debug
             // "level 1" there would be a number nobody chose.
             bool running = run != null;
 
-            // Bottom-left, not top-left, because CommandDebugOverlay already owns the top-left
-            // corner and the health bars own the top-middle. Drawn over the tier row, the one
-            // line that is the whole point of this overlay is the line you cannot read.
+            // Bottom-left: the player panels have the top.
             float height = Rows * RowHeight + 14f;
             _top = Screen.height - 12f - height;
             GUI.Box(new Rect(12f, _top, BoxWidth, height), GUIContent.none);

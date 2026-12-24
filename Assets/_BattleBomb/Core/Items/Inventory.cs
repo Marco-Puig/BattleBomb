@@ -82,7 +82,23 @@ namespace BattleBomb.Core.Items
         public QuickSlotKind QuickKind => _quickKind;
         public int QuickConsumableId => _quickConsumableId;
         public int QuickEquipmentIndex => _quickEquipmentIndex;
-        public int QuickCooldownRemaining => _quickCooldown;
+        /// <summary>Steps until the quick slot can be used again. Set only on a guest, to what the host says.</summary>
+        public int QuickCooldownRemaining { get => _quickCooldown; set => _quickCooldown = value; }
+
+        /// <summary>How many of the quick slot's consumable the sack holds, in all its stacks.</summary>
+        public int QuickCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _items.Count; i++)
+                {
+                    count += _items[i].Item.DefinitionId == _quickConsumableId ? _items[i].Count : 0;
+                }
+
+                return count;
+            }
+        }
 
         /// <summary>What the quick slot's next press uses, or an empty stack.</summary>
         public ItemStack QuickStack

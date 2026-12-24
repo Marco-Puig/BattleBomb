@@ -25,7 +25,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             "Main Camera",
             "Player 1",
             "Player 2",
-            "Debug Overlay",
+            "HUD",
             "Enemies",   // the spawner and its brood live under one root
             "Cast Tells", // the cast VFX pool — one host, not one per player
             "Chest UI",   // the host that builds a chest screen per open player

@@ -53,9 +53,7 @@ namespace BattleBomb.UI.Combat
             _bubble.gameObject.SetActive(true);
             _text.text = speaker.Says;
             _body.sizeDelta = new Vector2(Width, _text.preferredHeight + 52f);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _canvas, camera.WorldToScreenPoint(speaker.Position + _mouth), camera, out Vector2 at);
-            _bubble.anchoredPosition = at;
+            _bubble.anchoredPosition = HudPrompt.Over(_canvas, camera, speaker.Position + _mouth);
         }
 
         private WorldInteractable Speaker()

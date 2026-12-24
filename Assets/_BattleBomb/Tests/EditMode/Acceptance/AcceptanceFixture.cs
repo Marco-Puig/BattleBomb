@@ -60,14 +60,6 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             return found;
         }
 
-        /// <summary>Every component in the scene whose type has the given full name.</summary>
-        public static List<Component> FindAllByTypeName(Scene scene, string fullTypeName)
-        {
-            return FindAll<Component>(scene)
-                .Where(c => c != null && c.GetType().FullName == fullTypeName)
-                .ToList();
-        }
-
         public static string[] RootNames(Scene scene) =>
             scene.GetRootGameObjects().Select(o => o.name).ToArray();
     }

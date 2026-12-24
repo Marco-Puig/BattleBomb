@@ -18,6 +18,9 @@ namespace BattleBomb.Core.Players
         [SerializeField] private string[] _pad = (string[])UsualPad.Clone();
         [SerializeField] private string[] _keys = (string[])UsualKeys.Clone();
 
+        /// <summary>Goes up with every change, for a prompt to see that it must be drawn again.</summary>
+        public int Changes { get; private set; }
+
         public static bool CanChange(PromptKey action) => action >= First;
 
         public string Of(InputFamily family, PromptKey action) => On(family)[action - First];
@@ -39,6 +42,7 @@ namespace BattleBomb.Core.Players
             }
 
             chosen[action - First] = button;
+            Changes++;
             return true;
         }
 
@@ -46,6 +50,7 @@ namespace BattleBomb.Core.Players
         {
             _pad = (string[])UsualPad.Clone();
             _keys = (string[])UsualKeys.Clone();
+            Changes++;
         }
 
         /// <summary>A file changed by hand can hold anything: what does not make sense is the usual buttons again.</summary>

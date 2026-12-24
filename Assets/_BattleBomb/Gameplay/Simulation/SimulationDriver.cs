@@ -1321,6 +1321,13 @@ namespace BattleBomb.Gameplay.Simulation
             _dying.Clear();
         }
 
+        /// <summary>The drop this player's Light would take right now, or null.</summary>
+        public DropPickup GrabTargetOf(CharacterActor player)
+        {
+            int index = FindGrabTarget(player);
+            return index >= 0 ? _pickups[index] : null;
+        }
+
         /// <summary>
         /// The drop this player's Light would take right now (D30): the nearest one inside the
         /// grab radius, or -1. Grabs resolve per-actor in registry order, so a simultaneous

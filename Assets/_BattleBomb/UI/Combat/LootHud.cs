@@ -1,157 +1,115 @@
 using System.Collections.Generic;
-using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
-using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.UI.Chest;
-using BattleBomb.UI.Items;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// The drop's item card (D30): while someone stands over a drop it shows the real thing —
-    /// name in its quality colour, core stats, every affix, the level requirement — and names
-    /// the grab verb. Judging worth is the player's job; grabbing is a deliberate press, so this
-    /// panel is the whole decision surface. With no room in the sack it says so instead. Purely observational.
+    /// A drop's card (D30, `design/hud-menus/loot-cards.html`): over the drop a player's Light would take now, read against what that
+    /// player wears. Two players over drops have a card each, side by side. A refused grab (D43) flashes a red X over the player,
+    /// punishing on purpose, so it is learned the first time; the card says why.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LootHud : MonoBehaviour
     {
-        private readonly List<string> _lines = new List<string>();
+        private sealed class Seat
+        {
+            internal LootCard Card;
+            internal GameObject Cross;
+        }
+
+        private readonly Dictionary<int, Seat> _seats = new Dictionary<int, Seat>();
 
         [Tooltip("Driver whose drops are read. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
-        [Tooltip("Camera used to project drop positions. Leave empty to use the main camera.")]
-        [SerializeField] private Camera _camera;
+        /// <summary>Clear of the player panels.</summary>
+        private const float FromTop = 172f;
 
-        private static readonly Color Grey = new Color(0.65f, 0.65f, 0.65f);
+        private const float Gap = 16f;
 
-        private GUIStyle _style;
+        private RectTransform _canvas;
 
-        private void OnEnable()
+        private void OnEnable() => _driver = SimulationDriver.Find(_driver);
+
+        private void LateUpdate()
         {
-            _driver = SimulationDriver.Find(_driver);
-            _camera = _camera != null ? _camera : Camera.main;
-        }
-
-        private void OnGUI()
-        {
-            if (_driver == null || _camera == null || _driver.MenuPauseHeld)
+            Camera camera = Camera.main;
+            if (_driver == null || camera == null)
             {
                 return;
             }
 
-            IReadOnlyList<DropPickup> pickups = _driver.Pickups;
-            if (pickups.Count == 0)
+            _canvas = _canvas != null ? _canvas : (RectTransform)UiBuild.MenuCanvas("Loot Canvas", transform, 60);
+            LootCard first = null;
+            CharacterActor firstKnight = null;
+            foreach (CharacterActor knight in _driver.Characters.Ordered)
             {
-                return;
-            }
+                Seat seat = SeatOf(knight.PlayerId.Value);
+                seat.Cross.SetActive(!_driver.MenuPauseHeld && _driver.WasGrabRefused(knight.PlayerId.Value));
+                ((RectTransform)seat.Cross.transform).anchoredPosition = HudPrompt.Over(_canvas, camera, knight.Position + Vector3.up * 1.2f);
 
-            float unit = HudText.Unit;
-            HudText.Size(ref _style, Mathf.RoundToInt(UiBuild.MinText * unit));
-
-            IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
-            DrawCapRefusals(players);
-
-            for (int i = 0; i < pickups.Count; i++)
-            {
-                if (pickups[i] == null || !StandsOver(players, pickups[i], out PlayerInventory full, out string buttons))
+                bool canTake = !_driver.MenuPauseHeld && _driver.Players.IsLocal(knight.PlayerId) && !knight.Condition.IsDown && !knight.Condition.IsSwallowed
+                    && !_driver.TryGetOpenScreen(knight.PlayerId.Value, out _);
+                DropPickup drop = canTake ? _driver.GrabTargetOf(knight) : null;
+                seat.Card.Show(drop, knight, _driver);
+                if (drop == null)
                 {
                     continue;
                 }
 
-                Vector3 screen = _camera.WorldToScreenPoint(pickups[i].Position + Vector3.up * 1.1f);
-                if (screen.z <= 0f)
+                seat.Card.Root.anchoredPosition = HudPrompt.Over(_canvas, camera, drop.Position + Vector3.up * 2.9f);
+                if (first != null)
                 {
-                    continue;
+                    bool isLeft = knight.Position.x < firstKnight.Position.x;
+                    RectTransform left = isLeft ? seat.Card.Root : first.Root;
+                    RectTransform right = isLeft ? first.Root : seat.Card.Root;
+                    HudPrompt.Part(left, right, Gap);
+                    float between = (left.sizeDelta.x + right.sizeDelta.x) * 0.5f + Gap;
+                    Keep(right, left.sizeDelta.x + Gap);
+                    Keep(left, 0f, right.anchoredPosition.x - between);
+                }
+                else
+                {
+                    Keep(seat.Card.Root);
                 }
 
-                var item = pickups[i].Item;
-                ItemText.BuildLines(item, _lines, _driver.Elements);
-
-                float lineHeight = (UiBuild.MinText + 8f) * unit;
-                float width = 900f * unit;
-                float x = screen.x - width * 0.5f;
-                float y = Mathf.Max(0f, Screen.height - screen.y - (_lines.Count + 2) * lineHeight);
-                Color name = QualityColors.For(item.Quality);
-                name.a = full != null ? 0.55f : 1f;
-                Line(item.DisplayName, name);
-                if (full != null)
-                {
-                    Line($"SACK FULL  {full.Inventory.SlotsUsed} / {full.Inventory.Rules.Capacity}", UiBuild.Down);
-                    Line("Sell or combine at the chest to make room.", UiBuild.Bone);
-                    continue;
-                }
-
-                for (int line = 0; line < _lines.Count; line++)
-                {
-                    Line(_lines[line], new Color(0.92f, 0.92f, 0.92f));
-                }
-
-                Line($"{buttons} to grab", Grey);
-
-                void Line(string text, Color color)
-                {
-                    HudText.DrawEdged(new Rect(x, y, width, lineHeight), text, _style, color, 2f * unit);
-                    y += lineHeight;
-                }
+                first = seat.Card;
+                firstKnight = knight;
             }
         }
 
-        /// <summary>
-        /// The refused grab (D43): a red X over the player, flashed once, punishing on purpose, so it is learned the first
-        /// time and never allowed to happen again. The drop's card says why.
-        /// </summary>
-        private void DrawCapRefusals(IReadOnlyList<CharacterActor> players)
+        /// <summary>Whole on the screen, wherever the drop lies, with room for a second card on its left, or left of one.</summary>
+        private void Keep(RectTransform card, float roomOnLeft = 0f, float atMost = float.MaxValue)
         {
-            for (int i = 0; i < players.Count; i++)
-            {
-                Vector3 screen = _camera.WorldToScreenPoint(players[i].Position + Vector3.up * 1.6f);
-                if (screen.z > 0f && _driver.WasGrabRefused(players[i].PlayerId.Value))
-                {
-                    int previous = _style.fontSize;
-                    _style.fontSize = previous * 3;
-                    float size = previous * 4f;
-                    HudText.Draw(new Rect(screen.x - size * 0.5f, Screen.height - screen.y - size, size, size), "✕", _style, UiBuild.Down);
-                    _style.fontSize = previous;
-                }
-            }
+            Vector2 page = _canvas.rect.size * 0.5f;
+            Vector2 at = card.anchoredPosition;
+            float side = page.x - card.sizeDelta.x * 0.5f - 12f;
+            card.anchoredPosition = new Vector2(Mathf.Min(Mathf.Clamp(at.x, roomOnLeft - side, side), atMost), Mathf.Min(at.y, page.y - card.sizeDelta.y - FromTop));
         }
 
-        /// <summary>
-        /// Whether anybody at this display stands close enough to take this drop: each different button that takes it, or the sack that is full
-        /// when nobody there has room.
-        /// </summary>
-        private bool StandsOver(IReadOnlyList<CharacterActor> players, DropPickup drop, out PlayerInventory full, out string buttons)
+        private Seat SeatOf(int id)
         {
-            full = null;
-            buttons = null;
-            for (int i = 0; i < players.Count; i++)
+            if (!_seats.TryGetValue(id, out Seat seat))
             {
-                Vector3 to = players[i].Position - drop.Position;
-                to.y = 0f;
-                if (!_driver.Players.IsLocal(players[i].PlayerId) || players[i].Condition.IsDown || players[i].Condition.IsSwallowed
-                    || to.sqrMagnitude > SimulationDriver.GrabRadius * SimulationDriver.GrabRadius)
+                _seats[id] = seat = new Seat { Card = new LootCard(_canvas), Cross = UiBuild.Rect("Refused", _canvas).gameObject };
+                foreach (float width in new[] { 40f, 24f })
                 {
-                    continue;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Image bar = UiBuild.Round("Bar", seat.Cross.transform, width > 30f ? UiBuild.Well : UiBuild.Down, 12f);
+                        bar.rectTransform.anchorMin = bar.rectTransform.anchorMax = Vector2.one * 0.5f;
+                        bar.rectTransform.sizeDelta = new Vector2(120f + width, width);
+                        bar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f * side);
+                    }
                 }
-
-                PlayerInventory bag = players[i].GetComponent<PlayerInventory>();
-                if (bag != null && !bag.Inventory.HasRoomFor(drop.Item))
-                {
-                    full = full != null ? full : bag;
-                    continue;
-                }
-
-                string button = PromptRow.Inline(_driver.Players.FamilyOf(players[i].PlayerId), PromptKey.Light);
-                buttons = buttons == null || buttons == button ? button : $"{buttons} / {button}";
             }
 
-            full = buttons == null ? full : null;
-            return buttons != null || full != null;
+            return seat;
         }
     }
 }

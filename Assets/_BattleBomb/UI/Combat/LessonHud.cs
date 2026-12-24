@@ -33,8 +33,9 @@ namespace BattleBomb.UI.Combat
         private sealed class Pupil
         {
             internal PlayerLessons Lessons;
-            internal RectTransform Place;
-            internal PromptRow Badge;
+            internal HudPrompt Badge;
+
+            internal RectTransform Place => Badge.Place;
         }
 
         private readonly Dictionary<int, Pupil> _pupils = new Dictionary<int, Pupil>();
@@ -87,6 +88,8 @@ namespace BattleBomb.UI.Combat
         private void LateUpdate()
         {
             Camera camera = Camera.main;
+            Pupil other = null;
+            CharacterActor otherKnight = null;
             foreach (KeyValuePair<int, Pupil> one in _pupils)
             {
                 CharacterActor knight = Knight(one.Key);
@@ -97,15 +100,21 @@ namespace BattleBomb.UI.Combat
                     continue;
                 }
 
-                PromptRow badge = one.Value.Badge;
-                badge.Show(new[] { new Prompt(Keys[(int)lesson], string.Empty) }, _driver.Players.FamilyOf(knight.PlayerId));
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, camera.WorldToScreenPoint(at), camera, out Vector2 spot);
+                one.Value.Badge.Show(Keys[(int)lesson], _driver.Players.FamilyOf(knight.PlayerId));
 
                 // The stick leans from side to side; a button is pushed down.
                 float beat = Mathf.Sin(Time.unscaledTime * 6f);
                 float size = Size * (lesson == Lesson.Move ? 1f : 1f - 0.12f * Mathf.Max(0f, beat));
                 one.Value.Place.localScale = Vector3.one * size;
-                one.Value.Place.anchoredPosition = spot + new Vector2(badge.Width * -0.5f * size + (lesson == Lesson.Move ? 14f * beat : 0f), 0f);
+                one.Value.Place.anchoredPosition = HudPrompt.Over(_canvas, camera, at) + new Vector2(lesson == Lesson.Move ? 14f * beat : 0f, 0f);
+                if (other != null)
+                {
+                    bool isLeft = knight.Position.x < otherKnight.Position.x;
+                    HudPrompt.Part(isLeft ? one.Value.Place : other.Place, isLeft ? other.Place : one.Value.Place, 24f);
+                }
+
+                other = one.Value;
+                otherKnight = knight;
             }
         }
 
@@ -167,12 +176,7 @@ namespace BattleBomb.UI.Combat
             }
 
             _canvas = _canvas != null ? _canvas : (RectTransform)UiBuild.MenuCanvas("Lesson Canvas", transform, 50);
-            RectTransform place = UiBuild.Rect($"Player {id + 1}", _canvas);
-            place.sizeDelta = new Vector2(240f, PromptRow.PageHeight);
-            place.pivot = Vector2.zero;
-            var badge = new PromptRow(place, isPage: true);
-            badge.Place(0f, 1f, 0f, 0f, 0f);
-            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(_taught), Place = place, Badge = badge };
+            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(_taught), Badge = new HudPrompt(_canvas) };
         }
     }
 }

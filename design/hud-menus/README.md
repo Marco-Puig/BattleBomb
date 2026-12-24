@@ -2,7 +2,7 @@
 
 Approved by Michael ("I really like the general style… we may change some colors slightly"). Open any file in a browser;
 images load from the repo's art. The game's palette, fonts and controls are already in them.
-The game has all of them but the two HUDs, `loot-cards` (only its "sack full") and `revive-and-wipe`, which are plain versions so far.
+The game has all of them. The HUD's bars have no numbers in it, so that the rest is big enough for a phone, and a drop's card goes wide when it has many lines.
 The game's text and buttons are bigger than drawn here, for phones (D5), and `settings` has one volume until there is sound.
 
 | File | Screen |

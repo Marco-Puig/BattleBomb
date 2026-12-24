@@ -25,7 +25,7 @@ namespace BattleBomb.UI.Debug
         /// <summary>When a "go quiet" ends (unscaled seconds), or 0 — while it lasts this window's session is switched
         /// off, so it neither hears nor says anything: a dead link, for the banner and the ten-second drop.</summary>
         private float _quietUntil;
-        private bool _folded;
+        private bool _folded = true;
         private GUIStyle _style;
         private GameSession _session;
         private NetGuest _guest;
@@ -51,8 +51,8 @@ namespace BattleBomb.UI.Debug
             float row = fontSize + 10f;
             // Top-left, clear of every pointer button: an IMGUI click does not stop the same click reaching a uGUI button
             // underneath, and the front door's and the results' buttons sit along the bottom, the chest's close at its top-right.
-            // Below the banner, which reaches over this corner in a small window.
-            var area = new Rect(8f, 24f + Mathf.Max(14, Screen.height / 40) * 2.2f, width, row * 10f);
+            // Below the player's panel.
+            var area = new Rect(8f, Screen.height * 0.16f, width, row * (_folded ? 1.3f : 10f));
             GUILayout.BeginArea(area, GUI.skin.box);
 
             if (_session == null)

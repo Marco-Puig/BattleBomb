@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using System.Text;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
-using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Loot;
+using BattleBomb.UI.Items;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,8 +23,7 @@ namespace BattleBomb.UI.Chest
     {
         private const int Rows = 4;
         private const int Columns = 3;
-        private const int Always = Rows * Columns;
-        private const int RowCount = Always + 9;
+        private const int RowCount = ItemComparison.Always + 9;
 
         private static readonly Color Flat = new Color(0.965f, 0.937f, 0.886f, 0.28f);
 
@@ -42,6 +42,7 @@ namespace BattleBomb.UI.Chest
         private readonly Text _pipLabel;
         private readonly Text _footLabel;
         private readonly Text _footValue;
+        private readonly List<CompareRow> _shown = new List<CompareRow>();
         private readonly StringBuilder _text = new StringBuilder(64);
 
         internal ComparePanel(RectTransform parent)
@@ -138,11 +139,11 @@ namespace BattleBomb.UI.Chest
         /// <summary>The first twelve go down their columns, the rest across under them.</summary>
         private void LayOut(int count)
         {
-            float deep = Rows + Mathf.Ceil((count - Always) / (float)Columns);
+            float deep = Rows + Mathf.Ceil((count - ItemComparison.Always) / (float)Columns);
             for (int i = 0; i < RowCount; i++)
             {
-                int column = i < Always ? i / Rows : (i - Always) % Columns;
-                int row = i < Always ? i % Rows : Rows + (i - Always) / Columns;
+                int column = i < ItemComparison.Always ? i / Rows : (i - ItemComparison.Always) % Columns;
+                int row = i < ItemComparison.Always ? i % Rows : Rows + (i - ItemComparison.Always) / Columns;
                 _rows[i].gameObject.SetActive(i < count);
                 _rows[i].anchorMin = new Vector2(column / (float)Columns, 1f - (row + 1) / deep);
                 _rows[i].anchorMax = new Vector2((column + 1) / (float)Columns, 1f - row / deep);
@@ -160,7 +161,7 @@ namespace BattleBomb.UI.Chest
             _name.color = UiBuild.Muted;
             _meta.text = string.Empty;
             _versus.text = string.Empty;
-            LayOut(Always);
+            LayOut(ItemComparison.Always);
             for (int i = 0; i < RowCount; i++)
             {
                 _rowName[i].text = string.Empty;
@@ -219,30 +220,16 @@ namespace BattleBomb.UI.Chest
 
             _versus.text = _text.ToString();
 
-            GearContribution mine = item.TotalContribution();
-            GearContribution theirs = worn.IsEmpty ? default : worn.TotalContribution();
-
-            int r = 0;
-            Row(ref r, "Damage", mine.WeaponDamage, theirs.WeaponDamage, "F0", false, false);
-            Row(ref r, "Swing speed", mine.SwingSpeedBonus, theirs.SwingSpeedBonus, "F2", false, false);
-            Row(ref r, "Weight", mine.Weight, theirs.Weight, "F1", false, true);
-            Row(ref r, "Crit chance", mine.CritChance, theirs.CritChance, "F0", true, false);
-            Row(ref r, "Crit damage", mine.CritDamageBonus, theirs.CritDamageBonus, "F0", true, false);
-            Row(ref r, "Life steal", mine.LifeSteal, theirs.LifeSteal, "F0", true, false);
-            Row(ref r, "Defence", mine.Defence, theirs.Defence, "F0", true, false);
-            Row(ref r, "Max HP", mine.MaxHealthBonus, theirs.MaxHealthBonus, "F0", false, false);
-            Row(ref r, "Max mana", mine.MaxManaBonus, theirs.MaxManaBonus, "F0", false, false);
-            Row(ref r, "Mana regen", mine.ManaRegen, theirs.ManaRegen, "F1", false, false);
-            Row(ref r, "Knockback", mine.KnockbackBonus, theirs.KnockbackBonus, "F0", true, false);
-            Row(ref r, "Magic damage", mine.MagicDamage, theirs.MagicDamage, "F0", false, false);
-            if (mine.MagicRange > 0f || theirs.MagicRange > 0f)
+            ItemComparison.Build(item, worn, elements, _shown);
+            for (int i = 0; i < _shown.Count; i++)
             {
-                Row(ref r, "Magic range", mine.MagicRange, theirs.MagicRange, "F1", false, false);
+                _rowName[i].text = _shown[i].Name;
+                _rowValue[i].text = _shown[i].Value;
+                _rowDelta[i].text = _shown[i].Change;
+                _rowDelta[i].color = _shown[i].IsSame ? Flat : _shown[i].IsBetter ? UiBuild.Up : UiBuild.Down;
             }
 
-            ElementRows(ref r, "infusion", AffixId.WeaponInfusion, item, worn, elements);
-            ElementRows(ref r, "resistance", AffixId.ElementalResistance, item, worn, elements);
-            LayOut(r);
+            LayOut(_shown.Count);
 
             int capacity = Mathf.Clamp(item.UpgradeCapacity, 0, _pips.Length);
             _pipLabel.enabled = capacity > 0;
@@ -257,52 +244,6 @@ namespace BattleBomb.UI.Chest
             bool canUpgrade = nextPointCost > 0;
             _footLabel.text = canUpgrade ? "NEXT POINT" : string.Empty;
             _footValue.text = canUpgrade ? nextPointCost.ToString() : string.Empty;
-        }
-
-        private void ElementRows(
-            ref int index, string name, AffixId affix, in ItemInstance item, in ItemInstance worn, ElementCatalog elements)
-        {
-            foreach (ElementSpec element in elements.Specs)
-            {
-                float mine = item.Rolled(affix, element.Id);
-                float theirs = worn.Rolled(affix, element.Id);
-                if (mine > 0f || theirs > 0f)
-                {
-                    Row(ref index, $"{element.Name} {name}", mine, theirs, "F0", true, false);
-                }
-            }
-        }
-
-        /// <summary>
-        /// One row. Percentages are stored as fractions and shown as whole percents, which is why
-        /// the scale travels with the row rather than being applied at every call site.
-        /// </summary>
-        private void Row(
-            ref int index, string name, float mine, float theirs, string format,
-            bool percent, bool lowerIsBetter)
-        {
-            float scale = percent ? 100f : 1f;
-            float a = mine * scale;
-            float b = theirs * scale;
-            string suffix = percent ? "%" : string.Empty;
-
-            _rowName[index].text = name;
-            _rowValue[index].text = a.ToString(format) + suffix;
-
-            float delta = a - b;
-            if (Mathf.Abs(delta) < 0.005f)
-            {
-                _rowDelta[index].text = "—";
-                _rowDelta[index].color = Flat;
-            }
-            else
-            {
-                bool better = lowerIsBetter ? delta < 0f : delta > 0f;
-                _rowDelta[index].color = better ? UiBuild.Up : UiBuild.Down;
-                _rowDelta[index].text = (delta > 0f ? "▲ +" : "▼ ") + delta.ToString(format) + suffix;
-            }
-
-            index++;
         }
     }
 }

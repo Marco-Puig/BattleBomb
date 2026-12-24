@@ -115,7 +115,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => strikes == 1 && _guestBody.CombatPhase == AttackPhase.Recovery, "they never swung");
             PlayerSnapshot struck = _stood[struckAt];
             _hostHoldsThemAt = new PlayerSnapshot(struck.PlayerId, struck.Motor, struck.Combat.WithHitstop(RoundTrip + 2), struck.Condition,
-                struck.Revive, struck.Mana, struck.LeapAvailable, struck.Statuses, -1, 0, 0, struck.Carried);
+                struck.Revive, struck.Mana, struck.LeapAvailable, struck.Statuses, -1, 0, 0, 0, struck.Carried);
             yield return UntilFrames(() => ((CombatState)typeof(CharacterActor).GetField("_combat", Hidden).GetValue(_guestBody)).Phase == AttackPhase.Active,
                 "the host's word never took them back into the swing");
             _hostHoldsThemAt = null;

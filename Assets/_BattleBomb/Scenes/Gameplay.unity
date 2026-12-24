@@ -854,7 +854,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1619851941}
-  - component: {fileID: 1619851942}
   - component: {fileID: 1619851943}
   - component: {fileID: 1619851944}
   - component: {fileID: 1619851945}
@@ -864,7 +863,7 @@ GameObject:
   - component: {fileID: 1619851949}
   - component: {fileID: 1619851950}
   m_Layer: 0
-  m_Name: Debug Overlay
+  m_Name: HUD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -885,19 +884,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1619851942
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1619851940}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 54cd2ac0444b4814d9dcc78b22a18767, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Debug.CommandDebugOverlay
-  _driver: {fileID: 463551038}
 --- !u!114 &1619851943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -926,11 +912,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b41d6cf3822eff146bb4d3bf1db08a9f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.PlayerHealthBars
+  m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.PlayerHud
   _driver: {fileID: 463551038}
-  _fontSize: 16
-  _barWidth: 240
-  _barHeight: 22
 --- !u!114 &1619851945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -944,8 +927,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.ReviveHud
   _driver: {fileID: 463551038}
-  _camera: {fileID: 1778134441}
-  _fontSize: 18
 --- !u!114 &1619851946
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -959,7 +940,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.LootHud
   _driver: {fileID: 463551038}
-  _camera: {fileID: 1778134441}
 --- !u!114 &1619851947
 MonoBehaviour:
   m_ObjectHideFlags: 0

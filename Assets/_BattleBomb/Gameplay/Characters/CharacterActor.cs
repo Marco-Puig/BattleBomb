@@ -1007,7 +1007,7 @@ namespace BattleBomb.Gameplay.Characters
         internal PlayerSnapshot CaptureReplica(int openScreen, int grabCount, int refusedSteps) =>
             new PlayerSnapshot(
                 PlayerId.Value, _state, _combat, _condition, _revive, _mana, _leapAvailable,
-                Statuses.ToArray(), openScreen, grabCount, refusedSteps,
+                Statuses.ToArray(), openScreen, grabCount, refusedSteps, _bag != null ? _bag.Inventory.QuickCooldownRemaining : 0,
                 new CarriedMotion(_lungePerStep, _lungeStepsLeft, _attackRooted, _swimming, _thrownSteps));
 
         /// <summary>
@@ -1031,6 +1031,11 @@ namespace BattleBomb.Gameplay.Characters
             _attackRooted = snapshot.Carried.IsRooted;
             _swimming = snapshot.Carried.IsSwimming;
             _thrownSteps = snapshot.Carried.ThrownSteps;
+            if (_bag != null)
+            {
+                _bag.Inventory.QuickCooldownRemaining = snapshot.QuickCooldown;
+            }
+
             transform.position = _state.Position;
         }
 

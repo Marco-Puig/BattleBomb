@@ -20,7 +20,13 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
 - Wear an Ember Stone (in Unity, Settings has "[Debug] Give loot"), press A on it in the hero half, then Quick-use: is it clear what the quick button does now? And does its burst feel worth
   giving up the potion for? A knife with an infusion now says so under the sack: easy to read?
-- Fill the sack: is "SACK FULL" on the loot card clear?
+
+**The HUD** (new; pictures: `docs/art/pilot/job21-hud-solo.png` and `job21-hud-couch.png`)
+- Your panel: can you read health, mana and the quick item in a fight without looking for them? Its bars have no numbers: do you miss them?
+- The small line in the mana bar is what your spell costs, red when you cannot pay. Clear without being told?
+- Loot on the ground: does the card help you choose, or is it in the way of the fight? Fill the sack too: is "SACK FULL" clear?
+- Reviving: the heart is biggest on the beat. Can you press in time with it? Rays mean a good press, grey a hurried one.
+- Two on the couch: do you ever look at the wrong panel?
 
 - Chapter select: what you have beaten is listed under its chapter, to play again. Easy to find? On Hard or Nightmare a stage is only there once
   the chapter is beaten on it, so nobody skips to the boss: right?

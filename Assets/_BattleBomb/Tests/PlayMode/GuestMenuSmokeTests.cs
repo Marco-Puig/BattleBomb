@@ -54,9 +54,13 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(GameObject.Find("Chest Screen P2"), Is.Not.Null, "The guest's own chest is not on its display.");
             Assert.That(GameObject.Find("Chest Screen P1"), Is.Null);
+            Transform panels = GameObject.Find("Player Canvas").transform.GetChild(0);
+            Assert.That((panels.GetChild(0).gameObject.activeSelf, panels.GetChild(1).gameObject.activeSelf), Is.EqualTo((false, true)),
+                "The guest's own panel is not the first, which gives way to its chest.");
             PlayerInventory bag = _driver.InventoryOf(1);
             Assert.That(bag.Inventory.Items.Count, Is.EqualTo(2), "The guest's copy of its bag is not the host's.");
             Assert.That(bag.Wallet.Balance, Is.EqualTo(100));
+            Assert.That(bag.Inventory.QuickCooldownRemaining, Is.GreaterThan(0), "The guest never heard its quick item is cooling down.");
             Assert.That(bag.Inventory.Sack.Revision, Is.EqualTo(GuestRevision), "The copy did not take the host's revision.");
             Assert.That(_driver.InventoryOf(0).Inventory.Loadout.Weapon.IsEmpty, Is.False,
                 "The guest's copy of its partner is not wearing the partner's knife.");

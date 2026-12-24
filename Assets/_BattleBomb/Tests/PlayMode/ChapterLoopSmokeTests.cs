@@ -313,6 +313,11 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(20);
             Assert.That(Mathf.Min(_player.Position.x, _partner.Position.x), Is.GreaterThan(carriage.Position.x + 1.5f), "They did not land clear of the carriage.");
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Move, (Lesson?)Lesson.Move)));
+            PlaceThem(_player.Position.x, _player.Position.x);
+            yield return Steps(5);
+            RectTransform[] badges = GameObject.Find("Lesson Canvas").transform.Cast<RectTransform>().Where(each => each.gameObject.activeSelf).ToArray();
+            Assert.That(Mathf.Abs(badges[0].anchoredPosition.x - badges[1].anchoredPosition.x), Is.GreaterThan(badges[0].sizeDelta.x * badges[0].localScale.x),
+                "Side by side, one knight's prompt covers the other's.");
 
             _input.Set(Vector2.left, CommandButtons.None);
             yield return Steps(PlayerLessons.MoveSteps * PlayerLessons.Times + 5);
@@ -519,11 +524,15 @@ namespace BattleBomb.Tests.PlayMode
             _driver.DebugDownPlayer(_partner.PlayerId.Value);
             yield return Steps(15);
             Assert.That(_partner.Condition.IsDown, Is.True, "Player two would not stay down.");
+            Assert.That(HudSays("Player Canvas", "DOWN") && HudSays("Revive Canvas", "On the beat"), Is.True, "Nothing says they are down and how to help.");
+            PhoneSizes.AssertOn("Revive Canvas");
         }
 
         private IEnumerator Wipe()
         {
             _driver.DebugDownPlayers();
+            yield return Until(() => HudSays("Revive Canvas", "WIPED OUT"), "nothing said the attempt was over");
+            PhoneSizes.AssertOn("Revive Canvas");
             yield return Until(() => !_player.Condition.IsDown && !_partner.Condition.IsDown, "the wipe never stood both players back up");
         }
 

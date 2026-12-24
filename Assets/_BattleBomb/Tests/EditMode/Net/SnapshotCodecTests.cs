@@ -136,6 +136,7 @@ namespace BattleBomb.Tests.EditMode.Net
                     id == 1 ? 0 : -1,
                     3 + id,
                     id * 45,
+                    120 + id,
                     FieldCoverage.Filled<CarriedMotion>(55 + id)));
             }
 

@@ -1,12 +1,12 @@
 # The OpenCode lanes
 
-Two workers run in OpenCode: the **Builder** (DeepSeek), which holds Unity, and **Art** (GPT). Read `CLAUDE.md` first,
-then this, then the docs your job names.
+**Art** (GPT) runs in OpenCode. The **Builder** is a Claude session for now, with the same job files; DeepSeek can take it back,
+and the Unity section below is for that. Read `CLAUDE.md` first, then this, then the docs your job names.
 
 ## Jobs
 
-- Each lane has a folder, `.opencode/builder/` or `.opencode/art/`. The orchestrator writes `inbox.md`, one numbered
-  job at a time. You write `outbox.md`, newest message on top, each starting with `JOB <number>` on its own line.
+- Each lane has a folder, `.opencode/builder/` or `.opencode/art/`. The orchestrator writes `inbox.md`. You write
+  `outbox.md`, newest message on top, each starting with `JOB <number>` on its own line.
 - If your outbox already has a DONE or BLOCKED for the inbox's number, stop: nothing is new.
 - Do that job and no other. If it can be read two ways, ask under "Questions" rather than guess.
 - **The orchestrator holds git.** You change files and never run a git command that writes. Leave changes you did not make alone.

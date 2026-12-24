@@ -38,7 +38,7 @@ The repo is public. Keep private notes about people, networks and accounts out o
 | `docs/PLAYTEST.md` | What Michael should judge by playing |
 | `docs/world/` | The story, and Chapter 1 |
 | `docs/art/`, `ArtSource/` | The look, and every picture's source and brief |
-| `docs/team/` | The live board, and the OpenCode lanes that build and draw |
+| `docs/team/` | The live board, and how the lanes that build and draw work |
 
 Code is in `Assets/_BattleBomb/`: `Core` (pure rules) ← `Platform` ← `Gameplay` (owns all state) ← `Presentation`
 and `UI` (watch it). `Data` holds assets, `Editor` the tools, `Tests` both suites.

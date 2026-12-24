@@ -6,8 +6,8 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
-| Orchestrator | Claude | Holds git; reviews and commits | HUD mockups for Michael to pick from |
-| Builder | Claude, holds Unity | Job 19: choose your own buttons | 20: button pictures, no Unity logo, replaying, the opening's words · 21: the sound system · 22: prestige · 23: text size, versions, old saves · 24: the real HUD |
+| Orchestrator | Claude | Holds git; reviews and commits | |
+| Builder | Claude, holds Unity | Job 19: choose your own buttons | 20: button pictures, no Unity logo, replaying, the opening's words · 21: the real HUD · 22: the sound system · 23: prestige · 24: text size, versions, old saves |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says

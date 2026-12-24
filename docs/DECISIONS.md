@@ -120,8 +120,8 @@ The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 - **The badge is the reward, not the power.** Ten emblems, one per prestige, each with one, two, then three
   dots (levels 1, 34, 67). Every ten prestiges add a new background, forever, tinted in code.
 - **Pace:** two Normal runs of the story reach about 45 and 55, one Hard run 65, and four or five Nightmare
-  runs 99. Tiers pay 1, 1.5 and 2.25 times XP. The curve to match once the stages exist: exponent 2.25
-  (1.5 today), base = the story's XP on Normal / 70,000.
+  runs 99. Tiers pay 1, 1.5 and 2.25 times XP. The curve: exponent 2.25, base = the story's XP on
+  Normal / 70,000, so it is set again with every chapter (`BALANCE.md` shows it).
 - Rejected: XP doubling per level. A bar that never visibly moves feels capped.
 
 ## D25: A downed player is revived by their partner

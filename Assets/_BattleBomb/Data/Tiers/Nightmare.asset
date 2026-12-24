@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Nightmare
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.TierDefinition
   _displayName: Nightmare
-  _healthMultiplier: 2.5
-  _damageMultiplier: 1.7
+  _healthMultiplier: 8
+  _damageMultiplier: 5.5
   _levelBump: 25
-  _lootMultiplier: 2.25
+  _lootMultiplier: 1.6
   _xpMultiplier: 2.25

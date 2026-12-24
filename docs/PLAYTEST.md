@@ -70,6 +70,13 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - In Escape, Settings choose "[Debug] Give loot, coin and XP" once, wear the Legendary pieces, and cast again: the spell should be
   taller and reach exactly as far as it hits.
 
+**How hard, how fast** (`BALANCE.md` has the numbers; your own save is already far along, so *Dev > Start as a new player*)
+- Your very first slime takes you from level 1 to 11, and the first run ends near 44. That is what your pace (45, 55, 65, 99) means while the
+  story is one chapter. Fun, or silly?
+- The champion always drops his Legendary sword, so a second Normal run is very easy, and Hard is made for a knight who has it. Right?
+- Hard, then Nightmare: does each feel like a step up from the last? Does a hit there hurt enough, or too much?
+- With two: half again the health and one more slime in most waves. Too easy, or a slog?
+
 **Heroes and loot**
 - The four knights: is each one plainly themselves in the middle of a fight, Frost and Gust above all, who are both pale? Ash's
   fists have an orange cuff that his open hand has not: do you notice?

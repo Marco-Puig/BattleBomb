@@ -23,11 +23,11 @@ namespace BattleBomb.Gameplay.Items
     public sealed class PlayerInventory : MonoBehaviour
     {
         [Header("XP curve (D24)")]
-        [Tooltip("XP to leave level 1; the polynomial grows it from there.")]
-        [SerializeField] private float _xpBase = 40f;
+        [Tooltip("XP to leave level 1: the story's XP on Normal / 70,000. Dev > Measure the balance works it out.")]
+        [SerializeField] private float _xpBase = 1.55f;
 
         [Tooltip("Polynomial exponent — a long haul to 99, never a frozen bar.")]
-        [SerializeField] private float _xpExponent = 1.5f;
+        [SerializeField] private float _xpExponent = 2.25f;
 
         [Tooltip("Each prestige cycle multiplies every level's price by this.")]
         [SerializeField] private float _prestigeCostMultiplier = 1.5f;

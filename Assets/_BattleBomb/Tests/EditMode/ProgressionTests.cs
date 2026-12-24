@@ -27,10 +27,17 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void The_curve_grows_polynomially_and_prices_cycles_up()
         {
-            Assert.That(Curve.XpToNext(1, 0), Is.EqualTo(40f).Within(1e-3f));
-            Assert.That(Curve.XpToNext(4, 0), Is.EqualTo(320f).Within(1e-3f), "4^1.5 is 8");
-            Assert.That(Curve.XpToNext(1, 1), Is.EqualTo(60f).Within(1e-3f), "half as much again each cycle");
-            Assert.That(Curve.XpToNext(1, 2), Is.EqualTo(90f).Within(1e-3f));
+            float first = Curve.XpToNext(1, 0);
+            Assert.That(Curve.XpToNext(4, 0), Is.EqualTo(first * 22.627f).Within(0.01f), "4^2.25 is 22.6");
+            Assert.That(Curve.XpToNext(1, 1), Is.EqualTo(first * 1.5f).Within(1e-3f), "half as much again each cycle");
+            Assert.That(Curve.XpToNext(1, 2), Is.EqualTo(first * 2.25f).Within(1e-3f));
+
+            // D24's pace: two Normal runs of the story, a Hard one that pays half as much again, then Nightmares.
+            float story = 70000f * first;
+            int After(float runs) => XpLedger.Fresh.Earn(story * runs, Curve).Level;
+            Assert.That(new[] { After(1f), After(2f), After(3.5f) }, Is.EqualTo(new[] { 45, 55, 65 }).Within(1));
+            Assert.That(After(3.5f + 4 * 2.25f), Is.LessThan(99));
+            Assert.That(After(3.5f + 5 * 2.25f), Is.EqualTo(99));
         }
 
         [Test]

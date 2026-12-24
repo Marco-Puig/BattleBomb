@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits; builds what needs judgement | |
-| Builder | Claude, holds Unity | Job 11, the last of Chapter 1's queue: balance and a demo build | |
+| Builder | Claude, holds Unity | Jobs 12 and 13, online play: the known faults, then prediction for the guest's own knight | |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -24,8 +24,10 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    private first (recommended), or the files stay out of git.
 5. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
    `origin/Redo` branch is merged: delete it there too?
-6. **The price of a badge** (D24): at 50% more XP each time, one costs about 6 Nightmare runs at first and 340 by the tenth. Meant
-   that way for Endless, or gentler?
+6. **The price of a badge** (D24): at 50% more XP each time, the first costs about 6 Nightmare runs and the tenth 226. Meant that
+   way for Endless, or gentler? And the first slime takes a new player to level 11: may early levels cost more?
 7. **Free button pictures:** may we download Kenney's Input Prompts (CC0, free in a paid game)?
-8. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
+8. **The prelude:** the crawl's words and three pictures; is the castle on the road between the two villages; who are the
+   minions; may somebody who has beaten Chapter 1 play it again?
+9. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; tests on GitHub (needs a Unity login stored there; free only while the repo is public); the Steamworks account when online play closes out.

@@ -29,6 +29,8 @@ MonoBehaviour:
       DelaySteps: 90
       WaitsForPreviousWave: 0
       RollsElement: 0
+      Elites: 0
+      ExtraForTwo: 0
     Ending: 0
     Beats:
     - AfterSteps: 1
@@ -558,6 +560,6 @@ MonoBehaviour:
   - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
   - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
   - {fileID: 7755819785307169767, guid: 7f7a545a3a226e64488a92ccfd73a66e, type: 3}
-  _levelStamp: 1
+  _levelStamp: 40
   _lootProgress: 2
   _climate: []

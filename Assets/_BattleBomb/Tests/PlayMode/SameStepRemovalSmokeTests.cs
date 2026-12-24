@@ -156,11 +156,12 @@ namespace BattleBomb.Tests.PlayMode
 
             // Depleted together, between two frames, so all their dying beats end in the same step.
             List<EnemyActor> doomed = Living();
-            float owed = 0f;
+            XpLedger paid = XpLedger.Fresh;
+            XpCurve curve = _driver.Characters.Ordered[0].GetComponent<PlayerInventory>().Curve;
             foreach (EnemyActor enemy in doomed)
             {
                 Beat(enemy);
-                owed += 1.5f * enemy.Spec.XpReward;
+                paid = paid.Earn(1.5f * enemy.Spec.XpReward, curve);
             }
 
             typeof(SimulationDriver).GetMethod("SetEncounter", Hidden)
@@ -191,7 +192,6 @@ namespace BattleBomb.Tests.PlayMode
                 "The corpses were not settled in registry order, so the loot stream drew out of order.");
             List<PlayerInventory> bags = new List<CharacterActor>(_driver.Characters.Ordered)
                 .ConvertAll(player => player.GetComponent<PlayerInventory>());
-            XpLedger paid = XpLedger.Fresh.Earn(owed, bags[0].Curve);
             Assert.That(bags.ConvertAll(bag => bag.Ledger), Is.EqualTo(new[] { paid, paid }), "Hard pays each player 1.5 times the XP.");
         }
 

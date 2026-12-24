@@ -49,6 +49,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   `StageRunner.StepArrival` throws them to `Landing` where it stops. A `Quake` cue shakes the picture (`CameraRig`).
 - **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` counts them for each player, twice each, and `LessonHud` shows
   the button to that player only, on their own PC, from their own commands. Nothing is sent. None show while a `Watch` cue has the camera.
+- **Two players:** every enemy has half again the health (`EnemyScaling.HealthFor`), and a wave brings its `ExtraForTwo`. Never more damage.
 - **Loot that is sure to drop:** a wave's `Elites`, for a place that teaches picking up.
 - **Water:** a `CheckpointRoomMarker` with a `_water` height is full of it. `MovementTuning.Swimming` makes each knight's
   tuning there: held Jump rises, letting go sinks.
@@ -112,6 +113,10 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 ## Builds and developer tools
 
+- **The numbers** (XP, gear, tiers, prices): **BattleBomb > Dev > Measure the balance** plays Chapter 1's data a thousand times in ten seconds
+  and writes `BALANCE.md`. Run it before and after changing an enemy, a wave, a tier or a price. When a chapter is added, the XP curve's
+  base on `Player.prefab` has to follow: the table shows the right one beside it.
+- **The demo:** **BattleBomb > Dev > Make the demo build** puts it in `Builds/Demo`, without the test chapter, with saves of its own.
 - What only developers get is inside `#if DEBUG || UNITY_EDITOR`. Never set Managed Code Variant to Debug: that puts
   it in a release.
 - A test build saves where the real game does: give it another `productName`, then check `git status` for changed

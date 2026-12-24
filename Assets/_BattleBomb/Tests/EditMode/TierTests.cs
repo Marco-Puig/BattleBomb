@@ -34,12 +34,12 @@ namespace BattleBomb.Tests.EditMode
             EncounterInputs nightmare = EncounterInputs.From(TierSpec.Defaults[2], Stage());
 
             Assert.That(hard.LevelStamp, Is.EqualTo(20), "+10 levels on the paper row.");
-            Assert.That(hard.LootDifficulty, Is.EqualTo(1.5f));
-            Assert.That(hard.HealthMultiplier, Is.EqualTo(1.6f));
+            Assert.That(hard.LootDifficulty, Is.EqualTo(1.25f));
+            Assert.That(hard.HealthMultiplier, Is.EqualTo(5f));
             Assert.That(hard.XpMultiplier, Is.EqualTo(1.5f));
             Assert.That(nightmare.LevelStamp, Is.EqualTo(35));
-            Assert.That(nightmare.LootDifficulty, Is.EqualTo(2.25f));
-            Assert.That(nightmare.DamageMultiplier, Is.EqualTo(1.7f));
+            Assert.That(nightmare.LootDifficulty, Is.EqualTo(1.6f));
+            Assert.That(nightmare.DamageMultiplier, Is.EqualTo(5.5f));
             Assert.That(nightmare.XpMultiplier, Is.EqualTo(2.25f));
         }
 

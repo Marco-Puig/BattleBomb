@@ -31,8 +31,8 @@ namespace BattleBomb.Core.Progression
             * Mathf.Pow(PrestigeCostMultiplier, Mathf.Max(0, prestigeCount));
 
         public static XpCurve Default => new XpCurve(
-            baseXp: 40f,
-            levelExponent: 1.5f,
+            baseXp: 1.55f,
+            levelExponent: 2.25f,
             prestigeCostMultiplier: 1.5f,
             maxLevel: 99,
             pointsPerLevel: 1);

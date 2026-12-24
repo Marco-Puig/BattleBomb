@@ -54,7 +54,7 @@ MonoBehaviour:
   _maxHealth: 90
   _bodyRadius: 1.7
   _rank: 4
-  _xpReward: 40
+  _xpReward: 4000
   _rest:
     _back: {fileID: 2800000, guid: a0c75f2487cb00443ac19f7353876da8, type: 3}
     _front: {fileID: 2800000, guid: 5787eddff52a0644d94ddd55ea2736fd, type: 3}

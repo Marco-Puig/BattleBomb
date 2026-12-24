@@ -29,7 +29,7 @@ shapes first and dress it after, and build each step for two networked players f
 |---|---|---|
 | 1–9 | Four knights to choose from; slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
 | 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, in grey shapes; its crawl needs words and pictures |
-| 11 | Balance and a demo build: the XP curve (D24), prices, tiers, difficulty by player count | next |
+| 11 | Balance and a demo build: `BALANCE.md` has the numbers, `Builds/Demo` the build | in, not yet played by Michael |
 
 Notes for what is left:
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.

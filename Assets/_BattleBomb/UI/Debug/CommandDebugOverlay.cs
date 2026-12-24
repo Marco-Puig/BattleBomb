@@ -7,12 +7,13 @@ namespace BattleBomb.UI.Debug
 {
     /// <summary>
     /// Draws each sampled command as one line of text — the on-screen proof that a device press
-    /// became a <see cref="PlayerCommand"/>. Reads the driver and mutates nothing (rule 2).
+    /// became a <see cref="PlayerCommand"/>. Reads the driver and mutates nothing (rule 2). For developers only: a release draws nothing.
     /// </summary>
     public sealed class CommandDebugOverlay : MonoBehaviour
     {
         [SerializeField] private SimulationDriver _driver;
 
+#if DEBUG || UNITY_EDITOR
         private readonly List<int> _ids = new List<int>();
 
         private GUIStyle _style;
@@ -56,5 +57,6 @@ namespace BattleBomb.UI.Debug
                 GUI.Label(new Rect(16f, 14f + i * row, width - 16f, row), line, _style);
             }
         }
+#endif
     }
 }

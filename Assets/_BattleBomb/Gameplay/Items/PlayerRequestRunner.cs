@@ -170,7 +170,7 @@ namespace BattleBomb.Gameplay.Items
             }
 
             bag.GrantCoins(5000);
-            bag.Earn(2000f);
+            bag.Earn(200000f);
             return RequestOutcome.Done();
 #else
             return RequestOutcome.No(RequestRefusal.Refused);

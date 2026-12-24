@@ -20,8 +20,12 @@ namespace BattleBomb.Core.Chapters
         /// <summary>This many of them are elites, whose item can be seen and is sure to drop (D22). The rest roll for it.</summary>
         public readonly int Elites;
 
-        public WaveSpec(int enemyIndex, int count, int delaySteps, bool waitsForPreviousWave, bool rollsElement = false, int elites = 0)
+        /// <summary>This many more of them come when two are playing.</summary>
+        public readonly int ExtraForTwo;
+
+        public WaveSpec(int enemyIndex, int count, int delaySteps, bool waitsForPreviousWave, bool rollsElement = false, int elites = 0, int extraForTwo = 0)
         {
+            ExtraForTwo = Mathf.Max(0, extraForTwo);
             Elites = elites;
             EnemyIndex = Mathf.Max(0, enemyIndex);
             Count = Mathf.Max(1, count);
@@ -29,5 +33,7 @@ namespace BattleBomb.Core.Chapters
             WaitsForPreviousWave = waitsForPreviousWave;
             RollsElement = rollsElement;
         }
+
+        public int CountFor(int players) => players > 1 ? Count + ExtraForTwo : Count;
     }
 }

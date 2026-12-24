@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Hard
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.TierDefinition
   _displayName: Hard
-  _healthMultiplier: 1.6
-  _damageMultiplier: 1.3
+  _healthMultiplier: 5
+  _damageMultiplier: 3.5
   _levelBump: 10
-  _lootMultiplier: 1.5
+  _lootMultiplier: 1.25
   _xpMultiplier: 1.5

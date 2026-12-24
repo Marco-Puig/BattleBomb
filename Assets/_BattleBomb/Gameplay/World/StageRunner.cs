@@ -519,6 +519,8 @@ namespace BattleBomb.Gameplay.World
             run.IsAirlock
             || (run.Phase == StagePhase.GateOpen && run.IsFinalArena && !run.NextIsCheckpoint);
 
+        private float EnemyHealth => _tier.HealthMultiplier * EnemyScaling.HealthFor(_driver.Characters.Ordered.Count);
+
         private int SpawnWave(in WaveSpec wave)
         {
             if (!SpawnsEnabled)
@@ -544,8 +546,8 @@ namespace BattleBomb.Gameplay.World
             }
 
             return _spawner.SpawnWave(
-                definition, wave.Count, arena.SpawnPoints,
-                _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex,
+                definition, wave.CountFor(_driver.Characters.Ordered.Count), arena.SpawnPoints,
+                EnemyHealth, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex,
                 wave.RollsElement, wave.Elites);
         }
 
@@ -1063,7 +1065,7 @@ namespace BattleBomb.Gameplay.World
             int slot = SlotOf(beaten.Definition.SplitsInto);
             return slot < 0 || _current.Run.Alive >= MaxAlive || _current.Run.FallAhead > 0
                 ? 0
-                : _spawner.Split(beaten, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, slot);
+                : _spawner.Split(beaten, EnemyHealth, _tier.DamageMultiplier, _current.StageIndex, slot);
         }
 
         /// <summary>Starts an enemy growing into its next size. False if it is dying or growing already, or has no next size
@@ -1101,7 +1103,7 @@ namespace BattleBomb.Gameplay.World
                 }
 
                 _spawner.Grow(
-                    enemy, other, _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex,
+                    enemy, other, EnemyHealth, _tier.DamageMultiplier, _current.StageIndex,
                     SlotOf(enemy.Definition.GrowsInto));
                 Destroy(enemy.gameObject);
                 if (other != enemy)

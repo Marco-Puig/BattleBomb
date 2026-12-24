@@ -31,6 +31,9 @@ namespace BattleBomb.Gameplay.Data
 
             [Tooltip("This many of them are elites, with an item inside that is sure to drop. The rest roll for it.")]
             public int Elites;
+
+            [Tooltip("This many more of them come when two are playing.")]
+            public int ExtraForTwo;
         }
 
         /// <summary>
@@ -121,7 +124,7 @@ namespace BattleBomb.Gameplay.Data
                 {
                     WaveAuthoring wave = arena.Waves[w];
                     waves[w] = new WaveSpec(
-                        wave.EnemyIndex, wave.Count, wave.DelaySteps, wave.WaitsForPreviousWave, wave.RollsElement, wave.Elites);
+                        wave.EnemyIndex, wave.Count, wave.DelaySteps, wave.WaitsForPreviousWave, wave.RollsElement, wave.Elites, wave.ExtraForTwo);
                 }
 
                 arenas[i] = new ArenaSpec(

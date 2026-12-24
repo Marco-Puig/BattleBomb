@@ -31,41 +31,57 @@ MonoBehaviour:
       DelaySteps: 120
       WaitsForPreviousWave: 0
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 1
     - EnemyIndex: 0
       Count: 6
       DelaySteps: 60
       WaitsForPreviousWave: 1
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 2
     - EnemyIndex: 0
       Count: 3
       DelaySteps: 60
       WaitsForPreviousWave: 1
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 1
     - EnemyIndex: 1
       Count: 2
       DelaySteps: 0
       WaitsForPreviousWave: 0
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 1
     - EnemyIndex: 1
       Count: 4
       DelaySteps: 60
       WaitsForPreviousWave: 1
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 1
     - EnemyIndex: 0
       Count: 3
       DelaySteps: 60
       WaitsForPreviousWave: 1
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 1
     - EnemyIndex: 2
       Count: 1
       DelaySteps: 0
       WaitsForPreviousWave: 0
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 0
     - EnemyIndex: 2
       Count: 1
       DelaySteps: 90
       WaitsForPreviousWave: 1
       RollsElement: 1
+      Elites: 0
+      ExtraForTwo: 0
     Ending: 2
     Beats: []
     FlightSteps: 90
@@ -73,6 +89,6 @@ MonoBehaviour:
   _performers:
   - {fileID: 3260279745626174221, guid: a4bf0066be9ec41458fa4fc36b7da993, type: 3}
   - {fileID: 3216516080939840651, guid: ce01628013569724f922f6bb794fc47d, type: 3}
-  _levelStamp: 1
+  _levelStamp: 30
   _lootProgress: 2
   _climate: []

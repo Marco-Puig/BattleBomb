@@ -29,8 +29,8 @@ namespace BattleBomb.Core.Chapters
         public static readonly TierSpec[] Defaults =
         {
             new TierSpec("Normal", 1f, 1f, 0, 1f, 1f),
-            new TierSpec("Hard", 1.6f, 1.3f, 10, 1.5f, 1.5f),
-            new TierSpec("Nightmare", 2.5f, 1.7f, 25, 2.25f, 2.25f),
+            new TierSpec("Hard", 5f, 3.5f, 10, 1.25f, 1.5f),
+            new TierSpec("Nightmare", 8f, 5.5f, 25, 1.6f, 2.25f),
         };
     }
 }

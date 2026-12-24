@@ -26,18 +26,21 @@ MonoBehaviour:
       WaitsForPreviousWave: 0
       RollsElement: 0
       Elites: 1
+      ExtraForTwo: 1
     - EnemyIndex: 0
       Count: 3
       DelaySteps: 90
       WaitsForPreviousWave: 1
       RollsElement: 0
       Elites: 1
+      ExtraForTwo: 1
     - EnemyIndex: 0
       Count: 4
       DelaySteps: 90
       WaitsForPreviousWave: 1
       RollsElement: 0
       Elites: 0
+      ExtraForTwo: 1
     Ending: 1
     Beats:
     - AfterSteps: 1
@@ -84,12 +87,14 @@ MonoBehaviour:
       WaitsForPreviousWave: 0
       RollsElement: 0
       Elites: 0
+      ExtraForTwo: 1
     - EnemyIndex: 1
       Count: 4
       DelaySteps: 60
       WaitsForPreviousWave: 1
       RollsElement: 0
       Elites: 1
+      ExtraForTwo: 1
     Ending: 1
     Beats:
     - AfterSteps: 1
@@ -323,6 +328,6 @@ MonoBehaviour:
   - {fileID: 1776006873633153660, guid: ef407e20d1eff5148b1bae8623358d62, type: 3}
   - {fileID: 2387377155010772409, guid: 3e9c4adbd794fb24db1cf83bf9431dd5, type: 3}
   _levelStamp: 1
-  _lootProgress: 2
+  _lootProgress: 1.4
   _climate: []
   _lessons: 0000000002000000030000000100000004000000050000000600000007000000i

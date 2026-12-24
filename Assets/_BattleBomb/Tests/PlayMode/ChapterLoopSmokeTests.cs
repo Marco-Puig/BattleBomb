@@ -318,9 +318,10 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(2);
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Light, (Lesson?)Lesson.Move)), "One player's steps counted for the other, or for nobody.");
 
-            yield return Until(() => _runner.Run.Alive == 2, "the slimes never came");
+            yield return Until(() => _runner.Run.Alive == 3, "the slimes never came, or no extra one for the partner");
             EnemyActor[] slimes = Object.FindObjectsByType<EnemyActor>();
             Assert.That(slimes.Select(each => each.Definition.name), Is.All.EqualTo("SlimeGrunt"));
+            Assert.That(slimes.Min(each => each.Health.Max), Is.EqualTo(slimes[0].Definition.ToRuntime().MaxHealth * 1.5f), "They are not tougher for two.");
             foreach (EnemyActor slime in slimes)
             {
                 Beat(slime);

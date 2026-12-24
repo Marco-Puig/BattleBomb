@@ -22,6 +22,7 @@ namespace BattleBomb.Core.Chapters
             ChapterIndex = 0;
             if (_progress.HasResume)
             {
+                TierIndex = Mathf.Clamp(_progress.ResumeTierIndex, 0, Mathf.Max(0, _tiers.Count - 1));
                 for (int i = 0; i < _chapters.Count; i++)
                 {
                     if (_chapters[i].Id == _progress.ResumeChapterId)

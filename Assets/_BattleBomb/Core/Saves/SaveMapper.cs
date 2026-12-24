@@ -128,7 +128,8 @@ namespace BattleBomb.Core.Saves
             }
 
             return new StoryProgressSave(
-                chapters.ToArray(), progress.ResumeChapterId, progress.ResumeStageIndex, progress.ResumeCheckpointArena);
+                chapters.ToArray(), progress.ResumeChapterId, progress.ResumeStageIndex, progress.ResumeCheckpointArena,
+                progress.ResumeTierIndex);
         }
 
         public static ItemSave ToSave(in ItemInstance item)
@@ -284,7 +285,7 @@ namespace BattleBomb.Core.Saves
 
             if (story.ResumeChapterId.Length > 0)
             {
-                progress.SetResume(story.ResumeChapterId, story.ResumeStageIndex, story.ResumeCheckpointArena);
+                progress.SetResume(story.ResumeChapterId, story.ResumeStageIndex, story.ResumeCheckpointArena, story.ResumeTierIndex);
             }
 
             return progress;

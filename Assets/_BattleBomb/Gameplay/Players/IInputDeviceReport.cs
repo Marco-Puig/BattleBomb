@@ -5,7 +5,7 @@ namespace BattleBomb.Gameplay.Players
     /// <summary>
     /// What a device-backed command source can say about the device behind it — for button
     /// prompts, and for the front door handing out seats (D57). A source that is not a device (a
-    /// test script, a replay, later a remote peer) simply does not implement it.
+    /// replay, a remote peer) simply does not implement it.
     /// </summary>
     public interface IInputDeviceReport
     {

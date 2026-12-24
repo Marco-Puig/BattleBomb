@@ -281,6 +281,12 @@ namespace BattleBomb.Gameplay.Net
                 }
                 else if (e.Kind == ReplicatedEventKind.BeatCue)
                 {
+                    // Its stage is still loading: this waits for somewhere to stand, and what came after it waits too.
+                    if (_runner != null && _runner.Current is { IsReady: false })
+                    {
+                        break;
+                    }
+
                     _runner?.Beats.Play(e.Cue);
                 }
                 else if (e.Kind == ReplicatedEventKind.Spoke)

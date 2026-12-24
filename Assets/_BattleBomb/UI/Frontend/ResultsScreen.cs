@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Core.Players;
@@ -264,9 +265,8 @@ namespace BattleBomb.UI.Frontend
                 }
             }
 
-            InputFamily family = actors.Count > 0
-                ? _driver.Players.FamilyOf(actors[0].PlayerId)
-                : InputFamily.Keyboard;
+            CharacterActor reader = actors.FirstOrDefault(each => _driver.Players.IsLocal(each.PlayerId));
+            InputFamily family = reader != null ? _driver.Players.FamilyOf(reader.PlayerId) : InputFamily.Keyboard;
             _prompts.Clear();
             if (_driver.IsReplica)
             {

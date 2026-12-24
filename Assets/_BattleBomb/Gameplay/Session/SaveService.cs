@@ -160,7 +160,7 @@ namespace BattleBomb.Gameplay.Session
                 return;
             }
 
-            _session.Progress.SetResume(chapterId, stageIndex, arena);
+            _session.Progress.SetResume(chapterId, stageIndex, arena, _session.TierIndex);
             SaveNow();
         }
 
@@ -173,7 +173,7 @@ namespace BattleBomb.Gameplay.Session
 
             // The stage behind is done, so a resume lands at the top of the one ahead with no
             // checkpoint room reached in it yet.
-            _session.Progress.SetResume(chapterId, stageIndex + 1, -1);
+            _session.Progress.SetResume(chapterId, stageIndex + 1, -1, _session.TierIndex);
             SaveNow();
         }
 

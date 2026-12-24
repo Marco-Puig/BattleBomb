@@ -355,23 +355,26 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private string _resumeChapterId;
         [SerializeField] private int _resumeStageIndex;
         [SerializeField] private int _resumeCheckpointArena = -1;
+        [SerializeField] private int _resumeTierIndex;
 
         public StoryProgressSave()
         {
         }
 
-        public StoryProgressSave(ChapterProgressSave[] chapters, string resumeChapterId, int resumeStageIndex, int resumeCheckpointArena)
+        public StoryProgressSave(ChapterProgressSave[] chapters, string resumeChapterId, int resumeStageIndex, int resumeCheckpointArena, int resumeTierIndex = 0)
         {
             _chapters = chapters ?? Array.Empty<ChapterProgressSave>();
             _resumeChapterId = resumeChapterId ?? string.Empty;
             _resumeStageIndex = resumeStageIndex;
             _resumeCheckpointArena = resumeCheckpointArena;
+            _resumeTierIndex = resumeTierIndex;
         }
 
         public ChapterProgressSave[] Chapters => _chapters ?? Array.Empty<ChapterProgressSave>();
         public string ResumeChapterId => _resumeChapterId ?? string.Empty;
         public int ResumeStageIndex => _resumeStageIndex;
         public int ResumeCheckpointArena => _resumeCheckpointArena;
+        public int ResumeTierIndex => _resumeTierIndex;
     }
 
     [Serializable]

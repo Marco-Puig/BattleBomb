@@ -89,6 +89,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_runner.StageIndex, Is.Zero, "A fresh launch starts on the chapter's first stage.");
             Assert.That(SceneLoaded(StageOneScene), Is.True, "The stage's geometry scene never streamed in behind the launch (D48).");
 
+            GameSession.Find().TierIndex = 1;
             yield return ClearInto(theRoomAfterArena: 0);
             Assert.That(Object.FindAnyObjectByType<SaveService>().Writes, Is.GreaterThan(0), "Reaching a checkpoint wrote nothing (D52).");
             SaveLoad load = SaveCodec.Decode(Blob());
@@ -97,6 +98,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(load.Save.Story.ResumeStageIndex, Is.Zero);
             Assert.That(load.Save.Story.ResumeCheckpointArena, Is.Zero,
                 "The save must name the room just entered, or Continue lands somewhere else (D49).");
+            Assert.That(load.Save.Story.ResumeTierIndex, Is.EqualTo(1), "Continue would not come back at the difficulty being played.");
 
             yield return WalkToX(Arena(1).MinX + 1f, "the second arena");
             yield return Until(() => _runner.Run.ArenaIndex == 1, "the second arena never began");

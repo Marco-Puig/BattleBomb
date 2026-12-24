@@ -10,7 +10,7 @@ namespace BattleBomb.Tests.PlayMode
     /// buttons through the real pipe rather than reaching past it, so a wiring break between the
     /// command and the simulation is a break the test can see.
     /// </summary>
-    internal sealed class ScriptedCommandSource : MonoBehaviour, IPlayerCommandSource
+    internal sealed class ScriptedCommandSource : MonoBehaviour, IPlayerCommandSource, IInputDeviceReport
     {
         private PlayerId _id;
         private Vector2 _move;
@@ -18,6 +18,11 @@ namespace BattleBomb.Tests.PlayMode
         private CommandButtons _previous;
 
         public PlayerId PlayerId => _id;
+
+        /// <summary>Whose button pictures this player's prompts show.</summary>
+        public InputFamily Family { get; set; } = InputFamily.Keyboard;
+
+        public int LastDeviceId => SeatAssignment.NoDevice;
 
         internal void Bind(int playerIdValue) => _id = new PlayerId(playerIdValue);
 

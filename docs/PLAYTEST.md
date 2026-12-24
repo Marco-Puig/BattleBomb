@@ -43,6 +43,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   and run at the right distance? Its drawing is twice as tall as the grey one was: still "small"?
 - The big slime: do you want the sword, and feel robbed rather than cheated? Is it plainly the same one each time,
   and bigger (sword, cart, shed, house)? At the end, is it clear that it is the way on?
+- The big slime's fight, alone on Normal: hard, or a wall? A simple bot in the gear it found lost it 9 times in a row; two on the couch won it.
 
 **Inside it, and the launch**
 - Rising (hold Jump) and sinking: too fast, too slow? Does the floating gear you cannot take bother you?

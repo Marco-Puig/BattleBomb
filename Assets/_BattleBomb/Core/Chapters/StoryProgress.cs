@@ -14,6 +14,7 @@ namespace BattleBomb.Core.Chapters
         public string ResumeChapterId { get; private set; } = string.Empty;
         public int ResumeStageIndex { get; private set; }
         public int ResumeCheckpointArena { get; private set; } = -1;
+        public int ResumeTierIndex { get; private set; }
 
         public bool HasResume => ResumeChapterId.Length > 0;
 
@@ -48,11 +49,12 @@ namespace BattleBomb.Core.Chapters
             }
         }
 
-        public void SetResume(string chapterId, int stageIndex, int checkpointArena)
+        public void SetResume(string chapterId, int stageIndex, int checkpointArena, int tierIndex = 0)
         {
             ResumeChapterId = chapterId ?? string.Empty;
             ResumeStageIndex = Mathf.Max(0, stageIndex);
             ResumeCheckpointArena = Mathf.Max(-1, checkpointArena);
+            ResumeTierIndex = Mathf.Max(0, tierIndex);
         }
 
         public void ClearResume()
@@ -60,6 +62,7 @@ namespace BattleBomb.Core.Chapters
             ResumeChapterId = string.Empty;
             ResumeStageIndex = 0;
             ResumeCheckpointArena = -1;
+            ResumeTierIndex = 0;
         }
 
         /// <summary>The save mapper's way in: a beaten count straight from the file.</summary>

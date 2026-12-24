@@ -53,12 +53,13 @@ namespace BattleBomb.Tests.EditMode
         {
             var progress = new StoryProgress();
             progress.RecordCompletion("c1", 0);
-            progress.SetResume("c2", 1, 0);
+            progress.SetResume("c2", 1, 0, 1);
             var selection = new StageSelection(Three(), TierSpec.Defaults, progress);
 
             Assert.That(selection.ChapterIndex, Is.EqualTo(1), "Continue lands on the chapter in progress.");
             Assert.That(selection.LaunchStageIndex, Is.EqualTo(1));
             Assert.That(selection.LaunchCheckpointArena, Is.EqualTo(0));
+            Assert.That(selection.TierIndex, Is.EqualTo(1), "Continue changed the difficulty.");
 
             selection.MoveChapter(-1);
             Assert.That(selection.LaunchStageIndex, Is.Zero, "Any other chapter starts from its first stage.");

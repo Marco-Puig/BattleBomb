@@ -122,7 +122,7 @@ namespace BattleBomb.UI.Combat
         }
 
         /// <summary>
-        /// Whether anybody stands close enough to take this drop: each different button that takes it, or the sack that is full
+        /// Whether anybody at this display stands close enough to take this drop: each different button that takes it, or the sack that is full
         /// when nobody there has room.
         /// </summary>
         private bool StandsOver(IReadOnlyList<CharacterActor> players, DropPickup drop, out PlayerInventory full, out string buttons)
@@ -133,16 +133,14 @@ namespace BattleBomb.UI.Combat
             {
                 Vector3 to = players[i].Position - drop.Position;
                 to.y = 0f;
-                if (players[i].Condition.IsDown || players[i].Condition.IsSwallowed
+                if (!_driver.Players.IsLocal(players[i].PlayerId) || players[i].Condition.IsDown || players[i].Condition.IsSwallowed
                     || to.sqrMagnitude > SimulationDriver.GrabRadius * SimulationDriver.GrabRadius)
                 {
                     continue;
                 }
 
-                // A guest holds its own sack only (D61): its partner's is the host's.
                 PlayerInventory bag = players[i].GetComponent<PlayerInventory>();
-                bool isKnown = bag != null && (!_driver.IsReplica || _driver.Players.IsLocal(players[i].PlayerId));
-                if (isKnown && !bag.Inventory.HasRoomFor(drop.Item))
+                if (bag != null && !bag.Inventory.HasRoomFor(drop.Item))
                 {
                     full = full != null ? full : bag;
                     continue;

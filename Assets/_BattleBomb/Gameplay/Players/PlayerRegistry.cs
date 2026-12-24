@@ -73,7 +73,7 @@ namespace BattleBomb.Gameplay.Players
         }
 
         /// <summary>Which button pictures this player's prompts show. Keyboard for a source that
-        /// is not a device — a test script, a replay, later a remote peer.</summary>
+        /// is not a device — a replay, a remote peer.</summary>
         public InputFamily FamilyOf(PlayerId playerId) =>
             _sources.TryGetValue(playerId.Value, out IPlayerCommandSource source)
                 && source is IInputDeviceReport report

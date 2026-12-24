@@ -164,7 +164,7 @@ namespace BattleBomb.Tests.EditMode
         {
             var progress = new StoryProgress();
             progress.RecordCompletion("c1", 1);
-            progress.SetResume("c2", 1, 0);
+            progress.SetResume("c2", 1, 0, 1);
             SaveGame save = SaveMapper.Capture(new Sack(), Wallet.Empty, new CharacterState[0], progress);
 
             StoryProgress restored = SaveMapper.RestoreProgress(SaveCodec.Decode(SaveCodec.Encode(save)).Save);
@@ -173,7 +173,7 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(restored.HighestTierBeaten("c9"), Is.Zero);
             Assert.That(restored.ResumeChapterId, Is.EqualTo("c2"));
             Assert.That(restored.ResumeStageIndex, Is.EqualTo(1));
-            Assert.That(restored.ResumeCheckpointArena, Is.EqualTo(0));
+            Assert.That((restored.ResumeCheckpointArena, restored.ResumeTierIndex), Is.EqualTo((0, 1)));
         }
 
         [Test]

@@ -20,6 +20,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace BattleBomb.Tests.PlayMode
 {
@@ -164,6 +165,7 @@ namespace BattleBomb.Tests.PlayMode
             GameSession.Find().Progress.SetResume("fixture", 1, 0);
             yield return JoinRecording(Recording(extra));
             ScriptedCommandSource hands = TakeTheGuestsHands();
+            hands.Family = InputFamily.Gamepad;
             PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();
             ResultsScreen results = Object.FindAnyObjectByType<ResultsScreen>();
             yield return OpenSettings(hands);
@@ -175,6 +177,8 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(GameObject.Find("Continue"), Is.Null, "The guest's results offer a Continue only the host may press.");
 
             PhoneSizes.AssertOn("Results Canvas");
+            Assert.That(GameObject.Find("Results Canvas").GetComponentsInChildren<Text>().Select(text => text.text), Has.Member("B").And.No.Member("Esc"),
+                "The guest holds a controller, and its results name a key.");
 
             // Past the dwell, then the guest's A.
             yield return RealSeconds(0.8f);

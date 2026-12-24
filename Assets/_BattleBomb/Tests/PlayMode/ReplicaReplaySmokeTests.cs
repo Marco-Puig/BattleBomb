@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
@@ -175,6 +176,11 @@ namespace BattleBomb.Tests.PlayMode
             yield return null;
 
             yield return OpenFrontDoor("launch-guest");
+            // The first picture and who stands in it reach the guest while its stage still loads, as on a slow PC.
+            int launch = guest.Recorded.FindIndex(each => each.Payload[0] == (byte)NetMessageKind.Launch);
+            byte[] picture = guest.Recorded.First(each => each.Payload[0] == (byte)NetMessageKind.Snapshot).Payload;
+            guest.Recorded.Insert(launch + 1, (guest.Recorded[launch].Frame, Events(ReplicatedEvent.OfCue(new BeatCue { Kind = BeatCueKind.Appear, Who = 0, Value = 100 }))));
+            guest.Recorded.Insert(launch + 1, (guest.Recorded[launch].Frame, picture));
             yield return JoinRecording(guest.Recorded, first);
             IReadOnlyList<CharacterActor> both = _driver.Characters.Ordered;
             var seen = new List<string>();

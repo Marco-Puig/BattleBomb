@@ -57,6 +57,7 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
 - **The HUD** from an approved HTML mockup, replacing the placeholder: health, mana, revive, loot card, the prestige
   badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import. Chapter select,
   results and settings are still plain text.
+- **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks.
 - **The manifest test** (D55): shipping art missing from `MANIFEST.csv` fails.
 - **A combat feel pass** with real art on screen.
 

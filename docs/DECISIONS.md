@@ -343,6 +343,7 @@ Rejected: lockstep, rollback, Netcode for GameObjects, Photon. FishNet is the fa
 Solo, a couch pair, or one player on each of two PCs. A friend joins at character select or a checkpoint
 room; a request mid-fight waits for the next room. A solo game is open to friends by default, with a setting
 to close it. The host's save decides what can launch.
+The two never play the same knight, on a couch or online. The host's pick stands; whoever joins picks from the rest.
 
 ## D60: Nothing pauses online
 Every screen opens full size on its own player's display while the world goes on. The host drives the shared

@@ -24,7 +24,5 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    private first (recommended), or the files stay out of git.
 5. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
    `origin/Redo` branch is merged: delete it there too?
-6. **Couch pairs can't pick the same hero** for now: they share one save, and the second would overwrite the first.
-   Keep it, or give each seat its own save?
-7. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
+6. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; the Steamworks account when online play closes out.

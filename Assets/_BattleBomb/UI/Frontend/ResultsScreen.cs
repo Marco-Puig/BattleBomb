@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
@@ -37,12 +38,13 @@ namespace BattleBomb.UI.Frontend
         [Tooltip("The runner whose chapter completion opens this. Leave empty to find it.")]
         [SerializeField] private StageRunner _runner;
 
-        private readonly StringBuilder _text = new StringBuilder();
+        private readonly StringBuilder _news = new StringBuilder();
         private readonly List<Prompt> _prompts = new List<Prompt>();
 
         private PromptRow _promptRow;
         private GameObject _panel;
-        private Text _body;
+        private Text _newsText;
+        private Text[] _tallies;
         private SaveService _saves;
         private bool _open;
         private bool _holdingPause;
@@ -117,10 +119,10 @@ namespace BattleBomb.UI.Frontend
                 return;
             }
 
-            SettingsMenu settings = FindAnyObjectByType<SettingsMenu>();
-            if (settings != null && settings.IsOpen)
+            PauseMenu pause = FindAnyObjectByType<PauseMenu>();
+            if (pause != null && pause.IsOpen)
             {
-                settings.Dismiss();
+                pause.Dismiss();
             }
 
             Build();
@@ -226,45 +228,45 @@ namespace BattleBomb.UI.Frontend
             }
 
             Transform canvas = UiBuild.MenuCanvas("Results Canvas", transform, 300, takesPointer: true);
-            RectTransform panel = UiBuild.Place(
-                UiBuild.Rect("Results", canvas), 0.25f, 0.2f, 0.75f, 0.8f);
-            UiBuild.Box("Back", panel, UiBuild.Panel);
-            RectTransform pad = UiBuild.Place(UiBuild.Rect("Pad", panel), 0f, 0.15f, 1f, 1f, 20f);
-            _body = UiBuild.Label("Text", pad, string.Empty, 18, UiBuild.Ink, TextAnchor.UpperLeft);
-            // Left of the pointer button, which owns the bottom-centre of the panel.
-            _promptRow = new PromptRow(panel);
-            _promptRow.Place(0f, 0.28f, 20f, 16f, 0f);
+            RectTransform page = UiBuild.Page("Results", canvas, UiBuild.Bed);
+            UiBuild.Label("Heading", page, "CHAPTER COMPLETE", 110, UiBuild.Gold, TextAnchor.MiddleCenter, UiBuild.Display).At(100f, 90f, 1720f, 120f);
 
-            Image box = UiBuild.Box("Continue", panel, UiBuild.PanelInner);
-            UiBuild.Place((RectTransform)box.transform, 0.3f, 0.03f, 0.7f, 0.12f);
-            box.raycastTarget = true;
-            var leave = box.gameObject.AddComponent<Button>();
-            leave.onClick.AddListener(Leave);
-            UiBuild.PointerOnly(leave);
-            UiBuild.Label("Label", box.transform, "Continue", 16, UiBuild.Ink, TextAnchor.MiddleCenter);
+            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
+            _tallies = new Text[actors.Count];
+            float left = (1920f - actors.Count * 740f + 40f) * 0.5f;
+            for (int i = 0; i < actors.Count; i++)
+            {
+                CharacterDefinition hero = actors[i].Definition;
+                RectTransform card = UiBuild.Framed("Player", page, UiBuild.Board, UiBuild.Brass, 20f).rectTransform;
+                UiBuild.Pin(card, left + i * 740f, 280f, 700f, 260f);
+                HeroCard.Ring(card, 36f, 40f, 180f, 4f, UiBuild.Brass, out _).texture = hero != null ? hero.Drawing(HeroDrawing.HeadNeutral) : null;
+                UiBuild.Label("Name", card, $"P{i + 1}  {(hero != null ? hero.DisplayName : null)}", 60, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display)
+                    .At(256f, 40f, 420f, 64f);
+                _tallies[i] = UiBuild.Label("Tally", card, string.Empty, 36, UiBuild.Muted, TextAnchor.UpperLeft, UiBuild.Ui).At(256f, 120f, 420f, 100f);
+            }
+
+            _newsText = UiBuild.Label("News", page, string.Empty, 44, UiBuild.Up, TextAnchor.UpperCenter, UiBuild.Display).At(100f, 600f, 1720f, 200f);
+            _promptRow = PromptRow.AtFoot(page);
 
             // A guest's results follow the host's (D60): there is nothing on them for its hands to press.
-            box.gameObject.SetActive(!_driver.IsReplica);
-            _panel = panel.gameObject;
+            UiBuild.Mark(UiBuild.Button(page, "Continue", 760f, 850f, 400f, 104f, 48, Leave), true);
+            page.Find("Continue").gameObject.SetActive(!_driver.IsReplica);
+            _panel = page.parent.gameObject;
         }
 
         private void Repaint()
         {
-            if (_body == null)
+            if (_newsText == null)
             {
                 return;
             }
 
-            _text.Clear();
-            _text.Append("CHAPTER COMPLETE\n\n");
+            _news.Clear();
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
+            for (int i = 0; i < actors.Count && i < _tallies.Length; i++)
             {
                 PlayerInventory bag = actors[i].GetComponent<PlayerInventory>();
-                _text.Append("Player ").Append(i + 1)
-                    .Append("   grabbed ").Append(_driver.GrabCountFor(actors[i].PlayerId.Value))
-                    .Append("   level ").Append(bag != null ? bag.Level : 0)
-                    .Append('\n');
+                _tallies[i].text = $"Grabbed  {_driver.GrabCountFor(actors[i].PlayerId.Value)}\nLevel  {(bag != null ? bag.Level : 0)}";
             }
 
             if (_saves == null)
@@ -276,24 +278,21 @@ namespace BattleBomb.UI.Frontend
             {
                 if (_saves.UnlockedChapter.Length > 0)
                 {
-                    _text.Append('\n').Append(UiBuild.Tint("Unlocked: " + _saves.UnlockedChapter, UiBuild.Better));
+                    _news.Append("Unlocked: ").Append(_saves.UnlockedChapter).Append('\n');
                 }
 
                 if (_saves.UnlockedTier.Length > 0)
                 {
-                    _text.Append('\n').Append(UiBuild.Tint("Unlocked tier: " + _saves.UnlockedTier, UiBuild.Better));
+                    _news.Append("Unlocked: ").Append(_saves.UnlockedTier).Append(" difficulty\n");
                 }
 
                 if (_saves.WritingBlocked)
                 {
                     // The one thing worse than not saving is not saying so on the screen that
                     // exists to tell the player what they just earned.
-                    _text.Append('\n').Append(UiBuild.Tint(
-                        "NOT SAVED - an existing save file could not be read by this build.", UiBuild.Worse));
+                    _news.Append(UiBuild.Tint("NOT SAVED: an existing save file could not be read by this build.\n", UiBuild.Worse));
                 }
             }
-
-            _body.text = _text.ToString();
 
             InputFamily family = actors.Count > 0
                 ? _driver.Players.FamilyOf(actors[0].PlayerId)
@@ -301,14 +300,14 @@ namespace BattleBomb.UI.Frontend
             _prompts.Clear();
             if (_driver.IsReplica)
             {
-                _text.Append("\n\n").Append(UiBuild.Tint("Waiting for the host.", UiBuild.InkDim));
-                _body.text = _text.ToString();
+                _news.Append(UiBuild.Tint("Waiting for the host.", UiBuild.InkDim));
             }
             else
             {
                 _prompts.Add(new Prompt(PromptKey.Confirm, "Back to chapters"));
             }
 
+            _newsText.text = _news.ToString();
             _promptRow.Show(_prompts, family);
         }
     }

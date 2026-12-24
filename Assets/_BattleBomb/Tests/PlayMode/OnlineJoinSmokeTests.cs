@@ -64,6 +64,11 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => _guest.HostLobby.HasValue && _guest.HostLobby.Value.HostReady,
                 "the guest never heard the host was ready");
 
+            _guest.SendPick(0, true, null);
+            yield return UntilFrames(() => net.GuestPick == 1 && flow.State.PickOf(1) == 1, "the guest who asked for the host's hero was not moved on");
+            yield return RealSeconds(0.1f);
+            Assert.That((net.GuestReady, flow.State.Screen), Is.EqualTo((false, FrontendScreen.Characters)), "A guest readied on the host's hero.");
+
             _guest.SendPick(3, true, null);
             yield return UntilFrames(() => flow.State.Screen == FrontendScreen.Chapters, "the guest's ready never moved the host on");
             yield return Launch(flow);
@@ -112,6 +117,8 @@ namespace BattleBomb.Tests.PlayMode
 
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
             yield return UntilFrames(() => flow.Lobby != null && net.IsConnected, "the guest's front door never became a lobby");
+            yield return null;
+            PhoneSizes.AssertOn("Frontend Canvas");
 
             flow.Lobby.Confirm();
             yield return null;
@@ -122,6 +129,16 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(sent.Ready, Is.True);
             Assert.That(sent.Brought, Is.Not.Null, "A ready guest brought nothing of its own save.");
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Title), "The guest's own front door moved while it was a guest.");
+
+            var host = new NetWriter();
+            LobbyCodec.WriteLobby(host, new LobbyState(FrontendScreen.Characters, sent.RosterIndex, false, false));
+            playback.Deliver(host.ToArray());
+            yield return null;
+            yield return null;
+            LobbyPick moved = Read(playback.Sent, NetMessageKind.LobbyPick, LobbyCodec.ReadPick).Last();
+            Assert.That((moved.RosterIndex, moved.Ready), Is.EqualTo((sent.RosterIndex + 1, false)), "The host had that hero, and the guest kept it.");
+            Assert.That(GameObject.Find("Taken"), Is.Not.Null);
+            PhoneSizes.AssertOn("Frontend Canvas");
 
             flow.Lobby.Back();
             flow.Lobby.Back();
@@ -160,7 +177,7 @@ namespace BattleBomb.Tests.PlayMode
             flow.State.Launch(flow.Selection.CanLaunch);
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters), "The host launched again before the guest's fresh pick arrived.");
 
-            _guest.SendPick(0, true, SaveMapper.Participant(new Inventory().Sack, new Wallet(250),
+            _guest.SendPick(1, true, SaveMapper.Participant(new Inventory().Sack, new Wallet(250),
                 new CharacterState(ElementId.None, XpLedger.Fresh, new Inventory()), withSack: true));
             yield return UntilFrames(() => flow.State.IsReady(1), "the guest's fresh pick never readied it");
             Assert.That(net.GuestBrought.Coins, Is.EqualTo(250), "The next match would restore the guest from an old save.");
@@ -208,11 +225,17 @@ namespace BattleBomb.Tests.PlayMode
             GameSession.Find().Progress.SetResume("chapter-1", 1, 1);
             yield return LaunchTheHost(players: 1, ChapterOne);
             yield return Steps(10);
+            WorldInteractable shop = Object.FindObjectsByType<WorldInteractable>().Where(each => each.Kind == InteractionKind.Shopkeeper)
+                .OrderBy(each => Vector3.Distance(each.Position, _host.Position)).First();
+            Place(_host, shop.Position);
+            yield return Steps(2);
             _guest = HeadlessGuest.Join(guestSide);
             yield return Until(() => _driver.Characters.Ordered.Count == 2, "the guest never stood up in the room past the pit");
             yield return Steps(4);
             Assert.That(string.Join(", ", EventsIn(_guest.Received).Where(each => each.Kind == ReplicatedEventKind.BeatCue).Select(each => $"{each.Cue.Who} {each.Cue.Kind} {each.Cue.Value}")),
                 Is.EqualTo("1 Appear 100, 1 Pose 1"));
+            Assert.That(EventsIn(_guest.Received).Where(each => each.Kind == ReplicatedEventKind.Spoke).Select(each => ShopkeeperLines[each.Cue.Value]),
+                Is.EqualTo(new[] { shop.Says }), "The late guest does not hear what the shopkeeper is saying.");
         }
 
         /// <summary>Once the champion is beaten the alien comes back, slips, and runs behind a wall of swollen slimes. Neither knight ever
@@ -406,7 +429,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
             yield return PushRight(() => _guest.Launch.HasValue, "the first checkpoint room");
 
-            _guest.SendPick(0, false, null);
+            _guest.SendPick(1, false, null);
             yield return UntilFrames(() => !net.GuestReady, "the guest's un-ready never reached the host");
             foreach (int stage in _guest.LoadRequests)
             {
@@ -459,7 +482,7 @@ namespace BattleBomb.Tests.PlayMode
 
             _guest = HeadlessGuest.Join(new LocalSocketTransport(0), address);
             _guest.Bring = SaveMapper.Participant(new Inventory().Sack, new Wallet(0),
-                new CharacterState(GameSession.Find().Roster[0].Element, new XpLedger(5, 0f, 0, BaseStats.Zero, 0), new Inventory()),
+                new CharacterState(GameSession.Find().Roster[_guest.Pick].Element, new XpLedger(5, 0f, 0, BaseStats.Zero, 0), new Inventory()),
                 withSack: true);
             yield return UntilFrames(() => net.GuestReady, "the first guest never readied");
             yield return PushRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");

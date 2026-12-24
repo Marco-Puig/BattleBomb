@@ -31,6 +31,9 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(state.PickOf(1), Is.EqualTo(2), "A local pad moved the online guest's pick.");
             Assert.That(state.IsReady(1), Is.False, "A local pad readied the online guest.");
             Assert.That(state.IsJoined(1), Is.True, "A local pad unseated the online guest.");
+
+            state.MovePick(0, -1);
+            Assert.That(state.PickOf(0), Is.EqualTo(1), "The host took the hero their guest has.");
         }
 
         [Test]

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
@@ -63,6 +64,16 @@ namespace BattleBomb.UI.Chest
         /// <summary>Body text at its three weights of attention.</summary>
         internal static readonly Color Muted = new Color(0.965f, 0.937f, 0.886f, 0.62f);
         internal static readonly Color Faint = new Color(0.965f, 0.937f, 0.886f, 0.40f);
+
+        // ── Sizes for a phone (D5), on a page 1920 × 1080 ────────────────────────────
+
+        /// <summary>The smallest text on a menu page, and the smallest thing to tap, its unseen margin included.</summary>
+        internal const int MinText = 30;
+        internal const float MinTap = 120f;
+
+        /// <summary>The row of buttons along the foot of a page.</summary>
+        private const float FootTop = 962f;
+        private const float FootHeight = 88f;
 
         private static Font _font;
         private static Sprite _hatch;
@@ -332,7 +343,7 @@ namespace BattleBomb.UI.Chest
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             if (takesPointer)
             {
                 canvas.gameObject.AddComponent<GraphicRaycaster>();
@@ -343,6 +354,26 @@ namespace BattleBomb.UI.Chest
             }
 
             return canvas.transform;
+        }
+
+        /// <summary>
+        /// A menu page: a backdrop over the whole screen, and on it 1920 × 1080 in the middle of what a phone's notch and
+        /// round corners leave free. Returns the inside; the backdrop is its parent.
+        /// </summary>
+        internal static RectTransform Page(string name, Transform canvas, Color back)
+        {
+            Image backdrop = Box(name, canvas, back);
+            backdrop.raycastTarget = true;
+            RectTransform page = Rect("Page", backdrop.transform);
+            page.sizeDelta = new Vector2(1920f, 1080f);
+
+            // The same margin on both sides, so the page stays put when a phone is turned over.
+            Rect safe = Screen.safeArea;
+            float side = Mathf.Max(safe.xMin, Screen.width - safe.xMax);
+            float unit = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f);
+            page.localScale = Vector3.one * Mathf.Min(1f, (Screen.width - side * 2f) / (1920f * unit), safe.height / (1080f * unit));
+            page.anchoredPosition = new Vector2(0f, (safe.center.y - Screen.height * 0.5f) / unit);
+            return page;
         }
 
         /// <summary>A box with round corners, their radius in pixels.</summary>
@@ -376,6 +407,42 @@ namespace BattleBomb.UI.Chest
             image.color = color;
             image.raycastTarget = false;
             return image;
+        }
+
+        /// <summary>A framed button with its name on it, pinned like <see cref="Pin"/>.</summary>
+        internal static Button Button(
+            Transform parent, string name, float x, float y, float width, float height, int size, UnityAction onClick)
+        {
+            Image box = Framed(name, parent, Board, BrassDim, 16f, 3f);
+            Pin(box.rectTransform, x, y, width, height);
+            Label("Label", box.transform, name, size, Bone, TextAnchor.MiddleCenter, Display);
+            return Tappable(box, onClick);
+        }
+
+        /// <summary>A button at the foot of a page, counted from the left.</summary>
+        internal static Button FootButton(Transform page, string name, int place, UnityAction onClick) =>
+            Button(page, name, 100f + place * 300f, FootTop, 260f, FootHeight, 40, onClick);
+
+        /// <summary>Makes a picture take clicks and taps, with an unseen margin up to <see cref="MinTap"/>.</summary>
+        internal static Button Tappable(Image image, UnityAction onClick)
+        {
+            Vector2 margin = Vector2.Min(Vector2.zero, (image.rectTransform.sizeDelta - Vector2.one * MinTap) * 0.5f);
+            image.raycastPadding = new Vector4(margin.x, margin.y, margin.x, margin.y);
+            image.raycastTarget = true;
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(onClick);
+            PointerOnly(button);
+            return button;
+        }
+
+        /// <summary>Shows whether a <see cref="Button(Transform, string, float, float, float, float, int, UnityAction)"/> is the
+        /// one under the cursor.</summary>
+        internal static void Mark(Button button, bool isChosen)
+        {
+            button.image.color = isChosen ? Gold : BrassDim;
+            button.transform.GetChild(0).GetComponent<Image>().color = isChosen ? Brass : Board;
+            button.GetComponentInChildren<Text>(true).color = isChosen ? OnBrass : Bone;
         }
 
         /// <summary>
@@ -421,13 +488,14 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>A menu page's title, across its top.</summary>
         internal static Text Heading(Transform page, string text) =>
-            Label("Heading", page, text, 68, Gold, TextAnchor.MiddleCenter, Display).At(100f, 56f, 1720f, 68f);
+            Label("Heading", page, text, 68, Gold, TextAnchor.MiddleCenter, Display).At(100f, 36f, 1720f, 68f);
 
         /// <summary>The menu pages' small bold capitals: tags and column heads.</summary>
         internal static Text Caps(string name, Transform parent, string value, Color color, TextAnchor anchor)
         {
-            Text text = Label(name, parent, value, 14, color, anchor, Mono);
+            Text text = Label(name, parent, value, MinText, color, anchor, Mono);
             text.fontStyle = FontStyle.Bold;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
         }
 

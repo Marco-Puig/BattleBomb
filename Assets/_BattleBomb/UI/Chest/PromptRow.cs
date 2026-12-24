@@ -31,12 +31,15 @@ namespace BattleBomb.UI.Chest
     /// <summary>
     /// The design's hint row (UI Pass 01, ShopPanel): a 24px badge per button — round for face
     /// buttons, squared for system and shoulder buttons and for keys — coloured per button, with
-    /// its caption beside it. Drawn in the buttons of the device the player last pressed (D57).
+    /// its caption beside it; on a menu page both are as big as a phone needs (D5). Drawn in the buttons of the device the player last pressed (D57).
     /// </summary>
     internal sealed class PromptRow
     {
+        private readonly bool _isPage;
         private readonly float _height;
         private readonly bool _toTheRight;
+
+        internal const float PageHeight = 44f;
 
         private float Gap => _height * 0.3f;
 
@@ -57,9 +60,10 @@ namespace BattleBomb.UI.Chest
             internal Text Caption;
         }
 
-        internal PromptRow(RectTransform parent, float height = 24f, bool toTheRight = false)
+        internal PromptRow(RectTransform parent, bool isPage = false, bool toTheRight = false)
         {
-            _height = height;
+            _isPage = isPage;
+            _height = isPage ? PageHeight : 24f;
             _toTheRight = toTheRight;
             _root = UiBuild.Rect("Prompts", parent);
             _flash = UiBuild.Label("Flash", _root, string.Empty, 12, UiBuild.Gold,
@@ -77,6 +81,14 @@ namespace BattleBomb.UI.Chest
             _root.pivot = Vector2.zero;
             _root.offsetMin = new Vector2(left, bottom);
             _root.offsetMax = new Vector2(-right, bottom + _height);
+        }
+
+        /// <summary>The hints at the foot of a menu page, right of its buttons.</summary>
+        internal static PromptRow AtFoot(RectTransform page)
+        {
+            var row = new PromptRow(page, isPage: true, toTheRight: true);
+            row.Place(0.38f, 1f, 0f, 52f, 100f);
+            return row;
         }
 
         internal void Show(IReadOnlyList<Prompt> prompts, InputFamily family)
@@ -203,8 +215,8 @@ namespace BattleBomb.UI.Chest
             UiBuild.Pin(entry.Badge.rectTransform, 0f, 0f, badge, _height);
 
             entry.Key.text = glyph.Label;
-            entry.Key.fontSize = Mathf.RoundToInt(_height * (glyph.Label.Length > 2 ? 0.46f : 0.5f));
-            entry.Caption.fontSize = Mathf.RoundToInt(_height * 0.5f);
+            entry.Key.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * (glyph.Label.Length > 2 ? 0.46f : 0.5f));
+            entry.Caption.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * 0.5f);
             // Passion One has no ≡; Archivo does, and a font fallback would only save it on Windows.
             // Both are null until a chest host loads them, as on the front door at first boot.
             Font keyFont = glyph.Label == "≡" ? UiBuild.Ui : UiBuild.Display;

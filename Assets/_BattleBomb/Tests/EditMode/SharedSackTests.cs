@@ -103,6 +103,9 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(one.Add(Helmet(3), 1).Taken, Is.False, "Two players filled two slots between them.");
             Assert.That(two.IsFull, Is.True);
+            Assert.That(two.HasRoomFor(Helmet(3)), Is.False, "The loot card would offer a piece the sack refuses.");
+            two.AutoSell = true;
+            Assert.That(two.HasRoomFor(Helmet(3)), Is.EqualTo(two.Add(Helmet(3), 1).Taken), "The loot card and the grab disagree about a sack that sells for itself.");
         }
 
         [Test]

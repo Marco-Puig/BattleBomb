@@ -84,7 +84,7 @@ namespace BattleBomb.Gameplay.Session
                 // local Player 2, because a couch pair and an online guest are never both here. Chosen here and never
                 // written into the session, which outlives the match and would seat it back at the front door.
                 CharacterDefinition definition = hosting && i == net.GuestPlayerId.Value
-                    ? GuestDefinition(net)
+                    ? _session.Roster[net.GuestPick]
                     : i < _session.Characters.Length ? _session.Characters[i] : null;
                 if (definition == null)
                 {
@@ -277,19 +277,6 @@ namespace BattleBomb.Gameplay.Session
             gameObject.AddComponent<NetGuest>().Begin(net, _driver, net.GuestPlayerId, hidden);
         }
 
-        /// <summary>The hero the guest picked, or — before the pick has arrived, which only a hand-driven development
-        /// launch can race — the host's own.</summary>
-        private CharacterDefinition GuestDefinition(NetSession net)
-        {
-            int pick = net.GuestPick;
-            if (pick >= 0 && pick < _session.Roster.Length && _session.Roster[pick] != null)
-            {
-                return _session.Roster[pick];
-            }
-
-            return _session.Characters.Length > 0 ? _session.Characters[0] : null;
-        }
-
         /// <summary>The guest's own save, brought in the lobby, laid into the stash and body the binder gave them
         /// (D61). A hero never played starts fresh; a guest who brought nothing starts with nothing.</summary>
         private void RestoreGuest(CharacterActor actor, NetSession net)
@@ -328,7 +315,7 @@ namespace BattleBomb.Gameplay.Session
             }
 
             CharacterActor actor = _players[slot];
-            actor.SetDefinition(GuestDefinition(net));
+            actor.SetDefinition(_session.Roster[net.GuestPick]);
             PlayerInventory bag = actor.GetComponent<PlayerInventory>();
             if (bag != null)
             {

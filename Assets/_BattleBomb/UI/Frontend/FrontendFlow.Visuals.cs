@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -11,23 +10,26 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Frontend
 {
     /// <summary>
-    /// How the front door looks: the title, character select and the guest's lobby as in `design/hud-menus/`. Chapter select is
-    /// still plain text.
+    /// How the front door looks: the title, character select, the guest's lobby and chapter select, as in `design/hud-menus/`.
     /// </summary>
     public sealed partial class FrontendFlow
     {
         private const string CanvasName = "Frontend Canvas";
 
-        private readonly StringBuilder _text = new StringBuilder();
         private readonly List<Prompt> _prompts = new List<Prompt>();
-        private readonly Button[] _titleRows = new Button[2];
+        private readonly Button[] _titleRows = new Button[4];
         private readonly HeroCard[] _cards = new HeroCard[FrontendState.Slots];
 
         private GameObject _title;
+        private GameObject _titlePicture;
         private GameObject _heroes;
         private GameObject _chapterPanel;
+        private SettingsPage _settings;
         private Text _ending;
-        private Text _body;
+        private Button[] _chapterRows;
+        private Button[] _tierRows;
+        private Text _chapterName;
+        private Text _chapterNote;
         private PromptRow _promptRow;
         private Button _primary;
         private Button _back;
@@ -43,53 +45,86 @@ namespace BattleBomb.UI.Frontend
             }
 
             Transform canvas = UiBuild.MenuCanvas(CanvasName, transform, 0, takesPointer: true);
-            RectTransform page = UiBuild.Box("Page", canvas, UiBuild.Bed).rectTransform;
+            RectTransform page = UiBuild.Page("Front Door", canvas, UiBuild.Bed);
             BuildTitle(page);
 
             RectTransform heroes = UiBuild.Rect("Heroes", page);
             UiBuild.Stretch(heroes);
             UiBuild.Heading(heroes, "CHOOSE YOUR HERO");
-            _cards[0] = new HeroCard(heroes, 100f, _roster);
-            _cards[1] = new HeroCard(heroes, 980f, _roster);
+            for (int i = 0; i < _cards.Length; i++)
+            {
+                int slot = i;
+                _cards[i] = new HeroCard(heroes, 100f + i * 880f, _roster, by => StepPick(slot, by), hero => PickHero(slot, hero));
+            }
+
             _heroes = heroes.gameObject;
+            BuildChapters(page);
 
-            RectTransform chapters = UiBuild.Framed("Chapters", page, UiBuild.Board, UiBuild.Brass, 20f).rectTransform;
-            UiBuild.Pin(chapters, 288f, 156f, 1344f, 818f);
-            _body = UiBuild.Label("Text", chapters, string.Empty, 26, UiBuild.Bone, TextAnchor.UpperLeft, UiBuild.Ui);
-            UiBuild.Stretch(_body.rectTransform, 40f);
+            _promptRow = PromptRow.AtFoot(page);
+            _back = UiBuild.FootButton(page, "Back", 0, () => Press(isBack: true));
+            _primary = UiBuild.FootButton(page, "Primary", 1, () => Press(isBack: false));
+            _settings = new SettingsPage(canvas, _session, SettingsRows.Title);
+        }
+
+        private void BuildChapters(Transform page)
+        {
+            RectTransform chapters = UiBuild.Rect("Chapters", page);
+            UiBuild.Stretch(chapters);
             _chapterPanel = chapters.gameObject;
+            UiBuild.Heading(chapters, "CHAPTERS");
+            _chapterRows = new Button[_live.Count];
+            for (int i = 0; i < _chapterRows.Length; i++)
+            {
+                int chapter = i;
+                _chapterRows[i] = UiBuild.Button(chapters, _live[i].DisplayName, 100f, 140f + i * 136f, 560f, 104f, 44,
+                    () => _selection.MoveChapter(chapter - _selection.ChapterIndex));
+            }
 
-            _promptRow = new PromptRow(page, 30f, toTheRight: true);
-            _promptRow.Place(0.4f, 1f, 0f, 44f, 100f);
-            _back = MakeButton(page, "Back", 100f, 996f, 220f, 52f, 24, () => Press(isBack: true));
-            _primary = MakeButton(page, "Primary", 340f, 996f, 220f, 52f, 24, () => Press(isBack: false));
+            RectTransform board = UiBuild.Framed("Board", chapters, UiBuild.Board, UiBuild.Brass, 20f).rectTransform;
+            UiBuild.Pin(board, 700f, 140f, 1120f, 442f);
+            _chapterName = UiBuild.Label("Name", board, string.Empty, 72, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display).At(48f, 40f, 1020f, 76f);
+            _chapterNote = UiBuild.Label("Note", board, string.Empty, 34, UiBuild.Up, TextAnchor.MiddleLeft, UiBuild.Ui).At(48f, 130f, 1020f, 44f);
+            UiBuild.Caps("Difficulty", board, "DIFFICULTY", UiBuild.Brass, TextAnchor.MiddleLeft).At(48f, 230f, 600f, 40f);
+            _tierRows = new Button[_tiers.Length];
+            for (int i = 0; i < _tierRows.Length; i++)
+            {
+                int tier = i;
+                _tierRows[i] = UiBuild.Button(board, _tiers[i] != null ? _tiers[i].DisplayName : "?", 48f + i * 344f, 290f, 320f, 104f, 40,
+                    () => _selection.MoveTier(tier - _selection.TierIndex));
+            }
         }
 
         private void BuildTitle(Transform page)
         {
-            RectTransform title = Picture("Title", page, _titleBackground);
-            UiBuild.Pin(title, 0f, -100f, 1920f, 1280f);
+            // The picture covers the whole screen, whatever its shape; the rest stays on the page.
+            RectTransform title = UiBuild.Rect("Title", page);
+            UiBuild.Stretch(title);
             _title = title.gameObject;
+            _titlePicture = Picture("Title Picture", page.parent, _titleBackground).gameObject;
+            _titlePicture.transform.SetAsFirstSibling();
+            var cover = _titlePicture.AddComponent<AspectRatioFitter>();
+            cover.aspectRatio = 1.5f;
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
             float[] knights = { 118f, 358f, 1342f, 1582f };
             for (int i = 0; i < _knights.Length && i < knights.Length; i++)
             {
                 bool isTurned = i >= 2;
                 RectTransform knight = Picture("Knight", title, _knights[i]);
-                UiBuild.Pin(knight, knights[i] + (isTurned ? 220f : 0f), 783f, 220f, 305f);
+                UiBuild.Pin(knight, knights[i] + (isTurned ? 220f : 0f), 640f, 220f, 305f);
                 knight.localScale = new Vector3(isTurned ? -1f : 1f, 1f, 1f);
             }
 
-            UiBuild.Pin(Picture("Logo", title, _logo), 462f, 290f, 996f, 137f);
-            _ending = UiBuild.Label("Ending", title, string.Empty, 26, UiBuild.Worse, TextAnchor.MiddleCenter, UiBuild.Ui)
-                .At(460f, 462f, 1000f, 40f);
+            UiBuild.Pin(Picture("Logo", title, _logo), 462f, 190f, 996f, 137f);
+            _ending = UiBuild.Label("Ending", title, string.Empty, 34, UiBuild.Worse, TextAnchor.MiddleCenter, UiBuild.Ui)
+                .At(460f, 346f, 1000f, 46f);
 
             for (int i = 0; i < _titleRows.Length; i++)
             {
                 int row = i;
-                _titleRows[i] = MakeButton(title, i == 0 ? "Continue" : "Start", 730f, 540f + i * 86f, 460f, 72f, 36, () =>
+                _titleRows[i] = UiBuild.Button(title, "Row", 700f, 420f + i * 128f, 520f, 104f, 48, () =>
                 {
-                    _state.MoveTitle(row - (_titleRows.Length - _state.TitleOptions) - _state.TitleCursor);
+                    _state.MoveTitle(row - _state.TitleCursor);
                     Press(isBack: false);
                 });
             }
@@ -102,23 +137,6 @@ namespace BattleBomb.UI.Frontend
             picture.preserveAspect = true;
             picture.enabled = sprite != null;
             return picture.rectTransform;
-        }
-
-        private static Button MakeButton(
-            Transform parent, string name, float x, float y, float width, float height, int size, UnityEngine.Events.UnityAction onClick)
-        {
-            Image box = UiBuild.Framed(name, parent, UiBuild.Board, UiBuild.BrassDim, 16f, 3f);
-            UiBuild.Pin(box.rectTransform, x, y, width, height);
-
-            // UiBuild's boxes are decoration and take no raycasts. This one has to: it is the
-            // whole of D5's "a tap can play" on a device with no stick.
-            box.raycastTarget = true;
-            var button = box.gameObject.AddComponent<Button>();
-            button.targetGraphic = box;
-            button.onClick.AddListener(onClick);
-            UiBuild.PointerOnly(button);
-            UiBuild.Label("Label", box.transform, name, size, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Display);
-            return button;
         }
 
         /// <summary>A click or a tap: Player 1's, or the guest's in their lobby.</summary>
@@ -150,7 +168,7 @@ namespace BattleBomb.UI.Frontend
 
         private void Repaint()
         {
-            if (_body == null)
+            if (_title == null)
             {
                 return;
             }
@@ -159,6 +177,7 @@ namespace BattleBomb.UI.Frontend
             bool isTitle = !isLobby && _state.Screen == FrontendScreen.Title;
             bool isHeroes = isLobby || _state.Screen == FrontendScreen.Characters;
             _title.SetActive(isTitle);
+            _titlePicture.SetActive(isTitle);
             _heroes.SetActive(isHeroes);
             _chapterPanel.SetActive(!isTitle && !isHeroes);
 
@@ -186,14 +205,12 @@ namespace BattleBomb.UI.Frontend
         private void PaintTitle()
         {
             _ending.text = Ending;
-            int hidden = _titleRows.Length - _state.TitleOptions;
             for (int i = 0; i < _titleRows.Length; i++)
             {
-                bool isChosen = i - hidden == _state.TitleCursor;
-                _titleRows[i].gameObject.SetActive(i >= hidden);
-                _titleRows[i].image.color = isChosen ? UiBuild.Gold : UiBuild.BrassDim;
-                _titleRows[i].transform.GetChild(0).GetComponent<Image>().color = isChosen ? UiBuild.Brass : UiBuild.Board;
-                _titleRows[i].GetComponentInChildren<Text>().color = isChosen ? UiBuild.OnBrass : UiBuild.Bone;
+                bool isOffered = i < _state.TitleOptions.Count;
+                _titleRows[i].gameObject.SetActive(isOffered);
+                _titleRows[i].GetComponentInChildren<Text>(true).text = isOffered ? _state.TitleOptions[i].ToString() : null;
+                UiBuild.Mark(_titleRows[i], i == _state.TitleCursor);
             }
 
             Offer(null, null);
@@ -208,11 +225,11 @@ namespace BattleBomb.UI.Frontend
                 if (_state.IsRemote(slot))
                 {
                     _cards[slot].ShowHero(slot + 1, "ONLINE", _state.PickOf(slot), _state.IsReady(slot),
-                        _state.IsReady(slot) ? "Ready when you are." : "Choosing a hero…");
+                        doing: _state.IsReady(slot) ? "Ready when you are." : "Choosing a hero…");
                 }
                 else if (_state.IsJoined(slot))
                 {
-                    _cards[slot].ShowHero(slot + 1, DeviceOf(slot), _state.PickOf(slot), _state.IsReady(slot));
+                    _cards[slot].ShowHero(slot + 1, DeviceOf(slot), _state.PickOf(slot), _state.IsReady(slot), TakenFrom(slot));
                 }
                 else
                 {
@@ -239,10 +256,10 @@ namespace BattleBomb.UI.Frontend
         /// <summary>The guest's front door: their own card first, then the host's, which follows what the host does.</summary>
         private void PaintLobby(NetSession net)
         {
-            _cards[0].ShowHero(2, "YOU", _lobby.Pick, _lobby.Ready);
-            if (net != null && net.IsConnected)
+            _cards[0].ShowHero(2, "YOU", _lobby.Pick, _lobby.Ready, TakenFrom(0));
+            if (net != null && net.IsConnected && net.HostLobby is LobbyState host)
             {
-                _cards[1].ShowHero(1, "HOST", net.HostLobby.HostPick, net.HostLobby.HostReady, HostLine(net.HostLobby));
+                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, doing: HostLine(host));
             }
             else
             {
@@ -279,39 +296,34 @@ namespace BattleBomb.UI.Frontend
 
         private void PaintChapters()
         {
-            _text.Clear();
-            _text.Append("CHAPTERS\n\n");
-            for (int i = 0; i < _selection.ChapterCount; i++)
+            for (int i = 0; i < _chapterRows.Length; i++)
             {
-                bool open = _selection.IsUnlocked(i, 0);
-                string label = (_live[i] != null ? _live[i].DisplayName : "?") + (open ? string.Empty : "   [locked]");
-                string line = $"  {(i == _selection.ChapterIndex ? ">" : " ")} {(open ? label : UiBuild.Tint(label, UiBuild.InkDim))}";
-                _text.Append(i == _selection.ChapterIndex ? UiBuild.Tint(line, UiBuild.Gold) : line).Append('\n');
+                Paint(_chapterRows[i], i == _selection.ChapterIndex, _selection.IsUnlocked(i, 0));
             }
 
-            _text.Append("\nTier:  ");
-            for (int t = 0; t < _selection.TierCount; t++)
+            for (int i = 0; i < _tierRows.Length; i++)
             {
-                bool open = _selection.IsUnlocked(_selection.ChapterIndex, t);
-                string name = t < _tiers.Length && _tiers[t] != null ? _tiers[t].DisplayName : "?";
-                string cell = t == _selection.TierIndex ? "[ " + name + " ]" : "  " + name + "  ";
-                _text.Append(open ? cell : UiBuild.Tint(cell, UiBuild.InkDim));
+                Paint(_tierRows[i], i == _selection.TierIndex, _selection.IsUnlocked(_selection.ChapterIndex, i));
             }
 
-            if (_selection.IsResuming)
+            _chapterName.text = _live.Count > 0 ? _live[_selection.ChapterIndex].DisplayName : null;
+            _chapterNote.text = _state.IsRemote(1) && !_state.IsReady(1) ? "Waiting for Player 2 to be ready."
+                : !_selection.CanLaunch ? "Locked"
+                : _selection.IsResuming ? "Continue from stage " + (_selection.LaunchStageIndex + 1)
+                : null;
+
+            void Paint(Button button, bool isChosen, bool isOpen)
             {
-                _text.Append("\n\nContinue from stage ").Append(_selection.LaunchStageIndex + 1);
+                UiBuild.Mark(button, isChosen);
+                if (!isOpen)
+                {
+                    button.GetComponentInChildren<Text>().color = isChosen ? UiBuild.BoardDeep : UiBuild.Faint;
+                }
             }
 
-            if (_state.IsRemote(1) && !_state.IsReady(1))
-            {
-                _text.Append("\n\n").Append(UiBuild.Tint("Waiting for Player 2 to be ready.", UiBuild.InkDim));
-            }
-
-            _body.text = _text.ToString();
             string launch = _selection.CanLaunch ? "Launch" : "Locked";
             Offer(launch, "Back");
-            _prompts.Add(new Prompt(PromptKey.Move, "Chapter and tier"));
+            _prompts.Add(new Prompt(PromptKey.Move, "Chapter and difficulty"));
             _prompts.Add(new Prompt(PromptKey.Confirm, launch));
             _prompts.Add(new Prompt(PromptKey.Back, "Back"));
         }

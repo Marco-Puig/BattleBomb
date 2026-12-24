@@ -88,6 +88,10 @@ namespace BattleBomb.Core.Net
                         into.Add(ReplicatedEvent.OfCue(cue).At(frame));
                         break;
 
+                    case ReplicatedEventKind.Spoke:
+                        into.Add(ReplicatedEvent.OfSpeech(r.ReadVector3(), r.ReadInt()).At(frame));
+                        break;
+
                     default:
                         throw new NetFormatException($"An event of kind {(byte)kind}.");
                 }
@@ -165,6 +169,11 @@ namespace BattleBomb.Core.Net
                 case ReplicatedEventKind.BeatCue:
                     w.WriteByte((byte)e.Cue.Kind);
                     w.WriteByte(e.Cue.Who);
+                    w.WriteVector3(e.Cue.Place);
+                    w.WriteInt(e.Cue.Value);
+                    break;
+
+                case ReplicatedEventKind.Spoke:
                     w.WriteVector3(e.Cue.Place);
                     w.WriteInt(e.Cue.Value);
                     break;

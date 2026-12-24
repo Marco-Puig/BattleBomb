@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BattleBomb.Core.Chapters
@@ -8,6 +9,14 @@ namespace BattleBomb.Core.Chapters
         Characters = 1,
         Chapters = 2,
         Launching = 3,
+    }
+
+    public enum TitleOption
+    {
+        Continue = 0,
+        Start = 1,
+        Settings = 2,
+        Quit = 3,
     }
 
     /// <summary>
@@ -21,27 +30,39 @@ namespace BattleBomb.Core.Chapters
         public const int Slots = 2;
 
         private readonly int _rosterCount;
-        private readonly bool _canContinue;
         private readonly bool[] _joined = new bool[Slots];
         private readonly bool[] _ready = new bool[Slots];
         private readonly int[] _pick = new int[Slots];
         private readonly bool[] _remote = new bool[Slots];
 
-        public FrontendState(int rosterCount, bool canContinue)
+        /// <param name="canQuit">Off on a phone, where the system closes a game.</param>
+        public FrontendState(int rosterCount, bool canContinue, bool canQuit = true)
         {
             _rosterCount = Mathf.Max(1, rosterCount);
-            _canContinue = canContinue;
+            var options = new List<TitleOption> { TitleOption.Start, TitleOption.Settings };
+            if (canContinue)
+            {
+                options.Insert(0, TitleOption.Continue);
+            }
+
+            if (canQuit)
+            {
+                options.Add(TitleOption.Quit);
+            }
+
+            TitleOptions = options;
             _joined[0] = true;
         }
 
         public FrontendScreen Screen { get; private set; } = FrontendScreen.Title;
 
-        /// <summary>Continue (when offered), then Start.</summary>
-        public int TitleOptions => _canContinue ? 2 : 1;
+        /// <summary>What the title offers, top to bottom.</summary>
+        public IReadOnlyList<TitleOption> TitleOptions { get; }
 
         public int TitleCursor { get; private set; }
 
-        public bool ChoseContinue { get; private set; }
+        /// <summary>The title's row under the cursor.</summary>
+        public TitleOption Chosen => TitleOptions[TitleCursor];
 
         public bool IsJoined(int slot) => slot >= 0 && slot < Slots && _joined[slot];
 
@@ -93,10 +114,9 @@ namespace BattleBomb.Core.Chapters
             }
         }
 
-        public void MoveTitle(int delta) => TitleCursor = Mathf.Clamp(TitleCursor + delta, 0, TitleOptions - 1);
+        public void MoveTitle(int delta) => TitleCursor = Mathf.Clamp(TitleCursor + delta, 0, TitleOptions.Count - 1);
 
-        /// <summary>A step along the roster, over the hero the other player on this couch has: XP and gear are the
-        /// hero's own in the one save they share (D51), so two of one hero would write over each other.</summary>
+        /// <summary>A step along the roster, over the hero the other player has: the two never play the same one (D59).</summary>
         public void MovePick(int slot, int delta)
         {
             if (Screen != FrontendScreen.Characters || !IsJoined(slot) || IsReady(slot) || IsRemote(slot))
@@ -105,7 +125,7 @@ namespace BattleBomb.Core.Chapters
             }
 
             Step(slot, delta);
-            if (IsTaken(slot))
+            if (IsTaken(slot, _pick[slot]))
             {
                 Step(slot, delta);
             }
@@ -113,13 +133,14 @@ namespace BattleBomb.Core.Chapters
 
         private void Step(int slot, int delta) => _pick[slot] = (_pick[slot] + delta + _rosterCount) % _rosterCount;
 
-        private bool IsTaken(int slot)
+        /// <summary>The other player has this hero, so <paramref name="slot"/> can't.</summary>
+        public bool IsTaken(int slot, int hero)
         {
             int other = Slots - 1 - slot;
-            return _joined[other] && !_remote[other] && _pick[other] == _pick[slot];
+            return _joined[other] && _pick[other] == hero;
         }
 
-        /// <summary>Light. On the title, the row under the cursor; at characters, join or
+        /// <summary>Light. On the title, Continue or Start, since the other rows are not screens of this; at characters, join or
         /// ready; at chapters, nothing — launching is the picker's call (<see cref="Launch"/>).</summary>
         public void Confirm(int slot)
         {
@@ -131,12 +152,11 @@ namespace BattleBomb.Core.Chapters
             switch (Screen)
             {
                 case FrontendScreen.Title:
-                    if (slot != 0)
+                    if (slot != 0 || Chosen > TitleOption.Start)
                     {
                         return;
                     }
 
-                    ChoseContinue = _canContinue && TitleCursor == 0;
                     Screen = FrontendScreen.Characters;
                     break;
 
@@ -149,7 +169,7 @@ namespace BattleBomb.Core.Chapters
                     if (!_joined[slot])
                     {
                         _joined[slot] = true;
-                        if (IsTaken(slot))
+                        if (IsTaken(slot, _pick[slot]))
                         {
                             Step(slot, 1);
                         }

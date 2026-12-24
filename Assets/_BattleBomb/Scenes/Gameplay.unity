@@ -911,7 +911,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.DamageNumbers
   _driver: {fileID: 463551038}
   _camera: {fileID: 1778134441}
-  _fontSize: 30
   _lifetimeSeconds: 0.8
   _riseUnitsPerSecond: 1.4
 --- !u!114 &1619851944
@@ -959,7 +958,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Combat.LootHud
   _driver: {fileID: 463551038}
   _camera: {fileID: 1778134441}
-  _fontSize: 14
 --- !u!114 &1619851947
 MonoBehaviour:
   m_ObjectHideFlags: 0

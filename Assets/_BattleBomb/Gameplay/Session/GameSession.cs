@@ -73,7 +73,7 @@ namespace BattleBomb.Gameplay.Session
 
         /// <summary>Draws a fresh set for a launch. The one place a run's randomness comes from outside
         /// the game, and it is read once, before the run exists.</summary>
-        public void DrawRunSeeds() => Seeds = RunSeeds.From(unchecked((uint)Guid.NewGuid().GetHashCode()));
+        public void DrawRunSeeds() => Seeds = RunSeeds.From(Fresh());
 
         /// <summary>True when nothing on disk was refused, so writing cannot destroy a file we
         /// merely failed to understand.</summary>
@@ -83,6 +83,27 @@ namespace BattleBomb.Gameplay.Session
 
         /// <summary>The player closed their solo games to friends (D59) — read from the save, written with it.</summary>
         public bool ClosedToFriends { get; set; }
+
+        /// <summary>This machine's own settings, read with the save.</summary>
+        public LocalSettings Settings { get; private set; } = new LocalSettings();
+
+        /// <summary>Writes the settings as they stand and puts them to work.</summary>
+        public void KeepSettings()
+        {
+            Store?.Write(LocalSettings.FileName, Settings.ToJson());
+            AudioListener.volume = Settings.Volume / 100f;
+        }
+
+        /// <summary>The next line from a list somebody in the world says: a machine that skipped the front door keeps no count.</summary>
+        internal static int NextLine(int count)
+        {
+            GameSession session = Find();
+            int line = (session != null ? session.Settings : new LocalSettings()).NextLine(count, Fresh());
+            session?.KeepSettings();
+            return line;
+        }
+
+        private static uint Fresh() => unchecked((uint)Guid.NewGuid().GetHashCode());
 
         /// <summary>
         /// Reads this machine's one save (D51: one save, no profiles) and decodes it. Lives here
@@ -100,6 +121,11 @@ namespace BattleBomb.Gameplay.Session
                 SaveName = platform.Identity.IsSignedIn ? platform.Identity.UserId : LocalSave;
                 AdoptLocalSave();
             }
+
+            string settings = null;
+            Store?.TryRead(LocalSettings.FileName, out settings);
+            Settings = LocalSettings.FromJson(settings ?? "{}");
+            AudioListener.volume = Settings.Volume / 100f;
 
             LoadedSave = null;
             LoadOutcome = SaveLoadReason.Ok;

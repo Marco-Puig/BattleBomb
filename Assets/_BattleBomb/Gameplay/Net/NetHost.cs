@@ -89,6 +89,7 @@ namespace BattleBomb.Gameplay.Net
             _driver.PickupRemoved += OnPickupRemoved;
             _driver.RemoteRequestAnswered += OnRequestAnswered;
             _driver.ScreenChanged += OnScreenChanged;
+            _driver.Spoke += OnSpoke;
             _driver.RackChanged += OnRackChanged;
             _driver.IsOnline = _bound;
             _driver.MenuStepped += OnMenuStepped;
@@ -121,7 +122,7 @@ namespace BattleBomb.Gameplay.Net
             var picks = new int[_session.Characters.Length];
             for (int i = 0; i < picks.Length; i++)
             {
-                picks[i] = i == _net.GuestPlayerId.Value ? GuestPick() : IndexInRoster(_session.Characters[i]);
+                picks[i] = i == _net.GuestPlayerId.Value ? _net.GuestPick : IndexInRoster(_session.Characters[i]);
             }
 
             _writer.Reset();
@@ -226,6 +227,14 @@ namespace BattleBomb.Gameplay.Net
             }
 
             _runner.Beats.Recall();
+            foreach (WorldInteractable speaker in _driver.Interactables)
+            {
+                if (speaker.Says != null)
+                {
+                    OnSpoke(speaker);
+                }
+            }
+
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {
@@ -267,12 +276,6 @@ namespace BattleBomb.Gameplay.Net
             return -1;
         }
 
-        /// <summary>The guest's own pick (D59), or the host's hero if none has arrived (SessionBinder's fallback).</summary>
-        private int GuestPick() =>
-            _net.GuestPick >= 0 && _net.GuestPick < _session.Roster.Length
-                ? _net.GuestPick
-                : IndexInRoster(_session.Characters[0]);
-
         private void OnMessage(NetMessageKind kind, NetReader reader)
         {
             if (kind == NetMessageKind.StageReady)
@@ -308,6 +311,8 @@ namespace BattleBomb.Gameplay.Net
             _pending.Add(ReplicatedEvent.OfHit(new HitRecord(
                 RefOf(hit.Attacker), RefOf(hit.Target), hit.Damage, hit.Position,
                 hit.IsPartner, hit.IsCrit, hit.IsDamageOverTime, hit.HitstopSteps)));
+
+        private void OnSpoke(WorldInteractable speaker) => _pending.Add(ReplicatedEvent.OfSpeech(speaker.Position, speaker.Line));
 
         private void OnCuePlayed(BeatCue cue) => _pending.Add(ReplicatedEvent.OfCue(cue));
 
@@ -709,6 +714,7 @@ namespace BattleBomb.Gameplay.Net
                 _driver.PickupRemoved -= OnPickupRemoved;
                 _driver.RemoteRequestAnswered -= OnRequestAnswered;
                 _driver.ScreenChanged -= OnScreenChanged;
+                _driver.Spoke -= OnSpoke;
                 _driver.RackChanged -= OnRackChanged;
                 _driver.HoldForPeer = false;
                 _driver.IsOnline = false;

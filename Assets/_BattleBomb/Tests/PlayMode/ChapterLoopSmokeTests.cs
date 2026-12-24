@@ -512,6 +512,7 @@ namespace BattleBomb.Tests.PlayMode
             ResultsScreen results = Object.FindAnyObjectByType<ResultsScreen>();
             yield return PushRight(() => results.IsOpen, "the end of the chapter");
             Assert.That(_driver.PausedForScreen, Is.True, "The results screen is up and the world is still running underneath it.");
+            PhoneSizes.AssertOn("Results Canvas");
             yield return TapWhilePaused(CommandButtons.Confirm);
             Assert.That(SceneManager.GetActiveScene().name, Is.Not.EqualTo(FrontendScene),
                 "A pressed as the results came up left them before they could be read.");
@@ -525,7 +526,7 @@ namespace BattleBomb.Tests.PlayMode
 
             // Escape on the results is Back inside a menu (D57): the next A would flip a setting hidden behind them.
             yield return TapWhilePaused(CommandButtons.Back | CommandButtons.Pause);
-            Assert.That(Object.FindAnyObjectByType<SettingsMenu>().IsOpen, Is.False, "Escape on the results screen opened the settings under it.");
+            Assert.That(Object.FindAnyObjectByType<PauseMenu>().IsOpen, Is.False, "Escape on the results screen opened the settings under it.");
 
             yield return RealSeconds(0.8f);
             yield return TapWhilePaused(CommandButtons.Confirm);
@@ -1025,7 +1026,7 @@ namespace BattleBomb.Tests.PlayMode
         private IEnumerator LaunchFromTheFrontDoor(bool expectContinue, int players = 1, int chapter = Fixture)
         {
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            Assert.That(flow.State.TitleOptions, Is.EqualTo(expectContinue ? 2 : 1),
+            Assert.That(flow.State.Chosen, Is.EqualTo(expectContinue ? TitleOption.Continue : TitleOption.Start),
                 expectContinue
                     ? "A readable save exists, so the title must offer Continue."
                     : "No save the build can read, so the title must not offer Continue.");

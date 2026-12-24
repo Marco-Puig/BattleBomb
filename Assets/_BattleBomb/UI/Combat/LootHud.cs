@@ -14,7 +14,7 @@ namespace BattleBomb.UI.Combat
     /// The drop's item card (D30): while someone stands over a drop it shows the real thing —
     /// name in its quality colour, core stats, every affix, the level requirement — and names
     /// the grab verb. Judging worth is the player's job; grabbing is a deliberate press, so this
-    /// panel is the whole decision surface. Purely observational.
+    /// panel is the whole decision surface. With no room in the sack it says so instead. Purely observational.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LootHud : MonoBehaviour
@@ -27,8 +27,7 @@ namespace BattleBomb.UI.Combat
         [Tooltip("Camera used to project drop positions. Leave empty to use the main camera.")]
         [SerializeField] private Camera _camera;
 
-        [Tooltip("Panel text size: the settings menu binds this later.")]
-        [SerializeField] private int _fontSize = 14;
+        private static readonly Color Grey = new Color(0.65f, 0.65f, 0.65f);
 
         private GUIStyle _style;
 
@@ -40,7 +39,7 @@ namespace BattleBomb.UI.Combat
 
         private void OnGUI()
         {
-            if (_driver == null || _camera == null)
+            if (_driver == null || _camera == null || _driver.MenuPauseHeld)
             {
                 return;
             }
@@ -51,7 +50,8 @@ namespace BattleBomb.UI.Combat
                 return;
             }
 
-            HudText.Size(ref _style, _fontSize);
+            float unit = HudText.Unit;
+            HudText.Size(ref _style, Mathf.RoundToInt(UiBuild.MinText * unit));
 
             IReadOnlyList<CharacterActor> players = _driver.Characters.Ordered;
             DrawCapRefusals(players);
@@ -73,60 +73,57 @@ namespace BattleBomb.UI.Combat
                 var item = pickups[i].Item;
                 ItemText.BuildLines(item, _lines, _driver.Elements);
 
-                float lineHeight = _fontSize + 5f;
-                float x = screen.x - 120f;
-                float y = Screen.height - screen.y - (_lines.Count + 1) * lineHeight;
+                // A guest holds its own sack only (D61): its partner's is the host's.
+                PlayerInventory bag = over.GetComponent<PlayerInventory>();
+                bool isKnown = bag != null && (!_driver.IsReplica || _driver.Players.IsLocal(over.PlayerId));
+                bool isFull = isKnown && !bag.Inventory.HasRoomFor(item);
 
-                HudText.Draw(new Rect(x, y, 240f, lineHeight + 2f), item.DisplayName, _style, QualityColors.For(item.Quality));
-                y += lineHeight + 2f;
-                for (int line = 0; line < _lines.Count; line++)
+                float lineHeight = (UiBuild.MinText + 8f) * unit;
+                float width = 900f * unit;
+                float x = screen.x - width * 0.5f;
+                float y = Mathf.Max(0f, Screen.height - screen.y - (_lines.Count + 2) * lineHeight);
+                Color name = QualityColors.For(item.Quality);
+                name.a = isFull ? 0.55f : 1f;
+                Line(item.DisplayName, name);
+                if (isFull)
                 {
-                    HudText.Draw(new Rect(x, y, 240f, lineHeight), _lines[line], _style, new Color(0.92f, 0.92f, 0.92f));
-                    y += lineHeight;
+                    Line($"SACK FULL  {bag.Inventory.SlotsUsed} / {bag.Inventory.Rules.Capacity}", UiBuild.Down);
+                    Line("Sell or combine at the chest to make room.", UiBuild.Bone);
+                    continue;
                 }
 
-                string grab = PromptRow.Inline(_driver.Players.FamilyOf(over.PlayerId), PromptKey.Light);
-                HudText.Draw(new Rect(x, y, 240f, lineHeight), $"{grab} to grab", _style, new Color(0.65f, 0.65f, 0.65f));
+                for (int line = 0; line < _lines.Count; line++)
+                {
+                    Line(_lines[line], new Color(0.92f, 0.92f, 0.92f));
+                }
+
+                Line($"{PromptRow.Inline(_driver.Players.FamilyOf(over.PlayerId), PromptKey.Light)} to grab", Grey);
+
+                void Line(string text, Color color)
+                {
+                    HudText.DrawEdged(new Rect(x, y, width, lineHeight), text, _style, color, 2f * unit);
+                    y += lineHeight;
+                }
             }
         }
 
         /// <summary>
-        /// The refused grab (D43): no running counter cluttering the card,
-        /// just a red X over the drop and the full count flashed once — punishing on purpose, so
-        /// it is learned the first time and never allowed to happen again.
+        /// The refused grab (D43): a red X over the player, flashed once, punishing on purpose, so it is learned the first
+        /// time and never allowed to happen again. The drop's card says why.
         /// </summary>
         private void DrawCapRefusals(IReadOnlyList<CharacterActor> players)
         {
             for (int i = 0; i < players.Count; i++)
             {
-                int id = players[i].PlayerId.Value;
-                if (!_driver.WasGrabRefused(id))
-                {
-                    continue;
-                }
-
                 Vector3 screen = _camera.WorldToScreenPoint(players[i].Position + Vector3.up * 1.6f);
-                if (screen.z <= 0f)
+                if (screen.z > 0f && _driver.WasGrabRefused(players[i].PlayerId.Value))
                 {
-                    continue;
+                    int previous = _style.fontSize;
+                    _style.fontSize = previous * 3;
+                    float size = previous * 4f;
+                    HudText.Draw(new Rect(screen.x - size * 0.5f, Screen.height - screen.y - size, size, size), "✕", _style, UiBuild.Down);
+                    _style.fontSize = previous;
                 }
-
-                var refused = new Color(0.92f, 0.24f, 0.22f);
-                int previous = _style.fontSize;
-
-                _style.fontSize = Mathf.Max(20, _fontSize * 3);
-                HudText.Draw(new Rect(screen.x - 60f, Screen.height - screen.y - 40f, 120f, 44f), "✕", _style, refused);
-
-                _style.fontSize = Mathf.Max(10, _fontSize + 2);
-                // A guest holds its own sack only (D61): its partner's is the host's.
-                PlayerInventory bag = players[i].GetComponent<PlayerInventory>();
-                if (bag != null && (!_driver.IsReplica || _driver.Players.IsLocal(players[i].PlayerId)))
-                {
-                    HudText.Draw(new Rect(screen.x - 80f, Screen.height - screen.y + 6f, 160f, 22f),
-                        $"{bag.Inventory.SlotsUsed}/{bag.Inventory.Rules.Capacity}", _style, refused);
-                }
-
-                _style.fontSize = previous;
             }
         }
 

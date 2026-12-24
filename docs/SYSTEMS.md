@@ -81,7 +81,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   back. The other numbers are the same for all four, and `ElementRosterTests` says so. The roster is on the front door in `Frontend.unity`.
 - `HeroPuppet` puts the drawings of its actor's definition on one set of blank cards. The wire sends a roster index, so a guest needs no more.
 - To add one: the parts in `Art/heroes/<name>/AI/`, the asset, **BattleBomb > Art > Rebuild hero puppet**.
-- A couch pair can't pick the same hero: XP and gear are kept by element in the save they share. An online guest can, with their own save.
+- Two players never play the same hero (D59). `GuestLobby.FreePick` decides what an online guest gets, on both machines: the host's
+  `NetSession.GuestPick` and `GuestReady` go through it, so nothing the guest sends is taken on trust.
 
 ## Art in the game
 
@@ -92,10 +93,15 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 ## Menus
 
-- They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Framed`, `Caps`) and `PromptRow`, after the pages in
+- They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`, after the pages in
   `design/hud-menus/`. A hero's card reads its head from the `CharacterDefinition` and its four lines from the element.
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
-- What somebody says is `_says` on their `WorldInteractable`; `SpeechBubble` draws it while a knight is in reach.
+- **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
+  its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.
+- `LocalSettings` is the machine's own file beside the save: volume, damage numbers, and which of the shopkeeper's lines are still
+  to come. What belongs to a save (auto-equip, auto-sell) stays in the save.
+- What the shopkeepers say is `Data/Dialogue/shopkeeper-lines.txt`, one line each, for Michael to edit in Notepad. The host
+  picks and tells the guest its number. `SpeechBubble` draws it.
 
 ## Builds and developer tools
 

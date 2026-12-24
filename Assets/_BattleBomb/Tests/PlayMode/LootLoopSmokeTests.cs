@@ -9,8 +9,11 @@ using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.World;
+using BattleBomb.Platform;
 using BattleBomb.UI.Chest;
+using BattleBomb.UI.Combat;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -292,6 +295,19 @@ namespace BattleBomb.Tests.PlayMode
 
             _bag.GrantCoins(100000);
             shop.transform.position = new Vector3(_player.Position.x + 1f, shop.transform.position.y, _player.Position.z + 0.9f);
+            yield return Steps(2);
+            string said = shop.Says;
+            Assert.That(ShopkeeperLines, Does.Contain(said), "The shopkeeper greeted nobody.");
+            Assert.That(Object.FindAnyObjectByType<SpeechBubble>().Saying, Is.EqualTo(said));
+            yield return Steps(60);
+            Assert.That(shop.Says, Is.EqualTo(said), "The line did not stay while the knight did.");
+            shop.transform.position += Vector3.right * 50f;
+            yield return Steps(2);
+            Assert.That(shop.Says, Is.Null, "The shopkeeper talks on to nobody.");
+            shop.transform.position -= Vector3.right * 50f;
+            yield return Steps(2);
+            Assert.That(shop.Says, Is.Not.Null.And.Not.EqualTo(said), "The next visit heard nothing new.");
+
             int id = _player.PlayerId.Value;
             _driver.OpenScreen(id, InteractionKind.Shopkeeper, shop);
             yield return null;
@@ -347,7 +363,8 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return TakeAKnife();
             int coins = _bag.Wallet.Balance;
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
+            GameSession.FindOrCreate().Store = new MemorySaveStore();
+            PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();
             foreach (string route in new[] { "start", "back", "escape", "close button" })
             {
                 yield return OpenTheChest();
@@ -370,17 +387,35 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return Press(Escape);
             Assert.That(settings.IsOpen, Is.True, "Escape in the world did not pause.");
+            PhoneSizes.AssertOn("Pause Canvas");
+            yield return Push(Vector2.down);
+            yield return Press(CommandButtons.Confirm);
+            PhoneSizes.AssertOn("Pause Canvas");
+            float loudness = AudioListener.volume;
             for (int row = 0; SettingsRows.Current[row] != SettingsRow.Controls; row++)
             {
+                if (SettingsRows.Current[row] == SettingsRow.Volume)
+                {
+                    yield return Push(Vector2.left);
+                    Assert.That(AudioListener.volume, Is.EqualTo(loudness - 0.1f).Within(0.001f), "The volume row did not turn the game down.");
+                    GameSession.Find().LoadFromStore();
+                    Assert.That(AudioListener.volume, Is.EqualTo(loudness - 0.1f).Within(0.001f), "The volume was not kept for the next start.");
+                    yield return Push(Vector2.right);
+                }
+
                 yield return Push(Vector2.down);
             }
 
             yield return Press(CommandButtons.Confirm);
+            PhoneSizes.AssertOn("Pause Canvas");
             Assert.That(GameObject.Find("Controls"), Is.Not.Null, "The Controls row did not show the buttons.");
             yield return Press(Escape);
             Assert.That((settings.IsOpen, GameObject.Find("Controls") == null), Is.EqualTo((true, true)), "Escape on the controls did not go back one page.");
-            yield return Press(Escape);
-            Assert.That(settings.IsOpen, Is.False, "Escape did not back out of the settings.");
+            foreach (bool stays in new[] { true, false })
+            {
+                yield return Press(Escape);
+                Assert.That(settings.IsOpen, Is.EqualTo(stays), "Escape did not back out of the settings, then out of the pause.");
+            }
         }
 
         /// <summary>
@@ -474,7 +509,7 @@ namespace BattleBomb.Tests.PlayMode
             // Player 2 opens the settings over the couch, then closes them again.
             ScriptedCommandSource partnerInput = Drive(_driver.Characters.Ordered[1]);
 
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
+            PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();
             partnerInput.Set(Vector2.zero, Escape);
             yield return Until(() => settings.IsOpen, "Player 2's Escape did not open the settings");
             partnerInput.Release();

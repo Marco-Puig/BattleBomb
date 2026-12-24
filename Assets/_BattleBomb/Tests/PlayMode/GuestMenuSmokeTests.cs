@@ -115,7 +115,9 @@ namespace BattleBomb.Tests.PlayMode
             const int SoldAt = ShopOpensAt + 40;
             List<(int, byte[])> extra = Bags();
             extra.Add((Start - LoadMargin, LoadStage(new LoadStageMessage(0, true, 0f, -1))));
-            extra.Add((ShopOpensAt, Events(ReplicatedEvent.OfScreen(1, (int)InteractionKind.Shopkeeper, true).At(ShopOpensAt))));
+            extra.Add((ShopOpensAt, Events(
+                ReplicatedEvent.OfSpeech(Vector3.zero, 42).At(ShopOpensAt),
+                ReplicatedEvent.OfScreen(1, (int)InteractionKind.Shopkeeper, true).At(ShopOpensAt))));
             extra.Add((SoldAt, GuestBag(1, 160, GuestRevision + 1)));
             yield return JoinRecording(Recording(extra));
             yield return UntilFrames(() => _runner.IsStageLoaded, "The guest never streamed the launch stage.");
@@ -124,6 +126,7 @@ namespace BattleBomb.Tests.PlayMode
                 "The guest's shop never opened.");
 
             Assert.That(_driver.TryGetOpenInteractable(1, out WorldInteractable shop), Is.True, "The guest's shop opened on no shopkeeper.");
+            yield return UntilFrames(() => shop.Says == ShopkeeperLines[42], "The guest's shopkeeper never said the host's line.");
             Transform sales = shop.transform.Find("Sales");
             Assert.That(sales, Is.Not.Null, "The guest's shopkeeper throws no coins.");
             ParticleSystem[] coins = sales.GetComponentsInChildren<ParticleSystem>();
@@ -161,7 +164,7 @@ namespace BattleBomb.Tests.PlayMode
             GameSession.Find().Progress.SetResume("fixture", 1, 0);
             yield return JoinRecording(Recording(extra));
             ScriptedCommandSource hands = TakeTheGuestsHands();
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
+            PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();
             ResultsScreen results = Object.FindAnyObjectByType<ResultsScreen>();
             yield return OpenSettings(hands);
             Assert.That(settings.IsOpen, Is.True, "The guest's settings never opened, so the case proves nothing.");
@@ -170,6 +173,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => results.IsOpen, "The host's chapter ended and the guest's results never opened.");
             Assert.That(settings.IsOpen, Is.False, "The results opened over the guest's settings menu, which still listens to A.");
             Assert.That(GameObject.Find("Continue"), Is.Null, "The guest's results offer a Continue only the host may press.");
+
+            PhoneSizes.AssertOn("Results Canvas");
 
             // Past the dwell, then the guest's A.
             yield return RealSeconds(0.8f);
@@ -200,6 +205,9 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => _driver.InventoryOf(1).Wallet.Balance == 100, "The guest's copy of itself never arrived.");
             yield return OpenSettings(hands);
 
+            // The pause menu's second row, then the settings' first.
+            yield return Tap(hands, Vector2.down, CommandButtons.None);
+            yield return Tap(hands, Vector2.zero, CommandButtons.Confirm);
             yield return Tap(hands, Vector2.zero, CommandButtons.Confirm);
             Assert.That(Requests(_playback.Sent)
                 .Select(request => (request.Kind, request.A)), Is.EqualTo(new[] { (PlayerRequestKind.SetAutoEquip, 1) }),
@@ -207,8 +215,8 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.InventoryOf(1).Inventory.AutoEquip, Is.False, "The guest changed its own copy; only the host's answer may.");
             Assert.That(_store.Names(), Is.Empty, "Something saved the guest before it left, so the case proves nothing.");
 
-            // AutoEquip, AutoSell, then the session row.
-            yield return Tap(hands, Vector2.down, CommandButtons.None);
+            // Back to the pause menu, and down to its last row.
+            yield return Tap(hands, Vector2.zero, CommandButtons.Back);
             yield return Tap(hands, Vector2.down, CommandButtons.None);
             hands.Set(Vector2.zero, CommandButtons.Confirm);
             yield return UntilFrames(() => SceneManager.GetActiveScene().name == NetSession.FrontendScene,

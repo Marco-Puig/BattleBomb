@@ -528,6 +528,10 @@ namespace BattleBomb.Core.Items
             return target < 0 ? 0 : Sell(target);
         }
 
+        /// <summary>Whether the sack is not too full to take this: it has a slot, can sell one, or holds a stack of it.</summary>
+        public bool HasRoomFor(in ItemInstance item) =>
+            !IsFull || (AutoSell && FindAutoSellTarget() >= 0) || (item.IsConsumable && FindStackFor(item) >= 0);
+
         private int FindStackFor(in ItemInstance item)
         {
             for (int i = 0; i < _items.Count; i++)

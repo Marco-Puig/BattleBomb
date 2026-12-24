@@ -11,8 +11,8 @@ namespace BattleBomb.Tests.EditMode
         {
             Assert.That(SettingsRows.For(development: false), Is.EqualTo(new[]
             {
-                SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
-                SettingsRow.Controls,
+                SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
+                SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls,
             }));
         }
 

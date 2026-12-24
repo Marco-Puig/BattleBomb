@@ -11,9 +11,9 @@ namespace BattleBomb.Tests.EditMode.Acceptance
     /// flavour; this reads the menu's source instead and checks each debug-only member is only ever
     /// mentioned inside a <c>DEBUG || UNITY_EDITOR</c> region.
     /// </summary>
-    public sealed class SettingsMenuReleaseAcceptanceTests
+    public sealed class PauseMenuReleaseAcceptanceTests
     {
-        private const string MenuPath = "Assets/_BattleBomb/UI/Chest/SettingsMenu.cs";
+        private const string MenuPath = "Assets/_BattleBomb/UI/Chest/PauseMenu.cs";
 
         private static readonly string[] DebugOnly =
         {

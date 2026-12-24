@@ -14,6 +14,7 @@ namespace BattleBomb.Core.Net
         ScreenClosed = 5,
         RackChanged = 6,
         BeatCue = 7,
+        Spoke = 8,
     }
 
     /// <summary>A landed hit, with its two parties as entity references.</summary>
@@ -137,6 +138,10 @@ namespace BattleBomb.Core.Net
         /// <summary>Something a stage's performer did: what, where, and its value; its step and spot stay behind.</summary>
         public static ReplicatedEvent OfCue(in BeatCue cue) =>
             new ReplicatedEvent(ReplicatedEventKind.BeatCue, 0, default, default, default, default, cue);
+
+        /// <summary>Somebody in the world said a line of theirs: where they stand, and which.</summary>
+        public static ReplicatedEvent OfSpeech(Vector3 speaker, int line) =>
+            new ReplicatedEvent(ReplicatedEventKind.Spoke, 0, default, default, default, default, new BeatCue { Place = speaker, Value = line });
 
         /// <summary>The same event stamped with the step it happened in.</summary>
         public ReplicatedEvent At(int hostFrame) => new ReplicatedEvent(Kind, hostFrame, Hit, Drop, Screen, Rack, Cue);

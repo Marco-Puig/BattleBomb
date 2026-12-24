@@ -40,6 +40,9 @@ namespace BattleBomb.Tests.PlayMode
     {
         protected const string MachineScene = "Gameplay";
 
+        /// <summary>What the shopkeepers may say, in the file's order.</summary>
+        protected static string[] ShopkeeperLines => System.IO.File.ReadAllLines(Application.dataPath + "/_BattleBomb/Data/Dialogue/shopkeeper-lines.txt");
+
         /// <summary>Where each stands in the front door's list.</summary>
         protected const int ChapterOne = 0;
         protected const int Fixture = 1;

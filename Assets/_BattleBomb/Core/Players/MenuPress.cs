@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace BattleBomb.Core.Players
 {
     /// <summary>
@@ -50,5 +52,21 @@ namespace BattleBomb.Core.Players
         /// opened the screen — X, which is Light and Option — would otherwise act inside it.
         /// </summary>
         public static bool AnyHeld(in PlayerCommand command) => command.Held != CommandButtons.None;
+    }
+
+    /// <summary>A stick in a menu: one step as it leaves the middle, and none while it is held.</summary>
+    public struct MenuStick
+    {
+        private Vector2 _last;
+
+        /// <summary>Right and down are +1.</summary>
+        public Vector2Int Step(Vector2 move)
+        {
+            var step = new Vector2Int(Fresh(move.x, _last.x), -Fresh(move.y, _last.y));
+            _last = move;
+            return step;
+        }
+
+        private static int Fresh(float now, float before) => Mathf.Abs(now) > 0.5f && Mathf.Abs(before) <= 0.5f ? (int)Mathf.Sign(now) : 0;
     }
 }

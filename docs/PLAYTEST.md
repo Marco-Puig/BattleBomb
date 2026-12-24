@@ -8,8 +8,12 @@ Remove a line once it is answered.
 Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the top of Unity, while playing.
 
 **The menus** (Escape in the game, then Controls, shows the buttons)
-- Title, character select, controls: like the pages you approved? The small network box in the corner is ours, and never in a release.
-- Walk up to the shopkeeper: is his speech bubble in the way?
+- Title, character select, chapter select, pause, settings, controls, results: like the pages you approved? Everything is bigger now, for
+  phones: too big on your screen? The small network box in the corner is ours, and never in a release.
+- Walk up to the shopkeeper a few times: is his speech bubble in the way, and long enough to read? Which jokes should go? They are in
+  `Assets/_BattleBomb/Data/Dialogue/shopkeeper-lines.txt`, one line each.
+- Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
+- Fill the sack: is "SACK FULL" on the loot card clear?
 
 **Stage 1, the village road**
 - Earth slimes are deep olive now. Do they stand out on the grass, and from Fire?
@@ -52,7 +56,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Every spell at looks 1 to 5: is each clearly better than the last? With both players casting look 5, can you
   still follow your own hero?
 - Ice: is the first look too bare? Wind: are five leaves too many, and do the two bolts feel right?
-- In the settings choose "[ DEBUG ] grant" once, wear the Legendary pieces, and cast again: the spell should be
+- In Escape, Settings choose "[Debug] Give loot, coin and XP" once, wear the Legendary pieces, and cast again: the spell should be
   taller and reach exactly as far as it hits.
 
 **Heroes and loot**

@@ -282,7 +282,7 @@ namespace BattleBomb.Tests.PlayMode
             DisableDevices();
             ScriptedCommandSource source = Drive(_driver.Characters.Ordered[GuestOwnPlayerId]);
 
-            // Stepped fires after SettingsMenu has ticked (it subscribed first, in its own OnEnable),
+            // Stepped fires after PauseMenu has ticked (it subscribed first, in its own OnEnable),
             // so sampling here catches the menu's state and this step's own raw buttons exactly —
             // unlike reading _driver.Frame between yields, which the editor can advance by more than
             // one step per render frame.

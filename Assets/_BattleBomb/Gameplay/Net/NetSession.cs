@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
@@ -52,6 +53,8 @@ namespace BattleBomb.Gameplay.Net
 
         private double _refusedAt = -1.0;
         private bool _lobbyPublished;
+        private int _guestAsked = -1;
+        private bool _guestSaysReady;
         private LobbyState _lastLobby;
 
         public NetRole Role { get; private set; }
@@ -69,11 +72,12 @@ namespace BattleBomb.Gameplay.Net
 
         public string LastRefusal { get; private set; }
 
-        /// <summary>Host: the hero the guest picked, by roster index, or -1 before a pick has arrived (D59).</summary>
-        public int GuestPick { get; private set; } = -1;
+        /// <summary>Host: the hero the guest plays, by roster index: the one they asked for, or the next if the host has it.</summary>
+        public int GuestPick => GuestLobby.FreePick(
+            Mathf.Max(0, _guestAsked), _lastLobby.HostPick, Mathf.Max(1, GetComponent<GameSession>().Roster.Length));
 
-        /// <summary>Host: the guest has readied at character select.</summary>
-        public bool GuestReady { get; private set; }
+        /// <summary>Host: the guest has readied, on a hero they can have.</summary>
+        public bool GuestReady => _guestSaysReady && _guestAsked == GuestPick;
 
         /// <summary>Host: the guest's own save cut down to their hero — what their stash and body are restored from
         /// (D61). Null until they ready. Never written into this machine's save or session.</summary>
@@ -89,7 +93,7 @@ namespace BattleBomb.Gameplay.Net
         public void SetFull(bool full) => IsFull = full;
 
         /// <summary>Guest: the host's front door as it last said (D59), for the lobby to show.</summary>
-        public LobbyState HostLobby { get; private set; }
+        public LobbyState? HostLobby { get; private set; }
 
         /// <summary>Guest: this machine's lobby pick and readiness, kept across the host's matches so the lobby comes
         /// back as it was left. -1 before a pick.</summary>
@@ -225,12 +229,13 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>Host: tells the guest where this machine's front door is, when it changed.</summary>
         public void PublishLobby(in LobbyState state)
         {
-            if (Role != NetRole.Host || !IsConnected || (_lobbyPublished && _lastLobby.Same(state)))
+            bool isNews = !_lobbyPublished || !_lastLobby.Same(state);
+            _lastLobby = state;
+            if (Role != NetRole.Host || !IsConnected || !isNews)
             {
                 return;
             }
 
-            _lastLobby = state;
             _lobbyPublished = true;
             _writer.Reset();
             LobbyCodec.WriteLobby(_writer, state);
@@ -551,8 +556,8 @@ namespace BattleBomb.Gameplay.Net
 
                     case NetMessageKind.LobbyPick when Role == NetRole.Host && _welcomed:
                         LobbyPick pick = LobbyCodec.ReadPick(reader);
-                        GuestPick = pick.RosterIndex;
-                        GuestReady = pick.Ready;
+                        _guestAsked = pick.RosterIndex;
+                        _guestSaysReady = pick.Ready;
                         GuestBrought = pick.Brought;
                         GuestLobbyChanged?.Invoke();
                         return;
@@ -795,7 +800,7 @@ namespace BattleBomb.Gameplay.Net
             _refusedAt = -1.0;
             _lobbyPublished = false;
             Invites = Array.Empty<string>();
-            HostLobby = default;
+            HostLobby = null;
             LobbyPick = -1;
             LobbyReady = false;
             Status = "Offline";
@@ -808,8 +813,8 @@ namespace BattleBomb.Gameplay.Net
 
         private void ForgetGuest()
         {
-            GuestPick = -1;
-            GuestReady = false;
+            _guestAsked = -1;
+            _guestSaysReady = false;
             GuestBrought = null;
         }
 
@@ -818,7 +823,7 @@ namespace BattleBomb.Gameplay.Net
         /// stays, so their slot still shows their hero.</summary>
         internal void UnreadyGuest()
         {
-            GuestReady = false;
+            _guestSaysReady = false;
             GuestBrought = null;
         }
 

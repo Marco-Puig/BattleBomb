@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using BattleBomb.Gameplay.Characters;
+using System.Linq;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
@@ -15,7 +14,7 @@ namespace BattleBomb.UI.Combat
     [DisallowMultipleComponent]
     public sealed class SpeechBubble : MonoBehaviour
     {
-        private const float Width = 400f;
+        private const float Width = 560f;
         private const float Line = 5f;
 
         [Tooltip("Where the tail points, from the speaker's feet.")]
@@ -61,20 +60,10 @@ namespace BattleBomb.UI.Combat
 
         private WorldInteractable Speaker()
         {
-            IReadOnlyList<CharacterActor> knights = _driver.Characters.Ordered;
             foreach (WorldInteractable one in _driver.Interactables)
             {
-                bool isNear = false;
-                bool isBusy = string.IsNullOrEmpty(one.Says);
-                for (int i = 0; i < knights.Count && !isBusy; i++)
-                {
-                    Vector3 to = knights[i].Position - one.Position;
-                    to.y = 0f;
-                    isNear |= to.sqrMagnitude <= one.Radius * one.Radius;
-                    isBusy |= _driver.TryGetOpenInteractable(knights[i].PlayerId.Value, out WorldInteractable open) && open == one;
-                }
-
-                if (isNear && !isBusy)
+                if (one.Says != null && !_driver.Characters.Ordered.Any(
+                    knight => _driver.TryGetOpenInteractable(knight.PlayerId.Value, out WorldInteractable open) && open == one))
                 {
                     return one;
                 }
@@ -99,7 +88,7 @@ namespace BattleBomb.UI.Combat
             Image paper = UiBuild.Round("Paper", _body, UiBuild.Bone, 28f - Line);
             UiBuild.Stretch(paper.rectTransform, Line);
             Tail(UiBuild.Bone, Line);
-            _text = UiBuild.Label("Text", _body, string.Empty, 26, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Ui);
+            _text = UiBuild.Label("Text", _body, string.Empty, UiBuild.MinText, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Ui);
             UiBuild.Stretch(_text.rectTransform, 24f);
             _text.verticalOverflow = VerticalWrapMode.Overflow;
         }

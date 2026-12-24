@@ -120,8 +120,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(20);
             Assert.That(jumps, Is.EqualTo(1), "One press of the guest's Jump was more than one jump.");
 
-            SettingsMenu settings = Object.FindAnyObjectByType<SettingsMenu>();
-            Assert.That(settings, Is.Not.Null, "The gameplay scene has no SettingsMenu.");
+            PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();
+            Assert.That(settings, Is.Not.Null, "The gameplay scene has no PauseMenu.");
             _guest.Held = CommandButtons.Pause | CommandButtons.Confirm;
             yield return Steps(4);
             _guest.Held = CommandButtons.None;

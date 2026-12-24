@@ -70,6 +70,7 @@ namespace BattleBomb.Tests.PlayMode
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
             Assert.That(flow, Is.Not.Null, "The Frontend scene has no FrontendFlow.");
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Title));
+            PhoneSizes.AssertOn("Frontend Canvas");
             GameSession session = GameSession.Find();
             Assert.That(session, Is.Not.Null, "The front door did not keep the session.");
             Assert.That(session.Store, Is.InstanceOf<MemorySaveStore>(),
@@ -84,6 +85,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(flow.State.IsJoined(1), Is.True, "A on the second controller did not join Player 2.");
             Assert.That(flow.State.IsReady(0), Is.False, "Player 2's join press readied Player 1.");
             Assert.That(session.Seats.SecondSeatDevice, Is.EqualTo(second.deviceId));
+            PhoneSizes.AssertOn("Frontend Canvas");
 
             yield return Tap(second.buttonEast);
             Assert.That(flow.State.IsJoined(1), Is.False, "B on Player 2's controller did not leave.");
@@ -105,6 +107,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Tap(first.buttonSouth);
             yield return Tap(first.buttonSouth);
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters), "A alone did not ready Player 1.");
+            PhoneSizes.AssertOn("Frontend Canvas");
 
             // Picked up the other pad at chapter select, and backs out with it.
             yield return Tap(second.buttonEast);

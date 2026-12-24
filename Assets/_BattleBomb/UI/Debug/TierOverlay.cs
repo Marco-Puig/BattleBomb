@@ -17,7 +17,7 @@ namespace BattleBomb.UI.Debug
     /// its entire body is inside it, so a release build ships this as an empty stub: no fields, no
     /// <c>OnGUI</c>, nothing to switch on and nothing to read. The stub is what keeps the Gameplay
     /// scene's serialised reference to this component resolvable; the numbers still cannot leak,
-    /// because the only thing that can reveal them — <c>SettingsMenu</c>'s overlay row, and the
+    /// because the only thing that can reveal them — <c>PauseMenu</c>'s overlay row, and the
     /// field and lookup behind it — compiles out behind the same guard.
     /// <para>
     /// The effective row is read back off <see cref="SimulationDriver.Encounter"/> rather than

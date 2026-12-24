@@ -7,36 +7,38 @@ namespace BattleBomb.UI.Chest
     {
         AutoEquip = 0,
         AutoSell = 1,
-        ReturnToChapters = 2,
-        GrantTestLoot = 3,
-        TierOverlay = 4,
-        OpenToFriends = 5,
-        Controls = 6,
+        OpenToFriends = 2,
+        DamageNumbers = 3,
+        Volume = 4,
+        Controls = 5,
+        GrantTestLoot = 6,
+        TierOverlay = 7,
     }
 
     /// <summary>
-    /// The settings menu's rows, in order, per build flavour. The debug rows come last and exist
-    /// only in a development build or the editor — D50's rule for the tier overlay, now the DEBUG
-    /// grant's too: a release never offers a row that hands out loot. Last, so the
-    /// rows both flavours share sit at the same index in both.
+    /// The settings' rows, in order. The title has only what belongs to the machine: the rest changes a save, and needs its
+    /// players. The debug rows come last and exist only in a development build or the editor (D50): a release never offers a
+    /// row that hands out loot.
     /// </summary>
     public static class SettingsRows
     {
+        public static readonly IReadOnlyList<SettingsRow> Title = new[] { SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls };
+
         private static readonly SettingsRow[] Release =
         {
-            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
-            SettingsRow.Controls,
+            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
+            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls,
         };
 
         private static readonly SettingsRow[] Development =
         {
-            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.ReturnToChapters, SettingsRow.OpenToFriends,
-            SettingsRow.Controls, SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
+            SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
+            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls, SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
         };
 
         public static IReadOnlyList<SettingsRow> For(bool development) => development ? Development : Release;
 
-        /// <summary>This build's rows.</summary>
+        /// <summary>This build's rows in a run.</summary>
         public static IReadOnlyList<SettingsRow> Current =>
 #if DEBUG || UNITY_EDITOR
             Development;

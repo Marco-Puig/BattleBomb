@@ -608,6 +608,11 @@ namespace BattleBomb.Gameplay.Simulation
         internal void UnregisterInteractable(WorldInteractable interactable) =>
             _interactables.Remove(interactable);
 
+        /// <summary>Somebody in the world said something: the host tells the guest which line.</summary>
+        internal event Action<WorldInteractable> Spoke;
+
+        internal void RaiseSpoke(WorldInteractable speaker) => Spoke?.Invoke(speaker);
+
         /// <summary>The rooms full of water, in every stage that is loaded.</summary>
         internal List<CheckpointRoomMarker> Waters { get; } = new List<CheckpointRoomMarker>();
 

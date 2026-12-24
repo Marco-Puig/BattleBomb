@@ -41,7 +41,7 @@ namespace BattleBomb.Tests.PlayMode
 
             NetSession net = HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            _guest.Bring = GuestSave(GameSession.Find().Roster[0].Element);
+            _guest.Bring = GuestSave(GameSession.Find().Roster[_guest.Pick].Element);
             yield return UntilFrames(() => net.IsConnected && _guest.IsWelcomed, "the handshake never finished");
             yield return UntilFrames(() => net.GuestBrought != null, "the guest's pick never reached the host");
             yield return LaunchTheHost(players: 2);

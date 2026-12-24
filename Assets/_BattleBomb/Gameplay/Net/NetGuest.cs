@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -265,6 +266,10 @@ namespace BattleBomb.Gameplay.Net
                 else if (e.Kind == ReplicatedEventKind.BeatCue)
                 {
                     _runner?.Beats.Play(e.Cue);
+                }
+                else if (e.Kind == ReplicatedEventKind.Spoke)
+                {
+                    _driver.Interactables.Where(one => one.Talks).OrderBy(one => (one.Position - e.Cue.Place).sqrMagnitude).FirstOrDefault()?.Say(e.Cue.Value);
                 }
 
                 due++;

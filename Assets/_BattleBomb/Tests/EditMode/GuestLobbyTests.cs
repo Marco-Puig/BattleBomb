@@ -20,6 +20,23 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void The_hosts_hero_is_stepped_over_and_given_up_if_they_got_there_first()
+        {
+            var lobby = new GuestLobby(4, 0, false);
+            lobby.HearHost(1);
+            lobby.MovePick(1);
+            Assert.That(lobby.Pick, Is.EqualTo(2));
+            lobby.MovePick(-1);
+            Assert.That(lobby.Pick, Is.Zero);
+
+            lobby.Confirm();
+            lobby.HearHost(3);
+            Assert.That((lobby.Pick, lobby.Ready), Is.EqualTo((0, true)), "A host's other pick took the guest's ready back.");
+            lobby.HearHost(0);
+            Assert.That((lobby.Pick, lobby.Ready), Is.EqualTo((1, false)), "Both landed on one, and the guest did not move on.");
+        }
+
+        [Test]
         public void Back_unreadies_and_then_leaves()
         {
             var lobby = new GuestLobby(3, 1, true);

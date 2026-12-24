@@ -10,8 +10,17 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void The_title_offers_continue_only_when_there_is_something_to_continue()
         {
-            Assert.That(new FrontendState(rosterCount: 4, canContinue: false).TitleOptions, Is.EqualTo(1));
-            Assert.That(new FrontendState(4, canContinue: true).TitleOptions, Is.EqualTo(2));
+            Assert.That(new FrontendState(rosterCount: 4, canContinue: false, canQuit: false).TitleOptions,
+                Is.EqualTo(new[] { TitleOption.Start, TitleOption.Settings }), "A phone closes a game itself, so it is not offered Quit.");
+            var state = new FrontendState(4, canContinue: true);
+            Assert.That(state.TitleOptions, Is.EqualTo(new[] { TitleOption.Continue, TitleOption.Start, TitleOption.Settings, TitleOption.Quit }));
+
+            foreach (TitleOption row in new[] { TitleOption.Settings, TitleOption.Quit })
+            {
+                state.MoveTitle((int)row - state.TitleCursor);
+                state.Confirm(0);
+                Assert.That((state.Chosen, state.Screen), Is.EqualTo((row, FrontendScreen.Title)), $"{row} left the title for character select.");
+            }
         }
 
         [Test]
@@ -115,20 +124,6 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Chapters), "A locked pick does not launch.");
             state.Launch(canLaunch: true);
             Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Launching));
-        }
-
-        [Test]
-        public void Continue_is_remembered_so_the_picker_can_land_on_the_resume_point()
-        {
-            var state = new FrontendState(4, canContinue: true);
-            state.MoveTitle(1);
-            state.Confirm(0);
-
-            Assert.That(state.ChoseContinue, Is.False, "Row 1 is Start when Continue is offered first.");
-
-            state = new FrontendState(4, canContinue: true);
-            state.Confirm(0);
-            Assert.That(state.ChoseContinue, Is.True);
         }
     }
 }

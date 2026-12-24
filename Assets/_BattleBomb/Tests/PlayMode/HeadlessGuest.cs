@@ -42,8 +42,8 @@ namespace BattleBomb.Tests.PlayMode
 
         internal CommandButtons Held { get; set; }
 
-        /// <summary>The hero this guest picks, by roster index, sent ready the moment it is welcomed.</summary>
-        internal int Pick { get; set; }
+        /// <summary>The hero this guest picks, by roster index and never the host's, sent ready the moment it is welcomed.</summary>
+        internal int Pick { get; set; } = 1;
 
         /// <summary>What it brings — its own save cut down to that hero. Null brings an empty one.</summary>
         internal SaveGame Bring { get; set; }

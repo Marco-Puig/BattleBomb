@@ -50,7 +50,7 @@ namespace BattleBomb.UI.Frontend
         [SerializeField] private Texture2D _slime;
         [SerializeField] private Texture2D _slimeFace;
 
-        private readonly Vector2[] _lastMove = new Vector2[FrontendState.Slots];
+        private readonly MenuStick[] _sticks = new MenuStick[FrontendState.Slots];
         private readonly List<ChapterDefinition> _live = new List<ChapterDefinition>();
 
         private GameSession _session;
@@ -102,7 +102,7 @@ namespace BattleBomb.UI.Frontend
             LoadSave();
             _selection = new StageSelection(
                 ChapterDefinition.ToRuntime(_live), TierDefinition.ToRuntime(_tiers), _session.Progress);
-            _state = new FrontendState(_roster.Length, canContinue: _session.LoadedSave != null);
+            _state = new FrontendState(_roster.Length, _session.LoadedSave != null, canQuit: !Application.isMobilePlatform);
             _launched = false;
 
             // Dropped by the host (D61): the title, with the reason, rather than the chapter select a clean return lands on.
@@ -145,7 +145,7 @@ namespace BattleBomb.UI.Frontend
                         _state.Confirm(i);
                     }
 
-                    RestorePick(i, IndexInRoster(_session.Characters[i]));
+                    PickHero(i, IndexInRoster(_session.Characters[i]));
                 }
             }
 
@@ -171,14 +171,32 @@ namespace BattleBomb.UI.Frontend
             return 0;
         }
 
-        /// <summary>Walks a slot's cursor onto the character it already is. The state machine
-        /// only exposes a relative move — the right shape for a player holding a stick, and one
-        /// wrap of the roster here.</summary>
-        private void RestorePick(int slot, int target)
+        private void StepPick(int slot, int by)
         {
-            for (int guard = 0; guard < _roster.Length && _state.PickOf(slot) != target; guard++)
+            if (_lobby != null)
             {
-                _state.MovePick(slot, 1);
+                _lobby.MovePick(by);
+            }
+            else
+            {
+                _state.MovePick(slot, by);
+            }
+        }
+
+        /// <summary>The hero this slot can't have, since the other player does, or -1.</summary>
+        private int TakenFrom(int slot) =>
+            _lobby != null ? _session.Net.HostLobby?.HostPick ?? -1
+            : _state.IsJoined(1 - slot) ? _state.PickOf(1 - slot) : -1;
+
+        private int PickOf(int slot) => _lobby != null ? _lobby.Pick : _state.PickOf(slot);
+
+        /// <summary>Walks a slot's cursor onto a hero, unless the other player has them: both states only know a
+        /// step, the right shape for a stick and one wrap of the roster here.</summary>
+        private void PickHero(int slot, int target)
+        {
+            for (int guard = 0; guard < _roster.Length && PickOf(slot) != target && TakenFrom(slot) != target; guard++)
+            {
+                StepPick(slot, 1);
             }
         }
 
@@ -221,6 +239,12 @@ namespace BattleBomb.UI.Frontend
 
             _lobby = null;
             SyncRemote(net);
+
+            if (_settings.IsOpen)
+            {
+                _settings.Step(_input.CommandFor(0), FamilyOf(0));
+                return;
+            }
 
             for (int slot = 0; slot < FrontendState.Slots; slot++)
             {
@@ -268,14 +292,11 @@ namespace BattleBomb.UI.Frontend
         private void SyncRemote(NetSession net)
         {
             bool guest = net != null && net.Role == NetRole.Host && net.IsConnected;
-            _state.SetRemote(1, guest, guest ? Mathf.Max(0, net.GuestPick) : 0, guest && net.GuestReady);
-            if (net == null || net.Role != NetRole.Host)
-            {
-                return;
-            }
 
-            net.SetFull(!guest && _state.IsJoined(1));
-            net.PublishLobby(new LobbyState(_state.Screen, _state.PickOf(0), _state.IsReady(0), false));
+            // The host's pick first: what the guest may have depends on it.
+            net?.PublishLobby(new LobbyState(_state.Screen, _state.PickOf(0), _state.IsReady(0), false));
+            _state.SetRemote(1, guest, guest ? net.GuestPick : 0, guest && net.GuestReady);
+            net?.SetFull(!guest && _state.IsJoined(1));
         }
 
         /// <summary>
@@ -290,17 +311,17 @@ namespace BattleBomb.UI.Frontend
                 int start = net.LobbyPick >= 0 ? net.LobbyPick : IndexInRoster(_session.Characters[0]);
                 _lobby = new GuestLobby(_roster.Length, start, net.LobbyReady);
                 _sentAny = false;
+                _settings.Close();
             }
 
             PlayerCommand command = _input.CommandFor(0);
             MenuPress press = MenuPress.From(command);
-            Vector2 move = command.Move;
-            bool freshX = Mathf.Abs(move.x) > 0.5f && Mathf.Abs(_lastMove[0].x) <= 0.5f;
-            _lastMove[0] = move;
-            if (freshX)
+            if (net.HostLobby.HasValue)
             {
-                _lobby.MovePick(move.x > 0f ? 1 : -1);
+                _lobby.HearHost(net.HostLobby.Value.HostPick);
             }
+
+            _lobby.MovePick(_sticks[0].Step(command.Move).x);
 
             if (press.Confirm)
             {
@@ -339,39 +360,34 @@ namespace BattleBomb.UI.Frontend
 
         private void Steer(int slot, in PlayerCommand command)
         {
-            Vector2 move = command.Move;
-            bool freshX = Mathf.Abs(move.x) > 0.5f && Mathf.Abs(_lastMove[slot].x) <= 0.5f;
-            bool freshY = Mathf.Abs(move.y) > 0.5f && Mathf.Abs(_lastMove[slot].y) <= 0.5f;
-            _lastMove[slot] = move;
-            int dx = freshX ? (move.x > 0f ? 1 : -1) : 0;
-            int dy = freshY ? (move.y > 0f ? 1 : -1) : 0;
+            Vector2Int step = _sticks[slot].Step(command.Move);
 
             switch (_state.Screen)
             {
                 case FrontendScreen.Title:
-                    if (slot == 0 && dy != 0)
+                    if (slot == 0)
                     {
-                        _state.MoveTitle(-dy);
+                        _state.MoveTitle(step.y);
                     }
 
                     break;
 
                 case FrontendScreen.Characters:
-                    if (dx != 0)
+                    if (step.x != 0)
                     {
-                        _state.MovePick(slot, dx);
+                        _state.MovePick(slot, step.x);
                     }
 
                     break;
 
                 case FrontendScreen.Chapters:
-                    if (slot == 0 && dy != 0)
+                    if (slot == 0 && step.y != 0)
                     {
-                        _selection.MoveChapter(-dy);
+                        _selection.MoveChapter(step.y);
                     }
-                    else if (slot == 0 && dx != 0)
+                    else if (slot == 0 && step.x != 0)
                     {
-                        _selection.MoveTier(dx);
+                        _selection.MoveTier(step.x);
                     }
 
                     break;
@@ -390,7 +406,27 @@ namespace BattleBomb.UI.Frontend
                 return;
             }
 
-            _state.Confirm(slot);
+            if (slot == 0 && _state.Screen == FrontendScreen.Title && _state.Chosen == TitleOption.Settings)
+            {
+                _settings.Open();
+            }
+            else if (slot == 0 && _state.Screen == FrontendScreen.Title && _state.Chosen == TitleOption.Quit)
+            {
+                Quit();
+            }
+            else
+            {
+                _state.Confirm(slot);
+            }
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         private void LaunchNow()

@@ -1,3 +1,6 @@
+using System;
+using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
 
@@ -27,8 +30,8 @@ namespace BattleBomb.Gameplay.World
         [Tooltip("Planar reach, in world units — a little more generous than a loot grab.")]
         [SerializeField] private float _radius = 1.4f;
 
-        [Tooltip("What is said to a knight in reach: two short lines at most. Empty for a thing that does not talk.")]
-        [SerializeField, TextArea] private string _says = string.Empty;
+        [Tooltip("What is said to knights who walk up, one line of the file at a time. Empty for a thing that does not talk.")]
+        [SerializeField] private TextAsset _lines;
 
         [Tooltip("Driver this registers with. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
@@ -37,7 +40,15 @@ namespace BattleBomb.Gameplay.World
 
         public float Radius => Mathf.Max(0.1f, _radius);
 
-        public string Says => _says;
+        /// <summary>What is being said to the knights in reach, or null.</summary>
+        public string Says { get; private set; }
+
+        /// <summary>The place of <see cref="Says"/> in the file, which is what crosses the wire.</summary>
+        internal int Line { get; private set; }
+
+        internal bool Talks => _lines != null;
+
+        private bool _isHeard;
 
         public Vector3 Position => transform.position;
 
@@ -48,6 +59,10 @@ namespace BattleBomb.Gameplay.World
             if (_driver != null)
             {
                 _driver.RegisterInteractable(this);
+                if (Talks)
+                {
+                    _driver.Stepped += OnStepped;
+                }
             }
         }
 
@@ -56,7 +71,40 @@ namespace BattleBomb.Gameplay.World
             if (_driver != null)
             {
                 _driver.UnregisterInteractable(this);
+                _driver.Stepped -= OnStepped;
             }
         }
+
+        /// <summary>A line lasts from the first knight to walk up until the last one leaves. A guest's lines are the host's.</summary>
+        private void OnStepped(int frame)
+        {
+            bool wasHeard = _isHeard;
+            _isHeard = false;
+            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            {
+                Vector3 to = knight.Position - Position;
+                to.y = 0f;
+                _isHeard |= to.sqrMagnitude <= Radius * Radius;
+            }
+
+            if (wasHeard && !_isHeard)
+            {
+                Says = null;
+            }
+            else if (_isHeard && !wasHeard && !_driver.IsReplica)
+            {
+                Say(GameSession.NextLine(Lines().Length));
+            }
+        }
+
+        internal void Say(int line)
+        {
+            string[] lines = Lines();
+            Line = line;
+            Says = lines[line % lines.Length];
+            _driver.RaiseSpoke(this);
+        }
+
+        private string[] Lines() => _lines.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
     }
 }

@@ -194,7 +194,7 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
-        public void Screens_racks_and_cues_round_trip_with_their_steps()
+        public void Screens_racks_cues_and_speech_round_trip_with_their_steps()
         {
             var knife = new ItemInstance(
                 new ItemIdentity(7, "Knife", ItemSlot.Weapon, default, default), QualityRank.Shiny,
@@ -206,6 +206,7 @@ namespace BattleBomb.Tests.EditMode.Net
                 ReplicatedEvent.OfScreen(0, 0, false).At(41),
                 ReplicatedEvent.OfRack(1, new ItemInstance[0]).At(42),
                 ReplicatedEvent.OfCue(new BeatCue { Kind = BeatCueKind.Grow, Who = 2, Place = new Vector3(9f, 1f, -2f), Value = 80 }).At(43),
+                ReplicatedEvent.OfSpeech(new Vector3(4f, 0f, 1f), 99).At(44),
             };
 
             var writer = new NetWriter();
@@ -215,7 +216,7 @@ namespace BattleBomb.Tests.EditMode.Net
             var received = new List<ReplicatedEvent>();
             EventCodec.Read(reader, null, received);
 
-            Assert.That(received.Count, Is.EqualTo(5));
+            Assert.That(received.Count, Is.EqualTo(6));
             Assert.That(received[0].Kind, Is.EqualTo(ReplicatedEventKind.RackChanged));
             Assert.That(received[0].Rack.PlayerId, Is.EqualTo(1));
             Assert.That(received[0].Rack.Pieces.Length, Is.EqualTo(2));
@@ -227,6 +228,7 @@ namespace BattleBomb.Tests.EditMode.Net
             Assert.That(received[2].HostFrame, Is.EqualTo(41));
             Assert.That(received[3].Rack.Pieces, Is.Empty);
             Assert.That((received[4].Kind, received[4].HostFrame, received[4].Cue), Is.EqualTo((sent[4].Kind, 43, sent[4].Cue)));
+            Assert.That((received[5].Kind, received[5].HostFrame, received[5].Cue), Is.EqualTo((ReplicatedEventKind.Spoke, 44, sent[5].Cue)));
         }
     }
 }

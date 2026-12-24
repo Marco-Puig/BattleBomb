@@ -52,12 +52,11 @@ is worth doing before the demo. The rest closes out with Michael and Marco.
 
 Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Left:
 
-- **Sound,** all of it: a mixer (music, effects, UI), sounds triggered by simulation events, music per place.
+- **Sound,** all of it: a mixer (music, effects, UI), sounds triggered by simulation events, a volume each in the settings (one for all is there), music per place.
   `docs/art/AUDIO.md` has the list. The music waits for the finished story. Unity's own Audio Random Container does the ×N
   variations without code.
 - **The HUD** from an approved HTML mockup, replacing the placeholder: health, mana, revive, loot card, the prestige
-  badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import. Chapter select,
-  results and settings are still plain text.
+  badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import.
 - **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
   1280 × 800, about 13 in our sizes; theirs start at 10.
 - **The manifest test** (D55): shipping art missing from `MANIFEST.csv` fails.
@@ -95,7 +94,7 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 - **Small things to fix here:**
   - Steam Input can show a PlayStation pad twice.
   - One stuck button blocks everyone's A on the results screen.
-  - Only the settings menu's owner can close it.
+  - Only the pause menu's owner can close it.
   - A game started by mouse gives Player 1 no device, so the first press at character select becomes theirs.
   - Two identical pads asleep together can wake swapped.
   - The loot card names only the first player's button when both stand on one drop.

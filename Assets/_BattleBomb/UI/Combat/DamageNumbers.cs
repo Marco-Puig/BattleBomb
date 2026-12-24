@@ -1,13 +1,15 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Saves;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.UI.Chest;
 using UnityEngine;
 
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
     /// Floating damage numbers (D20): every landed hit pops its resolved damage at the hit
-    /// position, rising and fading. Font size is a serialized parameter from day one so the future
-    /// settings menu can bind it — alongside a full disable — without touching this code. Partner
+    /// position, rising and fading, as big as the settings say or not at all. Partner
     /// shoves resolve no damage and therefore show nothing (D21). Purely observational.
     /// </summary>
     [DisallowMultipleComponent]
@@ -16,8 +18,8 @@ namespace BattleBomb.UI.Combat
         [Tooltip("Camera used to project hit positions. Leave empty to use the main camera.")]
         [SerializeField] private Camera _camera;
 
-        [Tooltip("Number text size (D20): the settings menu binds this later.")]
-        [SerializeField] private int _fontSize = 30;
+        [Tooltip("Number text size on a screen 1080 tall, for each size in the settings after Off.")]
+        [SerializeField] private int[] _sizes = { 34, 50, 70 };
 
         [SerializeField] private float _lifetimeSeconds = 0.8f;
         [SerializeField] private float _riseUnitsPerSecond = 1.4f;
@@ -33,10 +35,15 @@ namespace BattleBomb.UI.Combat
 
         private readonly List<Entry> _entries = new List<Entry>();
         private GUIStyle _style;
+        private GameSession _session;
+        private static readonly LocalSettings Usual = new LocalSettings();
+
+        private int Size => (_session != null ? _session.Settings : Usual).DamageNumbers;
 
         protected override void OnEnable()
         {
             base.OnEnable();
+            _session = GameSession.Find();
             if (_camera == null)
             {
                 _camera = Camera.main;
@@ -51,7 +58,7 @@ namespace BattleBomb.UI.Combat
 
         protected override void OnHit(HitEvent hit)
         {
-            if (hit.Damage <= 0f)
+            if (hit.Damage <= 0f || Size == 0)
             {
                 return;
             }
@@ -68,7 +75,8 @@ namespace BattleBomb.UI.Combat
 
         private void OnGUI()
         {
-            if (_camera == null || _entries.Count == 0)
+            int size = Size;
+            if (_camera == null || _entries.Count == 0 || size == 0 || _driver.MenuPauseHeld)
             {
                 return;
             }
@@ -95,17 +103,20 @@ namespace BattleBomb.UI.Combat
                 // A tick is small and quiet: the same information, styled so it never competes
                 // with the strike that started it.
                 float scale = crit ? 1.4f : (overTime ? 0.7f : 1f);
-                HudText.Size(ref _style, Mathf.RoundToInt(_fontSize * scale));
+                float unit = HudText.Unit;
+                HudText.Size(ref _style, Mathf.RoundToInt(_sizes[size - 1] * scale * unit));
+                _style.font = UiBuild.Display;
+                _style.fontStyle = FontStyle.Normal;
 
-                float alpha = 1f - age / _lifetimeSeconds;
-                Rect rect = new Rect(screen.x - 60f, Screen.height - screen.y - 20f, 120f, 40f);
+                float alpha = Mathf.Clamp01(2f - 2f * age / _lifetimeSeconds);
+                Rect rect = new Rect(screen.x - 150f * unit, Screen.height - screen.y - 70f * unit, 300f * unit, 140f * unit);
 
                 Color color = crit
-                    ? new Color(1f, 0.45f, 0.15f, alpha)
+                    ? new Color(1f, 1f, 1f, alpha)
                     : overTime
                         ? new Color(1f, 0.62f, 0.30f, alpha * 0.85f)
                         : new Color(1f, 0.93f, 0.35f, alpha);
-                HudText.Draw(rect, _entries[i].Amount.ToString(), _style, color, drop: 2f, shade: alpha);
+                HudText.DrawEdged(rect, _entries[i].Amount.ToString(), _style, color, 3f * unit);
             }
         }
     }

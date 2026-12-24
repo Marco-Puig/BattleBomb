@@ -36,7 +36,7 @@ namespace BattleBomb.UI.Combat
 
         private void OnGUI()
         {
-            if (_driver == null || _camera == null)
+            if (_driver == null || _camera == null || _driver.MenuPauseHeld)
             {
                 return;
             }

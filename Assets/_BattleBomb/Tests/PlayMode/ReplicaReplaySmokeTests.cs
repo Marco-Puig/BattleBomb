@@ -38,7 +38,7 @@ namespace BattleBomb.Tests.PlayMode
         /// decides which it is.</summary>
         private static readonly string[] VettedGuestSubscribers =
         {
-            "StageRunner", "ChestScreenHost", "SettingsMenu", "ResultsScreen", "CastTell",
+            "StageRunner", "ChestScreenHost", "PauseMenu", "ResultsScreen", "CastTell", "WorldInteractable",
         };
 
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();

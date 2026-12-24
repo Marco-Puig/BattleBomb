@@ -37,14 +37,14 @@ A grunt alien is about a knight's size, so it feels like an equal. The final bos
 ## The prelude: the opening and the tutorial
 
 1. **A text crawl** sets up the land, the villages and the Knight Squad. It feels like "In a land far, far away...", over a painted
-   castle on a hill, with towers and pointed roofs. The words in the game are a draft for Michael to change.
+   castle on a hill, with towers and pointed roofs.
 2. **The village.** A carriage pulls in and the knights jump out. Small grey slimes attack. Prompts teach moving, attacking and
    picking up loot. The village is saved.
 3. **The castle.** The king is pleased, surrounded by his Knight Squad, and everyone celebrates.
 4. **The crash.** An earthquake, a huge noise, something fallen from the sky. An alien breaks through the front wall.
 5. **The king** says the kingdom is his to defend, tears off his robes, takes a golden sword and drives the alien
    outside. Behind them, the butler loses the crown.
-6. **The minions** the alien left must be beaten before anyone can follow.
+6. **The minions** the alien left, smaller aliens of a knight's size, must be beaten before anyone can follow.
 7. **Outside,** the king and the alien are gone. A crashed ship is left, and the road back to the village: Chapter 1.
 
 Whoever has beaten a chapter may play any part of it again, the prelude included.

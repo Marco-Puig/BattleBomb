@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: 3
   _displayName: Earth
   _color: {r: 0.55, g: 0.42, b: 0.25, a: 1}
-  _drawingColor: {r: 0.6509804, g: 0.6431373, b: 0.21960784, a: 1}
+  _drawingColor: {r: 0.33333334, g: 0.3764706, b: 0.101960786, a: 1}
   _statusName: 
   _statusDurationSteps: 180
   _statusTickSteps: 30

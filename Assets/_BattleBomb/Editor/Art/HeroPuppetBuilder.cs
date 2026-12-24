@@ -49,7 +49,7 @@ namespace BattleBomb.Editor.Art
                 Transform puppet = Joint(visual, "Puppet", Vector2.zero);
                 Transform lean = Joint(puppet, "Lean", Vector2.zero);
                 Transform hips = Joint(lean, "Root", new Vector2(0f, 176f));
-                Transform neck = Joint(hips, "Neck", new Vector2(0f, 368f));
+                Transform neck = Joint(hips, "Neck", new Vector2(0f, 293f));
                 Transform armFront = Joint(hips, "ArmFront", new Vector2(150f, 290f));
                 Transform wristFront = Joint(armFront, "WristFront", new Vector2(0f, -190f));
                 Transform weapon = Joint(wristFront, "Weapon", Grip);
@@ -151,8 +151,10 @@ namespace BattleBomb.Editor.Art
             return joint;
         }
 
+        private static string Drawing(string part) => $"{Parts}{part}__ai_{(part.StartsWith("head-") ? "v2" : "v1")}.png";
+
         private static Renderer Part(Transform joint, string drawing, Vector2 canvasPx, Vector2 pivot, int layer) =>
-            Card(joint, Parts + drawing + "__ai_v1.png", "hero-" + drawing, canvasPx, pivot, layer);
+            Card(joint, Drawing(drawing), "hero-" + drawing, canvasPx, pivot, layer);
 
         private static Renderer Card(Transform joint, string art, string materialName, Vector2 sizePx, Vector2 pivot, int layer)
         {
@@ -177,7 +179,7 @@ namespace BattleBomb.Editor.Art
             array.arraySize = drawings.Length;
             for (int i = 0; i < drawings.Length; i++)
             {
-                Texture2D texture = RoomKitBuilder.ImportTexture(Parts + drawings[i] + "__ai_v1.png", TextureWrapMode.Clamp);
+                Texture2D texture = RoomKitBuilder.ImportTexture(Drawing(drawings[i]), TextureWrapMode.Clamp);
                 array.GetArrayElementAtIndex(i).objectReferenceValue = Washable($"{Materials}/hero-{drawings[i]}.mat", texture);
             }
         }

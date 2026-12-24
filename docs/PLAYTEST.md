@@ -8,7 +8,7 @@ Remove a line once it is answered.
 Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the top of Unity, while playing.
 
 **Stage 1, the village road**
-- Earth slimes are olive now. Do they stand out on the grass, and from Fire?
+- Earth slimes are deep olive now. Do they stand out on the grass, and from Fire?
 - Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some
   of them, in the middle of a fight?
 - Jumping a small one's bump: too easy, too hard? Is the large one's slam fair to jump?
@@ -16,7 +16,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Two small ones left alone for 8 s merge. Does it read as "stop them"?
 - *Dev > Grow the nearest enemy*: clear? Enough time?
 - The alien: stand still for 2 s, then walk right. Is it clear that its shot makes a slime bigger? Does it panic
-  and run at the right distance?
+  and run at the right distance? Its drawing is twice as tall as the grey one was: still "small"?
 - The big slime: do you want the sword, and feel robbed rather than cheated? Is it plainly the same one each time,
   and bigger (sword, cart, shed, house)? At the end, is it clear that it is the way on?
 
@@ -41,7 +41,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   taller and reach exactly as far as it hits.
 
 **Heroes and loot**
-- Heads at 85%: enough, or 75% with a smaller sword?
+- Heads sit lower on the shoulders now, at 85%: enough, or 75% with a smaller sword?
 - Does Heavy's wind-up still feel heavy?
 - Downed: do the stars look dizzy? Is the propped pose better than lying flat?
 - The tavern: does anything flicker, show a gap, or hide a player?

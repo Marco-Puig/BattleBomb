@@ -111,6 +111,11 @@ MonoBehaviour:
         Who: 1
         Spot: 
         Value: 75
+      - Kind: 3
+        AtStep: 20
+        Who: 0
+        Spot: 
+        Value: 3
       - Kind: 5
         AtStep: 20
         Who: 0

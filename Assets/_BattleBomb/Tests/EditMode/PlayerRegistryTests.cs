@@ -8,7 +8,7 @@ namespace BattleBomb.Tests.EditMode
 {
     public sealed class PlayerRegistryTests
     {
-        /// <summary>A command source with no device behind it — proof the simulation cannot tell (§4).</summary>
+        /// <summary>A command source with no device behind it — proof the simulation cannot tell.</summary>
         private sealed class StubSource : IPlayerCommandSource
         {
             private readonly Vector2 _move;

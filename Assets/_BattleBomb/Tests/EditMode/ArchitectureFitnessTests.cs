@@ -8,7 +8,7 @@ using UnityEngine.Assemblies;
 namespace BattleBomb.Tests.EditMode
 {
     /// <summary>
-    /// Makes the architecture rules machine-checkable rather than aspirational (§8). A failure here is
+    /// Makes the architecture rules machine-checkable rather than aspirational (docs/ARCHITECTURE.md §4). A failure here is
     /// a design violation, not a flaky test — fix the code, never the assertion.
     /// </summary>
     public sealed class ArchitectureFitnessTests

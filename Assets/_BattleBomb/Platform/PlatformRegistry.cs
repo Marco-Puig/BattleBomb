@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BattleBomb.Platform
 {
     /// <summary>
-    /// Where the game gets its platform (HANDOFF-M8 planning decision 3). A platform assembly that is present — Steam's,
+    /// Where the game gets its platform (docs/NETCODE.md §2). A platform assembly that is present — Steam's,
     /// when Steamworks.NET is installed — registers a factory before the first scene loads; nothing references it. The first
     /// caller brings it up, and if it cannot come up (Steam is not running) everyone gets <see cref="NullPlatformServices"/>
     /// and the game runs offline (rule 6). One live instance, because a storefront's API is one per process: it holds the

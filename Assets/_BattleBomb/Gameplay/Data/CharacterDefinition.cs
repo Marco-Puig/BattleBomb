@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Gameplay.Data
 {
     /// <summary>
-    /// Authoring format for a character (§5, pillar 3): a data asset in, a plain struct out. Core
+    /// Authoring format for a character (pillar 3): a data asset in, a plain struct out. Core
     /// only ever sees the <see cref="MovementTuning"/> this produces.
     /// </summary>
     [CreateAssetMenu(menuName = "BattleBomb/Character Definition", fileName = "CharacterDefinition")]

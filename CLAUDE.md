@@ -1,209 +1,76 @@
 # BattleBomb
 
-Unity 6.7 LTS (`6000.7.1f1`) + URP, 3D project. A side-on co-op action-RPG brawler with elemental
-combat and a loot chase. Built for PC/console, kept viable for mobile.
+A side-on co-op action-RPG brawler: **Castle Crashers' couch combat with Dungeon Defenders' loot and
+builds**, plus an endless loot chase. Two players, on one couch or online. Four knights, one per element.
+Unity 6.7 LTS (`6000.7.1f1`), URP. It ships to Steam Early Access on PC and stays viable on mobile.
 
-This file is the working brief. The three documents in `docs/` are the authority behind it:
+**The aim now is to finish the core game:** Chapter 1 from its opening to its boss, with four heroes, the
+loot loop, sound and a real HUD, fun solo, on the couch and online. `docs/ROADMAP.md` has what is left.
 
-| Document | Holds |
+Michael is the founder and is not technical. Say why before a big change, in plain words, and push back on
+weak ideas with reasons. Marco is the collaborator, and they test together.
+
+## How much freedom you have
+
+Decide and do. You may design, build, refactor, merge, delete, test, restart the editor, use subagents, and
+commit and push to `main`. Pick sensible defaults, say what you picked, and keep going. If a decision in
+`docs/DECISIONS.md` no longer serves the game, propose the change and why; Michael settles it.
+
+Ask Michael only for these:
+- **The story and the product:** what happens, who is in it, what a feature is for, how something should look
+  or feel once there are options to choose from. Invent no lore (D56); placeholders are fine if they are named as such.
+- **Money, accounts, licences, downloads, terms.**
+- **Anything that cannot be undone** outside git. Never delete or overwrite a picture Michael saved, or their real save file.
+- **Unity's dialogs.** Michael clicks those.
+
+The repo is public. Keep private notes about people, networks and accounts out of it.
+
+## Where things are
+
+| | |
 |---|---|
-| `docs/DECISIONS.md` | Locked decisions (D1…D16) and their reasoning. **Wins any disagreement.** |
-| `docs/GAME_DESIGN.md` | Pillars, combat, elements, roster, milestones M0–M9. |
-| `docs/ARCHITECTURE.md` | Assemblies, layering rules, Core's constraints, testing, conventions. |
-| `docs/ROADMAP.md` | The plan from M7 to Steam Early Access: milestones, parallel tracks, decisions due. |
+| `docs/DECISIONS.md` | What is decided and why (D numbers). It wins any disagreement |
+| `docs/GAME_DESIGN.md` | How the game works |
+| `docs/ARCHITECTURE.md` | Layers, the rules that protect them, tests, traps |
+| `docs/SYSTEMS.md` | How the pieces work: enemies, stages, spells, art in the game, builds |
+| `docs/ROADMAP.md` | What is left until Early Access |
+| `docs/NETCODE.md` | Online play |
+| `docs/PLAYTEST.md` | What Michael should judge by playing |
+| `docs/world/` | The story, and Chapter 1 |
+| `docs/art/`, `ArtSource/` | The look, and every picture's source and brief |
+| `docs/team/` | The live board, and the OpenCode lanes that build and draw |
 
-Read the relevant document before proposing anything structural. Do not re-litigate a locked decision
-without saying which one and why.
+Code is in `Assets/_BattleBomb/`: `Core` (pure rules) ← `Platform` ← `Gameplay` (owns all state) ← `Presentation`
+and `UI` (watch it). `Data` holds assets, `Editor` the tools, `Tests` both suites.
 
----
+## Rules that protect the game
 
-## Branches
+Each one is cheap to keep now and very expensive to restore later.
 
-- **`main`**: current work, the Unity 6 rebuild. `Redo`, where the rebuild began, is merged into it
-  and retired. Its local branch was deleted on 2026-12-10, and `origin/Redo` still exists on GitHub.
-- **The 2019 project** is commit `12039a6`, in `main`'s history. **Reference only.** Never copy a file
-  forward without rewriting it to the architecture rules; the patterns it demonstrates are largely the
-  ones those rules exist to prevent.
+1. **Core is pure:** no scenes, no `MonoBehaviour`, no `Time`, no Unity `Random`. That is what makes loot and
+   combat testable.
+2. **Gameplay owns state; Presentation and UI only watch.** If a hitbox exists because an animation played,
+   online play breaks.
+3. **Input arrives as `PlayerCommand`,** and players come from `PlayerRegistry`. A remote player is then just
+   another source of commands. Never find a player by tag, never assume there is one player.
+4. **Content is data.** A new hero, enemy, weapon or spell is assets and numbers, not a class.
+5. **Anything that happens in a fight is told to the guest.** Think of the second player and the second PC
+   while building, not after.
+6. **Steam sits behind `IPlatformServices`.** The game builds and runs without it.
 
----
+## Keep it small
 
-## Layout
+Duplicated code is what Michael worries about most. Before writing something, look for what already does nearly
+that and extend it. When you replace something, delete the old version, its tests and its settings in the same
+change. Git keeps history, so nothing stays "in case". The same goes for docs: one file per topic, only what is
+true now, and a plan is deleted when it is done.
 
-```
-Assets/_BattleBomb/
-├── Core/            BattleBomb.Core             ← depends on nothing of ours
-├── Gameplay/        BattleBomb.Gameplay         → Core, Platform
-├── Presentation/    BattleBomb.Presentation     → Core, Gameplay  (read-only)
-├── UI/              BattleBomb.UI               → Core, Gameplay  (read-only)
-├── Platform/        BattleBomb.Platform         → Core
-├── Data/            authored assets, no code
-├── Editor/          BattleBomb.Editor           → everything
-└── Tests/EditMode/  BattleBomb.Tests.EditMode
-```
+The pre-commit hook runs `scripts/line_budget.py` and `scripts/find_duplicates.py --staged`. When a folder has to
+grow, `--raise <folder>` with a line of why in the commit message; when it shrinks, `--tighten`.
 
-Dependency direction is one-way and enforced by `ArchitectureFitnessTests`. If Core needs to
-reference Gameplay, the design is inverted.
+## Before calling it done
 
----
-
-## The rules that matter most
-
-1. **Core is pure.** No `MonoBehaviour`, `ScriptableObject`, `GameObject`, `SceneManager`,
-   `Resources`, `Time.*`, coroutines, or Unity `Random`. Every Core type must be constructible from a
-   plain unit test with no scene loaded. `UnityEngine` value types (`Vector2`, `Mathf`) are fine.
-2. **Gameplay owns state; Presentation and UI observe it.** Nothing gameplay-relevant may live only
-   in an Animator, a particle system, or a UI field. A hitbox that exists because an animation state
-   entered is a bug.
-3. **Input is commands, never polling.** Devices become `PlayerCommand` structs, and only
-   `InputSystemCommandSource`, with the `SeatInput` it owns, touches a device. No
-   `Input.GetKey`/`GetAxis`/`GetButton` anywhere.
-4. **Players come from `PlayerRegistry`.** `FindGameObjectWithTag("Player")` is forbidden — it cannot
-   express two local players, let alone a remote one.
-5. **Data is authored as assets, consumed as plain structs.** ScriptableObject is an authoring
-   format; Core sees the `.ToRuntime()` struct. A new character is data, never a new C# class.
-6. **Steamworks sits behind `IPlatformServices`.** A build with it entirely absent must compile and
-   run — `NullPlatformServices` is the default.
-7. **`[SerializeField] private`, never public fields.** No singletons holding mutable game state.
-
----
-
-## Lean codebase: a standing rule, equal in weight to making features work
-
-Michael, 2026-12-11. The concern is duplication more than line counts: a new function written when
-a nearly identical one already exists.
-
-**Before writing**
-1. **Reuse before writing.** Before adding a function, type, component, shader, state or helper,
-   search for one that does nearly that job and report it (file:line). If one exists, extend it.
-   If two near-duplicates exist, merge them in this change.
-2. **Part 0 for any change over ~50 lines:** what exists that it touches, what it reuses, what it
-   deletes, and the expected net lines per folder. Then build.
-
-**While writing**
-3. **A fix or refactor replaces the old version.** Delete the old code and everything that selects
-   it (flags, fallbacks, shims, compatibility paths). Never keep both.
-4. **Nothing kept "in case".** Git keeps history: no archives, no backup copies, no commented-out
-   code, no unused parameters or options.
-5. **Delete code nothing uses,** with its tests, without asking. (A locked decision's feature whose
-   UI has not arrived yet is unbuilt, not unused: say so instead of deleting it.)
-6. **One system per job.** Enemies, players, weapons, effects, pickups, stages and screens share
-   their common behaviour through one data-driven implementation, never copies with small edits.
-   A new enemy, weapon or effect is mostly data.
-7. **A fix extends the nearest existing test,** not a new test file. Tests are deleted with the
-   code they cover. A change adds no more test lines than code lines, unless it guards a bug that
-   came back.
-8. **Comments say what the code does,** in a few lines. No history, no plans, no dated notes, no
-   "used to".
-
-**At every landing**
-9. `python scripts/line_budget.py` counts lines per folder in what is being committed, against
-   `scripts/line_budget.json`. A budget rises (`--raise <folder>`) only with a one-line reason in
-   the commit message; when a folder shrinks, `--tighten` lowers it.
-10. `python scripts/find_duplicates.py --staged` fails if a staged function body is identical or
-    nearly identical to one elsewhere. Both run in the orchestrator's pre-commit hook; fix what
-    they flag. With no flag, it lists every pair in the repo. `scripts/find_unused.py` lists code,
-    assets and docs nothing refers to, to be judged before deleting.
-11. Every DONE reports net lines added and removed per folder, and what was reused, merged and
-    deleted.
-
-**Docs**
-12. One file per topic, open work only. No dated logs; a plan is deleted when its work is done.
-    `docs/DECISIONS.md` is not a log: it is the authority, decisions with their reasoning, and it
-    stays. Neither are `docs/art/PROVENANCE.md` and the manifest: they are the AI-art record D55
-    requires.
-
-**Delegating**
-13. Every brief to a subagent or another session includes rules 1–8, names the files it may touch
-    and gives a changed-line limit. Past the limit it stops and reports.
-14. Reviewing delegated work, reject near-duplicates of existing code even when the feature works.
-
-Ask Michael only about product decisions. Deleting, merging and refactoring to meet these rules
-need no permission, as long as the game behaves the same and both test modes pass.
-
-Full detail and the reasoning for each: `docs/ARCHITECTURE.md` §§1–9.
-
----
-
-## Working with the Unity editor
-
-The Unity MCP server is connected, so a session can drive the editor directly rather than asking for
-manual steps. Useful calls:
-
-- `script_recompile` / `script_recompile_status` — after editing scripts.
-- `test_run` with `mode: editor` — the primary verification gate.
-- `test_run` with `mode: playmode` and `async-tests: true` — the wiring tripwire (D45). It
-  **must** be async: entering play mode domain-reloads and drops a synchronous request.
-- `console_get` — read editor and player logs (`level: error` to filter).
-- `capture_game_view` / `capture_scene_view` — see the result of a change, overlay UI included.
-- **`test_run` output overflows.** A full EditMode run is ~200,000 characters and gets spilled to
-  a file rather than returned. Find failures with `grep -B3 -A8 '"status": "Failed"' "<path>"`.
-  Pass a `filter` while iterating.
-- **`gameobject_set_transform` silently no-ops on `scale`** — it returns success and changes nothing on disk.
-  More generally: **after any scene or asset write, verify by reading back**, never by trusting the
-  return value. Two MCP calls in M7 silently did nothing.
-
-**The scenes, since M7 (D48):** `Frontend` is first in the build and is where play starts.
-`Gameplay` is *the machine* — sim rig, players, camera, UI — and never reboots; stage geometry
-scenes under `Scenes/Stages/` load additively into it and unload behind the player. Opening
-`Gameplay` alone still works: with no session, the stage runner launches the fixture chapter.
-
-**Verify with `test_run` before claiming anything works.** EditMode is green or the change is not
-done. **PlayMode is the second gate since D45** — it boots the real scene and walks the loop, and
-it exists because M4 and M5 each shipped a bug a green EditMode suite could not see.
-
-**This is a co-op game — test it with two players.** M7's most severe bugs were both two-player
-interaction defects (one player's transition teleporting the other), and the PlayMode suite could
-not see them because every test ran with one player. It has a partner in it now; keep it that way.
-
-**Live verification protocol (Michael's rule):** for slow-paced checks — positions, registrations,
-settled states — drive the editor yourself with synthetic input and `script_eval` sampling. For anything
-with fast motion (jumps, dashes, combat actions, hit feel), do **not** slow-motion-sample your way
-to it: Michael watches the screen in real time, so hand him a short checklist of what to verify and
-let him confirm what he saw. Spawning subagents is fine when a task genuinely benefits from one.
-
----
-
-## Progress
-
-| # | Milestone | State |
-|---|---|---|
-| **M0** | Foundation — Unity 6 + URP, assemblies, Input System, tests green | **complete** |
-| **M1** | Movement and camera — two players on the depth plane, shared camera | **complete** |
-| **M2** | Combat core — the D19 kit against training dummies | **complete** |
-| **M3** | Enemies — plus the aerial pair, deferred into it | **complete** |
-| **M4** | Gear and stats | **complete** |
-| **M5** | Abilities and elements | **complete** |
-| **M5B** | Element rework — D46 signature casts, D47 billboards | **complete** |
-| **M6** | Loot loop — D42–D45, the chest, the economy, elites | **complete** |
-| **M7** | Chapters — the machine (D48–D52): stages streamed through checkpoint airlocks, the save, tiers, the front door | **machine complete**; authored chapters wait on story |
-| — | Groundwork — input switching, button icons, the menu map (D57), two known bugs | **complete** |
-| M8 | Online co-op (D54) — designed D58–D62 | **in progress** — Plan 1 (86–96) passed; Plan 2, menus, saves, joining (97–105) |
-| M9 | Look & sound — the art pipeline (D55), animation, effects, audio, the HUD | |
-| M10 | **Vertical slice** — the real target | |
-| M11 | Endless | |
-| M12 | Chapter 2 | |
-| M13 | Early Access readiness | |
-
-The target is **Steam Early Access** (D54). Each milestone's scope, what it needs from Michael,
-and the parallel world, art, and business tracks: `docs/ROADMAP.md`. Build order summary:
-`docs/GAME_DESIGN.md` §10.
-
-**The story is Castle Crashers-thin (D56)** and is settled in one World session with Michael and
-his collaborator; Claude asks and records, and invents no lore. M8, M9, and Endless need none of
-it. Do not draft placeholder lore to fill the gap; it will only be thrown away.
-
----
-
-## Before considering a change done
-
-- [ ] Did you search for an existing implementation first, and reuse or merge it?
-- [ ] Are `scripts/line_budget.py` and `scripts/find_duplicates.py --staged` clean?
-- [ ] Could this logic live in Core? Does it?
-- [ ] Does Core still avoid everything in rule 1?
-- [ ] Does any new code read input directly, or find players by tag?
-- [ ] Does presentation own state the simulation should own?
-- [ ] Is anything hardcoded to one player, or to story mode?
-- [ ] Is new Core logic covered by an EditMode test?
-- [ ] Does new Gameplay *wiring* have a PlayMode check, or a reason it does not need one?
-- [ ] Would this still work with a second player, and with Steamworks absent?
-- [ ] Is `test_run` green — both modes?
+- EditMode and PlayMode are green (`docs/ARCHITECTURE.md` §4), and it works with two players.
+- You looked at the result: a capture for anything visible, the value read back for anything written to a scene or asset.
+- Fast motion and feel are Michael's to judge. Add what to look at to `docs/PLAYTEST.md`.
+- Report what you did, what you checked and what you could not check.

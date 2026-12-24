@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Presentation.Characters
 {
     /// <summary>Draws one who performs a stage's beats: turned its way, at its size, in its pose, and with a line to where each shot
-    /// lands. Reads and never writes (§3).</summary>
+    /// lands. Reads and never writes (rule 2).</summary>
     [DisallowMultipleComponent]
     public sealed class PerformerVisual : MonoBehaviour
     {

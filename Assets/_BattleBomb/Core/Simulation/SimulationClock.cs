@@ -3,10 +3,10 @@ namespace BattleBomb.Core.Simulation
     /// <summary>
     /// Turns real elapsed time into a whole number of fixed simulation steps. The simulation advances
     /// only on these steps, so it is deterministic and frame-rate independent; presentation smooths
-    /// between them using <see cref="Alpha"/> (§4, D10).
+    /// between them using <see cref="Alpha"/> (D10).
     /// </summary>
     /// <remarks>
-    /// Pure and Unity-free — it is handed a delta, it never reads <c>Time</c> (§2).
+    /// Pure and Unity-free — it is handed a delta, it never reads <c>Time</c> (rule 1).
     /// </remarks>
     public sealed class SimulationClock
     {

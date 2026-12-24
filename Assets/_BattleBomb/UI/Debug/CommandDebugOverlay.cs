@@ -7,7 +7,7 @@ namespace BattleBomb.UI.Debug
 {
     /// <summary>
     /// Draws each sampled command as one line of text — the on-screen proof that a device press
-    /// became a <see cref="PlayerCommand"/>. Reads the driver and mutates nothing (§3).
+    /// became a <see cref="PlayerCommand"/>. Reads the driver and mutates nothing (rule 2).
     /// </summary>
     public sealed class CommandDebugOverlay : MonoBehaviour
     {

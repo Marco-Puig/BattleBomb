@@ -12,7 +12,7 @@ namespace BattleBomb.Presentation.Enemies
     /// ground, heating from ember to hot orange, so the dodge answer — depth or jump — is
     /// readable at real speed even when the body is buried in a crowd. Only the brute earns a
     /// marker: it is the melee hit that must never surprise. The body's own swell and colour are
-    /// <see cref="EnemyCard"/>'s; this owns nothing but the marker's pixels (§3).
+    /// <see cref="EnemyCard"/>'s; this owns nothing but the marker's pixels.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class TelegraphTell : MonoBehaviour

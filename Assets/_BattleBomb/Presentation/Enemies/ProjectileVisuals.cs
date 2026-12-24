@@ -14,7 +14,7 @@ namespace BattleBomb.Presentation.Enemies
     /// caster's slow artillery visibly outweighs the archer's poke. A player's bolt whose element has a
     /// drawn signature (<see cref="SignatureFx"/>) is left to it, ball and blob both: its row runs on the
     /// ground in the bolt's lane, so it carries the depth itself. Reads the driver's list and owns only
-    /// its own pool (§3).
+    /// its own pool.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ProjectileVisuals : MonoBehaviour

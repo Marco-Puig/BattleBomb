@@ -11,7 +11,7 @@ drafted. They never ship, and they invent nothing. The only character is the Tem
    change only …".
 3. Save each keeper into the inbox `ArtSource/_raw/` as `sf1.png`, `sf2.png` and so on, and
    note anything you changed in the prompt below it.
-4. Judge each one against the checklist in `docs/art/ART_BIBLE.md` §10.
+4. Judge each one against `docs/art/ART_BIBLE.md` §1 and §2.
 5. If a "transparent" background comes back white or as a painted checkerboard, ask once more
    ("the background must be truly transparent, with an alpha channel"). If it still fails, keep
    the image anyway; I can strip a flat background.

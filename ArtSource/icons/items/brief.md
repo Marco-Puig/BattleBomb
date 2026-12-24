@@ -35,7 +35,7 @@ icon matches the weapon in hand.
 - **Same camera for all:** three-quarter view. Weapons sit on a diagonal, lower-left to upper-right.
 - **The subject fills about 80% of its square**, centred.
 - **It must read at 64 px.** Clear silhouette, few details.
-- The art bible §10 checklist applies.
+- The pet icon stays as it is until Michael sets a new direction for pets: far less detail, a few chunky shapes.
 
 **Pipeline:** save each batch into the inbox `ArtSource/_raw/` (`batch-a.png` and so on).
 The Art lane cuts each icon onto a 512×512 transparent square, saves it as
@@ -113,29 +113,3 @@ a four-leaf clover for "Lucky Charm", a cracked volcanic stone for "Ember Stone"
 freely.*
 
 ---
-
-## Terrier redo (round 2): parked
-
-**Parked (Michael, 2026-09-24):** no attempt with this prompt beat the v1 dog, so the terrier
-stays at `__ai_v1` for now. He wants to change the pet art direction itself; pets get a new
-brief once he has set it. The prompt below is kept as the record of what was tried.
-
-**Why:** Michael, 2026-09-24: the Batch C dog is too detailed; he pictured "less detailed pets"
-like the classic co-op brawlers': a few chunky shapes, flat colour, no fur texture. The lucky
-charm and ember stone from Batch C stay.
-**Attach, in this order:** (1) your approved SF6, (2) your Batch C result.
-
-```
-A single game item icon of a small terrier dog, a companion pet, drawn very simply: a compact
-body built from a few chunky rounded shapes, a big blocky head with a square muzzle, two small
-dot eyes, simple folded-over ears, tiny stubby legs and a short upright tail. Wiry grey-and-white
-coat shown only as flat colour areas, with a bright red collar, so it stands apart from brown
-leather items. Standing alert in three-quarter view, facing right. NO fur texture, no fine
-detail, no tongue, no big cute eyes.
-Style: match the outline weight, flat colours and single hard-edged shadow tone of the attached
-images exactly: bold smooth near-black (#1A1917) outline, one small highlight, light from
-directly above, no gradients, no texture. It must read clearly at 64 pixels.
-
-Output: a single image, square 1024x1024, transparent background, the dog centred with a clear
-margin, no text, no watermark, no border.
-```

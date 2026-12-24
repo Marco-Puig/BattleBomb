@@ -5,7 +5,7 @@ shopkeeper, each a skin on the same body. His skin uses **the heroes' body**: th
 canvases, pivots and layers as the knight (`docs/art/HERO_TEMPLATE.md` §2–6), so his parts drop
 onto the same skeleton. He is touchable, so he carries the bold outline (D16).
 
-**His look**, from tavern frame C (spec §3):
+**His look**, from tavern frame C:
 - a bushy beard and curly hair;
 - a cream shirt with the sleeves rolled up;
 - a brown apron;
@@ -19,7 +19,7 @@ only, all one piece.
 
 ## What his skin needs (Art lane, 2026-12-03)
 
-His animations come from the spec (§4): **idle** (polishing a mug), **greet** (a player comes into
+His animations: **idle** (polishing a mug), **greet** (a player comes into
 the shop's reach) and **"sold!"** (a sale goes through).
 
 - **Heads: `neutral`, `blink`, `greet`, `cheer`** in place of a hero's `attack`, `hurt` and `ko`.
@@ -39,7 +39,7 @@ the shop's reach) and **"sold!"** (a sale goes through).
 - **The towel and the apron skirt are the template's two optional parts.** The towel is
   `back-piece`, hanging down his back from one shoulder. The apron skirt is `waist-piece`, over
   his hips.
-  - Being loose, they trail a beat behind his moves (the bible's follow-through, §8).
+  - Being loose, they trail a beat behind his moves (the bible's follow-through, §3).
 - **The idle:** his front hand holds the mug, and his back hand rubs it with the cloth. In the
   template the back arm sits behind the torso (layers 1–2), so while he polishes, the back arm
   and hand draw in front of the torso. That is the Builder's call when he is animated.
@@ -49,18 +49,6 @@ the shop's reach) and **"sold!"** (a sale goes through).
 - the 2 optional parts;
 - `hand-back-cloth` (the cloth only ever goes in the back hand, so there is no front one);
 - the mug.
-
-### For the Builder: he needs a step behind the bar
-
-On the heroes' body his hands hang at hip level, about 0.34 u off the floor (0.17 H). Even with an
-arm raised straight up, a hand stays below about 1.0 u.
-
-The bar counter is about **1.1 u tall** (`castle-tavern-bar-counter__ai_v1.png` is 723 × 251 px,
-laid out 3.2 u wide). Standing on the floor behind it, he would show only the top of his head: no
-mug, no wave, no fist pump.
-
-He needs to stand on a **hidden step behind the bar, about 0.5 u high**. Frame C shows the same
-thing: the barkeep's shoulders and hands are above the counter.
 
 ## The cut (Art lane)
 

@@ -2,7 +2,7 @@ namespace BattleBomb.Core.Enemies
 {
     /// <summary>
     /// The four standardized pressures (D22). Regions skin these with data — element, attacks,
-    /// look — never with new behaviour code. Placeholder names stay abstract (§9): no creatures.
+    /// look — never with new behaviour code. Placeholder names stay abstract: no creatures.
     /// </summary>
     public enum EnemyArchetype
     {

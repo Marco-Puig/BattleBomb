@@ -61,7 +61,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                 Assert.That(source.PlayerId.Value, Is.EqualTo(i),
                     $"The binder's slot {i} must be seat {i}. The id used to come from " +
                     "PlayerInput.playerIndex, which Unity allocates across every PlayerInput alive — " +
-                    "a solo player could come out labelled P2 (HANDOFF-M7).");
+                    "a solo player could come out labelled P2.");
             }
         }
 

@@ -6,7 +6,7 @@ namespace BattleBomb.Presentation.Characters
 {
     /// <summary>
     /// The dummy's counterpart to <c>InterpolatedVisual</c>: follows the simulated body between
-    /// fixed steps. Reads and never writes, like everything in this assembly (§3).
+    /// fixed steps. Reads and never writes, like everything in this assembly (rule 2).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DummyVisual : MonoBehaviour

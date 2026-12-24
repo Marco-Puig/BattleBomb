@@ -1,0 +1,87 @@
+# How the pieces work
+
+What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md`; for online, `NETCODE.md`.
+
+## Enemies
+
+- **An attack's height** is `AttackTuning.ReachUp`: 2.5, or 0.8 for small and large slimes, which a jump clears from
+  step 5 to 28 of 33. The first *player* attack to author it must add it to the wire. Change an attack or enemy
+  through its `With` methods.
+- **Size** is `_bodyRadius`: the room it takes along the road, and how far out it is hit. However wide, it is no
+  deeper than a player, so lanes stay open.
+- **Element** is rolled by the host when the wave says `RollsElement`, and travels in every snapshot.
+- **The drawing** is three poses (`_rest`, `_windup`, `_hurt`), each a back, a front and a face, with `_cardHeight` on the
+  same asset. The front is drawn only over an elite's item. A wind-up with no body of its own swells the rest pose. The
+  drawings are greys; `EnemyCard` colours them and each layer's `HitFlash` tints them.
+- **Large bodies turn 60% solid** while they hide a standing knight (`EnemyCard._overKnight`). The face stays solid,
+  as the warning. A card writes depth, so a swing's white arc behind it stays hidden.
+- **Growing and splitting:** `_growsInto` and `_splitsInto` name the neighbours, which must be in the stage's roster.
+  `StageRunner.Grow` starts one growing, over `EnemyBrain.GrowSteps`. Two of the smallest that have been left alone
+  for `LeftAloneSteps` walk together (`MergeTheNearest`), and `StepSizes` swaps them for one.
+- **Several attacks** are a list on the definition, taken in turn (`EnemyBrain.NextAttack`). Which one is next is state,
+  so a guest knows it.
+- **Swallowing:** an enemy with a `_swallow` takes in the first standing player its first attack hits, so its
+  `_maxTargets` must cover every player. The player owns being inside (`PlayerCondition.Inside`) and steps their own
+  struggle; the enemy carries them and lets them out (`EnemyActor.CarryInside`). Full, it stands still; emptied, it staggers.
+- The camera keeps the tallest body in the arena in view (`CameraFraming.RoomForHeight`).
+
+## Stages
+
+- **A story beat** is data: `ArenaAuthoring.Beats` lists cues and what starts them (steps into the arena, or a
+  player near a spot). A cue's `Who` is a place in the stage's `_performers`. `BeatRun` says what is due, `StageBeats`
+  finds the spot and tells the guest, `StagePerformer` acts on both PCs. A spot is an `NpcMarker` with nobody on it,
+  called by its object's name. Sizes are percentages, and an Appear without one is invisible. A due beat cuts off the
+  one before. A wipe starts them again.
+- **What the big slime takes** is a performer that appears on its spot and leaves once the slime covers it. A test
+  walks over every such thing in Chapter 1, so a new one is data.
+- **Water:** a `CheckpointRoomMarker` with a `_water` height is full of it. `MovementTuning.Swimming` makes each knight's
+  tuning there: held Jump rises, letting go sinks.
+- **The launch:** the arena after the room has `FlightSteps`, the stage has the spots `Opening` and `Landing`, and the
+  first performer is the opening. `StageRunner.StepStrain` draws the living together, and `CharacterActor.Throw` lands
+  each in a lane of their own, all at once.
+- **The falling gate:** the arena has `FallSteps`, its scene the spot `Gate`, and the second performer is the gate.
+  `EnemyActor.FallOnto` throws the last enemy onto it.
+- **The crowd** is `NpcLife` with `_watchesFight`: one card, a random colour on each PC, reacting to the driver's hits.
+- **Joining stages:** Stage 2's inside reaches back over Stage 1 at z 8.6 and loads when the last gate opens, so the
+  village's sky stands at z 8.4 and the slime, at x 68.6, hides the join. For Stage 3 the pit's road, verge, hills and
+  sky must stop at its exit, x 70; today they run to 95.2.
+- **Stage scenes hold nothing that reacts** (`StageSceneAcceptanceTests`). People in a room are markers; `LoadedStage`
+  puts out who stands there, with the chest and the shopkeeper.
+- **A guaranteed drop** needs little: `GenerationContext` already takes a `ForcedDefinitionId` and a `MinQuality`.
+
+## Spells
+
+- **A spell is one prefab,** built by `CastFxBuilder`. `Looks` holds the weapon rank that brings each look; a layer's
+  `Third`, `Fourth` and `Fifth` are its drawings from look 3 on; `Grows` scales it look by look; `Each` sets a cue's
+  pieces look by look.
+- **A floor mark** is one row of `CastFxBuilder.Mark`: a grey drawing coloured by four `cooling` textures and drawn
+  with the floor, so shadows fall on it.
+- Gear's spell damage adds whirls to Air, never leaves or bolts.
+- `VerticalBillboard` draws a particle at about 0.7 of its size. To stand one upright at true size, use a plain
+  billboard aligned to `World`. A height curve is in world units once width and height have their own curves.
+
+## Art in the game
+
+- PNGs are copied from `ArtSource/` to the same path under `Assets/_BattleBomb/Art/`, never with a `.meta`. The
+  **BattleBomb > Art** menu rebuilds each prefab; the tavern is built from `ArtSource/environments/castle-tavern/layout.json`.
+- URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
+- **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion. Nothing there is saved.
+
+## Builds and developer tools
+
+- What only developers get is inside `#if DEBUG || UNITY_EDITOR`. Never set Managed Code Variant to Debug: that puts
+  it in a release.
+- A test build saves where the real game does: give it another `productName`, then check `git status` for changed
+  `ProjectSettings/` and `Assets/Settings/`. `PlayerBuildInterface.CompilePlayerScripts` checks a build's scripts
+  without building.
+- The two new screen effects of Unity 6000.7 are off in `DefaultVolumeProfile.asset`, on purpose.
+
+## Testing by hand
+
+- `script_eval` with a `TestRunnerApi.Execute` whose filter's `groupNames` is `A|B` runs several classes at once.
+- Writing under `Assets/` while PlayMode runs ends the run. Deleting an asset and recompiling back to back collide.
+- `ScreenCapture.CaptureScreenshot` shoots at the end of the frame.
+- An enemy a test spawns may roll elite; `Hold(enemy, 0)` makes it ordinary.
+- To prove a change leaves fights alone, record a scripted fight before and after and compare the two files.
+- What a guest sees is proven with `HeadlessGuest` and `PlaybackTransport`. A signature cast is checked through
+  `OnlineHostSmokeTests.CastBothWays`.

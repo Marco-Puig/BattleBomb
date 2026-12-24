@@ -9,7 +9,7 @@ namespace BattleBomb.Presentation.Cameras
 {
     /// <summary>
     /// Moves the camera toward the frame Core computes. All framing maths lives in
-    /// <see cref="CameraFraming"/> — this component only damps and applies it (§3). The camera only
+    /// <see cref="CameraFraming"/> — this component only damps and applies it (rule 2). The camera only
     /// pans and zooms: it always looks straight down the framing axis, so the stage never turns
     /// while the damped position catches up with the players (D15).
     /// </summary>

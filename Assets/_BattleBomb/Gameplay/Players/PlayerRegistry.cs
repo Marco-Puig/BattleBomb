@@ -5,10 +5,10 @@ namespace BattleBomb.Gameplay.Players
 {
     /// <summary>
     /// The one place players are resolved from. Replaces tag lookups, which cannot express two local
-    /// players and could never express a remote one (§4).
+    /// players and could never express a remote one (rule 3).
     /// </summary>
     /// <remarks>
-    /// Deliberately not a singleton (§9): a run owns an instance and hands it to whatever needs it.
+    /// Deliberately not a singleton: a run owns an instance and hands it to whatever needs it.
     /// </remarks>
     public sealed class PlayerRegistry
     {

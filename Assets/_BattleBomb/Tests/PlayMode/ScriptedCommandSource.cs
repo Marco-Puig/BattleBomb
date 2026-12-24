@@ -6,7 +6,7 @@ namespace BattleBomb.Tests.PlayMode
 {
     /// <summary>
     /// A command source the smoke suite drives by hand. It is the same interface a device, a
-    /// replay, or a remote peer would use (§4), which is exactly the point: the test presses
+    /// replay, or a remote peer would use, which is exactly the point: the test presses
     /// buttons through the real pipe rather than reaching past it, so a wiring break between the
     /// command and the simulation is a break the test can see.
     /// </summary>

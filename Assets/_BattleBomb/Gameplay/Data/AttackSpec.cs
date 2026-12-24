@@ -5,7 +5,7 @@ using UnityEngine;
 namespace BattleBomb.Gameplay.Data
 {
     /// <summary>
-    /// One attack's authored frame data (§5 pattern): serialized fields in, a plain
+    /// One attack's authored frame data: serialized fields in, a plain
     /// <see cref="AttackTuning"/> out. Defaults mirror the default kit's first Light.
     /// </summary>
     [Serializable]

@@ -3,7 +3,7 @@ using BattleBomb.Platform.Net;
 namespace BattleBomb.Platform
 {
     /// <summary>
-    /// How platform friends find a game and join it (D59, HANDOFF-M8 planning decision 3) — platform-neutral, so nothing
+    /// How platform friends find a game and join it (D59) — platform-neutral, so nothing
     /// above the seam assumes Steam (D58). A game is joinable while its transport listens with a free seat, and the platform
     /// shows friends that by itself. A friend's "join" — an accepted invite, a click on "Join game" — waits here until the
     /// front door takes it.

@@ -1,0 +1,88 @@
+# What Michael should judge by playing
+
+Tests prove the logic. These need eyes and hands. One sentence per answer is plenty, and "fine" is an answer.
+Remove a line once it is answered.
+
+## 1. Chapter 1, on your own PC
+
+Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the top of Unity, while playing.
+
+**Stage 1, the village road**
+- Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some
+  of them, in the middle of a fight?
+- Jumping a small one's bump: too easy, too hard? Is the large one's slam fair to jump?
+- A large one fades for 0.75 s, then comes apart. Right, or should it burst at once?
+- Two small ones left alone for 8 s merge. Does it read as "stop them"?
+- *Dev > Grow the nearest enemy*: clear? Enough time?
+- The alien: stand still for 2 s, then walk right. Is it clear that its shot makes a slime bigger? Does it panic
+  and run at the right distance?
+- The big slime: do you want the sword, and feel robbed rather than cheated? Is it plainly the same one each time,
+  and bigger (sword, cart, shed, house)? At the end, is it clear that it is the way on?
+
+**Inside it, and the launch**
+- Rising (hold Jump) and sinking: too fast, too slow? Does the floating gear you cannot take bother you?
+- The launch: funny? Are the squeeze and the flight (1.5 s each) the right length? With a partner down, going to
+  the end leaves them behind: too harsh?
+
+**The pit and the champion** (*Dev > Fight the champion* skips there)
+- Six waves: a real first test, or a wall? Is the last slime breaking the gate clear and funny? Is the crowd too busy?
+- Can you tell his grab from his sweep in time? Is the sweep fair to jump, and worth keeping?
+- Swallowed: is ten presses the right amount? Alone, is it boring?
+- Do his 2 s of standing still read as the moment to hit him? Do you lose your knight behind him?
+
+**Magic** (*Dev > Look* and *Dev > Element*)
+- Every spell at looks 1 to 5: is each clearly better than the last? With both players casting look 5, can you
+  still follow your own hero?
+- Ice: is the first look too bare? Wind: are five leaves too many, and do the two bolts feel right?
+- In the settings choose "[ DEBUG ] grant" once, wear the Legendary pieces, and cast again: the spell should be
+  taller and reach exactly as far as it hits.
+
+**Heroes and loot**
+- Heads at 85%: enough, or 75% with a smaller sword?
+- Does Heavy's wind-up still feel heavy?
+- Downed: do the stars look dizzy? Is the propped pose better than lying flat?
+- The tavern: does anything flicker, show a gap, or hide a player?
+
+## 2. Online with Marco, from two PCs
+
+Both need the same commit and Steam open. Steam will say you are playing "Spacewar", Valve's test app.
+1. Michael starts a solo game. Marco, at the title, finds Michael in Steam's friends list and chooses **Join
+   Game**. Or Marco types the number from Michael's Net panel into the **Join** box.
+2. Marco picks a hero, readies, and appears at the next checkpoint room.
+
+**Without Steam:** same network or VPN. The host sets **Other PCs: on**, then **Host local**, and sends the line the
+Net panel shows. The guest pastes it over `127.0.0.1:7777` and presses **Join**. If the host cannot be joined, Windows
+may be blocking Unity there; whether to allow it is the host's choice.
+
+- Your own hero, moving and attacking: fine, noticeable, or too late?
+- Fight, revive, grab a drop, open a chest, buy, wipe, and finish the chapter. Does each work on both screens?
+- The guest leaves and joins again. The guest closes the window outright. The host quits.
+- Afterwards each starts a solo game. Did both keep what they earned?
+
+## 3. Online in two windows, on one PC
+
+For checks that need no second person. **Window > Multiplayer > Multiplayer Play Mode**, tick **Player 2**, open
+**Frontend**, press Play. In the Net panels: **Host local** in the main window, **Join local** in the other. Keyboard
+only, with WASD and not the arrows. A window that joins plays from its own test save. Untick Player 2 at the end.
+
+- **The guest's chest and shop** open in its own window only, full screen, while the host plays on. Sell, lock,
+  equip, combine and buy: each happens once, after a short pause.
+- **Nothing pauses** when either opens the settings or a chest.
+- **Dropping in:** set **Friends: local socket** and start a solo game. The guest waits, then appears in the next
+  checkpoint room, never in a fight. Repeat with the host walking on: it appears at the room after.
+- **Go quiet 4 s** shows a warning and recovers. **Go quiet 12 s** ends with "Player 2 left".
+- **Lag: Bad** in both: menus are slower, and nothing happens twice or is lost.
+- **Two old bugs to confirm.** At the title, press Lag a few times in the guest's window: it must stay on the title.
+  Join, then press Enter once: it readies in the lobby and does not start a game of its own. Hold an arrow key in one window:
+  only that window's hero may move.
+- **Wording:** the banner says "waiting for the host to reach a checkpoint room" even while the host is in one, and
+  "The host left." shows for any lost connection. Good enough?
+
+**When prediction is in**, the guest's Net panel has **Prediction: on / off**. Compare moving, attacking and jumping at
+None, Normal and Bad lag. The hero may slide to the host's answer; it must never snap.
+
+## 4. On the couch
+
+- Two pads: each moves only its own hero, and B at character select leaves.
+- One of you browses the chest while the other sells. Does an item sliding under your cursor bother you?
+- Everything works as it did before online play; opening a chest alone still pauses.

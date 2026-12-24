@@ -2,7 +2,7 @@ namespace BattleBomb.Core.Combat
 {
     /// <summary>
     /// One attack's frame data and consequences, in simulation steps and world units. Authored per
-    /// character (§5); <see cref="Damage"/> is flat, and the weapon scales it.
+    /// character; <see cref="Damage"/> is flat, and the weapon scales it.
     /// </summary>
     public readonly struct AttackTuning
     {

@@ -9,7 +9,7 @@ namespace BattleBomb.Gameplay.Players
     /// <summary>
     /// One couch seat's input, turned into <see cref="PlayerCommand"/>s. With the
     /// <see cref="SeatInput"/> it owns, this is the only code in the project that touches an input
-    /// device — everything downstream reads commands (§4, rule 3).
+    /// device — everything downstream reads commands (rule 3).
     /// </summary>
     /// <remarks>
     /// The seat is authored, and it is the player's id. Never <c>PlayerInput.playerIndex</c>,

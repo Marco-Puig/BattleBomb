@@ -2,7 +2,7 @@ namespace BattleBomb.Core.Players
 {
     /// <summary>
     /// Identifies a player slot within a run. Distinct from any device, GameObject, or account id, so
-    /// nothing in the simulation is written against one of those (§4).
+    /// nothing in the simulation is written against one of those.
     /// </summary>
     public readonly struct PlayerId
     {

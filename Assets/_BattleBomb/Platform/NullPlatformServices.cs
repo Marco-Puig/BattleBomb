@@ -5,7 +5,7 @@ namespace BattleBomb.Platform
 {
     /// <summary>
     /// The implementation used when no storefront is present — editor, tests, and any build without
-    /// Steamworks. Everything succeeds locally and nothing throws, so no caller needs a null check (§7).
+    /// Steamworks. Everything succeeds locally and nothing throws, so no caller needs a null check.
     /// </summary>
     public sealed class NullPlatformServices : IPlatformServices, IAchievements, IPlayerIdentity, ILeaderboards, ILobbyService
     {

@@ -1,7 +1,7 @@
 # Brief: Chapter 1's slimes (`enemy/slime-grunt`, `-ranged`, `-brute`; `prop/big-slime`)
 
-**What:** the slimes the game draws, from the looks in `ArtSource/_style/chapter-1.md`. What each has to do is
-in `docs/world/ENEMY_ART_BRIEF.md`. They only get bigger, with no muscles, and show their element by colour
+**What:** the slimes the game draws, from the looks in `ArtSource/_style/chapter-1.md`. What each does is
+in `docs/world/CHAPTER_1.md`. They only get bigger, with no muscles, and show their element by colour
 alone (Michael, 2026-12-18).
 
 **The pieces,** all of one slime's on one 512 px square canvas, standing on its bottom centre
@@ -165,8 +165,8 @@ margin, nothing cropped, no text, no labels, no watermark, no border.
 
 ## For step 5: the big slime (`prop/big-slime`)
 
-The body is being redesigned as village scenery. The body cuts described below are earlier drafts;
-the six separate expressions stay available for scenes that need them.
+Its body is being redesigned as village scenery ("The big slime as scenery" below); the two earlier bodies' prompts are in
+git at `3535ea3`. The six faces stay useful.
 
 It takes things all through Stage 1, then blocks the road. It is the same creature, with no arms and no brow, in the
 same greys: its purple is still *Proposed*, and grey keeps that open.
@@ -176,75 +176,6 @@ same greys: its purple is still *Proposed*, and grey keeps that open.
 - **Its line must not grow with it.** It is drawn for the biggest size, 6 px for 0.05 u. The cut thickens it for the
   smaller ones.
 - Files: `props/big-slime/AI/big-slime-body__ai_v1.png`, and `-face-rest`, `-eyeing`, `-gulp`, `-full`, `-strain`, `-relief`.
-
-## The big slime's body (landscape 1536×1024)
-
-**Attach:** the small slime's sheet, `ArtSource/enemies/AI/_raw/slime-grunt.png`. New chat; keep it for its faces.
-**Judge:** would a knight rather not walk into that?
-
-```
-One single drawing of one creature, for a 2D side-scrolling game: the slime in the attached image,
-grown as big as a barn. It is the same creature, with the same smooth dome, the same flat base, the
-same round nub of a tail at its back on the left, the same three greys and the same clean finish. But
-now it is enormously fat and heavy: its lower half sags and spreads out into two thick, soft rolls,
-wider than the dome above them, as if it has eaten far too much and means to eat more. It faces
-three-quarters to the right.
-
-Draw only the body: no eyes, no mouth, no face at all, no arms, no brow, no muscles. The upper right
-part of the dome, where a face will go, is left completely plain. It is solid, not see-through, with
-nothing inside it and nothing stuck to it.
-
-It fills the picture: about 1300 pixels wide and 850 pixels tall.
-
-Colours: greys only, because the game adds the colour. The body is one flat light grey (#C4C4C4) with
-exactly one darker grey (#8A8A8A) along the underside of the dome and of each roll, meeting it in
-clean, hard edges, and one pure white highlight near the top.
-
-Style: clean 2D vector cartoon art. A bold, smooth, even outline in warm near-black (#1A1917), about
-6 pixels thick around the whole body, and the edges of the rolls inside it drawn with the same line,
-tapering to a point. Light from directly above. No gradients, no texture, no glow, no motion marks, no
-ground shadow.
-
-Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear
-margin, nothing cropped, no text, no labels, no watermark, no border.
-```
-
-## Fix the big slime's body: one roll, one dome (landscape 1536×1024)
-
-Drawn on 2026-12-18, the body above came out as three neat tiers, which read as a swirl of poop. **This one replaces it.**
-
-**Attach:** `ArtSource/props/big-slime/AI/_raw/big-slime-body.png`. In its chat, or a new one.
-**Judge:** squint at it until it is only a shape. Is it a huge, slumped slime, and nothing else?
-
-```
-Edit the attached picture. Keep the same creature: the same two greys, the white highlight near the top, the
-same clean outline, the round nub of a tail at the lower left, the flat base, and the same size in the
-picture, about 1300 pixels wide and 850 tall. Change only its shape. Now it is three neat tiers stacked on
-each other; it must become one huge dome sitting on one thick roll.
-
-Take the middle tier away completely, and let the dome grow down and outwards to fill its place:
-- the dome is nearly the whole creature: three quarters of its height, and almost as wide as the roll
-  under it. It is lopsided, like a huge beanbag that has slumped: its highest point is right of the
-  middle, its right side bulges forward, round and heavy, and its left side slopes away long and low
-  towards the tail. From the roll on one side, over the top, to the roll on the other, its outline is one
-  single, smooth, unbroken curve;
-- the roll is one low, thick, soft cushion along the bottom, pressed flat by the dome on top of it:
-  thicker at the front, on the right, and thinner towards the tail;
-- one line, and only one, crosses the body: where the dome sags over the roll. It droops unevenly, lowest
-  under the heavy right side, and tapers to a point at both ends.
-There are no tiers, no steps, no rings, no coil and no swirl, and the top is broad and round, never a tip.
-
-Draw only the body: no eyes, no mouth, no face, no arms. The upper right part of the dome, where its face will
-go, stays completely plain. It is solid, with nothing inside it and nothing stuck to it.
-
-Colours: one flat light grey (#C4C4C4), exactly one darker grey (#8A8A8A) along the underside of the dome and
-of the roll, meeting it in a clean, hard edge, and one pure white highlight. Style: clean 2D vector cartoon
-art, a bold, smooth, even outline in warm near-black (#1A1917), about 6 pixels thick. No gradients, no texture,
-no glow, no ground shadow.
-
-Output: a single image, landscape 1536x1024, transparent background, the creature whole with a clear margin,
-nothing cropped, no text, no watermark, no border.
-```
 
 ## The big slime's faces (landscape 1536×1024)
 

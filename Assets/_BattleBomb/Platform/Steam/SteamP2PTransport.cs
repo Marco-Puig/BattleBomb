@@ -9,7 +9,7 @@ using Steamworks;
 namespace BattleBomb.Platform.Steam
 {
     /// <summary>
-    /// Steam's peer-to-peer network (HANDOFF-M8 planning decision 4, Task 110): ISteamNetworkingSockets over Valve's relay, so
+    /// Steam's peer-to-peer network (docs/NETCODE.md §2): ISteamNetworkingSockets over Valve's relay, so
     /// neither player opens a port and neither learns the other's address. Connection-oriented, so a peer leaving is an event
     /// rather than a silence. The address is a Steam ID, as digits. One peer at a time, like the local socket (D11): a second
     /// caller is turned away at once.

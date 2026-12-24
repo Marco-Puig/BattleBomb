@@ -41,7 +41,7 @@ namespace BattleBomb.Gameplay.Characters
     /// <summary>
     /// The simulation's view of one character: it owns the motor state and writes the transform.
     /// <see cref="Step"/> is internal on purpose — Presentation and UI reference this assembly, and
-    /// internal is the compiler-level guarantee they can observe but never drive it (§3).
+    /// internal is the compiler-level guarantee they can observe but never drive it (rule 2).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterActor : MonoBehaviour

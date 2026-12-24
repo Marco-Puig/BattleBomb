@@ -8,7 +8,7 @@ namespace BattleBomb.Presentation.Characters
     /// <summary>
     /// Smooths the fixed-step motion for rendering by interpolating between the actor's previous and
     /// current simulated positions. Reads gameplay state and never writes it — that separation is
-    /// the entire point of this assembly (§3, D10).
+    /// the entire point of this assembly (D10).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class InterpolatedVisual : MonoBehaviour

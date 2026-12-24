@@ -1,7 +1,7 @@
 # Brief: the champion (`boss/champion`), and its goo (`effect/goo`)
 
 **What:** Chapter 1's boss, in parts: the gorilla, the left one of `ArtSource/_style/AI/_raw/ch1-champion.png`
-(Michael's pick). What it has to do is in `docs/world/ENEMY_ART_BRIEF.md` §3. It is never named.
+(Michael's pick). What it does is in `docs/world/CHAPTER_1.md`, stage 3. It is never named.
 
 - **It stands about 6 u tall, three knights,** on its fists. The body is 5 u of that and hangs clear of the ground. From
   the shoulder to the bottom of the fist is 4 u, longer than in the picture: there its arms were too short to walk

@@ -65,7 +65,7 @@ namespace BattleBomb.UI.Chest
 
         private PlayerInventory _bag;
 
-        /// <summary>Read-only: the aggregated sheet the Hero tab shows (§3 — UI observes).</summary>
+        /// <summary>Read-only: the aggregated sheet the Hero tab shows.</summary>
         private Gameplay.Characters.CharacterActor _sheetSource;
         private int _playerId;
         private InteractionKind _kind;

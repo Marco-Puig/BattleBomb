@@ -5,7 +5,7 @@ namespace BattleBomb.Gameplay.Players
     /// <summary>
     /// Anything that can produce one player's <see cref="PlayerCommand"/> for a simulation step: a
     /// local device, a replay, an AI stand-in, or later a remote peer. The simulation only ever sees
-    /// this interface (§4).
+    /// this interface (rule 3).
     /// </summary>
     public interface IPlayerCommandSource
     {

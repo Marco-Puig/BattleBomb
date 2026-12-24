@@ -3,7 +3,7 @@ using UnityEngine;
 namespace BattleBomb.Core.Movement
 {
     /// <summary>
-    /// Movement feel constants. Authored per character (§5) and consumed by
+    /// Movement feel constants. Authored per character and consumed by
     /// <see cref="CharacterMotor"/>; the defaults are paper starting values.
     /// </summary>
     public readonly struct MovementTuning

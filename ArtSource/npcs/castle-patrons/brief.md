@@ -51,30 +51,6 @@ They only ever sit behind the table, raise a mug and cheer, so each patron needs
 - The cut sends back an assembled preview of each patron for approval
   (`castle-patron-<n>/AI/_raw/assembled-preview.png`). It shows them without legs or a mug.
 
-## For the Builder: where they sit
-
-Positions are suggestions, checked by drawing the room through the game's camera angles. Confirm them
-in a screenshot.
-- **Behind the table, at z ≈ 3.42.** That is behind the table (3.35) and in front of the barrels
-  (3.45 and 3.5), so they never fight the barrels for the same depth.
-- **At x ≈ −0.45 and x ≈ 1.45, one on each of the table's outer legs.**
-  - The table's legs stand at x −0.62..−0.22, 0.29..0.71 and 1.23..1.62. Between them you can see
-    through to the wall.
-  - Centring each patron on a leg puts the solid leg where their missing legs would be. Patron 1
-    also has the bench (x −1.07..0.87) in front.
-  - The jug and candle on the table stand between the two of them.
-- **On a hidden seat, hips about 1.15 u up**, like the barkeep's hidden step behind the bar. Any
-  lower, and the jug and mugs on the table hide everything but their heads.
-- **Patron 2 flipped to face left,** so they face each other across the table. Mirroring a puppet
-  costs no drawing.
-- **Animation, the Builder's call:**
-  - an idle sway, with now and then a sip (the front arm brings the mug up);
-  - `cheer` with the mug raised high when the barkeep's "sold!" plays.
-  - These are suggestions; when they cheer is a design call, not lore.
-  - **Keep the back arm down, even in the cheer.** Both torsos have the far sleeve drawn on. With the
-    arm down it reads as that arm's top; with the arm raised it is left behind as a stump, and the
-    head hides the raised hand anyway.
-
 ## Patron 1 sheet (portrait 1024×1536)
 
 **Attach, in this order:** (1) the barkeep's sheet A, `ArtSource/npcs/castle-barkeep/AI/_raw/barkeep-a.png`

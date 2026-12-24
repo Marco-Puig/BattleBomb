@@ -1,31 +1,14 @@
-# Audio v0: the sound list, the libraries, and the music tool
+# Audio
 
-**v0 · 2026-09-24 · Art lane.** D55: sound effects come from licensed libraries, and music is
-drafted with AI, under the same manifest and provenance as the art. M9 builds the audio system
-(buses for music, effects and UI; sounds fired by simulation events) and **generates the exact
-list from the game's own events**. This is the draft list that it checks against.
+Licensed sound effects, AI music, the same manifest as the art (D55). Nothing is in the game yet. Sounds are fired by
+simulation events, so both PCs hear them, through music, effects and UI buses.
 
----
+## 1. Before any licensed file is committed
 
-## 1. ⚠ Decide before any licensed audio is committed: the repo is public
+**The repo is public, and most sound licences forbid sharing the raw files.** Make it private (recommended), keep
+licensed audio in a git-ignored folder, or use only CC0 sounds. Michael decides, and picks the library.
 
-The repository is public on GitHub. **Most sound-library licences forbid redistributing the
-raw files**: Sonniss forbids selling them individually, and BOOM Library forbids any
-re-distribution. A public repo lets anyone download them. Only **CC0** audio (Kenney, CC0 files
-on Freesound) is safe to publish. Fonts under OFL are fine too.
-
-The options, for Michael and the orchestrator (git policy):
-- **(a) Keep licensed audio out of the public repo.** A git-ignored `Assets/_BattleBomb/Art/audio/licensed/`,
-  backed up privately. Builds are made on Michael's machine, and a fresh clone builds silent.
-- **(b) Make the repository private.** Nothing else changes.
-- **(c) Use CC0 audio only.** Safe, but the choice is thinner.
-
-**Recommendation: (a) or (b).** (c) gives up the free professional libraries below for no gain.
-Music drafted with a tool that gives ownership (§4) is unaffected.
-
----
-
-## 2. The sound list (draft)
+## 2. The sound list
 
 Named by what happens, so M9 can match each one to its event. **×N** means variations, so the
 same sound never repeats back to back.
@@ -93,9 +76,7 @@ same sound never repeats back to back.
 | pause-in · pause-out | |
 | title-start | leaving the title screen |
 
----
-
-## 3. Sound-effect libraries: the shortlist
+## 3. Libraries
 
 | Library | Cost | Licence, as of 2026-09 | Credit needed | Safe in the public repo? | Good for |
 |---|---|---|---|---|---|
@@ -105,14 +86,12 @@ same sound never repeats back to back.
 | **Freesound** | free | **Per file**: CC0 fine; CC-BY fine with credit; **CC-BY-NC forbidden** (non-commercial) | per file | CC0 files only | Odd one-offs; quality varies |
 | **BOOM Library** | paid, per library | Royalty-free, **single user**, no redistribution | no | no | Premium magic, whoosh and cartoon libraries, if the free ones fall short |
 
-**Recommendation:** start with **Sonniss GDC** for the combat backbone and **Kenney** for UI,
-and use ZapSplat and Freesound (CC0/CC-BY) to fill gaps. Pay for a BOOM library only if the feel
-pass (M9) finds a hole. Each licence was checked on 2026-09-24 and is re-checked before a sound
-ships. The licence goes in its manifest row's `licence` column.
+Start with Sonniss for combat and Kenney for menus, fill gaps from Freesound and ZapSplat, and pay for BOOM only if a
+real hole shows. Licences were read in September 2026: read them again before a sound ships, and record them in the manifest.
 
----
+## 4. Music
 
-## 4. Music: the AI tool (Michael's choice, D55)
+On hold until the story is finished. Prompts are ready in `ArtSource/audio/music/brief.md`. Michael picks the tool.
 
 | Tool | What you get, as of 2026-09 | Verdict |
 |---|---|---|
@@ -122,18 +101,5 @@ ships. The licence goes in its manifest row's `licence` column.
 | **ElevenLabs Music** | Self-serve plans **exclude commercial games** ("Studio Games"); Enterprise only | No |
 | **Udio** | **Downloads disabled** since the UMG settlement (Oct 2025) | No |
 
-**Tracks needed (draft):** title and menu theme; checkpoint room (calm: the chest, the shop, the
-airlock); one exploration and combat track per region; boss; short stings for stage clear, wipe,
-and level-up. **Regions and bosses wait for the story bible.** Their moods can follow the
-region's climate element (bible §6).
-
-**Format:** export WAV (48 kHz) where the tool allows. Loops need clean loop points. Music lives
-at `ArtSource/audio/music/<track>/AI/<track>__ai_v1.wav` with the prompt in its `brief.md`.
-
----
-
-## 5. Provenance
-
-Same manifest, same rules (PROVENANCE.md). Library sounds are `licensed` rows, with `sfx/<key>`
-slots and the library and licence in `licence`. AI music is `ai-draft` rows with `music/<key>`
-slots and `ai_tool` set to the tool. A composer's re-orchestration is the `Hand/` version.
+Tracks: title and menus; the checkpoint room; one per region; boss; short stings for stage clear, wipe and level-up. WAV at
+48 kHz with clean loop points, at `ArtSource/audio/music/<track>/AI/<track>__ai_v1.wav`.

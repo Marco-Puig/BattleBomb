@@ -4,7 +4,7 @@ namespace BattleBomb.Core.Players
 {
     /// <summary>
     /// One player's intent for one simulation step. The simulation consumes only this — never input
-    /// devices — so a local pad, a replay, and (later) a remote peer are indistinguishable to it (§4).
+    /// devices — so a local pad, a replay, and (later) a remote peer are indistinguishable to it.
     /// </summary>
     public readonly struct PlayerCommand
     {

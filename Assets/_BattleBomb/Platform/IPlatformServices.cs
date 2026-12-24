@@ -3,7 +3,7 @@ namespace BattleBomb.Platform
     /// <summary>
     /// Everything the game asks of a storefront or console back end. Implemented by
     /// <c>SteamPlatformServices</c> and <see cref="NullPlatformServices"/>; a build with Steamworks
-    /// entirely absent must still compile and run (§7).
+    /// entirely absent must still compile and run (rule 6).
     /// </summary>
     public interface IPlatformServices
     {

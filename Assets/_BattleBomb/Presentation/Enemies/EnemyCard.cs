@@ -15,7 +15,7 @@ namespace BattleBomb.Presentation.Enemies
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
     /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22) or over
     /// a player it has swallowed. While it hides a knight the whole of it is see-through, so they can follow their own swing.
-    /// Reads the simulation, never writes it (§3).
+    /// Reads the simulation, never writes it (rule 2).
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-10)]

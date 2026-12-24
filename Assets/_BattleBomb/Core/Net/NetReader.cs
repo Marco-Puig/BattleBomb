@@ -67,8 +67,6 @@ namespace BattleBomb.Core.Net
 
         public float ReadFloat() => BitConverter.Int32BitsToSingle(ReadInt());
 
-        public Vector2 ReadVector2() => new Vector2(ReadFloat(), ReadFloat());
-
         public Vector3 ReadVector3() => new Vector3(ReadFloat(), ReadFloat(), ReadFloat());
 
         public string ReadString(int maxBytes = 4096)

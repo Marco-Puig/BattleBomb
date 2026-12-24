@@ -3,6 +3,7 @@ using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Feel;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
@@ -78,7 +79,8 @@ namespace BattleBomb.UI.Frontend
         /// <summary>The lobby while this machine is a guest, or null — read by the smoke suite.</summary>
         public GuestLobby Lobby => _lobby;
 
-        /// <summary>Why the last online game ended here when it was not this machine's choice, or null — said on the title.</summary>
+        /// <summary>Said on the title, or null: why the last online game ended here when it was not this machine's choice, or what is
+        /// wrong with the save.</summary>
         public string Ending { get; private set; }
 
         private void OnEnable()
@@ -117,6 +119,8 @@ namespace BattleBomb.UI.Frontend
             {
                 RejoinTheCouch();
             }
+
+            Ending = Ending ?? SaveTrouble;
 
             UiBuild.UseFonts(_displayFont, _uiFont, _monoFont);
             Build();
@@ -203,6 +207,24 @@ namespace BattleBomb.UI.Frontend
             for (int guard = 0; guard < _roster.Length && PickOf(slot) != target && TakenFrom(slot) != target; guard++)
             {
                 StepPick(slot, 1);
+            }
+        }
+
+        private string SaveTrouble
+        {
+            get
+            {
+                switch (_session.LoadOutcome)
+                {
+                    case SaveLoadReason.NewerVersion:
+                        return "Your save is from a newer version. Update, or nothing is saved.";
+                    case SaveLoadReason.Unreadable:
+                        return "Another program has your save. Restart, or nothing is saved.";
+                    case SaveLoadReason.Corrupt:
+                        return "Your save is damaged. It is left as it is, and nothing is saved.";
+                    default:
+                        return _session.OpenedPrevious ? "Your save was damaged. The one before it was opened." : null;
+                }
             }
         }
 

@@ -10,6 +10,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 **The menus** (Escape in the game, then Controls, shows the buttons)
 - Title, character select, chapter select, pause, settings, controls, results: like the pages you approved? Everything is bigger now, for
   phones: too big on your screen? The small network box in the corner is ours, and never in a release.
+- If your save cannot be read, the title now says so in red under the name (`docs/art/pilot/job31-save-and-banner.png`). Clear, or alarming?
 - Walk up to the shopkeeper a few times: is his speech bubble in the way, and long enough to read? Which jokes should go? They are in
   `Assets/_BattleBomb/Data/Dialogue/shopkeeper-lines.txt`, one line each.
 - Settings, then Controls: pick a button's box and press the new one. Taking another action's button swaps the two. Moving, Pause and the

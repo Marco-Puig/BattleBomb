@@ -92,7 +92,7 @@ namespace BattleBomb.Gameplay.Session
                 DropOldest();
                 StartCoroutine(Finish(folder));
             }
-            catch (Exception problem) when (problem is IOException || problem is UnauthorizedAccessException)
+            catch (Exception problem) when (GameSession.IsOfTheDisk(problem))
             {
                 Say($"The bug report could not be written: {problem.Message}");
             }
@@ -111,7 +111,7 @@ namespace BattleBomb.Gameplay.Session
                 CopyLog(Path.Combine(folder, "log.txt"));
                 Say($"Bug report saved on this machine:\n{folder}");
             }
-            catch (Exception problem) when (problem is IOException || problem is UnauthorizedAccessException)
+            catch (Exception problem) when (GameSession.IsOfTheDisk(problem))
             {
                 Say($"Part of the bug report could not be written: {problem.Message}");
             }

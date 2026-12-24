@@ -115,10 +115,11 @@ namespace BattleBomb.UI.Frontend
 
         /// <param name="taken">The hero the other player has, or -1.</param>
         /// <param name="doing">What an online partner is doing, or null for a hero picked on this machine.</param>
-        internal void ShowHero(int seat, string who, int pick, bool isReady, in PrestigeBadge badge, int taken = -1, string doing = null)
+        internal void ShowHero(int seat, string who, int pick, bool isReady, in PrestigeBadge badge, int taken = -1, string doing = null, bool isQuiet = false)
         {
             bool isPicking = doing == null;
             Frame(seat, who, isHero: true, isPicking, isOnline: !isPicking);
+            _connected.enabled &= !isQuiet;
             CharacterDefinition hero = pick >= 0 && pick < _roster.Count ? _roster[pick] : null;
             ElementDefinition magic = hero != null ? hero.Magic : null;
             _portrait.texture = PortraitOf(pick);

@@ -61,12 +61,6 @@ namespace BattleBomb.Core.Net
 
         public void WriteFloat(float value) => WriteInt(BitConverter.SingleToInt32Bits(value));
 
-        public void WriteVector2(Vector2 value)
-        {
-            WriteFloat(value.x);
-            WriteFloat(value.y);
-        }
-
         public void WriteVector3(Vector3 value)
         {
             WriteFloat(value.x);

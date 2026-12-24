@@ -136,20 +136,18 @@ namespace BattleBomb.Editor.Dev
                                     loot = ItemGenerator.Roll(loot, Context(encounter.LootProgress * encounter.LootDifficulty)
                                         .WithSignature(definition.SignatureDrop.Id, definition.SignatureFloor), out item);
                                 }
+                                else if (isElite)
+                                {
+                                    loot = loot.NextFloat(out float spread).NextIndex(4, out int slot);
+                                    float quality = (DropRoll.SpreadMin + spread) * encounter.LootProgress * encounter.LootDifficulty * EliteRules.Default.QualityBonus;
+                                    loot = ItemGenerator.Roll(loot, Context(quality).WithForcedSlot((ItemSlot)slot), out item);
+                                }
                                 else
                                 {
-                                    loot = DropRoll.Roll(loot, enemy.Rank, encounter.LootProgress, encounter.LootDifficulty, 1f, isElite,
-                                        EliteRules.Default.QualityBonus, out DropDecision drop);
+                                    loot = DropRoll.Roll(loot, enemy.Rank, encounter.LootProgress, encounter.LootDifficulty, out DropDecision drop);
                                     if (drop.Dropped)
                                     {
-                                        GenerationContext context = Context(drop.Quality);
-                                        if (isElite)
-                                        {
-                                            loot = loot.NextIndex(4, out int slot);
-                                            context = context.WithForcedSlot((ItemSlot)slot);
-                                        }
-
-                                        loot = ItemGenerator.Roll(loot, context, out item);
+                                        loot = ItemGenerator.Roll(loot, Context(drop.Quality), out item);
                                     }
                                 }
 

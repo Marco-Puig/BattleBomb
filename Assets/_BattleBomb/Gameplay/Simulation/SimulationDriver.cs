@@ -80,9 +80,6 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>Planar reach of a grab, and of the drop's inspect panel (D23/D30, paper value).</summary>
         public const float GrabRadius = 0.9f;
 
-        /// <summary>D23's bonus on a *boss* signature roll. Elites carry their own (EliteRules).</summary>
-        private const float LootEliteBonus = 1.5f;
-
         /// <summary>A cast leaves the element's full mark; a weapon infusion is a rolled share of it.</summary>
         private const float CastSourceScale = 1f;
 
@@ -199,7 +196,6 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>Chests and shopkeepers in the scene (D42), registered like every other actor.</summary>
         private readonly List<WorldInteractable> _interactables = new List<WorldInteractable>();
 
-        /// <summary>Which screen each player has open right now, by player id (D42).</summary>
         /// <summary>What each open screen was opened on, for presentation to frame.</summary>
         private readonly Dictionary<int, WorldInteractable> _openSources =
             new Dictionary<int, WorldInteractable>();
@@ -307,17 +303,12 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>This player's bag, or null when nobody by that id is in the world.</summary>
         public PlayerInventory InventoryOf(int playerIdValue)
         {
-            IReadOnlyList<CharacterActor> actors = Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (actors[i].PlayerId.Value == playerIdValue)
-                {
-                    return actors[i].GetComponent<PlayerInventory>();
-                }
-            }
-
-            return null;
+            CharacterActor actor = Characters.ById(playerIdValue);
+            return actor != null ? actor.GetComponent<PlayerInventory>() : null;
         }
+
+        /// <summary>Whose menu acted last on this machine: on a couch two of them share one purse.</summary>
+        public int LastAsked { get; internal set; }
 
         /// <summary>A remote player's request, for the host's next step to run.</summary>
         internal void QueueRemoteRequest(in PlayerRequest request) => _remoteRequests.Add(request);
@@ -336,13 +327,13 @@ namespace BattleBomb.Gameplay.Simulation
             _debugRollCounter++;
             var rng = new DeterministicRandom(
                 (uint)(Frame * 2654435761u + 17u) + (uint)(_debugRollCounter * 2246822519u));
-            var context = new GenerationContext(
-                    qualityScore, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights,
-                    _elements.Ids)
-                .WithSignature(definitionId, QualityRank.Nothing);
-            ItemGenerator.Roll(rng, context, out ItemInstance item);
+            ItemGenerator.Roll(rng, Rolling(qualityScore).WithSignature(definitionId, QualityRank.Nothing), out ItemInstance item);
             return item;
         }
+
+        /// <summary>What a roll here and now draws from.</summary>
+        private GenerationContext Rolling(float quality) =>
+            new GenerationContext(quality, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights, _elements.Ids);
 
         /// <summary>The seeds the three streams started from this run — for a bug report, and for tests.</summary>
         public RunSeeds Seeds { get; private set; }
@@ -393,11 +384,7 @@ namespace BattleBomb.Gameplay.Simulation
             // It drops what is seen inside it (D22), so the roll is forced into a slot worth seeing there.
             _spawnRng = _spawnRng.NextIndex(EliteItemSlots.Length, out int slot);
 
-            var context = new GenerationContext(
-                    quality, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights,
-                    _elements.Ids)
-                .WithForcedSlot(EliteItemSlots[slot]);
-            _spawnRng = ItemGenerator.Roll(_spawnRng, context, out carried);
+            _spawnRng = ItemGenerator.Roll(_spawnRng, Rolling(quality).WithForcedSlot(EliteItemSlots[slot]), out carried);
             return true;
         }
 
@@ -413,23 +400,15 @@ namespace BattleBomb.Gameplay.Simulation
         /// catalog, so the reroll is deterministic and the inventory stays a pure rulebook.
         /// </summary>
         internal void RunCombine(
-            Inventory inventory, int firstIndex, int secondIndex, out CombineResult result)
-        {
-            var context = new GenerationContext(
-                0f, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights, _elements.Ids);
-            _lootRng = inventory.TryCombine(_lootRng, firstIndex, secondIndex, context, out result);
-        }
+            Inventory inventory, int firstIndex, int secondIndex, out CombineResult result) =>
+            _lootRng = inventory.TryCombine(_lootRng, firstIndex, secondIndex, Rolling(0f), out result);
 
         /// <summary>
         /// The same gamble, taken to the end of the pile. One context and one stream for the whole
         /// run, so a bulk press replays exactly like the presses it stands in for.
         /// </summary>
-        internal void RunCombineAll(Inventory inventory, int anchorIndex, out CombineRun run)
-        {
-            var context = new GenerationContext(
-                0f, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights, _elements.Ids);
-            _lootRng = inventory.CombineAll(_lootRng, anchorIndex, context, out run);
-        }
+        internal void RunCombineAll(Inventory inventory, int anchorIndex, out CombineRun run) =>
+            _lootRng = inventory.CombineAll(_lootRng, anchorIndex, Rolling(0f), out run);
 
         /// <summary>Pieces the shopkeeper offers per visit (D43's "3–4 rolled gear pieces").</summary>
         public const int RackSize = 4;
@@ -482,20 +461,12 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         private void RollRack(int playerIdValue)
         {
-            if (!_racks.TryGetValue(playerIdValue, out List<ItemInstance> rack))
-            {
-                rack = new List<ItemInstance>(RackSize);
-                _racks[playerIdValue] = rack;
-            }
-
-            rack.Clear();
+            List<ItemInstance> rack = EmptyRack(playerIdValue);
             for (int i = 0; i < RackSize; i++)
             {
                 _lootRng = _lootRng.NextFloat(out float spread);
-                var context = new GenerationContext(
-                    (DropRoll.SpreadMin + spread) * Encounter.LootProgress * Encounter.LootDifficulty,
-                    Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights, _elements.Ids);
-                _lootRng = ItemGenerator.Roll(_lootRng, context, out ItemInstance rolled);
+                float quality = (DropRoll.SpreadMin + spread) * Encounter.LootProgress * Encounter.LootDifficulty;
+                _lootRng = ItemGenerator.Roll(_lootRng, Rolling(quality), out ItemInstance rolled);
                 if (!rolled.IsEmpty)
                 {
                     rack.Add(rolled);
@@ -503,6 +474,17 @@ namespace BattleBomb.Gameplay.Simulation
             }
 
             RackChanged?.Invoke(playerIdValue);
+        }
+
+        private List<ItemInstance> EmptyRack(int playerIdValue)
+        {
+            if (!_racks.TryGetValue(playerIdValue, out List<ItemInstance> rack))
+            {
+                _racks[playerIdValue] = rack = new List<ItemInstance>(RackSize);
+            }
+
+            rack.Clear();
+            return rack;
         }
 
         private void ClearRack(int playerIdValue)
@@ -566,17 +548,14 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         public void DebugDownPlayer(int playerIdValue)
         {
-            IReadOnlyList<CharacterActor> actors = Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
+            CharacterActor actor = Characters.ById(playerIdValue);
+            if (actor == null)
             {
-                if (actors[i].PlayerId.Value == playerIdValue)
-                {
-                    actors[i].DebugDown();
-                    return;
-                }
+                Debug.LogWarning($"{name}: no player {playerIdValue} to put down.", this);
+                return;
             }
 
-            Debug.LogWarning($"{name}: no player {playerIdValue} to put down.", this);
+            actor.DebugDown();
         }
 
         /// <summary>Drops this player has grabbed (D23) — the HUD's proof the loop works.</summary>
@@ -653,8 +632,6 @@ namespace BattleBomb.Gameplay.Simulation
             _commands.TryGetValue(playerIdValue, out PlayerCommand command)
                 ? command
                 : PlayerCommand.Idle(Frame);
-
-        public bool AnyScreenOpen => _openScreens.Count > 0;
 
         /// <summary>
         /// D42's per-mode rule: alone, opening a chest pauses the world, because there is nobody
@@ -776,8 +753,18 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>What was authored of an element, or null.</summary>
-        public ElementDefinition DefinitionOf(ElementId element) =>
-            _elementCatalog != null ? Array.Find(_elementCatalog, one => one != null && one.Id == element) : null;
+        public ElementDefinition DefinitionOf(ElementId element)
+        {
+            for (int i = 0; _elementCatalog != null && i < _elementCatalog.Length; i++)
+            {
+                if (_elementCatalog[i] != null && _elementCatalog[i].Id == element)
+                {
+                    return _elementCatalog[i];
+                }
+            }
+
+            return null;
+        }
 
         public PlayerRegistry Players => _players;
 
@@ -993,7 +980,7 @@ namespace BattleBomb.Gameplay.Simulation
                     ? sampled
                     : PlayerCommand.Idle(frame);
 
-                int interactable = FindInteractable(actor);
+                WorldInteractable interactable = NearestInteractable(actor);
                 bool screenOpen = _openScreens.ContainsKey(playerId);
                 if (screenOpen)
                 {
@@ -1004,7 +991,7 @@ namespace BattleBomb.Gameplay.Simulation
                     // Walking away is impossible while idle, but the chest can vanish — an
                     // attempt reset, a despawn — and a screen with no chest under it would strand
                     // the player in a menu they cannot leave.
-                    if (interactable < 0)
+                    if (interactable == null)
                     {
                         CloseScreen(playerId);
                         screenOpen = false;
@@ -1022,13 +1009,13 @@ namespace BattleBomb.Gameplay.Simulation
                 ActorStepResult result = actor.Step(
                     frame, command, bounds, StepDuration,
                     FindReviveTarget(actors, i), grabTarget >= 0,
-                    !screenOpen && interactable >= 0);
+                    !screenOpen && interactable != null);
 
-                if (result.OpenedInteractable && interactable >= 0 && interactable < _interactables.Count)
+                if (result.OpenedInteractable && interactable != null)
                 {
-                    OpenScreen(
-                        playerId, _interactables[interactable].Kind, _interactables[interactable]);
+                    OpenScreen(playerId, interactable.Kind, interactable);
                 }
+
                 if (result.RevivedPartner >= 0 && result.RevivedPartner < actors.Count)
                 {
                     actors[result.RevivedPartner].ApplyRevive(result.ReviveFraction);
@@ -1280,9 +1267,7 @@ namespace BattleBomb.Gameplay.Simulation
 
                 if (enemy.Definition.SignatureDrop != null)
                 {
-                    GenerationContext signature = new GenerationContext(
-                        Encounter.LootProgress * Encounter.LootDifficulty, Encounter.LevelStamp, _itemSpecs, _qualityTable,
-                        _dropWeights, _elements.Ids).WithSignature(enemy.Definition.SignatureDrop.Id, enemy.Definition.SignatureFloor);
+                    GenerationContext signature = Rolling(Encounter.LootProgress * Encounter.LootDifficulty).WithSignature(enemy.Definition.SignatureDrop.Id, enemy.Definition.SignatureFloor);
                     _lootRng = ItemGenerator.Roll(_lootRng, signature, out ItemInstance own);
                     SpawnPickup(enemy.Position, own);
                 }
@@ -1293,15 +1278,10 @@ namespace BattleBomb.Gameplay.Simulation
                 }
                 else
                 {
-                    _lootRng = DropRoll.Roll(
-                        _lootRng, spec.Rank, Encounter.LootProgress, Encounter.LootDifficulty, 1f,
-                        false, LootEliteBonus, out DropDecision drop);
+                    _lootRng = DropRoll.Roll(_lootRng, spec.Rank, Encounter.LootProgress, Encounter.LootDifficulty, out DropDecision drop);
                     if (drop.Dropped)
                     {
-                        var context = new GenerationContext(
-                            drop.Quality, Encounter.LevelStamp, _itemSpecs, _qualityTable, _dropWeights,
-                            _elements.Ids);
-                        _lootRng = ItemGenerator.Roll(_lootRng, context, out ItemInstance item);
+                        _lootRng = ItemGenerator.Roll(_lootRng, Rolling(drop.Quality), out ItemInstance item);
                         if (!item.IsEmpty)
                         {
                             SpawnPickup(enemy.Position, item);
@@ -1353,27 +1333,27 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>
-        /// The chest or shopkeeper this player is standing at (D42), or -1. Each carries its own
-        /// reach, so a big shop counter can be more welcoming than a small chest.
+        /// The chest or shopkeeper this player is standing at (D42), or null. Each carries its own
+        /// reach, so a big shop counter can be more welcoming than a small chest. With a kind named, the nearest of it at any distance.
         /// </summary>
-        private int FindInteractable(CharacterActor player)
+        private WorldInteractable NearestInteractable(CharacterActor player, InteractionKind? kind = null)
         {
-            int best = -1;
+            WorldInteractable best = null;
             float bestSq = float.MaxValue;
             for (int i = 0; i < _interactables.Count; i++)
             {
-                if (_interactables[i] == null)
+                WorldInteractable candidate = _interactables[i];
+                if (candidate == null || (kind != null && candidate.Kind != kind))
                 {
                     continue;
                 }
 
-                Vector3 to = _interactables[i].Position - player.Position;
+                Vector3 to = candidate.Position - player.Position;
                 to.y = 0f;
                 float sq = to.sqrMagnitude;
-                float radius = _interactables[i].Radius;
-                if (sq <= radius * radius && sq < bestSq)
+                if ((kind != null || sq <= candidate.Radius * candidate.Radius) && sq < bestSq)
                 {
-                    best = i;
+                    best = candidate;
                     bestSq = sq;
                 }
             }
@@ -1878,15 +1858,7 @@ namespace BattleBomb.Gameplay.Simulation
                 return false;
             }
 
-            CharacterActor shooter = null;
-            for (int i = 0; i < players.Count; i++)
-            {
-                if (players[i].PlayerId.Value == p.OwnerPlayerId)
-                {
-                    shooter = players[i];
-                    break;
-                }
-            }
+            CharacterActor shooter = Characters.ById(p.OwnerPlayerId);
 
             // A bolt with its own element is a cast (D46): its damage was priced as magic when
             // the kit was built, so the weapon's damage scale never touches it — only the crit.
@@ -1974,7 +1946,7 @@ namespace BattleBomb.Gameplay.Simulation
 
         /// <summary>This player's Light would go on a partner, a drop, a chest or a shop, and not on a swing.</summary>
         internal bool IsLightTaken(CharacterActor actor) =>
-            FindReviveTarget(Characters.Ordered, IndexOf(actor)) >= 0 || FindGrabTarget(actor) >= 0 || FindInteractable(actor) >= 0;
+            FindReviveTarget(Characters.Ordered, IndexOf(actor)) >= 0 || FindGrabTarget(actor) >= 0 || NearestInteractable(actor) != null;
 
         internal Vector3 CrowdingOn(CharacterActor actor) =>
             ResolveCrowding(Characters.Ordered) ? _bodyPushes[IndexOf(actor)] : Vector3.zero;
@@ -2025,7 +1997,8 @@ namespace BattleBomb.Gameplay.Simulation
             }
 
             _openScreens[playerIdValue] = kind;
-            WorldInteractable source = NearestInteractable(playerIdValue, kind);
+            CharacterActor actor = Characters.ById(playerIdValue);
+            WorldInteractable source = actor != null ? NearestInteractable(actor, kind) : null;
             if (source != null)
             {
                 _openSources[playerIdValue] = source;
@@ -2041,58 +2014,13 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>The host's rack for a player, as it now stands (D43). A guest rolls nothing.</summary>
         internal void ApplyReplicaRack(int playerIdValue, ItemInstance[] pieces)
         {
-            if (!_racks.TryGetValue(playerIdValue, out List<ItemInstance> rack))
-            {
-                rack = new List<ItemInstance>(RackSize);
-                _racks[playerIdValue] = rack;
-            }
-
-            rack.Clear();
+            List<ItemInstance> rack = EmptyRack(playerIdValue);
             if (pieces != null)
             {
                 rack.AddRange(pieces);
             }
 
             RackChanged?.Invoke(playerIdValue);
-        }
-
-        private WorldInteractable NearestInteractable(int playerIdValue, InteractionKind kind)
-        {
-            CharacterActor player = null;
-            IReadOnlyList<CharacterActor> actors = Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (actors[i].PlayerId.Value == playerIdValue)
-                {
-                    player = actors[i];
-                }
-            }
-
-            if (player == null)
-            {
-                return null;
-            }
-
-            WorldInteractable best = null;
-            float bestSq = float.MaxValue;
-            for (int i = 0; i < _interactables.Count; i++)
-            {
-                WorldInteractable candidate = _interactables[i];
-                if (candidate == null || candidate.Kind != kind)
-                {
-                    continue;
-                }
-
-                Vector3 to = candidate.Position - player.Position;
-                to.y = 0f;
-                if (to.sqrMagnitude < bestSq)
-                {
-                    best = candidate;
-                    bestSq = to.sqrMagnitude;
-                }
-            }
-
-            return best;
         }
 
         /// <summary>Bolts are drawn from the snapshot nearest the picture, carried forward along their

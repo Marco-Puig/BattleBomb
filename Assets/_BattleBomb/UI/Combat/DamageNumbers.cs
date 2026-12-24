@@ -27,7 +27,7 @@ namespace BattleBomb.UI.Combat
         private struct Entry
         {
             public Vector3 World;
-            public int Amount;
+            public string Amount;
             public float Born;
             public bool IsCrit;
             public bool IsDamageOverTime;
@@ -43,6 +43,7 @@ namespace BattleBomb.UI.Combat
         {
             base.OnEnable();
             _session = GameSession.Find();
+            useGUILayout = false;
             if (_camera == null)
             {
                 _camera = Camera.main;
@@ -65,7 +66,7 @@ namespace BattleBomb.UI.Combat
             _entries.Add(new Entry
             {
                 World = hit.Position + Vector3.up * 2.2f,
-                Amount = Mathf.Max(1, Mathf.RoundToInt(hit.Damage)),
+                Amount = Mathf.Max(1, Mathf.RoundToInt(hit.Damage)).ToString(),
                 Born = Time.time,
                 IsCrit = hit.IsCrit,
                 IsDamageOverTime = hit.IsDamageOverTime,
@@ -75,7 +76,7 @@ namespace BattleBomb.UI.Combat
         private void OnGUI()
         {
             int size = Size;
-            if (_camera == null || _entries.Count == 0 || size == 0 || _driver.MenuPauseHeld)
+            if (Event.current.type != EventType.Repaint || _camera == null || _entries.Count == 0 || size == 0 || _driver.MenuPauseHeld)
             {
                 return;
             }
@@ -114,7 +115,7 @@ namespace BattleBomb.UI.Combat
                     : overTime
                         ? new Color(1f, 0.62f, 0.30f, alpha * 0.85f)
                         : new Color(1f, 0.93f, 0.35f, alpha);
-                DrawEdged(rect, _entries[i].Amount.ToString(), color, 3f * unit);
+                DrawEdged(rect, _entries[i].Amount, color, 3f * unit);
             }
         }
 

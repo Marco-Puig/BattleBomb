@@ -40,11 +40,7 @@ namespace BattleBomb.Core.Chapters
         /// <summary>The beaten stage picked to play again; below zero, the chapter itself.</summary>
         public int ReplayStage { get; private set; } = -1;
 
-        public int ChapterCount => _chapters.Count;
-        public int TierCount => _tiers.Count;
-
         public ChapterSpec SelectedChapter => _chapters.Count > 0 ? _chapters[ChapterIndex] : default;
-        public TierSpec SelectedTier => _tiers.Count > 0 ? _tiers[TierIndex] : default;
 
         public bool IsUnlocked(int chapterIndex, int tierIndex) =>
             ProgressGate.IsUnlocked(_progress, _chapters, chapterIndex, tierIndex, _tiers.Count);

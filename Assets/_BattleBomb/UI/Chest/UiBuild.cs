@@ -22,7 +22,6 @@ namespace BattleBomb.UI.Chest
         internal static readonly Color Ink = new Color(0.86f, 0.90f, 0.97f);
         internal static readonly Color InkDim = new Color(0.56f, 0.62f, 0.74f);
         internal static readonly Color Panel = new Color(0.10f, 0.13f, 0.19f, 0.96f);
-        internal static readonly Color PanelInner = new Color(0.14f, 0.17f, 0.25f, 1f);
         internal static readonly Color Focus = new Color(0.42f, 0.60f, 0.92f);
         internal static readonly Color Better = new Color(0.49f, 0.88f, 0.54f);
         internal static readonly Color Worse = new Color(0.88f, 0.49f, 0.49f);

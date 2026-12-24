@@ -9,6 +9,9 @@ namespace BattleBomb.Core.Saves
         Ok = 0,
         Corrupt = 1,
         NewerVersion = 2,
+
+        /// <summary>It is there, and the disk would not give it.</summary>
+        Unreadable = 3,
     }
 
     public readonly struct SaveLoad

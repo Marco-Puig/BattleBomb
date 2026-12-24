@@ -7,14 +7,11 @@ namespace BattleBomb.Platform.Steam
     /// <summary>
     /// Steam, behind the platform seam (D58, rule 6): who the player is, and — from Tasks 110 to 112 — the peer-to-peer
     /// network, friends joining, and the cloud. Registered before the first scene and brought up by the first caller. With
-    /// the Steam client closed it declines to start, and the game runs on <see cref="NullPlatformServices"/>.
+    /// the Steam client closed it declines to start, and the game runs on <see cref="NullPlatformServices"/>. Until the close-out
+    /// (Task 114) steam_appid.txt names Spacewar, Valve's shared test app (Michael's decision 8a).
     /// </summary>
     public sealed class SteamPlatformServices : IPlatformServices, IPlayerIdentity, ILobbyService
     {
-        /// <summary>Spacewar, Valve's shared test app (Michael's decision 8a). Every M8 build runs on it until the close-out
-        /// swaps BattleBomb's own ID into steam_appid.txt (Task 114).</summary>
-        public const uint SpacewarAppId = 480;
-
         private readonly NullPlatformServices _offline = new NullPlatformServices();
         private SteamCallbackPump _pump;
         private bool _running;

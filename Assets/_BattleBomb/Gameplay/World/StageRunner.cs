@@ -595,7 +595,7 @@ namespace BattleBomb.Gameplay.World
                             run.ReachCheckpoint(whole);
                             if (whole)
                             {
-                                SetHome(room.RespawnPosition);
+                                SetHome(slot => room.RespawnPosition + PartnerOffset(slot));
                             }
 
                             ApplyBounds();
@@ -610,7 +610,7 @@ namespace BattleBomb.Gameplay.World
                     else if (!IsPlayingOut)
                     {
                         // Its picture has been seen. A boss's own item left on the ground holds the stage open to the exit.
-                        if (SpawnsEnabled && run.EndsOnItsBeats && !_driver.Pickups.Any(drop => drop != null && drop.IsSignature))
+                        if (SpawnsEnabled && run.EndsOnItsBeats && (_next == null || NextStageReady) && !_driver.Pickups.Any(drop => drop != null && drop.IsSignature))
                         {
                             FinishStage();
                             break;
@@ -693,12 +693,12 @@ namespace BattleBomb.Gameplay.World
             return run.ArenaIndex + 1 < run.Spec.ArenaCount ? _current.Arena(run.ArenaIndex + 1) : null;
         }
 
-        private void SetHome(Vector3 position)
+        private void SetHome(System.Func<int, Vector3> place)
         {
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {
-                actors[i].SetSpawnPoint(position + PartnerOffset(i));
+                actors[i].SetSpawnPoint(place(i));
             }
         }
 
@@ -870,7 +870,7 @@ namespace BattleBomb.Gameplay.World
                 _spawner.ResetBrood();
             }
 
-            SetHomeToStageSpawn();
+            SetHome(slot => _current.Spawn != null ? _current.Spawn.PositionFor(slot) : FallbackSpawn(slot));
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
             ApplyBounds();
             LeaveBehind(previous);
@@ -883,6 +883,14 @@ namespace BattleBomb.Gameplay.World
             if (_behind != null && !_behind.Drawn.Any(ViewShows))
             {
                 UnloadBehind();
+                if (!_replica)
+                {
+                    // Out of sight and out of reach: the clamp never lets them back. The step after tells the guest.
+                    foreach (Loot.DropPickup drop in _driver.Pickups.Where(drop => drop != null && drop.Position.x < _current.Arena(0).MinX))
+                    {
+                        Destroy(drop.gameObject);
+                    }
+                }
             }
         }
 
@@ -920,17 +928,6 @@ namespace BattleBomb.Gameplay.World
             }
 
             return _view != null && _view.Shows(drawn);
-        }
-
-        private void SetHomeToStageSpawn()
-        {
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                actors[i].SetSpawnPoint(_current.Spawn != null
-                    ? _current.Spawn.PositionFor(i)
-                    : FallbackSpawn(i));
-            }
         }
 
         /// <summary>The guest streams a stage the host asked for, at the same place.</summary>

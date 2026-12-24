@@ -19,8 +19,8 @@ namespace BattleBomb.Core.Loot
 
     /// <summary>
     /// D23's loot flow as one pure roll per kill: first *whether* — chance scales with the
-    /// enemy's rank and clamps — then *quality*, compounding story progress, difficulty, and any
-    /// active multipliers, with the elite bonus on top. Both draws are always consumed, so
+    /// enemy's rank and clamps — then *quality*, compounding story progress and difficulty. An elite
+    /// carries what it drops from the moment it spawns (D22), and is never rolled for here. Both draws are always consumed, so
     /// the random stream advances identically whether or not anything drops (D10).
     /// </summary>
     public static class DropRoll
@@ -40,22 +40,15 @@ namespace BattleBomb.Core.Loot
             int rank,
             float progress,
             float difficulty,
-            float multipliers,
-            bool isElite,
-            float eliteBonus,
             out DropDecision decision)
         {
             DeterministicRandom next = rng.NextFloat(out float whether);
             next = next.NextFloat(out float spread);
 
-            // An elite always drops (D22): it visibly wears the reward, so the fight would be
-            // lying if the kill produced nothing.
-            bool dropped = isElite || whether < Chance(rank);
+            bool dropped = whether < Chance(rank);
             float quality = (SpreadMin + spread)
                 * Mathf.Max(0f, progress)
-                * Mathf.Max(0f, difficulty)
-                * Mathf.Max(0f, multipliers)
-                * (isElite ? Mathf.Max(1f, eliteBonus) : 1f);
+                * Mathf.Max(0f, difficulty);
 
             decision = new DropDecision(dropped, dropped ? quality : 0f);
             return next;

@@ -9,13 +9,14 @@ namespace BattleBomb.Platform
     /// <see cref="File.Replace(string, string, string)"/> swaps it over the previous save as one
     /// atomic OS call — the crash window a plain delete-then-move would leave is closed, so a
     /// crash before or during the swap always leaves either the old save or the new one intact,
-    /// never neither. The very first save has no destination yet, so it falls back to a plain
+    /// never neither. The save it replaced stays beside it as <c>.bak</c>. The very first save has no destination yet, so it falls back to a plain
     /// move. Names are mangled to a safe character set so a platform user id can never path out
     /// of the folder.
     /// </summary>
     public sealed class FileSaveStore : ISaveStore
     {
         private const string Extension = ".save";
+        private const string Previous = ".bak";
         private readonly string _directory;
 
         public FileSaveStore(string directory)
@@ -23,19 +24,17 @@ namespace BattleBomb.Platform
             _directory = directory;
         }
 
-        public bool Exists(string name) => File.Exists(PathFor(name));
+        public bool Exists(string name) => File.Exists(PathFor(name)) || File.Exists(PathFor(name) + Previous);
 
-        public bool TryRead(string name, out string text)
+        /// <summary>The save, or the one before it where a broken swap left only that.</summary>
+        public bool TryRead(string name, out string text) => TryReadFile(PathFor(name), out text) || TryReadPrevious(name, out text);
+
+        public bool TryReadPrevious(string name, out string text) => TryReadFile(PathFor(name) + Previous, out text);
+
+        private static bool TryReadFile(string path, out string text)
         {
-            string path = PathFor(name);
-            if (!File.Exists(path))
-            {
-                text = null;
-                return false;
-            }
-
-            text = File.ReadAllText(path, Encoding.UTF8);
-            return true;
+            text = File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : null;
+            return text != null;
         }
 
         public void Write(string name, string text)
@@ -48,7 +47,7 @@ namespace BattleBomb.Platform
             if (File.Exists(path))
             {
                 // One atomic OS call: no window where neither file exists.
-                File.Replace(temp, path, null);
+                File.Replace(temp, path, path + Previous);
             }
             else
             {
@@ -59,11 +58,8 @@ namespace BattleBomb.Platform
 
         public void Delete(string name)
         {
-            string path = PathFor(name);
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
+            File.Delete(PathFor(name));
+            File.Delete(PathFor(name) + Previous);
         }
 
         public IReadOnlyList<string> Names()

@@ -44,15 +44,23 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void A_write_is_atomic_enough_to_leave_no_temp_file_behind()
+        public void A_write_leaves_the_save_and_the_one_before_it_and_no_temp_file()
         {
             var store = new FileSaveStore(_directory);
             store.Write("local", "one");
             store.Write("local", "two");
 
-            Assert.That(Directory.GetFiles(_directory).Length, Is.EqualTo(1), "Only the save itself remains.");
+            Assert.That(Directory.GetFiles(_directory).Length, Is.EqualTo(2));
+            Assert.That(store.Names(), Is.EqualTo(new[] { "local" }), "The one before counts as a save of its own.");
             store.TryRead("local", out string text);
-            Assert.That(text, Is.EqualTo("two"));
+            store.TryReadPrevious("local", out string before);
+            Assert.That((text, before), Is.EqualTo(("two", "one")));
+
+            File.Delete(Path.Combine(_directory, "local.save"));
+            Assert.That(store.Exists("local") && store.TryRead("local", out text), Is.True, "A swap cut short left no save at all.");
+            Assert.That(text, Is.EqualTo("one"));
+            store.Delete("local");
+            Assert.That(Directory.GetFiles(_directory), Is.Empty);
         }
 
         [Test]

@@ -36,6 +36,8 @@ namespace BattleBomb.Presentation.Characters
         private Component _body;
         private Color _restColor = Color.white;
         private float _flashUntil;
+        private Texture _drawing;
+        private (Color Colour, Color Glow)? _worn;
 
         protected override void OnEnable()
         {
@@ -48,6 +50,8 @@ namespace BattleBomb.Presentation.Characters
             Component body = GetComponentInParent<SimTarget>();
             _body = body != null ? body : GetComponentInParent<CharacterActor>();
             _block = new MaterialPropertyBlock();
+            _drawing = null;
+            _worn = null;
             if (_renderer != null && _renderer.sharedMaterial != null
                 && _renderer.sharedMaterial.HasProperty(BaseColor))
             {
@@ -58,7 +62,13 @@ namespace BattleBomb.Presentation.Characters
         /// <summary>The drawing it shows, and the colour laid over it until a flash or the wash takes it.</summary>
         internal void Show(Texture drawing, Color rest)
         {
-            _block.SetTexture(BaseMap, drawing);
+            if (drawing != _drawing)
+            {
+                _drawing = drawing;
+                _block.SetTexture(BaseMap, drawing);
+                _worn = null;
+            }
+
             _restColor = rest;
         }
 
@@ -93,6 +103,12 @@ namespace BattleBomb.Presentation.Characters
                 glow = Color.black;
             }
 
+            if (_worn is { } worn && worn.Colour == color && worn.Glow == glow)
+            {
+                return;
+            }
+
+            _worn = (color, glow);
             _block.SetColor(BaseColor, color);
             _block.SetColor(EmissionColor, glow);
             _renderer.SetPropertyBlock(_block);

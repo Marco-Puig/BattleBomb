@@ -55,11 +55,6 @@ namespace BattleBomb.UI.Chest
         private const float RepeatDelay = 0.32f;
         private const float RepeatRate = 0.09f;
 
-        private static readonly ItemSlot[] FilterSlots =
-        {
-            ItemSlot.Helmet, ItemSlot.Weapon, ItemSlot.Pet, ItemSlot.Equipment, ItemSlot.Consumable,
-        };
-
         private static readonly string[] FilterNames =
         {
             "All", "Weapons", "Armor", "Pets", "Equipment", "Consumables",
@@ -809,57 +804,25 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
-            if (_nav.OnWorn)
-            {
-                RunUpgradeWorn();
-                return;
-            }
-
             CollectVisible();
-            if (_visible.Count == 0)
+            bool isWorn = _nav.OnWorn;
+            HeroPanel.Slot slot = isWorn ? WornSlot : default;
+            int bagIndex = isWorn || _visible.Count == 0 ? -1 : _visible[_nav.Cursor];
+            ItemInstance Piece() => isWorn ? WornItem : bagIndex >= 0 && bagIndex < _bag.Inventory.Items.Count ? _bag.Inventory.Items[bagIndex].Item : default;
+            if (Piece().IsEmpty)
             {
                 return;
             }
 
-            int bagIndex = _visible[_nav.Cursor];
-            int price = _bag.Inventory.Prices.UpgradeCost(_bag.Inventory.Items[bagIndex].Item);
-
-            Send(PlayerRequest.Upgrade(bagIndex, _upgradeTargets[_nav.UpgradeCursor]), outcome =>
+            int price = _bag.Inventory.Prices.UpgradeCost(Piece());
+            UpgradeTarget target = _upgradeTargets[_nav.UpgradeCursor];
+            Send(isWorn ? PlayerRequest.UpgradeWorn(slot.Which, slot.EquipmentIndex, target) : PlayerRequest.Upgrade(bagIndex, target), outcome =>
             {
-                if (outcome.Ok && bagIndex < _bag.Inventory.Items.Count)
+                if (outcome.Ok && !Piece().IsEmpty)
                 {
                     Flash($"Deepened for {price}.");
-                    ItemUpgrade.Targets(_bag.Inventory.Items[bagIndex].Item, _upgradeTargets);
-                    _nav.FinishUpgrade(ItemUpgrade.CanUpgrade(_bag.Inventory.Items[bagIndex].Item));
-                    return;
-                }
-
-                Flash(_bag.Wallet.CanAfford(price)
-                    ? "The capacity is spent."
-                    : $"Not enough coin ({price}).");
-            });
-        }
-
-        /// <summary>The same spend, against the piece the player is wearing.</summary>
-        private void RunUpgradeWorn()
-        {
-            ItemInstance worn = WornItem;
-            if (worn.IsEmpty)
-            {
-                return;
-            }
-
-            HeroPanel.Slot slot = WornSlot;
-            int price = _bag.Inventory.Prices.UpgradeCost(worn);
-
-            Send(PlayerRequest.UpgradeWorn(slot.Which, slot.EquipmentIndex, _upgradeTargets[_nav.UpgradeCursor]), outcome =>
-            {
-                if (outcome.Ok)
-                {
-                    Flash($"Deepened for {price}.");
-                    ItemInstance next = WornItem;
-                    ItemUpgrade.Targets(next, _upgradeTargets);
-                    _nav.FinishUpgrade(ItemUpgrade.CanUpgrade(next));
+                    ItemUpgrade.Targets(Piece(), _upgradeTargets);
+                    _nav.FinishUpgrade(ItemUpgrade.CanUpgrade(Piece()));
                     return;
                 }
 

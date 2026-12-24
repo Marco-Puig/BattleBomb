@@ -98,7 +98,7 @@ namespace BattleBomb.Presentation.Effects
 
         private void OnSold(int player, int change)
         {
-            CharacterActor actor = PlayerOf(player);
+            CharacterActor actor = _sales.Driver.Characters.ById(player);
             if (actor == null || change == 0 || _sales.Shop == null)
             {
                 return;
@@ -204,25 +204,6 @@ namespace BattleBomb.Presentation.Effects
             Show(_faces, _faceBuffer, faces);
             Show(_edges, _edgeBuffer, edges);
             _drawing = _coins.Count > 0;
-        }
-
-        private CharacterActor PlayerOf(int player)
-        {
-            if (_sales == null || _sales.Driver == null)
-            {
-                return null;
-            }
-
-            IReadOnlyList<CharacterActor> players = _sales.Driver.Characters.Ordered;
-            for (int i = 0; i < players.Count; i++)
-            {
-                if (players[i].PlayerId.Value == player)
-                {
-                    return players[i];
-                }
-            }
-
-            return null;
         }
 
         private static ParticleSystem.Particle Drawn(Vector3 at, Vector3 size, float alpha) => new ParticleSystem.Particle

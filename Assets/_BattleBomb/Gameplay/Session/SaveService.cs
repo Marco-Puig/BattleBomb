@@ -44,23 +44,23 @@ namespace BattleBomb.Gameplay.Session
         public string UnlockedTier { get; private set; } = string.Empty;
 
         /// <summary>There is a session with somewhere to write to. Not the same as being allowed
-        /// to write — see <see cref="CanWrite"/>.</summary>
+        /// to write — see <see cref="WritingBlocked"/>.</summary>
         public bool IsActive => _session != null && _session.Store != null;
 
         /// <summary>
-        /// The guard that matters. <see cref="GameSession.LoadedSave"/> is null for two opposite
+        /// A save exists that this build refused, so nothing will be written this run: the guard that matters. <see cref="GameSession.LoadedSave"/> is null for two opposite
         /// reasons and only one of them is safe to write over: no file yet, which is a new game;
-        /// or a file this build read and <em>refused</em> — written by a newer version, or
-        /// corrupt (D52). The second is somebody's whole save sitting on disk in a shape we
+        /// or a file this build <em>refused</em> — written by a newer version, corrupt, or held by
+        /// another program (D52). The second is somebody's whole save sitting on disk in a shape we
         /// merely failed to parse, and the session that refused it starts with an empty stash.
         /// Autosaving that emptiness back would destroy the file within a minute of play,
         /// silently, when the player had done nothing but open the game once with the wrong
         /// build. So a refusal stops every write for the run; a missing file does not.
         /// </summary>
-        public bool CanWrite => IsActive && _session.LoadedCleanly;
-
-        /// <summary>A save exists that this build refused, so nothing will be written this run.</summary>
         public bool WritingBlocked => IsActive && !_session.LoadedCleanly;
+
+        /// <summary>The last save did not reach the disk. The next one tries again.</summary>
+        public bool LastWriteFailed { get; private set; }
 
         public void SaveNow()
         {
@@ -112,12 +112,12 @@ namespace BattleBomb.Gameplay.Session
                 _stash.Sack, _stash.Wallet, _states, _session.Progress,
                 _session.LoadedSave != null ? _session.LoadedSave.Characters : null)
                 .WithClosedToFriends(_session.ClosedToFriends);
-            _session.Store.Write(_session.SaveName, SaveCodec.Encode(save));
+            LastWriteFailed = !_session.TryWrite(_session.SaveName, SaveCodec.Encode(save));
 
             // What was just written becomes what we carry: the next autosave's carried roster has
-            // to be the file as it stands now, not as it stood when the scene booted.
+            // to be as it stands now, not as it stood when the scene booted.
             _session.LoadedSave = save;
-            Writes++;
+            Writes += LastWriteFailed ? 0 : 1;
         }
 
         /// <summary>A guest's own player has had its copy from the host at least once.</summary>

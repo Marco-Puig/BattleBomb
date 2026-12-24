@@ -74,6 +74,7 @@ namespace BattleBomb.Gameplay.Net
             _prediction = new LocalPrediction(_driver, local.Value);
             _requests = new RemotePlayerRequests(_net, () => _driver.InventoryOf(_local.Value));
             _driver.RequestRoute = id => id == _local.Value ? _requests : null;
+            _driver.LastAsked = _local.Value;
             _driver.IsOnline = true;
             _driver.ReplicaStepping += OnLocalStep;
             _net.MessageReceived += OnMessage;

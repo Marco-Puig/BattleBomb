@@ -124,7 +124,7 @@ namespace BattleBomb.UI.Combat
             return null;
         }
 
-        private CharacterActor Knight(int id) => _driver.Characters.Ordered.FirstOrDefault(knight => knight.PlayerId.Value == id);
+        private CharacterActor Knight(int id) => _driver.Characters.ById(id);
 
         /// <summary>Nobody is taught a thing while a scene has the camera, or while they have no say in what they do.</summary>
         private bool IsFree(CharacterActor knight) =>

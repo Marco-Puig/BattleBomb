@@ -33,15 +33,6 @@ namespace BattleBomb.Presentation.Enemies
             {
                 _enemy = GetComponentInParent<EnemyActor>();
             }
-
-            if (_marker == null)
-            {
-                // Unparented on purpose: EnemyCard repositions this object's parent in world
-                // space every frame, and the marker belongs to the ground, not the body.
-                _renderer = PlainShape.Create(PrimitiveType.Cube, "GroundMarker", null);
-                _marker = _renderer.transform;
-                _marker.gameObject.SetActive(false);
-            }
         }
 
         private void OnDisable()
@@ -55,7 +46,7 @@ namespace BattleBomb.Presentation.Enemies
 
         private void LateUpdate()
         {
-            if (_enemy == null || _marker == null)
+            if (_enemy == null)
             {
                 return;
             }
@@ -64,7 +55,7 @@ namespace BattleBomb.Presentation.Enemies
                 && !_enemy.IsDepleted
                 && _enemy.Spec.Tuning.Archetype == EnemyArchetype.Brute
                 && (_enemy.Phase == EnemyPhase.Telegraph || _enemy.Phase == EnemyPhase.Active);
-            if (_marker.gameObject.activeSelf != show)
+            if (_marker != null && _marker.gameObject.activeSelf != show)
             {
                 _marker.gameObject.SetActive(show);
             }
@@ -72,6 +63,14 @@ namespace BattleBomb.Presentation.Enemies
             if (!show)
             {
                 return;
+            }
+
+            if (_marker == null)
+            {
+                // Unparented on purpose: EnemyCard repositions this object's parent in world
+                // space every frame, and the marker belongs to the ground, not the body.
+                _renderer = PlainShape.Create(PrimitiveType.Cube, "GroundMarker", null);
+                _marker = _renderer.transform;
             }
 
             AttackTuning attack = _enemy.Attack;

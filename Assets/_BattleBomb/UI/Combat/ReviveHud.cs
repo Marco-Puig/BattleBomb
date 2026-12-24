@@ -65,6 +65,11 @@ namespace BattleBomb.UI.Combat
                 }
             }
 
+            foreach (KeyValuePair<int, ReviveMarker> one in _markers)
+            {
+                one.Value.Root.gameObject.SetActive(one.Key < knights.Count && one.Value.Root.gameObject.activeSelf);
+            }
+
             ShowWiped(_driver.AttemptEnding && !_driver.MenuPauseHeld);
         }
 

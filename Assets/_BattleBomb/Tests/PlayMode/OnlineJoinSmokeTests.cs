@@ -564,6 +564,8 @@ namespace BattleBomb.Tests.PlayMode
             _guest = HeadlessGuest.Join(guestSide);
             yield return LaunchTheHost(players: 2);
 
+            _driver.DebugDownPlayer(_driver.Characters.Ordered[1].PlayerId.Value);
+            yield return UntilFrames(() => HeartsShown() == 1, "nothing showed the guest is down");
             _driver.HoldMenuPause(true);
             try
             {
@@ -581,6 +583,15 @@ namespace BattleBomb.Tests.PlayMode
             {
                 _driver.HoldMenuPause(false);
             }
+
+            yield return Steps(5);
+            Assert.That(HeartsShown(), Is.Zero, "The heart of a guest who left still beats.");
+        }
+
+        private static int HeartsShown()
+        {
+            GameObject hearts = GameObject.Find("Revive Canvas");
+            return hearts == null ? 0 : hearts.transform.Cast<Transform>().Count(each => each.gameObject.activeSelf);
         }
 
         [UnityTest]

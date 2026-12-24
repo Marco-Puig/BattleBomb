@@ -127,20 +127,8 @@ namespace BattleBomb.UI.Chest
         {
             Close(playerId);
 
-            PlayerInventory bag = null;
-            CharacterActor actor = null;
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (actors[i].PlayerId.Value != playerId)
-                {
-                    continue;
-                }
-
-                actor = actors[i];
-                bag = actors[i].GetComponent<PlayerInventory>();
-                break;
-            }
+            CharacterActor actor = _driver.Characters.ById(playerId);
+            PlayerInventory bag = _driver.InventoryOf(playerId);
 
             // A remote player's screen is on their own machine: the host holds
             // it open — that is what keeps their body standing idle — and draws nothing here.

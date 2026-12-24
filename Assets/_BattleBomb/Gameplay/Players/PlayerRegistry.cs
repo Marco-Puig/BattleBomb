@@ -16,8 +16,6 @@ namespace BattleBomb.Gameplay.Players
 
         public int Count => _sources.Count;
 
-        public IEnumerable<IPlayerCommandSource> Sources => _sources.Values;
-
         /// <summary>Registers a source, replacing any source already held for that player.</summary>
         public void Register(IPlayerCommandSource source)
         {
@@ -104,7 +102,5 @@ namespace BattleBomb.Gameplay.Players
                 into[entry.Key] = entry.Value.Sample(frame);
             }
         }
-
-        public void Clear() => _sources.Clear();
     }
 }

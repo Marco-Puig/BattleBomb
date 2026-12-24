@@ -186,8 +186,15 @@ namespace BattleBomb.Core.Net
             return false;
         }
 
-        public bool TryGetEnemy(int netId, out EnemySnapshot enemy)
+        /// <param name="near">Where to look first: they keep their places from one snapshot to the next.</param>
+        public bool TryGetEnemy(int netId, out EnemySnapshot enemy, int near = 0)
         {
+            if (near < Enemies.Count && Enemies[near].NetId == netId)
+            {
+                enemy = Enemies[near];
+                return true;
+            }
+
             for (int i = 0; i < Enemies.Count; i++)
             {
                 if (Enemies[i].NetId == netId)

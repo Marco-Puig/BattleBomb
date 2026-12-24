@@ -21,6 +21,7 @@ namespace BattleBomb.Gameplay.Items
                 return RequestOutcome.No(RequestRefusal.Refused);
             }
 
+            driver.LastAsked = request.PlayerId;
             switch (request.Kind)
             {
                 case PlayerRequestKind.CloseScreen:

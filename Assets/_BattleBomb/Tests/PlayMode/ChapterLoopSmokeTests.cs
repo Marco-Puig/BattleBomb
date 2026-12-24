@@ -115,7 +115,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _bag.Inventory.SlotsUsed > before, "the grab never landed");
             int kept = _bag.Inventory.SlotsUsed;
 
+            // A disk that refuses the save made here holds nobody up, and the next save gets through.
+            SaveService saves = Object.FindAnyObjectByType<SaveService>();
+            int written = saves.Writes;
+            _store.IsHeld = true;
             StageExitMarker door = InStage<StageExitMarker>();
+            _driver.SpawnDebugDrop(new Vector3(door.X - 6f, 0f, 0f), _driver.RollDebugItem(KnifeDefinitionId, 2.2f));
+            var left = _driver.Pickups[0];
             yield return WalkToX(door.X - 1f, "the stage exit");
             yield return Press(CommandButtons.Magic);
             yield return WalkToX(door.X + 1f, "past the stage exit");
@@ -125,6 +131,10 @@ namespace BattleBomb.Tests.PlayMode
             // From the next stage's first arena the camera still shows the one behind, at the left of the frame.
             yield return LeftStage.LoadedOnlyWhileShown(StageOneScene,
                 "the finished stage is still loaded though the camera has passed it");
+            Assert.That((saves.LastWriteFailed, saves.Writes), Is.EqualTo((true, written)), "The hand-over saved nothing, or to a disk that refuses.");
+            _store.IsHeld = false;
+            saves.SaveNow();
+            Assert.That((saves.LastWriteFailed, saves.Writes), Is.EqualTo((false, written + 1)));
             yield return Until(() => Alive(FxOf(_player), "Mark").Count == 0, "the mark on the floor outlived the stage it was left in");
 
             Assert.That(_runner.Run.Spec.Id, Is.EqualTo("fixture-2"), "The hand-over kept the old stage's spec.");
@@ -135,7 +145,9 @@ namespace BattleBomb.Tests.PlayMode
                 "Stage two's Fire climate multiplier (D41/D50) — the hand-over, not just the first adoption, must set it.");
 
             Vector3 home = InStage<PlayerSpawnMarker>().PositionFor(0);
-            yield return WalkToX(home.x + 4f, "somewhere past the stage spawn");
+            Assert.That(left != null, Is.True, "A drop still on the screen vanished.");
+            yield return WalkToX(Arena(1).MaxX - 1f, "somewhere past the stage spawn");
+            yield return Until(() => left == null && _driver.Pickups.Count == 0, "what was left in the stage behind is still kept");
             _driver.DebugDownPlayers();
             yield return Until(
                 () => !_player.Condition.IsDown && Vector3.Distance(_player.Position, home) < 2f,
@@ -590,6 +602,7 @@ namespace BattleBomb.Tests.PlayMode
             _store.Write(SaveName, untouchable);
 
             yield return Boot();
+            Assert.That(Object.FindAnyObjectByType<FrontendFlow>().Ending, Does.Contain("newer"), "The title says nothing about it.");
             yield return LaunchFromTheFrontDoor(expectContinue: false);
 
             SaveService saves = Object.FindAnyObjectByType<SaveService>();

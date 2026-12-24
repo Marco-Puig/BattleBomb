@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
@@ -72,6 +73,7 @@ namespace BattleBomb.Presentation.Enemies
         [SerializeField] private float _sunkTo = 0.12f;
 
         private SimulationDriver _driver;
+        private Transform _view;
         private bool _dressed;
         private float _solid = 1f;
         private float _sunk;
@@ -141,11 +143,15 @@ namespace BattleBomb.Presentation.Enemies
             transform.localScale = new Vector3(
                 _enemy.Facing == Facing.Left ? -wide : wide, tall * (1f - squash) * Mathf.Lerp(1f, _sunkTo, _sunk * _sunk), tall);
 
+            _view = _view != null ? _view : Camera.main.transform;
+
             // It hides a standing knight whose eyes, 1.3 up, the camera would see through its body: the middle 0.8 of its canvas, up to 0.7.
             bool hides = false;
-            Vector3 camera = transform.InverseTransformPoint(Camera.main.transform.position);
-            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            Vector3 camera = transform.InverseTransformPoint(_view.position);
+            IReadOnlyList<CharacterActor> knights = _driver.Characters.Ordered;
+            for (int i = 0; i < knights.Count; i++)
             {
+                CharacterActor knight = knights[i];
                 Vector3 eyes = transform.InverseTransformPoint(knight.Position + Vector3.up * 1.3f);
                 Vector3 seen = Vector3.Lerp(eyes, camera, eyes.z / (eyes.z - camera.z));
                 hides |= eyes.z > 0f && Mathf.Abs(seen.x) < 0.4f && seen.y < 0.7f && !knight.Condition.IsDown && !knight.Condition.IsSwallowed;

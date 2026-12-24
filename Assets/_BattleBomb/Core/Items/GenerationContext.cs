@@ -72,9 +72,6 @@ namespace BattleBomb.Core.Items
             MinQuality = minQuality;
         }
 
-        /// <summary>True when an element-flavoured affix has something to roll.</summary>
-        public bool HasElements => Elements != null && Elements.Count > 0;
-
         /// <summary>D22: an elite drops the slot it visibly wears.</summary>
         public GenerationContext WithForcedSlot(ItemSlot slot) => new GenerationContext(
             QualityScore, ProgressLevel, Catalog, Table, Weights, Elements,

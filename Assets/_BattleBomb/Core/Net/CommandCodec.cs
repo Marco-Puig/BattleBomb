@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BattleBomb.Core.Net
 {
     /// <summary>
-    /// The guest's command packet: the newest host frame it has seen (for prediction, not built yet, D62) and
+    /// The guest's command packet: the newest host frame it has seen (for prediction, D62) and
     /// its newest <see cref="NetProtocol.CommandRedundancy"/> commands, oldest first.
     /// </summary>
     public static class CommandCodec
@@ -14,7 +14,7 @@ namespace BattleBomb.Core.Net
         private static readonly uint KnownButtons = AllButtons();
 
         /// <summary>The command with its stick quantised and its edges kept — what the guest both
-        /// sends and, once prediction is built (D62), predicts with.</summary>
+        /// sends and predicts with (D62).</summary>
         public static PlayerCommand Quantized(in PlayerCommand command) => new PlayerCommand(
             command.Frame, NetQuantize.Move(command.Move), command.Held, command.Pressed, command.Released);
 

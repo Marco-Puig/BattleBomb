@@ -59,7 +59,5 @@ namespace BattleBomb.Core.Net
 
             return Frame;
         }
-
-        public void Reset() => Frame = -1f;
     }
 }

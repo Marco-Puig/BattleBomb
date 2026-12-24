@@ -68,8 +68,8 @@ namespace BattleBomb.Tests.EditMode
         {
             DeterministicRandom rng = new DeterministicRandom(777u);
 
-            DeterministicRandom afterA = DropRoll.Roll(rng, 2, 1f, 1f, 1f, false, 1.5f, out DropDecision a);
-            DeterministicRandom afterB = DropRoll.Roll(rng, 2, 1f, 1f, 1f, false, 1.5f, out DropDecision b);
+            DeterministicRandom afterA = DropRoll.Roll(rng, 2, 1f, 1f, out DropDecision a);
+            DeterministicRandom afterB = DropRoll.Roll(rng, 2, 1f, 1f, out DropDecision b);
 
             Assert.That(a.Dropped, Is.EqualTo(b.Dropped));
             Assert.That(a.Quality, Is.EqualTo(b.Quality));
@@ -81,32 +81,27 @@ namespace BattleBomb.Tests.EditMode
         {
             DeterministicRandom rng = new DeterministicRandom(31u);
 
-            DeterministicRandom afterLikely = DropRoll.Roll(rng, 20, 1f, 1f, 1f, false, 1f, out _);
-            DeterministicRandom afterUnlikely = DropRoll.Roll(rng, 0, 1f, 1f, 1f, false, 1f, out _);
+            DeterministicRandom afterLikely = DropRoll.Roll(rng, 20, 1f, 1f, out _);
+            DeterministicRandom afterUnlikely = DropRoll.Roll(rng, 0, 1f, 1f, out _);
 
             Assert.That(afterLikely.State, Is.EqualTo(afterUnlikely.State),
                 "the stream must advance identically so later rolls never depend on earlier outcomes");
         }
 
         [Test]
-        public void Quality_compounds_every_input_and_the_elite_bonus_applies_only_to_elites()
+        public void Quality_compounds_progress_and_difficulty()
         {
             DeterministicRandom rng = FindState(new DeterministicRandom(5u), 20, dropping: true);
 
-            DropRoll.Roll(rng, 20, 1f, 1f, 1f, false, 2f, out DropDecision baseline);
-            DropRoll.Roll(rng, 20, 2f, 1f, 1f, false, 2f, out DropDecision progressed);
-            DropRoll.Roll(rng, 20, 1f, 3f, 1f, false, 2f, out DropDecision harder);
-            DropRoll.Roll(rng, 20, 1f, 1f, 1.5f, false, 2f, out DropDecision boosted);
-            DropRoll.Roll(rng, 20, 2f, 3f, 1.5f, false, 2f, out DropDecision compounded);
-            DropRoll.Roll(rng, 20, 1f, 1f, 1f, true, 2f, out DropDecision elite);
+            DropRoll.Roll(rng, 20, 1f, 1f, out DropDecision baseline);
+            DropRoll.Roll(rng, 20, 2f, 1f, out DropDecision progressed);
+            DropRoll.Roll(rng, 20, 1f, 3f, out DropDecision harder);
+            DropRoll.Roll(rng, 20, 2f, 3f, out DropDecision compounded);
 
             Assert.That(baseline.Dropped, Is.True, "the setup must find a dropping state");
             Assert.That(progressed.Quality, Is.EqualTo(baseline.Quality * 2f).Within(1e-4f));
             Assert.That(harder.Quality, Is.EqualTo(baseline.Quality * 3f).Within(1e-4f));
-            Assert.That(boosted.Quality, Is.EqualTo(baseline.Quality * 1.5f).Within(1e-4f));
-            Assert.That(compounded.Quality, Is.EqualTo(baseline.Quality * 9f).Within(1e-3f));
-            Assert.That(elite.Quality, Is.EqualTo(baseline.Quality * 2f).Within(1e-4f),
-                "the elite bonus multiplies only when the kill was an elite");
+            Assert.That(compounded.Quality, Is.EqualTo(baseline.Quality * 6f).Within(1e-3f));
         }
 
         [Test]
@@ -114,9 +109,7 @@ namespace BattleBomb.Tests.EditMode
         {
             DeterministicRandom rng = FindState(new DeterministicRandom(11u), 0, dropping: false);
 
-            // An ordinary kill: elites are guaranteed drops now (D22), so only a normal enemy
-            // can demonstrate the empty-handed case at all.
-            DropRoll.Roll(rng, 0, 5f, 5f, 5f, false, 5f, out DropDecision decision);
+            DropRoll.Roll(rng, 0, 5f, 5f, out DropDecision decision);
 
             Assert.That(decision.Dropped, Is.False, "the setup must find a non-dropping state");
             Assert.That(decision.Quality, Is.Zero);
@@ -129,7 +122,7 @@ namespace BattleBomb.Tests.EditMode
             int dropped = 0;
             for (int i = 0; i < 2000; i++)
             {
-                rng = DropRoll.Roll(rng, 0, 1f, 1f, 1f, false, 1f, out DropDecision decision);
+                rng = DropRoll.Roll(rng, 0, 1f, 1f, out DropDecision decision);
                 if (decision.Dropped)
                 {
                     dropped++;
@@ -143,7 +136,7 @@ namespace BattleBomb.Tests.EditMode
         {
             for (int i = 0; i < 100; i++)
             {
-                DropRoll.Roll(rng, rank, 1f, 1f, 1f, false, 1f, out DropDecision decision);
+                DropRoll.Roll(rng, rank, 1f, 1f, out DropDecision decision);
                 if (decision.Dropped == dropping)
                 {
                     return rng;

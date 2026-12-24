@@ -28,10 +28,6 @@ namespace BattleBomb.Core.Combat
         }
 
         public bool IsExpired => RemainingSteps <= 0;
-
-        /// <summary>0–1 through the mark's life, for the tint and the bar to read.</summary>
-        public float Remaining01(int fullDuration) =>
-            fullDuration <= 0 ? 0f : Mathf.Clamp01(RemainingSteps / (float)fullDuration);
     }
 
     /// <summary>

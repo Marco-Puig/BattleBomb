@@ -102,6 +102,13 @@ namespace BattleBomb.Tests.PlayMode
 
             _driver.CloseScreen(0);
             Assert.That(ChestIsOpen, Is.False, "The chest screen would not close.");
+
+            for (int i = 0; i < 200; i++)
+            {
+                object[] elite = { true, default(ItemInstance) };
+                _driver.GetType().GetMethod("RollEliteSpawn", Hidden).Invoke(_driver, elite);
+                Assert.That(((ItemInstance)elite[1]).IsEmpty || ((ItemInstance)elite[1]).IsConsumable, Is.False, "An elite carries nothing, or nothing that shows (D22).");
+            }
         }
 
         /// <summary>The rack is the simulation's: rolled as the shop opens, the same all visit, untouched by a purchase it
@@ -355,12 +362,16 @@ namespace BattleBomb.Tests.PlayMode
 
             int id = _player.PlayerId.Value;
             _driver.OpenScreen(id, InteractionKind.Shopkeeper, shop);
+            _driver.OpenScreen(_driver.Characters.Ordered[1].PlayerId.Value, InteractionKind.Shopkeeper, shop);
+            var sold = new List<int>();
+            sales.GetComponentInParent<BattleBomb.Presentation.World.ShopSales>().Sold += (player, change) => sold.Add(player);
             yield return null;
 
             RequestOutcome outcome = default;
             _driver.RequestsFor(id).Send(PlayerRequest.Sell(0), answer => outcome = answer);
             Assert.That(outcome.Ok, Is.True, $"The sale was refused: {outcome.Refusal}.");
             yield return CoinsFly(coins, shop.Position, _player.Position, "A sale's coins");
+            Assert.That(sold, Is.EqualTo(new[] { id }), "One sale on a shared purse is one sale, and its asker's.");
             Assert.That(Wearing("head-cheer"), Is.EqualTo(TavernFolk), "Not everyone in the tavern cheered the sale.");
             yield return CoinsGone(coins, "a sale");
             yield return UntilFrames(() => Wearing("head-cheer") == 0, "The tavern never stopped cheering.");

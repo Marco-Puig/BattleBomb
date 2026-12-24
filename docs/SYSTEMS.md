@@ -134,6 +134,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
 - **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
   its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.
+- A save the disk will not take is logged and tried again at the next save; one it will not give is **refused, never "no save"**, and a
+  refused save stops all saving until the game is started again. The save before the last lies beside it (`.bak`) and is opened when the last
+  is damaged. The title says all of this.
 - `LocalSettings` is the machine's own file beside the save: volume, damage numbers, the display, the fight buttons, and which of the shopkeeper's lines
   are still to come. What belongs to a save (auto-equip, auto-sell) stays in the save.
 - **Buttons:** `MachineButtons` holds the machine's `ButtonChoices`. Every seat binds them and every prompt draws them: `PromptGlyphs` goes

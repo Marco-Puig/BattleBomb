@@ -18,7 +18,6 @@ namespace BattleBomb.Platform.Net
         private DeterministicRandom _random;
         private double _now;
         private double _lastReliableAt;
-        private long _order;
 
         public LagSimulator(INetTransport inner, LagProfile profile, uint seed)
         {
@@ -61,7 +60,7 @@ namespace BattleBomb.Platform.Net
 
             var copy = new byte[length];
             Array.Copy(payload, copy, length);
-            var pending = new Pending(at, _order++, peer, channel, copy);
+            var pending = new Pending(at, peer, channel, copy);
 
             int index = _pending.Count;
             while (index > 0 && _pending[index - 1].At > at)
@@ -105,15 +104,13 @@ namespace BattleBomb.Platform.Net
         private readonly struct Pending
         {
             public readonly double At;
-            public readonly long Order;
             public readonly NetPeer Peer;
             public readonly NetChannel Channel;
             public readonly byte[] Payload;
 
-            public Pending(double at, long order, NetPeer peer, NetChannel channel, byte[] payload)
+            public Pending(double at, NetPeer peer, NetChannel channel, byte[] payload)
             {
                 At = at;
-                Order = order;
                 Peer = peer;
                 Channel = channel;
                 Payload = payload;

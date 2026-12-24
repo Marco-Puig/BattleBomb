@@ -259,11 +259,12 @@ namespace BattleBomb.UI.Frontend
                     _news.Append("Unlocked: ").Append(_saves.UnlockedTier).Append(" difficulty\n");
                 }
 
-                if (_saves.WritingBlocked)
+                if (_saves.WritingBlocked || _saves.LastWriteFailed)
                 {
                     // The one thing worse than not saving is not saying so on the screen that
                     // exists to tell the player what they just earned.
-                    _news.Append(UiBuild.Tint("NOT SAVED: an existing save file could not be read by this build.\n", UiBuild.Worse));
+                    _news.Append(UiBuild.Tint(_saves.WritingBlocked ? "NOT SAVED: an existing save file could not be read by this build.\n"
+                        : "NOT SAVED: the save file could not be written. The next save tries again.\n", UiBuild.Worse));
                 }
             }
 

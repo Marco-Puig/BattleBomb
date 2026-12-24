@@ -67,5 +67,34 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(session.ClosedToFriends, Is.True, "It may say closed, and nobody could tell.");
         }
+
+        [Test]
+        public void A_save_that_is_held_is_never_no_save_and_a_damaged_one_gives_the_one_before_it()
+        {
+            var store = new MemorySaveStore();
+            string good = SaveCodec.Encode(SaveGame.Fresh());
+            store.Write("local", good);
+            store.Write(LocalSettings.FileName, "mine");
+            GameSession session = _go.AddComponent<GameSession>();
+            session.Store = store;
+
+            store.IsHeld = true;
+            session.LoadFromStore();
+            Assert.That((session.LoadOutcome, session.LoadedCleanly, session.ClosedToFriends), Is.EqualTo((SaveLoadReason.Unreadable, false, true)));
+            session.KeepSettings();
+            store.IsHeld = false;
+            session.KeepSettings();
+            store.TryRead(LocalSettings.FileName, out string settings);
+            Assert.That(settings, Is.EqualTo("mine"), "Settings nobody could read were written over.");
+
+            session.LoadFromStore();
+            Assert.That((session.LoadedCleanly, session.OpenedPrevious, session.LoadedSave != null), Is.EqualTo((true, false, true)));
+            store.Write("local", "cut sho");
+            session.LoadFromStore();
+            Assert.That((session.LoadedCleanly, session.OpenedPrevious, session.LoadedSave != null), Is.EqualTo((true, true, true)));
+            store.Write("local", "cut sho");
+            session.LoadFromStore();
+            Assert.That((session.LoadOutcome, session.LoadedSave), Is.EqualTo((SaveLoadReason.Corrupt, (SaveGame)null)));
+        }
     }
 }

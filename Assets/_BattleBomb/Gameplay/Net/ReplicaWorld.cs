@@ -75,19 +75,7 @@ namespace BattleBomb.Gameplay.Net
         internal EnemyActor EnemyByNetId(int netId) =>
             _enemies.TryGetValue(netId, out EnemyActor enemy) && enemy != null ? enemy : null;
 
-        internal CharacterActor PlayerById(int playerId)
-        {
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                if (actors[i].PlayerId.Value == playerId)
-                {
-                    return actors[i];
-                }
-            }
-
-            return null;
-        }
+        internal CharacterActor PlayerById(int playerId) => _driver.Characters.ById(playerId);
 
         private void ApplyPlayers(WorldSnapshot from, WorldSnapshot to, float t, WorldSnapshot near)
         {
@@ -155,7 +143,7 @@ namespace BattleBomb.Gameplay.Net
                 }
 
                 MotorState motor = enemy.Motor;
-                if (from.TryGetEnemy(enemy.NetId, out EnemySnapshot a) && to.TryGetEnemy(enemy.NetId, out EnemySnapshot b))
+                if (from.TryGetEnemy(enemy.NetId, out EnemySnapshot a, i) && to.TryGetEnemy(enemy.NetId, out EnemySnapshot b, i))
                 {
                     motor = Blend(a.Motor, b.Motor, t);
                 }

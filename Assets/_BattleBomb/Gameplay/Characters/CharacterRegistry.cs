@@ -27,6 +27,20 @@ namespace BattleBomb.Gameplay.Characters
             }
         }
 
+        /// <summary>This player's knight, or null when nobody by that id is in the world.</summary>
+        public CharacterActor ById(int playerId)
+        {
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                if (_actors[i].PlayerId.Value == playerId)
+                {
+                    return _actors[i];
+                }
+            }
+
+            return null;
+        }
+
         public void Register(CharacterActor actor)
         {
             if (actor == null || _actors.Contains(actor))

@@ -321,7 +321,7 @@ namespace BattleBomb.UI.Frontend
                 if (_state.IsRemote(slot))
                 {
                     _cards[slot].ShowHero(slot + 1, "ONLINE", _state.PickOf(slot), _state.IsReady(slot), _session.Net.GuestBadge,
-                        doing: _state.IsReady(slot) ? "Ready when you are." : "Choosing a hero…");
+                        doing: _state.IsReady(slot) ? "Ready when you are." : "Choosing a hero…", isQuiet: _session.Net.HasProblem);
                 }
                 else if (_state.IsJoined(slot))
                 {
@@ -355,7 +355,7 @@ namespace BattleBomb.UI.Frontend
             _cards[0].ShowHero(2, "YOU", _lobby.Pick, _lobby.Ready, _session.BadgeOf(_lobby.Pick), TakenFrom(0));
             if (net != null && net.IsConnected && net.HostLobby is LobbyState host)
             {
-                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, host.HostBadge, doing: HostLine(host));
+                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, host.HostBadge, doing: HostLine(host), isQuiet: net.HasProblem);
             }
             else
             {

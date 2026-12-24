@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Loot;
 using BattleBomb.Core.Players;
@@ -72,7 +73,7 @@ namespace BattleBomb.Gameplay.Session
         /// How the last read of <see cref="SaveName"/> went. Carried rather than thrown away
         /// because <see cref="LoadedSave"/> is null for two very different reasons: no file yet,
         /// which is a fresh game and safe to write over; or a file this build refused — a save
-        /// from a newer version, or a corrupt one (D52). Overwriting the second with an empty
+        /// from a newer version, a corrupt one, or one the disk would not give (D52). Overwriting the second with an empty
         /// save is how a player who once opened the game with a newer build loses everything at
         /// the next checkpoint, so the autosave has to be able to tell them apart.
         /// <see cref="SaveLoadReason.Ok"/> means "nothing refused" — including "nothing there".
@@ -93,6 +94,9 @@ namespace BattleBomb.Gameplay.Session
         /// merely failed to understand.</summary>
         public bool LoadedCleanly => LoadOutcome == SaveLoadReason.Ok;
 
+        /// <summary>The save was damaged, and the one before it was opened instead.</summary>
+        public bool OpenedPrevious { get; private set; }
+
         public StoryProgress Progress { get; set; } = new StoryProgress();
 
         /// <summary>The player closed their solo games to friends (D59) — read from the save, written with it.</summary>
@@ -103,6 +107,8 @@ namespace BattleBomb.Gameplay.Session
 
         private static readonly LocalSettings Usual = new LocalSettings();
         private bool _wasShown;
+        private bool _hasAdopted;
+        private bool _keepsSettings = true;
 
         /// <summary>A session's settings to read, or the usual ones where there is no session.</summary>
         public static LocalSettings SettingsOf(GameSession session) => session != null ? session.Settings : Usual;
@@ -110,9 +116,30 @@ namespace BattleBomb.Gameplay.Session
         /// <summary>Writes the settings as they stand and puts them to work.</summary>
         public void KeepSettings()
         {
-            Store?.Write(LocalSettings.FileName, Settings.ToJson());
+            if (_keepsSettings)
+            {
+                TryWrite(LocalSettings.FileName, Settings.ToJson());
+            }
+
             UseSettings();
         }
+
+        /// <summary>A file another program holds, or a full disk: play goes on, and the next save tries again.</summary>
+        internal bool TryWrite(string name, string text)
+        {
+            try
+            {
+                Store?.Write(name, text);
+                return Store != null;
+            }
+            catch (Exception problem) when (IsOfTheDisk(problem))
+            {
+                Debug.LogWarning($"'{name}' could not be written, and the next save tries again: {problem.Message}", this);
+                return false;
+            }
+        }
+
+        internal static bool IsOfTheDisk(Exception problem) => problem is IOException || problem is UnauthorizedAccessException;
 
         private void UseSettings()
         {
@@ -146,12 +173,9 @@ namespace BattleBomb.Gameplay.Session
                 IPlatformServices platform = PlatformRegistry.Current;
                 Store = platform.Saves;
                 SaveName = platform.Identity.IsSignedIn ? platform.Identity.UserId : LocalSave;
-                AdoptLocalSave();
             }
 
-            string settings = null;
-            Store?.TryRead(LocalSettings.FileName, out settings);
-            Settings = LocalSettings.FromJson(settings ?? "{}");
+            ReadSettings();
             UseSettings();
             if (!_wasShown && Settings.Display.IsSet && !Settings.Display.Equals(DisplayModes.Now))
             {
@@ -162,15 +186,15 @@ namespace BattleBomb.Gameplay.Session
 
             LoadedSave = null;
             LoadOutcome = SaveLoadReason.Ok;
+            OpenedPrevious = false;
             Progress = new StoryProgress();
             ClosedToFriends = false;
 
-            if (Store == null || !Store.TryRead(SaveName, out string text))
+            if (!TryLoad(out SaveLoad load))
             {
                 return;
             }
 
-            SaveLoad load = SaveCodec.Decode(text);
             if (load.Ok)
             {
                 LoadedSave = load.Save;
@@ -185,6 +209,52 @@ namespace BattleBomb.Gameplay.Session
             }
         }
 
+        /// <summary>False only where there is no save. One that would not be read is a refused save, never a missing one.</summary>
+        private bool TryLoad(out SaveLoad load)
+        {
+            load = default;
+            try
+            {
+                AdoptLocalSave();
+                if (Store == null || !Store.TryRead(SaveName, out string text))
+                {
+                    return false;
+                }
+
+                load = SaveCodec.Decode(text);
+                if (load.Reason == SaveLoadReason.Corrupt && Store.TryReadPrevious(SaveName, out text) && SaveCodec.Decode(text) is { Ok: true } previous)
+                {
+                    load = previous;
+                    OpenedPrevious = true;
+                }
+            }
+            catch (Exception problem) when (IsOfTheDisk(problem))
+            {
+                Debug.LogWarning($"The save '{SaveName}' could not be read: {problem.Message}", this);
+                load = new SaveLoad(null, SaveLoadReason.Unreadable);
+            }
+
+            return true;
+        }
+
+        /// <summary>Settings that could not be read are the usual ones until they can be, and are not written over.</summary>
+        private void ReadSettings()
+        {
+            string settings = null;
+            try
+            {
+                Store?.TryRead(LocalSettings.FileName, out settings);
+                _keepsSettings = true;
+            }
+            catch (Exception problem) when (IsOfTheDisk(problem))
+            {
+                Debug.LogWarning($"The settings could not be read: {problem.Message}", this);
+                _keepsSettings = false;
+            }
+
+            Settings = LocalSettings.FromJson(settings ?? "{}");
+        }
+
         /// <summary>The one save a machine keeps when no platform names it (D51).</summary>
         public const string LocalSave = "local";
 
@@ -195,12 +265,12 @@ namespace BattleBomb.Gameplay.Session
         /// </summary>
         private void AdoptLocalSave()
         {
-            if (SaveName == LocalSave || Store.Exists(SaveName) || !Store.TryRead(LocalSave, out string text))
+            if (!_hasAdopted && SaveName != LocalSave && Store != null && !Store.Exists(SaveName) && Store.TryRead(LocalSave, out string text))
             {
-                return;
+                Store.Write(SaveName, text);
             }
 
-            Store.Write(SaveName, text);
+            _hasAdopted = true;
         }
 
         /// <summary>
@@ -256,23 +326,6 @@ namespace BattleBomb.Gameplay.Session
         {
             Entering?.Invoke();
             SceneManager.LoadScene(NetSession.GameplayScene, LoadSceneMode.Single);
-        }
-
-        public int PresentPlayers
-        {
-            get
-            {
-                int count = 0;
-                for (int i = 0; i < Characters.Length; i++)
-                {
-                    if (Characters[i] != null)
-                    {
-                        count++;
-                    }
-                }
-
-                return count;
-            }
         }
     }
 }

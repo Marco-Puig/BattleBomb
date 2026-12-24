@@ -96,56 +96,5 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(elite.Tuning.Interruptible, Is.EqualTo(brute.Tuning.Interruptible));
             Assert.That(elite.Tuning.TakesTurns, Is.EqualTo(brute.Tuning.TakesTurns));
         }
-
-        [Test]
-        public void An_elite_always_drops()
-        {
-            var rng = new DeterministicRandom(77u);
-
-            for (int i = 0; i < 500; i++)
-            {
-                rng = DropRoll.Roll(
-                    rng, rank: 0, progress: 1f, difficulty: 1f, multipliers: 1f,
-                    isElite: true, eliteBonus: 1.08f, out DropDecision decision);
-                Assert.That(decision.Dropped, Is.True,
-                    "It wears the reward — a kill that produced nothing would be a lie (D22).");
-            }
-        }
-
-        [Test]
-        public void An_ordinary_kill_still_rolls_the_rank_chance()
-        {
-            var rng = new DeterministicRandom(77u);
-            int drops = 0;
-            const int kills = 4000;
-
-            for (int i = 0; i < kills; i++)
-            {
-                rng = DropRoll.Roll(
-                    rng, rank: 0, progress: 1f, difficulty: 1f, multipliers: 1f,
-                    isElite: false, eliteBonus: 1.08f, out DropDecision decision);
-                if (decision.Dropped)
-                {
-                    drops++;
-                }
-            }
-
-            Assert.That((float)drops / kills, Is.EqualTo(DropRoll.BaseChance).Within(0.02f),
-                "The guarantee is the elite's alone.");
-        }
-
-        [Test]
-        public void The_elite_bonus_lifts_the_quality_score()
-        {
-            DropRoll.Roll(
-                new DeterministicRandom(9u), rank: 3, progress: 2f, difficulty: 1f,
-                multipliers: 1f, isElite: false, eliteBonus: 1.08f, out DropDecision ordinary);
-            DropRoll.Roll(
-                new DeterministicRandom(9u), rank: 3, progress: 2f, difficulty: 1f,
-                multipliers: 1f, isElite: true, eliteBonus: 1.08f, out DropDecision elite);
-
-            Assert.That(elite.Quality, Is.EqualTo(ordinary.Quality * 1.08f).Within(1e-4f),
-                "Same seed, same spread — the bonus is the only difference (D23).");
-        }
     }
 }

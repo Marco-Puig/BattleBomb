@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Loot;
 using UnityEngine;
 
@@ -119,7 +120,7 @@ namespace BattleBomb.Core.Items
         /// <summary>
         /// Takes an item into the bag (D43). Consumables stack by definition and quality up to
         /// the stack limit — a sixth identical potion has nowhere to go and the pickup refuses.
-        /// A full sack refuses too, unless auto-sell is on and something unlocked can be sold to
+        /// A full sack refuses too, unless auto-sell is on and enough unlocked can be sold to
         /// make room. With auto-equip on, gear equips itself only when its slot is empty or its
         /// quality rank strictly beats the worn piece's, and the level lock still applies.
         /// </summary>
@@ -148,10 +149,15 @@ namespace BattleBomb.Core.Items
                 }
             }
 
-            int coins = MakeRoom();
-            if (IsFull)
+            if (!CanMakeRoom)
             {
                 return AddResult.Refused;
+            }
+
+            int coins = 0;
+            while (IsFull)
+            {
+                coins += Sell(FindAutoSellTarget());
             }
 
             _items.Add(new ItemStack(item, 1));
@@ -209,35 +215,14 @@ namespace BattleBomb.Core.Items
         /// in this count; it lives in the loadout, not the bag. Read-only, so the confirmation
         /// screen can show the number before the player commits to it.
         /// </summary>
-        public JunkSale PreviewJunk(QualityRank below)
-        {
-            below = below > JunkCeiling ? JunkCeiling : below;
-            int stacks = 0;
-            int pieces = 0;
-            int coins = 0;
-            for (int i = 0; i < _items.Count; i++)
-            {
-                ItemStack stack = _items[i];
-                if (stack.Item.Locked || stack.Item.IsConsumable || stack.Item.Quality >= below)
-                {
-                    continue;
-                }
+        public JunkSale PreviewJunk(QualityRank below) => Junk(below, sells: false);
 
-                stacks++;
-                pieces += stack.Count;
-                coins += Prices.SellPrice(stack.Item) * stack.Count;
-            }
+        /// <summary>Sells everything <see cref="PreviewJunk"/> would report, for the same total.</summary>
+        public JunkSale SellJunk(QualityRank below) => Junk(below, sells: true);
 
-            return new JunkSale(stacks, pieces, coins);
-        }
-
-        /// <summary>
-        /// Sells everything <see cref="PreviewJunk"/> would report, for the same total. Walks the
-        /// bag backwards and calls <see cref="Sell"/> for each qualifying index rather than
-        /// removing entries directly, so the quick slot's own clearing logic never drifts from
-        /// the one-at-a-time sell path.
-        /// </summary>
-        public JunkSale SellJunk(QualityRank below)
+        /// <summary>Backwards, and one <see cref="Sell"/> at a time, so the quick slot's own clearing never drifts from the
+        /// one-at-a-time path.</summary>
+        private JunkSale Junk(QualityRank below, bool sells)
         {
             below = below > JunkCeiling ? JunkCeiling : below;
             int stacks = 0;
@@ -253,7 +238,7 @@ namespace BattleBomb.Core.Items
 
                 stacks++;
                 pieces += stack.Count;
-                coins += Sell(i);
+                coins += sells ? Sell(i) : Prices.SellPrice(stack.Item) * stack.Count;
             }
 
             return new JunkSale(stacks, pieces, coins);
@@ -548,21 +533,14 @@ namespace BattleBomb.Core.Items
             return best;
         }
 
-        /// <summary>Sells the worst unlocked stack when the sack is full and the setting is on.</summary>
-        private int MakeRoom()
-        {
-            if (!IsFull || !AutoSell)
-            {
-                return 0;
-            }
+        /// <summary>There is a free slot, or auto-sell can sell its way to one. A sack over its limit (after a prestige) needs more
+        /// than one sale, and sells nothing if all of them together would not do.</summary>
+        private bool CanMakeRoom =>
+            !IsFull || (AutoSell && _items.Count(stack => !stack.Item.Locked) > _items.Count - Rules.Capacity);
 
-            int target = FindAutoSellTarget();
-            return target < 0 ? 0 : Sell(target);
-        }
-
-        /// <summary>Whether the sack is not too full to take this: it has a slot, can sell one, or holds a stack of it.</summary>
+        /// <summary>Whether the sack is not too full to take this: it has or can make a slot, or holds a stack of it.</summary>
         public bool HasRoomFor(in ItemInstance item) =>
-            !IsFull || (AutoSell && FindAutoSellTarget() >= 0) || (item.IsConsumable && FindStackFor(item) >= 0);
+            CanMakeRoom || (item.IsConsumable && FindStackFor(item) >= 0);
 
         private int FindStackFor(in ItemInstance item)
         {

@@ -10,7 +10,8 @@ namespace BattleBomb.Presentation.World
     /// <summary>
     /// Tells a shop's presentation when a player at its counter buys or sells. A sale is read as
     /// that player's wallet changing while they have this shop open, which works the same for a
-    /// couch seat, the host, and a guest, whose wallet arrives with its replicated bag. One per shop:
+    /// couch seat, the host, and a guest, whose wallet arrives with its replicated bag. Two on a couch share one purse, and
+    /// the sale is theirs who asked for it. One per shop:
     /// the keeper's cheer and the sale's coins both listen to it. Observes only.
     /// </summary>
     [DisallowMultipleComponent]
@@ -95,7 +96,11 @@ namespace BattleBomb.Presentation.World
                 int balance = _driver.InventoryOf(player).Wallet.Balance;
                 int change = balance - _balanceSeen[player];
                 _balanceSeen[player] = balance;
-                Sold?.Invoke(player, change);
+                PlayerInventory asked = _driver.InventoryOf(_driver.LastAsked);
+                if (player == _driver.LastAsked || asked == null || asked.Stash != _driver.InventoryOf(player).Stash)
+                {
+                    Sold?.Invoke(player, change);
+                }
             }
         }
     }

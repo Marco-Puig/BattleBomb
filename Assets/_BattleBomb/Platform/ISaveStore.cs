@@ -15,6 +15,9 @@ namespace BattleBomb.Platform
 
         bool TryRead(string name, out string text);
 
+        /// <summary>What <see cref="Write"/> last wrote over, where a store keeps it: for when the save itself is damaged.</summary>
+        bool TryReadPrevious(string name, out string text);
+
         void Write(string name, string text);
 
         void Delete(string name);

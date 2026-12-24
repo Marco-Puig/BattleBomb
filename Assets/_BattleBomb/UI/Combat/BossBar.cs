@@ -40,7 +40,11 @@ namespace BattleBomb.UI.Combat
         /// <summary>Where the pale part ends: never short of <see cref="Fraction"/>.</summary>
         public float PaleFraction { get; private set; }
 
-        private void OnEnable() => _driver = SimulationDriver.Find(_driver);
+        private void OnEnable()
+        {
+            _driver = SimulationDriver.Find(_driver);
+            useGUILayout = false;
+        }
 
         private void Update()
         {

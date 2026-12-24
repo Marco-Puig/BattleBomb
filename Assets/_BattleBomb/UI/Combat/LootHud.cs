@@ -45,6 +45,15 @@ namespace BattleBomb.UI.Combat
             }
 
             _canvas = _canvas != null ? _canvas : (RectTransform)UiBuild.MenuCanvas("Loot Canvas", transform, 60);
+            foreach (KeyValuePair<int, Seat> one in _seats)
+            {
+                if (_driver.Characters.ById(one.Key) == null)
+                {
+                    one.Value.Cross.SetActive(false);
+                    one.Value.Card.Root.gameObject.SetActive(false);
+                }
+            }
+
             LootCard first = null;
             CharacterActor firstKnight = null;
             foreach (CharacterActor knight in _driver.Characters.Ordered)

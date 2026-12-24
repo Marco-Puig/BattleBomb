@@ -254,6 +254,18 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(inventory.SlotsUsed, Is.EqualTo(3),
                 "D36's re-lock overflows the sack rather than destroying the gear.");
             Assert.That(inventory.Items[2].Item.Locked, Is.True, "A sack with no room could sell what the player just wore.");
+
+            inventory.AutoSell = true;
+            inventory.SetLock(0, true);
+            ItemInstance drop = Gear(9, quality: QualityRank.Shiny);
+            Assert.That((inventory.HasRoomFor(drop), inventory.Add(drop, currentLevel: 1).Taken, inventory.SlotsUsed), Is.EqualTo((false, false, 3)),
+                "One sale would not have made room, so it was a piece given away for nothing.");
+
+            inventory.SetLock(0, false);
+            int worth = inventory.Prices.SellPrice(inventory.Items[0].Item) + inventory.Prices.SellPrice(inventory.Items[1].Item);
+            Assert.That(inventory.HasRoomFor(drop), Is.True);
+            AddResult taken = inventory.Add(drop, currentLevel: 1);
+            Assert.That((taken.Taken, taken.CoinsEarned, inventory.SlotsUsed), Is.EqualTo((true, worth, 2)), "Both sales are paid for.");
         }
 
         [Test]

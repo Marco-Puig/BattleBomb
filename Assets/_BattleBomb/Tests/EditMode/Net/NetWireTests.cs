@@ -18,7 +18,6 @@ namespace BattleBomb.Tests.EditMode.Net
             writer.WriteInt(-123456789);
             writer.WriteUInt(3000000000u);
             writer.WriteFloat(-1.5e-7f);
-            writer.WriteVector2(new Vector2(0.25f, -8f));
             writer.WriteVector3(new Vector3(1f, 2.5f, -3.75f));
             writer.WriteString("Fire ↑ héros");
 
@@ -31,7 +30,6 @@ namespace BattleBomb.Tests.EditMode.Net
             Assert.That(reader.ReadInt(), Is.EqualTo(-123456789));
             Assert.That(reader.ReadUInt(), Is.EqualTo(3000000000u));
             Assert.That(reader.ReadFloat(), Is.EqualTo(-1.5e-7f));
-            Assert.That(reader.ReadVector2(), Is.EqualTo(new Vector2(0.25f, -8f)));
             Assert.That(reader.ReadVector3(), Is.EqualTo(new Vector3(1f, 2.5f, -3.75f)));
             Assert.That(reader.ReadString(), Is.EqualTo("Fire ↑ héros"));
             Assert.That(reader.Remaining, Is.Zero);

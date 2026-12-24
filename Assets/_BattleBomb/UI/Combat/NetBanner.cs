@@ -9,7 +9,8 @@ namespace BattleBomb.UI.Combat
 {
     /// <summary>
     /// One line at the top of the screen when the connection has something to say, a guest
-    /// dropping in waits for a checkpoint room here, or where a bug report went. In a fight it is under the player panels. IMGUI, so it shows over the loading screen.
+    /// dropping in waits for a checkpoint room here, or where a bug report went. In a fight it is under the player panels, and
+    /// at the front door in the corner beside the heading. IMGUI, so it shows over the loading screen.
     /// Installs itself, so no scene carries it; with nothing to say it draws nothing.
     /// </summary>
     public sealed class NetBanner : MonoBehaviour
@@ -31,7 +32,11 @@ namespace BattleBomb.UI.Combat
             go.AddComponent<NetBanner>();
         }
 
-        private void OnEnable() => SceneManager.activeSceneChanged += OnSceneChanged;
+        private void OnEnable()
+        {
+            SceneManager.activeSceneChanged += OnSceneChanged;
+            useGUILayout = false;
+        }
 
         private void OnDisable() => SceneManager.activeSceneChanged -= OnSceneChanged;
 
@@ -49,7 +54,7 @@ namespace BattleBomb.UI.Combat
                 // Looked for at most twice a second, never every frame: searching the scene is slow.
                 if ((_guest == null || _session == null || _driver == null) && Time.unscaledTime >= _nextLook)
                 {
-                    if (_guest == null)
+                    if (_guest == null && _session != null && _session.Net != null && _session.Net.Role == NetRole.Guest)
                     {
                         _guest = FindAnyObjectByType<NetGuest>();
                     }
@@ -120,9 +125,10 @@ namespace BattleBomb.UI.Combat
                 _style = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             }
 
-            float width = Mathf.Min(Screen.width - 32f, fontSize * 30f);
+            bool isFight = _driver != null;
+            float width = isFight ? Mathf.Min(Screen.width - 32f, fontSize * 30f) : Screen.width * 0.23f;
             float height = Mathf.Max(fontSize * 2.2f, _style.CalcHeight(new GUIContent(line), width));
-            var area = new Rect((Screen.width - width) * 0.5f, _driver != null ? Screen.height * 0.16f : 16f, width, height);
+            var area = new Rect(isFight ? (Screen.width - width) * 0.5f : Screen.width * 0.948f - width, isFight ? Screen.height * 0.16f : 16f, width, height);
             GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, UiBuild.Bed, 0f, 0f);
             GUI.Box(area, line, _style);
         }

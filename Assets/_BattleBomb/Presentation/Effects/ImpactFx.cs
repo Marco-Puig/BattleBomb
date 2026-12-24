@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Feel;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
@@ -40,12 +41,19 @@ namespace BattleBomb.Presentation.Effects
         private Vector3 _shakeApplied;
         private float _shakeLeft;
         private float _shakeStrength;
+        private GameSession _session;
 
         private struct Spark
         {
             public Transform Card;
             public float Age;
             public float Size;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            _session = GameSession.Find();
         }
 
         protected override void OnDisable()
@@ -155,7 +163,7 @@ namespace BattleBomb.Presentation.Effects
                 _shakeApplied = new Vector3(
                     Mathf.PerlinNoise(t, 0.3f) * 2f - 1f,
                     Mathf.PerlinNoise(0.7f, t) * 2f - 1f,
-                    0f) * (_shakeStrength * fade * fade);
+                    0f) * (_shakeStrength * fade * fade * GameSession.SettingsOf(_session).ShakeShare);
                 if (_view != null)
                 {
                     _view.position += _shakeApplied;

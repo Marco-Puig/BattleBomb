@@ -12,7 +12,7 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(SettingsRows.For(development: false), Is.EqualTo(new[]
             {
                 SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
-                SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls,
+                SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
             }));
         }
 
@@ -41,6 +41,10 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(SettingsRows.Step(1, +1, count), Is.EqualTo(2));
             Assert.That(SettingsRows.Step(1, -1, count), Is.EqualTo(0));
         }
+
+        [Test]
+        public void A_phone_has_no_screen_mode_to_choose() =>
+            Assert.That(SettingsRows.DisplayFor(phone: true), Is.EqualTo(new[] { SettingsRow.ScreenShake }));
 
         [Test]
         public void The_editor_runs_the_development_layout() =>

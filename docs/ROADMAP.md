@@ -84,11 +84,9 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 
 ## 6. Early Access readiness (M13)
 
-- **Settings:** volume, resolution, window mode, vsync, frame cap, rebinding (applied to every seat's copy of the
-  controls), screen shake, damage number size, text size, quality readable without colour.
+- **Settings** still missing: rebinding (applied to every seat's copy of the controls), text size, quality readable without colour.
 - **Steam Deck** at 1280×800, performance on the weakest machine we mean to support, achievements, cloud saves.
-- **Builds:** versions, a beta branch, save migration across versions, the tests on every push (GameCI). One key, and a crash, write a
-  log, the save and a screenshot together, for Marco to send.
+- **Builds:** versions, a beta branch, save migration across versions, the tests on every push (GameCI).
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**
   - Steam Input can show a PlayStation pad twice, and its shadow could join as Player 2. Needs a PlayStation pad to see.

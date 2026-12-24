@@ -59,6 +59,8 @@ namespace BattleBomb.Gameplay.Net
 
         public float LastCorrection => _prediction.LastCorrection;
 
+        public float RoundTripMs => _prediction.StepsAhead * _driver.StepDuration * 1000f;
+
         internal void Begin(NetSession net, SimulationDriver driver, PlayerId local, CharacterActor hidden = null)
         {
             _net = net;

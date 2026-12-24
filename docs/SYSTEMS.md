@@ -98,6 +98,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   **BattleBomb > Art** menu rebuilds each prefab; the tavern is built from `ArtSource/environments/castle-tavern/layout.json`.
 - `ArtImport` decides how a big drawing is stored. Unity leaves one with smaller copies of itself uncompressed, and does not say so, unless
   its sides are powers of two, so it is stretched to that. Size its card by `ArtImport.DrawnSize`, never by the texture.
+  `NpcLife.Wear` still sizes a spectator by its texture, which is right only while those drawings stay below 512 × 512 pixels.
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
 - **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion. Nothing there is saved.
 
@@ -108,8 +109,11 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
 - **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
   its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.
-- `LocalSettings` is the machine's own file beside the save: volume, damage numbers, and which of the shopkeeper's lines are still
-  to come. What belongs to a save (auto-equip, auto-sell) stays in the save.
+- `LocalSettings` is the machine's own file beside the save: volume, damage numbers, the display, and which of the shopkeeper's lines
+  are still to come. What belongs to a save (auto-equip, auto-sell) stays in the save.
+- `DisplayModes` tries a new screen mode for 10 s and puts the old one back unless it is kept. Only a build changes its screen or its pace.
+- `BugReport` (F8, the settings' row, a run's first unhandled error) writes `reports/<date and time>` beside the `saves` folder: picture,
+  end of the log, save copy, notes. The newest ten stay. It sends nothing and never writes to the save.
 - What the shopkeepers say is `Data/Dialogue/shopkeeper-lines.txt`, one line each, for Michael to edit in Notepad. The host
   picks and tells the guest its number. `SpeechBubble` draws it.
 

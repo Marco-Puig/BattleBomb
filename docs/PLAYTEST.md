@@ -12,6 +12,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   phones: too big on your screen? The small network box in the corner is ours, and never in a release.
 - Walk up to the shopkeeper a few times: is his speech bubble in the way, and long enough to read? Which jokes should go? They are in
   `Assets/_BattleBomb/Data/Dialogue/shopkeeper-lines.txt`, one line each.
+- Settings, then Display, in the demo build (the editor has no screen to change): try a window and another size. Press nothing and it
+  goes back after 10 s: long enough? Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
+- Press F8 anywhere. A line says which folder has the picture, log, save copy and notes. Send that folder with anything you report.
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
 - Fill the sack: is "SACK FULL" on the loot card clear?
 

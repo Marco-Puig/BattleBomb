@@ -87,11 +87,23 @@ namespace BattleBomb.Gameplay.Session
         /// <summary>This machine's own settings, read with the save.</summary>
         public LocalSettings Settings { get; private set; } = new LocalSettings();
 
+        private static readonly LocalSettings Usual = new LocalSettings();
+        private bool _wasShown;
+
+        /// <summary>A session's settings to read, or the usual ones where there is no session.</summary>
+        public static LocalSettings SettingsOf(GameSession session) => session != null ? session.Settings : Usual;
+
         /// <summary>Writes the settings as they stand and puts them to work.</summary>
         public void KeepSettings()
         {
             Store?.Write(LocalSettings.FileName, Settings.ToJson());
+            UseSettings();
+        }
+
+        private void UseSettings()
+        {
             AudioListener.volume = Settings.Volume / 100f;
+            DisplayModes.Pace(Settings);
         }
 
         /// <summary>The next line from a list somebody in the world says: a machine that skipped the front door keeps no count.</summary>
@@ -125,7 +137,13 @@ namespace BattleBomb.Gameplay.Session
             string settings = null;
             Store?.TryRead(LocalSettings.FileName, out settings);
             Settings = LocalSettings.FromJson(settings ?? "{}");
-            AudioListener.volume = Settings.Volume / 100f;
+            UseSettings();
+            if (!_wasShown && Settings.Display.IsSet && !Settings.Display.Equals(DisplayModes.Now))
+            {
+                DisplayModes.Show(Settings.Display);
+            }
+
+            _wasShown = true;
 
             LoadedSave = null;
             LoadOutcome = SaveLoadReason.Ok;

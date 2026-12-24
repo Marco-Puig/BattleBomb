@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BattleBomb.Core.Cameras;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
@@ -76,6 +77,7 @@ namespace BattleBomb.Presentation.Cameras
         private readonly List<Renderer> _renderers = new List<Renderer>();
         private Vector3 _velocity;
         private Vector3 _shake;
+        private GameSession _session;
         private bool _snapped;
 
         private Transform _boundsOf;
@@ -95,6 +97,7 @@ namespace BattleBomb.Presentation.Cameras
                 _camera = GetComponent<Camera>();
             }
 
+            _session = GameSession.Find();
             _snapped = false;
             _velocity = Vector3.zero;
         }
@@ -158,7 +161,7 @@ namespace BattleBomb.Presentation.Cameras
             }
 
             float beat = (_driver.Frame + _driver.Alpha) * ShakeSpeed;
-            _shake = isQuaking ? new Vector3(Mathf.Sin(beat), Mathf.Sin(beat * 1.7f)) * ShakeReach : Vector3.zero;
+            _shake = isQuaking ? new Vector3(Mathf.Sin(beat), Mathf.Sin(beat * 1.7f)) * (ShakeReach * GameSession.SettingsOf(_session).ShakeShare) : Vector3.zero;
             rig.position += _shake;
             rig.rotation = Quaternion.LookRotation(-tuning.OffsetDirection);
         }

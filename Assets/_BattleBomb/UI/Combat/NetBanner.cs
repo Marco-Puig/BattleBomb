@@ -1,5 +1,6 @@
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.UI.Chest;
 using BattleBomb.UI.Frontend;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,8 +8,8 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// One line at the top of the screen when the connection has something to say: a guest
-    /// dropping in waits for a checkpoint room here. Placeholder IMGUI like the rest of the HUD, whose drawn one is not built yet.
+    /// One line at the top of the screen when the connection has something to say, a guest
+    /// dropping in waits for a checkpoint room here, or where a bug report went. Placeholder IMGUI like the rest of the HUD, whose drawn one is not built yet.
     /// Installs itself, so no scene carries it; with nothing to say it draws nothing.
     /// </summary>
     public sealed class NetBanner : MonoBehaviour
@@ -66,6 +67,11 @@ namespace BattleBomb.UI.Combat
                     _nextLook = Time.unscaledTime + 0.5f;
                 }
 
+                if (Gameplay.Session.BugReport.Said != null)
+                {
+                    return Gameplay.Session.BugReport.Said;
+                }
+
                 NetSession net = _session != null ? _session.Net : null;
                 if (net != null && net.HasProblem)
                 {
@@ -111,11 +117,14 @@ namespace BattleBomb.UI.Combat
             int fontSize = Mathf.Max(14, Screen.height / 40);
             if (_style == null || _style.fontSize != fontSize)
             {
-                _style = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter };
+                _style = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             }
 
             float width = Mathf.Min(Screen.width - 32f, fontSize * 30f);
-            GUI.Box(new Rect((Screen.width - width) * 0.5f, 16f, width, fontSize * 2.2f), line, _style);
+            float height = Mathf.Max(fontSize * 2.2f, _style.CalcHeight(new GUIContent(line), width));
+            var area = new Rect((Screen.width - width) * 0.5f, 16f, width, height);
+            GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0f, UiBuild.Bed, 0f, 0f);
+            GUI.Box(area, line, _style);
         }
     }
 }

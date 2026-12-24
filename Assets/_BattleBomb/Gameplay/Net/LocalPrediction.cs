@@ -54,6 +54,9 @@ namespace BattleBomb.Gameplay.Net
 
         internal float LastCorrection { get; private set; }
 
+        /// <summary>How many steps this machine has played that the host has not answered: the way there and back.</summary>
+        internal int StepsAhead { get; private set; }
+
         internal void Hear(WorldSnapshot snapshot)
         {
             if (snapshot.HostFrame > _answeredAt && snapshot.TryGetPlayer(_playerId, out PlayerSnapshot own))
@@ -69,6 +72,7 @@ namespace BattleBomb.Gameplay.Net
         internal void Play(in PlayerCommand command, CharacterActor knight, bool isOn)
         {
             int ahead = command.Frame - _answered;
+            StepsAhead = _answered >= 0 ? ahead : 0;
             bool wasActive = IsActive;
             IsActive = isOn && knight != null && _answered >= 0 && ahead > 0 && (wasActive || ahead <= NetProtocol.PredictionMaxAheadSteps);
             _unanswered.RemoveAll(step => step.Command.Frame <= _answered);

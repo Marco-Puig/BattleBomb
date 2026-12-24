@@ -1,6 +1,7 @@
 using System.Linq;
 using BattleBomb.Core.Saves;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -29,14 +30,36 @@ namespace BattleBomb.Tests.EditMode
             var settings = new LocalSettings();
             settings.StepVolume(-3);
             settings.StepDamageNumbers(-2);
+            settings.KeepDisplay(new DisplayChoice(true, 1280, 720));
+            settings.SwitchVSync();
+            settings.StepFrameCap(-1);
+            settings.StepScreenShake(-1);
             LocalSettings read = LocalSettings.FromJson(settings.ToJson());
             Assert.That((read.Volume, LocalSettings.DamageNumberSizes[read.DamageNumbers]), Is.EqualTo((50, "Off")));
+            Assert.That((read.Display, read.IsVSync, read.FrameCap, read.ShakeShare), Is.EqualTo((new DisplayChoice(true, 1280, 720), false, 240, 0.5f)));
+            Assert.That(new LocalSettings().Display.IsSet, Is.False, "A new player's screen is left as the machine has it.");
 
             settings.StepVolume(-9);
             Assert.That(settings.Volume, Is.Zero);
             settings.StepVolume(99);
             Assert.That(settings.Volume, Is.EqualTo(100));
             Assert.That(LocalSettings.FromJson("not json").Volume, Is.EqualTo(new LocalSettings().Volume));
+        }
+
+        /// <summary>The screen's own size comes last in the list, whatever its shape.</summary>
+        [Test]
+        public void A_window_is_always_smaller_than_the_screen_and_sizes_go_round()
+        {
+            Vector2Int[] sizes = { new Vector2Int(1280, 720), new Vector2Int(1600, 900), new Vector2Int(1920, 800), new Vector2Int(1920, 1080) };
+            var whole = new DisplayChoice(false, 1920, 1080);
+            DisplayChoice window = whole.Turned(sizes);
+            Assert.That(window, Is.EqualTo(new DisplayChoice(true, 1600, 900)));
+            Assert.That(window.Resized(1, sizes), Is.EqualTo(new DisplayChoice(true, 1280, 720)), "Past the biggest window comes the smallest.");
+            Assert.That(whole.Resized(1, sizes), Is.EqualTo(new DisplayChoice(false, 1280, 720)));
+            Assert.That(whole.Resized(-1, sizes), Is.EqualTo(new DisplayChoice(false, 1920, 800)));
+            Assert.That(new DisplayChoice(true, 1500, 850).Resized(1, sizes), Is.EqualTo(new DisplayChoice(true, 1600, 900)), "A size that is not in the list goes on from the one below.");
+            Assert.That(window.Turned(sizes), Is.EqualTo(whole));
+            Assert.That(whole.Turned(new[] { sizes[3] }), Is.EqualTo(new DisplayChoice(true, 1920, 1080)), "A screen with one size has that one.");
         }
     }
 }

@@ -36,9 +36,8 @@ namespace BattleBomb.UI.Combat
         private readonly List<Entry> _entries = new List<Entry>();
         private GUIStyle _style;
         private GameSession _session;
-        private static readonly LocalSettings Usual = new LocalSettings();
 
-        private int Size => (_session != null ? _session.Settings : Usual).DamageNumbers;
+        private int Size => GameSession.SettingsOf(_session).DamageNumbers;
 
         protected override void OnEnable()
         {

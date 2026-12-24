@@ -13,6 +13,13 @@ namespace BattleBomb.UI.Chest
         Controls = 5,
         GrantTestLoot = 6,
         TierOverlay = 7,
+        Display = 8,
+        BugReport = 9,
+        WindowMode = 10,
+        Resolution = 11,
+        VSync = 12,
+        FrameCap = 13,
+        ScreenShake = 14,
     }
 
     /// <summary>
@@ -22,18 +29,27 @@ namespace BattleBomb.UI.Chest
     /// </summary>
     public static class SettingsRows
     {
-        public static readonly IReadOnlyList<SettingsRow> Title = new[] { SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls };
+        public static readonly IReadOnlyList<SettingsRow> Title = new[]
+        {
+            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+        };
+
+        /// <summary>The display page. A phone has one screen, and its own ways with it.</summary>
+        public static IReadOnlyList<SettingsRow> DisplayFor(bool phone) => phone
+            ? new[] { SettingsRow.ScreenShake }
+            : new[] { SettingsRow.WindowMode, SettingsRow.Resolution, SettingsRow.VSync, SettingsRow.FrameCap, SettingsRow.ScreenShake };
 
         private static readonly SettingsRow[] Release =
         {
             SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
-            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls,
+            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
         };
 
         private static readonly SettingsRow[] Development =
         {
             SettingsRow.AutoEquip, SettingsRow.AutoSell, SettingsRow.OpenToFriends,
-            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Controls, SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
+            SettingsRow.DamageNumbers, SettingsRow.Volume, SettingsRow.Display, SettingsRow.Controls, SettingsRow.BugReport,
+            SettingsRow.GrantTestLoot, SettingsRow.TierOverlay,
         };
 
         public static IReadOnlyList<SettingsRow> For(bool development) => development ? Development : Release;

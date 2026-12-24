@@ -1,11 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
+using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
@@ -404,6 +408,11 @@ namespace BattleBomb.Tests.PlayMode
                     yield return Push(Vector2.right);
                 }
 
+                if (SettingsRows.Current[row] == SettingsRow.Display)
+                {
+                    yield return TryTheScreen();
+                }
+
                 yield return Push(Vector2.down);
             }
 
@@ -417,6 +426,79 @@ namespace BattleBomb.Tests.PlayMode
                 yield return Press(Escape);
                 Assert.That(settings.IsOpen, Is.EqualTo(stays), "Escape did not back out of the settings, then out of the pause.");
             }
+        }
+
+        /// <summary>A screen mode goes back by itself, and is there at the next start only once it is kept.</summary>
+        private IEnumerator TryTheScreen()
+        {
+            var asked = new List<DisplayChoice>();
+            System.Action<DisplayChoice> show = DisplayModes.Show;
+            DisplayModes.Show = asked.Add;
+            yield return Press(CommandButtons.Confirm);
+            PhoneSizes.AssertOn("Pause Canvas");
+            foreach (bool isKept in new[] { false, true })
+            {
+                asked.Clear();
+                yield return Push(Vector2.right);
+                Assert.That(asked, Is.Empty, "The screen changed before it was asked to.");
+                yield return Press(CommandButtons.Confirm);
+                Assert.That((asked.Count, GameObject.Find("Keep") != null), Is.EqualTo((1, true)), "The new mode was not tried, or nobody was asked.");
+                PhoneSizes.AssertOn("Pause Canvas");
+                if (isKept)
+                {
+                    yield return Press(CommandButtons.Confirm);
+                }
+
+                yield return UntilFrames(() => GameObject.Find("Keep") == null, "the question never went away");
+                GameSession.Find().LoadFromStore();
+                Assert.That((asked.Count, GameSession.Find().Settings.Display.IsSet), Is.EqualTo((isKept ? 1 : 2, isKept)));
+                Assert.That(asked[asked.Count - 1], isKept ? Is.EqualTo(GameSession.Find().Settings.Display) : Is.EqualTo(DisplayModes.Now));
+            }
+
+            DisplayModes.Show = show;
+            yield return Press(Escape);
+            Assert.That(GameObject.Find("SETTINGS"), Is.Not.Null, "Escape on the display page did not go back one page.");
+        }
+
+        /// <summary>A report holds all four files, leaves the save alone, and pushes out the oldest one but nothing else. Of a run's
+        /// errors only the first writes one.</summary>
+        [UnityTest]
+        public IEnumerator A_bug_report_holds_what_is_needed_and_only_reads_the_save()
+        {
+            const string Save = "{\"a\":1}";
+            GameSession session = GameSession.FindOrCreate();
+            session.Store = new MemorySaveStore();
+            session.Store.Write(session.SaveName, Save);
+            string usual = BugReport.Root;
+            BugReport.Root = Path.Combine(Application.temporaryCachePath, "reports-test");
+            Directory.CreateDirectory(Path.Combine(BugReport.Root, "mine"));
+            for (int day = 1; day <= BugReport.Kept; day++)
+            {
+                string old = Path.Combine(BugReport.Root, $"2020-01-{day:00} 00-00-00");
+                Directory.CreateDirectory(old);
+                Directory.SetCreationTimeUtc(old, new System.DateTime(2020, 1, day));
+            }
+
+            typeof(BugReport).GetField("_hadError", Hidden).SetValue(Object.FindAnyObjectByType<BugReport>(), false);
+            for (int i = 0; i < 2; i++)
+            {
+                LogAssert.Expect(LogType.Exception, new Regex("on purpose"));
+                Debug.LogException(new System.InvalidOperationException("on purpose"));
+                yield return UntilFrames(() => BugReport.Said != null, "nothing said where it went");
+            }
+
+            string[] names = Directory.GetDirectories(BugReport.Root).Select(Path.GetFileName).OrderBy(name => name).ToArray();
+            string report = Path.Combine(BugReport.Root, names[BugReport.Kept - 1]);
+            string[] files = Directory.GetFiles(report).Select(Path.GetFileName).ToArray();
+            string notes = File.ReadAllText(Path.Combine(report, "notes.txt"));
+            string copy = File.ReadAllText(Path.Combine(report, "copy.save"));
+            Directory.Delete(BugReport.Root, true);
+            BugReport.Root = usual;
+            Assert.That((names.Length, names[0], names[BugReport.Kept]), Is.EqualTo((BugReport.Kept + 1, "2020-01-02 00-00-00", "mine")));
+            Assert.That(files, Is.EquivalentTo(new[] { "notes.txt", "copy.save", "screen.png", "log.txt" }));
+            Assert.That(notes, Does.Contain("on purpose").And.Contain($"protocol {NetProtocol.Version}").And.Contain("Stage: ").And.Contain("Online: "));
+            Assert.That(session.Store.TryRead(session.SaveName, out string left), Is.True);
+            Assert.That((copy, left), Is.EqualTo((Save, Save)));
         }
 
         /// <summary>

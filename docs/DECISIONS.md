@@ -116,7 +116,7 @@ elites adding 5–10%. A boss always drops an authored signature item above a qu
 ## D24: Progression never caps
 The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 - Levels 1–99, then **prestige**: back to level 1 with one permanent stat point. Forever. Each prestige
-  costs 50% more XP than the last.
+  costs 50% more XP than the last. That makes the first about 6 Nightmare runs and the tenth 226: meant, for now.
 - **The badge is the reward, not the power.** Ten emblems, one per prestige, each with one, two, then three
   dots (levels 1, 34, 67). Every ten prestiges add a new background, forever, tinted in code.
 - **Pace:** two Normal runs of the story reach about 45 and 55, one Hard run 65, and four or five Nightmare

@@ -56,6 +56,7 @@ namespace BattleBomb.Tests.PlayMode
 
             var playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(playback, "playback");
+            GameSession.Find().Net.PredictsOwnKnight = false;
 
             NetGuest guest = null;
             yield return UntilFrames(() => (guest = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");

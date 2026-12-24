@@ -94,7 +94,11 @@ namespace BattleBomb.Gameplay.Characters
         private MagicKit _activeMagic;
         private bool _leapAvailable = true;
         private bool _swimming;
-        private MovementTuning? _thrown;
+        private int _thrownSteps;
+        private int _swungAt;
+        private int _shownSwing = NotPredicted;
+        private AttackPhase _shownPhase;
+        private const int NotPredicted = -1;
         private ElementId _infusion = ElementId.None;
         private float _infusionScale;
         private readonly List<GearContribution> _gearScratch = new List<GearContribution>();
@@ -120,13 +124,25 @@ namespace BattleBomb.Gameplay.Characters
 
         public Vector3 Position => _state.Position;
         public Vector3 PreviousPosition => _previous.Position;
+
+        /// <summary>How far from where they are they are still drawn: a guest's own knight, sliding to the host's answer (D62).
+        /// Zero for everybody else.</summary>
+        public Vector3 CorrectionOffset { get; private set; }
+
         public Facing Facing => _state.Facing;
         public bool IsGrounded => _state.IsGrounded;
 
         /// <summary>Off the floor in water. Read from where they are, so a guest's copy knows it too.</summary>
         public bool IsSwimming => !IsGrounded && _driver != null && _driver.TryGetWaterAt(Position.x, out _);
 
-        public AttackPhase CombatPhase => _combat.Phase;
+
+        /// <summary>For drawing. The host's answer can put a predicted knight back into a swing they have been seen to finish, as
+        /// when it froze them on a blow that landed: what has been drawn of a swing stays drawn, or it would strike twice.</summary>
+        public AttackPhase CombatPhase =>
+            _swungAt == _shownSwing && _shownPhase <= AttackPhase.Recovery && _combat.Phase != AttackPhase.Ready && _combat.Phase < _shownPhase
+                ? _shownPhase
+                : _combat.Phase;
+
         public AttackTuning CurrentAttack => _combat.CurrentAttack;
         public PlayerCondition Condition => _condition;
 
@@ -175,7 +191,7 @@ namespace BattleBomb.Gameplay.Characters
 
         /// <summary>The cast currently resolving, for Presentation to draw. None most of the time.</summary>
         public MagicCastKind ActiveCast =>
-            _combat.Phase == AttackPhase.Active ? _combat.CurrentCast : MagicCastKind.None;
+            CombatPhase == AttackPhase.Active ? _combat.CurrentCast : MagicCastKind.None;
 
         /// <summary>The cast being wound up or resolving, for Presentation to pose. None outside a cast.</summary>
         public MagicCastKind CastInHand => _combat.IsCasting ? _combat.CurrentCast : MagicCastKind.None;
@@ -214,14 +230,23 @@ namespace BattleBomb.Gameplay.Characters
         /// resolves in priority order: the revive channel first (D25), then the loot grab (D30),
         /// then the chest (D42), then the swing. Loot outranks the chest deliberately: you pick
         /// the drop up, then open the bag to sort it.
+        /// <para>
+        /// <paramref name="isPrediction"/> is a guest stepping its own knight ahead of the host's answer (D62): they move, swing
+        /// and spend mana, and nothing that is the host's to decide happens — no hit, revive, draught or escape.
+        /// </para>
         /// </summary>
         internal ActorStepResult Step(
             int frame, in PlayerCommand command, in ArenaBounds bounds, float dt,
-            int reviveTarget, bool lootInReach, bool interactableInReach = false)
+            int reviveTarget, bool lootInReach, bool interactableInReach = false, bool isPrediction = false)
         {
             _previous = _state;
             if (_condition.IsSwallowed)
             {
+                if (isPrediction)
+                {
+                    return default;
+                }
+
                 // Everything they press is spent in there, so none of it is left over once they are out.
                 _condition = _condition.With(_condition.Inside.Step((command.Pressed & NetProtocol.RemoteVerbs) != 0, command.Move.x));
                 return new ActorStepResult(-1, 0f, false);
@@ -236,10 +261,10 @@ namespace BattleBomb.Gameplay.Characters
             // contextual Light resolves revive before grab before swing; the machine always runs
             // so hitstop counts down; a cast's lift lands after BeginAttack so it is the last
             // word on velocity; hit windows resolve only after the body has moved.
-            int completedRevive = PhaseRevive(ref effective, frozen, reviveTarget, out float reviveFraction);
+            int completedRevive = PhaseRevive(ref effective, frozen || isPrediction, reviveTarget, out float reviveFraction);
             bool grabbedLoot = ClaimLight(ref effective, frozen, lootInReach, completedRevive);
             bool opened = ClaimLight(ref effective, frozen, interactableInReach, completedRevive);
-            PhaseQuickUse(effective, frozen);
+            PhaseQuickUse(effective, frozen || isPrediction);
             CombatStepResult combat = PhaseCombatMachine(effective);
             if (frozen)
             {
@@ -247,10 +272,13 @@ namespace BattleBomb.Gameplay.Characters
                 return new ActorStepResult(completedRevive, reviveFraction, grabbedLoot, opened);
             }
 
-            PhaseVitals(dt);
+            PhaseVitals(dt, isPrediction ? null : _bag);
             PhaseCastAndAttack(effective, combat);
             PhaseMovement(effective, ClampFor(bounds), dt);
-            PhaseHitWindows(combat);
+            if (!isPrediction)
+            {
+                PhaseHitWindows(combat);
+            }
 
             transform.position = _state.Position;
             return new ActorStepResult(completedRevive, reviveFraction, grabbedLoot, opened);
@@ -370,13 +398,13 @@ namespace BattleBomb.Gameplay.Characters
         }
 
         /// <summary>Grace, stagger, mana regen, and the quick slot's cooldown all tick here.</summary>
-        private void PhaseVitals(float dt)
+        private void PhaseVitals(float dt, PlayerInventory bag)
         {
             _condition = _condition.Step();
             _mana = _mana.Step(_sheet.ManaRegen, dt);
-            if (_bag != null)
+            if (bag != null)
             {
-                _bag.Inventory.Step();
+                bag.Inventory.Step();
             }
         }
 
@@ -399,6 +427,7 @@ namespace BattleBomb.Gameplay.Characters
 
             if (combat.AttackStarted)
             {
+                _swungAt = effective.Frame;
                 BeginAttack(effective, combat.Attack);
             }
 
@@ -450,7 +479,9 @@ namespace BattleBomb.Gameplay.Characters
         private void PhaseMovement(in PlayerCommand effective, in ArenaBounds bounds, float dt)
         {
             AttackPhase phase = _combat.Phase;
-            MovementTuning stepTuning = _thrown ?? InWater(SlowedByStatuses(_activeTuning), phase);
+            MovementTuning stepTuning = _thrownSteps > 0
+                ? _tuning.Thrown(_thrownSteps * dt)
+                : InWater(SlowedByStatuses(_activeTuning), phase);
             if (phase == AttackPhase.Ready)
             {
                 _attackRooted = false;
@@ -479,7 +510,7 @@ namespace BattleBomb.Gameplay.Characters
                 StepLunge(bounds);
             }
 
-            _thrown = _state.IsGrounded ? null : _thrown;
+            _thrownSteps = _state.IsGrounded ? 0 : _thrownSteps;
         }
 
         /// <summary>The tuning as water changes it where this body is. Coming into it lifts them off the floor, so it shows that they
@@ -627,8 +658,8 @@ namespace BattleBomb.Gameplay.Characters
         internal void Throw(Vector3 onto, int steps, float dt)
         {
             ApplyStun(steps);
-            _thrown = _tuning.Thrown(steps * dt);
-            _state = _state.Thrown(onto, _thrown.Value, steps * dt);
+            _thrownSteps = steps;
+            _state = _state.Thrown(onto, _tuning.Thrown(steps * dt), steps * dt);
         }
 
         /// <summary>Life steal's return (D35): heals never overfill, never stand the downed up.</summary>
@@ -976,7 +1007,8 @@ namespace BattleBomb.Gameplay.Characters
         internal PlayerSnapshot CaptureReplica(int openScreen, int grabCount, int refusedSteps) =>
             new PlayerSnapshot(
                 PlayerId.Value, _state, _combat, _condition, _revive, _mana, _leapAvailable,
-                Statuses.ToArray(), openScreen, grabCount, refusedSteps);
+                Statuses.ToArray(), openScreen, grabCount, refusedSteps,
+                new CarriedMotion(_lungePerStep, _lungeStepsLeft, _attackRooted, _swimming, _thrownSteps));
 
         /// <summary>
         /// The guest's copy of this player, set to what the host simulated (D58).
@@ -994,7 +1026,29 @@ namespace BattleBomb.Gameplay.Characters
             _mana = snapshot.Mana;
             _leapAvailable = snapshot.LeapAvailable;
             Statuses.Restore(snapshot.Statuses);
+            _lungePerStep = snapshot.Carried.LungePerStep;
+            _lungeStepsLeft = snapshot.Carried.LungeSteps;
+            _attackRooted = snapshot.Carried.IsRooted;
+            _swimming = snapshot.Carried.IsSwimming;
+            _thrownSteps = snapshot.Carried.ThrownSteps;
             transform.position = _state.Position;
+        }
+
+        /// <summary>The host's answer has moved them: they stay drawn where they were and slide over. Further than a slide is a
+        /// teleport, and drawn as one.</summary>
+        internal void SlideFrom(Vector3 drawn)
+        {
+            Vector3 offset = CorrectionOffset + drawn - Position;
+            CorrectionOffset = NetProtocol.IsTeleport(offset, Vector3.zero) ? Vector3.zero : offset;
+        }
+
+        /// <summary>A local step begins: they stand where the last one left them, and what is left of a correction shrinks.</summary>
+        internal void Settle(bool isPredicted)
+        {
+            _shownPhase = CombatPhase;
+            _shownSwing = isPredicted ? _swungAt : NotPredicted;
+            _previous = _state;
+            CorrectionOffset *= NetProtocol.CorrectionDecayPerStep;
         }
 
         private void OnEnable()

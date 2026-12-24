@@ -122,6 +122,14 @@ namespace BattleBomb.Tests.EditMode
             var seats = new SeatAssignment();
             SeatInput one = Seat(0, seats);
 
+            var fresh = new SeatInput(_controls, 0);
+            _made.Add(fresh);
+            Press(_padB.buttonSouth);
+            Release(_padB.buttonSouth);
+            Next(one, seats);
+            Next(one, seats);
+            Assert.That(Next(fresh, seats).Held, Is.EqualTo(CommandButtons.None), "A press from before the seat was first read came through.");
+
             Press(_padB.buttonSouth);
             Release(_padB.buttonSouth);
             PlayerCommand tapped = Next(one, seats);

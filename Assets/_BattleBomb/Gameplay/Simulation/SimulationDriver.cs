@@ -1180,6 +1180,31 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         private void SeparateBodies(IReadOnlyList<CharacterActor> players, in ArenaBounds bounds)
         {
+            if (!ResolveCrowding(players))
+            {
+                return;
+            }
+
+            for (int i = 0; i < players.Count; i++)
+            {
+                players[i].ApplySeparation(_bodyPushes[i], bounds);
+            }
+
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
+            int cursor = players.Count;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (targets[i] is EnemyActor enemy)
+                {
+                    enemy.ApplySeparation(_bodyPushes[cursor], bounds);
+                    cursor++;
+                }
+            }
+        }
+
+        /// <summary>Where the crowd would push everybody: the players first, then the enemies. False when nobody is near anybody.</summary>
+        private bool ResolveCrowding(IReadOnlyList<CharacterActor> players)
+        {
             IReadOnlyList<SimTarget> targets = Targets.Ordered;
             _bodyPositions.Clear();
             _bodyVelocities.Clear();
@@ -1203,25 +1228,11 @@ namespace BattleBomb.Gameplay.Simulation
 
             if (_bodyPositions.Count < 2)
             {
-                return;
+                return false;
             }
 
             BodySeparation.Resolve(_bodyPositions, _bodyVelocities, _bodyRadii, _bodyPushes);
-
-            for (int i = 0; i < players.Count; i++)
-            {
-                players[i].ApplySeparation(_bodyPushes[i], bounds);
-            }
-
-            int cursor = players.Count;
-            for (int i = 0; i < targets.Count; i++)
-            {
-                if (targets[i] is EnemyActor enemy)
-                {
-                    enemy.ApplySeparation(_bodyPushes[cursor], bounds);
-                    cursor++;
-                }
-            }
+            return true;
         }
 
         /// <summary>
@@ -1956,6 +1967,26 @@ namespace BattleBomb.Gameplay.Simulation
                 _candidatePositions.Add(actors[i].Position);
                 _candidateOwners.Add(actors[i]);
             }
+        }
+
+        // ── Prediction (a guest's own knight, D62): what the host will most likely say, judged from the bodies drawn here ──
+
+        /// <summary>This player's Light would go on a partner, a drop, a chest or a shop, and not on a swing.</summary>
+        internal bool IsLightTaken(CharacterActor actor) =>
+            FindReviveTarget(Characters.Ordered, IndexOf(actor)) >= 0 || FindGrabTarget(actor) >= 0 || FindInteractable(actor) >= 0;
+
+        internal Vector3 CrowdingOn(CharacterActor actor) =>
+            ResolveCrowding(Characters.Ordered) ? _bodyPushes[IndexOf(actor)] : Vector3.zero;
+
+        private int IndexOf(CharacterActor actor)
+        {
+            int index = Characters.Ordered.Count - 1;
+            while (Characters.Ordered[index] != actor)
+            {
+                index--;
+            }
+
+            return index;
         }
 
         // ── Replica (the guest's driver, D58): state set from the host's snapshots ──────────

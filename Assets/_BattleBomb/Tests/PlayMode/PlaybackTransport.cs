@@ -37,6 +37,9 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>Everything the guest sent, in order — the recording cannot answer, but a test can read.</summary>
         internal List<byte[]> Sent { get; } = new List<byte[]>();
 
+        /// <summary>Makes the recording answer: what it would send, as this has it by the time it goes out.</summary>
+        internal System.Func<byte[], byte[]> Answer { get; set; }
+
         /// <summary>A message the test puts in as the host's, now — an answer a recording cannot know.</summary>
         internal void Deliver(byte[] payload) => _inbox.Enqueue(NetEvent.Data(Host, NetChannel.Reliable, payload));
 
@@ -74,7 +77,8 @@ namespace BattleBomb.Tests.PlayMode
             double frame = _firstFrame + (Time.timeAsDouble - _start) * 60.0;
             while (_next < _recording.Count && _recording[_next].Frame <= frame)
             {
-                _inbox.Enqueue(NetEvent.Data(Host, NetChannel.Reliable, _recording[_next].Payload));
+                _inbox.Enqueue(NetEvent.Data(Host, NetChannel.Reliable,
+                    Answer != null ? Answer(_recording[_next].Payload) : _recording[_next].Payload));
                 _next++;
             }
         }

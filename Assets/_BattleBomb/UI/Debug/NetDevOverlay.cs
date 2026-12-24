@@ -28,6 +28,7 @@ namespace BattleBomb.UI.Debug
         private bool _folded;
         private GUIStyle _style;
         private GameSession _session;
+        private NetGuest _guest;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -126,6 +127,16 @@ namespace BattleBomb.UI.Debug
                     {
                         net.LeaveToFrontDoor();
                     }
+                }
+            }
+
+            if (!_folded && role == NetRole.Guest)
+            {
+                _guest = _guest != null ? _guest : FindAnyObjectByType<NetGuest>();
+                string moved = _guest != null && net.PredictsOwnKnight ? $", moved {_guest.Corrections}x, last {_guest.LastCorrection:0.00}" : string.Empty;
+                if (GUILayout.Button($"Prediction: {(net.PredictsOwnKnight ? "on" : "off")}{moved}", _style))
+                {
+                    net.PredictsOwnKnight = !net.PredictsOwnKnight;
                 }
             }
 

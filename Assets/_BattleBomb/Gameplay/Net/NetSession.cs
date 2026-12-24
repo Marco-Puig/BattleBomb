@@ -75,6 +75,9 @@ namespace BattleBomb.Gameplay.Net
 
         public string LastRefusal { get; private set; }
 
+        /// <summary>Guest: this machine's own knight answers its player at once (D62). The developer panel turns it off to compare.</summary>
+        public bool PredictsOwnKnight { get; set; } = true;
+
         /// <summary>Host: the hero the guest plays, by roster index: the one they asked for, or the next if the host has it.</summary>
         public int GuestPick => GuestLobby.FreePick(
             Mathf.Max(0, _guestAsked), _lastLobby.HostPick, Mathf.Max(1, GetComponent<GameSession>().Roster.Length));

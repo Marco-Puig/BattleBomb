@@ -32,6 +32,9 @@ namespace BattleBomb.Gameplay.Net
         private CharacterActor _hidden;
         private int _hiddenId = -1;
 
+        /// <summary>Steps between the two snapshots around the picture: more than two when some were lost.</summary>
+        private int _gapSteps;
+
         internal ReplicaWorld(SimulationDriver driver, StageRunner runner, EnemySpawner spawner, GameSession session)
         {
             _driver = driver;
@@ -49,9 +52,13 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>This machine's own player is still waiting to appear.</summary>
         internal bool IsHidingLocal => _hidden != null;
 
+        /// <summary>The player whose body is <see cref="LocalPrediction"/>'s and not the picture's, or -1.</summary>
+        internal int Predicted { get; set; } = -1;
+
         internal void Apply(WorldSnapshot from, WorldSnapshot to, float t, float renderFrame)
         {
             WorldSnapshot near = t < 0.5f ? from : to;
+            _gapSteps = to.HostFrame - from.HostFrame;
             ApplyPlayers(from, to, t, near);
             ApplyEnemies(from, to, t, near);
             ApplyDummies(from, to, t, near);
@@ -102,13 +109,17 @@ namespace BattleBomb.Gameplay.Net
                     continue;
                 }
 
-                MotorState motor = player.Motor;
-                if (from.TryGetPlayer(player.PlayerId, out PlayerSnapshot a) && to.TryGetPlayer(player.PlayerId, out PlayerSnapshot b))
+                if (player.PlayerId != Predicted)
                 {
-                    motor = Blend(a.Motor, b.Motor, t);
+                    MotorState motor = player.Motor;
+                    if (from.TryGetPlayer(player.PlayerId, out PlayerSnapshot a) && to.TryGetPlayer(player.PlayerId, out PlayerSnapshot b))
+                    {
+                        motor = Blend(a.Motor, b.Motor, t);
+                    }
+
+                    actor.ApplyReplica(player.WithMotor(motor));
                 }
 
-                actor.ApplyReplica(player.WithMotor(motor));
                 // The snapshot still carries each player's open screen; the guest follows the host's screen events.
                 _driver.ApplyReplicaPlayerSide(player.PlayerId, player.GrabCount, player.RefusedSteps);
             }
@@ -212,10 +223,10 @@ namespace BattleBomb.Gameplay.Net
             return stage != null ? stage.EnemyAt(enemy.RosterIndex) : null;
         }
 
-        private static MotorState Blend(in MotorState a, in MotorState b, float t)
+        private MotorState Blend(in MotorState a, in MotorState b, float t)
         {
             MotorState near = t < 0.5f ? a : b;
-            if (NetProtocol.IsTeleport(a.Position, b.Position))
+            if (NetProtocol.IsTeleport(a.Position, b.Position, _gapSteps))
             {
                 return near;
             }

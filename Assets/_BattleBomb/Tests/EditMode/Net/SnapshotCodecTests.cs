@@ -135,7 +135,8 @@ namespace BattleBomb.Tests.EditMode.Net
                     new[] { FieldCoverage.Filled<StatusInstance>(60 + id) },
                     id == 1 ? 0 : -1,
                     3 + id,
-                    id * 45));
+                    id * 45,
+                    FieldCoverage.Filled<CarriedMotion>(55 + id)));
             }
 
             world.Enemies.Add(new EnemySnapshot(

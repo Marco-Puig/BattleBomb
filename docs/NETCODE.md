@@ -20,13 +20,13 @@ Two players in any shape: alone, on one couch, or one per PC. The couch plays ex
 | `Core/Net/` | The bytes: writer, reader, one codec per message, the input and snapshot buffers. Pure and tested |
 | `Platform/Net/` | `INetTransport` and its versions: in-memory for tests, a local socket for two windows, and a lag simulator that wraps either (Normal loses 0.5%, Bad 2%; a lost reliable message comes a round trip late) |
 | `Platform/Steam/` | Steam: identity, joining a friend, the relay connection. Compiled only with Steamworks.NET (`STEAMWORKS_NET`); nothing references it, it registers itself in `PlatformRegistry` |
-| `Gameplay/Net/` | `NetSession` (lives across scenes), `NetHost`, `NetGuest`, `ReplicaWorld`, the remote command source and menu requests |
+| `Gameplay/Net/` | `NetSession` (lives across scenes), `NetHost`, `NetGuest`, `ReplicaWorld`, `LocalPrediction`, the remote command source and menu requests |
 
 **Rules that keep it working:**
 
 1. **The host's simulation does not change for online.** It hears the guest as one more source of `PlayerCommand`s.
-2. **The guest never simulates and never rolls.** Its driver runs in replica mode and actors hold the state they are given, so
-   everything that watches the game works unchanged.
+2. **The guest never rolls, and steps nobody but its own knight.** Its driver runs in replica mode and actors hold the state they are
+   given, so everything that watches the game works unchanged.
 3. **Anything that happens is told, with the step it happened on.** Twice an event was worked out from something missing, or
    from when a message arrived, and both broke. Snapshots can be lost; reliable events cannot.
 4. **Every field that travels has a test.** The coverage test fails when a struct gains a field no codec carries. Changing the
@@ -57,24 +57,28 @@ own app ID it runs on Valve's test app 480.
 | Normal: 100 ms there and back | noticeable, OK | noticeable, OK |
 | Bad: 200 ms, 2% lost | too late | too late |
 
-So the guest's own hero must react at once on their own screen (D62). That is not built yet.
+That was before prediction. It has to be judged again with it on.
+
+**Prediction (D62), the guest's own knight only.** `LocalPrediction` steps them with `CharacterActor.Step` as each command is sent.
+A snapshot says which command the host had played and where that left them: they are put there and the commands since are
+played again. A difference is slid away over about ten steps. Moving, being crowded, swinging and spending mana are predicted. Hits,
+grabs, revives, draughts and shops are the host's. After 0.75 s with no answer the knight waits.
+- Whatever a step carries that nothing drawn shows (a lunge, a throw) must be in `CarriedMotion`, or the replay goes wrong.
+- A blow that lands freezes the attacker on the host. The guest hears it a round trip later and steps back into the swing:
+  `CombatPhase` keeps that from being drawn as a second strike.
+- Their health and stagger come with the newest answer, about a tenth of a second before the blow is drawn.
 
 ## 4. What is left
 
-1. **Prediction, the guest's own hero only.** Run its movement, swing and mana from its own presses, log each step, and when the
-   host's state arrives take it and replay the steps since. No hits, grabs, revives or shops: those stay the host's.
-   Test it by replaying the guest's logged steps and expecting the same state, and by counting corrections: none while nothing touches the hero.
-2. **Smoothing.** A correction eases away over a few frames. The clock keeps its six-step cushion through a host pause, and the
-   "this was a teleport" distance grows with the gap between snapshots.
-3. **Michael's feel pass** at both lag settings, with prediction switched on and off.
-4. **Steam Cloud** as a second save store, only on our own app ID.
-5. **A real session between two homes,** then our own app ID and the close-out.
+1. **Michael's feel pass** at both lag settings, with prediction switched on and off.
+2. **Steam Cloud** as a second save store, only on our own app ID.
+3. **A real session between two homes,** then our own app ID and the close-out.
 
-The detailed plan for these: `git show 9c14289:docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md` (Tasks 106 to
-108, 112 to 114). It was written before the code around it: treat it as a direction and check each step against what is there.
+The detailed plan for these: `git show 9c14289:docs/superpowers/plans/2026-09-26-m8-plan3-feel-and-steam.md` (Tasks 108,
+112 to 114). It was written before the code around it: treat it as a direction and check each step against what is there.
 
-**Left as it is:** when the host plays two of the guest's steps in one to catch up, a jump in the first lands a step late. Nobody
-can see that today. Prediction will correct it, and its easing should hide it.
+**Left as it is:** when the host plays two of the guest's steps in one to catch up, or repeats one because none came, the two are a
+step apart until the next answer. That is a slide of a tenth of a unit.
 
 ## 5. Testing it
 

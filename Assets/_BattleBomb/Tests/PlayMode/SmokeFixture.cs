@@ -374,6 +374,9 @@ namespace BattleBomb.Tests.PlayMode
         {
             _playback = new PlaybackTransport(recording);
             NetSession.FindOrCreate().Join(_playback, "playback");
+
+            // A recording answers some other guest's commands, or nobody's.
+            GameSession.Find().Net.PredictsOwnKnight = false;
             yield return UntilFrames(() => (_replica = Object.FindAnyObjectByType<NetGuest>()) != null, "the guest never loaded the host's run");
             _driver = Object.FindAnyObjectByType<SimulationDriver>();
             _runner = Object.FindAnyObjectByType<StageRunner>();

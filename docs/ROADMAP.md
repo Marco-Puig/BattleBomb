@@ -45,8 +45,7 @@ without help.
 
 ## 2. Finish online play (M8)
 
-What is left is in `NETCODE.md`: prediction, a feel pass, Steam Cloud, and a session between two homes. Prediction
-is worth doing before the demo. The rest closes out with Michael and Marco.
+What is left is in `NETCODE.md`: a feel pass, Steam Cloud, and a session between two homes. It closes out with Michael and Marco.
 
 ## 3. Look and sound (M9)
 

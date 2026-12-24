@@ -17,6 +17,9 @@ namespace BattleBomb.Core.Net
 
         private readonly int _delay;
 
+        /// <summary>The picture has reached the newest snapshot: the host stopped for longer than the delay.</summary>
+        private bool _isWaiting;
+
         public RenderClock(int delaySteps = NetProtocol.InterpolationDelaySteps)
         {
             _delay = Math.Max(0, delaySteps);
@@ -33,6 +36,14 @@ namespace BattleBomb.Core.Net
             if (!IsRunning || Mathf.Abs(target - Frame) > SnapAfterSteps)
             {
                 Frame = Mathf.Max(0f, target);
+                _isWaiting = false;
+                return Frame;
+            }
+
+            // It moves on once the whole delay is there again. Creeping on with none of it would stutter for half a second.
+            _isWaiting &= target < Frame;
+            if (_isWaiting)
+            {
                 return Frame;
             }
 
@@ -40,9 +51,10 @@ namespace BattleBomb.Core.Net
             // before the step, an in-step clock would read a one-step gap every step and creep ahead.
             Frame += 1f;
             Frame += Mathf.Clamp((target - Frame) * CorrectionRate, -MaxCorrection, MaxCorrection);
-            if (Frame > newestHostFrame)
+            if (Frame >= newestHostFrame)
             {
                 Frame = newestHostFrame;
+                _isWaiting = _delay > 0;
             }
 
             return Frame;

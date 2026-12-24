@@ -121,8 +121,11 @@ only, with WASD and not the arrows. A window that joins plays from its own test 
 - **Wording,** all ours to change: "You join the host in a checkpoint room.", "Waiting for Player 2 to load.", and "Leave the game"
   on the guest's results. Is it right that the guest can leave the results before the host does?
 
-**When prediction is in**, the guest's Net panel has **Prediction: on / off**. Compare moving, attacking and jumping at
-None, Normal and Bad lag. The hero may slide to the host's answer; it must never snap.
+**Prediction:** the guest's own knight answers at once now. The guest's Net panel turns it on and off, and counts how often the host
+moved them. Lag is set in the guest's window before joining: do None, Normal and Bad.
+- Moving, jumping, swinging, casting, on and off: is Bad lag playable now? They may slide a little; they must never snap.
+- Hit something at Bad lag: the damage still comes late, and the swing hangs a moment after the blow. Does that bother you?
+- Get hit: they flinch a touch before the enemy's blow is drawn. Can you see it?
 
 ## 4. On the couch
 

@@ -158,6 +158,7 @@ namespace BattleBomb.Gameplay.Players
             // when the seat binds is not seen until pressed again. Priming is the backstop should
             // one ever be: whatever is down on the first sample is held, not pressed.
             CommandButtons before = _primed ? _previouslyHeld : held;
+            _tapped = _primed ? _tapped : CommandButtons.None;
             _primed = true;
 
             // A new press counts though it has let go again. One of a button that was down at the last sample had to let go

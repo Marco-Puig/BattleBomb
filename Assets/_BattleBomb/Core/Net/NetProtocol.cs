@@ -11,7 +11,7 @@ namespace BattleBomb.Core.Net
     public static class NetProtocol
     {
         /// <summary>A mismatch refuses the join with a readable reason.</summary>
-        public const int Version = 22;
+        public const int Version = 23;
 
         /// <summary>Each command packet carries this many of the newest commands, so one lost
         /// packet costs nothing.</summary>
@@ -40,8 +40,22 @@ namespace BattleBomb.Core.Net
         /// it, it was a teleport — a respawn, an airlock — and is drawn as one.</summary>
         public const float ReplicaTeleportDistance = 3f;
 
-        public static bool IsTeleport(Vector3 from, Vector3 to) =>
-            (to - from).sqrMagnitude > ReplicaTeleportDistance * ReplicaTeleportDistance;
+        /// <summary>The limit is a speed: across lost snapshots a body has had longer to get where it is.</summary>
+        public static bool IsTeleport(Vector3 from, Vector3 to, int gapSteps = SnapshotEverySteps)
+        {
+            float limit = ReplicaTeleportDistance * Mathf.Max(1f, gapSteps / (float)SnapshotEverySteps);
+            return (to - from).sqrMagnitude > limit * limit;
+        }
+
+        /// <summary>How far past the host's last answer the guest predicts its own knight: 0.75 s, over twice what Bad lag needs.
+        /// Past it the host has stopped answering, and the knight waits.</summary>
+        public const int PredictionMaxAheadSteps = 45;
+
+        /// <summary>How much of a correction is still drawn a step later: a tenth is left after ten.</summary>
+        public const float CorrectionDecayPerStep = 0.8f;
+
+        /// <summary>A correction smaller than this is not counted: nobody could see it.</summary>
+        public const float CorrectionWorthCounting = 0.01f;
 
         public const float KeepAliveSeconds = 0.25f;
         public const float ProblemAfterSeconds = 1f;

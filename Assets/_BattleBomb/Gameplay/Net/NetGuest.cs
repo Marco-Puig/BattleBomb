@@ -29,6 +29,7 @@ namespace BattleBomb.Gameplay.Net
         private readonly List<ReplicatedEvent> _incoming = new List<ReplicatedEvent>();
         private readonly List<ReplicatedEvent> _pending = new List<ReplicatedEvent>();
         private readonly MenuGate _menu = new MenuGate();
+        private LocalPrediction _prediction;
         private RemotePlayerRequests _requests;
         private SaveService _saves;
 
@@ -51,6 +52,13 @@ namespace BattleBomb.Gameplay.Net
         /// checkpoint room (D59). The banner says so.</summary>
         public bool WaitingToAppear => _world != null && _world.IsHidingLocal;
 
+        /// <summary>This machine's own knight answers its player at once (D62), and how often the host's answer has moved them.</summary>
+        public bool IsPredicting => _prediction.IsActive;
+
+        public int Corrections => _prediction.Corrections;
+
+        public float LastCorrection => _prediction.LastCorrection;
+
         internal void Begin(NetSession net, SimulationDriver driver, PlayerId local, CharacterActor hidden = null)
         {
             _net = net;
@@ -61,6 +69,7 @@ namespace BattleBomb.Gameplay.Net
             _world = new ReplicaWorld(_driver, _runner, FindAnyObjectByType<EnemySpawner>(), GameSession.Find());
             _world.HideUntilSeen(hidden, local.Value);
             _hiddenBag = hidden != null ? hidden.GetComponent<PlayerInventory>() : null;
+            _prediction = new LocalPrediction(_driver, local.Value);
             _requests = new RemotePlayerRequests(_net, () => _driver.InventoryOf(_local.Value));
             _driver.RequestRoute = id => id == _local.Value ? _requests : null;
             _driver.IsOnline = true;
@@ -90,6 +99,10 @@ namespace BattleBomb.Gameplay.Net
             CommandCodec.Write(_writer, Mathf.Max(0, _buffer.NewestFrame), _recent);
             _net.Send(NetChannel.Unreliable, _writer);
 
+            // Exactly what was sent, so the host plays what is predicted.
+            _prediction.Play(command, _world.PlayerById(_local.Value), _net.PredictsOwnKnight);
+            _world.Predicted = _prediction.IsActive ? _local.Value : -1;
+
             if (_buffer.Count == 0)
             {
                 return;
@@ -117,6 +130,7 @@ namespace BattleBomb.Gameplay.Net
                 case NetMessageKind.Snapshot:
                     WorldSnapshot snapshot = _buffer.Rent();
                     SnapshotCodec.Read(reader, snapshot);
+                    _prediction.Hear(snapshot);
                     _buffer.Add(snapshot);
                     break;
 

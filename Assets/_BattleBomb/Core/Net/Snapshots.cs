@@ -4,9 +4,32 @@ using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Core.Stats;
+using UnityEngine;
 
 namespace BattleBomb.Core.Net
 {
+    /// <summary>What is under way in a player's motion that nothing drawn shows: a guest who steps its own knight on from here
+    /// needs it (D62).</summary>
+    public readonly struct CarriedMotion
+    {
+        public readonly Vector3 LungePerStep;
+        public readonly int LungeSteps;
+        public readonly bool IsRooted;
+        public readonly bool IsSwimming;
+
+        /// <summary>How long a throw they are still in was to last, or 0.</summary>
+        public readonly int ThrownSteps;
+
+        public CarriedMotion(Vector3 lungePerStep, int lungeSteps, bool isRooted, bool isSwimming, int thrownSteps)
+        {
+            LungePerStep = lungePerStep;
+            LungeSteps = lungeSteps;
+            IsRooted = isRooted;
+            IsSwimming = isSwimming;
+            ThrownSteps = thrownSteps;
+        }
+    }
+
     /// <summary>One player as the host simulates them: everything the guest's copy of the actor holds.
     /// Stats derived from gear never travel — only what they are derived from does.</summary>
     public readonly struct PlayerSnapshot
@@ -25,11 +48,12 @@ namespace BattleBomb.Core.Net
 
         public readonly int GrabCount;
         public readonly int RefusedSteps;
+        public readonly CarriedMotion Carried;
 
         public PlayerSnapshot(
             int playerId, in MotorState motor, in CombatState combat, in PlayerCondition condition,
             in ReviveChannel revive, in ManaPool mana, bool leapAvailable, StatusInstance[] statuses,
-            int openScreen, int grabCount, int refusedSteps)
+            int openScreen, int grabCount, int refusedSteps, in CarriedMotion carried = default)
         {
             PlayerId = playerId;
             Motor = motor;
@@ -42,10 +66,11 @@ namespace BattleBomb.Core.Net
             OpenScreen = openScreen;
             GrabCount = grabCount;
             RefusedSteps = refusedSteps;
+            Carried = carried;
         }
 
         public PlayerSnapshot WithMotor(in MotorState motor) => new PlayerSnapshot(
-            PlayerId, motor, Combat, Condition, Revive, Mana, LeapAvailable, Statuses, OpenScreen, GrabCount, RefusedSteps);
+            PlayerId, motor, Combat, Condition, Revive, Mana, LeapAvailable, Statuses, OpenScreen, GrabCount, RefusedSteps, Carried);
     }
 
     /// <summary>One enemy. Its archetype travels as the stage and roster index it was spawned from,
@@ -118,7 +143,7 @@ namespace BattleBomb.Core.Net
     {
         public int HostFrame;
 
-        /// <summary>The guest command frame the host had played when this was taken, for prediction (D62, not built yet).</summary>
+        /// <summary>The guest command frame the host had played when this was taken, for prediction (D62).</summary>
         public int AckGuestFrame;
 
         public ArenaBounds Bounds = ArenaBounds.Default;

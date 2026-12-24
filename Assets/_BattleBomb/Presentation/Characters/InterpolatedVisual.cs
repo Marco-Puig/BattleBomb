@@ -41,7 +41,7 @@ namespace BattleBomb.Presentation.Characters
                 return;
             }
 
-            transform.position = Vector3.Lerp(_actor.PreviousPosition, _actor.Position, _driver.Alpha);
+            transform.position = Vector3.Lerp(_actor.PreviousPosition, _actor.Position, _driver.Alpha) + _actor.CorrectionOffset;
             transform.rotation = Quaternion.Euler(0f, _actor.Facing == Facing.Right ? 0f : 180f, 0f);
         }
     }

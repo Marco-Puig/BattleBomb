@@ -31,6 +31,7 @@ namespace BattleBomb.Core.Net
                 w.WriteInt(p.OpenScreen);
                 w.WriteInt(p.GrabCount);
                 w.WriteInt(p.RefusedSteps);
+                StateCodec.Write(w, p.Carried);
             }
 
             w.WriteCount(s.Enemies.Count, NetProtocol.MaxEntities);
@@ -83,7 +84,7 @@ namespace BattleBomb.Core.Net
                 into.Players.Add(new PlayerSnapshot(
                     r.ReadInt(), StateCodec.ReadMotor(r), StateCodec.ReadCombat(r), StateCodec.ReadCondition(r),
                     StateCodec.ReadRevive(r), StateCodec.ReadMana(r), r.ReadBool(), StateCodec.ReadStatuses(r),
-                    r.ReadInt(), r.ReadInt(), r.ReadInt()));
+                    r.ReadInt(), r.ReadInt(), r.ReadInt(), StateCodec.ReadCarried(r)));
             }
 
             int enemies = r.ReadCount(NetProtocol.MaxEntities);

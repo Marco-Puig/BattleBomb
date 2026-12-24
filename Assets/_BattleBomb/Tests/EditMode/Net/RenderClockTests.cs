@@ -1,5 +1,6 @@
 using BattleBomb.Core.Net;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace BattleBomb.Tests.EditMode.Net
 {
@@ -52,6 +53,36 @@ namespace BattleBomb.Tests.EditMode.Net
             Assert.That(slowest, Is.LessThan(1f));
             Assert.That(slowest, Is.GreaterThanOrEqualTo(0.75f - 1e-4f));
         }
+
+        [Test]
+        public void After_the_host_stops_it_waits_for_the_whole_delay_before_it_moves_on()
+        {
+            var clock = new RenderClock(delaySteps: 6);
+            for (int i = 0; i < 20; i++)
+            {
+                clock.Advance(100);
+            }
+
+            Assert.That(clock.Frame, Is.EqualTo(100f));
+            for (int newest = 101; newest <= 105; newest++)
+            {
+                Assert.That(clock.Advance(newest), Is.EqualTo(100f), $"It crept on at {newest} with no delay in hand.");
+            }
+
+            for (int newest = 106; newest <= 130; newest++)
+            {
+                clock.Advance(newest);
+            }
+
+            Assert.That(130 - clock.Frame, Is.EqualTo(6f).Within(0.5f));
+        }
+
+        [TestCase(2.9f, 1, false)]
+        [TestCase(3.1f, NetProtocol.SnapshotEverySteps, true)]
+        [TestCase(10f, 10, false)]
+        [TestCase(16f, 10, true)]
+        public void A_teleport_is_a_speed_and_not_a_distance(float distance, int gapSteps, bool isTeleport) =>
+            Assert.That(NetProtocol.IsTeleport(Vector3.zero, Vector3.right * distance, gapSteps), Is.EqualTo(isTeleport));
 
         [Test]
         public void It_never_draws_past_the_newest_snapshot()

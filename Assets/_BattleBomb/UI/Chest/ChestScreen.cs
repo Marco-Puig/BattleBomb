@@ -489,8 +489,7 @@ namespace BattleBomb.UI.Chest
                     break;
 
                 case ItemAction.QuickUse:
-                    Send(PlayerRequest.QuickConsumable(item.DefinitionId),
-                        outcome => Flash(outcome.Ok ? "Quick-use set." : "Cannot set."));
+                    SendQuick(PlayerRequest.QuickConsumable(item.DefinitionId));
                     break;
 
                 case ItemAction.Upgrade:
@@ -516,6 +515,9 @@ namespace BattleBomb.UI.Chest
             CollectVisible();
             _nav.FinishMenuAction(_visible.Count);
         }
+
+        private void SendQuick(in PlayerRequest request) =>
+            Send(request, outcome => Flash(outcome.Ok ? "Quick-use set." : "Cannot set."));
 
         private void SellAt(int bagIndex)
         {
@@ -618,6 +620,11 @@ namespace BattleBomb.UI.Chest
                 _menu.Add(ItemAction.Upgrade);
             }
 
+            if (worn.HasActive && worn.Slot == ItemSlot.Equipment)
+            {
+                _menu.Add(ItemAction.QuickUse);
+            }
+
             _menu.Add(ItemAction.Unequip);
             _menu.Add(ItemAction.Lock);
             _nav.ClampAction(_menu.Count);
@@ -638,6 +645,10 @@ namespace BattleBomb.UI.Chest
                     ItemUpgrade.Targets(worn, _upgradeTargets);
                     _nav.OpenUpgrade();
                     return;
+
+                case ItemAction.QuickUse:
+                    SendQuick(PlayerRequest.QuickEquipment(slot.EquipmentIndex));
+                    break;
 
                 case ItemAction.Unequip:
                     Send(PlayerRequest.Unequip(slot.Which, slot.EquipmentIndex),

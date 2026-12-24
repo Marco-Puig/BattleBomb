@@ -54,6 +54,10 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_guests_sale_runs_on_the_host_and_its_bag_comes_back_before_the_answer_that_reads_it()
         {
             PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
+            bag.Take(new ItemInstance(
+                new ItemIdentity(13, "Stone", ItemSlot.Equipment), QualityRank.Shiny, default, new AffixRoll[0], 1,
+                active: new ActivePayload(0.75f, new ElementId(1), 2.8f, 900)));
+            Assert.That(bag.Inventory.TryEquip(bag.Inventory.Items.Count - 1, 99), Is.True, "The guest cannot wear the stone.");
             bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
             _driver.OpenScreen(PlayerId.Two.Value, InteractionKind.Chest);
             yield return Steps(4);
@@ -75,6 +79,14 @@ namespace BattleBomb.Tests.PlayMode
             ParticipantMessage sent = ParticipantCodec.Read(Skip(_guest.Received[copy]));
             Assert.That(sent.State.Sack.Length, Is.EqualTo(items - 1), "The copy the guest got still has the sold item.");
             Assert.That(sent.Revision, Is.EqualTo(bag.Inventory.Sack.Revision));
+
+            // And its worn stone goes in its quick slot, on both machines.
+            _guest.SendRequest(PlayerRequest.QuickEquipment(0).WithSequence(8).WithRevision(bag.Inventory.Sack.Revision));
+            yield return Until(() => _guest.Results.Count > 1, "the host never answered the guest's pick");
+            Assert.That((_guest.Results[1].Outcome.Ok, bag.Inventory.QuickKind), Is.EqualTo((true, QuickSlotKind.EquipmentActive)));
+            copy = LastIndexOf(answer, _guest.Received.Count, m => IsCopy(m, PlayerId.Two.Value));
+            Assert.That(copy, Is.GreaterThanOrEqualTo(0), "The guest's own screen still shows an empty quick slot.");
+            Assert.That(ParticipantCodec.Read(Skip(_guest.Received[copy])).State.Characters[0].QuickKind, Is.EqualTo((int)QuickSlotKind.EquipmentActive));
         }
 
         [UnityTest]

@@ -197,22 +197,12 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Assigning_a_missing_stack_fails_and_equipment_actives_stay_machinery()
+        public void What_is_not_there_does_not_go_in_the_quick_slot()
         {
             var inventory = new Inventory();
             Assert.That(inventory.AssignQuickConsumable(PotionId), Is.False);
             Assert.That(inventory.AssignQuickEquipment(0), Is.False, "nothing worn there");
-
-            inventory.Add(Gear(1, ItemSlot.Equipment), 1);
-            inventory.TryEquip(0, 1, equipmentIndex: 0);
-            Assert.That(inventory.AssignQuickEquipment(0), Is.True);
-            Assert.That(inventory.QuickKind, Is.EqualTo(QuickSlotKind.EquipmentActive));
-            Assert.That(inventory.UseQuickSlot(QuickCooldown).Used, Is.False,
-                "no authored actives until M5 â€” the seam stays a seam");
-
-            inventory.Unequip(ItemSlot.Equipment, 0);
-            Assert.That(inventory.QuickKind, Is.EqualTo(QuickSlotKind.Empty),
-                "unequipping the piece clears the slot pointing at it");
+            Assert.That(inventory.QuickStack.Item.IsEmpty, Is.True);
         }
 
         [Test]

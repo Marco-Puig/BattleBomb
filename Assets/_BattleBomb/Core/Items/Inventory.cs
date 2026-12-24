@@ -84,6 +84,22 @@ namespace BattleBomb.Core.Items
         public int QuickEquipmentIndex => _quickEquipmentIndex;
         public int QuickCooldownRemaining => _quickCooldown;
 
+        /// <summary>What the quick slot's next press uses, or an empty stack.</summary>
+        public ItemStack QuickStack
+        {
+            get
+            {
+                if (_quickKind == QuickSlotKind.EquipmentActive)
+                {
+                    ItemInstance worn = Loadout.Equipment(_quickEquipmentIndex);
+                    return worn.IsEmpty ? default : new ItemStack(worn, 1);
+                }
+
+                int index = _quickKind == QuickSlotKind.Consumable ? FindConsumableStack(_quickConsumableId) : -1;
+                return index < 0 ? default : _items[index];
+            }
+        }
+
         /// <summary>
         /// Takes an item into the bag (D43). Consumables stack by definition and quality up to
         /// the stack limit — a sixth identical potion has nowhere to go and the pickup refuses.
@@ -654,7 +670,7 @@ namespace BattleBomb.Core.Items
 
         public bool AssignQuickEquipment(int equipmentIndex)
         {
-            if (Loadout.Equipment(equipmentIndex).IsEmpty)
+            if (!Loadout.Equipment(equipmentIndex).HasActive)
             {
                 return false;
             }

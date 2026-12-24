@@ -37,6 +37,7 @@ namespace BattleBomb.Tests.EditMode
         public void A_worn_active_fires_from_the_quick_slot()
         {
             Inventory inventory = Wearing(Stone());
+            Assert.That(inventory.QuickStack.Item.DefinitionId, Is.EqualTo(13));
 
             QuickUseResult fired = inventory.UseQuickSlot(180);
 
@@ -89,8 +90,8 @@ namespace BattleBomb.Tests.EditMode
         {
             Inventory inventory = Wearing(Stone(share: 0f));
 
-            Assert.That(inventory.UseQuickSlot(180).Used, Is.False,
-                "Most equipment is passive (D27); only the rare piece has an active.");
+            Assert.That((inventory.QuickKind, inventory.UseQuickSlot(180).Used), Is.EqualTo((QuickSlotKind.Empty, false)),
+                "Most equipment is passive (D27); only the rare piece has an active, and only it goes in the slot.");
         }
 
         [Test]

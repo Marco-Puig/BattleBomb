@@ -301,7 +301,7 @@ it is right. Online came before content, because adding it late means rebuilding
   `docs/art/MANIFEST.csv`. The game references slots, never files, so a redraw is one re-pointed entry.
   A slot is swapped whole: a character's parts change together.
 - Sound effects come from a licensed library.
-- Still to build (M9): the test that fails when shipping art is missing from the manifest.
+- `ArtManifestTests` fails when Unity holds art that no row covers.
 
 ## D56: The story is Castle Crashers-thin
 - A goal, four heroes, regions and bosses. No dialogue or cutscene system: a story beat is a scripted stage

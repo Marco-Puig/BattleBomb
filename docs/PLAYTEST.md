@@ -13,9 +13,11 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Walk up to the shopkeeper a few times: is his speech bubble in the way, and long enough to read? Which jokes should go? They are in
   `Assets/_BattleBomb/Data/Dialogue/shopkeeper-lines.txt`, one line each.
 - Settings, then Display, in the demo build (the editor has no screen to change): try a window and another size. Press nothing and it
-  goes back after 10 s: long enough? Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
+  goes back after 10 s: long enough? Enter also goes back; Keep is one step to the right. Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
 - Press F8 anywhere. A line says which folder has the picture, log, save copy and notes. Send that folder with anything you report.
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
+- Wear an Ember Stone (in Unity, Settings has "[Debug] Give loot"), press A on it in the hero half, then Quick-use: is it clear what the quick button does now? And does its burst feel worth
+  giving up the potion for? A knife with an infusion now says so under the sack: easy to read?
 - Fill the sack: is "SACK FULL" on the loot card clear?
 
 **The prelude** (you have beaten Chapter 1, so it would skip this: at the title, *Dev > Start as a new player*. Your save is left alone)

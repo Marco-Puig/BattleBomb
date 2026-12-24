@@ -50,6 +50,8 @@ namespace BattleBomb.UI.Chest
         internal IReadOnlyList<Core.Items.ItemInstance> RackFor(int playerId) =>
             _driver != null ? _driver.RackFor(playerId) : (IReadOnlyList<Core.Items.ItemInstance>)System.Array.Empty<Core.Items.ItemInstance>();
 
+        internal Core.Combat.ElementCatalog Elements => _driver != null ? _driver.Elements : Core.Combat.ElementCatalog.Empty;
+
         /// <summary>
         /// The item's face, or null when it has none authored yet — which is the common case, and
         /// what the sack's placeholder plate is for. Keyed by definition id because that is the

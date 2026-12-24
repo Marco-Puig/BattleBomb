@@ -422,37 +422,16 @@ namespace BattleBomb.UI.Chest
             _quickLabel.rectTransform.sizeDelta = new Vector2(120f, 14f);
             _quickLabel.rectTransform.anchoredPosition = new Vector2(0f, 20f);
 
-            Inventory inventory = bag.Inventory;
-            if (inventory.QuickKind == QuickSlotKind.Consumable)
+            ItemStack quick = bag.Inventory.QuickStack;
+            if (quick.Item.IsEmpty)
             {
-                IReadOnlyList<ItemStack> items = inventory.Items;
-                for (int i = 0; i < items.Count; i++)
-                {
-                    if (items[i].Item.DefinitionId != inventory.QuickConsumableId)
-                    {
-                        continue;
-                    }
-
-                    _quick.Set(
-                        items[i].Item, items[i].Count,
-                        host != null ? host.IconFor(items[i].Item.DefinitionId) : null,
-                        focused: false, worn: false, pendingCombine: false, cellSize: SlotSize);
-                    return;
-                }
-            }
-            else if (inventory.QuickKind == QuickSlotKind.EquipmentActive)
-            {
-                ItemInstance active = inventory.Loadout.Equipment(inventory.QuickEquipmentIndex);
-                if (!active.IsEmpty)
-                {
-                    _quick.Set(
-                        active, 1, host != null ? host.IconFor(active.DefinitionId) : null,
-                        focused: false, worn: false, pendingCombine: false, cellSize: SlotSize);
-                    return;
-                }
+                _quick.SetEmpty();
+                return;
             }
 
-            _quick.SetEmpty();
+            _quick.Set(
+                quick.Item, quick.Count, host != null ? host.IconFor(quick.Item.DefinitionId) : null,
+                focused: false, worn: false, pendingCombine: false, cellSize: SlotSize);
         }
 
         private void SetTotal(int index, string name, string value)

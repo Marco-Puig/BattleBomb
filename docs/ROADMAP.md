@@ -58,15 +58,11 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
   badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import.
 - **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
   1280 × 800, about 13 in our sizes; theirs start at 10.
-- **The manifest test** (D55): shipping art missing from `MANIFEST.csv` fails.
 - **A combat feel pass** with real art on screen.
 
 Screens and wiring that systems still wait on:
 - **Prestige:** `PlayerInventory.TryPrestige` is tested and nothing calls it. A guest also needs the partner's
   level and prestige count sent to draw the badge.
-- **A worn piece's active** (D37): `RequestQuickEquipment` works and no screen calls it. It needs a row on the
-  worn item's menu and a request for guests.
-- **The compare panel** hides magic range, weapon infusion and elemental resistance.
 - **The chest** has no approved mockup: where the ✕ goes in couch co-op, the strip colliding with LEVEL.
 - **Keyboard players** need key art as good as the pad badges: Kenney's Input Prompts (CC0) has it, for every pad and touch too.
 

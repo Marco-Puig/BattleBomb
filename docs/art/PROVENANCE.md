@@ -48,7 +48,7 @@ character skin). UTF-8, 12 columns, fields with a comma in double quotes; check 
 | `asset`, `category` | A human name; one of rig, hero, enemy, boss, npc, weapon, item-icon, effect, environment, prop, ui, font, store, music, sfx, pack, reference |
 | `status` | `briefed`, `ai-draft`, `redrawing`, `hand-final`, `licensed`, or `unclassified` (cannot ship) |
 | `ai_path`, `hand_path` | The folders, relative to `ArtSource/`. A hand-final row keeps its `ai_path`: it is the record that a draft came first |
-| `path` | Art outside those folders, relative to the Unity art root |
+| `path` | Art outside those folders, relative to the Unity art root (`../` for what a tool makes from the drawings) |
 | `licence`, `ai_tool`, `date`, `brief`, `notes` | `brief` is relative to `ArtSource/` |
 
 ## 6. Slots in the game
@@ -64,8 +64,10 @@ never masters, `_raw/` or briefs. Change art in `ArtSource/` and copy it again; 
 
 ## 8. Tests still to build (M9)
 
-- **R1** every art file under the Unity root is covered by a row. **R2** names match their folders. **R3** no `.cs` in `Art/`.
-  **R4** no duplicate GUIDs. **R5** the manifest is well formed, with nothing `unclassified`. **R6** its paths exist.
+`ArtManifestTests` checks that a row covers every art file Unity holds, and is not `briefed` or `unclassified`. Still missing:
+
+- **R2** names match their folders. **R3** no `.cs` in `Art/`.
+  **R4** no duplicate GUIDs. **R6** its paths exist.
   **R7** every icon and skin in use is the row's current version. **R8** nothing references art outside the root.
 - A menu item that writes Steam's disclosure: every slot whose current version is AI, and every hand-final one that began as AI.
 

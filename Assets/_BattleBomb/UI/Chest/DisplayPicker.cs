@@ -9,7 +9,8 @@ namespace BattleBomb.UI.Chest
 {
     /// <summary>
     /// The screen mode the display page is pointing at. Nothing changes until it is applied, and then a question over the page
-    /// counts down to <see cref="DisplayModes"/> putting the old one back.
+    /// counts down to <see cref="DisplayModes"/> putting the old one back. It starts on Go back, so a press made at a black
+    /// screen is safe.
     /// </summary>
     internal sealed class DisplayPicker
     {
@@ -17,10 +18,13 @@ namespace BattleBomb.UI.Chest
         private readonly GameObject _apply;
         private readonly GameObject _question;
         private readonly Text _count;
+        private readonly Button _keep;
+        private readonly Button _goBack;
 
         private IReadOnlyList<Vector2Int> _sizes;
         private DisplayChoice _current;
         private bool _wasAsking;
+        private bool _isOnKeep;
 
         internal DisplayPicker(Transform canvas, Transform page, GameSession session)
         {
@@ -35,8 +39,8 @@ namespace BattleBomb.UI.Chest
             UiBuild.Pin(panel, 560f, 340f, 800f, 380f);
             UiBuild.Label("Heading", panel, "KEEP THIS?", 72, UiBuild.Gold, TextAnchor.MiddleCenter, UiBuild.Display).At(40f, 30f, 720f, 80f);
             _count = UiBuild.Label("Count", panel, string.Empty, 40, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Ui).At(40f, 116f, 720f, 104f);
-            UiBuild.Mark(UiBuild.Button(panel, "Keep", 40f, 230f, 350f, 104f, 44, Keep), true);
-            UiBuild.Button(panel, "Go back", 410f, 230f, 350f, 104f, 44, GoBack);
+            _goBack = UiBuild.Button(panel, "Go back", 40f, 230f, 350f, 104f, 44, GoBack);
+            _keep = UiBuild.Button(panel, "Keep", 410f, 230f, 350f, 104f, 44, Keep);
             _question.SetActive(false);
         }
 
@@ -70,17 +74,19 @@ namespace BattleBomb.UI.Chest
         {
             if (_modes != null)
             {
+                _isOnKeep = false;
                 _modes.Try(Choice);
             }
         }
 
-        internal void Answer(in MenuPress press)
+        internal void Answer(in MenuPress press, Vector2Int step)
         {
-            if (press.Confirm)
+            _isOnKeep ^= step.x != 0;
+            if (press.Confirm && _isOnKeep)
             {
                 Keep();
             }
-            else if (press.Back || press.Pause)
+            else if (press.Confirm || press.Back || press.Pause)
             {
                 GoBack();
             }
@@ -96,6 +102,8 @@ namespace BattleBomb.UI.Chest
             _wasAsking = IsAsking;
             _apply.SetActive(IsNew);
             _question.SetActive(IsAsking);
+            UiBuild.Mark(_keep, _isOnKeep);
+            UiBuild.Mark(_goBack, !_isOnKeep);
             _count.text = IsAsking ? $"{Choice}\nGoing back in {_modes.SecondsLeft}" : string.Empty;
         }
 

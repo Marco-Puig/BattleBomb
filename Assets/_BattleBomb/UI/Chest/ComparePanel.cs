@@ -1,4 +1,5 @@
 using System.Text;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Loot;
@@ -13,15 +14,16 @@ namespace BattleBomb.UI.Chest
     /// right would have squeezed it.
     ///
     /// Twelve rows, three columns of four, every one of them a field of
-    /// <see cref="GearContribution"/> — the design was built from the struct, so this is a
-    /// straight mapping rather than a chosen subset. Rows with nothing on either side still draw,
-    /// so the panel's height never changes as the cursor moves.
+    /// <see cref="GearContribution"/>. Rows with nothing on either side still draw, so nothing moves
+    /// sideways as the cursor does. What few items have (magic range, an infusion, a resistance) gets rows
+    /// under those, and only when one of the two has it; the panel keeps its height and the rows close up.
     /// </summary>
     internal sealed class ComparePanel
     {
         private const int Rows = 4;
         private const int Columns = 3;
-        private const int RowCount = Rows * Columns;
+        private const int Always = Rows * Columns;
+        private const int RowCount = Always + 9;
 
         private static readonly Color Flat = new Color(0.965f, 0.937f, 0.886f, 0.28f);
 
@@ -32,6 +34,7 @@ namespace BattleBomb.UI.Chest
         private readonly Text _name;
         private readonly Text _meta;
         private readonly Text _versus;
+        private readonly RectTransform[] _rows = new RectTransform[RowCount];
         private readonly Text[] _rowName = new Text[RowCount];
         private readonly Text[] _rowValue = new Text[RowCount];
         private readonly Text[] _rowDelta = new Text[RowCount];
@@ -75,23 +78,16 @@ namespace BattleBomb.UI.Chest
                 TextAnchor.UpperLeft, UiBuild.Ui);
             UiBuild.Pin(_versus.rectTransform, 0f, 50f, 620f, 18f);
 
-            // ── The twelve rows ──
+            // ── The rows ──
             RectTransform table = UiBuild.Rect("Table", pad);
             table.anchorMin = new Vector2(0f, 0f);
             table.anchorMax = new Vector2(1f, 1f);
             table.offsetMin = new Vector2(0f, 34f);
             table.offsetMax = new Vector2(0f, -74f);
 
-            float columnWidth = 1f / Columns;
             for (int i = 0; i < RowCount; i++)
             {
-                int column = i / Rows;
-                int row = i % Rows;
-                RectTransform line = UiBuild.Rect($"Row {i}", table);
-                line.anchorMin = new Vector2(column * columnWidth, 1f - (row + 1) / (float)Rows);
-                line.anchorMax = new Vector2((column + 1) * columnWidth, 1f - row / (float)Rows);
-                line.offsetMin = new Vector2(column == 0 ? 0f : 14f, 1f);
-                line.offsetMax = new Vector2(-8f, -1f);
+                RectTransform line = _rows[i] = UiBuild.Rect($"Row {i}", table);
 
                 _rowName[i] = UiBuild.Label("N", line, string.Empty, 12, UiBuild.Muted,
                     TextAnchor.MiddleLeft, UiBuild.Ui);
@@ -101,6 +97,8 @@ namespace BattleBomb.UI.Chest
                 _rowValue[i].rectTransform.offsetMax = new Vector2(-56f, 0f);
                 _rowDelta[i] = UiBuild.Label("D", line, string.Empty, 11, Flat,
                     TextAnchor.MiddleRight, UiBuild.Ui);
+
+                _rowName[i].verticalOverflow = _rowValue[i].verticalOverflow = _rowDelta[i].verticalOverflow = VerticalWrapMode.Overflow;
 
                 Image underline = UiBuild.Box("Rule", line, new Color(0.79f, 0.67f, 0.42f, 0.11f));
                 RectTransform rule = underline.rectTransform;
@@ -137,6 +135,22 @@ namespace BattleBomb.UI.Chest
             _footLabel.rectTransform.offsetMax = new Vector2(-52f, 0f);
         }
 
+        /// <summary>The first twelve go down their columns, the rest across under them.</summary>
+        private void LayOut(int count)
+        {
+            float deep = Rows + Mathf.Ceil((count - Always) / (float)Columns);
+            for (int i = 0; i < RowCount; i++)
+            {
+                int column = i < Always ? i / Rows : (i - Always) % Columns;
+                int row = i < Always ? i % Rows : Rows + (i - Always) / Columns;
+                _rows[i].gameObject.SetActive(i < count);
+                _rows[i].anchorMin = new Vector2(column / (float)Columns, 1f - (row + 1) / deep);
+                _rows[i].anchorMax = new Vector2((column + 1) / (float)Columns, 1f - row / deep);
+                _rows[i].offsetMin = new Vector2(column == 0 ? 0f : 14f, 1f);
+                _rows[i].offsetMax = new Vector2(-8f, -1f);
+            }
+        }
+
         internal void SetEmpty(string message)
         {
             _thumbFrame.enabled = false;
@@ -146,6 +160,7 @@ namespace BattleBomb.UI.Chest
             _name.color = UiBuild.Muted;
             _meta.text = string.Empty;
             _versus.text = string.Empty;
+            LayOut(Always);
             for (int i = 0; i < RowCount; i++)
             {
                 _rowName[i].text = string.Empty;
@@ -163,7 +178,7 @@ namespace BattleBomb.UI.Chest
             _footValue.text = string.Empty;
         }
 
-        internal void Set(in ItemInstance item, in ItemInstance worn, Sprite icon, int nextPointCost)
+        internal void Set(in ItemInstance item, in ItemInstance worn, Sprite icon, int nextPointCost, ElementCatalog elements)
         {
             Color rank = QualityColors.For(item.Quality);
             _thumbFrame.enabled = true;
@@ -220,6 +235,14 @@ namespace BattleBomb.UI.Chest
             Row(ref r, "Mana regen", mine.ManaRegen, theirs.ManaRegen, "F1", false, false);
             Row(ref r, "Knockback", mine.KnockbackBonus, theirs.KnockbackBonus, "F0", true, false);
             Row(ref r, "Magic damage", mine.MagicDamage, theirs.MagicDamage, "F0", false, false);
+            if (mine.MagicRange > 0f || theirs.MagicRange > 0f)
+            {
+                Row(ref r, "Magic range", mine.MagicRange, theirs.MagicRange, "F1", false, false);
+            }
+
+            ElementRows(ref r, "infusion", AffixId.WeaponInfusion, item, worn, elements);
+            ElementRows(ref r, "resistance", AffixId.ElementalResistance, item, worn, elements);
+            LayOut(r);
 
             int capacity = Mathf.Clamp(item.UpgradeCapacity, 0, _pips.Length);
             _pipLabel.enabled = capacity > 0;
@@ -236,6 +259,20 @@ namespace BattleBomb.UI.Chest
             _footValue.text = canUpgrade ? nextPointCost.ToString() : string.Empty;
         }
 
+        private void ElementRows(
+            ref int index, string name, AffixId affix, in ItemInstance item, in ItemInstance worn, ElementCatalog elements)
+        {
+            foreach (ElementSpec element in elements.Specs)
+            {
+                float mine = item.Rolled(affix, element.Id);
+                float theirs = worn.Rolled(affix, element.Id);
+                if (mine > 0f || theirs > 0f)
+                {
+                    Row(ref index, $"{element.Name} {name}", mine, theirs, "F0", true, false);
+                }
+            }
+        }
+
         /// <summary>
         /// One row. Percentages are stored as fractions and shown as whole percents, which is why
         /// the scale travels with the row rather than being applied at every call site.
@@ -244,11 +281,6 @@ namespace BattleBomb.UI.Chest
             ref int index, string name, float mine, float theirs, string format,
             bool percent, bool lowerIsBetter)
         {
-            if (index >= RowCount)
-            {
-                return;
-            }
-
             float scale = percent ? 100f : 1f;
             float a = mine * scale;
             float b = theirs * scale;

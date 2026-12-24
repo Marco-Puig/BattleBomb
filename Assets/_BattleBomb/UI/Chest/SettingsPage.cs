@@ -107,7 +107,7 @@ namespace BattleBomb.UI.Chest
             Vector2Int step = _stick.Step(command.Move);
             if (_picker != null && _picker.IsAsking)
             {
-                _picker.Answer(press);
+                _picker.Answer(press, step);
             }
             else if (press.Back || press.Pause)
             {
@@ -272,7 +272,7 @@ namespace BattleBomb.UI.Chest
             bool isAsking = _picker != null && _picker.IsAsking;
             _prompts.Clear();
             _prompts.Add(new Prompt(PromptKey.Move, "Move"));
-            _prompts.Add(new Prompt(PromptKey.Confirm, isAsking ? "Keep" : _picker != null && _picker.IsNew && IsPicked(_rows[_cursor]) ? "Apply" : "Change"));
+            _prompts.Add(new Prompt(PromptKey.Confirm, isAsking ? "Choose" : _picker != null && _picker.IsNew && IsPicked(_rows[_cursor]) ? "Apply" : "Change"));
             _prompts.Add(new Prompt(PromptKey.Back, isAsking ? "Go back" : "Back"));
             _promptRow.Show(_prompts, family);
         }

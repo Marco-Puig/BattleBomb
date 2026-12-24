@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Stats;
@@ -699,7 +700,7 @@ namespace BattleBomb.UI.Chest
                 ? default
                 : _bag.Inventory.Loadout.Worn(item.Slot);
             int next = ItemUpgrade.CanUpgrade(item) ? _bag.Inventory.Prices.UpgradeCost(item) : 0;
-            _compare.Set(item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null, next);
+            _compare.Set(item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null, next, Host != null ? Host.Elements : ElementCatalog.Empty);
         }
 
         /// <summary>
@@ -838,18 +839,29 @@ namespace BattleBomb.UI.Chest
 
         private static string LockVerb(in ItemInstance item) => item.Locked ? "Unlock" : "Lock";
 
-        private static string NameFor(ItemAction action, in ItemInstance item)
+        private string NameFor(ItemAction action, in ItemInstance item)
         {
             switch (action)
             {
                 case ItemAction.Equip: return "Equip";
-                case ItemAction.QuickUse: return "Quick-use";
+                case ItemAction.QuickUse: return QuickLabel(item);
                 case ItemAction.Upgrade: return "Upgrade";
                 case ItemAction.Combine: return "Combine…";
                 case ItemAction.Sell: return "Sell";
                 case ItemAction.Unequip: return "Take off";
                 default: return LockVerb(item);
             }
+        }
+
+        /// <summary>The quick-use row also says what the button uses now.</summary>
+        private string QuickLabel(in ItemInstance item)
+        {
+            Inventory inventory = _bag.Inventory;
+            ItemStack now = inventory.QuickStack;
+            bool isThis = _nav.OnWorn
+                ? inventory.QuickKind == QuickSlotKind.EquipmentActive && inventory.QuickEquipmentIndex == WornSlot.EquipmentIndex
+                : inventory.QuickKind == QuickSlotKind.Consumable && inventory.QuickConsumableId == item.DefinitionId;
+            return isThis ? "Quick-use (this one)" : now.Item.IsEmpty ? "Quick-use" : $"Quick-use (now {now.Item.DisplayName})";
         }
 
         /// <summary>The coin a row costs or pays. Zero for the verbs that move no money.</summary>

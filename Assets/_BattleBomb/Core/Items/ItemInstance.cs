@@ -80,6 +80,18 @@ namespace BattleBomb.Core.Items
         /// <summary>True for the rare equipment piece the quick slot can fire (D37).</summary>
         public bool HasActive => Active.Exists;
 
+        /// <summary>How much of an elemental affix it rolled for one element.</summary>
+        public float Rolled(AffixId id, ElementId element)
+        {
+            float total = 0f;
+            for (int i = 0; i < AffixCount; i++)
+            {
+                total += Affixes[i].Id == id && Affixes[i].Element == element ? Affixes[i].Magnitude : 0f;
+            }
+
+            return total;
+        }
+
         /// <summary>A default-constructed instance never went through the generator — the "no item" value.</summary>
         public bool IsEmpty => Affixes == null;
 

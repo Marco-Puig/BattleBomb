@@ -428,7 +428,7 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
-        /// <summary>A screen mode goes back by itself, and is there at the next start only once it is kept.</summary>
+        /// <summary>A screen mode goes back by itself and on a blind press, and is there at the next start only once it is kept.</summary>
         private IEnumerator TryTheScreen()
         {
             var asked = new List<DisplayChoice>();
@@ -446,15 +446,20 @@ namespace BattleBomb.Tests.PlayMode
                 PhoneSizes.AssertOn("Pause Canvas");
                 if (isKept)
                 {
-                    yield return Press(CommandButtons.Confirm);
+                    yield return Push(Vector2.right);
                 }
 
-                yield return UntilFrames(() => GameObject.Find("Keep") == null, "the question never went away");
+                yield return Press(CommandButtons.Confirm);
+
+                Assert.That(GameObject.Find("Keep"), Is.Null, "The question was not answered.");
                 GameSession.Find().LoadFromStore();
                 Assert.That((asked.Count, GameSession.Find().Settings.Display.IsSet), Is.EqualTo((isKept ? 1 : 2, isKept)));
                 Assert.That(asked[asked.Count - 1], isKept ? Is.EqualTo(GameSession.Find().Settings.Display) : Is.EqualTo(DisplayModes.Now));
             }
 
+            yield return Push(Vector2.right);
+            yield return Press(CommandButtons.Confirm);
+            yield return UntilFrames(() => GameObject.Find("Keep") == null, "nobody answered, and the new mode stayed");
             DisplayModes.Show = show;
             yield return Press(Escape);
             Assert.That(GameObject.Find("SETTINGS"), Is.Not.Null, "Escape on the display page did not go back one page.");
@@ -499,6 +504,37 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(notes, Does.Contain("on purpose").And.Contain($"protocol {NetProtocol.Version}").And.Contain("Stage: ").And.Contain("Online: "));
             Assert.That(session.Store.TryRead(session.SaveName, out string left), Is.True);
             Assert.That((copy, left), Is.EqualTo((Save, Save)));
+        }
+
+        /// <summary>A worn piece's own menu puts its active on the quick button, and says so. The compare panel gives an infusion or
+        /// a magic range a row only when one of the two has it.</summary>
+        [UnityTest]
+        public IEnumerator A_worn_active_is_picked_on_its_menu_and_rare_stats_show_in_the_comparison()
+        {
+            ItemInstance Piece(int id, ItemSlot slot, ActivePayload active, params AffixRoll[] affixes) => new ItemInstance(
+                new ItemIdentity(id, "Piece", slot), QualityRank.Shiny, default, affixes, 1, active: active);
+            _bag.Take(Piece(13, ItemSlot.Equipment, new ActivePayload(0.75f, new ElementId(1), 2.8f, 900)));
+            Assert.That(_bag.Inventory.TryEquip(0, 99), Is.True);
+            _bag.Take(Piece(7, ItemSlot.Weapon, default, new AffixRoll(AffixId.WeaponInfusion, 0.4f, new ElementId(1)), new AffixRoll(AffixId.MagicRange, 1.5f)));
+            yield return OpenTheChest();
+            Component screen = OpenChestScreen();
+            string[] Words(string root) => Named(screen, root, root == "Compare" ? "CompareArea" : "Doll")
+                .GetComponentsInChildren<Text>().Select(text => text.text).ToArray();
+            Assert.That(Words("Compare"), Does.Contain("Magic range").And.Contain("Fire infusion").And.Contain("40%").And.None.Contains("resistance"));
+
+            yield return Press(CommandButtons.TabNext);
+            for (int row = 0; row < 3; row++)
+            {
+                yield return Push(Vector2.down);
+            }
+
+            foreach (string words in new[] { "Quick-use", "Quick-use (this one)" })
+            {
+                yield return Press(CommandButtons.Confirm);
+                Assert.That(Words("Popover"), Does.Contain(words));
+                yield return Press(CommandButtons.Confirm);
+                Assert.That(_bag.Inventory.QuickKind, Is.EqualTo(QuickSlotKind.EquipmentActive), "The row did not put it in the quick slot.");
+            }
         }
 
         /// <summary>

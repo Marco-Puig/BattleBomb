@@ -100,6 +100,9 @@ namespace BattleBomb.Gameplay.Items
                 case PlayerRequestKind.QuickConsumable:
                     return RequestOutcome.From(bag.RequestQuickConsumable(request.A));
 
+                case PlayerRequestKind.QuickEquipment:
+                    return RequestOutcome.From(bag.RequestQuickEquipment(request.A));
+
                 case PlayerRequestKind.Allocate:
                     return screen == InteractionKind.Chest
                         ? RequestOutcome.From(bag.RequestAllocate((StatId)request.A))

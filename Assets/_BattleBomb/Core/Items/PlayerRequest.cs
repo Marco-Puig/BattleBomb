@@ -23,6 +23,7 @@ namespace BattleBomb.Core.Items
         SetAutoSell = 16,
         DebugGrant = 17,
         QuickEquipment = 18,
+        Prestige = 19,
     }
 
     /// <summary>Why a request did nothing. Values are wire format: never renumber, only add.</summary>
@@ -105,6 +106,8 @@ namespace BattleBomb.Core.Items
         public static PlayerRequest QuickEquipment(int equipmentIndex) => Of(PlayerRequestKind.QuickEquipment, equipmentIndex);
 
         public static PlayerRequest Allocate(StatId stat) => Of(PlayerRequestKind.Allocate, (int)stat);
+
+        public static PlayerRequest Prestige() => Of(PlayerRequestKind.Prestige);
 
         public static PlayerRequest Buy(int rackSlot) => Of(PlayerRequestKind.Buy, rackSlot);
 

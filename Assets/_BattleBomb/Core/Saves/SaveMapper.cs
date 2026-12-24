@@ -255,16 +255,7 @@ namespace BattleBomb.Core.Saves
         public static SaveGame ParticipantFrom(SaveGame save, int elementId)
         {
             SaveGame source = save ?? SaveGame.Fresh();
-            CharacterSave hero = null;
-            CharacterSave[] characters = source.Characters;
-            for (int i = 0; i < characters.Length; i++)
-            {
-                if (characters[i] != null && characters[i].ElementId == elementId)
-                {
-                    hero = characters[i];
-                }
-            }
-
+            CharacterSave hero = source.CharacterOf(elementId);
             return new SaveGame(
                 SaveCodec.CurrentVersion, source.Coins, source.AutoEquip, source.AutoSell, source.Sack,
                 hero != null ? new[] { hero } : System.Array.Empty<CharacterSave>(), new StoryProgressSave());

@@ -46,6 +46,12 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>The four allocatable stats under the loadout.</summary>
         Stats = 8,
+
+        /// <summary>The offer over the loadout, at the last level only (D24).</summary>
+        Prestige = 9,
+
+        /// <summary>Whether to: asked twice, each time starting on no.</summary>
+        Question = 10,
     }
 
     /// <summary>What the screen must do after a confirm or a cancel — the model decides, the
@@ -65,6 +71,7 @@ namespace BattleBomb.UI.Chest
         ModeSwitched = 10,
         OpenWornMenu = 11,
         RunWornAction = 12,
+        RunPrestige = 13,
     }
 
     /// <summary>The sizes the cursor is clamped against this step. Rebuilt by the screen from
@@ -93,6 +100,8 @@ namespace BattleBomb.UI.Chest
         /// Zero draws every row.</summary>
         public readonly int Rows;
 
+        public readonly bool CanPrestige;
+
         public ChestLayout(
             int visibleCount, int columns, int filterCount, int menuCount, int upgradeCount, int stockCount)
             : this(visibleCount, columns, filterCount, menuCount, upgradeCount, stockCount, false, 0, false)
@@ -101,8 +110,9 @@ namespace BattleBomb.UI.Chest
 
         public ChestLayout(
             int visibleCount, int columns, int filterCount, int menuCount, int upgradeCount,
-            int stockCount, bool isShop, int junkRankCount, bool heroBeside = false, int rows = 0)
+            int stockCount, bool isShop, int junkRankCount, bool heroBeside = false, int rows = 0, bool canPrestige = false)
         {
+            CanPrestige = canPrestige;
             HeroBeside = heroBeside;
             VisibleCount = Mathf.Max(0, visibleCount);
             Columns = Mathf.Max(1, columns);
@@ -154,6 +164,11 @@ namespace BattleBomb.UI.Chest
         /// <summary>Which worn slot the cursor is on, indexed as the hero panel fills them:
         /// helmet, chest, boots, weapon, pet, then the two equipment slots.</summary>
         public int LoadoutCursor { get; private set; }
+
+        /// <summary>How often prestige has been asked, this one included.</summary>
+        public int TimesAsked { get; private set; }
+
+        public bool IsOnYes { get; private set; }
 
         /// <summary>Which of the four stats the cursor is on. Separate from <see cref="Cursor"/>,
         /// which stays a bag index — one number serving both put the grid's highlight on a stat
@@ -236,9 +251,29 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
+            if (Focus == ChestFocus.Question)
+            {
+                IsOnYes = dx == 0 ? IsOnYes : dx > 0;
+                return;
+            }
+
+            if (Focus == ChestFocus.Prestige)
+            {
+                if (dx < 0 && layout.HeroBeside)
+                {
+                    Focus = ChestFocus.Grid;
+                }
+                else if (dy != 0 && dx == 0)
+                {
+                    Focus = dy < 0 ? ChestFocus.Loadout : layout.HeroBeside ? Focus : ChestFocus.Tabs;
+                }
+
+                return;
+            }
+
             if (Tab == ChestTab.Hero)
             {
-                MoveInHero(dx, dy);
+                MoveInHero(dx, dy, layout);
                 return;
             }
 
@@ -335,6 +370,22 @@ namespace BattleBomb.UI.Chest
                     StatCursor = Mathf.Clamp(StatCursor, 0, HeroRows - 1);
                     return ChestOutcome.AllocateStat;
 
+                case ChestFocus.Prestige:
+                    Ask(1);
+                    return ChestOutcome.MenuOpened;
+
+                case ChestFocus.Question when !IsOnYes:
+                    Focus = ChestFocus.Prestige;
+                    return ChestOutcome.None;
+
+                case ChestFocus.Question when TimesAsked == 1:
+                    Ask(2);
+                    return ChestOutcome.MenuOpened;
+
+                case ChestFocus.Question:
+                    Focus = ChestFocus.Loadout;
+                    return ChestOutcome.RunPrestige;
+
                 case ChestFocus.Tabs:
                     if (layout.IsShop)
                     {
@@ -371,6 +422,16 @@ namespace BattleBomb.UI.Chest
                     return ChestOutcome.RunBuy;
             }
         }
+
+        private void Ask(int time)
+        {
+            Focus = ChestFocus.Question;
+            TimesAsked = time;
+            IsOnYes = false;
+        }
+
+        /// <summary>A click on an answer, which <see cref="Confirm"/> then gives.</summary>
+        public void PointAt(bool yes) => IsOnYes = yes;
 
         /// <summary>
         /// The dedicated button flips the counter, rather than a third tab doing it. In split
@@ -414,7 +475,7 @@ namespace BattleBomb.UI.Chest
         public ChestOutcome CycleTab(int direction, in ChestLayout layout)
         {
             if (direction == 0 || PendingCombine >= 0
-                || Focus == ChestFocus.Menu || Focus == ChestFocus.Upgrade)
+                || Focus == ChestFocus.Menu || Focus == ChestFocus.Upgrade || Focus == ChestFocus.Question)
             {
                 return ChestOutcome.None;
             }
@@ -426,7 +487,7 @@ namespace BattleBomb.UI.Chest
 
             if (layout.HeroBeside)
             {
-                Focus = Focus == ChestFocus.Loadout || Focus == ChestFocus.Stats
+                Focus = Focus == ChestFocus.Loadout || Focus == ChestFocus.Stats || Focus == ChestFocus.Prestige
                     ? ChestFocus.Grid
                     : ChestFocus.Loadout;
                 return ChestOutcome.None;
@@ -458,7 +519,13 @@ namespace BattleBomb.UI.Chest
                 return ChestOutcome.None;
             }
 
-            if (Focus == ChestFocus.Loadout)
+            if (Focus == ChestFocus.Question)
+            {
+                Focus = ChestFocus.Prestige;
+                return ChestOutcome.None;
+            }
+
+            if (Focus == ChestFocus.Loadout || Focus == ChestFocus.Prestige)
             {
                 // Solo the sack is next door; behind a tab there is only the tab row above.
                 Focus = Tab == ChestTab.Hero ? ChestFocus.Tabs : ChestFocus.Grid;
@@ -603,7 +670,7 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>The hero tab's own row. Its body is the loadout and the stat list, which have
         /// their own focus states, so only the tab strip itself lands here.</summary>
-        private void MoveInHero(int dx, int dy)
+        private void MoveInHero(int dx, int dy, in ChestLayout layout)
         {
             if (dx != 0)
             {
@@ -611,7 +678,7 @@ namespace BattleBomb.UI.Chest
             }
             else if (dy < 0)
             {
-                Focus = ChestFocus.Loadout;
+                Focus = layout.CanPrestige ? ChestFocus.Prestige : ChestFocus.Loadout;
             }
         }
 
@@ -658,7 +725,11 @@ namespace BattleBomb.UI.Chest
 
             if (dy > 0)
             {
-                if (!layout.HeroBeside)
+                if (layout.CanPrestige)
+                {
+                    Focus = ChestFocus.Prestige;
+                }
+                else if (!layout.HeroBeside)
                 {
                     Focus = ChestFocus.Tabs;
                 }

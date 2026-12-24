@@ -2,6 +2,7 @@ using System;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Loot;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
@@ -58,6 +59,14 @@ namespace BattleBomb.Gameplay.Session
 
         /// <summary>The save as last read or written; null when there is none yet.</summary>
         public SaveGame LoadedSave { get; set; }
+
+        /// <summary>The prestige of this machine's own hero, by roster index.</summary>
+        public PrestigeBadge BadgeOf(int rosterIndex)
+        {
+            CharacterDefinition hero = rosterIndex >= 0 && rosterIndex < Roster.Length ? Roster[rosterIndex] : null;
+            CharacterSave saved = hero != null ? LoadedSave?.CharacterOf(hero.Element.Value) : null;
+            return saved != null ? new PrestigeBadge(saved.PrestigeCount, saved.Level) : default;
+        }
 
         /// <summary>
         /// How the last read of <see cref="SaveName"/> went. Carried rather than thrown away

@@ -253,6 +253,7 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(returned, Is.EqualTo(1));
             Assert.That(inventory.SlotsUsed, Is.EqualTo(3),
                 "D36's re-lock overflows the sack rather than destroying the gear.");
+            Assert.That(inventory.Items[2].Item.Locked, Is.True, "A sack with no room could sell what the player just wore.");
         }
 
         [Test]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BattleBomb.Core.Progression;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.UI.Chest;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace BattleBomb.UI.Frontend
         private readonly RectTransform _hero;
         private readonly RectTransform _picking;
         private readonly RawImage _portrait;
+        private readonly BadgeView _badge;
         private readonly Text _name;
         private readonly Image _tag;
         private readonly Text _tagText;
@@ -62,6 +64,7 @@ namespace BattleBomb.UI.Frontend
             _hero = UiBuild.Rect("Hero", card);
             UiBuild.Stretch(_hero);
             _portrait = Ring(_hero, (Width - Portrait) * 0.5f, 60f, Portrait, 4f, UiBuild.Brass, out _);
+            _badge = new BadgeView(_hero, (Width + Portrait) * 0.5f - 84f, 236f, 96f);
             _name = UiBuild.Label("Name", _hero, string.Empty, 60, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display);
             _tag = UiBuild.Round("Tag", _hero, UiBuild.Up, 8f);
             _tagText = UiBuild.Caps("Text", _tag.transform, string.Empty, UiBuild.OnBrass, TextAnchor.MiddleCenter);
@@ -112,7 +115,7 @@ namespace BattleBomb.UI.Frontend
 
         /// <param name="taken">The hero the other player has, or -1.</param>
         /// <param name="doing">What an online partner is doing, or null for a hero picked on this machine.</param>
-        internal void ShowHero(int seat, string who, int pick, bool isReady, int taken = -1, string doing = null)
+        internal void ShowHero(int seat, string who, int pick, bool isReady, in PrestigeBadge badge, int taken = -1, string doing = null)
         {
             bool isPicking = doing == null;
             Frame(seat, who, isHero: true, isPicking, isOnline: !isPicking);
@@ -120,6 +123,7 @@ namespace BattleBomb.UI.Frontend
             ElementDefinition magic = hero != null ? hero.Magic : null;
             _portrait.texture = PortraitOf(pick);
             _portrait.enabled = _portrait.texture != null;
+            _badge.Show(badge);
             _name.text = hero != null ? hero.DisplayName : "?";
             _tagText.text = isReady ? "READY" : magic != null ? magic.DisplayName.ToUpperInvariant() : string.Empty;
             _tag.color = isReady || magic == null ? UiBuild.Up : magic.Color;

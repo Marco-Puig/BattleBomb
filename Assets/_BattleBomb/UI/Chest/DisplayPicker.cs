@@ -16,10 +16,8 @@ namespace BattleBomb.UI.Chest
     {
         private readonly DisplayModes _modes;
         private readonly GameObject _apply;
-        private readonly GameObject _question;
-        private readonly Text _count;
-        private readonly Button _keep;
-        private readonly Button _goBack;
+        private readonly GameObject _over;
+        private readonly Question _question;
 
         private IReadOnlyList<Vector2Int> _sizes;
         private DisplayChoice _current;
@@ -34,14 +32,9 @@ namespace BattleBomb.UI.Chest
             Color dim = UiBuild.Bed;
             dim.a = 0.74f;
             RectTransform over = UiBuild.Page("Keep", canvas, dim);
-            _question = over.parent.gameObject;
-            RectTransform panel = UiBuild.Framed("Panel", over, UiBuild.Board, UiBuild.Brass, 22f).rectTransform;
-            UiBuild.Pin(panel, 560f, 340f, 800f, 380f);
-            UiBuild.Label("Heading", panel, "KEEP THIS?", 72, UiBuild.Gold, TextAnchor.MiddleCenter, UiBuild.Display).At(40f, 30f, 720f, 80f);
-            _count = UiBuild.Label("Count", panel, string.Empty, 40, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Ui).At(40f, 116f, 720f, 104f);
-            _goBack = UiBuild.Button(panel, "Go back", 40f, 230f, 350f, 104f, 44, GoBack);
-            _keep = UiBuild.Button(panel, "Keep", 410f, 230f, 350f, 104f, 44, Keep);
-            _question.SetActive(false);
+            _over = over.parent.gameObject;
+            _question = new Question(over, 560f, 340f, 800f, 380f, 40, "Go back", "Keep", Answer);
+            _over.SetActive(false);
         }
 
         internal DisplayChoice Choice { get; private set; }
@@ -59,7 +52,7 @@ namespace BattleBomb.UI.Chest
         /// <summary>Nobody is left to answer.</summary>
         internal void Close()
         {
-            _question.SetActive(false);
+            _over.SetActive(false);
             if (_modes != null)
             {
                 GoBack();
@@ -82,13 +75,9 @@ namespace BattleBomb.UI.Chest
         internal void Answer(in MenuPress press, Vector2Int step)
         {
             _isOnKeep ^= step.x != 0;
-            if (press.Confirm && _isOnKeep)
+            if (press.Confirm || press.Back || press.Pause)
             {
-                Keep();
-            }
-            else if (press.Confirm || press.Back || press.Pause)
-            {
-                GoBack();
+                Answer(press.Confirm && _isOnKeep);
             }
         }
 
@@ -101,13 +90,21 @@ namespace BattleBomb.UI.Chest
 
             _wasAsking = IsAsking;
             _apply.SetActive(IsNew);
-            _question.SetActive(IsAsking);
-            UiBuild.Mark(_keep, _isOnKeep);
-            UiBuild.Mark(_goBack, !_isOnKeep);
-            _count.text = IsAsking ? $"{Choice}\nGoing back in {_modes.SecondsLeft}" : string.Empty;
+            _over.SetActive(IsAsking);
+            _question.Ask("KEEP THIS?", IsAsking ? $"{Choice}\nGoing back in {_modes.SecondsLeft}" : string.Empty, _isOnKeep);
         }
 
-        private void Keep() => _modes.Keep();
+        private void Answer(bool keep)
+        {
+            if (keep)
+            {
+                _modes.Keep();
+            }
+            else
+            {
+                GoBack();
+            }
+        }
 
         private void GoBack() => _modes.GoBack();
     }

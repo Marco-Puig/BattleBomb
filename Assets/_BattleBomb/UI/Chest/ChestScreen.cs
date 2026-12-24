@@ -157,7 +157,7 @@ namespace BattleBomb.UI.Chest
 
         private ChestLayout Layout() => new ChestLayout(
             _visible.Count, Columns, FilterNames.Length, _menu.Count, _upgradeTargets.Count,
-            _stock.Count, IsShop, JunkRankCeiling, HeroBeside, GridRows);
+            _stock.Count, IsShop, JunkRankCeiling, HeroBeside, GridRows, !IsShop && _bag.Ledger.CanPrestige(_bag.Curve));
 
         internal void Bind(
             PlayerInventory bag, Gameplay.Characters.CharacterActor sheetSource,
@@ -416,6 +416,11 @@ namespace BattleBomb.UI.Chest
                     _nav.SetOnWorn(false);
                     break;
 
+                case ChestOutcome.RunPrestige:
+                    Send(PlayerRequest.Prestige(),
+                        outcome => Flash(outcome.Ok ? $"Prestige {_bag.Ledger.PrestigeCount}. Level 1 again, and a point to spend for good." : "Not yet."));
+                    break;
+
                 case ChestOutcome.RunMenuAction:
                     RunMenuAction();
                     break;
@@ -447,6 +452,15 @@ namespace BattleBomb.UI.Chest
             }
 
             Refresh();
+        }
+
+        private void AnswerFromPointer(bool yes)
+        {
+            if (!Waiting && _nav.Focus == ChestFocus.Question)
+            {
+                _nav.PointAt(yes);
+                Confirm();
+            }
         }
 
         /// <summary>

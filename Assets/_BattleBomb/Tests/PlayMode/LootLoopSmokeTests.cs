@@ -258,6 +258,46 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(thrown[1], Is.EqualTo(thrown[0]), "The cast a menu interrupted threw a different number of pieces.");
         }
 
+        /// <summary>The chest offers prestige at the last level only, asks twice, and takes the levels and nothing else (D24, D36).</summary>
+        [UnityTest]
+        public IEnumerator At_the_last_level_the_chest_prestiges_a_hero_who_keeps_all_they_own()
+        {
+            yield return WalkTo(Chest().Position, "the chest");
+            yield return Press(OpenPress);
+            yield return Until(() => ChestIsOpen, "the chest screen never opened");
+            yield return Press(CommandButtons.TabNext);
+            bool IsOffered() => OpenChestScreen().GetComponentsInChildren<Text>().Any(text => text.text == "PRESTIGE");
+            Assert.That(IsOffered(), Is.False, "Prestige was offered below the last level.");
+
+            _bag.Earn(1e12f);
+            _bag.GrantCoins(500);
+            _bag.Take(new ItemInstance(new ItemIdentity(7, "Hunting Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Godly, default, null, requiredLevel: 40));
+            _bag.RequestEquip(_bag.Inventory.Items.Count - 1);
+            Assert.That(_bag.Inventory.Loadout.Weapon.RequiredLevel, Is.EqualTo(40));
+            int coins = _bag.Wallet.Balance;
+            int pieces = _bag.Inventory.Items.Count + 1;
+
+            yield return Push(Vector2.up);
+            Assert.That(IsOffered(), Is.True);
+            yield return Press(CommandButtons.Confirm);
+            yield return Push(Vector2.right);
+            yield return Press(CommandButtons.Confirm);
+            yield return Press(CommandButtons.Confirm);
+            Assert.That(_bag.Level, Is.EqualTo(99), "The second question did not start on no.");
+
+            yield return Press(CommandButtons.Confirm);
+            for (int i = 0; i < 2; i++)
+            {
+                yield return Push(Vector2.right);
+                yield return Press(CommandButtons.Confirm);
+            }
+
+            Assert.That((_bag.Level, _bag.Ledger.PrestigeCount, _bag.Ledger.UnspentPoints), Is.EqualTo((1, 1, 1)));
+            Assert.That((_bag.Wallet.Balance, _bag.Inventory.Items.Count), Is.EqualTo((coins, pieces)), "Prestige cost something other than levels.");
+            Assert.That(_bag.Inventory.Loadout.Weapon.IsEmpty, Is.True, "The hero still wears what they are too low for.");
+            _driver.CloseScreen(0);
+        }
+
         [UnityTest]
         public IEnumerator Each_player_has_their_own_rack()
         {

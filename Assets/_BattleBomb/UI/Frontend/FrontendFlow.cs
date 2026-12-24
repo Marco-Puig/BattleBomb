@@ -338,7 +338,7 @@ namespace BattleBomb.UI.Frontend
             bool guest = net != null && net.Role == NetRole.Host && net.IsConnected;
 
             // The host's pick first: what the guest may have depends on it.
-            net?.PublishLobby(new LobbyState(_state.Screen, _state.PickOf(0), _state.IsReady(0), false));
+            net?.PublishLobby(new LobbyState(_state.Screen, _state.PickOf(0), _state.IsReady(0), false, _session.BadgeOf(_state.PickOf(0))));
             _state.SetRemote(1, guest, guest ? net.GuestPick : 0, guest && net.GuestReady);
             net?.SetFull(!guest && _state.IsJoined(1));
         }

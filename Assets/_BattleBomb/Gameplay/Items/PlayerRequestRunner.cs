@@ -108,6 +108,11 @@ namespace BattleBomb.Gameplay.Items
                         ? RequestOutcome.From(bag.RequestAllocate((StatId)request.A))
                         : RequestOutcome.No(RequestRefusal.NoScreen);
 
+                case PlayerRequestKind.Prestige:
+                    return screen == InteractionKind.Chest
+                        ? RequestOutcome.From(bag.TryPrestige())
+                        : RequestOutcome.No(RequestRefusal.NoScreen);
+
                 default:
                     // Nothing else is a verb a screen can ask for.
                     return RequestOutcome.No(RequestRefusal.Refused);

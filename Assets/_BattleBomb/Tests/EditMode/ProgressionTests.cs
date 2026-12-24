@@ -91,6 +91,17 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(second.PrestigeCount, Is.EqualTo(2));
         }
 
+        [TestCase(0, 99, 0, 0, 0)]
+        [TestCase(1, 1, 1, 0, 1)]
+        [TestCase(10, 33, 10, 0, 1)]
+        [TestCase(11, 34, 1, 1, 2)]
+        [TestCase(25, 67, 5, 2, 3)]
+        public void A_badge_has_an_emblem_for_each_of_ten_and_a_background_for_every_ten(int count, int level, int emblem, int background, int dots)
+        {
+            var badge = new PrestigeBadge(count, level);
+            Assert.That((badge.Emblem, badge.Background, badge.Dots), Is.EqualTo((emblem, background, dots)));
+        }
+
         [Test]
         public void Prestige_below_the_wall_is_a_no_op()
         {

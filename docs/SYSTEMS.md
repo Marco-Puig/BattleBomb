@@ -102,7 +102,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   its sides are powers of two, so it is stretched to that. Size its card by `ArtImport.DrawnSize`, never by the texture.
   `NpcLife.Wear` still sizes a spectator by its texture, which is right only while those drawings stay below 512 × 512 pixels.
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
-- **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion. Nothing there is saved.
+- **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion, Take both players to level 99. Nothing there is saved.
 
 ## The HUD
 
@@ -110,6 +110,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   `LootHud` (a `LootCard` over the drop a grab would take), `ReviveHud` (a `ReviveMarker` over whoever is down or swallowed, and WIPED OUT).
 - It only watches, and writes a text or a bar again only when it changed. Keep it so: a text that changes is drawn anew.
 - `HudPrompt` is a button with a word beside it: `Over` puts a thing above a place in the world, `Part` moves two that overlap aside.
+- `BadgeView` is the prestige badge (D24), on the HUD, in the chest and at character select. Its emblem is `Badges/1` to `Badges/10` in a Resources
+  folder; without a drawing it is the number. The colour behind it comes from the code.
 - `ItemComparison` is better-or-worse against what is worn, for the card and the chest alike.
 
 ## Sound

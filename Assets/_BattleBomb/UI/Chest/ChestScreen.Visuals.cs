@@ -140,7 +140,7 @@ namespace BattleBomb.UI.Chest
                     heroBody.offsetMax = new Vector2(0f, -42f);
                 }
 
-                _heroPanel = new HeroPanel(heroBody);
+                _heroPanel = new HeroPanel(heroBody, AnswerFromPointer);
             }
 
             // The sack/hero strip belongs to the screen, not to a half: split shows one half at a
@@ -541,6 +541,12 @@ namespace BattleBomb.UI.Chest
                     break;
             }
 
+            if (_nav.Focus == ChestFocus.Question)
+            {
+                _prompts.Add(new Prompt(PromptKey.Back, "Not now"));
+                return _prompts;
+            }
+
             string tab = TabCaption();
             if (tab.Length > 0)
             {
@@ -587,7 +593,7 @@ namespace BattleBomb.UI.Chest
 
             if (HeroBeside)
             {
-                return OnLoadout || _nav.Focus == ChestFocus.Stats ? "Your sack" : "Your gear";
+                return OnLoadout || _nav.Focus == ChestFocus.Stats || _nav.Focus == ChestFocus.Prestige ? "Your sack" : "Your gear";
             }
 
             return string.Empty;
@@ -986,6 +992,7 @@ namespace BattleBomb.UI.Chest
                 framed: !_split,
                 host: Host,
                 loadoutCursor: OnLoadout ? _nav.LoadoutCursor : -1);
+            _heroPanel.OfferPrestige(_bag, _nav, _sheetSource != null && _sheetSource.Definition != null ? _sheetSource.Definition.DisplayName : "Your hero");
         }
     }
 }

@@ -320,12 +320,12 @@ namespace BattleBomb.UI.Frontend
             {
                 if (_state.IsRemote(slot))
                 {
-                    _cards[slot].ShowHero(slot + 1, "ONLINE", _state.PickOf(slot), _state.IsReady(slot),
+                    _cards[slot].ShowHero(slot + 1, "ONLINE", _state.PickOf(slot), _state.IsReady(slot), _session.Net.GuestBadge,
                         doing: _state.IsReady(slot) ? "Ready when you are." : "Choosing a hero…");
                 }
                 else if (_state.IsJoined(slot))
                 {
-                    _cards[slot].ShowHero(slot + 1, DeviceOf(slot), _state.PickOf(slot), _state.IsReady(slot), TakenFrom(slot));
+                    _cards[slot].ShowHero(slot + 1, DeviceOf(slot), _state.PickOf(slot), _state.IsReady(slot), _session.BadgeOf(_state.PickOf(slot)), TakenFrom(slot));
                 }
                 else
                 {
@@ -352,10 +352,10 @@ namespace BattleBomb.UI.Frontend
         /// <summary>The guest's front door: their own card first, then the host's, which follows what the host does.</summary>
         private void PaintLobby(NetSession net)
         {
-            _cards[0].ShowHero(2, "YOU", _lobby.Pick, _lobby.Ready, TakenFrom(0));
+            _cards[0].ShowHero(2, "YOU", _lobby.Pick, _lobby.Ready, _session.BadgeOf(_lobby.Pick), TakenFrom(0));
             if (net != null && net.IsConnected && net.HostLobby is LobbyState host)
             {
-                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, doing: HostLine(host));
+                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, host.HostBadge, doing: HostLine(host));
             }
             else
             {

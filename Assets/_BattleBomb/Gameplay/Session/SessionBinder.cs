@@ -184,7 +184,7 @@ namespace BattleBomb.Gameplay.Session
                 }
 
                 PlayerInventory bag = _players[i].GetComponent<PlayerInventory>();
-                CharacterSave saved = FindCharacter(save, _players[i].Element.Value);
+                CharacterSave saved = save.CharacterOf(_players[i].Element.Value);
                 if (bag == null || saved == null)
                 {
                     continue;
@@ -291,7 +291,7 @@ namespace BattleBomb.Gameplay.Session
             IReadOnlyList<ItemSpec> catalog = _driver.ItemSpecs;
             SaveMapper.RestoreSack(brought, bag.Stash.Sack, catalog);
             bag.Stash.Restore(bag.Stash.Sack, SaveMapper.RestoreWallet(brought));
-            CharacterSave saved = FindCharacter(brought, actor.Element.Value);
+            CharacterSave saved = brought.CharacterOf(actor.Element.Value);
             if (saved != null)
             {
                 bag.SetLedger(SaveMapper.RestoreCharacter(saved, bag.Inventory, catalog));
@@ -358,20 +358,6 @@ namespace BattleBomb.Gameplay.Session
             }
 
             _remoteSeat = -1;
-        }
-
-        private static CharacterSave FindCharacter(SaveGame save, int elementId)
-        {
-            CharacterSave[] characters = save.Characters;
-            for (int i = 0; i < characters.Length; i++)
-            {
-                if (characters[i] != null && characters[i].ElementId == elementId)
-                {
-                    return characters[i];
-                }
-            }
-
-            return null;
         }
     }
 }

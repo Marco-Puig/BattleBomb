@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
+using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Session;
@@ -57,6 +58,7 @@ namespace BattleBomb.Gameplay.Net
         private double _refusedAt = -1.0;
         private bool _lobbyPublished;
         private int _guestAsked = -1;
+        private PrestigeBadge _guestBadge;
         private bool _guestSaysReady;
         private LobbyState _lastLobby;
 
@@ -81,6 +83,9 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>Host: the hero the guest plays, by roster index: the one they asked for, or the next if the host has it.</summary>
         public int GuestPick => GuestLobby.FreePick(
             Mathf.Max(0, _guestAsked), _lastLobby.HostPick, Mathf.Max(1, GetComponent<GameSession>().Roster.Length));
+
+        /// <summary>Host: the prestige of the hero the guest asked for, while they have that one.</summary>
+        public PrestigeBadge GuestBadge => _guestAsked == GuestPick ? _guestBadge : default;
 
         /// <summary>Host: the guest has readied, on a hero they can have.</summary>
         public bool GuestReady => _guestSaysReady && _guestAsked == GuestPick;
@@ -387,7 +392,7 @@ namespace BattleBomb.Gameplay.Net
                 ? SaveMapper.ParticipantFrom(session.LoadedSave, hero.Element.Value)
                 : null;
             _writer.Reset();
-            LobbyCodec.WritePick(_writer, new LobbyPick(rosterIndex, ready && hero != null, brought));
+            LobbyCodec.WritePick(_writer, new LobbyPick(rosterIndex, ready && hero != null, brought, session != null ? session.BadgeOf(rosterIndex) : default));
             Send(NetChannel.Reliable, _writer);
         }
 
@@ -578,6 +583,7 @@ namespace BattleBomb.Gameplay.Net
                     case NetMessageKind.LobbyPick when Role == NetRole.Host && _welcomed:
                         LobbyPick pick = LobbyCodec.ReadPick(reader);
                         _guestAsked = pick.RosterIndex;
+                        _guestBadge = pick.Badge;
                         _guestSaysReady = pick.Ready;
                         GuestBrought = pick.Brought;
                         GuestLobbyChanged?.Invoke();

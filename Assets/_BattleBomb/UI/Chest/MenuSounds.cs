@@ -65,6 +65,8 @@ namespace BattleBomb.UI.Chest
                     return outcome.B > 0 ? SoundId.CombinePromote : SoundId.Combine;
                 case PlayerRequestKind.Allocate:
                     return SoundId.StatPoint;
+                case PlayerRequestKind.Prestige:
+                    return SoundId.LevelUp;
                 case PlayerRequestKind.Buy:
                     return SoundId.Buy;
                 default:

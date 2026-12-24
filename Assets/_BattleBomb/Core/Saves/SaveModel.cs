@@ -52,6 +52,9 @@ namespace BattleBomb.Core.Saves
         public bool AutoSell => _autoSell;
         public ItemStackSave[] Sack => _sack ?? Array.Empty<ItemStackSave>();
         public CharacterSave[] Characters => _characters ?? Array.Empty<CharacterSave>();
+
+        /// <summary>The hero of this element, or null if it was never played.</summary>
+        public CharacterSave CharacterOf(int elementId) => Array.Find(Characters, each => each != null && each.ElementId == elementId);
         public StoryProgressSave Story => _story ?? new StoryProgressSave();
 
         public bool ClosedToFriends => _closedToFriends;

@@ -53,14 +53,12 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
 
 - **Sound:** the first effects and jingles are in. Left: what `docs/art/AUDIO.md` §2 lists as silent, a bigger library if Michael wants
   one, and the music, which waits for the finished story.
-- **The prestige badge** in the HUD: its place is kept free, between the name and the level.
+- **The prestige badge's ten emblems,** drawn; numbers stand in for them.
 - **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
   1280 × 800, about 13 in our sizes; theirs start at 10.
 - **A combat feel pass** with real art on screen.
 
 Screens and wiring that systems still wait on:
-- **Prestige:** `PlayerInventory.TryPrestige` is tested and nothing calls it. A guest also needs the partner's
-  level and prestige count sent to draw the badge.
 - **The chest** has no approved mockup: where the ✕ goes in couch co-op, the strip colliding with LEVEL.
 
 ## 4. Endless (M11)

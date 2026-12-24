@@ -29,6 +29,7 @@ namespace BattleBomb.Editor.Dev
         private const string Looks = "BattleBomb/Dev/Look/";
         private const string Growth = "BattleBomb/Dev/Grow the nearest enemy";
         private const string Newcomer = "BattleBomb/Dev/Start as a new player";
+        private const string Summit = "BattleBomb/Dev/Take both players to level 99";
         private const string Trial = "BattleBomb/Dev/Fight the champion";
 
         private static readonly MethodInfo SetDefinition =
@@ -78,7 +79,7 @@ namespace BattleBomb.Editor.Dev
         [MenuItem(Looks + "4")] private static void LookFour() => Arm(4);
         [MenuItem(Looks + "5")] private static void LookFive() => Arm(5);
 
-        [MenuItem(Looks + "1", true), MenuItem(Looks + "2", true), MenuItem(Looks + "3", true), MenuItem(Looks + "4", true), MenuItem(Looks + "5", true), MenuItem(Growth, true), MenuItem(Trial, true)]
+        [MenuItem(Looks + "1", true), MenuItem(Looks + "2", true), MenuItem(Looks + "3", true), MenuItem(Looks + "4", true), MenuItem(Looks + "5", true), MenuItem(Growth, true), MenuItem(Trial, true), MenuItem(Summit, true)]
         private static bool CanArm() => Local(0) != null;
 
         [MenuItem(Growth)]
@@ -96,6 +97,16 @@ namespace BattleBomb.Editor.Dev
             HoldTheSave();
             Object.FindAnyObjectByType<StageRunner>().Launch(
                 AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), 3, 0);
+        }
+
+        [MenuItem(Summit)]
+        private static void ClimbToTheTop()
+        {
+            for (int seat = 0; seat < 2 && Local(seat) != null; seat++)
+            {
+                HoldTheSave();
+                Local(seat).GetComponent<PlayerInventory>().Earn(1e12f);
+            }
         }
 
         /// <summary>The title as somebody sees it who has never played, for the crawl and the prelude. The empty save is in memory only.</summary>

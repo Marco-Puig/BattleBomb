@@ -22,7 +22,6 @@ namespace BattleBomb.UI.Combat
         private const float BarsAt = 132f;
         private const float Slot = 100f;
 
-        /// <summary>Kept free between the name and the level for the prestige badge.</summary>
         private const float Badge = 48f;
 
         private static readonly Color Mana = new Color32(0x4D, 0x8C, 0xFF, 0xFF);
@@ -31,6 +30,7 @@ namespace BattleBomb.UI.Combat
         private readonly Image _edge;
         private readonly RawImage _head;
         private readonly Text _name;
+        private readonly BadgeView _badge;
         private readonly Image _levelTag;
         private readonly Text _level;
         private readonly Image _health;
@@ -59,6 +59,7 @@ namespace BattleBomb.UI.Combat
             _head = HeroCard.Ring(box, 14f, 13f, 106f, 4f, UiBuild.Brass, out _);
             _name = UiBuild.Label("Name", box, string.Empty, 40, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display)
                 .At(BarsAt, 10f, Bars - 96f - Badge, 38f);
+            _badge = new BadgeView(box, BarsAt + Bars - 96f - Badge, 7f, 44f);
             _levelTag = UiBuild.Round("Level", box, UiBuild.Gold, 12f);
             UiBuild.Pin(_levelTag.rectTransform, BarsAt + Bars - 96f, 10f, 96f, 38f);
             _level = UiBuild.Label("Text", _levelTag.transform, string.Empty, 32, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
@@ -120,6 +121,7 @@ namespace BattleBomb.UI.Combat
             XpLedger ledger = bag.Ledger;
             float toNext = ledger.Level < bag.Curve.MaxLevel ? bag.Curve.XpToNext(ledger.Level, ledger.PrestigeCount) : 0f;
             Fill(_xp, toNext > 0f ? ledger.XpIntoLevel / toNext : 1f);
+            _badge.Show(new PrestigeBadge(ledger.PrestigeCount, ledger.Level));
             if (_shownLevel != ledger.Level)
             {
                 _shownLevel = ledger.Level;

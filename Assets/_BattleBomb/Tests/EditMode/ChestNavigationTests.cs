@@ -421,6 +421,39 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void At_the_last_level_prestige_is_over_the_gear_and_only_two_yeses_do_it([Values] bool beside)
+        {
+            var layout = new ChestLayout(12, 8, ChestNavigation.FilterCount, 5, 2, 0, false, 0, beside, 0, canPrestige: true);
+            var nav = new ChestNavigation();
+            nav.CycleTab(1, layout);
+            nav.Move(0, 1, layout);
+            Assert.That(nav.Focus, Is.EqualTo(ChestFocus.Prestige));
+
+            for (int yeses = 0; yeses < 2; yeses++)
+            {
+                nav.Confirm(layout);
+                for (int i = 0; i < yeses; i++)
+                {
+                    nav.Move(1, 0, layout);
+                    nav.Confirm(layout);
+                }
+
+                Assert.That((nav.Focus, nav.TimesAsked, nav.IsOnYes), Is.EqualTo((ChestFocus.Question, yeses + 1, false)), "Each question starts on no.");
+                Assert.That(nav.CycleTab(1, layout), Is.EqualTo(ChestOutcome.None));
+                Assert.That(yeses == 0 ? nav.Confirm(layout) : nav.Cancel(), Is.EqualTo(ChestOutcome.None));
+                Assert.That(nav.Focus, Is.EqualTo(ChestFocus.Prestige));
+            }
+
+            nav.Confirm(layout);
+            nav.Move(1, 0, layout);
+            nav.Confirm(layout);
+            nav.Move(1, 0, layout);
+            Assert.That(nav.Confirm(layout), Is.EqualTo(ChestOutcome.RunPrestige));
+            nav.Cancel();
+            Assert.That(nav.Focus, Is.EqualTo(beside ? ChestFocus.Grid : ChestFocus.Tabs));
+        }
+
+        [Test]
         public void Solo_walks_sideways_between_the_sack_and_the_worn_gear()
         {
             // Solo draws no tab row, so this edge is the only way into the hero panel.

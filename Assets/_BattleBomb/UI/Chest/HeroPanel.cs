@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Items;
+using BattleBomb.Core.Progression;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Items;
 using UnityEngine;
@@ -79,7 +80,9 @@ namespace BattleBomb.UI.Chest
         private readonly Text _levelValue;
         private readonly Image _xpFill;
         private readonly Text _xpText;
-        private readonly Text _prestige;
+        private readonly BadgeView _badge;
+        private readonly Image _offer;
+        private readonly Question _question;
         private readonly List<ItemCell> _cells = new List<ItemCell>();
         private readonly List<Text> _cellLabels = new List<Text>();
         private readonly ItemCell _quick;
@@ -95,7 +98,7 @@ namespace BattleBomb.UI.Chest
         private readonly List<Text> _totalName = new List<Text>();
         private readonly List<Text> _totalValue = new List<Text>();
 
-        internal HeroPanel(RectTransform parent)
+        internal HeroPanel(RectTransform parent, System.Action<bool> answer)
         {
             _root = UiBuild.Rect("Hero", parent);
             UiBuild.Stretch(_root);
@@ -108,9 +111,10 @@ namespace BattleBomb.UI.Chest
                 TextAnchor.UpperLeft, UiBuild.Display));
             UiBuild.Pin(_title.rectTransform, 0f, 0f, 300f, 42f);
 
-            _prestige = UiBuild.Legible(UiBuild.Label("Prestige", pad, string.Empty, 12, UiBuild.Muted,
-                TextAnchor.UpperLeft, UiBuild.Ui));
-            UiBuild.Pin(_prestige.rectTransform, 2f, 44f, 300f, 18f);
+            _badge = new BadgeView(pad, 128f, -8f, 68f);
+            _offer = UiBuild.Framed("Prestige", pad, UiBuild.Brass, UiBuild.Gold, 14f, 4f);
+            UiBuild.Pin(_offer.rectTransform, 250f, -10f, 260f, 50f);
+            UiBuild.Label("Text", _offer.transform, "PRESTIGE", 30, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
 
             Text levelLabel = UiBuild.Legible(UiBuild.Label("LevelLabel", pad, "LEVEL", 10, UiBuild.Muted,
                 TextAnchor.UpperRight, UiBuild.Mono));
@@ -243,6 +247,7 @@ namespace BattleBomb.UI.Chest
             // Last, so a worn piece's popover draws over the stats panel it can overhang from the
             // bottom row, as the sack's does over its compare panel.
             doll.SetAsLastSibling();
+            _question = new Question(pad, 0f, 86f, 784f, 680f, 32, "Not now", "Prestige", answer);
         }
 
         /// <summary>The verb list that floats over a worn slot.</summary>
@@ -346,13 +351,13 @@ namespace BattleBomb.UI.Chest
             }
 
             _levelValue.text = bag.Level.ToString();
-            int prestige = bag.Ledger.PrestigeCount;
-            _prestige.text = prestige > 0 ? new string('★', Mathf.Min(prestige, 5)) : string.Empty;
+            _badge.Show(new PrestigeBadge(bag.Ledger.PrestigeCount, bag.Level));
 
+            bool isTop = bag.Ledger.CanPrestige(bag.Curve);
             float into = bag.Ledger.XpIntoLevel;
-            float toNext = bag.Curve.XpToNext(bag.Ledger.Level, prestige);
-            UiBuild.SetFill(_xpFill, toNext > 0f ? into / toNext : 0f);
-            _xpText.text = $"{into:F0} / {toNext:F0} XP";
+            float toNext = bag.Curve.XpToNext(bag.Ledger.Level, bag.Ledger.PrestigeCount);
+            UiBuild.SetFill(_xpFill, isTop ? 1f : toNext > 0f ? into / toNext : 0f);
+            _xpText.text = isTop ? "THE LAST LEVEL" : $"{into:F0} / {toNext:F0} XP";
 
             _placeholder.enabled = !framed;
             _placeholderText.enabled = !framed;
@@ -386,6 +391,24 @@ namespace BattleBomb.UI.Chest
             SetTotal(3, "Swing", "×" + sheet.SwingSpeedMultiplier.ToString("F2"));
             SetTotal(4, "Speed", "×" + sheet.NetMoveSpeedMultiplier.ToString("F2"));
             SetTotal(5, "Mana", sheet.MaxMana.ToString("F0"));
+        }
+
+        /// <summary>The offer at the last level, and the two questions behind it (D24).</summary>
+        internal void OfferPrestige(PlayerInventory bag, ChestNavigation nav, string hero)
+        {
+            _offer.gameObject.SetActive(bag.Ledger.CanPrestige(bag.Curve));
+            _offer.color = nav.Focus == ChestFocus.Prestige ? UiBuild.Bone : UiBuild.Gold;
+            _question.SetShown(nav.Focus == ChestFocus.Question);
+            if (nav.TimesAsked == 1)
+            {
+                _question.Ask("PRESTIGE?", $"{hero} starts again at level 1, with a new badge and one more stat point for good.\n\n"
+                    + "You lose the levels, and the points you spent.\n\nYou keep every item, your coin and your chest. Gear you are too low for "
+                    + $"goes back to the sack until you can wear it again.\n\nEach level will need {(bag.Curve.PrestigeCostMultiplier - 1f) * 100f:0}% more XP.", nav.IsOnYes);
+            }
+            else
+            {
+                _question.Ask("ARE YOU SURE?", $"{hero} goes from level {bag.Level} to level 1.\n\nThis cannot be undone.", nav.IsOnYes);
+            }
         }
 
         private void FillColumn(PlayerInventory bag, Slot[] slots, ChestScreenHost host, ref int index)

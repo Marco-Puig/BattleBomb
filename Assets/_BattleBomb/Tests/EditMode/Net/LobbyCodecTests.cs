@@ -60,12 +60,13 @@ namespace BattleBomb.Tests.EditMode.Net
         public void A_pick_travels_with_what_it_brings()
         {
             var writer = new NetWriter();
-            LobbyCodec.WritePick(writer, new LobbyPick(3, true, SaveMapper.ParticipantFrom(SaveWithTwoHeroes(), 1)));
+            LobbyCodec.WritePick(writer, new LobbyPick(3, true, SaveMapper.ParticipantFrom(SaveWithTwoHeroes(), 1), new PrestigeBadge(4, 70)));
             var reader = new NetReader(writer.ToArray());
             Assert.That((NetMessageKind)reader.ReadByte(), Is.EqualTo(NetMessageKind.LobbyPick));
             LobbyPick back = LobbyCodec.ReadPick(reader);
 
             Assert.That(back.RosterIndex, Is.EqualTo(3));
+            Assert.That(back.Badge, Is.EqualTo(new PrestigeBadge(4, 70)));
             Assert.That(back.Ready, Is.True);
             Assert.That(back.Brought, Is.Not.Null);
             Assert.That(back.Brought.Characters[0].Level, Is.EqualTo(7));
@@ -92,6 +93,8 @@ namespace BattleBomb.Tests.EditMode.Net
             var writer = new NetWriter();
             writer.WriteByte((byte)NetMessageKind.LobbyPick);
             writer.WriteInt(0);
+            writer.WriteInt(0);
+            writer.WriteInt(1);
             writer.WriteBool(true);
             writer.WriteBool(false);
             var reader = new NetReader(writer.ToArray());
@@ -105,13 +108,14 @@ namespace BattleBomb.Tests.EditMode.Net
         public void The_hosts_lobby_travels_whole()
         {
             var writer = new NetWriter();
-            LobbyCodec.WriteLobby(writer, new LobbyState(Core.Chapters.FrontendScreen.Crawl, 2, true, false));
+            LobbyCodec.WriteLobby(writer, new LobbyState(Core.Chapters.FrontendScreen.Crawl, 2, true, false, new PrestigeBadge(4, 70)));
             var reader = new NetReader(writer.ToArray());
             Assert.That((NetMessageKind)reader.ReadByte(), Is.EqualTo(NetMessageKind.LobbyState));
             LobbyState back = LobbyCodec.ReadLobby(reader);
 
             Assert.That(back.HostScreen, Is.EqualTo(Core.Chapters.FrontendScreen.Crawl));
             Assert.That(back.HostPick, Is.EqualTo(2));
+            Assert.That(back.HostBadge, Is.EqualTo(new PrestigeBadge(4, 70)));
             Assert.That(back.HostReady, Is.True);
             Assert.That(back.InMatch, Is.False);
             Assert.That(reader.Remaining, Is.Zero);

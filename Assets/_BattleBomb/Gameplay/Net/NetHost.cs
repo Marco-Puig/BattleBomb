@@ -136,8 +136,11 @@ namespace BattleBomb.Gameplay.Net
             _launchedPick = _net.GuestPick;
         }
 
-        private void OnPeerJoined() =>
-            _net.PublishLobby(new LobbyState(FrontendScreen.Launching, IndexInRoster(_session.Characters[0]), true, true));
+        private void OnPeerJoined()
+        {
+            int pick = IndexInRoster(_session.Characters[0]);
+            _net.PublishLobby(new LobbyState(FrontendScreen.Launching, pick, true, true, _session.BadgeOf(pick)));
+        }
 
         private void OnMenuStepped()
         {

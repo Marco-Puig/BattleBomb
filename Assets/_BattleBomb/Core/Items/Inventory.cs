@@ -618,7 +618,8 @@ namespace BattleBomb.Core.Items
         /// <summary>
         /// Takes a worn piece off into the bag. A full sack refuses — there is nowhere to put it
         /// (D43) — except when <paramref name="forced"/>, the prestige re-lock (D36) returning
-        /// gear the reset level can no longer carry: overflowing the sack beats losing the gear.
+        /// gear the reset level can no longer carry: overflowing the sack beats losing the gear,
+        /// and it goes in locked, so making room in that sack never sells it.
         /// </summary>
         private bool Unequip(ItemSlot slot, int equipmentIndex, bool forced)
         {
@@ -629,7 +630,7 @@ namespace BattleBomb.Core.Items
             }
 
             Loadout.Swap(slot, equipmentIndex, default);
-            _items.Add(new ItemStack(worn, 1));
+            _items.Add(new ItemStack(forced ? worn.WithLock(true) : worn, 1));
             _sack.Touch();
 
             if (slot == ItemSlot.Equipment && _quickKind == QuickSlotKind.EquipmentActive

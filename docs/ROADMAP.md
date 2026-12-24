@@ -53,11 +53,13 @@ is worth doing before the demo. The rest closes out with Michael and Marco.
 Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Left:
 
 - **Sound,** all of it: a mixer (music, effects, UI), sounds triggered by simulation events, music per place.
-  `docs/art/AUDIO.md` has the list. The music waits for the finished story.
+  `docs/art/AUDIO.md` has the list. The music waits for the finished story. Unity's own Audio Random Container does the ×N
+  variations without code.
 - **The HUD** from an approved HTML mockup, replacing the placeholder: health, mana, revive, loot card, the prestige
   badge. Its text is Unity's own `Text`, as in the menus: sharp at every size, nothing to import. Chapter select,
   results and settings are still plain text.
-- **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks.
+- **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
+  1280 × 800, about 13 in our sizes; theirs start at 10.
 - **The manifest test** (D55): shipping art missing from `MANIFEST.csv` fails.
 - **A combat feel pass** with real art on screen.
 
@@ -68,7 +70,7 @@ Screens and wiring that systems still wait on:
   worn item's menu and a request for guests.
 - **The compare panel** hides magic range, weapon infusion and elemental resistance.
 - **The chest** has no approved mockup: where the ✕ goes in couch co-op, the strip colliding with LEVEL.
-- **Keyboard players** need key art as good as the pad badges, and a view of the controls.
+- **Keyboard players** need key art as good as the pad badges: Kenney's Input Prompts (CC0) has it, for every pad and touch too.
 
 ## 4. Endless (M11)
 
@@ -87,7 +89,8 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 - **Settings:** volume, resolution, window mode, vsync, frame cap, rebinding (applied to every seat's copy of the
   controls), screen shake, damage number size, text size, quality readable without colour.
 - **Steam Deck** at 1280×800, performance on the weakest machine we mean to support, achievements, cloud saves.
-- **Builds:** versions, a beta branch, crash logs, save migration across versions.
+- **Builds:** versions, a beta branch, save migration across versions, the tests on every push (GameCI). One key, and a crash, write a
+  log, the save and a screenshot together, for Marco to send.
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**
   - Steam Input can show a PlayStation pad twice.

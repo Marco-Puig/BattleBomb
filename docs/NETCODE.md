@@ -64,9 +64,11 @@ So the guest's own hero must react at once on their own screen (D62). That is no
 1. **A tap between two samples is lost** on a slow frame. Remember it until the next step reads it.
 2. **Prediction, the guest's own hero only.** Run its movement, swing and mana from its own presses, log each step, and when the
    host's state arrives take it and replay the steps since. No hits, grabs, revives or shops: those stay the host's.
+   Test it by replaying the guest's logged steps and expecting the same state, and by counting corrections: none while nothing touches the hero.
 3. **Smoothing.** A correction eases away over a few frames. The clock keeps its six-step cushion through a host pause, and the
    "this was a teleport" distance grows with the gap between snapshots.
-4. **Michael's feel pass** at both lag settings, with prediction switched on and off.
+4. **Michael's feel pass** at both lag settings, with prediction switched on and off. First let `LagSimulator` delay a lost reliable
+   message by a resend: today only unreliable ones get lost, so its bad line is kinder than a real one.
 5. **Steam Cloud** as a second save store, only on our own app ID.
 6. **A real session between two homes,** then our own app ID and the close-out.
 

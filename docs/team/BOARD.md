@@ -24,5 +24,8 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    private first (recommended), or the files stay out of git.
 5. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
    `origin/Redo` branch is merged: delete it there too?
-6. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
-   may glow); a look for pets; the Steamworks account when online play closes out.
+6. **The price of a badge** (D24): at 50% more XP each time, one costs about 6 Nightmare runs at first and 340 by the tenth. Meant
+   that way for Endless, or gentler?
+7. **Free button pictures:** may we download Kenney's Input Prompts (CC0, free in a paid game)?
+8. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
+   may glow); a look for pets; tests on GitHub (needs a Unity login stored there; free only while the repo is public); the Steamworks account when online play closes out.

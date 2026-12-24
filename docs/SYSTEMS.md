@@ -119,6 +119,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **The demo:** **BattleBomb > Dev > Make the demo build** puts it in `Builds/Demo`, without the test chapter, with saves of its own.
 - What only developers get is inside `#if DEBUG || UNITY_EDITOR`. Never set Managed Code Variant to Debug: that puts
   it in a release.
+- **A cube, ball or card made in play** comes from `PlainShape`. Unity's own come with a material only the editor has, and a build draws
+  them bright pink. Every PlayMode test ends by looking for one.
 - A test build saves where the real game does: give it another `productName`, then check `git status` for changed
   `ProjectSettings/` and `Assets/Settings/`. `PlayerBuildInterface.CompilePlayerScripts` checks a build's scripts
   without building.

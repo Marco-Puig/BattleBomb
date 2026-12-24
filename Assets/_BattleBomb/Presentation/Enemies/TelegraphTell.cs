@@ -3,6 +3,7 @@ using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.World;
 using UnityEngine;
 
 namespace BattleBomb.Presentation.Enemies
@@ -17,7 +18,6 @@ namespace BattleBomb.Presentation.Enemies
     [DisallowMultipleComponent]
     public sealed class TelegraphTell : MonoBehaviour
     {
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly Color EmberColor = new Color(0.3f, 0.06f, 0.02f);
         private static readonly Color HotColor = new Color(1f, 0.55f, 0.1f);
 
@@ -26,7 +26,6 @@ namespace BattleBomb.Presentation.Enemies
 
         private Transform _marker;
         private MeshRenderer _renderer;
-        private MaterialPropertyBlock _block;
 
         private void OnEnable()
         {
@@ -37,19 +36,12 @@ namespace BattleBomb.Presentation.Enemies
 
             if (_marker == null)
             {
-                GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                marker.name = "GroundMarker";
-                Destroy(marker.GetComponent<Collider>());
-                _renderer = marker.GetComponent<MeshRenderer>();
-                _renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
                 // Unparented on purpose: EnemyCard repositions this object's parent in world
                 // space every frame, and the marker belongs to the ground, not the body.
-                _marker = marker.transform;
+                _renderer = PlainShape.Create(PrimitiveType.Cube, "GroundMarker", null);
+                _marker = _renderer.transform;
                 _marker.gameObject.SetActive(false);
             }
-
-            _block = new MaterialPropertyBlock();
         }
 
         private void OnDisable()
@@ -90,8 +82,7 @@ namespace BattleBomb.Presentation.Enemies
             _marker.localScale = new Vector3(attack.ReachX, 0.04f, far - near);
 
             float heat = _enemy.Phase == EnemyPhase.Active ? 1f : _enemy.TelegraphFraction;
-            _block.SetColor(BaseColor, Color.Lerp(EmberColor, HotColor, heat));
-            _renderer.SetPropertyBlock(_block);
+            _renderer.Tint(Color.Lerp(EmberColor, HotColor, heat));
         }
     }
 }

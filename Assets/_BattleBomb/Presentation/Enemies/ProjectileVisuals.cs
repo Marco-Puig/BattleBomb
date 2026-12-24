@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.Presentation.Effects;
 using UnityEngine;
 
@@ -19,7 +20,6 @@ namespace BattleBomb.Presentation.Enemies
     [DisallowMultipleComponent]
     public sealed class ProjectileVisuals : MonoBehaviour
     {
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly Color BoltColor = new Color(1f, 0.85f, 0.3f);
         private static readonly Color ArrowColor = new Color(0.45f, 0.9f, 1f);
         private static readonly Color BlobColor = new Color(0.1f, 0.1f, 0.1f);
@@ -33,7 +33,6 @@ namespace BattleBomb.Presentation.Enemies
         private readonly List<Transform> _bolts = new List<Transform>();
         private readonly List<Transform> _blobs = new List<Transform>();
         private readonly List<bool> _tintedAsArrow = new List<bool>();
-        private MaterialPropertyBlock _tintBlock;
         private SignatureFx[] _signatures;
 
         private void OnEnable() => _driver = SimulationDriver.Find(_driver);
@@ -96,9 +95,7 @@ namespace BattleBomb.Presentation.Enemies
                 {
                     // A pooled ball changed sides: the player's arrows read cool, bolts warm.
                     _tintedAsArrow[i] = projectile.FromPlayer;
-                    _tintBlock = _tintBlock ?? new MaterialPropertyBlock();
-                    _tintBlock.SetColor(BaseColor, projectile.FromPlayer ? ArrowColor : BoltColor);
-                    _bolts[i].GetComponent<MeshRenderer>().SetPropertyBlock(_tintBlock);
+                    _bolts[i].GetComponent<MeshRenderer>().Tint(projectile.FromPlayer ? ArrowColor : BoltColor);
                 }
 
                 Vector3 at = projectile.Position + projectile.Velocity * lead;
@@ -112,16 +109,9 @@ namespace BattleBomb.Presentation.Enemies
 
         private Transform CreateBall(string name, Color color)
         {
-            GameObject ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            ball.name = name;
-            Destroy(ball.GetComponent<Collider>());
-            MeshRenderer renderer = ball.GetComponent<MeshRenderer>();
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            block.SetColor(BaseColor, color);
-            renderer.SetPropertyBlock(block);
-            ball.transform.SetParent(transform, false);
-            ball.SetActive(false);
+            MeshRenderer ball = PlainShape.Create(PrimitiveType.Sphere, name, transform);
+            ball.Tint(color);
+            ball.gameObject.SetActive(false);
             return ball.transform;
         }
     }

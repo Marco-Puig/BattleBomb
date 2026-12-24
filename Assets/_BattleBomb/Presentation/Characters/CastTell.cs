@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.Presentation.Effects;
 using UnityEngine;
 
@@ -17,8 +18,6 @@ namespace BattleBomb.Presentation.Characters
     [DisallowMultipleComponent]
     public sealed class CastTell : MonoBehaviour
     {
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-
         [Tooltip("Driver whose casts are observed. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
@@ -33,15 +32,12 @@ namespace BattleBomb.Presentation.Characters
 
         private readonly List<Puff> _live = new List<Puff>();
         private readonly Dictionary<int, MagicCastKind> _casting = new Dictionary<int, MagicCastKind>();
-        private MaterialPropertyBlock _block;
-        private Material _material;
         private SignatureFx[] _signatures;
 
         private void OnEnable()
         {
             _driver = SimulationDriver.Find(_driver);
 
-            _block = new MaterialPropertyBlock();
             _signatures = GetComponentsInChildren<SignatureFx>(true);
             if (_driver != null)
             {
@@ -97,22 +93,13 @@ namespace BattleBomb.Presentation.Characters
 
         private void Spawn(CharacterActor player, in AttackTuning cast, float facing)
         {
-            GameObject body = GameObject.CreatePrimitive(
-                cast.IsRadial ? PrimitiveType.Cylinder : PrimitiveType.Cube);
-            Destroy(body.GetComponent<Collider>());
-            body.transform.SetParent(transform, false);
+            MeshRenderer body = PlainShape.Create(
+                cast.IsRadial ? PrimitiveType.Cylinder : PrimitiveType.Cube, "Cast", transform, castsShadow: true);
+            body.Tint(_driver.ColorOf(player.Element));
             body.transform.position = player.Position + new Vector3(cast.IsRadial ? 0f : facing * cast.ReachX * 0.5f, 0.6f, 0f);
             body.transform.localScale = cast.IsRadial
                 ? new Vector3(cast.ReachX * 2f, 0.05f, cast.ReachX * 2f)
                 : new Vector3(cast.ReachX, 0.9f, cast.DepthTolerance * 2f);
-
-            Renderer skin = body.GetComponent<Renderer>();
-            if (_material == null)
-            {
-                _material = new Material(skin.sharedMaterial);
-            }
-
-            skin.sharedMaterial = _material;
 
             _live.Add(new Puff
             {
@@ -120,9 +107,6 @@ namespace BattleBomb.Presentation.Characters
                 Born = Time.time,
                 Scale = body.transform.localScale,
             });
-
-            _block.SetColor(BaseColor, _driver.ColorOf(player.Element));
-            skin.SetPropertyBlock(_block);
         }
 
         private void LateUpdate()

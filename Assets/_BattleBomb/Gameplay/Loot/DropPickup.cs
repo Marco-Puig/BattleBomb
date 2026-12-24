@@ -1,4 +1,5 @@
 using BattleBomb.Core.Items;
+using BattleBomb.Gameplay.World;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Loot
@@ -18,9 +19,6 @@ namespace BattleBomb.Gameplay.Loot
     [DisallowMultipleComponent]
     public sealed class DropPickup : MonoBehaviour
     {
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
-
         /// <summary>Resting height of the token above the ground.</summary>
         private const float RestHeight = 0.35f;
 
@@ -63,7 +61,7 @@ namespace BattleBomb.Gameplay.Loot
 
             Color quality = QualityColors.For(item.Quality);
             float fraction = RankFraction(item.Quality);
-            Transform token = standing != null ? null : Token(root.transform, quality, fraction);
+            Transform token = standing != null ? null : Token(root.transform, quality);
             float glowHeight = 0.08f;
             float glowShare = 1f;
             if (standing != null)
@@ -105,18 +103,11 @@ namespace BattleBomb.Gameplay.Loot
             return pickup;
         }
 
-        private static Transform Token(Transform root, Color quality, float fraction)
+        private static Transform Token(Transform root, Color quality)
         {
-            GameObject token = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            token.name = "Token";
-            Destroy(token.GetComponent<Collider>());
-            token.transform.SetParent(root, false);
+            MeshRenderer token = PlainShape.Create(PrimitiveType.Cube, "Token", root, castsShadow: true);
             token.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
-
-            MaterialPropertyBlock block = new MaterialPropertyBlock();
-            block.SetColor(BaseColor, quality);
-            block.SetColor(EmissionColor, quality * fraction);
-            token.GetComponent<MeshRenderer>().SetPropertyBlock(block);
+            token.Tint(quality);
             return token.transform;
         }
 

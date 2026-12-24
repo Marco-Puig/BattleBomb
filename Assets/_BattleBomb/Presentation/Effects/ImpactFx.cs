@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BattleBomb.Core.Feel;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using UnityEngine;
 
 namespace BattleBomb.Presentation.Effects
@@ -115,14 +116,9 @@ namespace BattleBomb.Presentation.Effects
                 return null;
             }
 
-            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(quad.GetComponent<Collider>());
-            quad.name = "Spark";
-            quad.transform.SetParent(transform, false);
-            var renderer = quad.GetComponent<Renderer>();
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return quad.transform;
+            MeshRenderer card = PlainShape.Create(PrimitiveType.Quad, "Spark", transform);
+            card.receiveShadows = false;
+            return card.transform;
         }
 
         private void Update() => Unshake();

@@ -26,6 +26,7 @@ using BattleBomb.Presentation.Effects;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -85,6 +86,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator Close()
         {
             Time.captureDeltaTime = 0f;
+            string pink = PinkInABuild();
             foreach (HeadlessGuest guest in Object.FindObjectsByType<HeadlessGuest>(FindObjectsInactive.Include))
             {
                 Object.Destroy(guest.gameObject);
@@ -97,6 +99,20 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return null;
+            Assert.That(pink, Is.Empty, "A build draws these bright pink. Make plain shapes with PlainShape.");
+        }
+
+        /// <summary>Everything here that has no material, a broken one, or the render pipeline's default, which only the editor
+        /// has.</summary>
+        private static string PinkInABuild()
+        {
+            RenderPipelineAsset pipeline = GraphicsSettings.currentRenderPipeline;
+            Material[] editorOnly = { pipeline.defaultMaterial, pipeline.defaultParticleMaterial, pipeline.defaultLineMaterial };
+            return string.Join(", ", Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include)
+                .Where(each => !(each is ParticleSystemRenderer { renderMode: ParticleSystemRenderMode.None }))
+                .Where(each => each.sharedMaterials.Any(worn => worn == null || worn.shader == null || !worn.shader.isSupported
+                    || worn.shader.name == "Hidden/InternalErrorShader" || editorOnly.Contains(worn)))
+                .Select(each => each.transform.root.name + "/" + each.name).Distinct());
         }
 
         /// <summary>A session that saves to memory, never to the player's disk. Made before the front door loads, which

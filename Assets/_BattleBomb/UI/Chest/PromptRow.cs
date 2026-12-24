@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Players;
@@ -14,7 +15,7 @@ namespace BattleBomb.UI.Chest
         internal readonly string Caption;
         internal readonly bool Gold;
 
-        /// <summary>A button no key here names, or null for the picture of <see cref="Key"/>.</summary>
+        /// <summary>A button no key here names, or null for those of <see cref="Key"/>.</summary>
         internal readonly PromptGlyph? Picture;
 
         internal Prompt(PromptGlyph picture)
@@ -30,9 +31,9 @@ namespace BattleBomb.UI.Chest
     }
 
     /// <summary>
-    /// The design's hint row (UI Pass 01, ShopPanel): a 24px badge per button — round for face
-    /// buttons, squared for system and shoulder buttons and for keys — coloured per button, with
-    /// its caption beside it; on a menu page both are as big as a phone needs (D5). Drawn in the buttons of the device the player last pressed (D57).
+    /// The design's hint row (UI Pass 01, ShopPanel): a badge per button with its caption beside it; on a menu page both are as big
+    /// as a phone needs (D5). A badge is the button's picture, or its name in a round or square box when it has none. Drawn in the
+    /// buttons of the device the player last pressed (D57).
     /// </summary>
     internal sealed class PromptRow
     {
@@ -46,6 +47,8 @@ namespace BattleBomb.UI.Chest
 
         private float Spacing => _height * 0.75f;
 
+        private float BadgeGap => _height * 0.1f;
+
         private static readonly Color CaptionColor = new Color(0.965f, 0.937f, 0.886f, 0.75f);
 
         /// <summary>How long the row was last drawn.</summary>
@@ -56,11 +59,15 @@ namespace BattleBomb.UI.Chest
         private readonly List<Entry> _entries = new List<Entry>();
         private readonly HashSet<string> _labels = new HashSet<string>();
 
+        /// <summary>Every picture is a square with a quarter of its button's size round it.</summary>
+        private const float PictureSize = 128f / 96f;
+
+        private static readonly Dictionary<string, Sprite> Pictures = new Dictionary<string, Sprite>();
+
         private sealed class Entry
         {
             internal RectTransform Root;
-            internal Image Badge;
-            internal Text Key;
+            internal readonly List<Image> Badges = new List<Image>();
             internal Text Caption;
         }
 
@@ -105,18 +112,18 @@ namespace BattleBomb.UI.Chest
             int used = 0;
             for (int i = 0; i < prompts.Count; i++)
             {
-                PromptGlyph glyph = prompts[i].Picture ?? MachineButtons.Glyph(family, prompts[i].Key);
+                PromptGlyph[] glyphs = prompts[i].Picture is PromptGlyph own ? new[] { own } : MachineButtons.Glyphs(family, prompts[i].Key);
 
                 // One button, one badge. On a keyboard Escape is Back and Pause at once, and
                 // "Esc Back" beside "Esc Leave" would say two things about one key; the first wins,
                 // so a screen lists Back before Pause — inside a menu Escape is a Back (MenuPress).
-                if (!_labels.Add(glyph.Label))
+                if (!_labels.Add(NameOf(glyphs)))
                 {
                     continue;
                 }
 
                 Entry entry = EntryAt(used);
-                float width = Draw(entry, glyph, prompts[i]);
+                float width = Draw(entry, glyphs, prompts[i]);
                 if (used > 0 && limit > 0f && x + width > limit)
                 {
                     entry.Root.gameObject.SetActive(false);
@@ -178,8 +185,26 @@ namespace BattleBomb.UI.Chest
         /// </summary>
         internal static string Inline(InputFamily family, PromptKey key)
         {
-            PromptGlyph glyph = MachineButtons.Glyph(family, key);
-            return UiBuild.Tint(glyph.Label.Length > 0 ? glyph.Label : "Stick", ToneColor(glyph.Tone));
+            PromptGlyph[] glyphs = MachineButtons.Glyphs(family, key);
+            return UiBuild.Tint(NameOf(glyphs), ToneColor(glyphs[0].Tone));
+        }
+
+        private static string NameOf(PromptGlyph[] glyphs) => string.Join("/", glyphs.Select(glyph => glyph.Label));
+
+        /// <summary>A button's picture, or null when none was drawn for it.</summary>
+        private static Sprite PictureOf(in PromptGlyph glyph)
+        {
+            if (glyph.Picture == null)
+            {
+                return null;
+            }
+
+            if (!Pictures.TryGetValue(glyph.Picture, out Sprite picture))
+            {
+                Pictures[glyph.Picture] = picture = Resources.Load<Sprite>("Buttons/" + glyph.Picture);
+            }
+
+            return picture;
         }
 
         /// <summary>The text with its colour tags taken out, for a drop shadow drawn under a rich
@@ -194,9 +219,6 @@ namespace BattleBomb.UI.Chest
             while (_entries.Count <= index)
             {
                 var entry = new Entry { Root = UiBuild.Rect($"Prompt {_entries.Count}", _root) };
-                entry.Badge = UiBuild.Box("Badge", entry.Root, UiBuild.Brass);
-                entry.Key = UiBuild.Label("Key", entry.Badge.rectTransform, string.Empty, 12,
-                    UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
                 entry.Caption = UiBuild.Label("Caption", entry.Root, string.Empty, 12, CaptionColor,
                     TextAnchor.MiddleLeft, UiBuild.Ui);
                 entry.Caption.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -206,34 +228,66 @@ namespace BattleBomb.UI.Chest
             return _entries[index];
         }
 
-        private float Draw(Entry entry, in PromptGlyph glyph, in Prompt prompt)
+        private float Draw(Entry entry, PromptGlyph[] glyphs, in Prompt prompt)
         {
             entry.Root.gameObject.SetActive(true);
+            float x = 0f;
+            for (int i = 0; i < Mathf.Max(glyphs.Length, entry.Badges.Count); i++)
+            {
+                if (i == entry.Badges.Count)
+                {
+                    entry.Badges.Add(UiBuild.Box("Badge", entry.Root, UiBuild.Brass));
+                    UiBuild.Label("Key", entry.Badges[i].rectTransform, string.Empty, 12, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
+                }
 
-            bool round = glyph.Shape == GlyphShape.Round;
-            float badge = round ? _height : Mathf.Max(_height, _height * (0.5f + 0.29f * glyph.Label.Length));
+                entry.Badges[i].gameObject.SetActive(i < glyphs.Length);
+                if (i < glyphs.Length)
+                {
+                    x += (i > 0 ? BadgeGap : 0f) + DrawBadge(entry.Badges[i], glyphs[i], x + (i > 0 ? BadgeGap : 0f));
+                }
+            }
 
-            entry.Badge.sprite = round ? UiBuild.Disc : UiBuild.RoundedSquare;
-            entry.Badge.type = round ? Image.Type.Simple : Image.Type.Sliced;
-            entry.Badge.pixelsPerUnitMultiplier = round ? 1f : UiBuild.RoundedSquareScale;
-            entry.Badge.color = ToneColor(glyph.Tone);
-            UiBuild.Pin(entry.Badge.rectTransform, 0f, 0f, badge, _height);
-
-            entry.Key.text = glyph.Label;
-            entry.Key.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * (glyph.Label.Length > 2 ? 0.46f : 0.5f));
             entry.Caption.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * 0.5f);
-            // Passion One has no ≡; Archivo does, and a font fallback would only save it on Windows.
-            // Both are null until a chest host loads them, as on the front door at first boot.
-            Font keyFont = glyph.Label == "≡" ? UiBuild.Ui : UiBuild.Display;
-            entry.Key.font = keyFont != null ? keyFont : UiBuild.Font;
-
             entry.Caption.text = prompt.Caption;
             entry.Caption.color = prompt.Gold ? UiBuild.Gold : CaptionColor;
             float caption = Mathf.Ceil(entry.Caption.preferredWidth);
-            UiBuild.Pin(entry.Caption.rectTransform, badge + Gap, 0f, caption + 2f, _height);
+            UiBuild.Pin(entry.Caption.rectTransform, x + Gap, 0f, caption + 2f, _height);
 
-            float width = badge + (caption > 0f ? Gap + caption : 0f);
+            float width = x + (caption > 0f ? Gap + caption : 0f);
             UiBuild.Pin(entry.Root, 0f, 0f, width, _height);
+            return width;
+        }
+
+        /// <summary>One button at a place in its entry. Returns how wide it is.</summary>
+        private float DrawBadge(Image badge, in PromptGlyph glyph, float x)
+        {
+            Text name = badge.GetComponentInChildren<Text>(true);
+            Sprite picture = PictureOf(glyph);
+            name.gameObject.SetActive(picture == null);
+            if (picture != null)
+            {
+                float margin = _height * (PictureSize - 1f) * 0.5f;
+                badge.sprite = picture;
+                badge.type = Image.Type.Simple;
+                badge.color = glyph.Tone == GlyphTone.Key ? ToneColor(glyph.Tone) : Color.white;
+                UiBuild.Pin(badge.rectTransform, x - margin, -margin, _height * PictureSize, _height * PictureSize);
+                return _height;
+            }
+
+            bool round = glyph.Shape == GlyphShape.Round && glyph.Label.Length == 1;
+            float width = round ? _height : Mathf.Max(_height, _height * (0.5f + 0.29f * glyph.Label.Length));
+            badge.sprite = round ? UiBuild.Disc : UiBuild.RoundedSquare;
+            badge.type = round ? Image.Type.Simple : Image.Type.Sliced;
+            badge.pixelsPerUnitMultiplier = round ? 1f : UiBuild.RoundedSquareScale;
+            badge.color = ToneColor(glyph.Tone);
+            UiBuild.Pin(badge.rectTransform, x, 0f, width, _height);
+
+            name.text = glyph.Label;
+            name.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * (glyph.Label.Length > 2 ? 0.46f : 0.5f));
+            // Passion One has no ≡; Archivo does, and a font fallback would only save it on Windows.
+            // Both are null until a chest host loads them, as on the front door at first boot.
+            Font keyFont = glyph.Label == "≡" ? UiBuild.Ui : UiBuild.Display;
+            name.font = keyFont != null ? keyFont : UiBuild.Font;
             return width;
         }
     }

@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Net;
+using BattleBomb.Gameplay.Players;
 using BattleBomb.UI.Chest;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,6 +33,7 @@ namespace BattleBomb.UI.Frontend
         private SettingsPage _settings;
         private Text _ending;
         private Button[] _chapterRows;
+        private Button[] _stageRows;
         private Button[] _tierRows;
         private Text _chapterName;
         private Text _chapterNote;
@@ -78,20 +81,40 @@ namespace BattleBomb.UI.Frontend
             UiBuild.Pin(_crawl, 0f, 0f, 1920f, 900f);
             _crawlWords = UiBuild.Rect("Words", _crawl);
             string[] passages = words.Replace("\r", string.Empty).Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries);
-            float down = 0f;
+            DrawCastle(_crawlWords);
+            float down = 640f;
             for (int i = 0; i < passages.Length; i++)
             {
-                RectTransform picture = UiBuild.Round("Picture", _crawlWords, UiBuild.Board, 20f).rectTransform;
-                UiBuild.Pin(picture, 560f, down, 800f, 450f);
-                UiBuild.Stretch(UiBuild.Label("Name", picture, $"PICTURE {i + 1}", 48, UiBuild.Faint, TextAnchor.MiddleCenter, UiBuild.Display).rectTransform);
                 Text passage = UiBuild.Label("Passage", _crawlWords, passages[i].Trim(), 48, UiBuild.Bone, TextAnchor.UpperCenter, UiBuild.Ui);
                 passage.verticalOverflow = VerticalWrapMode.Overflow;
-                passage.At(410f, down + 490f, 1100f, 0f);
-                UiBuild.Pin(passage.rectTransform, 410f, down + 490f, 1100f, passage.preferredHeight);
-                down += 490f + passage.preferredHeight + 130f;
+                passage.At(410f, down, 1100f, 0f);
+                UiBuild.Pin(passage.rectTransform, 410f, down, 1100f, passage.preferredHeight);
+                down += passage.preferredHeight + 260f;
             }
 
             UiBuild.Pin(_crawlWords, 0f, 900f, 1920f, down);
+        }
+
+        /// <summary>Stands in for the painted castle: a hill, and four towers with pointed roofs.</summary>
+        private static void DrawCastle(Transform parent)
+        {
+            Color hillside = Color.white * 0.24f, stone = Color.white * 0.46f, slate = Color.white * 0.34f;
+            hillside.a = stone.a = slate.a = 1f;
+            Image hill = UiBuild.Box("Castle", parent, hillside);
+            hill.sprite = UiBuild.Disc;
+            UiBuild.Pin(hill.rectTransform, 260f, 480f, 1400f, 560f);
+            foreach (Vector3 tower in new[] { new Vector3(720f, 300f, 110f), new Vector3(1090f, 300f, 110f), new Vector3(830f, 180f, 130f), new Vector3(970f, 240f, 110f) })
+            {
+                RectTransform roof = UiBuild.Box("Roof", parent, slate).rectTransform;
+                UiBuild.Pin(roof, tower.x, tower.y - tower.z * 0.5f, tower.z, tower.z);
+                roof.pivot = Vector2.one * 0.5f;
+                roof.anchoredPosition = new Vector2(tower.x + tower.z * 0.5f, -tower.y);
+                roof.localRotation = Quaternion.Euler(0f, 0f, 45f);
+                roof.sizeDelta = Vector2.one * (tower.z * 0.8f);
+                UiBuild.Pin(UiBuild.Box("Tower", parent, stone).rectTransform, tower.x, tower.y, tower.z, 620f - tower.y);
+            }
+
+            UiBuild.Pin(UiBuild.Box("Wall", parent, stone).rectTransform, 720f, 430f, 480f, 190f);
         }
 
         /// <summary>Up it goes, and once the last of it is gone the host's story begins. A guest watches along until then.</summary>
@@ -136,8 +159,15 @@ namespace BattleBomb.UI.Frontend
             for (int i = 0; i < _chapterRows.Length; i++)
             {
                 int chapter = i;
-                _chapterRows[i] = UiBuild.Button(chapters, _live[i].DisplayName, 100f, 140f + i * 136f, 560f, 104f, 44,
+                _chapterRows[i] = UiBuild.Button(chapters, _live[i].DisplayName, 100f, 0f, 560f, 104f, 44,
                     () => _selection.MoveChapter(chapter - _selection.ChapterIndex));
+            }
+
+            _stageRows = new Button[_live.Count > 0 ? _live.Max(each => each.Stages.Count) : 0];
+            for (int i = 0; i < _stageRows.Length; i++)
+            {
+                int stage = i;
+                _stageRows[i] = UiBuild.Button(chapters, "Stage", 160f, 0f, 500f, 80f, 36, () => _selection.Replay(stage));
             }
 
             RectTransform board = UiBuild.Framed("Board", chapters, UiBuild.Board, UiBuild.Brass, 20f).rectTransform;
@@ -301,7 +331,7 @@ namespace BattleBomb.UI.Frontend
                 {
                     // Player 1 keeps the device they came in on (D57): with Player 1 on the
                     // keyboard, Enter is theirs, and only a pad can join.
-                    string join = PromptRow.Inline(InputFamily.Gamepad, PromptKey.Confirm);
+                    string join = PromptRow.Inline(MachineButtons.PadFamily, PromptKey.Confirm);
                     if (FamilyOf(0) != InputFamily.Keyboard)
                     {
                         join += " or " + PromptRow.Inline(InputFamily.Keyboard, PromptKey.Confirm);
@@ -317,7 +347,7 @@ namespace BattleBomb.UI.Frontend
             _prompts.Add(new Prompt(PromptKey.Back, "Back"));
         }
 
-        private string DeviceOf(int slot) => FamilyOf(slot) == InputFamily.Gamepad ? "CONTROLLER" : "KEYBOARD";
+        private string DeviceOf(int slot) => FamilyOf(slot) == InputFamily.Keyboard ? "KEYBOARD" : "CONTROLLER";
 
         /// <summary>The guest's front door: their own card first, then the host's, which follows what the host does.</summary>
         private void PaintLobby(NetSession net)
@@ -366,9 +396,22 @@ namespace BattleBomb.UI.Frontend
 
         private void PaintChapters()
         {
+            float down = 140f;
             for (int i = 0; i < _chapterRows.Length; i++)
             {
-                Paint(_chapterRows[i], i == _selection.ChapterIndex, _selection.IsUnlocked(i, 0));
+                Paint(_chapterRows[i], i == _selection.ChapterIndex && _selection.ReplayStage < 0, _selection.IsUnlocked(i, 0));
+                Put(_chapterRows[i], 136f);
+                for (int stage = 0; i == _selection.ChapterIndex && stage < _stageRows.Length; stage++)
+                {
+                    bool isOffered = _selection.CanReplay(stage);
+                    _stageRows[stage].gameObject.SetActive(isOffered);
+                    if (isOffered)
+                    {
+                        _stageRows[stage].GetComponentInChildren<Text>().text = StageName(stage);
+                        UiBuild.Mark(_stageRows[stage], stage == _selection.ReplayStage);
+                        Put(_stageRows[stage], 96f);
+                    }
+                }
             }
 
             for (int i = 0; i < _tierRows.Length; i++)
@@ -379,8 +422,18 @@ namespace BattleBomb.UI.Frontend
             _chapterName.text = _live.Count > 0 ? _live[_selection.ChapterIndex].DisplayName : null;
             _chapterNote.text = _state.IsRemote(1) && !_state.IsReady(1) ? "Waiting for Player 2 to be ready."
                 : !_selection.CanLaunch ? "Locked"
-                : _selection.IsResuming ? "Continue from " + _selection.SelectedChapter.Stages[_selection.LaunchStageIndex].DisplayName
+                : _selection.IsResuming ? "Continue: " + StageName(_selection.LaunchStageIndex)
+                : _selection.ReplayStage >= 0 ? "Play again: " + StageName(_selection.ReplayStage)
                 : null;
+
+            string StageName(int stage) => _selection.SelectedChapter.Stages[stage].DisplayName;
+
+            void Put(Button row, float height)
+            {
+                var place = (RectTransform)row.transform;
+                place.anchoredPosition = new Vector2(place.anchoredPosition.x, -down);
+                down += height;
+            }
 
             void Paint(Button button, bool isChosen, bool isOpen)
             {
@@ -393,7 +446,7 @@ namespace BattleBomb.UI.Frontend
 
             string launch = _selection.CanLaunch ? "Launch" : "Locked";
             Offer(launch, "Back");
-            _prompts.Add(new Prompt(PromptKey.Move, "Chapter and difficulty"));
+            _prompts.Add(new Prompt(PromptKey.Move, _selection.CanReplay(0) ? "Chapter, stage and difficulty" : "Chapter and difficulty"));
             _prompts.Add(new Prompt(PromptKey.Confirm, launch));
             _prompts.Add(new Prompt(PromptKey.Back, "Back"));
         }

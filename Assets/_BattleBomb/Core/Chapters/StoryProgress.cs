@@ -27,7 +27,7 @@ namespace BattleBomb.Core.Chapters
         public void RecordCompletion(string chapterId, int tierIndex)
         {
             RecordCredit(chapterId, tierIndex);
-            if (!string.IsNullOrEmpty(chapterId) && ResumeChapterId == chapterId)
+            if (!string.IsNullOrEmpty(chapterId) && ResumeChapterId == chapterId && ResumeTierIndex == tierIndex)
             {
                 ClearResume();
             }
@@ -55,6 +55,18 @@ namespace BattleBomb.Core.Chapters
             ResumeStageIndex = Mathf.Max(0, stageIndex);
             ResumeCheckpointArena = Mathf.Max(-1, checkpointArena);
             ResumeTierIndex = Mathf.Max(0, tierIndex);
+        }
+
+        /// <summary>A stage played again never takes the player's place in the story: it is noted only once it is further on in
+        /// the same chapter and difficulty, or when there is no place to lose.</summary>
+        public void SetReplayResume(string chapterId, int stageIndex, int checkpointArena, int tierIndex)
+        {
+            bool isSameRun = ResumeChapterId == chapterId && ResumeTierIndex == tierIndex;
+            bool isFurther = stageIndex > ResumeStageIndex || (stageIndex == ResumeStageIndex && checkpointArena > ResumeCheckpointArena);
+            if (!HasResume || (isSameRun && isFurther))
+            {
+                SetResume(chapterId, stageIndex, checkpointArena, tierIndex);
+            }
         }
 
         public void ClearResume()

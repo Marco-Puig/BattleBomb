@@ -177,7 +177,7 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(GameObject.Find("Continue"), Is.Null, "The guest's results offer a Continue only the host may press.");
 
             PhoneSizes.AssertOn("Results Canvas");
-            Assert.That(GameObject.Find("Results Canvas").GetComponentsInChildren<Text>().Select(text => text.text), Has.Member("B").And.No.Member("Esc"),
+            Assert.That(GameObject.Find("Results Canvas").GetComponentsInChildren<Image>().Select(image => image.sprite != null ? image.sprite.name : null), Has.Member("buttonEast"),
                 "The guest holds a controller, and its results name a key.");
 
             // Past the dwell, then the guest's A.

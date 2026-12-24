@@ -97,7 +97,7 @@ namespace BattleBomb.Gameplay.Players
         /// </summary>
         public int LastDeviceId => _lastPressed != null ? _lastPressed.deviceId : SeatAssignment.NoDevice;
 
-        public InputFamily Family => _lastDevice is Gamepad ? InputFamily.Gamepad : InputFamily.Keyboard;
+        public InputFamily Family => MachineButtons.FamilyOf(_lastDevice);
 
         /// <summary>
         /// Rebinds to exactly the devices the seats give this one. Cheap when nothing changed, so

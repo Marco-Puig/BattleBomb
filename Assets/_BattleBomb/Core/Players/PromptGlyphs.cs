@@ -47,17 +47,21 @@ namespace BattleBomb.Core.Players
         public readonly GlyphShape Shape;
         public readonly GlyphTone Tone;
 
-        public PromptGlyph(string label, GlyphShape shape, GlyphTone tone)
+        /// <summary>The name of its picture, which may not exist: then the label is drawn in the shape and the tone.</summary>
+        public readonly string Picture;
+
+        public PromptGlyph(string label, GlyphShape shape, GlyphTone tone, string picture = null)
         {
             Label = label;
             Shape = shape;
             Tone = tone;
+            Picture = picture;
         }
     }
 
     /// <summary>
     /// The picture for each prompt, per device family (D57; UI Pass 01's hint row), in two steps: which buttons an action has,
-    /// and what a button looks like. Buttons go by the Input System's names. Xbox letters on every controller. An acceptance test
+    /// and what a button looks like. Buttons go by the Input System's names. An acceptance test
     /// keeps the buttons in step with the input asset.
     /// </summary>
     public static class PromptGlyphs
@@ -88,8 +92,7 @@ namespace BattleBomb.Core.Players
 
         private static readonly Dictionary<string, PromptGlyph> Pad = new Dictionary<string, PromptGlyph>
         {
-            // The design draws the stick as a blank brass disc.
-            ["leftStick"] = new PromptGlyph(string.Empty, GlyphShape.Round, GlyphTone.Brass),
+            ["leftStick"] = new PromptGlyph("Stick", GlyphShape.Round, GlyphTone.Brass),
             ["buttonSouth"] = new PromptGlyph("A", GlyphShape.Round, GlyphTone.Green),
             ["buttonEast"] = new PromptGlyph("B", GlyphShape.Round, GlyphTone.Red),
             ["buttonWest"] = new PromptGlyph("X", GlyphShape.Round, GlyphTone.Blue),
@@ -102,6 +105,22 @@ namespace BattleBomb.Core.Players
             ["rightStickPress"] = SystemButton("RS"),
             ["select"] = SystemButton("View"),
             ["start"] = SystemButton("≡"),
+        };
+
+        /// <summary>Where a PlayStation pad says something else.</summary>
+        private static readonly Dictionary<string, PromptGlyph> PlayStation = new Dictionary<string, PromptGlyph>
+        {
+            ["buttonSouth"] = new PromptGlyph("Cross", GlyphShape.Round, GlyphTone.Blue),
+            ["buttonEast"] = new PromptGlyph("Circle", GlyphShape.Round, GlyphTone.Red),
+            ["buttonWest"] = new PromptGlyph("Square", GlyphShape.Round, GlyphTone.Red),
+            ["buttonNorth"] = new PromptGlyph("Triangle", GlyphShape.Round, GlyphTone.Green),
+            ["leftShoulder"] = SystemButton("L1"),
+            ["rightShoulder"] = SystemButton("R1"),
+            ["leftTrigger"] = SystemButton("L2"),
+            ["rightTrigger"] = SystemButton("R2"),
+            ["leftStickPress"] = SystemButton("L3"),
+            ["rightStickPress"] = SystemButton("R3"),
+            ["select"] = SystemButton("Create"),
         };
 
         private static readonly Dictionary<string, string> KeyCaps = Letters().Concat(new Dictionary<string, string>
@@ -119,27 +138,32 @@ namespace BattleBomb.Core.Players
         public static string[] ButtonsOf(InputFamily family, PromptKey action, ButtonChoices choices = null) =>
             ButtonChoices.CanChange(action)
                 ? new[] { (choices ?? Usual).Of(family, action) }
-                : (family == InputFamily.Gamepad ? FixedPad : FixedKeys)[action];
+                : (family == InputFamily.Keyboard ? FixedKeys : FixedPad)[action];
 
         /// <summary>Whether a player may choose this button: one with a picture, that moving and pausing do not need.</summary>
         public static bool IsFree(InputFamily family, string button) =>
-            button != null && (family == InputFamily.Gamepad ? Pad.ContainsKey(button) : KeyCaps.ContainsKey(button))
+            button != null && (family == InputFamily.Keyboard ? KeyCaps.ContainsKey(button) : Pad.ContainsKey(button))
             && !ButtonsOf(family, PromptKey.Move).Contains(button) && !ButtonsOf(family, PromptKey.Pause).Contains(button);
 
-        /// <summary>One button's picture. <paramref name="nameOf"/> says what this keyboard prints on a key, or null.</summary>
-        public static PromptGlyph Of(InputFamily family, string button, Func<string, string> nameOf = null) =>
-            family == InputFamily.Gamepad
-                ? Pad[button]
-                : new PromptGlyph((KeyCaps[button].Length == 1 ? nameOf?.Invoke(button) : null) ?? KeyCaps[button], GlyphShape.Square, GlyphTone.Key);
+        /// <summary>An action's buttons as they are drawn, one badge each. <paramref name="nameOf"/> says what this keyboard prints on a
+        /// key, or null.</summary>
+        public static PromptGlyph[] For(InputFamily family, PromptKey action, ButtonChoices choices = null, Func<string, string> nameOf = null) =>
+            ButtonsOf(family, action, choices).Select(button => family == InputFamily.Keyboard ? Key(button, nameOf) : PadButton(family, button)).ToArray();
 
-        /// <summary>An action's picture: two buttons or more share one badge.</summary>
-        public static PromptGlyph For(InputFamily family, PromptKey action, ButtonChoices choices = null, Func<string, string> nameOf = null)
+        private static PromptGlyph PadButton(InputFamily family, string button)
         {
-            string[] buttons = ButtonsOf(family, action, choices);
-            PromptGlyph first = Of(family, buttons[0], nameOf);
-            return buttons.Length == 1
-                ? first
-                : new PromptGlyph(string.Join(action == PromptKey.Move ? string.Empty : "/", buttons.Select(each => Of(family, each, nameOf).Label)), first.Shape, first.Tone);
+            PromptGlyph glyph = family == InputFamily.PlayStation && PlayStation.TryGetValue(button, out PromptGlyph own) ? own : Pad[button];
+            return new PromptGlyph(glyph.Label, glyph.Shape, glyph.Tone, $"{family}/{button}");
+        }
+
+        /// <summary>The picture goes by what is printed on the key, not by where the key is. A word in one is too small to read, so those keys
+        /// are drawn by name.</summary>
+        private static PromptGlyph Key(string button, Func<string, string> nameOf)
+        {
+            string cap = KeyCaps[button];
+            string label = (cap.Length == 1 ? nameOf?.Invoke(button) : null) ?? cap;
+            string printed = cap.Length == 1 ? KeyCaps.FirstOrDefault(each => each.Value == label).Key : null;
+            return new PromptGlyph(label, GlyphShape.Square, GlyphTone.Key, printed != null ? $"{InputFamily.Keyboard}/{printed}" : null);
         }
 
         private static IEnumerable<KeyValuePair<string, string>> Letters()

@@ -19,7 +19,7 @@ namespace BattleBomb.UI.Chest
         private const float Pitch = 122f;
         private const float ThinPitch = 57f;
         private const float Gap = 6f;
-        private const float Column = 300f;
+        private const float Column = 330f;
         private const float Inside = 1648f;
 
         private static readonly InputFamily[] Families = { InputFamily.Gamepad, InputFamily.Keyboard };
@@ -236,7 +236,7 @@ namespace BattleBomb.UI.Chest
             foreach (Cell cell in _cells)
             {
                 bool isAsked = _listener != null && cell == _asked;
-                cell.Badges.Show(isAsked ? Array.Empty<Prompt>() : Pictures(cell.Family, cell.Key), cell.Family);
+                cell.Badges.Show(isAsked ? Array.Empty<Prompt>() : Pictures(cell.Family, cell.Key), cell.Family == InputFamily.Gamepad ? MachineButtons.PadFamily : cell.Family);
                 if (cell.Edge != null)
                 {
                     int at = _changeable.IndexOf(cell);
@@ -257,17 +257,10 @@ namespace BattleBomb.UI.Chest
                 family);
         }
 
-        /// <summary>One action's buttons on one device. Moving is spelled out, where a hint row draws a blank stick.</summary>
-        private static Prompt[] Pictures(InputFamily family, PromptKey key)
-        {
-            PromptGlyph glyph = MachineButtons.Glyph(family, key);
-            if (key != PromptKey.Move)
-            {
-                return new[] { new Prompt(glyph) };
-            }
-
-            string[] labels = family == InputFamily.Gamepad ? new[] { "Left stick" } : new[] { glyph.Label, "Arrows" };
-            return labels.Select(label => new Prompt(new PromptGlyph(label, GlyphShape.Square, glyph.Tone))).ToArray();
-        }
+        /// <summary>One action's buttons on one device.</summary>
+        private static Prompt[] Pictures(InputFamily family, PromptKey key) =>
+            key == PromptKey.Move && family == InputFamily.Keyboard
+                ? new[] { new Prompt(key, string.Empty), new Prompt(new PromptGlyph("Arrows", GlyphShape.Square, GlyphTone.Key, "Keyboard/arrows")) }
+                : new[] { new Prompt(key, string.Empty) };
     }
 }

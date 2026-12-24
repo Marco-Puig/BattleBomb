@@ -28,13 +28,13 @@ shapes first and dress it after, and build each step for two networked players f
 | Step | What it gives | State |
 |---|---|---|
 | 1–9 | Four knights to choose from; slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
-| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, in grey shapes; its crawl needs words and pictures |
+| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, in grey shapes; its crawl needs its pictures |
 | 11 | Balance and a demo build: `BALANCE.md` has the numbers, `Builds/Demo` the build | in, not yet played by Michael |
 
 Notes for what is left:
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.
-- **The prelude** needs Michael's words in `Data/Chapters/Chapter1/chapter-1-crawl.txt`, a picture for each passage, and drawings for
-  every `StandIn` prefab it uses. The alien without a crown is a cut copy of the thief.
+- **The prelude** needs a painted castle for its crawl (grey shapes from `DrawCastle` stand in), drawings for every `StandIn` prefab it
+  uses, and minions of their own: they are the standing alien, without the crown, at a knight's height.
 - **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons, the ticket booth's drawing
   (`TicketBooth.prefab` is grey shapes).
 - **If something has to shrink,** the swimming inside the big slime goes first.
@@ -64,7 +64,6 @@ Screens and wiring that systems still wait on:
 - **Prestige:** `PlayerInventory.TryPrestige` is tested and nothing calls it. A guest also needs the partner's
   level and prestige count sent to draw the badge.
 - **The chest** has no approved mockup: where the ✕ goes in couch co-op, the strip colliding with LEVEL.
-- **Keyboard players** need key art as good as the pad badges: Kenney's Input Prompts (CC0) has it, for every pad and touch too.
 
 ## 4. Endless (M11)
 

@@ -45,6 +45,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   walks over every such thing in Chapter 1, so a new one is data.
 - **A chapter's opening** (the prelude) is `_openingStages` at the front of the chapter: whoever has beaten the chapter starts past them. Its
   words are `_crawl`, a text file with a blank line between two passages; `FrontendScreen.Crawl` shows them on both PCs.
+- **Playing a stage again:** `StageSelection.CanReplay` says which: any stage on a difficulty its chapter is beaten on, and the opening once
+  it is past. The run then goes on from there, and `StoryProgress.SetReplayResume` keeps the player's place in the story unless the replay gets further.
 - **An arrival:** the first arena has `FlightSteps`, the stage's first performer runs in with the knights aboard, and
   `StageRunner.StepArrival` throws them to `Landing` where it stops. A `Quake` cue shakes the picture (`CameraRig`).
 - **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` counts them for each player, twice each, and `LessonHud` shows
@@ -112,7 +114,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `LocalSettings` is the machine's own file beside the save: volume, damage numbers, the display, the fight buttons, and which of the shopkeeper's lines
   are still to come. What belongs to a save (auto-equip, auto-sell) stays in the save.
 - **Buttons:** `MachineButtons` holds the machine's `ButtonChoices`. Every seat binds them and every prompt draws them: `PromptGlyphs` goes
-  from an action to its buttons, and from a button to its picture. Buttons go by the Input System's names; one with no picture there cannot be chosen.
+  from an action to its buttons, and from a button to its picture. Buttons go by the Input System's names; one that is not there cannot be chosen.
+  The pictures are `Art/UI/Buttons/Resources/Buttons/<family>/<Input System name>`; `PromptGlyph.Picture` is null where a name is drawn instead.
 - `DisplayModes` tries a new screen mode for 10 s and puts the old one back unless it is kept. Only a build changes its screen or its pace.
 - `BugReport` (F8, the settings' row, a run's first unhandled error) writes `reports/<date and time>` beside the `saves` folder: picture,
   end of the log, save copy, notes. The newest ten stay. It sends nothing and never writes to the save.

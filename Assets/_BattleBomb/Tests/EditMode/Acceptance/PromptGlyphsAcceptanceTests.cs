@@ -38,7 +38,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
 
             // Every mismatch is reported at once: a changed asset usually breaks several together.
             var mismatches = new List<string>();
-            foreach (InputFamily family in Enum.GetValues(typeof(InputFamily)))
+            foreach (InputFamily family in new[] { InputFamily.Gamepad, InputFamily.Keyboard })
             {
                 foreach (PromptKey key in Enum.GetValues(typeof(PromptKey)))
                 {

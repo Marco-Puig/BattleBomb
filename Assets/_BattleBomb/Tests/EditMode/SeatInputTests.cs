@@ -8,6 +8,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.DualShock;
 using UnityEngine.InputSystem.Layouts;
 
 namespace BattleBomb.Tests.EditMode
@@ -166,6 +167,12 @@ namespace BattleBomb.Tests.EditMode
             Next(one, seats);
             Assert.That(one.Family, Is.EqualTo(InputFamily.Keyboard));
             Assert.That(one.LastDeviceId, Is.EqualTo(_keyboard.deviceId));
+
+            var playStation = InputSystem.AddDevice<DualShockGamepad>();
+            Next(one, seats);
+            Press(playStation.buttonSouth);
+            Assert.That(Next(one, seats).WasPressed(CommandButtons.Jump), Is.True);
+            Assert.That(one.Family, Is.EqualTo(InputFamily.PlayStation));
         }
 
         [Test]

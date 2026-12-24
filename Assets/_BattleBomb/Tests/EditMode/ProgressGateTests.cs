@@ -118,5 +118,27 @@ namespace BattleBomb.Tests.EditMode
             progress.RecordCompletion("c2", 0);
             Assert.That(progress.HasResume, Is.False, "A finished chapter has nowhere to resume.");
         }
+
+        [Test]
+        public void Playing_a_stage_again_never_takes_the_place_in_the_story()
+        {
+            var progress = new StoryProgress();
+            progress.SetReplayResume("c1", 1, 0, 0);
+            Assert.That(Place(), Is.EqualTo(("c1", 1, 0, 0)), "With no place to lose, a replay can be continued.");
+
+            progress.SetResume("c1", 1, 0, 1);
+            foreach ((string chapter, int stage, int arena, int tier) in new[] { ("c1", 0, 2, 1), ("c1", 2, 0, 0), ("c2", 2, 0, 1) })
+            {
+                progress.SetReplayResume(chapter, stage, arena, tier);
+                Assert.That(Place(), Is.EqualTo(("c1", 1, 0, 1)), $"{chapter} stage {stage} on tier {tier} took it.");
+            }
+
+            progress.RecordCompletion("c1", 0);
+            Assert.That(progress.HasResume, Is.True, "Finishing it again on Normal ended the run on Hard.");
+            progress.SetReplayResume("c1", 1, 1, 1);
+            Assert.That(Place(), Is.EqualTo(("c1", 1, 1, 1)), "A replay that got further than the run itself was forgotten.");
+
+            (string, int, int, int) Place() => (progress.ResumeChapterId, progress.ResumeStageIndex, progress.ResumeCheckpointArena, progress.ResumeTierIndex);
+        }
     }
 }

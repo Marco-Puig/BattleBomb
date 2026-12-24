@@ -160,22 +160,21 @@ namespace BattleBomb.Gameplay.Session
                 return;
             }
 
-            _session.Progress.SetResume(chapterId, stageIndex, arena, _session.TierIndex);
-            SaveNow();
-        }
-
-        private void OnStageCompleted(int stageIndex)
-        {
-            if (!TryChapterId(out string chapterId))
+            if (_session.IsReplay)
             {
-                return;
+                _session.Progress.SetReplayResume(chapterId, stageIndex, arena, _session.TierIndex);
+            }
+            else
+            {
+                _session.Progress.SetResume(chapterId, stageIndex, arena, _session.TierIndex);
             }
 
-            // The stage behind is done, so a resume lands at the top of the one ahead with no
-            // checkpoint room reached in it yet.
-            _session.Progress.SetResume(chapterId, stageIndex + 1, -1, _session.TierIndex);
             SaveNow();
         }
+
+        // The stage behind is done, so a resume lands at the top of the one ahead with no
+        // checkpoint room reached in it yet.
+        private void OnStageCompleted(int stageIndex) => OnCheckpointReached(stageIndex + 1, -1);
 
         private void OnChapterCompleted()
         {

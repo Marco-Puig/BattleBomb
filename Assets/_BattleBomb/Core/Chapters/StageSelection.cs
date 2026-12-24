@@ -37,6 +37,9 @@ namespace BattleBomb.Core.Chapters
         public int ChapterIndex { get; private set; }
         public int TierIndex { get; private set; }
 
+        /// <summary>The beaten stage picked to play again; below zero, the chapter itself.</summary>
+        public int ReplayStage { get; private set; } = -1;
+
         public int ChapterCount => _chapters.Count;
         public int TierCount => _tiers.Count;
 
@@ -50,10 +53,23 @@ namespace BattleBomb.Core.Chapters
 
         public bool CanLaunch => _chapters.Count > 0 && IsSelectionUnlocked && SelectedChapter.StageCount > 0;
 
-        /// <summary>The chapter in progress resumes; any other starts from its first stage, or past its opening once beaten.</summary>
-        public bool IsResuming => _progress.HasResume && SelectedChapter.Id == _progress.ResumeChapterId;
+        /// <summary>A stage may be played again on a difficulty its chapter is beaten on. The opening may once it is behind the
+        /// player, on any difficulty that is open: the rest of the chapter still follows it.</summary>
+        public bool CanReplay(int stage)
+        {
+            int beaten = _progress.HighestTierBeaten(SelectedChapter.Id);
+            return stage >= 0 && stage < SelectedChapter.StageCount && IsSelectionUnlocked
+                && (beaten > TierIndex
+                    || (stage < SelectedChapter.OpeningStages && (beaten > 0 || (IsInProgress && _progress.ResumeStageIndex >= SelectedChapter.OpeningStages))));
+        }
 
-        public int LaunchStageIndex => IsResuming
+        private bool IsInProgress => _progress.HasResume && SelectedChapter.Id == _progress.ResumeChapterId;
+
+        /// <summary>The chapter in progress resumes; any other starts from its first stage, or past its opening once beaten.</summary>
+        public bool IsResuming => ReplayStage < 0 && IsInProgress;
+
+        public int LaunchStageIndex => ReplayStage >= 0 ? ReplayStage
+            : IsResuming
             ? Mathf.Clamp(_progress.ResumeStageIndex, 0, Mathf.Max(0, SelectedChapter.StageCount - 1))
             : _progress.HighestTierBeaten(SelectedChapter.Id) > 0 ? SelectedChapter.OpeningStages : 0;
 
@@ -62,10 +78,46 @@ namespace BattleBomb.Core.Chapters
 
         public int LaunchCheckpointArena => IsResuming ? _progress.ResumeCheckpointArena : -1;
 
-        public void MoveChapter(int delta) =>
+        public void MoveChapter(int delta)
+        {
             ChapterIndex = Mathf.Clamp(ChapterIndex + delta, 0, Mathf.Max(0, _chapters.Count - 1));
+            ReplayStage = -1;
+        }
 
-        public void MoveTier(int delta) =>
+        public void MoveTier(int delta)
+        {
             TierIndex = Mathf.Clamp(TierIndex + delta, 0, Mathf.Max(0, _tiers.Count - 1));
+            Replay(ReplayStage);
+        }
+
+        public void Replay(int stage) => ReplayStage = CanReplay(stage) ? stage : -1;
+
+        /// <summary>One row up or down the list: a chapter, then its stages that may be played again, then the next chapter.</summary>
+        public void Step(int down)
+        {
+            int stage = ReplayStage;
+            do
+            {
+                stage += down;
+            }
+            while (stage >= 0 && stage < SelectedChapter.StageCount && !CanReplay(stage));
+
+            if (stage >= 0 && stage < SelectedChapter.StageCount)
+            {
+                ReplayStage = stage;
+            }
+            else if (down < 0 && ReplayStage >= 0)
+            {
+                ReplayStage = -1;
+            }
+            else if (ChapterIndex + down >= 0 && ChapterIndex + down < _chapters.Count)
+            {
+                MoveChapter(down);
+                for (int last = SelectedChapter.StageCount - 1; down < 0 && ReplayStage < 0 && last >= 0; last--)
+                {
+                    Replay(last);
+                }
+            }
+        }
     }
 }

@@ -245,7 +245,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Both_walk_the_chapter_to_its_end_the_guest_is_told_and_the_hosts_results_hear_only_the_host()
+        public IEnumerator Both_walk_the_chapter_to_its_end_the_guest_is_told_and_the_hosts_results_hear_only_the_host([Values] bool guestLeavesFirst)
         {
             // The guest leans on Jump the whole way: a remote Player 2's held buttons must not hold the host's results shut.
             _guest.Held = CommandButtons.Jump;
@@ -259,6 +259,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => results.IsOpen, "the results never opened");
             yield return Steps(4);
             Assert.That(Read(_guest.Received, NetMessageKind.Moment, SessionCodec.ReadMoment), Has.Member(MomentKind.ChapterCompleted), "The guest was never told the chapter ended.");
+
+            if (guestLeavesFirst)
+            {
+                _guest.Leave();
+                yield return UntilFrames(() => _driver.Characters.Ordered.Count == 1, "the guest who left the results stayed in the world");
+                Assert.That((results.IsOpen, _driver.PausedForScreen), Is.EqualTo((true, true)), "The guest leaving took the host's results with them.");
+            }
 
             yield return RealSeconds(0.8f);
             _hostInput.Set(Vector2.zero, CommandButtons.Confirm | CommandButtons.Jump);

@@ -22,13 +22,18 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   giving up the potion for? A knife with an infusion now says so under the sack: easy to read?
 - Fill the sack: is "SACK FULL" on the loot card clear?
 
-**The prelude** (you have beaten Chapter 1, so it would skip this: at the title, *Dev > Start as a new player*. Your save is left alone)
-- It is all grey shapes, and the crawl's words are placeholders. Judge what happens and how fast, not the look.
-- The crawl: is it the right speed? Should a press skip all of it, as now, or only hurry it?
+- Chapter select: what you have beaten is listed under its chapter, to play again. Easy to find? On Hard or Nightmare a stage is only there once
+  the chapter is beaten on it, so nobody skips to the boss: right?
+- The buttons are pictures now, on keyboard, Xbox and PlayStation. Try your own controller: are they the buttons in your hands?
+
+**The prelude** (pick it under Chapter 1 in chapter select; *Dev > Start as a new player* shows it as a stranger gets it)
+- It is all grey shapes. Judge what happens and how fast, not the look.
+- The crawl has your words: is it the right speed? Should a press skip all of it, as now, or only hurry it?
 - The carriage: funny? You cannot steer for its 2.5 s.
 - The prompts: is a button over your head enough to know what to do? Do two times each feel right, or do they nag?
 - The castle: can you follow it, from the cheering to the king leaving? It takes 9 s before you may fight: too long?
 - Did you see what happened to the crown? Most players should miss it, but not all.
+- The minions are a knight's height, and the alien the king fights is twice that: big enough?
 - The quake: too weak, too strong?
 - The king twice as big with his golden sword: is that the joke?
 - After it, the crashed ship and the road run straight into Stage 1. Did you notice the join?

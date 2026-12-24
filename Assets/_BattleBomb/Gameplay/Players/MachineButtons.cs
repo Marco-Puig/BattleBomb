@@ -2,6 +2,7 @@ using System;
 using BattleBomb.Core.Players;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.DualShock;
 using UnityEngine.InputSystem.Utilities;
 
 namespace BattleBomb.Gameplay.Players
@@ -12,7 +13,29 @@ namespace BattleBomb.Gameplay.Players
         /// <summary>The settings' own, once a session has read them.</summary>
         public static ButtonChoices Choices { get; internal set; } = new ButtonChoices();
 
-        public static PromptGlyph Glyph(InputFamily family, PromptKey action) => PromptGlyphs.For(family, action, Choices, Printed);
+        public static PromptGlyph[] Glyphs(InputFamily family, PromptKey action) => PromptGlyphs.For(family, action, Choices, Printed);
+
+        /// <summary>The pictures for a controller nobody has pressed yet: a PlayStation's when no other kind is plugged in.</summary>
+        public static InputFamily PadFamily
+        {
+            get
+            {
+                InputFamily family = InputFamily.Gamepad;
+                foreach (Gamepad pad in Gamepad.all)
+                {
+                    family = FamilyOf(pad);
+                    if (family == InputFamily.Gamepad)
+                    {
+                        break;
+                    }
+                }
+
+                return family;
+            }
+        }
+
+        internal static InputFamily FamilyOf(InputDevice device) =>
+            device is DualShockGamepad ? InputFamily.PlayStation : device is Gamepad ? InputFamily.Gamepad : InputFamily.Keyboard;
 
         /// <summary>A key goes by its place, and keyboards differ in what they print there.</summary>
         private static string Printed(string key)

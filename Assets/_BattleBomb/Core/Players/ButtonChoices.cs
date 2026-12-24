@@ -64,6 +64,6 @@ namespace BattleBomb.Core.Players
                 && chosen.All(button => PromptGlyphs.IsFree(family, button));
         }
 
-        private string[] On(InputFamily family) => family == InputFamily.Gamepad ? _pad : _keys;
+        private string[] On(InputFamily family) => family == InputFamily.Keyboard ? _keys : _pad;
     }
 }

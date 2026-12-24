@@ -412,7 +412,7 @@ namespace BattleBomb.UI.Frontend
                 case FrontendScreen.Chapters:
                     if (slot == 0 && step.y != 0)
                     {
-                        _selection.MoveChapter(step.y);
+                        _selection.Step(step.y);
                     }
                     else if (slot == 0 && step.x != 0)
                     {
@@ -465,6 +465,7 @@ namespace BattleBomb.UI.Frontend
             _session.StageIndex = _selection.LaunchStageIndex;
             _session.ResumeCheckpointArena = _selection.LaunchCheckpointArena;
             _session.TierIndex = _selection.TierIndex;
+            _session.IsReplay = _selection.ReplayStage >= 0;
             for (int i = 0; i < FrontendState.Slots; i++)
             {
                 // An online guest's hero is theirs, and never enters this machine's session (the binder seats it).

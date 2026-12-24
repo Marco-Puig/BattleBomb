@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Chapter1Prelude
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.StageDefinition
   _id: chapter-1-0
-  _displayName: the prelude
+  _displayName: The prelude
   _geometryScene: Chapter1Prelude
   _enemies:
   - {fileID: 11400000, guid: c1638c1fcd785b84389d572beaa2683c, type: 2}
@@ -181,7 +181,7 @@ MonoBehaviour:
         AtStep: 330
         Who: 3
         Spot: Hole
-        Value: 100
+        Value: 160
       - Kind: 3
         AtStep: 330
         Who: 3

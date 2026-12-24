@@ -81,5 +81,44 @@ namespace BattleBomb.Tests.EditMode
             progress.RecordCompletion("c1", 0);
             Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((1, false)));
         }
+
+        /// <summary>Down the list go a chapter, its stages that may be played again, and the next chapter; up it is the same
+        /// way back. The opening is there as soon as it is behind the player, the rest once the chapter is beaten.</summary>
+        [Test]
+        public void What_is_beaten_can_be_picked_to_play_again_and_nothing_else()
+        {
+            var progress = new StoryProgress();
+            var selection = new StageSelection(new[] { new ChapterSpec("c1", "One", Three()[0].Stages, openingStages: 1), Chapter("c2") }, TierSpec.Defaults, progress);
+            Assert.That(Rows(1), Is.EqualTo(new[] { (1, -1), (1, -1) }), "A new player was offered a stage to play again.");
+            selection.MoveChapter(-1);
+            progress.SetResume("c1", 0, 0);
+            Assert.That(selection.CanReplay(0), Is.False, "The opening was offered before its end.");
+
+            progress.SetResume("c1", 1, 0);
+            Assert.That((selection.CanReplay(0), selection.CanReplay(1)), Is.EqualTo((true, false)));
+            selection.Step(1);
+            Assert.That((selection.LaunchStageIndex, selection.LaunchCheckpointArena, selection.StartsTheStory), Is.EqualTo((0, -1, true)));
+            selection.MoveTier(1);
+            Assert.That(selection.ReplayStage, Is.LessThan(0), "A stage stayed picked on a difficulty that is locked.");
+
+            progress.RecordCompletion("c1", 0);
+            Assert.That((selection.CanReplay(0), selection.CanReplay(1)), Is.EqualTo((true, false)), "A stage was offered on a difficulty its chapter is not beaten on.");
+            selection.MoveTier(-1);
+            Assert.That(Rows(1), Is.EqualTo(new[] { (0, 0), (0, 1), (1, -1), (1, -1) }));
+            Assert.That(Rows(-1), Is.EqualTo(new[] { (0, 1), (0, 0), (0, -1), (0, -1) }));
+
+            (int, int)[] Rows(int down)
+            {
+                var seen = new System.Collections.Generic.List<(int, int)>();
+                do
+                {
+                    selection.Step(down);
+                    seen.Add((selection.ChapterIndex, selection.ReplayStage));
+                }
+                while (seen.Count < 2 || seen[seen.Count - 1] != seen[seen.Count - 2]);
+
+                return seen.ToArray();
+            }
+        }
     }
 }

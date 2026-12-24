@@ -2,6 +2,7 @@ using BattleBomb.Core.Combat;
 using BattleBomb.Gameplay.Data;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -112,22 +113,38 @@ namespace BattleBomb.Tests.EditMode
                 "The asymmetry is deliberate: Fire and Ice mark the target, Earth and Air empower the wielder.");
         }
 
-        [Test]
-        public void The_default_character_casts_its_elements_signature()
+        /// <summary>They play alike and look different: apart from name, element and drawings, every number is the same.</summary>
+        [TestCase("Ash", "Fire")]
+        [TestCase("Quake", "Earth")]
+        [TestCase("Frost", "Ice")]
+        [TestCase("Gust", "Air")]
+        public void Each_hero_casts_their_own_element_wears_their_own_drawings_and_plays_like_the_rest(string name, string element)
         {
-            var character = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(
-                "Assets/_BattleBomb/Data/Characters/Default.asset");
-            Assert.That(character, Is.Not.Null);
-
-            MagicKit kit = character.MagicKitToRuntime();
-            ElementSpec fire = Load("Fire");
-
-            Assert.That(kit.Splash.Attack.Damage, Is.EqualTo(fire.SignatureCast.Attack.Damage),
+            CharacterDefinition hero = LoadHero(name);
+            MagicKit kit = hero.MagicKitToRuntime();
+            ElementSpec own = Load(element);
+            Assert.That((hero.DisplayName, hero.Element), Is.EqualTo((name, own.Id)));
+            Assert.That((kit.Splash.Attack.Damage, kit.Splash.ManaCost), Is.EqualTo((own.SignatureCast.Attack.Damage, own.SignatureCast.ManaCost)),
                 "The press slot is the element's signature (D46).");
-            Assert.That(kit.Splash.ManaCost, Is.EqualTo(fire.SignatureCast.ManaCost));
-            Assert.That(kit.Aura.IsAuthored, Is.True, "The aura stays the character's.");
-            Assert.That(kit.Leap.LiftSpeed, Is.GreaterThan(0f), "So does the leap.");
+            Assert.That(kit.Aura.IsAuthored && kit.Leap.LiftSpeed > 0f, Is.True, "The aura and the leap stay the character's.");
+
+            foreach (HeroDrawing part in System.Enum.GetValues(typeof(HeroDrawing)))
+            {
+                Texture2D drawing = hero.Drawing(part);
+                Assert.That(drawing != null ? drawing.name.StartsWith(name.ToLowerInvariant() + "-") : part == HeroDrawing.BackPiece, Is.True, $"{name}'s {part}.");
+            }
+
+            string[] mayDiffer = { "m_Name", "_displayName", "_drawings", "_backPieceAngle", "_element" };
+            var theirs = new SerializedObject(LoadHero("Ash"));
+            SerializedProperty field = new SerializedObject(hero).GetIterator();
+            for (bool more = field.NextVisible(true); more; more = field.NextVisible(false))
+            {
+                Assert.That(System.Array.IndexOf(mayDiffer, field.name) >= 0 || SerializedProperty.DataEquals(field, theirs.FindProperty(field.propertyPath)), Is.True,
+                    $"{name}'s {field.name} is not Ash's.");
+            }
         }
+
+        private static CharacterDefinition LoadHero(string name) =>
+            AssetDatabase.LoadAssetAtPath<CharacterDefinition>($"Assets/_BattleBomb/Data/Characters/{name}.asset");
     }
 }
-

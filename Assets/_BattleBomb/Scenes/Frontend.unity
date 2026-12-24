@@ -241,6 +241,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.UI::BattleBomb.UI.Frontend.FrontendFlow
   _roster:
   - {fileID: 11400000, guid: 5e205aa3650cd8d409146d3a74afb79f, type: 2}
+  - {fileID: 11400000, guid: b463f2accd5642ecb163c258d9bd4741, type: 2}
+  - {fileID: 11400000, guid: 09583e4dd1ee436d9acdd6b9e75cf985, type: 2}
+  - {fileID: 11400000, guid: 833ad73ea17b49bf838f9e8481b55cde, type: 2}
   _chapters:
   - {fileID: 11400000, guid: 1ec41544efcb4cc44b9f6ab859bd6553, type: 2}
   - {fileID: 11400000, guid: 2c0f7fe773c490e4cae54ac1655a68f3, type: 2}

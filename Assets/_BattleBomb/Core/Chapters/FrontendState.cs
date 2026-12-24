@@ -27,10 +27,6 @@ namespace BattleBomb.Core.Chapters
         private readonly int[] _pick = new int[Slots];
         private readonly bool[] _remote = new bool[Slots];
 
-        /// <summary>Both slots start on the first character. Seeding slot 1 elsewhere so the
-        /// couch does not open on two of the same face is tempting, but nothing stops the two
-        /// picks meeting anyway, so the offset would only mean the cursor is somewhere the
-        /// player did not put it.</summary>
         public FrontendState(int rosterCount, bool canContinue)
         {
             _rosterCount = Mathf.Max(1, rosterCount);
@@ -99,6 +95,8 @@ namespace BattleBomb.Core.Chapters
 
         public void MoveTitle(int delta) => TitleCursor = Mathf.Clamp(TitleCursor + delta, 0, TitleOptions - 1);
 
+        /// <summary>A step along the roster, over the hero the other player on this couch has: XP and gear are the
+        /// hero's own in the one save they share (D51), so two of one hero would write over each other.</summary>
         public void MovePick(int slot, int delta)
         {
             if (Screen != FrontendScreen.Characters || !IsJoined(slot) || IsReady(slot) || IsRemote(slot))
@@ -106,7 +104,19 @@ namespace BattleBomb.Core.Chapters
                 return;
             }
 
-            _pick[slot] = (_pick[slot] + delta + _rosterCount) % _rosterCount;
+            Step(slot, delta);
+            if (IsTaken(slot))
+            {
+                Step(slot, delta);
+            }
+        }
+
+        private void Step(int slot, int delta) => _pick[slot] = (_pick[slot] + delta + _rosterCount) % _rosterCount;
+
+        private bool IsTaken(int slot)
+        {
+            int other = Slots - 1 - slot;
+            return _joined[other] && !_remote[other] && _pick[other] == _pick[slot];
         }
 
         /// <summary>Light. On the title, the row under the cursor; at characters, join or
@@ -139,6 +149,11 @@ namespace BattleBomb.Core.Chapters
                     if (!_joined[slot])
                     {
                         _joined[slot] = true;
+                        if (IsTaken(slot))
+                        {
+                            Step(slot, 1);
+                        }
+
                         return;
                     }
 

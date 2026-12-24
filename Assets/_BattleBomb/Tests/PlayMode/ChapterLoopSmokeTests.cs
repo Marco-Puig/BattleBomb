@@ -144,8 +144,8 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         /// <summary>
-        /// The dev element switch (an editor menu, BattleBomb/Dev/Element) is how each element's cast is seen live with
-        /// the roster's one character. It changes the one player it names, and nothing it does reaches the save: the save
+        /// The dev element switch (an editor menu, BattleBomb/Dev/Element) is how each hero is seen live without going
+        /// back to character select. It changes the one player it names, and nothing it does reaches the save: the save
         /// files a character under its element, so a Fire hero saved while wearing Earth would be a new Earth hero on disk.
         /// </summary>
         [UnityTest]
@@ -159,19 +159,19 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(before, Is.Not.Null.And.Not.Empty, "The launch wrote nothing to compare the switch against.");
             ElementId worn = _player.Element;
 
+            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem(DevElement + "Player 2/Ice"), Is.True,
+                "There is no dev switch that puts Player 2 in Ice.");
+            Assert.That(_partner.Element.Value, Is.EqualTo(2), "The dev switch did not put Player 2 in Ice.");
+            Assert.That(_player.Element, Is.EqualTo(worn), "Switching Player 2 changed Player 1 as well.");
+
             Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem(DevElement + "Player 1/Earth"), Is.True,
                 "There is no dev switch that puts Player 1 in Earth.");
             Assert.That(_player.Element.Value, Is.EqualTo(3), "The dev switch did not put Player 1 in Earth.");
-            Assert.That(_partner.Element, Is.EqualTo(worn), "Switching Player 1 changed Player 2 as well.");
+            Assert.That(_partner.Element.Value, Is.EqualTo(2), "Switching Player 1 changed Player 2 as well.");
 
             ParticleSystem rocks = FxOf(_player).transform.Find("Rocks").GetComponent<ParticleSystem>();
             yield return Press(CommandButtons.Magic);
             yield return Until(() => rocks.particleCount > 0, "Player 1 cast after the switch and no earth wall rose");
-
-            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem(DevElement + "Player 2/Ice"), Is.True,
-                "There is no dev switch that puts Player 2 in Ice.");
-            Assert.That(_partner.Element.Value, Is.EqualTo(2), "The dev switch did not put Player 2 in Ice.");
-            Assert.That(_player.Element.Value, Is.EqualTo(3), "Switching Player 2 changed Player 1 as well.");
 
             Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem("BattleBomb/Dev/Look/5"), Is.True, "There is no dev switch to look 5.");
             Assert.That(FxOf(_player).LookOf(_player.WeaponRank), Is.EqualTo(5), "The dev switch brought Player 1 another look.");

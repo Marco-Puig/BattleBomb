@@ -27,7 +27,7 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Player_two_joins_with_a_press_and_picks_independently()
+        public void Player_two_joins_with_a_press_and_picks_any_hero_but_player_ones()
         {
             var state = new FrontendState(4, false);
             state.Confirm(0);
@@ -35,12 +35,12 @@ namespace BattleBomb.Tests.EditMode
             state.Confirm(1);
             Assert.That(state.IsJoined(1), Is.True, "A press on the second device joins.");
             Assert.That(state.IsReady(1), Is.False, "Joining is not readying.");
+            Assert.That(state.PickOf(1), Is.EqualTo(1), "Player two joined as the hero player one already is.");
 
-            state.MovePick(1, 1);
-            state.MovePick(1, 1);
+            state.MovePick(1, -1);
+            Assert.That(state.PickOf(1), Is.EqualTo(3), "Left from the second steps over player one's and wraps to the last.");
             state.MovePick(0, -1);
-            Assert.That(state.PickOf(1), Is.EqualTo(2));
-            Assert.That(state.PickOf(0), Is.EqualTo(3), "Left from the first wraps to the last.");
+            Assert.That(state.PickOf(0), Is.EqualTo(2), "Player one steps over player two's in turn.");
         }
 
         [Test]

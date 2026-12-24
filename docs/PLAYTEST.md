@@ -9,9 +9,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 
 **The menus** (Escape in the game, then Controls, shows the buttons)
 - Title, character select, controls: like the pages you approved? The small network box in the corner is ours, and never in a release.
-- The loading screen is gone as soon as the stage is ready, about a fifth of a second here. Fine, or should it stay long enough to
-  read the tip?
-- Walk up to the shopkeeper: is his speech bubble in the way? Its words are a placeholder until you write them.
+- Walk up to the shopkeeper: is his speech bubble in the way?
 
 **Stage 1, the village road**
 - Earth slimes are deep olive now. Do they stand out on the grass, and from Fire?
@@ -58,6 +56,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   taller and reach exactly as far as it hits.
 
 **Heroes and loot**
+- The four knights: is each one plainly themselves in the middle of a fight, Frost and Gust above all, who are both pale? Ash's
+  fists have an orange cuff that his open hand has not: do you notice?
+- The cape and the scarf swing back as they run: enough, or too much?
 - Heads sit lower on the shoulders now, at 85%: enough, or 75% with a smaller sword?
 - Does Heavy's wind-up still feel heavy?
 - Downed: do the stars look dizzy? Is the propped pose better than lying flat?

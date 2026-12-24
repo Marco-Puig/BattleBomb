@@ -152,6 +152,9 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The mana pool the sheet sizes; Magic spends it.</summary>
         public ManaPool Mana => _mana;
 
+        /// <summary>Who this is, for whatever draws them.</summary>
+        public CharacterDefinition Definition => _definition;
+
         /// <summary>The character's own element (D38) — what they cast, and what cannot mark them.</summary>
         public ElementId Element => _element;
 

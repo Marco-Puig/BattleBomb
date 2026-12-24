@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f37d0a6dc1cd5848859d2484a1c15a1, type: 3}
+  m_Name: Quake
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.CharacterDefinition
+  _displayName: Quake
+  _drawings:
+  - {fileID: 2800000, guid: 9168f377f6727334e8be144c17da7a26, type: 3}
+  - {fileID: 2800000, guid: d5019ac8d863d5b4ca94917df0864e65, type: 3}
+  - {fileID: 2800000, guid: 6184e67da08822c4aab85a4053f2b110, type: 3}
+  - {fileID: 2800000, guid: a31ab001a49c47e40b6e4a9e1bf43446, type: 3}
+  - {fileID: 2800000, guid: e8d0f268b98bd0a4792d9125e653a657, type: 3}
+  - {fileID: 2800000, guid: 689604aa26c19f04b82cba0a17322a1f, type: 3}
+  - {fileID: 2800000, guid: 84cada7e110b41442b690f934f2fcc78, type: 3}
+  - {fileID: 2800000, guid: 3a3f782a2fd6d4542bb6aab94c10b078, type: 3}
+  - {fileID: 2800000, guid: d6529ff6d1db0e24d8fda138275df9d6, type: 3}
+  - {fileID: 2800000, guid: d7ad35199ad212b4294be2ed101658ea, type: 3}
+  - {fileID: 2800000, guid: 19f4d1d597bd8394f8d24d490fa98826, type: 3}
+  - {fileID: 2800000, guid: 6145360ef13d3e14782a1e563548a296, type: 3}
+  - {fileID: 2800000, guid: 75a334971ece30e439bc5a4f80616edd, type: 3}
+  - {fileID: 0}
+  _backPieceAngle: 0
+  _maxSpeed: 6
+  _acceleration: 60
+  _deceleration: 80
+  _depthSpeedScale: 0.85
+  _gravity: 45
+  _jumpSpeed: 12
+  _maxFallSpeed: 30
+  _coyoteSteps: 6
+  _jumpBufferSteps: 6
+  _combatKit: {fileID: 11400000, guid: 416b20a6c2fc08047934ca2ed8a2befd, type: 2}
+  _maxHealth: 100
+  _hitStaggerSteps: 15
+  _hitGraceSteps: 30
+  _reviveRequiredProgress: 10
+  _reviveBeatSteps: 45
+  _reviveRushSteps: 15
+  _revivePumpDecaySteps: 60
+  _reviveMinHealthFraction: 0.25
+  _reviveMaxHealthFraction: 0.65
+  _reviveRange: 1.8
+  _reviveGraceSteps: 60
+  _healthPerPoint: 5
+  _baseMaxMana: 100
+  _manaPerPoint: 5
+  _baseManaRegen: 1
+  _unarmedDamage: 10
+  _damagePerStrengthPoint: 0.01
+  _moveSpeedPerPoint: 0.005
+  _moveSpeedCapBonus: 0.1
+  _slowResistPerOverCapPoint: 0.02
+  _slowResistCap: 0.75
+  _defenceCap: 0.7
+  _slowPerWeight: 0.012
+  _baseCritDamageMultiplier: 1.5
+  _magicRangeCeiling: 3
+  _magicRangeScale: 2.1
+  _quickUseCooldownSteps: 180
+  _element: {fileID: 11400000, guid: f415c5a4300d7aa468c4507a9f849015, type: 2}
+  _splashManaCost: 20
+  _auraManaCost: 45
+  _leapManaCost: 15
+  _leapLiftSpeed: 11
+  _splashDamage: 22
+  _auraDamage: 30
+  _leapDamage: 8
+  _splashReach: 3.2
+  _auraRadius: 2.6

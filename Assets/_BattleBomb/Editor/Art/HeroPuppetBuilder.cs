@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Presentation.Characters;
 using UnityEditor;
 using UnityEngine;
@@ -7,15 +8,14 @@ using UnityEngine.Rendering;
 namespace BattleBomb.Editor.Art
 {
     /// <summary>
-    /// Builds the hero puppet into the player prefab: the template's cut-out parts
-    /// (HERO_TEMPLATE) as lit, alpha-clipped cards on a joint hierarchy, joints where §3 puts them,
-    /// pivots where §4 does, stacked in §6's order a few millimetres apart. The capsule stays as the
-    /// shadow caster only (D47). Re-run it when a part's drawing changes.
+    /// Builds the hero puppet into the player prefab: blank lit, alpha-clipped cards on a joint
+    /// hierarchy, joints where HERO_TEMPLATE §3 puts them, pivots where §4 does, stacked in §6's order a few
+    /// millimetres apart. Then lists each hero's drawings on their asset, for the puppet to put on. The capsule
+    /// stays as the shadow caster only (D47).
     /// </summary>
     public static class HeroPuppetBuilder
     {
         private const string Prefab = "Assets/_BattleBomb/Prefabs/Player.prefab";
-        private const string Parts = "Assets/_BattleBomb/Art/rig/hero-template/AI/hero-template-";
         private const string Sword = "Assets/_BattleBomb/Art/weapons/sword/AI/sword__ai_v1.png";
         private const string KoStar = "Assets/_BattleBomb/Art/effects/feedback/AI/feedback-ko-star__ai_v1.png";
         private const string Materials = "Assets/_BattleBomb/Data/Materials/Hero";
@@ -26,8 +26,17 @@ namespace BattleBomb.Editor.Art
 
         private static readonly Vector2 Grip = new Vector2(-20f, -80f);
 
+        /// <summary>The drawings' file names in HeroDrawing order.</summary>
+        private static readonly string[] Files =
+        {
+            "head-neutral__ai_v2", "head-attack__ai_v2", "head-hurt__ai_v2", "head-ko__ai_v2",
+            "hand-back-open__ai_v1", "hand-back-fist__ai_v1", "hand-back-grip__ai_v1", "torso-default__ai_v1",
+            "arm-front-default__ai_v1", "arm-back-default__ai_v1", "hand-front-grip__ai_v1", "leg-front-default__ai_v1",
+            "leg-back-default__ai_v1", "back-piece-default__ai_v1",
+        };
+
         [MenuItem("BattleBomb/Art/Rebuild hero puppet")]
-        private static void Rebuild() => Debug.Log(Build());
+        private static void Rebuild() => Debug.Log(Build() + " " + SlashTrailBuilder.Build());
 
         public static string Build()
         {
@@ -58,18 +67,30 @@ namespace BattleBomb.Editor.Art
                 Transform wristBack = Joint(armBack, "WristBack", new Vector2(0f, -190f));
                 Transform legFront = Joint(hips, "LegFront", new Vector2(70f, -10f));
                 Transform legBack = Joint(hips, "LegBack", new Vector2(-75f, -10f));
+                Transform back = Joint(hips, "BackPiece", new Vector2(-60f, 330f));
 
-                cards.Add(Part(armBack, "arm-back-default", new Vector2(352f, 448f), new Vector2(0.504f, 0.667f), 1));
-                Renderer freeHand = Part(wristBack, "hand-back-open", new Vector2(320f, 320f), new Vector2(0.522f, 0.778f), 2);
+                Material blank = Washable($"{Materials}/hero.mat", null);
+                Vector2 limb = new Vector2(352f, 448f), shoulder = new Vector2(0.504f, 0.667f);
+                Vector2 palm = new Vector2(320f, 320f), wrist = new Vector2(0.522f, 0.778f);
+                Vector2 stub = new Vector2(320f, 384f), hip = new Vector2(0.394f, 0.573f);
+                Renderer freeHand = Card(wristBack, blank, "hand-back", palm, wrist, 2);
+                Renderer head = Card(neck, blank, "head", new Vector2(1440f, 1280f), new Vector2(0.534f, 0.142f), 7);
+                Renderer torso = Card(hips, blank, "torso", new Vector2(544f, 576f), new Vector2(0.5f, 0.214f), 5);
+                Renderer[] body =
+                {
+                    torso,
+                    Card(armFront, blank, "arm-front", limb, shoulder, 8),
+                    Card(armBack, blank, "arm-back", limb, shoulder, 1),
+                    Card(wristFront, blank, "hand-front", palm, wrist, 10),
+                    Card(legFront, blank, "leg-front", stub, hip, 4),
+                    Card(legBack, blank, "leg-back", stub, hip, 3),
+                    Card(back, blank, "back-piece", new Vector2(512f, 512f), new Vector2(0.588f, 0.871f), 0),
+                };
+                cards.AddRange(body);
                 cards.Add(freeHand);
-                cards.Add(Part(legBack, "leg-back-default", new Vector2(320f, 384f), new Vector2(0.394f, 0.573f), 3));
-                cards.Add(Part(legFront, "leg-front-default", new Vector2(320f, 384f), new Vector2(0.394f, 0.573f), 4));
-                Renderer torso = Part(hips, "torso-default", new Vector2(544f, 576f), new Vector2(0.5f, 0.214f), 5);
-                Renderer head = Part(neck, "head-neutral", new Vector2(1440f, 1280f), new Vector2(0.534f, 0.142f), 7);
                 cards.Add(head);
-                cards.Add(Part(armFront, "arm-front-default", new Vector2(352f, 448f), new Vector2(0.504f, 0.667f), 8));
-                cards.Add(Card(weapon, Sword, "sword", new Vector2(512f, 1152f), new Vector2(0.5f, 0.2f), 9));
-                cards.Add(Part(wristFront, "hand-front-grip", new Vector2(320f, 320f), new Vector2(0.522f, 0.778f), 10));
+                cards.Add(Card(weapon, Washable($"{Materials}/sword.mat", RoomKitBuilder.ImportTexture(Sword, TextureWrapMode.Clamp)),
+                    "sword", new Vector2(512f, 1152f), new Vector2(0.5f, 0.2f), 9));
 
                 var rig = new SerializedObject(puppet.gameObject.AddComponent<HeroPuppet>());
                 rig.FindProperty("_lean").objectReferenceValue = lean;
@@ -80,22 +101,16 @@ namespace BattleBomb.Editor.Art
                 rig.FindProperty("_legBack").objectReferenceValue = legBack;
                 rig.FindProperty("_weapon").objectReferenceValue = weapon;
                 rig.FindProperty("_weaponTip").objectReferenceValue = tip;
+                rig.FindProperty("_back").objectReferenceValue = back;
                 rig.FindProperty("_head").objectReferenceValue = head;
                 rig.FindProperty("_freeHand").objectReferenceValue = freeHand;
                 rig.FindProperty("_koStars").objectReferenceValue = KoStars(puppet);
-                Fill(rig.FindProperty("_heads"), "head-neutral", "head-attack", "head-hurt", "head-ko");
-                Fill(rig.FindProperty("_freeHands"), "hand-back-open", "hand-back-fist", "hand-back-grip");
+                Fill(rig.FindProperty("_body"), body);
                 rig.ApplyModifiedPropertiesWithoutUndo();
 
                 var flash = new SerializedObject(visual.GetComponent<HitFlash>());
                 flash.FindProperty("_renderer").objectReferenceValue = torso;
-                SerializedProperty parts = flash.FindProperty("_parts");
-                parts.arraySize = cards.Count;
-                for (int i = 0; i < cards.Count; i++)
-                {
-                    parts.GetArrayElementAtIndex(i).objectReferenceValue = cards[i];
-                }
-
+                Fill(flash.FindProperty("_parts"), cards.ToArray());
                 flash.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(player, Prefab);
             }
@@ -104,8 +119,30 @@ namespace BattleBomb.Editor.Art
                 PrefabUtility.UnloadPrefabContents(player);
             }
 
+            string[] heroes = AssetDatabase.FindAssets("t:" + nameof(CharacterDefinition));
+            foreach (string guid in heroes)
+            {
+                List(AssetDatabase.LoadAssetAtPath<CharacterDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+
             AssetDatabase.SaveAssets();
-            return $"Hero puppet: {cards.Count + 1} cards on the player prefab.";
+            return $"Hero puppet: {cards.Count} cards on the player prefab, and the drawings of {heroes.Length} heroes.";
+        }
+
+        private static void List(CharacterDefinition hero)
+        {
+            string name = hero.name.ToLowerInvariant();
+            var drawings = new Object[Files.Length];
+            for (int i = 0; i < Files.Length; i++)
+            {
+                string path = $"Assets/_BattleBomb/Art/heroes/{name}/AI/{name}-{Files[i]}.png";
+                bool isMissing = i == (int)HeroDrawing.BackPiece && AssetImporter.GetAtPath(path) == null;
+                drawings[i] = isMissing ? null : RoomKitBuilder.ImportTexture(path, TextureWrapMode.Clamp);
+            }
+
+            var asset = new SerializedObject(hero);
+            Fill(asset.FindProperty("_drawings"), drawings);
+            asset.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Three stars on a level ring (D64). Each outlives its lap by a few frames, under the star that takes
@@ -151,36 +188,29 @@ namespace BattleBomb.Editor.Art
             return joint;
         }
 
-        private static string Drawing(string part) => $"{Parts}{part}__ai_{(part.StartsWith("head-") ? "v2" : "v1")}.png";
-
-        private static Renderer Part(Transform joint, string drawing, Vector2 canvasPx, Vector2 pivot, int layer) =>
-            Card(joint, Drawing(drawing), "hero-" + drawing, canvasPx, pivot, layer);
-
-        private static Renderer Card(Transform joint, string art, string materialName, Vector2 sizePx, Vector2 pivot, int layer)
+        private static Renderer Card(Transform joint, Material material, string name, Vector2 sizePx, Vector2 pivot, int layer)
         {
-            Texture2D texture = RoomKitBuilder.ImportTexture(art, TextureWrapMode.Clamp);
             Vector2 size = sizePx * Unit;
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = materialName;
+            quad.name = name;
             Object.DestroyImmediate(quad.GetComponent<Collider>());
             quad.transform.SetParent(joint, false);
             quad.transform.localPosition = new Vector3(
                 (0.5f - pivot.x) * size.x, (0.5f - pivot.y) * size.y, -layer * LayerStep);
             quad.transform.localScale = new Vector3(size.x, size.y, 1f);
             var renderer = quad.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = Washable($"{Materials}/{materialName}.mat", texture);
+            renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             return renderer;
         }
 
-        private static void Fill(SerializedProperty array, params string[] drawings)
+        private static void Fill(SerializedProperty array, Object[] values)
         {
-            array.arraySize = drawings.Length;
-            for (int i = 0; i < drawings.Length; i++)
+            array.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
             {
-                Texture2D texture = RoomKitBuilder.ImportTexture(Drawing(drawings[i]), TextureWrapMode.Clamp);
-                array.GetArrayElementAtIndex(i).objectReferenceValue = Washable($"{Materials}/hero-{drawings[i]}.mat", texture);
+                array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             }
         }
 

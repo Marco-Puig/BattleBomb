@@ -213,7 +213,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
         [Test]
         public void What_the_big_slime_takes_goes_under_it_and_before_the_fastest_knight_can_reach_it()
         {
-            var knight = AssetDatabase.LoadAssetAtPath<CharacterDefinition>("Assets/_BattleBomb/Data/Characters/Default.asset");
+            var knight = AssetDatabase.LoadAssetAtPath<CharacterDefinition>("Assets/_BattleBomb/Data/Characters/Ash.asset");
             AttackTuning blow = knight.CombatKitToRuntime().ChargedHeavy;
             float fastest = knight.ToRuntime().MaxSpeed * (1f + knight.ToStatTuning().MoveSpeedCapBonus);
             float thrown = blow.KnockbackSpeed + HitApplication.MomentumBonusCap * fastest / (fastest + HitApplication.MomentumHalfSaturation) - fastest;

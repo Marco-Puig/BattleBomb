@@ -2,6 +2,7 @@ using BattleBomb.Core.Combat;
 using BattleBomb.Core.Feel;
 using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
 
@@ -36,18 +37,16 @@ namespace BattleBomb.Presentation.Characters
         [SerializeField] private Transform _legBack;
         [SerializeField] private Transform _weapon;
         [SerializeField] private Transform _weaponTip;
+        [SerializeField] private Transform _back;
 
         [SerializeField] private Renderer _head;
         [SerializeField] private Renderer _freeHand;
 
+        [Tooltip("The cards with one drawing each, in HeroDrawing order from the torso on.")]
+        [SerializeField] private Renderer[] _body = new Renderer[0];
+
         [Tooltip("The ring of stars round the head, shown while the player is down (D64).")]
         [SerializeField] private GameObject _koStars;
-
-        [Tooltip("Head drawings in HeadLabel order: neutral, attack, hurt, ko.")]
-        [SerializeField] private Material[] _heads = new Material[4];
-
-        [Tooltip("Free-hand drawings in HandLabel order: open, fist, grip.")]
-        [SerializeField] private Material[] _freeHands = new Material[3];
 
         [Tooltip("Ground speed at which the run cycle is at full swing.")]
         [SerializeField] private float _fullRunSpeed = 4f;
@@ -69,6 +68,7 @@ namespace BattleBomb.Presentation.Characters
         private Spring _legFrontAngle = Spring.At(0f);
         private Spring _legBackAngle = Spring.At(0f);
         private Spring _weaponAngle = Spring.At(WeaponRest);
+        private Spring _backAngle = Spring.At(0f);
         private Spring _height = Spring.At(1f);
         private Spring _sweep = Spring.At(0f);
         private float _sweepFrom;
@@ -89,8 +89,9 @@ namespace BattleBomb.Presentation.Characters
         private float _breath;
         private float _hurtUntil;
         private bool _wasGrounded = true;
-        private HeadLabel _headShown = (HeadLabel)(-1);
-        private HandLabel _handShown = (HandLabel)(-1);
+        private CharacterDefinition _worn;
+        private HeadLabel _headShown;
+        private HandLabel _handShown;
 
         /// <summary>The weapon's far end, for trails and impacts to follow.</summary>
         public Transform WeaponTip => _weaponTip;
@@ -149,6 +150,11 @@ namespace BattleBomb.Presentation.Characters
             Vector3 position = transform.position;
             _velocity = Vector3.Lerp(_velocity, (position - _lastPosition) / dt, 1f - Mathf.Exp(-dt * 20f));
             _lastPosition = position;
+
+            if (_worn != _actor.Definition)
+            {
+                Dress(_actor.Definition);
+            }
 
             bool down = _actor.Condition.IsDown;
             bool grounded = _actor.IsGrounded;
@@ -275,6 +281,7 @@ namespace BattleBomb.Presentation.Characters
             _legFrontAngle = _legFrontAngle.Step(legFront, 260f, 22f, dt);
             _legBackAngle = _legBackAngle.Step(legBack, 260f, 22f, dt);
             _weaponAngle = _weaponAngle.Step(weapon, stiffness, damping, dt);
+            _backAngle = _backAngle.Step(_worn.BackPieceAngle + 30f * _run + 4f * sway, 90f, 9f, dt);
 
             if (grounded && !_wasGrounded && _velocity.y < -2f)
             {
@@ -322,6 +329,7 @@ namespace BattleBomb.Presentation.Characters
             _legFront.localRotation = Quaternion.Euler(0f, 0f, _legFrontAngle.Value);
             _legBack.localRotation = Quaternion.Euler(0f, 0f, _legBackAngle.Value);
             _weapon.localRotation = Quaternion.Euler(0f, 0f, _weaponAngle.Value);
+            _back.localRotation = Quaternion.Euler(0f, 0f, -_backAngle.Value);
 
             _koStars.transform.position = _head.transform.position + Vector3.up * StarsLift;
             _koStars.SetActive(down);
@@ -398,17 +406,38 @@ namespace BattleBomb.Presentation.Characters
             }
         }
 
+        /// <summary>Puts a hero's drawings on the cards. Whoever seats a player may do it after this object wakes.</summary>
+        private void Dress(CharacterDefinition hero)
+        {
+            _worn = hero;
+            _headShown = HeadLabel.Neutral;
+            _handShown = HandLabel.Open;
+            Draw(_head, HeroDrawing.HeadNeutral);
+            Draw(_freeHand, HeroDrawing.FreeHandOpen);
+            for (int i = 0; i < _body.Length; i++)
+            {
+                Draw(_body[i], HeroDrawing.Torso + i);
+            }
+        }
+
+        private void Draw(Renderer card, HeroDrawing part)
+        {
+            Texture2D drawing = _worn.Drawing(part);
+            card.enabled = drawing != null;
+            card.material.mainTexture = drawing;
+        }
+
         private void Show(HeadLabel head, HandLabel hand)
         {
-            if (head != _headShown && _head != null && (int)head < _heads.Length && _heads[(int)head] != null)
+            if (head != _headShown)
             {
-                _head.sharedMaterial = _heads[(int)head];
+                Draw(_head, HeroDrawing.HeadNeutral + (int)head);
                 _headShown = head;
             }
 
-            if (hand != _handShown && _freeHand != null && (int)hand < _freeHands.Length && _freeHands[(int)hand] != null)
+            if (hand != _handShown)
             {
-                _freeHand.sharedMaterial = _freeHands[(int)hand];
+                Draw(_freeHand, HeroDrawing.FreeHandOpen + (int)hand);
                 _handShown = hand;
             }
         }

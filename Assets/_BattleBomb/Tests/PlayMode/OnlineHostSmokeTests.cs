@@ -496,10 +496,12 @@ namespace BattleBomb.Tests.PlayMode
                         $"Player {id}'s {card.name} is turned away from the camera.");
                 }
 
-                Transform head = puppet.transform.Find("Lean/Root/Neck/hero-head-neutral");
-                Transform torso = puppet.transform.Find("Lean/Root/hero-torso-default");
+                Transform head = puppet.transform.Find("Lean/Root/Neck/head");
+                Transform torso = puppet.transform.Find("Lean/Root/torso");
                 Assert.That(head, Is.Not.Null, $"Player {id}'s puppet has no head card on its neck.");
                 Assert.That(torso, Is.Not.Null, $"Player {id}'s puppet has no torso card.");
+                Assert.That(torso.GetComponent<Renderer>().material.mainTexture, Is.EqualTo(player.Definition.Drawing(HeroDrawing.Torso)),
+                    $"Player {id} is not drawn as {player.Definition.DisplayName}.");
                 Assert.That(head.lossyScale.y / torso.lossyScale.y, Is.LessThan(DrawnHeadOverTorso * 0.9f),
                     $"Player {id}'s head is drawn as large against the body as in its drawing.");
                 Assert.That(Vector2.Distance(head.TransformPoint(headPivot), head.parent.position), Is.LessThan(0.002f),

@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits; builds what needs judgement | |
-| Builder | Claude, holds Unity | Jobs 8 to 11, the rest of Chapter 1. Now job 8: four knights to choose from | The shopkeeper's jokes and the menu extras, sized for phones; the prelude; balance and a demo |
+| Builder | Claude, holds Unity | Jobs 9 to 11, the rest of Chapter 1. Now job 9: the shopkeeper's jokes and the menu extras, sized for phones | The prelude; balance and a demo |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -24,7 +24,7 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    private first (recommended), or the files stay out of git.
 5. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
    `origin/Redo` branch is merged: delete it there too?
-6. **Small:** two couch players on the same hero share one character save, and the second overwrites the first.
-   Stop equal picks, or save per seat?
+6. **Couch pairs can't pick the same hero** for now: they share one save, and the second would overwrite the first.
+   Keep it, or give each seat its own save?
 7. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; the Steamworks account when online play closes out.

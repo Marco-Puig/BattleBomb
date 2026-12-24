@@ -146,7 +146,7 @@ namespace BattleBomb.UI.Frontend
             _edge.transform.GetChild(0).GetComponent<Image>().color = isPicking ? UiBuild.Board : UiBuild.BoardDeep;
         }
 
-        private Texture PortraitOf(int pick) => pick >= 0 && pick < _roster.Count && _roster[pick] != null ? _roster[pick].Portrait : null;
+        private Texture PortraitOf(int pick) => pick >= 0 && pick < _roster.Count && _roster[pick] != null ? _roster[pick].Drawing(HeroDrawing.HeadNeutral) : null;
 
         /// <summary>A round frame with a head in it.</summary>
         private static RawImage Ring(Transform parent, float x, float y, float size, float border, Color color, out Image edge)

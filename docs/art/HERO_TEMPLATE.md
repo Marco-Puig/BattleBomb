@@ -107,7 +107,7 @@ Characters sort against each other by depth, never by hand. The shadow comes fro
 
 ## 8. The first skin
 
-A stand-in knight redrawn from Michael's Templar (`ArtSource/rig/hero-template/`). The four heroes are in `ArtSource/heroes/`.
+A test knight redrawn from Michael's Templar (`ArtSource/rig/hero-template/`), no longer in the game. The four heroes are in `ArtSource/heroes/`.
 
 ## 9. Weapons
 

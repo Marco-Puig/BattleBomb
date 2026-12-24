@@ -64,14 +64,17 @@ namespace BattleBomb.Tests.PlayMode
             yield return UntilFrames(() => _guest.HostLobby.HasValue && _guest.HostLobby.Value.HostReady,
                 "the guest never heard the host was ready");
 
-            _guest.SendPick(0, true, null);
+            _guest.SendPick(3, true, null);
             yield return UntilFrames(() => flow.State.Screen == FrontendScreen.Chapters, "the guest's ready never moved the host on");
             yield return Launch(flow);
 
             yield return UntilFrames(() => _guest.Launch.HasValue, "the guest was never told which run to load");
-            Assert.That(_guest.Launch.Value.RosterPicks[1], Is.EqualTo(0), "The launch did not seat the guest's own pick.");
+            Assert.That(_guest.Launch.Value.RosterPicks[1], Is.EqualTo(3), "The launch did not seat the guest's own pick.");
             Assert.That(GameSession.Find().Characters[1], Is.Null, "The guest's hero entered the host's session.");
             Assert.That(net.GuestReady, Is.True);
+            yield return UntilFrames(() => Object.FindAnyObjectByType<SimulationDriver>().Characters.Ordered.Count == 2, "the guest's knight never stood up");
+            Assert.That(Object.FindAnyObjectByType<SimulationDriver>().Characters.Ordered[1].Definition, Is.EqualTo(GameSession.Find().Roster[3]),
+                "The host draws the guest as somebody else.");
         }
 
         [UnityTest]

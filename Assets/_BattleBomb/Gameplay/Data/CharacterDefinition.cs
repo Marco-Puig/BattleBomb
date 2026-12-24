@@ -14,8 +14,11 @@ namespace BattleBomb.Gameplay.Data
     {
         [SerializeField] private string _displayName = "Unnamed";
 
-        [Tooltip("The head the front door shows for them.")]
-        [SerializeField] private Texture2D _portrait;
+        [Tooltip("Their drawings in HeroDrawing order, filled by BattleBomb > Art > Rebuild hero puppet.")]
+        [SerializeField] private Texture2D[] _drawings = new Texture2D[0];
+
+        [Tooltip("Degrees their cape or scarf hangs back from straight down when they stand still.")]
+        [SerializeField] private float _backPieceAngle;
 
         [Header("Movement")]
         [SerializeField] private float _maxSpeed = 6f;
@@ -144,7 +147,10 @@ namespace BattleBomb.Gameplay.Data
 
         public string DisplayName => _displayName;
 
-        public Texture2D Portrait => _portrait;
+        /// <summary>One of the hero's drawings, or null where they have none.</summary>
+        public Texture2D Drawing(HeroDrawing part) => (int)part < _drawings.Length ? _drawings[(int)part] : null;
+
+        public float BackPieceAngle => _backPieceAngle;
 
         /// <summary>The element's asset, for what a menu says of it. Null for a character with no magic.</summary>
         public ElementDefinition Magic => _element;

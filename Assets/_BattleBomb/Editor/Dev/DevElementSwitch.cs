@@ -15,11 +15,11 @@ using UnityEngine;
 namespace BattleBomb.Editor.Dev
 {
     /// <summary>
-    /// Dev only, in play mode: puts one of this machine's players in another element, or a plain knife that brings one of a
-    /// cast's looks in both their hands, so every cast can be seen live with the roster's one character; or grows the enemy
+    /// Dev only, in play mode: turns one of this machine's players into the hero of another element, or puts a plain knife that
+    /// brings one of a cast's looks in both their hands, so every cast can be seen live; or grows the enemy
     /// nearest Player 1 a size; or starts the trial chapter. The save files a character under its element, so from the first
     /// switch until play mode ends the run saves to a copy in memory and nothing reaches the real store. A guest draws
-    /// what its host sends, so on a guest every item is off; an online host's guest still sees the host's own element.
+    /// what its host sends, so on a guest every item is off; an online host's guest still sees the hero the host picked.
     /// </summary>
     internal static class DevElementSwitch
     {
@@ -115,20 +115,17 @@ namespace BattleBomb.Editor.Dev
         private static void Wear(int seat, string element)
         {
             CharacterActor player = Local(seat);
-            ElementDefinition wanted = Element(element);
-            if (player == null || wanted == null)
+            CharacterDefinition hero = AssetDatabase.FindAssets("t:" + nameof(CharacterDefinition))
+                .Select(guid => AssetDatabase.LoadAssetAtPath<CharacterDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+                .FirstOrDefault(each => each.Magic != null && each.Magic.name == element);
+            if (player == null || hero == null)
             {
                 return;
             }
 
             HoldTheSave();
-            var worn = (CharacterDefinition)new SerializedObject(player).FindProperty("_definition").objectReferenceValue;
-            CharacterDefinition copy = Object.Instantiate(worn);
-            var serialized = new SerializedObject(copy);
-            serialized.FindProperty("_element").objectReferenceValue = wanted;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            SetDefinition.Invoke(player, new object[] { copy });
-            Debug.Log($"Dev: Player {seat + 1} now casts {wanted.DisplayName}. Until play mode ends, this run saves to memory only.");
+            SetDefinition.Invoke(player, new object[] { hero });
+            Debug.Log($"Dev: Player {seat + 1} is now {hero.DisplayName}. Until play mode ends, this run saves to memory only.");
         }
 
         private static CharacterActor Local(int seat)
@@ -151,20 +148,6 @@ namespace BattleBomb.Editor.Dev
                     {
                         return player;
                     }
-                }
-            }
-
-            return null;
-        }
-
-        private static ElementDefinition Element(string name)
-        {
-            foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(ElementDefinition)))
-            {
-                var candidate = AssetDatabase.LoadAssetAtPath<ElementDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (candidate != null && candidate.name == name)
-                {
-                    return candidate;
                 }
             }
 

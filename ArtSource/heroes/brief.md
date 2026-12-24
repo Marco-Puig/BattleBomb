@@ -13,14 +13,8 @@
   part is a fourth row of sheet A. Files: `heroes/<name>/AI/<name>-<part>-<label>__ai_v1.png`.
 
 Both sheets are cut for all four knights (`python ArtSource/rig/hero-template/cut_parts.py <name>`).
-All parts land on the template's canvases. For whoever puts them in the game:
-- **The hero puppet has no `back-piece`.** Ash's cape needs one: behind everything, at (−60, 330) from the hips. It hangs a
-  little further back than the template says, so it shows behind the far arm.
-- **Gust's scarf tails hang straight down, hidden behind the body.** They have to be swung back to be seen.
-- **Lower the neck joint by 75 template px = 0.09375 world units** (2 u / 1600 px), from y = 368 px to y = 293 px
-  relative to the hips. Keep the 85% head scale and existing 1440 × 1280 canvas and (0.534, 0.142) sprite pivot.
-  Use `head-<label>__ai_v2.png` for all four expressions on each knight, including `rig/hero-template/AI/`.
-  These edits remove only the protruding neck ball; keep the v1 files as sources.
+All parts land on the template's canvases and are in the game (`docs/SYSTEMS.md`, "Heroes"). The heads there are the `__ai_v2` ones, without
+the neck ball; keep the v1 files as sources.
 - **Ash's closed hands wear an orange cuff and his open hand doesn't,** so it pops in when he makes a fist.
 - **Ash's eyes glow in the slit when he attacks and when he is hurt.** Nobody asked for them, but they make the two easy
   to tell apart, so sheet B now asks for them on the other three.

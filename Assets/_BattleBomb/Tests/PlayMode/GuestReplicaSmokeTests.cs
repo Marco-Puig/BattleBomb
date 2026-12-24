@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Items;
@@ -66,7 +67,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return OpenFrontDoor("guest-replica");
             GameSession session = GameSession.Find();
 
-            // The recording's launch picks roster entry 0 for both seats, so the couch holds a copy of
+            // The recording's launch picks roster entry 0 for the host's seat, so the couch holds a copy of
             // it: a distinct reference is the only way to tell the couch came back.
             _couch = new CharacterDefinition[] { Object.Instantiate(session.Roster[0]), null };
             session.Characters[0] = _couch[0];
@@ -83,6 +84,8 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator The_guest_draws_what_the_host_sent()
         {
+            Assert.That(_driver.Characters.Ordered.Select(player => player.Definition), Is.EqualTo(new[] { GameSession.Find().Roster[0], GameSession.Find().Roster[3] }),
+                "The guest seats somebody other than the two heroes the host launched with.");
             int compared = 0;
             float worstPlayer = 0f;
             float worstEnemy = 0f;
@@ -459,7 +462,7 @@ namespace BattleBomb.Tests.PlayMode
         private static List<(int Frame, byte[] Payload)> Recording()
         {
             var recording = new List<(int Frame, byte[] Payload)>();
-            recording.Add((Start - LoadMargin, Message(writer => HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1)))));
+            recording.Add((Start - LoadMargin, Message(writer => HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 3 }, 1)))));
 
             ItemInstance knife = ItemWire.StandIn(7);
             recording.Add((Start - LoadMargin, Events(

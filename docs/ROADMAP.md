@@ -18,7 +18,7 @@ Done work is in git, not here.
 
 **In:** movement, combat, elements, enemies, gear, the chest and shop, elites, the stage machine, saves, tiers, the
 menus, online play over our own layer and over Steam's test app, and Chapter 1 from the village road to the
-champion's fight, with stand-in art. **Missing:** the four knights, the prelude, all sound, the real HUD, Endless, Chapter 2.
+champion's fight, with stand-in art. **Missing:** the prelude, all sound, the real HUD, Endless, Chapter 2.
 
 ## 1. Finish Chapter 1 (M10): the core game
 
@@ -27,9 +27,8 @@ shapes first and dress it after, and build each step for two networked players f
 
 | Step | What it gives | State |
 |---|---|---|
-| 1–8 | Slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
-| 9 | Four knights to choose from, each with their own look | next |
-| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | |
+| 1–9 | Four knights to choose from; slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
+| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | next |
 | 11 | Balance and a demo build: the XP curve (D24), prices, tiers, difficulty by player count | |
 
 Notes for what is left:

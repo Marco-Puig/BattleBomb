@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f37d0a6dc1cd5848859d2484a1c15a1, type: 3}
+  m_Name: Gust
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.CharacterDefinition
+  _displayName: Gust
+  _drawings:
+  - {fileID: 2800000, guid: 81c0b819ac474b349a0d82857ab11f1c, type: 3}
+  - {fileID: 2800000, guid: b99cbf46091da8d419e5a5538e6f5d59, type: 3}
+  - {fileID: 2800000, guid: 5b4a0ef84226fd247aed2b5d393ed718, type: 3}
+  - {fileID: 2800000, guid: 14730f406798a40479cb708565e1635b, type: 3}
+  - {fileID: 2800000, guid: 79fcbcfd8f25dfa47a870845f8c8bd3a, type: 3}
+  - {fileID: 2800000, guid: 5bb92d8f247a8e94b992cbfb11438d73, type: 3}
+  - {fileID: 2800000, guid: da2c052203c7c0b4eaba6ad8f14d6d16, type: 3}
+  - {fileID: 2800000, guid: ac680b325b7ae2343aeb47d96c968c76, type: 3}
+  - {fileID: 2800000, guid: 2420381e09873964aa180ae78d37a656, type: 3}
+  - {fileID: 2800000, guid: a9e454a7fffafc64688b981e5d60e080, type: 3}
+  - {fileID: 2800000, guid: b791ad1b3bc60da4e8fecb94f332fe3a, type: 3}
+  - {fileID: 2800000, guid: 45414884d43496d41bccc55e0860250f, type: 3}
+  - {fileID: 2800000, guid: 2c0b837e9b3c57449887dfb4ff9d9688, type: 3}
+  - {fileID: 2800000, guid: ad4511cfcd75d1c4fa0d031c8ef0b7a4, type: 3}
+  _backPieceAngle: 55
+  _maxSpeed: 6
+  _acceleration: 60
+  _deceleration: 80
+  _depthSpeedScale: 0.85
+  _gravity: 45
+  _jumpSpeed: 12
+  _maxFallSpeed: 30
+  _coyoteSteps: 6
+  _jumpBufferSteps: 6
+  _combatKit: {fileID: 11400000, guid: 416b20a6c2fc08047934ca2ed8a2befd, type: 2}
+  _maxHealth: 100
+  _hitStaggerSteps: 15
+  _hitGraceSteps: 30
+  _reviveRequiredProgress: 10
+  _reviveBeatSteps: 45
+  _reviveRushSteps: 15
+  _revivePumpDecaySteps: 60
+  _reviveMinHealthFraction: 0.25
+  _reviveMaxHealthFraction: 0.65
+  _reviveRange: 1.8
+  _reviveGraceSteps: 60
+  _healthPerPoint: 5
+  _baseMaxMana: 100
+  _manaPerPoint: 5
+  _baseManaRegen: 1
+  _unarmedDamage: 10
+  _damagePerStrengthPoint: 0.01
+  _moveSpeedPerPoint: 0.005
+  _moveSpeedCapBonus: 0.1
+  _slowResistPerOverCapPoint: 0.02
+  _slowResistCap: 0.75
+  _defenceCap: 0.7
+  _slowPerWeight: 0.012
+  _baseCritDamageMultiplier: 1.5
+  _magicRangeCeiling: 3
+  _magicRangeScale: 2.1
+  _quickUseCooldownSteps: 180
+  _element: {fileID: 11400000, guid: 7228903af5813e9498a58c5534aecf32, type: 2}
+  _splashManaCost: 20
+  _auraManaCost: 45
+  _leapManaCost: 15
+  _leapLiftSpeed: 11
+  _splashDamage: 22
+  _auraDamage: 30
+  _leapDamage: 8
+  _splashReach: 3.2
+  _auraRadius: 2.6

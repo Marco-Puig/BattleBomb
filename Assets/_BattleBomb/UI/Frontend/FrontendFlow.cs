@@ -135,18 +135,16 @@ namespace BattleBomb.UI.Frontend
         {
             _state.Confirm(0);
 
-            for (int i = 1; i < FrontendState.Slots; i++)
-            {
-                if (_session.Characters[i] != null)
-                {
-                    _state.Confirm(i);
-                }
-            }
-
+            // Player 1's hero comes back before Player 2 joins, since neither can step onto the other's.
             for (int i = 0; i < FrontendState.Slots; i++)
             {
                 if (_session.Characters[i] != null)
                 {
+                    if (!_state.IsJoined(i))
+                    {
+                        _state.Confirm(i);
+                    }
+
                     RestorePick(i, IndexInRoster(_session.Characters[i]));
                 }
             }

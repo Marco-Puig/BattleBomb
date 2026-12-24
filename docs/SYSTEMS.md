@@ -75,6 +75,14 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `VerticalBillboard` draws a particle at about 0.7 of its size. To stand one upright at true size, use a plain
   billboard aligned to `World`. A height curve is in world units once width and height have their own curves.
 
+## Heroes
+
+- **A hero is one `CharacterDefinition`:** a name, an element, up to 14 drawings (`HeroDrawing`) and how far their cape or scarf hangs
+  back. The other numbers are the same for all four, and `ElementRosterTests` says so. The roster is on the front door in `Frontend.unity`.
+- `HeroPuppet` puts the drawings of its actor's definition on one set of blank cards. The wire sends a roster index, so a guest needs no more.
+- To add one: the parts in `Art/heroes/<name>/AI/`, the asset, **BattleBomb > Art > Rebuild hero puppet**.
+- A couch pair can't pick the same hero: XP and gear are kept by element in the save they share. An online guest can, with their own save.
+
 ## Art in the game
 
 - PNGs are copied from `ArtSource/` to the same path under `Assets/_BattleBomb/Art/`, never with a `.meta`. The

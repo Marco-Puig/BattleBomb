@@ -58,12 +58,19 @@ Each one is cheap to keep now and very expensive to restore later.
    while building, not after.
 6. **Steam sits behind `IPlatformServices`.** The game builds and runs without it.
 
-## Keep it small
+## Keep it small: optimize as you go
 
-Duplicated code is what Michael worries about most. Before writing something, look for what already does nearly
-that and extend it. When you replace something, delete the old version, its tests and its settings in the same
-change. Git keeps history, so nothing stays "in case". The same goes for docs: one file per topic, only what is
-true now, and a plan is deleted when it is done.
+Michael's rule for every session and lane, on every job. Duplicated code worries Michael most, so never just generate
+what you need and move on. This wins over any general advice to leave surrounding code alone.
+
+- **A new function or class:** search first. If something already does it, or nearly, use it or extend it.
+- **A new test:** first try to add the check to an existing test. A new one must catch something no other does.
+- **A file you visit:** if it can be improved or trimmed, do it in the same change. Look for dead code, repeats, stale
+  comments and longer ways of doing a simple thing. The game behaves the same afterwards, and the tests show it.
+- **Anything replaced, unneeded or temporary:** delete it in the same change, with its tests and settings: old versions, scratch
+  scripts, captures already judged. Git has the history, and the rest can be made again. The exceptions are the pictures
+  and save files named above.
+- **Docs:** one file per topic, only what is true now. A plan is deleted when it is done.
 
 The pre-commit hook runs `scripts/line_budget.py` and `scripts/find_duplicates.py --staged`. When a folder has to
 grow, `--raise <folder>` with a line of why in the commit message; when it shrinks, `--tighten`.

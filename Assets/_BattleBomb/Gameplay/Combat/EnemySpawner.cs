@@ -59,7 +59,7 @@ namespace BattleBomb.Gameplay.Combat
         internal int SpawnWave(
             EnemyDefinition definition, int count, IReadOnlyList<Vector3> points,
             float healthMultiplier, float damageMultiplier, int stageIndex = -1, int rosterIndex = -1,
-            bool rollsElement = false)
+            bool rollsElement = false, int elites = 0)
         {
             if (!enabled || definition == null || count <= 0 || points == null || points.Count == 0)
             {
@@ -89,7 +89,7 @@ namespace BattleBomb.Gameplay.Combat
 
                 // The elite draw happens here, before the body exists to be looked at (D22).
                 ItemInstance carried = default;
-                bool isElite = !definition.Swallows && _driver.RollEliteSpawn(out carried);
+                bool isElite = !definition.Swallows && _driver.RollEliteSpawn(i < elites, out carried);
                 Spawn(
                     definition, at, healthMultiplier, damageMultiplier, stageIndex, rosterIndex,
                     rollsElement ? _driver.RollElement() : null, isElite, carried);

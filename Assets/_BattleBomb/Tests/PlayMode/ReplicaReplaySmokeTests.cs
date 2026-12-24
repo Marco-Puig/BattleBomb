@@ -38,7 +38,7 @@ namespace BattleBomb.Tests.PlayMode
         /// decides which it is.</summary>
         private static readonly string[] VettedGuestSubscribers =
         {
-            "StageRunner", "ChestScreenHost", "PauseMenu", "ResultsScreen", "CastTell", "WorldInteractable",
+            "StageRunner", "ChestScreenHost", "PauseMenu", "ResultsScreen", "CastTell", "WorldInteractable", "LessonHud",
         };
 
         private readonly Dictionary<int, Truth> _truth = new Dictionary<int, Truth>();
@@ -159,7 +159,7 @@ namespace BattleBomb.Tests.PlayMode
             HeadlessGuest guest = HeadlessGuest.Join(guestSide);
             guest.Clock = () => _driver != null ? _driver.Frame : 0;
             guest.Held = CommandButtons.Jump;
-            GameSession.Find().Progress.SetResume("chapter-1", 1, 0);
+            GameSession.Find().Progress.SetResume("chapter-1", 2, 0);
             yield return LaunchTheHost(players: 2, ChapterOne);
             _hostInput.Set(Vector2.zero, CommandButtons.Jump);
             Place(_host, new Vector3(9f, 0f, 2f));
@@ -236,12 +236,12 @@ namespace BattleBomb.Tests.PlayMode
                 if (stop == 0 && driver.Frame > 0)
                 {
                     stop = driver.Frame + RecordSteps;
-                    EnemyActor elite = Spawn("SlimeGrunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 0, 0, rollsElement: true);
+                    EnemyActor elite = Spawn("SlimeGrunt", driver.Characters.Ordered[0].Position + new Vector3(4f, 0f, 0f), 8, 1, 0, rollsElement: true);
                     Hold(elite, 3);
                     Object.FindAnyObjectByType<StageRunner>().Grow(elite);
-                    EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 0, 2, rollsElement: true);
+                    EnemyActor large = Spawn("SlimeBrute", driver.Characters.Ordered[0].Position + new Vector3(7f, 0f, 0f), 1, 1, 2, rollsElement: true);
                     Beat(large);
-                    Beat(Spawn("Champion", driver.Characters.Ordered[0].Position + new Vector3(12f, 0f, 0f), 1, 2, 0));
+                    Beat(Spawn("Champion", driver.Characters.Ordered[0].Position + new Vector3(12f, 0f, 0f), 1, 3, 0));
                 }
                 else if (driver.Frame == stop - 360)
                 {
@@ -249,7 +249,7 @@ namespace BattleBomb.Tests.PlayMode
                 }
                 else if (pair == null && _truth.Values.Any(then => then.Cast.Length > 0) && Cast().Length == 0)
                 {
-                    pair = new[] { 0f, 3f }.Select(side => Spawn("SlimeGrunt", new Vector3(driver.Bounds.MinX + side, 0f, 0f), 1, 0, 0)).ToArray();
+                    pair = new[] { 0f, 3f }.Select(side => Spawn("SlimeGrunt", new Vector3(driver.Bounds.MinX + side, 0f, 0f), 1, 1, 0)).ToArray();
                     System.Array.ForEach(pair, LeaveAlone);
                 }
 

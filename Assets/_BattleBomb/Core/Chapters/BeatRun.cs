@@ -14,6 +14,7 @@ namespace BattleBomb.Core.Chapters
         Leave = 6,
         Grow = 7,
         Watch = 8,
+        Quake = 9,
     }
 
     /// <summary>One thing one performer does, so many steps into its beat.</summary>
@@ -29,7 +30,7 @@ namespace BattleBomb.Core.Chapters
         [Tooltip("Appear, Run: the name of a spot in the stage's scene. Shoot: the spot it hits, or none for the nearest small enemy.")]
         public string Spot;
 
-        [Tooltip("Face: -1 left, 1 right. Pose: which one. Shoot: 1 turns to the enemy it finds, 0 does not look, and at a spot as for Face. Run: how many steps it takes. Appear, Grow: its size, in percent. Watch: 1 keeps it in the picture with the players, 0 lets it go.")]
+        [Tooltip("Face: -1 left, 1 right. Pose: which one. Shoot: 1 turns to the enemy it finds, 0 does not look, and at a spot as for Face. Run: how many steps it takes. Appear, Grow: its size, in percent. Watch: 1 keeps it in the picture with the players, 0 lets it go. Quake: how many steps the ground shakes.")]
         public int Value;
 
         /// <summary>Where the spot is, or where the shot landed: found by the host as the cue fires.</summary>

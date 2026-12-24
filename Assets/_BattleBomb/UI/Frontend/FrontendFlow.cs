@@ -400,7 +400,7 @@ namespace BattleBomb.UI.Frontend
             {
                 if (slot == 0)
                 {
-                    _state.Launch(_selection.CanLaunch);
+                    _state.Launch(_selection.CanLaunch, _selection.StartsTheStory && _live[_selection.ChapterIndex].Crawl != null);
                 }
 
                 return;

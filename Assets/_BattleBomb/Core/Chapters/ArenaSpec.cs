@@ -12,7 +12,8 @@ namespace BattleBomb.Core.Chapters
         public readonly bool ShopkeeperAfter;
         public readonly BeatSpec[] Beats;
 
-        /// <summary>How long the players are in the air as the room before throws them in here; 0 where they walk in.</summary>
+        /// <summary>How long the players are in the air as the room before throws them in here, or in a stage's first arena
+        /// as they jump off what brought them; 0 where they walk in.</summary>
         public readonly int FlightSteps;
 
         /// <summary>How long the last enemy beaten here is in the air on its way to the gate; 0 where there is no gate to fall on.</summary>

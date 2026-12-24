@@ -15,6 +15,17 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
 - Fill the sack: is "SACK FULL" on the loot card clear?
 
+**The prelude** (you have beaten Chapter 1, so it would skip this: at the title, *Dev > Start as a new player*. Your save is left alone)
+- It is all grey shapes, and the crawl's words are placeholders. Judge what happens and how fast, not the look.
+- The crawl: is it the right speed? Should a press skip all of it, as now, or only hurry it?
+- The carriage: funny? You cannot steer for its 2.5 s.
+- The prompts: is a button over your head enough to know what to do? Do two times each feel right, or do they nag?
+- The castle: can you follow it, from the cheering to the king leaving? It takes 9 s before you may fight: too long?
+- Did you see what happened to the crown? Most players should miss it, but not all.
+- The quake: too weak, too strong?
+- The king twice as big with his golden sword: is that the joke?
+- After it, the crashed ship and the road run straight into Stage 1. Did you notice the join?
+
 **Stage 1, the village road**
 - Earth slimes are deep olive now. Do they stand out on the grass, and from Fire?
 - Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some

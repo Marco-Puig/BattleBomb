@@ -125,5 +125,28 @@ namespace BattleBomb.Tests.EditMode
             state.Launch(canLaunch: true);
             Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Launching));
         }
+
+        [Test]
+        public void The_crawl_comes_between_the_launch_and_the_game_and_anybodys_press_ends_it()
+        {
+            foreach (bool isBack in new[] { false, true })
+            {
+                var state = new FrontendState(4, false);
+                state.Confirm(0);
+                state.Confirm(0);
+                state.Launch(canLaunch: true, hasCrawl: true);
+                Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Crawl));
+                if (isBack)
+                {
+                    state.Back(0);
+                }
+                else
+                {
+                    state.Confirm(0);
+                }
+
+                Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Launching));
+            }
+        }
     }
 }

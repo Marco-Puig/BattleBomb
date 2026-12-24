@@ -12,7 +12,15 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private string _displayName = "Chapter";
         [SerializeField] private StageDefinition[] _stages = new StageDefinition[0];
 
+        [Tooltip("This many of the stages tell how it all began: a player who has beaten the chapter starts after them.")]
+        [SerializeField] private int _openingStages;
+
+        [Tooltip("The words that go up the screen before the opening, a blank line between two passages. None: straight in.")]
+        [SerializeField] private TextAsset _crawl;
+
         public string Id => _id;
+
+        public string Crawl => _crawl != null ? _crawl.text : null;
 
         public string DisplayName => _displayName;
 
@@ -35,7 +43,7 @@ namespace BattleBomb.Gameplay.Data
                 }
             }
 
-            return new ChapterSpec(_id, _displayName, stages.ToArray());
+            return new ChapterSpec(_id, _displayName, stages.ToArray(), _openingStages);
         }
 
         public static ChapterSpec[] ToRuntime(IReadOnlyList<ChapterDefinition> definitions)

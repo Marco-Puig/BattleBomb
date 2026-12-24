@@ -9,6 +9,9 @@ namespace BattleBomb.Core.Chapters
         Characters = 1,
         Chapters = 2,
         Launching = 3,
+
+        /// <summary>The story's first words, on the way from the chapters to the launch.</summary>
+        Crawl = 4,
     }
 
     public enum TitleOption
@@ -106,7 +109,7 @@ namespace BattleBomb.Core.Chapters
             {
                 Screen = FrontendScreen.Chapters;
             }
-            else if (Screen == FrontendScreen.Launching && !ready)
+            else if (Screen >= FrontendScreen.Launching && !ready)
             {
                 // A pointer's Launch can land between two looks at the guest: finding them unready now, the front door
                 // goes back to the chapters before anything loads, and the guest is never restored from a pick taken back.
@@ -141,7 +144,8 @@ namespace BattleBomb.Core.Chapters
         }
 
         /// <summary>Light. On the title, Continue or Start, since the other rows are not screens of this; at characters, join or
-        /// ready; at chapters, nothing — launching is the picker's call (<see cref="Launch"/>).</summary>
+        /// ready; at chapters, nothing — launching is the picker's call (<see cref="Launch"/>).
+        /// Over the crawl, on to the launch.</summary>
         public void Confirm(int slot)
         {
             if (IsRemote(slot))
@@ -183,6 +187,10 @@ namespace BattleBomb.Core.Chapters
                         Screen = FrontendScreen.Chapters;
                     }
 
+                    break;
+
+                case FrontendScreen.Crawl:
+                    Screen = FrontendScreen.Launching;
                     break;
             }
         }
@@ -233,15 +241,19 @@ namespace BattleBomb.Core.Chapters
                     }
 
                     break;
+
+                case FrontendScreen.Crawl:
+                    Confirm(slot);
+                    break;
             }
         }
 
-        public void Launch(bool canLaunch)
+        public void Launch(bool canLaunch, bool hasCrawl = false)
         {
             // Everyone present, not only the couch: an online guest who un-readied at chapter select is still here.
             if (Screen == FrontendScreen.Chapters && canLaunch && EveryonePresentIsReady())
             {
-                Screen = FrontendScreen.Launching;
+                Screen = hasCrawl ? FrontendScreen.Crawl : FrontendScreen.Launching;
             }
         }
 

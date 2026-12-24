@@ -376,10 +376,11 @@ namespace BattleBomb.Gameplay.Simulation
         /// reward, and both draws come off the spawn stream so an elite never shifts the loot an
         /// ordinary kill would have produced.
         /// </summary>
-        internal bool RollEliteSpawn(out ItemInstance carried)
+        internal bool RollEliteSpawn(bool isSure, out ItemInstance carried)
         {
             carried = default;
             _spawnRng = _eliteRules.Roll(_spawnRng, out bool isElite);
+            isElite |= isSure;
             if (!isElite)
             {
                 return false;

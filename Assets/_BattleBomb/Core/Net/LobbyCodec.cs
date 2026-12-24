@@ -77,7 +77,7 @@ namespace BattleBomb.Core.Net
         public static LobbyState ReadLobby(NetReader r)
         {
             var screen = (Chapters.FrontendScreen)r.ReadByte();
-            if (screen > Chapters.FrontendScreen.Launching)
+            if (screen > Chapters.FrontendScreen.Crawl)
             {
                 throw new NetFormatException($"A front-door screen of {(byte)screen}.");
             }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using UnityEngine;
 
@@ -27,6 +28,9 @@ namespace BattleBomb.Gameplay.Data
 
             [Tooltip("Each of them rolls an element, or none, as it appears. Off: the enemy's own.")]
             public bool RollsElement;
+
+            [Tooltip("This many of them are elites, with an item inside that is sure to drop. The rest roll for it.")]
+            public int Elites;
         }
 
         /// <summary>
@@ -59,7 +63,7 @@ namespace BattleBomb.Gameplay.Data
             [Tooltip("What this stage's performers do here.")]
             public BeatSpec[] Beats = new BeatSpec[0];
 
-            [Tooltip("Above 0: nobody walks in here. From the spot 'Opening' in the room before, the players are thrown to the spot 'Landing', and are this many steps in the air.")]
+            [Tooltip("Above 0: nobody walks in here. From the spot 'Opening' in the room before, the players are thrown to the spot 'Landing', and are this many steps in the air. In the first arena, the stage's first performer brings them, and they jump off where it stops.")]
             public int FlightSteps;
 
             [Tooltip("Above 0: the last enemy beaten here is thrown onto the spot 'Gate', and is this many steps in the air. The stage's second performer is that gate, standing and then flat.")]
@@ -90,7 +94,12 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("D41's climate: multiplies elemental damage from every side.")]
         [SerializeField] private ElementMultiplierSpec[] _climate = new ElementMultiplierSpec[0];
 
+        [Tooltip("What prompts teach here, in order: each player's until they have done it twice.")]
+        [SerializeField] private Lesson[] _lessons = new Lesson[0];
+
         public string Id => _id;
+
+        public IReadOnlyList<Lesson> Lessons => _lessons;
 
         public StagePerformer PerformerAt(int index) => index < _performers.Length ? _performers[index] : null;
 
@@ -112,7 +121,7 @@ namespace BattleBomb.Gameplay.Data
                 {
                     WaveAuthoring wave = arena.Waves[w];
                     waves[w] = new WaveSpec(
-                        wave.EnemyIndex, wave.Count, wave.DelaySteps, wave.WaitsForPreviousWave, wave.RollsElement);
+                        wave.EnemyIndex, wave.Count, wave.DelaySteps, wave.WaitsForPreviousWave, wave.RollsElement, wave.Elites);
                 }
 
                 arenas[i] = new ArenaSpec(

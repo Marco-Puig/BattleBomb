@@ -70,15 +70,18 @@ namespace BattleBomb.Tests.EditMode
         {
             // A pointer's Launch can land between two looks at the guest (D59): the next look, finding them unready,
             // takes the front door back to the chapters — the host never restores a guest from a pick they took back.
-            FrontendState state = AtCharacters();
-            state.SetRemote(1, true, 0, true);
-            state.Confirm(0);
-            state.Launch(true);
-            Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Launching), "The launch never began, so the case proves nothing.");
+            foreach (bool hasCrawl in new[] { false, true })
+            {
+                FrontendState state = AtCharacters();
+                state.SetRemote(1, true, 0, true);
+                state.Confirm(0);
+                state.Launch(true, hasCrawl);
+                Assert.That(state.Screen, Is.EqualTo(hasCrawl ? FrontendScreen.Crawl : FrontendScreen.Launching), "The launch never began, so the case proves nothing.");
 
-            state.SetRemote(1, true, 0, false);
+                state.SetRemote(1, true, 0, false);
 
-            Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Chapters), "The front door launched with its guest unready.");
+                Assert.That(state.Screen, Is.EqualTo(FrontendScreen.Chapters), "The front door launched with its guest unready.");
+            }
         }
 
         [Test]

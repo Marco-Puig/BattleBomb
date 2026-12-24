@@ -105,12 +105,12 @@ namespace BattleBomb.Tests.EditMode.Net
         public void The_hosts_lobby_travels_whole()
         {
             var writer = new NetWriter();
-            LobbyCodec.WriteLobby(writer, new LobbyState(Core.Chapters.FrontendScreen.Chapters, 2, true, false));
+            LobbyCodec.WriteLobby(writer, new LobbyState(Core.Chapters.FrontendScreen.Crawl, 2, true, false));
             var reader = new NetReader(writer.ToArray());
             Assert.That((NetMessageKind)reader.ReadByte(), Is.EqualTo(NetMessageKind.LobbyState));
             LobbyState back = LobbyCodec.ReadLobby(reader);
 
-            Assert.That(back.HostScreen, Is.EqualTo(Core.Chapters.FrontendScreen.Chapters));
+            Assert.That(back.HostScreen, Is.EqualTo(Core.Chapters.FrontendScreen.Crawl));
             Assert.That(back.HostPick, Is.EqualTo(2));
             Assert.That(back.HostReady, Is.True);
             Assert.That(back.InMatch, Is.False);

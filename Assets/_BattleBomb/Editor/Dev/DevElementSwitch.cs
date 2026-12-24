@@ -11,13 +11,15 @@ using BattleBomb.Gameplay.World;
 using BattleBomb.Platform;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BattleBomb.Editor.Dev
 {
     /// <summary>
     /// Dev only, in play mode: turns one of this machine's players into the hero of another element, or puts a plain knife that
     /// brings one of a cast's looks in both their hands, so every cast can be seen live; or grows the enemy
-    /// nearest Player 1 a size; or starts the trial chapter. The save files a character under its element, so from the first
+    /// nearest Player 1 a size; or starts the trial chapter, or the game as
+    /// a new player meets it. The save files a character under its element, so from the first
     /// switch until play mode ends the run saves to a copy in memory and nothing reaches the real store. A guest draws
     /// what its host sends, so on a guest every item is off; an online host's guest still sees the hero the host picked.
     /// </summary>
@@ -26,6 +28,7 @@ namespace BattleBomb.Editor.Dev
         private const string Menu = "BattleBomb/Dev/Element/";
         private const string Looks = "BattleBomb/Dev/Look/";
         private const string Growth = "BattleBomb/Dev/Grow the nearest enemy";
+        private const string Newcomer = "BattleBomb/Dev/Start as a new player";
         private const string Trial = "BattleBomb/Dev/Fight the champion";
 
         private static readonly MethodInfo SetDefinition =
@@ -92,8 +95,21 @@ namespace BattleBomb.Editor.Dev
         {
             HoldTheSave();
             Object.FindAnyObjectByType<StageRunner>().Launch(
-                AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), 2, 0);
+                AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), 3, 0);
         }
+
+        /// <summary>The title as somebody sees it who has never played, for the crawl and the prelude. The empty save is in memory only.</summary>
+        [MenuItem(Newcomer)]
+        private static void StartAsNewPlayer()
+        {
+            GameSession session = GameSession.Find();
+            session.Store = _held = new MemorySaveStore();
+            session.LoadFromStore();
+            SceneManager.LoadScene("Frontend");
+        }
+
+        [MenuItem(Newcomer, true)]
+        private static bool IsAtTitle() => EditorApplication.isPlaying && SceneManager.GetActiveScene().name == "Frontend" && GameSession.Find() != null;
 
         private static void Arm(int look)
         {

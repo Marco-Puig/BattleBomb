@@ -49,12 +49,15 @@ namespace BattleBomb.Core.Chapters
 
         public bool CanLaunch => _chapters.Count > 0 && IsSelectionUnlocked && SelectedChapter.StageCount > 0;
 
-        /// <summary>The chapter in progress resumes; any other starts from its first stage.</summary>
+        /// <summary>The chapter in progress resumes; any other starts from its first stage, or past its opening once beaten.</summary>
         public bool IsResuming => _progress.HasResume && SelectedChapter.Id == _progress.ResumeChapterId;
 
         public int LaunchStageIndex => IsResuming
             ? Mathf.Clamp(_progress.ResumeStageIndex, 0, Mathf.Max(0, SelectedChapter.StageCount - 1))
-            : 0;
+            : _progress.HighestTierBeaten(SelectedChapter.Id) > 0 ? SelectedChapter.OpeningStages : 0;
+
+        /// <summary>Launching starts the story from its beginning.</summary>
+        public bool StartsTheStory => !IsResuming && LaunchStageIndex < SelectedChapter.OpeningStages;
 
         public int LaunchCheckpointArena => IsResuming ? _progress.ResumeCheckpointArena : -1;
 

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ddab27e6d1466643b6541112c358922, type: 3}
+  m_Name: AlienMinion
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.Data.EnemyDefinition
+  _archetype: 0
+  _element: {fileID: 0}
+  _attacks:
+  - _blow:
+      _startupSteps: 18
+      _activeSteps: 4
+      _recoverySteps: 20
+      _damage: 6
+      _reachX: 1.4
+      _depthTolerance: 1
+      _lungeDistance: 0
+      _maxTargets: 1
+      _knockbackSpeed: 5
+      _launchSpeed: 0
+      _hitstopSteps: 3
+      _moveSpeedScale: 1
+      _resolvesOnLanding: 0
+      _stunSteps: 0
+      _reachUp: 0.8
+    _windup:
+      _back: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+      _front: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+      _face: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+    _squash: 0
+  _swallow:
+    StepsIn: 0
+    PressesOut: 0
+    HitWorth: 0
+    MostSteps: 0
+    GraceSteps: 0
+    Inside: {x: 0, y: 0}
+  _cooldownSteps: 45
+  _interruptible: 1
+  _staggerSteps: 20
+  _projectileSpeed: 8
+  _standoffNearX: 4
+  _standoffFarX: 7
+  _hoverDistanceX: 3
+  _strafePeriodSteps: 90
+  _hopPulseSteps: 240
+  _takesTurns: 1
+  _maxSpeed: 3
+  _acceleration: 40
+  _deceleration: 60
+  _depthSpeedScale: 0.85
+  _jumpSpeed: 9
+  _maxHealth: 20
+  _bodyRadius: 0.5
+  _rank: 1
+  _xpReward: 10
+  _rest:
+    _back: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+    _front: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+    _face: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+  _hurt:
+    _back: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+    _front: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+    _face: {fileID: 2800000, guid: 8ba78ce2059241018b73586cb91c2636, type: 3}
+  _cardHeight: 2
+  _splitsInto: {fileID: 0}
+  _growsInto: {fileID: 0}
+  _resistances: []
+  _barFace: {fileID: 0}
+  _leavesGoo: 0
+  _signatureDrop: {fileID: 0}
+  _signatureFloor: 0

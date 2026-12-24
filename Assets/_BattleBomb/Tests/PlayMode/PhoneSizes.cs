@@ -16,7 +16,7 @@ namespace BattleBomb.Tests.PlayMode
             Canvas.ForceUpdateCanvases();
             // The last page is drawn over the others.
             Transform front = canvas.transform.Cast<Transform>().Last(each => each.gameObject.activeSelf);
-            foreach (Text text in front.GetComponentsInChildren<Text>().Where(each => each.enabled && each.text.Length > 0))
+            foreach (Text text in front.GetComponentsInChildren<Text>().Where(each => each.enabled && each.text.Length > 0 && !each.canvasRenderer.cull))
             {
                 Assert.That(text.fontSize, Is.GreaterThanOrEqualTo(30), $"'{text.text}' in {canvasName} is too small.");
                 Assert.That(text.cachedTextGenerator.vertexCount, Is.GreaterThan(0), $"'{text.text}' in {canvasName} does not fit its box, so nothing of it shows.");

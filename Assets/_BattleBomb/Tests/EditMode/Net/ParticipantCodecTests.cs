@@ -142,7 +142,7 @@ namespace BattleBomb.Tests.EditMode.Net
         {
             // A participant copy and a lobby pick carry a save in SaveCodec's format: a new save version changes the
             // bytes on the wire, and two machines on different ones would drop each other as malformed.
-            Assert.That(SaveCodec.CurrentVersion, Is.EqualTo(2),
+            Assert.That(SaveCodec.CurrentVersion, Is.EqualTo(3),
                 "The save format moved: bump NetProtocol.Version with it, then this number.");
         }
 

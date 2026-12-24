@@ -294,12 +294,47 @@ namespace BattleBomb.Tests.PlayMode
                 "The wipe did not put back who was there as the stage began, at the size they were.");
         }
 
+        /// <summary>The carriage brings both knights into the village and they jump off where it stops. From there each has their own
+        /// prompts: what one of them has learned is still shown to the other. The first slimes are small, and loot is sure to drop.</summary>
+        [UnityTest]
+        public IEnumerator The_prelude_drives_both_in_and_teaches_each_of_them_apart()
+        {
+            yield return ContinueFrom("chapter-1", 0, -1, players: 2, ChapterOne);
+            LessonHud prompts = Object.FindAnyObjectByType<LessonHud>();
+            _runner.SpawnsEnabled = true;
+            yield return Until(() => Performer("Carriage") != null && Performer("Carriage").Position.x > -4f, "no carriage came");
+            StagePerformer carriage = Performer("Carriage");
+            Assert.That(new[] { _player, _partner }.Max(knight => Mathf.Abs(knight.Position.x - carriage.Position.x)), Is.LessThan(1.5f), "Somebody was not aboard.");
+            Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)null, (Lesson?)null)), "It taught them to walk while they were carried.");
+            yield return Until(() => !_player.IsGrounded && !_partner.IsGrounded, "they never jumped off");
+            yield return Until(() => _player.IsGrounded && _partner.IsGrounded, "they never came down");
+            yield return Steps(20);
+            Assert.That(Mathf.Min(_player.Position.x, _partner.Position.x), Is.GreaterThan(carriage.Position.x + 1.5f), "They did not land clear of the carriage.");
+            Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Move, (Lesson?)Lesson.Move)));
+
+            _input.Set(Vector2.left, CommandButtons.None);
+            yield return Steps(PlayerLessons.MoveSteps * PlayerLessons.Times + 5);
+            _input.Release();
+            yield return Steps(2);
+            Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Light, (Lesson?)Lesson.Move)), "One player's steps counted for the other, or for nobody.");
+
+            yield return Until(() => _runner.Run.Alive == 2, "the slimes never came");
+            EnemyActor[] slimes = Object.FindObjectsByType<EnemyActor>();
+            Assert.That(slimes.Select(each => each.Definition.name), Is.All.EqualTo("SlimeGrunt"));
+            foreach (EnemyActor slime in slimes)
+            {
+                Beat(slime);
+            }
+
+            yield return Until(() => _driver.Pickups.Count > 0, "nothing dropped to learn on");
+        }
+
         /// <summary>Stage 1's last arena has no room after it. Each knight crosses into the next stage without moving the other, and the
         /// slime they walked into stays behind with its stage. A wipe past it wakes both in the room that stage opens on.</summary>
         [UnityTest]
         public IEnumerator A_last_arena_without_a_room_hands_over_moving_nobody_and_a_wipe_wakes_both_in_the_next_stages_room()
         {
-            yield return ContinueFrom("chapter-1", 0, 1, players: 2, ChapterOne);
+            yield return ContinueFrom("chapter-1", 1, 1, players: 2, ChapterOne);
             foreach (int arena in new[] { 2, 3 })
             {
                 PlaceThem(Arena(arena).MinX + 1f, Arena(arena).MinX + 1f);
@@ -320,7 +355,7 @@ namespace BattleBomb.Tests.PlayMode
 
             ahead = _player.Position;
             yield return Walk(_partner, move => _partnerInput.Set(move, CommandButtons.None), new Vector3(line + 1f, 0f, -1f), 0.45f, "past the exit, second");
-            yield return Until(() => _runner.StageIndex == 1, "the machine never handed over to the next stage");
+            yield return Until(() => _runner.StageIndex == 2, "the machine never handed over to the next stage");
             yield return Steps(10);
             AssertNotMoved(ahead, "Player one, as player two crossed after them", _player);
             Assert.That(slime != null && slime.Size > 1.5f, Is.True, "The slime vanished from the road as they walked into it.");
@@ -328,7 +363,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return WalkToX(RoomAfter(0).EntryX + 0.5f, "the room the next stage opens on");
             yield return Until(() => _runner.Run.CheckpointArena == 0, "the next stage's room was never banked");
             yield return Wipe();
-            Assert.That((_runner.StageIndex, _runner.Phase) == (1, StagePhase.AtCheckpoint), Is.True, "The wipe did not come back standing in the room.");
+            Assert.That((_runner.StageIndex, _runner.Phase) == (2, StagePhase.AtCheckpoint), Is.True, "The wipe did not come back standing in the room.");
             Assert.That(new[] { _player, _partner }.Max(knight => Vector3.Distance(knight.Position, RoomAfter(0).RespawnPosition)), Is.LessThan(2f));
         }
 
@@ -338,7 +373,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator Inside_the_slime_one_knight_swims_to_the_chest_and_the_shop_and_neither_can_leave_by_the_way_in()
         {
-            yield return ContinueFrom("chapter-1", 1, 0, players: 2, ChapterOne);
+            yield return ContinueFrom("chapter-1", 2, 0, players: 2, ChapterOne);
             CheckpointRoomMarker room = RoomAfter(0);
             float top = room.Water.Height;
             foreach (InteractionKind kind in new[] { InteractionKind.Chest, InteractionKind.Shopkeeper })
@@ -381,7 +416,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator The_slime_throws_both_out_together_once_both_wait_at_its_end_and_leaves_a_downed_knight_in_it()
         {
-            yield return ContinueFrom("chapter-1", 1, 0, players: 2, ChapterOne);
+            yield return ContinueFrom("chapter-1", 2, 0, players: 2, ChapterOne);
             Vector3 opening = InStage<NpcMarker>(spot => spot.name == "Opening").transform.position;
             _input.Set(Vector2.zero, CommandButtons.Jump);
             _partnerInput.Set(Vector2.down, CommandButtons.None);
@@ -421,7 +456,7 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTest]
         public IEnumerator The_last_slime_falls_on_the_gate_and_only_then_lets_both_out()
         {
-            yield return ContinueFrom("chapter-1", 1, 0, players: 2, ChapterOne);
+            yield return ContinueFrom("chapter-1", 2, 0, players: 2, ChapterOne);
             Vector3 opening = InStage<NpcMarker>(spot => spot.name == "Opening").transform.position;
             Vector3 gate = InStage<NpcMarker>(spot => spot.name == "Gate").transform.position;
             _runner.SpawnsEnabled = true;

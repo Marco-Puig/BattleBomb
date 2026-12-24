@@ -20,6 +20,10 @@ namespace BattleBomb.Presentation.Cameras
         /// <summary>How far from one it watches it still shows a player: what fits at its greatest distance.</summary>
         private const float WatchedReach = 33f;
 
+        /// <summary>A quake moves the picture this far each way, and goes this far round each step.</summary>
+        private const float ShakeReach = 0.12f;
+        private const float ShakeSpeed = 0.8f;
+
         [Tooltip("Driver whose characters are framed. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
@@ -71,6 +75,7 @@ namespace BattleBomb.Presentation.Cameras
         private readonly List<Vector3> _targets = new List<Vector3>();
         private readonly List<Renderer> _renderers = new List<Renderer>();
         private Vector3 _velocity;
+        private Vector3 _shake;
         private bool _snapped;
 
         private Transform _boundsOf;
@@ -117,8 +122,10 @@ namespace BattleBomb.Presentation.Cameras
 
             _runner = _runner != null ? _runner : FindAnyObjectByType<StageRunner>();
             ArenaBounds bounds = _driver.Bounds;
+            bool isQuaking = false;
             foreach (StagePerformer performer in _runner != null ? _runner.Performers : System.Array.Empty<StagePerformer>())
             {
+                isQuaking |= performer.IsQuaking;
                 if (performer.IsWatched)
                 {
                     _targets.Add(performer.Position);
@@ -139,6 +146,7 @@ namespace BattleBomb.Presentation.Cameras
             Vector3 target = frame.PositionFor(tuning);
 
             Transform rig = _camera.transform;
+            rig.position -= _shake;
             if (_snapped)
             {
                 rig.position = Vector3.SmoothDamp(rig.position, target, ref _velocity, _damping);
@@ -149,6 +157,9 @@ namespace BattleBomb.Presentation.Cameras
                 _snapped = true;
             }
 
+            float beat = (_driver.Frame + _driver.Alpha) * ShakeSpeed;
+            _shake = isQuaking ? new Vector3(Mathf.Sin(beat), Mathf.Sin(beat * 1.7f)) * ShakeReach : Vector3.zero;
+            rig.position += _shake;
             rig.rotation = Quaternion.LookRotation(-tuning.OffsetDirection);
         }
 

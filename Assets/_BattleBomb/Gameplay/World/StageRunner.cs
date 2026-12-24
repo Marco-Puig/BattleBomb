@@ -4,6 +4,7 @@ using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Net;
+using BattleBomb.Core.Players;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Combat;
@@ -87,6 +88,9 @@ namespace BattleBomb.Gameplay.World
 
         private int _strain;
 
+        /// <summary>Everyone is off what brought them to the stage.</summary>
+        private bool _hasLanded;
+
         private ChapterDefinition _chapter;
         private int _tierIndex;
         private TierSpec _tier;
@@ -160,6 +164,9 @@ namespace BattleBomb.Gameplay.World
         public StageRun Run => _current?.Run;
 
         internal LoadedStage Current => _current;
+
+        /// <summary>What prompts teach in the stage under the players.</summary>
+        public IReadOnlyList<Lesson> Lessons => _current != null ? _current.Definition.Lessons : (IReadOnlyList<Lesson>)Array.Empty<Lesson>();
 
         /// <summary>Who is performing in the stage under the players.</summary>
         public IReadOnlyCollection<StagePerformer> Performers => _current != null ? _current.Cast.Values : (IReadOnlyCollection<StagePerformer>)Array.Empty<StagePerformer>();
@@ -244,6 +251,7 @@ namespace BattleBomb.Gameplay.World
                 return;
             }
 
+            _hasLanded = false;
             UnloadEverything();
             if (_spawner != null)
             {
@@ -393,6 +401,7 @@ namespace BattleBomb.Gameplay.World
                 run.OnEnemiesSpawned(SpawnWave(wave));
             }
 
+            StepArrival(run);
             StepGate(run);
             StepSizes();
             if (frame % MergeEverySteps == 0)
@@ -422,6 +431,34 @@ namespace BattleBomb.Gameplay.World
             }
         }
 
+        /// <summary>A stage that begins on the way somewhere: its first performer drives in with the players aboard, and throws them off
+        /// where it stops. Nothing brings them while its beats are off.</summary>
+        private void StepArrival(StageRun run)
+        {
+            int flight = run.Spec.Arenas[0].FlightSteps;
+            if (_hasLanded || flight == 0 || run.ArenaIndex > 0 || run.Phase != StagePhase.Fighting || !_current.Cast.TryGetValue(0, out StagePerformer ride))
+            {
+                return;
+            }
+
+            _hasLanded = !ride.IsRunning;
+            foreach (CharacterActor knight in Living)
+            {
+                Vector3 seat = Seat(knight);
+                if (_hasLanded)
+                {
+                    knight.Throw(_current.Spot("Landing") + seat, flight, _driver.StepDuration);
+                }
+                else
+                {
+                    knight.ApplySeparation(ride.Position + seat - knight.Position, _driver.Bounds);
+                }
+            }
+        }
+
+        /// <summary>Where each knight goes among those who are carried or thrown together.</summary>
+        private static Vector3 Seat(CharacterActor knight) => new Vector3(1.2f, 0f, 1.8f) * (knight.PlayerId.Value - 0.5f);
+
         /// <summary>The room strains while all the living are at its opening, drawing them together, and then throws them into the next
         /// arena at once, each in a lane of their own. One who is there before the rest only makes it stir.</summary>
         private void StepStrain(StageRun run)
@@ -434,7 +471,7 @@ namespace BattleBomb.Gameplay.World
 
             foreach (CharacterActor knight in _driver.Characters.Ordered)
             {
-                Vector3 lane = new Vector3(1.2f, 0f, 1.8f) * (knight.PlayerId.Value - 0.5f);
+                Vector3 lane = Seat(knight);
                 if (fires && !knight.Condition.IsDown)
                 {
                     knight.Throw(_current.Spot("Landing") + lane, run.FlightAhead, _driver.StepDuration);
@@ -509,7 +546,7 @@ namespace BattleBomb.Gameplay.World
             return _spawner.SpawnWave(
                 definition, wave.Count, arena.SpawnPoints,
                 _tier.HealthMultiplier, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex,
-                wave.RollsElement);
+                wave.RollsElement, wave.Elites);
         }
 
         private void StepPlayerPositions()
@@ -997,6 +1034,7 @@ namespace BattleBomb.Gameplay.World
             }
 
             int checkpoint = _current.Run.ResetToCheckpoint();
+            _hasLanded = false;
             _roomBehind = _current.RoomAfter(checkpoint);
             ApplyBounds();
         }

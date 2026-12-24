@@ -17,8 +17,12 @@ namespace BattleBomb.Core.Chapters
         /// <summary>Each of them rolls an element as it appears, instead of the one it is authored with.</summary>
         public readonly bool RollsElement;
 
-        public WaveSpec(int enemyIndex, int count, int delaySteps, bool waitsForPreviousWave, bool rollsElement = false)
+        /// <summary>This many of them are elites, whose item can be seen and is sure to drop (D22). The rest roll for it.</summary>
+        public readonly int Elites;
+
+        public WaveSpec(int enemyIndex, int count, int delaySteps, bool waitsForPreviousWave, bool rollsElement = false, int elites = 0)
         {
+            Elites = elites;
             EnemyIndex = Mathf.Max(0, enemyIndex);
             Count = Mathf.Max(1, count);
             DelaySteps = Mathf.Max(0, delaySteps);

@@ -64,5 +64,21 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(selection.LaunchStageIndex, Is.Zero, "Any other chapter starts from its first stage.");
             Assert.That(selection.LaunchCheckpointArena, Is.EqualTo(-1));
         }
+
+        [Test]
+        public void A_chapters_opening_is_for_whoever_has_yet_to_beat_it()
+        {
+            var progress = new StoryProgress();
+            var opening = new ChapterSpec("c1", "One", Three()[1].Stages, openingStages: 1);
+            var selection = new StageSelection(new[] { opening }, TierSpec.Defaults, progress);
+            Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((0, true)));
+
+            progress.SetResume("c1", 0, 0);
+            Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((0, false)), "Going on inside it told the story over.");
+
+            progress.ClearResume();
+            progress.RecordCompletion("c1", 0);
+            Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((1, false)));
+        }
     }
 }

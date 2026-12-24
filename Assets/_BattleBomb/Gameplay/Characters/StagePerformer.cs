@@ -15,6 +15,7 @@ namespace BattleBomb.Gameplay.Characters
         private Vector3 _to;
         private int _runSteps;
         private int _stepsRun;
+        private int _quakeSteps;
         private float _sizeFrom;
         private float _sizeTo;
         private int _stepsGrown = EnemyBrain.GrowSteps;
@@ -32,6 +33,12 @@ namespace BattleBomb.Gameplay.Characters
 
         /// <summary>The camera keeps it in the picture with the players.</summary>
         public bool IsWatched { get; private set; }
+
+        /// <summary>The ground shakes with whatever it is doing.</summary>
+        public bool IsQuaking => _quakeSteps > 0;
+
+        /// <summary>It has yet to get where it is running.</summary>
+        internal bool IsRunning => _stepsRun < _runSteps;
 
         /// <summary>Raised as it shoots, with where the shot lands.</summary>
         public event Action<Vector3> Shot;
@@ -60,6 +67,9 @@ namespace BattleBomb.Gameplay.Characters
                 case BeatCueKind.Watch:
                     IsWatched = cue.Value > 0;
                     break;
+                case BeatCueKind.Quake:
+                    _quakeSteps = cue.Value;
+                    break;
                 case BeatCueKind.Shoot:
                     Face(cue.Value);
                     Shot?.Invoke(cue.Place);
@@ -70,7 +80,8 @@ namespace BattleBomb.Gameplay.Characters
         internal void Step()
         {
             PreviousPosition = Position;
-            if (_stepsRun < _runSteps)
+            _quakeSteps -= IsQuaking ? 1 : 0;
+            if (IsRunning)
             {
                 Position = Vector3.Lerp(_from, _to, (float)++_stepsRun / _runSteps);
             }

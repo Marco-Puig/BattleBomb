@@ -1,5 +1,6 @@
 using BattleBomb.Core.Saves;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -55,6 +56,16 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(load.Save.Coins, Is.EqualTo(42));
             Assert.That(load.Save.Characters, Is.Not.Null, "Migration fills the arrays the old shape lacked.");
             Assert.That(load.Save.Story, Is.Not.Null);
+        }
+
+        [Test]
+        public void A_run_saved_before_the_prelude_goes_on_in_the_stage_it_was_in()
+        {
+            foreach ((string chapter, int now) in new[] { ("chapter-1", 2), ("another", 1) })
+            {
+                SaveLoad load = SaveCodec.Decode("{\"_version\":2,\"_story\":" + JsonUtility.ToJson(new StoryProgressSave(null, chapter, 1, 0)) + "}");
+                Assert.That((load.Save.Story.ResumeStageIndex, load.Save.Story.ResumeCheckpointArena), Is.EqualTo((now, 0)), chapter);
+            }
         }
 
         [Test]

@@ -17,8 +17,8 @@ Done work is in git, not here.
 ## Where it stands
 
 **In:** movement, combat, elements, enemies, gear, the chest and shop, elites, the stage machine, saves, tiers, the
-menus, online play over our own layer and over Steam's test app, and Chapter 1 from the village road to the
-champion's fight, with stand-in art. **Missing:** the prelude, all sound, the real HUD, Endless, Chapter 2.
+menus, online play over our own layer and over Steam's test app, and Chapter 1 from its prelude to the
+champion's fight, with stand-in art. **Missing:** all sound, the real HUD, Endless, Chapter 2.
 
 ## 1. Finish Chapter 1 (M10): the core game
 
@@ -28,13 +28,13 @@ shapes first and dress it after, and build each step for two networked players f
 | Step | What it gives | State |
 |---|---|---|
 | 1–9 | Four knights to choose from; slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
-| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | next |
-| 11 | Balance and a demo build: the XP curve (D24), prices, tiers, difficulty by player count | |
+| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, in grey shapes; its crawl needs words and pictures |
+| 11 | Balance and a demo build: the XP curve (D24), prices, tiers, difficulty by player count | next |
 
 Notes for what is left:
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.
-- **The prelude** uses the stage beats already built. It teaches the five verbs, Light on things, and the chest,
-  through prompts rather than text, and it opens with a short text crawl.
+- **The prelude** needs Michael's words in `Data/Chapters/Chapter1/chapter-1-crawl.txt`, a picture for each passage, and drawings for
+  every `StandIn` prefab it uses. The alien without a crown is a cut copy of the thief.
 - **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons, the ticket booth's drawing
   (`TicketBooth.prefab` is grey shapes).
 - **If something has to shrink,** the swimming inside the big slime goes first.

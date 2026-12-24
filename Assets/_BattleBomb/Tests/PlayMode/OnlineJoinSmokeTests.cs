@@ -140,6 +140,18 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(GameObject.Find("Taken"), Is.Not.Null);
             PhoneSizes.AssertOn("Frontend Canvas");
 
+            foreach (FrontendScreen screen in new[] { FrontendScreen.Crawl, FrontendScreen.Launching })
+            {
+                host = new NetWriter();
+                LobbyCodec.WriteLobby(host, new LobbyState(screen, sent.RosterIndex, true, false));
+                playback.Deliver(host.ToArray());
+                yield return null;
+                yield return null;
+                Assert.That((GameObject.Find("Crawl") != null, GameObject.Find("Primary") != null), Is.EqualTo((screen == FrontendScreen.Crawl, screen != FrontendScreen.Crawl)),
+                    "The guest did not read along with the host, or could skip it for them.");
+                PhoneSizes.AssertOn("Frontend Canvas");
+            }
+
             flow.Lobby.Back();
             flow.Lobby.Back();
             yield return UntilFrames(() => net.Role == NetRole.Offline, "Back from not-ready never left the game");
@@ -222,7 +234,7 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator A_guest_dropping_in_past_the_pit_is_told_its_gate_lies_flat()
         {
             HostOverLoopback(out LoopbackTransport guestSide);
-            GameSession.Find().Progress.SetResume("chapter-1", 1, 1);
+            GameSession.Find().Progress.SetResume("chapter-1", 2, 1);
             yield return LaunchTheHost(players: 1, ChapterOne);
             yield return Steps(10);
             WorldInteractable shop = Object.FindObjectsByType<WorldInteractable>().Where(each => each.Kind == InteractionKind.Shopkeeper)
@@ -238,6 +250,51 @@ namespace BattleBomb.Tests.PlayMode
                 Is.EqualTo(new[] { shop.Says }), "The late guest does not hear what the shopkeeper is saying.");
         }
 
+        /// <summary>The king's scene in the castle: the guest is told every part of it, the ground shakes, the king leaves twice the knight he
+        /// was, the crown is lost behind him, and only then do the minions come. The way out stays shut until they are beaten.</summary>
+        [UnityTest]
+        public IEnumerator The_king_leaves_the_minions_come_and_the_guest_is_told_it_all()
+        {
+            HostOverLoopback(out LoopbackTransport guestSide);
+            _guest = HeadlessGuest.Join(guestSide);
+            GameSession.Find().Progress.SetResume("chapter-1", 0, 0);
+            yield return LaunchTheHost(players: 2, ChapterOne);
+            Place(_host, new Vector3(27f, 0f, 0f));
+            Place(_driver.Characters.Ordered[1], new Vector3(26f, 0f, 1f));
+            yield return Until(() => _runner.Run.ArenaIndex == 1, "the hall never began");
+            _runner.SpawnsEnabled = true;
+
+            var seen = new HashSet<string>();
+            int soonest = int.MaxValue;
+            void Look(int frame)
+            {
+                foreach (StagePerformer one in _runner.Performers)
+                {
+                    seen.Add($"{one.name.Replace("StandIn", string.Empty).Replace("(Clone)", string.Empty)} {one.Pose}{(one.IsQuaking ? " quake" : string.Empty)}");
+                }
+
+                soonest = _runner.Run.Alive > 0 ? Mathf.Min(soonest, _runner.Performers.Count(each => each.name.Contains("King"))) : soonest;
+            }
+
+            _driver.Stepped += Look;
+            yield return Until(() => _runner.Run.Alive > 0, "the minions never came");
+            yield return Steps(120);
+            _driver.Stepped -= Look;
+            Assert.That(seen, Is.SupersetOf(new[] { "King 0", "King 1", "FrontWall 0 quake", "FrontWall 1", "King 2", "Butler 0", "Butler 1", "Butler 2", "AlienThief 3" }));
+            Assert.That(soonest, Is.Zero, "The minions came while the king was still there.");
+            Assert.That(EventsIn(_guest.Received).Count(each => each.Kind == ReplicatedEventKind.BeatCue), Is.EqualTo(_runner.Run.Spec.Arenas[1].Beats.Sum(beat => beat.Cues.Length)));
+            Assert.That(_runner.Phase, Is.EqualTo((StagePhase?)StagePhase.Fighting));
+            yield return Until(() =>
+            {
+                foreach (EnemyActor minion in Object.FindObjectsByType<EnemyActor>())
+                {
+                    Beat(minion);
+                }
+
+                return _runner.Phase == StagePhase.GateOpen;
+            }, "beating the minions did not open the way out");
+        }
+
         /// <summary>Once the champion is beaten the alien comes back, slips, and runs behind a wall of swollen slimes. Neither knight ever
         /// gets near it, the camera shows it, the guest is told all of it, and the chapter ends there: but not over Balon's Sword.</summary>
         [UnityTest]
@@ -245,7 +302,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            GameSession.Find().Progress.SetResume("chapter-1", 2, -1);
+            GameSession.Find().Progress.SetResume("chapter-1", 3, -1);
             yield return LaunchTheHost(players: 2, ChapterOne);
             _runner.SpawnsEnabled = true;
             CharacterActor guestBody = _driver.Characters.Ordered[1];

@@ -47,6 +47,9 @@ namespace BattleBomb.UI.Chest
 
         private static readonly Color CaptionColor = new Color(0.965f, 0.937f, 0.886f, 0.75f);
 
+        /// <summary>How long the row was last drawn.</summary>
+        internal float Width { get; private set; }
+
         private readonly RectTransform _root;
         private readonly Text _flash;
         private readonly List<Entry> _entries = new List<Entry>();
@@ -124,10 +127,11 @@ namespace BattleBomb.UI.Chest
                 used++;
             }
 
+            Width = x - Spacing;
             for (int i = 0; _toTheRight && i < used; i++)
             {
                 _entries[i].Root.anchorMin = _entries[i].Root.anchorMax = Vector2.one;
-                _entries[i].Root.anchoredPosition -= new Vector2(x - Spacing, 0f);
+                _entries[i].Root.anchoredPosition -= new Vector2(Width, 0f);
             }
 
             for (int i = used; i < _entries.Count; i++)
@@ -227,7 +231,7 @@ namespace BattleBomb.UI.Chest
             float caption = Mathf.Ceil(entry.Caption.preferredWidth);
             UiBuild.Pin(entry.Caption.rectTransform, badge + Gap, 0f, caption + 2f, _height);
 
-            float width = badge + Gap + caption;
+            float width = badge + (caption > 0f ? Gap + caption : 0f);
             UiBuild.Pin(entry.Root, 0f, 0f, width, _height);
             return width;
         }

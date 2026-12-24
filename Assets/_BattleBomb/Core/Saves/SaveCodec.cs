@@ -33,7 +33,7 @@ namespace BattleBomb.Core.Saves
     /// </summary>
     public static class SaveCodec
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         /// <summary>
         /// D33's ladder gained a rung and swapped two names, so every rank an older save stored
@@ -60,7 +60,17 @@ namespace BattleBomb.Core.Saves
             {
                 { 0, save => save.WithVersion(1) },
                 { 1, RemapLadder },
+                { 2, PastThePrelude },
             };
+
+        /// <summary>The prelude went in before Chapter 1's first stage, so a run in progress is one stage further on.</summary>
+        private static SaveGame PastThePrelude(SaveGame save)
+        {
+            StoryProgressSave story = save.Story;
+            var moved = new StoryProgressSave(
+                story.Chapters, story.ResumeChapterId, story.ResumeStageIndex + (story.ResumeChapterId == "chapter-1" ? 1 : 0), story.ResumeCheckpointArena);
+            return new SaveGame(3, save.Coins, save.AutoEquip, save.AutoSell, save.Sack, save.Characters, moved, save.ClosedToFriends);
+        }
 
         /// <summary>
         /// Rewrites every stored rank through <see cref="LadderV1ToV2"/> — the sack's stacks and

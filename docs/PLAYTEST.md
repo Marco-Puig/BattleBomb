@@ -11,6 +11,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Title, character select, chapter select, pause, settings, controls, results: like the pages you approved? Everything is bigger now, for
   phones: too big on your screen? The small network box in the corner is ours, and never in a release.
 - If your save cannot be read, the title now says so in red under the name (`docs/art/pilot/job31-save-and-banner.png`). Clear, or alarming?
+- Chapter select: what you have beaten is listed under its chapter, to play again. Easy to find? On Hard or Nightmare a stage is only there once
+  the chapter is beaten on it, so nobody skips to the boss: right?
+- The buttons are pictures now, on keyboard, Xbox and PlayStation. Try your own controller: are they the buttons in your hands?
 - Walk up to the shopkeeper a few times: is his speech bubble in the way, and long enough to read? Which jokes should go? They are in
   `Assets/_BattleBomb/Data/Dialogue/shopkeeper-lines.txt`, one line each.
 - Settings, then Controls: pick a button's box and press the new one. Taking another action's button swaps the two. Moving, Pause and the
@@ -31,7 +34,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Reviving: the heart is biggest on the beat. Can you press in time with it? Rays mean a good press, grey a hurried one.
 - Two on the couch: do you ever look at the wrong panel?
 
-**Weapons and drops** (new; pictures: `docs/art/pilot/job28-weapons.png`, `job28-drops.png`, `job28-results.png`)
+**Weapons and drops** (new; pictures: `docs/art/pilot/job28-weapons.png`, `job28-results.png`)
 - Each weapon is in the hand now. Wear each and swing: is the knife too small to see? The bow is aimed for light attacks and still swung like
   a club for heavy ones: funny, or wrong?
 - Drops are pictures on a small plate, rimmed in the colour of their quality (`job35-drops.png`); the glow under them is gone. Can you tell from
@@ -42,10 +45,6 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 **Prestige** (new; picture: `docs/art/pilot/job23-prestige.png`. *Dev > Take both players to level 99*, open a chest, then up from the gear in the hero half)
 - Before you say yes: is it plain what you lose and what you keep? Is being asked twice right?
 - After it: does level 1 with a badge feel like a reward? The numbers on the badge wait for ten drawings; the colour changes every ten.
-
-- Chapter select: what you have beaten is listed under its chapter, to play again. Easy to find? On Hard or Nightmare a stage is only there once
-  the chapter is beaten on it, so nobody skips to the boss: right?
-- The buttons are pictures now, on keyboard, Xbox and PlayStation. Try your own controller: are they the buttons in your hands?
 
 **Sound** (new; nobody has heard it yet, only measured it. No music so far, only short jingles)
 - Fight a few slimes with your eyes half shut: do you hear an attack coming before it lands? Each kind should warn in its own voice.

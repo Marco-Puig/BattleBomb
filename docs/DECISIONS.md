@@ -117,7 +117,9 @@ elites adding 5–10%. A boss always drops an authored signature item above a qu
 ## D24: Progression never caps
 The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 - Levels 1–99, then **prestige**: back to level 1 with one permanent stat point. Forever. Each prestige
-  costs 50% more XP than the last. That makes the first about 6 Nightmare runs and the tenth 226: meant, for now.
+  costs 50% more XP than the last. That makes the first about 7 Nightmare runs and the tenth 274: meant.
+- **A knight keeps only a few pieces of gear through a prestige,** in a special chest at the start, each locked until
+  its level is reached again. The climb gets harder every time, so what is saved had better be worth it.
 - **The badge is the reward, not the power.** Ten emblems, one per prestige, each with one, two, then three
   dots (levels 1, 34, 67). Every ten prestiges add a new background, forever, tinted in code.
 - **Pace:** two Normal runs of the story reach about 45 and 55, one Hard run 65, and four or five Nightmare
@@ -180,7 +182,7 @@ attackers, stat pets and uniques; only stat pets are built.
 - One generator makes everything, equipment included.
 
 ## D36: Gear has a required level
-From where it dropped. Prestige re-locks it, and it comes back as levels are re-earned.
+From where it dropped. What a prestige keeps (D24) is locked by it again.
 
 ## D37: One quick-use slot
 Holds a consumable or a worn piece with an active; a potion picked up goes in while it is empty, and one for health replaces one for mana
@@ -274,8 +276,8 @@ The simulation does not know. The ground shadow matters more for it.
 Loot, XP and money stay; enemies since the last chest come back. Quitting mid-stage resumes by the same rule.
 Reaching a chest room that becomes the wipe point (D53) gives everyone full health and mana: a wipe did, so arriving hurt was worse than dying.
 
-## D50: Three difficulty tiers, shown by name only
-A tier is a row: enemy stats, enemy level, loot progress. Chapter N opens when N−1 is beaten on any tier;
+## D50: Difficulty tiers, shown by name only
+Normal, Hard, Nightmare, and more beyond Nightmare. A tier is a row: enemy stats, enemy level, loot progress. Chapter N opens when N−1 is beaten on any tier;
 the next tier of a chapter opens when it is beaten on the one below. The numbers never show in the shipped game.
 
 ## D51: One save per machine, shared by the couch

@@ -144,8 +144,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 ## Menus
 
-- They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`, after the pages in
-  `design/hud-menus/`. A hero's card reads its head from the `CharacterDefinition` and its four lines from the element.
+- They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`. A hero's card reads its head from the `CharacterDefinition` and its four lines from the element.
+- **The boss's bar is at the bottom:** the nearest lane ends 910 px down of 1080, so it hides no fighter and no warning, and the top is where a boss's face is.
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
 - **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
   its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.

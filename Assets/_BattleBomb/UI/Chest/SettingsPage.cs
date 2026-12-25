@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// The settings (`design/hud-menus/settings.html`), from the title and from the pause menu. The machine's own it changes
+    /// The settings, from the title and from the pause menu. The machine's own it changes
     /// itself; the switches that belong to a run are its opener's. How the machine draws and sounds have pages of their own, made of the
     /// same rows.
     /// </summary>

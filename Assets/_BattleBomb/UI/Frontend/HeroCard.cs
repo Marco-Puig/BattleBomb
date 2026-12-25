@@ -9,8 +9,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Frontend
 {
     /// <summary>
-    /// One player's half of character select and of the online lobby (`design/hud-menus/character-select.html`,
-    /// `online-lobby.html`): their hero, or a line of text while there is none. The card of somebody who picks on this machine
+    /// One player's half of character select and of the online lobby: their hero, or a line of text while there is none. The card of somebody who picks on this machine
     /// says what the hero does and shows the others to pick from; an online partner's says what they are doing.
     /// </summary>
     internal sealed class HeroCard

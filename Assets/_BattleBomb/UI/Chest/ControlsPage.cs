@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// Which button does what in a fight (`design/hud-menus/controls.html`), and where to change it; every menu shows its own
+    /// Which button does what in a fight, and where to change it; every menu shows its own
     /// along its foot. Controller and keyboard always show side by side, because a couch can hold both, and a change is for the
     /// whole machine. A phone only reads it.
     /// </summary>

@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Frontend
 {
     /// <summary>
-    /// How the front door looks: the title, character select, the guest's lobby and chapter select, as in `design/hud-menus/`.
+    /// How the front door looks: the title, character select, the guest's lobby and chapter select.
     /// </summary>
     public sealed partial class FrontendFlow
     {

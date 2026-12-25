@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// The downed player's heart and WIPED OUT (D25/D31, `design/hud-menus/revive-and-wipe.html`). See <see cref="ReviveMarker"/>.
+    /// The downed player's heart and WIPED OUT (D25/D31). See <see cref="ReviveMarker"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ReviveHud : MonoBehaviour

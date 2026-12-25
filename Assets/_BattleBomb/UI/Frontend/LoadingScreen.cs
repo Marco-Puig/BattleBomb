@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace BattleBomb.UI.Frontend
 {
     /// <summary>
-    /// Covers the screen from the front door until the stage stands (`design/hud-menus/loading.html`): a slime rides the bar,
+    /// Covers the screen from the front door until the stage stands: a slime rides the bar,
     /// over one tip. It holds nothing up: it leaves the moment the stage is there. IMGUI, since a canvas would lie under the combat HUD.
     /// </summary>
     internal sealed class LoadingScreen : MonoBehaviour

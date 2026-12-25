@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// What somebody in the world says (`design/hud-menus/speech-bubble.html`): over their head while a knight stands in their
+    /// What somebody in the world says: over their head while a knight stands in their
     /// reach, and gone while anybody has their shop open. The words are the <see cref="WorldInteractable"/>'s.
     /// </summary>
     [DisallowMultipleComponent]

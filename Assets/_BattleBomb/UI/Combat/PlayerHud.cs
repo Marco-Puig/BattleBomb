@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// A panel for each player along the top (`design/hud-menus/hud-couch.html`), each at the start of their half of the screen, so an
+    /// A panel for each player along the top, each at the start of their half of the screen, so an
     /// open chest takes the place of its own player's only. This display's own player comes first. The bottom corners stay free for thumbs (D5).
     /// </summary>
     [DisallowMultipleComponent]

@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// The pause menu (`design/hud-menus/pause.html`): resume, the settings, or leave the run. Any player opens it with Pause and
+    /// The pause menu: resume, the settings, or leave the run. Any player opens it with Pause and
     /// is the one who steers it; anybody else on this display can close it with theirs. The settings that belong to a run are switched here, one each for the whole machine, since a
     /// couch shares one save (D51).
     /// </summary>

@@ -135,7 +135,7 @@ can be run at any time.
   long on a canvas of its own, 640 × 1152, because the tip reaches past 512. The same pivot, and a grip 77 px wide
   that the fist covers. `__ai_v1` is the same sword before the next section shaded it.
 
-**Attach, in this order:** (1) your original, `Assets/_BattleBomb/Art/UI/Items/Weapons/green_sword.png`;
+**Attach, in this order:** (1) your original, `ArtSource/icons/items/first-drawings/green_sword.png`;
 (2) the approved sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png` (line and finish). New chat; keep
 it for the next step.
 
@@ -185,8 +185,8 @@ haze around the sword: the background is fully transparent right up to the outli
 his own swords. They are real weapons later, whichever tier they turn out to be. The gear has no item card
 or label (Michael), so its look alone must say how good it is: his designs stay, pushed to be grander.
 
-**Attach, in this order:** (1) to (3) your originals, `Assets/_BattleBomb/Art/UI/Items/Weapons/Onyx_Ghoul.png`,
-`Assets/_BattleBomb/Art/UI/Items/Weapons/crystal_sword.png` and `Assets/_BattleBomb/Art/UI/Items/Weapons/red_sword.png`;
+**Attach, in this order:** (1) to (3) your originals, `ArtSource/icons/items/first-drawings/Onyx_Ghoul.png`,
+`ArtSource/icons/items/first-drawings/crystal_sword.png` and `ArtSource/icons/items/first-drawings/red_sword.png`;
 (4) your new Balon's Sword, `ArtSource/weapons/AI/_raw/balons-sword-2.png`. New chat.
 **Judge:** shrink the picture until each sword is as tall as your thumbnail, and set it beside the ordinary
 sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png`. Would you drop everything and run for each one? Are they

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// A drop's card (D30, `design/hud-menus/loot-cards.html`): over the drop a player's Light would take now, read against what that
+    /// A drop's card (D30): over the drop a player's Light would take now, read against what that
     /// player wears. Two players over drops have a card each, side by side. A refused grab (D43) flashes a red X over the player,
     /// punishing on purpose, so it is learned the first time; the card says why.
     /// </summary>

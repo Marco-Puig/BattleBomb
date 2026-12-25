@@ -1,14 +1,14 @@
 slot,asset,category,status,ai_path,hand_path,path,licence,ai_tool,date,brief,notes
 font/archivo,Archivo,font,licensed,,,UI/Fonts/Archivo-Variable.ttf,SIL OFL 1.1 — UI/Fonts/OFL-Archivo.txt,,,,
-font/passion-one,Passion One,font,licensed,,,UI/Fonts/PassionOne-Bold.ttf;UI/Fonts/PassionOne-Regular.ttf,SIL OFL 1.1 — UI/Fonts/OFL-PassionOne.txt,,,,
-font/space-mono,Space Mono,font,licensed,,,UI/Fonts/SpaceMono-Bold.ttf;UI/Fonts/SpaceMono-Regular.ttf,SIL OFL 1.1 — UI/Fonts/OFL-SpaceMono.txt,,,,
+font/passion-one,Passion One,font,licensed,,,UI/Fonts/PassionOne-Bold.ttf,SIL OFL 1.1 — UI/Fonts/OFL-PassionOne.txt,,,,
+font/space-mono,Space Mono,font,licensed,,,UI/Fonts/SpaceMono-Regular.ttf,SIL OFL 1.1 — UI/Fonts/OFL-SpaceMono.txt,,,,
 item-icon/1,Leather Helmet icon,item-icon,hand-final,,,UI/Items/Armor/Leather_Helmet.png,,,,,Wired to item id 1. Hand (Michael 2026-09-24).
 item-icon/9,Health potion icon,item-icon,hand-final,,,UI/Items/Consumables/HealthPotion.png,,,,,Wired to item id 9. Hand (Michael 2026-09-24).
 item-icon/12,Mana potion icon,item-icon,hand-final,,,UI/Items/Consumables/ManaPotion.png,,,,,Wired to item id 12. Hand (Michael 2026-09-24).
-pack/weapon-icons,Weapon icons (12 unwired),pack,hand-final,,,UI/Items/Weapons,,,,,Twelve sword and staff icons; none wired to an item yet. Hand (Michael 2026-09-24).
+pack/weapon-icons,Michael's first weapon drawings (12),pack,hand-final,,icons/items/first-drawings,,,,,,Twelve swords and staffs; not in Unity. Four were redrawn as weapons. Hand (Michael 2026-09-24).
 reference/templar-knight,Templar Knight source art,reference,hand-final,,reference/templar-knight,,,,2017-10-20,,"Hand (Michael 2026-09-24: own or collaborator's work; dated by the .ai's metadata). The reference for the heroes' line weight and proportions. Never in Unity."
 ui/title,Title logo,ui,hand-final,,,UI/Frontend/Title.png,,,,,Hand (Michael 2026-09-24).
-ui/game-icon,Game icon,ui,hand-final,,,UI/Frontend/Icon.png,,,,,Hand (Michael 2026-09-24).
+ui/game-icon,Michael's first game icon,ui,hand-final,,ui/first-icon,,,,,,Not in Unity. Hand (Michael 2026-09-24).
 ui/frames,"Panel, button, ring, bar, bar fill and pointer",ui,ai-draft,ui/frames/AI,,,,ChatGPT images,2026-12-20,ui/brief.md,"Six grayscale pieces, cut_sheets.py ui/frames (GPT step 119)."
 ui/symbols,Twelve small symbols,ui,ai-draft,ui/symbols/AI,,,,ChatGPT images,2026-12-20,ui/brief.md,"Twelve white silhouettes for game tinting, cut_sheets.py ui/symbols (GPT step 120)."
 ui/emblems,"Fire, ice, earth and air emblems",ui,ai-draft,ui/emblems/AI,,,,ChatGPT images,2026-12-20,ui/brief.md,"Four separate colour emblems, cut_sheets.py ui/emblems (GPT step 121)."

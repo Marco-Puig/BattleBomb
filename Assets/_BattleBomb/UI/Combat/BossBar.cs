@@ -5,8 +5,8 @@ using UnityEngine;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// The health of an enemy whose data has a face for a bar, along the bottom of the screen
-    /// (<c>design/hud-menus/boss-bar.html</c>): no name, its face says whose it is, and the pale part is what the last
+    /// The health of an enemy whose data has a face for a bar, along the bottom of the screen:
+    /// no name, its face says whose it is, and the pale part is what the last
     /// hits took. It leaves the screen to an open menu. Only watches.
     /// </summary>
     [DisallowMultipleComponent]

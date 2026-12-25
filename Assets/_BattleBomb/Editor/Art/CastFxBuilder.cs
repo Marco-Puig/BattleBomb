@@ -543,7 +543,7 @@ namespace BattleBomb.Editor.Art
             for (int i = 0; i < drawings.Length; i++)
             {
                 var drawing = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                drawing.LoadImage(File.ReadAllBytes(ArtPath(drawings[i])));
+                drawing.LoadImage(File.ReadAllBytes(ArtPath(drawings[i]).Replace("Assets/_BattleBomb/Art", "ArtSource")));
                 Color32[] pixels = drawing.GetPixels32();
                 RectInt drawn = Drawn(pixels, drawing.width, drawing.height);
                 var block = new Color32[drawn.width * drawn.height];

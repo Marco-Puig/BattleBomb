@@ -982,6 +982,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         private void StepPlayers(int frame, IReadOnlyList<CharacterActor> actors, in ArenaBounds bounds)
         {
+            IsAnyoneAtKeptChest = false;
             for (int i = 0; i < actors.Count; i++)
             {
                 CharacterActor actor = actors[i];
@@ -1025,6 +1026,9 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     OpenScreen(playerId, interactable.Kind, interactable);
                 }
+
+                IsAnyoneAtKeptChest |= interactable != null && interactable.Kind == InteractionKind.KeptChest
+                    && (_openScreens.ContainsKey(playerId) || InventoryOf(playerId)?.Inventory.Kept.Count > 0);
 
                 if (result.RevivedPartner >= 0 && result.RevivedPartner < actors.Count)
                 {
@@ -1352,11 +1356,10 @@ namespace BattleBomb.Gameplay.Simulation
         {
             WorldInteractable best = null;
             float bestSq = float.MaxValue;
-            bool isFight = Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted);
             for (int i = 0; i < _interactables.Count; i++)
             {
                 WorldInteractable candidate = _interactables[i];
-                if (candidate == null || (kind != null && candidate.Kind != kind) || (kind == null && candidate.Kind == InteractionKind.KeptChest && isFight))
+                if (candidate == null || (kind != null && candidate.Kind != kind))
                 {
                     continue;
                 }
@@ -1364,7 +1367,8 @@ namespace BattleBomb.Gameplay.Simulation
                 Vector3 to = candidate.Position - player.Position;
                 to.y = 0f;
                 float sq = to.sqrMagnitude;
-                if ((kind != null || sq <= candidate.Radius * candidate.Radius) && sq < bestSq)
+                if (sq < bestSq && (kind != null || (sq <= candidate.Radius * candidate.Radius
+                    && (candidate.Kind != InteractionKind.KeptChest || !Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted)))))
                 {
                     best = candidate;
                     bestSq = sq;
@@ -1375,8 +1379,7 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>A knight is taking their gear out of the chest they kept it in, or stands at it with some inside: the next wave waits.</summary>
-        internal bool IsAnyoneAtKeptChest => Characters.Ordered.Any(knight => NearestInteractable(knight)?.Kind == InteractionKind.KeptChest
-            && (_openScreens.ContainsKey(knight.PlayerId.Value) || InventoryOf(knight.PlayerId.Value)?.Inventory.Kept.Count > 0));
+        internal bool IsAnyoneAtKeptChest { get; private set; }
 
         /// <summary>Drops whose token was destroyed this step leave the list.</summary>
         private void StepPickups()

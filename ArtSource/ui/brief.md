@@ -1,8 +1,7 @@
 # Brief: the interface (`ui/frames`, `ui/symbols`, `ui/emblems`, `ui/title-background`, `ui/chapter-1`)
 
-**What:** every picture the menus and the HUD still need. The look is the one Michael approved, `design/hud-menus/`
-("I really like the general style… we may change some colors slightly"), with the chest and the shop as the game draws
-them. Nothing here is a new style or a new screen: the same calm, dark, rounded panels, drawn in the game's own line.
+**What:** every picture the menus and the HUD still need. The look is the one the game's menus have, which Michael approved
+("I really like the general style… we may change some colors slightly"). Nothing here is a new style or a new screen: the same calm, dark, rounded panels, drawn in the game's own line.
 
 **Rules**
 - **No writing in any picture.** Every word and number is live text.

@@ -119,7 +119,7 @@ namespace BattleBomb.Presentation.Audio
 
         private void OnScreenChanged(int player, InteractionKind kind, bool isOpen)
         {
-            if (kind == InteractionKind.Chest)
+            if (kind != InteractionKind.Shopkeeper)
             {
                 SoundBoard.Play(isOpen ? SoundId.ChestOpen : SoundId.ChestClose);
             }

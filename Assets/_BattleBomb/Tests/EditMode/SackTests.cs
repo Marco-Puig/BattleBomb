@@ -242,18 +242,16 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Prestige_forces_over_level_gear_home_even_past_the_cap()
+        public void Prestige_forces_worn_gear_home_even_past_the_cap()
         {
             Inventory inventory = Sack(capacity: 2);
             inventory.Add(Gear(1, ItemSlot.Helmet, requiredLevel: 40), currentLevel: 99);
             inventory.TryEquip(0, currentLevel: 99);
             Fill(inventory, 2, QualityRank.Torn);
 
-            int returned = inventory.ReturnOverLevelGear(currentLevel: 1);
-
-            Assert.That(returned, Is.EqualTo(1));
+            Assert.That(inventory.TryLeaveBehindAllBut(new KeepPlace[0]), Is.True);
             Assert.That(inventory.SlotsUsed, Is.EqualTo(3),
-                "D36's re-lock overflows the sack rather than destroying the gear.");
+                "A prestige overflows the sack rather than destroying the gear.");
             Assert.That(inventory.Items[2].Item.Locked, Is.True, "A sack with no room could sell what the player just wore.");
 
             inventory.AutoSell = true;

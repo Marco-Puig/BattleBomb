@@ -22,7 +22,7 @@ namespace BattleBomb.Core.Net
         public static PlayerRequest ReadRequest(NetReader r)
         {
             var kind = (PlayerRequestKind)r.ReadByte();
-            if (kind < PlayerRequestKind.Equip || kind > PlayerRequestKind.Prestige)
+            if (kind < PlayerRequestKind.Equip || kind > PlayerRequestKind.TakeKept)
             {
                 throw new NetFormatException($"A request of kind {(byte)kind}.");
             }

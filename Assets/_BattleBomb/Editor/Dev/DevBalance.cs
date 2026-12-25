@@ -27,6 +27,8 @@ namespace BattleBomb.Editor.Dev
         private const string Report = "docs/BALANCE.md";
         private const int Games = 1000;
         private const int MostRuns = 14;
+        private const int Climbers = 100;
+        private static readonly ItemSlot[] Keeps = { ItemSlot.Helmet, ItemSlot.Chest, ItemSlot.Weapon };
 
         private sealed class Row
         {
@@ -35,11 +37,31 @@ namespace BattleBomb.Editor.Dev
             public readonly float[] Falls = new float[2];
         }
 
+        /// <summary>One save, played from its first enemy on.</summary>
+        private sealed class Game
+        {
+            public readonly Sack Sack = new Sack();
+            public readonly Inventory[] Bags;
+            public DeterministicRandom Loot, Spawn;
+            public XpLedger Ledger = XpLedger.Fresh;
+            public int Turn, Coins, FirstKill;
+            public bool HasLegendary;
+
+            public Game(int number, int players)
+            {
+                RunSeeds seeds = RunSeeds.From((uint)number + 1);
+                Loot = new DeterministicRandom(seeds.Loot);
+                Spawn = new DeterministicRandom(seeds.Spawn);
+                Bags = Enumerable.Range(0, players).Select(_ => new Inventory(Sack)).ToArray();
+            }
+        }
+
         private static ItemSpec[] _items;
         private static ElementId[] _elements;
         private static QualityTable _table;
         private static DropWeights _weights;
         private static StageDefinition[] _stages;
+        private static TierSpec[] _tiers;
         private static int _opening;
         private static EnemyDefinition[] _measured;
         private static StatTuning _tuning;
@@ -56,6 +78,7 @@ namespace BattleBomb.Editor.Dev
             ChapterDefinition chapter = All<ChapterDefinition>().Single(one => one.Id == "chapter-1");
             _stages = chapter.Stages.ToArray();
             _opening = chapter.ToRuntime().OpeningStages;
+            _tiers = new[] { "Normal", "Hard", "Nightmare" }.Select(name => All<TierDefinition>().Single(tier => tier.name == name).ToRuntime()).ToArray();
             _measured = new[] { "SlimeGrunt", "SlimeBrute", "Champion" }.Select(name => All<EnemyDefinition>().Single(enemy => enemy.name == name)).ToArray();
             CharacterDefinition hero = All<CharacterDefinition>().Single(one => one.name == "Ash");
             _tuning = hero.ToStatTuning();
@@ -72,6 +95,7 @@ namespace BattleBomb.Editor.Dev
                 Play(players, text);
             }
 
+            Climbs(text);
             Prices(text);
             File.WriteAllText(Report, text.ToString());
             Debug.Log(text);
@@ -79,7 +103,6 @@ namespace BattleBomb.Editor.Dev
 
         private static void Play(int players, StringBuilder text)
         {
-            TierSpec[] tiers = new[] { "Normal", "Hard", "Nightmare" }.Select(name => All<TierDefinition>().Single(tier => tier.name == name).ToRuntime()).ToArray();
             var rows = Enumerable.Range(0, MostRuns).Select(_ => new Row()).ToArray();
             var stageLevels = new float[_stages.Length];
             float firstKill = 0f;
@@ -87,22 +110,15 @@ namespace BattleBomb.Editor.Dev
             var top = new List<int>();
             for (int game = 0; game < Games; game++)
             {
-                RunSeeds seeds = RunSeeds.From((uint)game + 1);
-                var loot = new DeterministicRandom(seeds.Loot);
-                var spawn = new DeterministicRandom(seeds.Spawn);
-                var sack = new Sack();
-                Inventory[] bags = Enumerable.Range(0, players).Select(_ => new Inventory(sack)).ToArray();
-                XpLedger ledger = XpLedger.Fresh;
-                int turn = 0;
-                int coins = 0;
+                var save = new Game(game, players);
                 int legendary = MostRuns + 1;
                 int full = MostRuns + 1;
                 for (int run = 0; run < MostRuns; run++)
                 {
                     Row row = rows[run];
-                    TierSpec tier = tiers[Mathf.Min(run, 2)];
+                    TierSpec tier = _tiers[Mathf.Min(run, 2)];
                     float tough = tier.HealthMultiplier * EnemyScaling.HealthFor(players);
-                    StatSheet sheet = Sheet(bags[0], ledger);
+                    StatSheet sheet = Sheet(save.Bags[0], save.Ledger);
                     for (int i = 0; i < _measured.Length; i++)
                     {
                         row.Kill[i] += Seconds(sheet, _measured[i].ToRuntime().MaxHealth * tough, players);
@@ -113,101 +129,24 @@ namespace BattleBomb.Editor.Dev
 
                     for (int s = run == 0 ? 0 : _opening; s < _stages.Length; s++)
                     {
-                        StageSpec stage = _stages[s].ToRuntime();
-                        EncounterInputs encounter = EncounterInputs.From(tier, stage);
-                        GenerationContext Context(float quality) => new GenerationContext(quality, encounter.LevelStamp, _items, _table, _weights, _elements);
-                        foreach (WaveSpec wave in stage.Arenas.SelectMany(arena => arena.Waves))
-                        {
-                            EnemyDefinition definition = _stages[s].EnemyAt(wave.EnemyIndex);
-                            EnemySpec enemy = definition.ToRuntime();
-                            for (int n = 0; n < wave.CountFor(players); n++)
-                            {
-                                bool isElite = false;
-                                spawn = definition.Swallows ? spawn : EliteRules.Default.Roll(spawn, out isElite);
-                                isElite |= n < wave.Elites;
-                                float health = enemy.MaxHealth * tough * (isElite ? EliteRules.Default.HealthMultiplier : 1f);
-                                for (EnemyDefinition piece = definition.SplitsInto, whole = definition; piece != null; whole = piece, piece = piece.SplitsInto)
-                                {
-                                    health += piece.ToRuntime().MaxHealth * tough * (whole == definition ? 2 : 4);
-                                }
-
-                                row.Seconds += Seconds(sheet, health, players);
-                                bool isFirst = ledger.Equals(XpLedger.Fresh);
-                                ledger = ledger.Earn(enemy.XpReward * tier.XpMultiplier, _curve);
-                                firstKill += isFirst ? ledger.Level : 0f;
-
-                                ItemInstance item = default;
-                                if (definition.SignatureDrop != null)
-                                {
-                                    loot = ItemGenerator.Roll(loot, Context(encounter.LootProgress * encounter.LootDifficulty)
-                                        .WithSignature(definition.SignatureDrop.Id, definition.SignatureFloor), out item);
-                                }
-                                else if (isElite)
-                                {
-                                    loot = loot.NextFloat(out float spread).NextIndex(4, out int slot);
-                                    float quality = (DropRoll.SpreadMin + spread) * encounter.LootProgress * encounter.LootDifficulty * EliteRules.Default.QualityBonus;
-                                    loot = ItemGenerator.Roll(loot, Context(quality).WithForcedSlot((ItemSlot)slot), out item);
-                                }
-                                else
-                                {
-                                    loot = DropRoll.Roll(loot, enemy.Rank, encounter.LootProgress, encounter.LootDifficulty, out DropDecision drop);
-                                    if (drop.Dropped)
-                                    {
-                                        loot = ItemGenerator.Roll(loot, Context(drop.Quality), out item);
-                                    }
-                                }
-
-                                if (item.IsEmpty || item.IsConsumable)
-                                {
-                                    continue;
-                                }
-
-                                row.Drops++;
-                                row.TooHigh += item.RequiredLevel > ledger.Level ? 1 : 0;
-                                row.Legendaries += item.Quality == QualityRank.Legendary ? 1 : 0;
-                                row.Mythicals += item.Quality == QualityRank.Mythical ? 1 : 0;
-                                if (item.Quality >= QualityRank.Legendary && definition.SignatureDrop == null)
-                                {
-                                    legendary = Mathf.Min(legendary, run + 1);
-                                }
-
-                                Inventory bag = bags[turn++ % players];
-                                int place = bag.Loadout.WeakestPlace(item.Slot);
-                                if (bag.Add(item, ledger.Level).Taken && item.Quality > bag.Loadout.Worn(item.Slot, place).Quality)
-                                {
-                                    bag.TryEquip(bag.Items.Count - 1, ledger.Level, place);
-                                }
-                            }
-                        }
-
-                        while (ledger.UnspentPoints > 0)
-                        {
-                            ledger = ledger.Spend(ledger.Allocations.Strength <= ledger.Allocations.Hp ? StatId.Strength : StatId.Hp);
-                        }
-
-                        stageLevels[s] += run == 0 ? ledger.Level : 0;
+                        PlayStage(save, s, tier, sheet, row);
+                        legendary = save.HasLegendary ? Mathf.Min(legendary, run + 1) : legendary;
+                        stageLevels[s] += run == 0 ? save.Ledger.Level : 0;
                     }
 
-                    ItemInstance weapon = bags[0].Loadout.Weapon;
+                    ItemInstance weapon = save.Bags[0].Loadout.Weapon;
                     row.Weapon += weapon.IsEmpty ? 0 : (int)weapon.Quality;
                     for (int spent = 0; spent < weapon.UpgradeCapacity; spent++)
                     {
                         row.Upgrade += PriceBook.Default.UpgradeCost(weapon.Quality, weapon.RequiredLevel, weapon.UpgradeCapacity, spent);
                     }
 
-                    for (int i = sack.Items.Count - 1; i >= 0; i--)
-                    {
-                        int paid = bags[0].Sell(i);
-                        row.Coins += paid;
-                        coins += paid;
-                    }
-
-                    row.Bought += Spend(bags, ref coins);
-
-                    row.Level += ledger.Level;
-                    full = ledger.Level >= _curve.MaxLevel ? Mathf.Min(full, run + 1) : full;
+                    Trade(save, row);
+                    row.Level += save.Ledger.Level;
+                    full = save.Ledger.Level >= _curve.MaxLevel ? Mathf.Min(full, run + 1) : full;
                 }
 
+                firstKill += save.FirstKill;
                 firstLegendary.Add(legendary);
                 top.Add(full);
             }
@@ -222,10 +161,189 @@ namespace BattleBomb.Editor.Dev
             {
                 Row row = rows[run];
                 string Of(float sum, string format = "0") => (sum / Games).ToString(format);
-                text.Append($"| {run + 1} | {tiers[Mathf.Min(run, 2)].Name} | {Of(row.Level)} | {Of(row.Drops)} | {Of(row.Legendaries, "0.0")} | {Of(row.Mythicals, "0.0")}"
+                text.Append($"| {run + 1} | {_tiers[Mathf.Min(run, 2)].Name} | {Of(row.Level)} | {Of(row.Drops)} | {Of(row.Legendaries, "0.0")} | {Of(row.Mythicals, "0.0")}"
                     + $" | {Of(row.TooHigh, "0.0")} | {Of(row.Coins)} | {Of(row.Upgrade)} | {Of(row.Bought, "0.0")} | {Of(row.Weapon, "0.0")} | {Of(row.Kill[0], "0.0")} s | {Of(row.Kill[1], "0.0")} s"
                     + $" | {Of(row.Kill[2], "0")} s | {Of(row.Falls[0])} | {Of(row.Falls[1])} | {Of(row.Seconds / 60f, "0.0")} min |\n");
             }
+        }
+
+        private static void PlayStage(Game save, int s, in TierSpec tier, in StatSheet sheet, Row row)
+        {
+            StageSpec stage = _stages[s].ToRuntime();
+            float tough = tier.HealthMultiplier * EnemyScaling.HealthFor(save.Bags.Length);
+            EncounterInputs encounter = EncounterInputs.From(tier, stage);
+            GenerationContext Context(float quality) => new GenerationContext(quality, encounter.LevelStamp, _items, _table, _weights, _elements);
+            foreach (WaveSpec wave in stage.Arenas.SelectMany(arena => arena.Waves))
+            {
+                EnemyDefinition definition = _stages[s].EnemyAt(wave.EnemyIndex);
+                EnemySpec enemy = definition.ToRuntime();
+                for (int n = 0; n < wave.CountFor(save.Bags.Length); n++)
+                {
+                    bool isElite = false;
+                    save.Spawn = definition.Swallows ? save.Spawn : EliteRules.Default.Roll(save.Spawn, out isElite);
+                    isElite |= n < wave.Elites;
+                    float health = enemy.MaxHealth * tough * (isElite ? EliteRules.Default.HealthMultiplier : 1f);
+                    for (EnemyDefinition piece = definition.SplitsInto, whole = definition; piece != null; whole = piece, piece = piece.SplitsInto)
+                    {
+                        health += piece.ToRuntime().MaxHealth * tough * (whole == definition ? 2 : 4);
+                    }
+
+                    row.Seconds += Seconds(sheet, health, save.Bags.Length);
+                    bool isFirst = save.FirstKill == 0;
+                    save.Ledger = save.Ledger.Earn(enemy.XpReward * tier.XpMultiplier, _curve);
+                    save.FirstKill = isFirst ? save.Ledger.Level : save.FirstKill;
+
+                    ItemInstance item = default;
+                    if (definition.SignatureDrop != null)
+                    {
+                        save.Loot = ItemGenerator.Roll(save.Loot, Context(encounter.LootProgress * encounter.LootDifficulty)
+                            .WithSignature(definition.SignatureDrop.Id, definition.SignatureFloor), out item);
+                    }
+                    else if (isElite)
+                    {
+                        save.Loot = save.Loot.NextFloat(out float spread).NextIndex(4, out int slot);
+                        float quality = (DropRoll.SpreadMin + spread) * encounter.LootProgress * encounter.LootDifficulty * EliteRules.Default.QualityBonus;
+                        save.Loot = ItemGenerator.Roll(save.Loot, Context(quality).WithForcedSlot((ItemSlot)slot), out item);
+                    }
+                    else
+                    {
+                        save.Loot = DropRoll.Roll(save.Loot, enemy.Rank, encounter.LootProgress, encounter.LootDifficulty, out DropDecision drop);
+                        if (drop.Dropped)
+                        {
+                            save.Loot = ItemGenerator.Roll(save.Loot, Context(drop.Quality), out item);
+                        }
+                    }
+
+                    if (item.IsEmpty || item.IsConsumable)
+                    {
+                        continue;
+                    }
+
+                    row.Drops++;
+                    row.TooHigh += item.RequiredLevel > save.Ledger.Level ? 1 : 0;
+                    row.Legendaries += item.Quality == QualityRank.Legendary ? 1 : 0;
+                    row.Mythicals += item.Quality == QualityRank.Mythical ? 1 : 0;
+                    if (item.Quality >= QualityRank.Legendary && definition.SignatureDrop == null)
+                    {
+                        save.HasLegendary = true;
+                    }
+
+                    Inventory bag = save.Bags[save.Turn++ % save.Bags.Length];
+                    int place = bag.Loadout.WeakestPlace(item.Slot);
+                    if (bag.Add(item, save.Ledger.Level).Taken && item.Quality > bag.Loadout.Worn(item.Slot, place).Quality)
+                    {
+                        bag.TryEquip(bag.Items.Count - 1, save.Ledger.Level, place);
+                    }
+                }
+            }
+
+            Spend(save);
+        }
+
+        private static void Spend(Game save)
+        {
+            while (save.Ledger.UnspentPoints > 0)
+            {
+                save.Ledger = save.Ledger.Spend(save.Ledger.Allocations.Strength <= save.Ledger.Allocations.Hp ? StatId.Strength : StatId.Hp);
+            }
+        }
+
+        private static void Trade(Game save, Row row)
+        {
+            for (int i = save.Sack.Items.Count - 1; i >= 0; i--)
+            {
+                int paid = save.Sack.Items[i].Item.RequiredLevel > save.Ledger.Level ? 0 : save.Bags[0].Sell(i);
+                row.Coins += paid;
+                save.Coins += paid;
+            }
+
+            row.Bought += Spend(save.Bags, ref save.Coins);
+        }
+
+        /// <summary>
+        /// The way back up after a prestige (D24): alone, on the hardest difficulty whose gear the knight may wear, with a Legendary
+        /// helmet, chestplate and weapon in the chest from Nightmare's three stages, one of each.
+        /// </summary>
+        private static void Climbs(StringBuilder text)
+        {
+            text.Append("\n## Climbing again after a prestige\n\nAlone, with a Legendary helmet, chestplate and weapon kept from Nightmare's three stages, one of each, and every other piece left behind.\n"
+                + "Each run is on the hardest difficulty whose gear the knight may wear, and starts at the chest. First the fights of the first run, at the start of each stage.\n\n"
+                + "| Prestige | Stage | Level | Pieces worn | Small slime | Large slime | Champion | Small's hits to fall | Champion's |\n|---|---|---|---|---|---|---|---|---|\n");
+            var waits = new StringBuilder("\n| Prestige | Kept piece | Runs before it is worn | On Normal | On Hard | On Nightmare |\n|---|---|---|---|---|---|\n");
+            foreach (int prestige in new[] { 0, 1, 3, 10 })
+            {
+                var seen = new float[_stages.Length, 7];
+                var runs = new float[Keeps.Length, _tiers.Length];
+                for (int game = 0; game < Climbers; game++)
+                {
+                    var save = new Game(game, 1) { Ledger = new XpLedger(1, 0f, prestige, BaseStats.Zero, prestige) };
+                    Inventory bag = save.Bags[0];
+                    for (int i = 0; i < Keeps.Length && prestige > 0; i++)
+                    {
+                        EncounterInputs from = EncounterInputs.From(_tiers[2], _stages[_opening + i].ToRuntime());
+                        save.Loot = ItemGenerator.Roll(save.Loot, new GenerationContext(1f, from.LevelStamp, _items, _table, _weights, _elements)
+                            .WithSignature(_items.First(item => item.Slot == Keeps[i]).Id, QualityRank.Legendary), out ItemInstance piece);
+                        bag.Add(piece, 1);
+                    }
+
+                    var places = new List<KeepPlace>();
+                    bag.KeepChoices(places);
+                    bag.TryLeaveBehindAllBut(places);
+                    Spend(save);
+                    for (int run = 0; run == 0 || bag.Kept.Count > 0; run++)
+                    {
+                        int hardest = Enumerable.Range(0, _tiers.Length).Last(tier => tier == 0 || _stages[_opening].ToRuntime().LevelStamp + _tiers[tier].LevelBump <= save.Ledger.Level);
+                        for (int i = bag.Kept.Count - 1; i >= 0; i--)
+                        {
+                            if (!bag.TryTakeKept(i, save.Ledger.Level))
+                            {
+                                runs[System.Array.IndexOf(Keeps, bag.Kept[i].Slot), hardest]++;
+                            }
+                        }
+
+                        for (int s = _opening; s < _stages.Length; s++)
+                        {
+                            StatSheet sheet = Sheet(bag, save.Ledger);
+                            float[] now =
+                            {
+                                save.Ledger.Level, Loadout.Places.Count(place => !bag.Loadout.Worn(place.Slot, place.Index).IsEmpty),
+                                Seconds(sheet, _measured[0].ToRuntime().MaxHealth, 1), Seconds(sheet, _measured[1].ToRuntime().MaxHealth, 1),
+                                Seconds(sheet, _measured[2].ToRuntime().MaxHealth, 1), Blows(sheet, _measured[0], _tiers[0]), Blows(sheet, _measured[2], _tiers[0]),
+                            };
+                            for (int i = 0; i < now.Length && run == 0; i++)
+                            {
+                                seen[s, i] += now[i] / Climbers;
+                            }
+
+                            PlayStage(save, s, _tiers[hardest], sheet, new Row());
+                            for (int i = bag.Items.Count - 1; i >= 0; i--)
+                            {
+                                ItemInstance item = bag.Items[i].Item;
+                                if (item.Quality > bag.Loadout.Worn(item.Slot, bag.Loadout.WeakestPlace(item.Slot)).Quality)
+                                {
+                                    bag.TryEquip(i, save.Ledger.Level);
+                                }
+                            }
+                        }
+
+                        Trade(save, new Row());
+                    }
+                }
+
+                string climb = prestige == 0 ? "None, a new knight" : prestige.ToString();
+                for (int s = _opening; s < _stages.Length; s++)
+                {
+                    text.Append($"| {climb} | {s} | {seen[s, 0]:0} | {seen[s, 1]:0.0} | {seen[s, 2]:0.0} s | {seen[s, 3]:0.0} s | {seen[s, 4]:0} s | {seen[s, 5]:0} | {seen[s, 6]:0} |\n");
+                }
+
+                for (int i = 0; i < Keeps.Length && prestige > 0; i++)
+                {
+                    float[] on = Enumerable.Range(0, _tiers.Length).Select(tier => runs[i, tier] / Climbers).ToArray();
+                    waits.Append($"| {prestige} | {Keeps[i]}, level {_stages[_opening + i].ToRuntime().LevelStamp + _tiers[2].LevelBump} | {on.Sum():0.0} | {string.Join(" | ", on.Select(each => $"{each:0.0}"))} |\n");
+                }
+            }
+
+            text.Append(waits);
         }
 
         /// <summary>One piece after another, the weapons first: a piece that costs more than there is waits for the next run's coins.</summary>

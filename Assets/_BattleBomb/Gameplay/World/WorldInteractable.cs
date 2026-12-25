@@ -14,6 +14,9 @@ namespace BattleBomb.Gameplay.World
 
         /// <summary>The shopkeeper: buys anything, sells potions and a small rolled rack.</summary>
         Shopkeeper = 1,
+
+        /// <summary>What each knight kept at a prestige, waiting for its level (D24).</summary>
+        KeptChest = 2,
     }
 
     /// <summary>

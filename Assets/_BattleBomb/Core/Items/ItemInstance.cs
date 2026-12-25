@@ -96,9 +96,12 @@ namespace BattleBomb.Core.Items
         public bool IsEmpty => Affixes == null;
 
         /// <summary>The same item with its lock toggled — everything rolled stays identical.</summary>
-        public ItemInstance WithLock(bool locked) => new ItemInstance(
-            Identity, Quality, CoreStats, Affixes, RequiredLevel,
-            Investment.WithLock(locked), ShotSpeed, Consumable, Active);
+        public ItemInstance WithLock(bool locked) => With(Investment.WithLock(locked));
+
+        public ItemInstance WithAge(int age) => With(Investment.WithAge(age));
+
+        private ItemInstance With(in ItemInvestment investment) => new ItemInstance(
+            Identity, Quality, CoreStats, Affixes, RequiredLevel, investment, ShotSpeed, Consumable, Active);
 
         /// <summary>The whole block this item hands the StatSheet: core stats plus every affix.</summary>
         public GearContribution TotalContribution()

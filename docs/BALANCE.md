@@ -33,6 +33,38 @@ Level after the first enemy 11, then after each stage of the first run: 27, 39, 
 | 6 | Nightmare | 95 | 14 | 4.4 | 0.2 | 0.0 | 4039 | 2366 | 9.7 | 7.1 | 0.6 s | 2.8 s | 14 s | 28 | 11 | 1.8 min |
 | 7 | Nightmare | 99 | 14 | 4.5 | 0.1 | 0.0 | 4185 | 2405 | 7.4 | 7.1 | 0.6 s | 2.7 s | 13 s | 32 | 13 | 1.7 min |
 
+## Climbing again after a prestige
+
+Alone, with a Legendary helmet, chestplate and weapon kept from Nightmare's three stages, one of each, and every other piece left behind.
+Each run is on the hardest difficulty whose gear the knight may wear, and starts at the chest. First the fights of the first run, at the start of each stage.
+
+| Prestige | Stage | Level | Pieces worn | Small slime | Large slime | Champion | Small's hits to fall | Champion's |
+|---|---|---|---|---|---|---|---|---|
+| None, a new knight | 1 | 1 | 0.0 | 0.8 s | 3.9 s | 18 s | 17 | 7 |
+| None, a new knight | 2 | 32 | 3.3 | 0.6 s | 2.9 s | 14 s | 37 | 15 |
+| None, a new knight | 3 | 39 | 4.5 | 0.5 s | 2.3 s | 12 s | 47 | 19 |
+| 1 | 1 | 1 | 0.0 | 0.8 s | 3.9 s | 18 s | 17 | 7 |
+| 1 | 2 | 28 | 3.4 | 0.6 s | 3.1 s | 15 s | 38 | 15 |
+| 1 | 3 | 34 | 4.5 | 0.5 s | 2.5 s | 12 s | 46 | 18 |
+| 3 | 1 | 1 | 0.0 | 0.8 s | 3.9 s | 18 s | 18 | 7 |
+| 3 | 2 | 22 | 3.4 | 0.6 s | 3.2 s | 15 s | 36 | 14 |
+| 3 | 3 | 27 | 3.4 | 0.6 s | 3.1 s | 15 s | 38 | 15 |
+| 10 | 1 | 1 | 0.0 | 0.8 s | 3.5 s | 18 s | 21 | 8 |
+| 10 | 2 | 9 | 0.0 | 0.8 s | 3.5 s | 17 s | 24 | 10 |
+| 10 | 3 | 11 | 0.0 | 0.8 s | 3.5 s | 17 s | 25 | 10 |
+
+| Prestige | Kept piece | Runs before it is worn | On Normal | On Hard | On Nightmare |
+|---|---|---|---|---|---|
+| 1 | Helmet, level 45 | 2.0 | 1.0 | 1.0 | 0.0 |
+| 1 | Chest, level 55 | 3.0 | 1.0 | 1.0 | 1.0 |
+| 1 | Weapon, level 65 | 4.0 | 1.0 | 1.0 | 2.0 |
+| 3 | Helmet, level 45 | 4.0 | 2.0 | 2.0 | 0.0 |
+| 3 | Chest, level 55 | 6.0 | 2.0 | 2.0 | 2.0 |
+| 3 | Weapon, level 65 | 8.0 | 2.0 | 2.0 | 4.0 |
+| 10 | Helmet, level 45 | 53.0 | 19.0 | 34.0 | 0.0 |
+| 10 | Chest, level 55 | 82.0 | 19.0 | 34.0 | 29.0 |
+| 10 | Weapon, level 65 | 126.0 | 19.0 | 34.0 | 73.0 |
+
 ## Experience
 
 The chapter pays 105500 XP on Normal. D24's base for it is 1.51; the game's is 1.55, exponent 2.25.

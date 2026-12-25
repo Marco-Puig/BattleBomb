@@ -242,6 +242,10 @@ namespace BattleBomb.UI.Chest
             _wornText.enabled = worn;
             if (worn)
             {
+                _wornChip.color = UiBuild.Brass;
+                _wornText.color = UiBuild.OnBrass;
+                _wornText.fontSize = 10;
+                _wornText.text = "W";
                 Corner(_wornChip.rectTransform, 1f, 1f, cellSize * 0.20f, new Vector2(-2f, -2f));
             }
 
@@ -253,6 +257,18 @@ namespace BattleBomb.UI.Chest
             {
                 _socket.color = Color.Lerp(UiBuild.Bed, rank, 0.22f);
             }
+        }
+
+        /// <summary>A word along the foot of a cell already <see cref="Set"/>.</summary>
+        internal void Tag(string text, bool isOn, float cellSize)
+        {
+            _wornChip.enabled = _wornText.enabled = true;
+            _wornChip.color = isOn ? UiBuild.Brass : UiBuild.Well;
+            _wornText.color = isOn ? UiBuild.OnBrass : UiBuild.Bone;
+            _wornText.fontSize = 15;
+            _wornText.text = text;
+            Corner(_wornChip.rectTransform, 0.5f, 0f, cellSize * 0.3f, new Vector2(0f, -4f));
+            _wornChip.rectTransform.sizeDelta = new Vector2(cellSize * 0.8f, cellSize * 0.3f);
         }
 
         /// <summary>

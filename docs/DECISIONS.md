@@ -120,6 +120,7 @@ The main difference from Castle Crashers and Dungeon Defenders, which both cap.
   costs 50% more XP than the last. That makes the first about 7 Nightmare runs and the tenth 274: meant.
 - **A knight keeps only a few pieces of gear through a prestige,** in a special chest at the start, each locked until
   its level is reached again. The climb gets harder every time, so what is saved had better be worth it.
+  Three pieces. The rest stays in the shared sack (D51): that knight can never wear it again, the others can.
 - **The badge is the reward, not the power.** Ten emblems, one per prestige, each with one, two, then three
   dots (levels 1, 34, 67). Every ten prestiges add a new background, forever, tinted in code.
 - **Pace:** two Normal runs of the story reach about 45 and 55, one Hard run 65, and four or five Nightmare

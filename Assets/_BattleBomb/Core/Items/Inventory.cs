@@ -18,6 +18,31 @@ namespace BattleBomb.Core.Items
         }
     }
 
+    public enum KeepFrom
+    {
+        Sack = 0,
+        Worn = 1,
+        Chest = 2,
+    }
+
+    /// <summary>Where a piece is that a knight may keep at a prestige.</summary>
+    public readonly struct KeepPlace
+    {
+        public readonly KeepFrom From;
+        public readonly int Index;
+
+        public KeepPlace(KeepFrom from, int index)
+        {
+            From = from;
+            Index = Mathf.Max(0, index);
+        }
+
+        /// <summary>The place as a request carries it, where 0 is none.</summary>
+        public int Code => 1 + Index * 3 + (int)From;
+
+        public static KeepPlace Of(int code) => new KeepPlace((KeepFrom)((code - 1) % 3), (code - 1) / 3);
+    }
+
     /// <summary>
     /// One player's whole item state: the worn loadout and the
     /// quick-use slot are personal, but since D51 the bag itself is shared storage — a
@@ -32,6 +57,7 @@ namespace BattleBomb.Core.Items
         private bool _quickWasFound;
         private int _quickEquipmentIndex;
         private int _quickCooldown;
+        private readonly List<ItemInstance> _kept = new List<ItemInstance>();
 
         /// <summary>A private sack — one player alone, and every pre-D51 test.</summary>
         public Inventory() : this(new Sack())
@@ -165,7 +191,7 @@ namespace BattleBomb.Core.Items
                 coins += Sell(FindAutoSellTarget());
             }
 
-            _items.Add(new ItemStack(item, 1));
+            _items.Add(new ItemStack(item.WithAge(_sack.Age), 1));
             ReadyWhatIsFound(item);
             _sack.Touch();
 
@@ -384,7 +410,8 @@ namespace BattleBomb.Core.Items
             }
 
             // The captured value carries the definition and the rank, and CanCombine against it is
-            // the same rule the single combine and the chest grid already ask.
+            // the same rule the single combine and the chest grid already ask. By hand two ages may
+            // mix; a whole pile never does, or one old piece would make a new one unwearable (D24).
             ItemInstance anchor = _items[anchorIndex].Item;
             if (anchor.IsEmpty || anchor.IsConsumable || anchor.Locked)
             {
@@ -403,7 +430,7 @@ namespace BattleBomb.Core.Items
                 int second = -1;
                 for (int i = 0; i < _items.Count; i++)
                 {
-                    if (!ItemCombine.CanCombine(anchor, _items[i].Item))
+                    if (_items[i].Item.Investment.Age != anchor.Investment.Age || !ItemCombine.CanCombine(anchor, _items[i].Item))
                     {
                         continue;
                     }
@@ -575,7 +602,7 @@ namespace BattleBomb.Core.Items
         /// <summary>
         /// Wears the bag item at this index; the displaced piece returns to the bag. Equipment goes into an empty place
         /// first, and only over the one named when both are taken. Refuses
-        /// consumables and anything above the current level — the D36 lock lives here.
+        /// consumables, anything above the current level — the D36 lock lives here — and what this knight left behind (D24).
         /// </summary>
         public bool TryEquip(int bagIndex, int currentLevel, int equipmentIndex = 0)
         {
@@ -585,12 +612,18 @@ namespace BattleBomb.Core.Items
             }
 
             ItemInstance item = _items[bagIndex].Item;
-            if (item.IsConsumable || item.RequiredLevel > currentLevel)
+            if (item.IsConsumable || item.RequiredLevel > currentLevel || IsLeftBehind(item))
             {
                 return false;
             }
 
             _items.RemoveAt(bagIndex);
+            Wear(item, equipmentIndex);
+            return true;
+        }
+
+        private void Wear(in ItemInstance item, int equipmentIndex)
+        {
             equipmentIndex = Loadout.PlaceFor(item.Slot, equipmentIndex);
             ItemInstance previous = Loadout.Swap(item.Slot, equipmentIndex, item);
             if (!previous.IsEmpty)
@@ -604,16 +637,13 @@ namespace BattleBomb.Core.Items
             {
                 ClearQuickSlot();
             }
-
-            return true;
         }
 
         public bool Unequip(ItemSlot slot, int equipmentIndex = 0) => Unequip(slot, equipmentIndex, false);
 
         /// <summary>
         /// Takes a worn piece off into the bag. A full sack refuses — there is nowhere to put it
-        /// (D43) — except when <paramref name="forced"/>, the prestige re-lock (D36) returning
-        /// gear the reset level can no longer carry: overflowing the sack beats losing the gear,
+        /// (D43) — except when <paramref name="forced"/>, at a prestige: overflowing the sack beats losing the gear,
         /// and it goes in locked, so making room in that sack never sells it.
         /// </summary>
         private bool Unequip(ItemSlot slot, int equipmentIndex, bool forced)
@@ -637,35 +667,115 @@ namespace BattleBomb.Core.Items
             return true;
         }
 
-        /// <summary>
-        /// D36 at the prestige moment: every worn piece the reset level can no longer carry
-        /// returns to the bag. No grandfather clause.
-        /// </summary>
-        public int ReturnOverLevelGear(int currentLevel)
-        {
-            int returned = 0;
-            returned += ReturnIfLocked(ItemSlot.Helmet, 0, currentLevel) ? 1 : 0;
-            returned += ReturnIfLocked(ItemSlot.Chest, 0, currentLevel) ? 1 : 0;
-            returned += ReturnIfLocked(ItemSlot.Boots, 0, currentLevel) ? 1 : 0;
-            returned += ReturnIfLocked(ItemSlot.Weapon, 0, currentLevel) ? 1 : 0;
-            returned += ReturnIfLocked(ItemSlot.Pet, 0, currentLevel) ? 1 : 0;
-            for (int i = 0; i < Loadout.EquipmentSlots; i++)
-            {
-                returned += ReturnIfLocked(ItemSlot.Equipment, i, currentLevel) ? 1 : 0;
-            }
+        /// <summary>What this knight kept at a prestige and has not taken out of the chest yet (D24).</summary>
+        public IReadOnlyList<ItemInstance> Kept => _kept;
 
-            return returned;
+        /// <summary>The save's age at this knight's last prestige: what is older, they left behind.</summary>
+        public int LeftAt { get; private set; }
+
+        public bool IsLeftBehind(in ItemInstance item) => !item.IsConsumable && item.Investment.Age < LeftAt;
+
+        /// <summary>What a place holds, or nothing.</summary>
+        public ItemInstance At(KeepPlace place)
+        {
+            switch (place.From)
+            {
+                case KeepFrom.Sack: return place.Index < _items.Count ? _items[place.Index].Item : default;
+                case KeepFrom.Worn: return place.Index < Loadout.Places.Length ? Loadout.Worn(Loadout.Places[place.Index].Slot, Loadout.Places[place.Index].Index) : default;
+                case KeepFrom.Chest: return place.Index < _kept.Count ? _kept[place.Index] : default;
+                default: return default;
+            }
         }
 
-        private bool ReturnIfLocked(ItemSlot slot, int equipmentIndex, int currentLevel)
+        /// <summary>Everything this knight may keep: what waits in the chest, what they wear, and the gear in the sack they have not left behind.</summary>
+        public void KeepChoices(List<KeepPlace> into)
         {
-            ItemInstance worn = Loadout.Worn(slot, equipmentIndex);
-            if (worn.IsEmpty || worn.RequiredLevel <= currentLevel)
+            into.Clear();
+            AddChoices(KeepFrom.Chest, _kept.Count, into);
+            AddChoices(KeepFrom.Worn, Loadout.Places.Length, into);
+            AddChoices(KeepFrom.Sack, _items.Count, into);
+        }
+
+        private void AddChoices(KeepFrom from, int count, List<KeepPlace> into)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var place = new KeepPlace(from, i);
+                if (CanKeep(place))
+                {
+                    into.Add(place);
+                }
+            }
+        }
+
+        private bool CanKeep(KeepPlace place)
+        {
+            ItemInstance item = At(place);
+            return !item.IsEmpty && !item.IsConsumable && (place.From == KeepFrom.Chest || !IsLeftBehind(item));
+        }
+
+        /// <summary>
+        /// The prestige (D24): these pieces wait in the chest, and everything else worn or kept goes to the sack, over its limit if
+        /// it must, where this knight can never wear it again. All of it or nothing: a place that holds nothing to keep refuses.
+        /// </summary>
+        public bool TryLeaveBehindAllBut(IReadOnlyCollection<KeepPlace> places)
+        {
+            if (places.Distinct().Count() != places.Count || !places.All(CanKeep))
             {
                 return false;
             }
 
-            return Unequip(slot, equipmentIndex, forced: true);
+            ItemInstance[] keeps = places.Select(place => At(place).WithAge(_sack.Age + 1)).ToArray();
+            ItemInstance[] rest = _kept.Where((_, i) => !places.Contains(new KeepPlace(KeepFrom.Chest, i))).ToArray();
+            foreach (KeepPlace place in places.OrderByDescending(place => place.Index))
+            {
+                if (place.From == KeepFrom.Sack)
+                {
+                    RemoveOne(place.Index);
+                }
+                else if (place.From == KeepFrom.Worn)
+                {
+                    Loadout.Swap(Loadout.Places[place.Index].Slot, Loadout.Places[place.Index].Index, default);
+                }
+            }
+
+            foreach ((ItemSlot slot, int index) in Loadout.Places)
+            {
+                Unequip(slot, index, forced: true);
+            }
+
+            _items.AddRange(rest.Select(item => new ItemStack(item.WithLock(true), 1)));
+            if (_quickKind == QuickSlotKind.EquipmentActive)
+            {
+                ClearQuickSlot();
+            }
+
+            RestoreKept(keeps, ++_sack.Age);
+            _sack.Touch();
+            return true;
+        }
+
+        /// <summary>A piece out of the chest and onto the knight, once they have its level.</summary>
+        public bool TryTakeKept(int index, int currentLevel)
+        {
+            if (index < 0 || index >= _kept.Count || _kept[index].RequiredLevel > currentLevel
+                || (IsFull && !Loadout.Worn(_kept[index].Slot, Loadout.WeakestPlace(_kept[index].Slot)).IsEmpty))
+            {
+                return false;
+            }
+
+            ItemInstance item = _kept[index];
+            _kept.RemoveAt(index);
+            Wear(item, Loadout.WeakestPlace(item.Slot));
+            return true;
+        }
+
+        /// <summary>A load putting back what the chest holds and what was left behind.</summary>
+        internal void RestoreKept(IEnumerable<ItemInstance> kept, int leftAt)
+        {
+            _kept.Clear();
+            _kept.AddRange(kept);
+            LeftAt = leftAt;
         }
 
         /// <summary>A potion picked up goes into the quick slot while that is empty, and one for health over one for mana that came

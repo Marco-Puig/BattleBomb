@@ -124,6 +124,29 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void A_prestige_takes_the_pieces_it_names_and_their_own_chest_gives_them_back()
+        {
+            _driver.OpenScreen(PlayerId, InteractionKind.Chest);
+            int helmet = new KeepPlace(KeepFrom.Sack, 0).Code;
+            Assert.That(Run(PlayerRequest.Prestige(helmet)).Ok, Is.False, "A knight below the last level prestiged.");
+            _bag.Earn(1e12f);
+            for (int i = 2; i <= 4; i++)
+            {
+                _bag.Take(Helmet(i));
+            }
+
+            Assert.That(Run(PlayerRequest.Prestige(helmet, helmet + 3, helmet + 6, helmet + 9)).Ok, Is.False, "Four pieces were kept.");
+            Assert.That((_bag.Level, _bag.Inventory.Items.Count), Is.EqualTo((99, 4)));
+            Assert.That(Run(PlayerRequest.Prestige(helmet)).Ok, Is.True);
+            Assert.That((_bag.Level, _bag.Inventory.Kept.Count, _bag.Inventory.Items.Count), Is.EqualTo((1, 1, 3)));
+
+            Assert.That(Run(PlayerRequest.TakeKept(0)).Refusal, Is.EqualTo(RequestRefusal.NoScreen));
+            _driver.OpenScreen(PlayerId, InteractionKind.KeptChest);
+            Assert.That(Run(PlayerRequest.TakeKept(0)).Ok, Is.True);
+            Assert.That(_bag.Inventory.Loadout.Helmet.DefinitionId, Is.EqualTo(1));
+        }
+
+        [Test]
         public void A_worn_slot_is_named_by_the_slot_so_a_moved_sack_does_not_matter()
         {
             Assert.That(_bag.RequestEquip(0), Is.True, "The helmet would not go on, so the case proves nothing.");

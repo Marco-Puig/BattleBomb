@@ -1,3 +1,4 @@
+using System.Linq;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Simulation;
@@ -111,7 +112,13 @@ namespace BattleBomb.Gameplay.Items
 
                 case PlayerRequestKind.Prestige:
                     return screen == InteractionKind.Chest
-                        ? RequestOutcome.From(bag.TryPrestige())
+                        ? RequestOutcome.From(bag.TryPrestige(
+                            new[] { request.A, request.B, request.C, request.D }.Where(code => code > 0).Select(KeepPlace.Of).ToArray()))
+                        : RequestOutcome.No(RequestRefusal.NoScreen);
+
+                case PlayerRequestKind.TakeKept:
+                    return screen == InteractionKind.KeptChest
+                        ? RequestOutcome.From(bag.RequestTakeKept(request.A))
                         : RequestOutcome.No(RequestRefusal.NoScreen);
 
                 default:

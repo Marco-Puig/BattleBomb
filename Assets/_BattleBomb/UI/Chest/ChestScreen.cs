@@ -86,6 +86,10 @@ namespace BattleBomb.UI.Chest
 
         private readonly List<int> _visible = new List<int>();
         private readonly List<UpgradeTarget> _upgradeTargets = new List<UpgradeTarget>();
+        private readonly List<KeepPlace> _places = new List<KeepPlace>();
+        private readonly List<KeepPlace> _marked = new List<KeepPlace>();
+        private int _keepRevision;
+        private bool _wasToldOfMore;
 
         /// <summary>The dropdown's rows for the selected item, rebuilt whenever it changes.</summary>
         private readonly List<ItemAction> _menu = new List<ItemAction>();
@@ -133,6 +137,9 @@ namespace BattleBomb.UI.Chest
         /// and the junk sweep is on the panel.</summary>
         private bool IsShop => _kind == InteractionKind.Shopkeeper;
 
+        /// <summary>The grid holds what may be kept at a prestige, or what was (D24), in place of the sack.</summary>
+        private bool Keeping => _nav.Focus == ChestFocus.Keep;
+
         /// <summary>Showing the rack rather than the sack.</summary>
         private bool Buying => IsShop && _nav.Mode == ShopMode.Buy;
 
@@ -152,7 +159,7 @@ namespace BattleBomb.UI.Chest
 
         private ChestLayout Layout() => new ChestLayout(
             _visible.Count, Columns, FilterNames.Length, _menu.Count, _upgradeTargets.Count,
-            _stock.Count, IsShop, JunkRankCeiling, HeroBeside, GridRows, !IsShop && _bag.Ledger.CanPrestige(_bag.Curve));
+            _stock.Count, IsShop, JunkRankCeiling, HeroBeside, GridRows, _kind == InteractionKind.Chest && _bag.Ledger.CanPrestige(_bag.Curve));
 
         internal void Bind(
             PlayerInventory bag, Gameplay.Characters.CharacterActor sheetSource,
@@ -169,6 +176,11 @@ namespace BattleBomb.UI.Chest
                 // The simulation rolled this visit's rack as the shop opened (D43); CollectVisible copies it.
                 CollectVisible();
                 _nav.SetMode(ShopMode.Buy, Layout());
+            }
+
+            else if (kind == InteractionKind.KeptChest)
+            {
+                _nav.OpenKeptChest();
             }
 
             _family = Host != null ? Host.FamilyFor(playerId) : InputFamily.Keyboard;
@@ -381,6 +393,13 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
+            if (Keeping && !_nav.IsAtKeptChest && _bag.Inventory.Sack.Revision != _keepRevision)
+            {
+                BeginKeeping();
+                Flash("The sack moved: mark what you keep again.");
+                return;
+            }
+
             Refresh();
         }
 
@@ -411,9 +430,13 @@ namespace BattleBomb.UI.Chest
                     _nav.SetOnWorn(false);
                     break;
 
-                case ChestOutcome.RunPrestige:
-                    Send(PlayerRequest.Prestige(),
-                        outcome => Flash(outcome.Ok ? $"Prestige {_bag.Ledger.PrestigeCount}. Level 1 again, and a point to spend for good." : "Not yet."));
+                case ChestOutcome.ChooseKeeps:
+                    SoundBoard.Play(SoundId.MenuConfirm);
+                    BeginKeeping();
+                    break;
+
+                case ChestOutcome.PickKeep:
+                    PickKeep();
                     break;
 
                 case ChestOutcome.RunMenuAction:
@@ -447,6 +470,74 @@ namespace BattleBomb.UI.Chest
             }
 
             Refresh();
+        }
+
+        /// <summary>What already waits in the chest starts marked: it counts among the pieces kept.</summary>
+        private void BeginKeeping()
+        {
+            _keepRevision = _bag.Inventory.Sack.Revision;
+            _wasToldOfMore = false;
+            CollectVisible();
+            _marked.Clear();
+            _marked.AddRange(_places.FindAll(place => place.From == KeepFrom.Chest));
+        }
+
+        private void PickKeep()
+        {
+            if (_visible.Count == 0)
+            {
+                return;
+            }
+
+            KeepPlace place = _places[_nav.Cursor];
+            if (_nav.IsAtKeptChest)
+            {
+                ItemInstance item = _bag.Inventory.At(place);
+                bool isTooHigh = item.RequiredLevel > _bag.Level;
+                Send(PlayerRequest.TakeKept(place.Index),
+                    outcome => Flash(outcome.Ok ? $"{item.DisplayName} is yours again." : isTooHigh ? $"It waits until you are level {item.RequiredLevel}." : "The sack is full."));
+                return;
+            }
+
+            _wasToldOfMore = false;
+            if (!_marked.Remove(place))
+            {
+                if (_marked.Count >= _bag.PiecesKept)
+                {
+                    Flash($"You can keep {_bag.PiecesKept}. Unmark one first.");
+                    return;
+                }
+
+                _marked.Add(place);
+            }
+
+            SoundBoard.Play(SoundId.Lock);
+        }
+
+        private void RunPrestige()
+        {
+            CollectVisible();
+            int more = Mathf.Min(_bag.PiecesKept, _places.Count) - _marked.Count;
+            if (more > 0 && !_wasToldOfMore)
+            {
+                _wasToldOfMore = true;
+                Flash($"You can keep {more} more. Press again to go without.");
+                return;
+            }
+
+            int Code(int i) => i < _marked.Count ? _marked[i].Code : 0;
+            Send(PlayerRequest.Prestige(Code(0), Code(1), Code(2), Code(3)), outcome =>
+            {
+                if (!outcome.Ok)
+                {
+                    Flash("Not yet.");
+                    return;
+                }
+
+                bool hasKept = _bag.Inventory.Kept.Count > 0;
+                _nav.CloseKeeps(ChestFocus.Loadout);
+                Flash($"Prestige {_bag.Ledger.PrestigeCount}, level 1." + (hasKept ? " What you kept waits at the start of Stage 1." : string.Empty));
+            });
         }
 
         private void AnswerFromPointer(bool yes)
@@ -570,6 +661,12 @@ namespace BattleBomb.UI.Chest
         /// </summary>
         private void RunOption()
         {
+            if (Keeping && !_nav.IsAtKeptChest)
+            {
+                RunPrestige();
+                return;
+            }
+
             if (_nav.PendingCombine >= 0)
             {
                 // X from the pick's one-row Combine menu too: leave it, or the full menu of the
@@ -845,6 +942,12 @@ namespace BattleBomb.UI.Chest
         {
             CollectRack();
             IReadOnlyList<ItemStack> items = _bag.Inventory.Items;
+            if (Keeping)
+            {
+                CollectKeeps();
+                return;
+            }
+
             if (_nav.PendingCombine >= 0 && _nav.PendingCombine < items.Count)
             {
                 // Only duplicates can combine, so only duplicates are shown — the category
@@ -861,6 +964,23 @@ namespace BattleBomb.UI.Chest
                 {
                     _visible.Add(i);
                 }
+            }
+
+            _nav.ClampCursor(_visible.Count);
+        }
+
+        private void CollectKeeps()
+        {
+            _bag.Inventory.KeepChoices(_places);
+            if (_nav.IsAtKeptChest)
+            {
+                _places.RemoveAll(place => place.From != KeepFrom.Chest);
+            }
+
+            _visible.Clear();
+            for (int i = 0; i < _places.Count; i++)
+            {
+                _visible.Add(i);
             }
 
             _nav.ClampCursor(_visible.Count);
@@ -922,7 +1042,10 @@ namespace BattleBomb.UI.Chest
             }
 
             ItemInstance item = _bag.Inventory.Items[bagIndex].Item;
-            _menu.Add(item.IsConsumable ? ItemAction.QuickUse : ItemAction.Equip);
+            if (!_bag.Inventory.IsLeftBehind(item))
+            {
+                _menu.Add(item.IsConsumable ? ItemAction.QuickUse : ItemAction.Equip);
+            }
 
             if (ItemUpgrade.CanUpgrade(item))
             {

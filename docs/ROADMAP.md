@@ -53,7 +53,7 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
 
 - **Sound:** the first effects and jingles are in. Left: what `docs/art/AUDIO.md` §2 lists as silent, a bigger library if Michael wants
   one, and the music, which waits for the finished story.
-- **The prestige badge's ten emblems,** drawn; numbers stand in for them.
+- **The prestige badge's ten emblems,** drawn; numbers stand in for them. And the chest of what a prestige kept: the usual one, tinted, stands in.
 - **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
   1280 × 800, about 13 in our sizes; theirs start at 10.
 - **A combat feel pass** with real art on screen.

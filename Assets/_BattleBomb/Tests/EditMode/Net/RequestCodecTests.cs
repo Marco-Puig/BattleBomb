@@ -89,7 +89,7 @@ namespace BattleBomb.Tests.EditMode.Net
             PlayerRequestKind[] named =
             {
                 PlayerRequestKind.Equip, PlayerRequestKind.Sell, PlayerRequestKind.Lock,
-                PlayerRequestKind.Upgrade, PlayerRequestKind.Combine, PlayerRequestKind.CombineAll,
+                PlayerRequestKind.Upgrade, PlayerRequestKind.Combine, PlayerRequestKind.CombineAll, PlayerRequestKind.Prestige,
             };
 
             foreach (PlayerRequestKind kind in System.Enum.GetValues(typeof(PlayerRequestKind)))

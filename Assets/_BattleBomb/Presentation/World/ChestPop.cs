@@ -77,11 +77,6 @@ namespace BattleBomb.Presentation.World
 
         private void OnScreenChanged(int player, InteractionKind kind, bool open)
         {
-            if (kind != InteractionKind.Chest)
-            {
-                return;
-            }
-
             if (open)
             {
                 if (_driver.TryGetOpenInteractable(player, out WorldInteractable source) && source == _chest)

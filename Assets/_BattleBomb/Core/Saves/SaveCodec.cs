@@ -36,7 +36,7 @@ namespace BattleBomb.Core.Saves
     /// </summary>
     public static class SaveCodec
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         /// <summary>
         /// D33's ladder gained a rung and swapped two names, so every rank an older save stored
@@ -64,6 +64,9 @@ namespace BattleBomb.Core.Saves
                 { 0, save => save.WithVersion(1) },
                 { 1, RemapLadder },
                 { 2, PastThePrelude },
+
+                // Pieces kept at a prestige: nothing to change, but an older build would lose them.
+                { 3, save => save.WithVersion(4) },
             };
 
         /// <summary>The prelude went in before Chapter 1's first stage, so a run in progress is one stage further on.</summary>

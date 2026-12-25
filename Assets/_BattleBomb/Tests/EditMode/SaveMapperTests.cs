@@ -106,6 +106,20 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(weapon.Locked, Is.True);
             Assert.That(weapon.ShotSpeed, Is.EqualTo(14f));
             Assert.That(load.Save.Characters[0].ElementId, Is.EqualTo(1));
+
+            restored.Add(Cap(), 1);
+            restored.TryLeaveBehindAllBut(new[] { new KeepPlace(KeepFrom.Worn, 3) });
+            save = SaveMapper.Capture(restoredSack, Wallet.Empty, new[] { new CharacterState(new ElementId(1), ledger, restored) }, new StoryProgress());
+            foreach (SaveGame copy in new[] { SaveCodec.Decode(SaveCodec.Encode(save)).Save, SaveMapper.ParticipantFrom(save, 1) })
+            {
+                var sackAfter = new Sack();
+                var after = new Inventory(sackAfter);
+                SaveMapper.RestoreSack(copy, sackAfter, Catalog);
+                SaveMapper.RestoreCharacter(copy.Characters[0], after, Catalog);
+                Assert.That((after.Kept.Count, sackAfter.Age, after.LeftAt), Is.EqualTo((1, 1, 1)), "A save lost what was kept at a prestige.");
+                Assert.That(after.Kept[0].CoreStats.WeaponDamage, Is.EqualTo(9.5f));
+                Assert.That(after.IsLeftBehind(sackAfter.Items[0].Item), Is.True, "A save forgot what was left behind.");
+            }
         }
 
         [Test]

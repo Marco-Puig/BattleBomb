@@ -59,6 +59,8 @@ namespace BattleBomb.UI.Chest
 
             BuildSackHead(pad);
             BuildFilterRow(pad);
+            _keepNote = UiBuild.Label("KeepNote", pad, string.Empty, 18, UiBuild.Bone, TextAnchor.UpperLeft, UiBuild.Ui);
+            UiBuild.Pin(_keepNote.rectTransform, 0f, FilterTop - 4f, 820f, 50f);
 
             // The grid and its popover share a parent so the popover can overhang the cells.
             RectTransform gridArea = UiBuild.Rect("GridArea", pad);
@@ -321,6 +323,7 @@ namespace BattleBomb.UI.Chest
             || (_nav.OnWorn && (_nav.Focus == ChestFocus.Menu || _nav.Focus == ChestFocus.Upgrade));
 
         private RectTransform _filterRow;
+        private Text _keepNote;
         private Image _scrollTrack;
         private Image _scrollThumb;
 
@@ -413,7 +416,7 @@ namespace BattleBomb.UI.Chest
             Inventory inventory = _bag.Inventory;
 
             bool buying = Buying;
-            _sackTitle.text = buying ? "THE RACK" : "ITEM SACK";
+            _sackTitle.text = buying ? "THE RACK" : !Keeping ? "ITEM SACK" : _nav.IsAtKeptChest ? "WHAT YOU KEPT" : $"KEEP {_marked.Count} OF {_bag.PiecesKept}";
             _coin.text = _bag.Wallet.Balance.ToString();
 
             if (IsShop)
@@ -492,6 +495,20 @@ namespace BattleBomb.UI.Chest
 
             switch (_nav.Focus)
             {
+                case ChestFocus.Keep when !_nav.IsAtKeptChest:
+                    _prompts.Add(new Prompt(PromptKey.Confirm, "Mark"));
+                    _prompts.Add(new Prompt(PromptKey.Option, "Prestige, and leave the rest", gold: true));
+                    _prompts.Add(new Prompt(PromptKey.Back, "Not now"));
+                    return _prompts;
+
+                case ChestFocus.Keep:
+                    if (_visible.Count > 0 && _bag.Inventory.At(_places[_nav.Cursor]).RequiredLevel <= _bag.Level)
+                    {
+                        _prompts.Add(new Prompt(PromptKey.Confirm, "Wear it"));
+                    }
+
+                    break;
+
                 case ChestFocus.Grid:
                     // Only what would act: on an empty or filtered-empty sack A, X and Y do nothing.
                     if (_visible.Count > 0)
@@ -571,12 +588,13 @@ namespace BattleBomb.UI.Chest
             && (_nav.Focus == ChestFocus.Grid
                 || _nav.Focus == ChestFocus.Filters
                 || _nav.Focus == ChestFocus.Tabs
+                || Keeping
                 || (_nav.Focus == ChestFocus.Stock && Buying));
 
         /// <summary>What LB / RB would switch to here, or nothing where there is one half.</summary>
         private string TabCaption()
         {
-            if (_nav.Focus == ChestFocus.Menu || _nav.Focus == ChestFocus.Upgrade)
+            if (_nav.Focus == ChestFocus.Menu || _nav.Focus == ChestFocus.Upgrade || Keeping)
             {
                 return string.Empty;
             }
@@ -650,6 +668,16 @@ namespace BattleBomb.UI.Chest
             }
 
             RefreshFilters();
+            if (!IsShop)
+            {
+                _filterRow.gameObject.SetActive(!Keeping);
+            }
+
+            _keepNote.enabled = Keeping;
+            _keepNote.text = !_nav.IsAtKeptChest
+                ? $"Mark up to {_bag.PiecesKept}. Everything else is left behind: {HeroName} can never wear it again."
+                : _visible.Count == 0 ? $"Empty. When you prestige, up to {_bag.PiecesKept} pieces you choose wait here for you."
+                : "Each piece waits here until you have its level again.";
 
             float cellSize = LayOutGrid();
             int first = _nav.TopRow * Columns;
@@ -662,9 +690,10 @@ namespace BattleBomb.UI.Chest
                     continue;
                 }
 
-                ItemStack stack = items[_visible[index]];
-                bool selected = index == _nav.Cursor && _nav.Focus == ChestFocus.Grid;
-                bool pending = _visible[index] == _nav.PendingCombine;
+                ItemStack stack = Keeping ? new ItemStack(_bag.Inventory.At(_places[index]), 1) : items[_visible[index]];
+                bool selected = index == _nav.Cursor && (_nav.Focus == ChestFocus.Grid || Keeping);
+                bool isMarked = Keeping && !_nav.IsAtKeptChest && _marked.Contains(_places[index]);
+                bool pending = isMarked || (!Keeping && _visible[index] == _nav.PendingCombine);
 
                 _cells[cell].Set(
                     stack.Item,
@@ -677,9 +706,30 @@ namespace BattleBomb.UI.Chest
                     worn: false,
                     pending,
                     cellSize);
+                if (Keeping)
+                {
+                    bool isReady = _nav.IsAtKeptChest && stack.Item.RequiredLevel <= _bag.Level;
+                    _cells[cell].Tag(isMarked ? "KEEP" : isReady ? "READY" : $"LV {stack.Item.RequiredLevel}", isMarked || isReady, cellSize);
+                }
             }
 
             RefreshScrollBar();
+
+            if (Keeping)
+            {
+                _menu.Clear();
+                RefreshPopover(-1);
+                if (_visible.Count > 0)
+                {
+                    SetCompare(_bag.Inventory.At(_places[_nav.Cursor]));
+                }
+                else
+                {
+                    _compare.SetEmpty("Nothing here.");
+                }
+
+                return;
+            }
 
             int bagIndex = _visible.Count > 0 ? _visible[Mathf.Clamp(_nav.Cursor, 0, _visible.Count - 1)] : -1;
             if (!_nav.OnWorn)
@@ -706,7 +756,18 @@ namespace BattleBomb.UI.Chest
                 ? default
                 : _bag.Inventory.Loadout.Worn(item.Slot, _bag.Inventory.Loadout.PlaceFor(item.Slot, WornSlot.EquipmentIndex));
             int next = ItemUpgrade.CanUpgrade(item) ? _bag.Inventory.Prices.UpgradeCost(item) : 0;
-            _compare.Set(item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null, next, Host != null ? Host.Elements : ElementCatalog.Empty);
+            _compare.Set(item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null, next, Host != null ? Host.Elements : ElementCatalog.Empty,
+                WhyNever(item));
+        }
+
+        /// <summary>Why this knight can never wear it: left behind at a prestige (D24), or it would be once combined with the piece picked first.</summary>
+        private string WhyNever(in ItemInstance item)
+        {
+            bool isLeft = _bag.Inventory.IsLeftBehind(item);
+            bool isPicked = _nav.PendingCombine >= 0 && _nav.PendingCombine < _bag.Inventory.Items.Count;
+            return isPicked && isLeft != _bag.Inventory.IsLeftBehind(_bag.Inventory.Items[_nav.PendingCombine].Item)
+                ? $"Combined, {HeroName} can never wear it"
+                : isLeft ? $"{HeroName} left this behind" : null;
         }
 
         /// <summary>
@@ -992,7 +1053,9 @@ namespace BattleBomb.UI.Chest
                 framed: !_split,
                 host: Host,
                 loadoutCursor: OnLoadout ? _nav.LoadoutCursor : -1);
-            _heroPanel.OfferPrestige(_bag, _nav, _sheetSource != null && _sheetSource.Definition != null ? _sheetSource.Definition.DisplayName : "Your hero");
+            _heroPanel.OfferPrestige(_bag, _nav, Layout().CanPrestige, HeroName);
         }
+
+        private string HeroName => _sheetSource != null && _sheetSource.Definition != null ? _sheetSource.Definition.DisplayName : "Your hero";
     }
 }

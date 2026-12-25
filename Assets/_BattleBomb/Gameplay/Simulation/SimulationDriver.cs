@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
@@ -1345,15 +1346,17 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>
         /// The chest or shopkeeper this player is standing at (D42), or null. Each carries its own
         /// reach, so a big shop counter can be more welcoming than a small chest. With a kind named, the nearest of it at any distance.
+        /// The chest of what was kept stands where the first fight is, and stays shut while there is one.
         /// </summary>
         private WorldInteractable NearestInteractable(CharacterActor player, InteractionKind? kind = null)
         {
             WorldInteractable best = null;
             float bestSq = float.MaxValue;
+            bool isFight = Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted);
             for (int i = 0; i < _interactables.Count; i++)
             {
                 WorldInteractable candidate = _interactables[i];
-                if (candidate == null || (kind != null && candidate.Kind != kind))
+                if (candidate == null || (kind != null && candidate.Kind != kind) || (kind == null && candidate.Kind == InteractionKind.KeptChest && isFight))
                 {
                     continue;
                 }
@@ -1370,6 +1373,10 @@ namespace BattleBomb.Gameplay.Simulation
 
             return best;
         }
+
+        /// <summary>A knight is taking their gear out of the chest they kept it in, or stands at it with some inside: the next wave waits.</summary>
+        internal bool IsAnyoneAtKeptChest => Characters.Ordered.Any(knight => NearestInteractable(knight)?.Kind == InteractionKind.KeptChest
+            && (_openScreens.ContainsKey(knight.PlayerId.Value) || InventoryOf(knight.PlayerId.Value)?.Inventory.Kept.Count > 0));
 
         /// <summary>Drops whose token was destroyed this step leave the list.</summary>
         private void StepPickups()

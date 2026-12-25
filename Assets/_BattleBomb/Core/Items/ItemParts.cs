@@ -89,8 +89,12 @@ namespace BattleBomb.Core.Items
         public readonly int Spent;
         public readonly bool Locked;
 
-        public ItemInvestment(int capacity, int spent = 0, bool locked = false)
+        /// <summary>How many prestiges the save had seen when the piece was found (<see cref="Sack.Age"/>).</summary>
+        public readonly int Age;
+
+        public ItemInvestment(int capacity, int spent = 0, bool locked = false, int age = 0)
         {
+            Age = Math.Max(0, age);
             Capacity = Math.Max(0, capacity);
             Spent = Math.Max(0, spent);
             Locked = locked;
@@ -98,8 +102,10 @@ namespace BattleBomb.Core.Items
 
         public int Remaining => Math.Max(0, Capacity - Spent);
 
-        public ItemInvestment WithLock(bool locked) => new ItemInvestment(Capacity, Spent, locked);
+        public ItemInvestment WithLock(bool locked) => new ItemInvestment(Capacity, Spent, locked, Age);
 
-        public ItemInvestment WithSpent(int spent) => new ItemInvestment(Capacity, spent, Locked);
+        public ItemInvestment WithSpent(int spent) => new ItemInvestment(Capacity, spent, Locked, Age);
+
+        public ItemInvestment WithAge(int age) => new ItemInvestment(Capacity, Spent, Locked, age);
     }
 }

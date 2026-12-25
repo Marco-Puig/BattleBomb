@@ -24,7 +24,7 @@ namespace BattleBomb.Core.Items
     /// D44's gamble. Two of the same item at the same rank are both consumed for one fresh
     /// reroll of it, with a small chance the reroll returns a rank higher. Spent points die with
     /// the inputs — you invest in an item or you gamble it, never both — and the result carries
-    /// the higher of the two required levels, so combining never launders gear downhill.
+    /// the higher of the two required levels and is as old as the older, so combining never launders gear.
     /// </summary>
     public static class ItemCombine
     {
@@ -96,7 +96,7 @@ namespace BattleBomb.Core.Items
                 rolled.Affixes,
                 requiredLevel,
                 // Fresh capacity, nothing spent: whatever either input had invested is gone.
-                new ItemInvestment(rolled.UpgradeCapacity),
+                new ItemInvestment(rolled.UpgradeCapacity, age: Mathf.Min(a.Investment.Age, b.Investment.Age)),
                 rolled.ShotSpeed,
                 rolled.Consumable,
                 rolled.Active);

@@ -179,7 +179,7 @@ namespace BattleBomb.UI.Chest
             _footValue.text = string.Empty;
         }
 
-        internal void Set(in ItemInstance item, in ItemInstance worn, Sprite icon, int nextPointCost, ElementCatalog elements)
+        internal void Set(in ItemInstance item, in ItemInstance worn, Sprite icon, int nextPointCost, ElementCatalog elements, string whyNever = null)
         {
             Color rank = QualityColors.For(item.Quality);
             _thumbFrame.enabled = true;
@@ -197,6 +197,11 @@ namespace BattleBomb.UI.Chest
             if (item.Locked)
             {
                 _text.Append("   ").Append(UiBuild.Tint("LOCKED", UiBuild.Gold));
+            }
+
+            if (whyNever != null)
+            {
+                _text.Append("   ").Append(UiBuild.Tint(whyNever, UiBuild.Down));
             }
 
             _meta.text = _text.ToString();
@@ -225,7 +230,7 @@ namespace BattleBomb.UI.Chest
             {
                 _rowName[i].text = _shown[i].Name;
                 _rowValue[i].text = _shown[i].Value;
-                _rowDelta[i].text = _shown[i].Change;
+                _rowDelta[i].text = whyNever == null ? _shown[i].Change : string.Empty;
                 _rowDelta[i].color = _shown[i].IsSame ? Flat : _shown[i].IsBetter ? UiBuild.Up : UiBuild.Down;
             }
 

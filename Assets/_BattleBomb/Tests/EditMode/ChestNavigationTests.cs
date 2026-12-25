@@ -448,7 +448,11 @@ namespace BattleBomb.Tests.EditMode
             nav.Move(1, 0, layout);
             nav.Confirm(layout);
             nav.Move(1, 0, layout);
-            Assert.That(nav.Confirm(layout), Is.EqualTo(ChestOutcome.RunPrestige));
+            Assert.That(nav.Confirm(layout), Is.EqualTo(ChestOutcome.ChooseKeeps));
+            nav.Move(1, 0, layout);
+            Assert.That((nav.Focus, nav.Tab, nav.Confirm(layout), nav.CycleTab(1, layout)), Is.EqualTo((ChestFocus.Keep, ChestTab.ItemSack, ChestOutcome.PickKeep, ChestOutcome.None)));
+            nav.Cancel();
+            Assert.That((nav.Focus, nav.Tab), Is.EqualTo((ChestFocus.Prestige, beside ? ChestTab.ItemSack : ChestTab.Hero)), "Not now did not lead back to the offer.");
             nav.Cancel();
             Assert.That(nav.Focus, Is.EqualTo(beside ? ChestFocus.Grid : ChestFocus.Tabs));
         }

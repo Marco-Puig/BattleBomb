@@ -1,3 +1,4 @@
+using System.Linq;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Loot;
 using BattleBomb.Core.Stats;
@@ -97,6 +98,20 @@ namespace BattleBomb.Tests.EditMode
                 "The run stops only when there is no pair left to take.");
             Assert.That(inventory.SlotsUsed, Is.EqualTo(5 - run.Combines),
                 "Two go in and one comes out, every single pass.");
+        }
+
+        [Test]
+        public void A_pile_leaves_what_was_left_behind_at_a_prestige_alone_and_by_hand_the_two_make_a_piece_left_behind()
+        {
+            Inventory inventory = PileOf(2);
+            inventory.TryLeaveBehindAllBut(new KeepPlace[0]);
+            inventory.Add(Knife(), 1);
+
+            inventory.CombineAll(new DeterministicRandom(4242u), 2, Context(), out CombineRun run);
+            Assert.That((run.IsEmpty, inventory.SlotsUsed), Is.EqualTo((true, 3)), "One press spoiled a new piece with one left behind.");
+
+            inventory.TryCombine(new DeterministicRandom(4242u), 0, 2, Context(), out CombineResult result);
+            Assert.That((result.Combined, inventory.IsLeftBehind(inventory.Items.Last().Item)), Is.EqualTo((true, true)));
         }
 
         [Test]

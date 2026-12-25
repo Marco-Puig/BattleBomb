@@ -24,6 +24,7 @@ namespace BattleBomb.Core.Items
         DebugGrant = 17,
         QuickEquipment = 18,
         Prestige = 19,
+        TakeKept = 20,
     }
 
     /// <summary>Why a request did nothing. Values are wire format: never renumber, only add.</summary>
@@ -108,7 +109,13 @@ namespace BattleBomb.Core.Items
 
         public static PlayerRequest Allocate(StatId stat) => Of(PlayerRequestKind.Allocate, (int)stat);
 
-        public static PlayerRequest Prestige() => Of(PlayerRequestKind.Prestige);
+        /// <summary>The most places one request can name.</summary>
+        public const int MostKept = 4;
+
+        /// <summary>Prestige, keeping what these places hold (<see cref="KeepPlace.Code"/>, 0 for none).</summary>
+        public static PlayerRequest Prestige(int a = 0, int b = 0, int c = 0, int d = 0) => Of(PlayerRequestKind.Prestige, a, b, c, d);
+
+        public static PlayerRequest TakeKept(int index) => Of(PlayerRequestKind.TakeKept, index);
 
         public static PlayerRequest Buy(int rackSlot) => Of(PlayerRequestKind.Buy, rackSlot);
 
@@ -134,7 +141,8 @@ namespace BattleBomb.Core.Items
         /// and a guest's next action waits for that answer.</summary>
         public bool NamesASackPlace =>
             Kind == PlayerRequestKind.Equip || Kind == PlayerRequestKind.Sell || Kind == PlayerRequestKind.Lock
-            || Kind == PlayerRequestKind.Upgrade || Kind == PlayerRequestKind.Combine || Kind == PlayerRequestKind.CombineAll;
+            || Kind == PlayerRequestKind.Upgrade || Kind == PlayerRequestKind.Combine || Kind == PlayerRequestKind.CombineAll
+            || Kind == PlayerRequestKind.Prestige;
 
         /// <summary>What an Upgrade (B, C) or an UpgradeWorn (C, D) deepens.</summary>
         public UpgradeTarget Target => Kind == PlayerRequestKind.UpgradeWorn ? TargetOf(C, D) : TargetOf(B, C);

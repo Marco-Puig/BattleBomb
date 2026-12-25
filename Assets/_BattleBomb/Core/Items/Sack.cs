@@ -29,6 +29,10 @@ namespace BattleBomb.Core.Items
         /// <summary>D43: off by default — at the cap, a pickup sells the worst unlocked piece.</summary>
         public bool AutoSell { get; set; }
 
+        /// <summary>How many times a knight of this save has prestiged. A piece keeps the number it was found at, so what was
+        /// there at a knight's prestige can be told from what came after (D24).</summary>
+        public int Age { get; internal set; }
+
         public IReadOnlyList<ItemStack> Items => Entries;
 
         /// <summary>Slots in use: one per stack, however deep the stack is (D43).</summary>

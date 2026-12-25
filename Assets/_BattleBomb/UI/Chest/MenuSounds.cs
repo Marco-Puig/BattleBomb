@@ -46,6 +46,7 @@ namespace BattleBomb.UI.Chest
             switch (kind)
             {
                 case PlayerRequestKind.Equip:
+                case PlayerRequestKind.TakeKept:
                     return SoundId.Equip;
                 case PlayerRequestKind.Unequip:
                     return SoundId.Unequip;

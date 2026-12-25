@@ -311,6 +311,26 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(2);
             Assert.That((Performer("Alien") != null, Performer("Gear") == null, Performer("BigSlime").Size < was), Is.EqualTo((true, true, true)),
                 "The wipe did not put back who was there as the stage began, at the size they were.");
+
+            // A knight back after a prestige begins beside the chest of what they kept (D24). The first slimes wait for them, and it is shut in a fight.
+            _input.Set(Vector2.zero, CommandButtons.None);
+            _bag.Earn(1e12f);
+            _bag.Take(new ItemInstance(new ItemIdentity(7, "Hunting Knife", ItemSlot.Weapon, WeaponClass.Sword), QualityRank.Godly, default, null, 1));
+            _bag.RequestEquip(_bag.Inventory.Items.Count - 1);
+            var places = new List<KeepPlace>();
+            _bag.Inventory.KeepChoices(places);
+            Assert.That(_bag.TryPrestige(places.Take(1).ToArray()), Is.True);
+            yield return Wipe();
+            yield return Steps(120);
+            Assert.That(_runner.Run.Alive, Is.Zero, "The fight began over a knight at their chest.");
+            yield return Press(CommandButtons.Light);
+            Assert.That(_driver.TryGetOpenScreen(0, out InteractionKind open) && open == InteractionKind.KeptChest, Is.True, "Light did not open the chest beside the spawn.");
+            _bag.RequestTakeKept(0);
+            Assert.That(_bag.Inventory.Loadout.Weapon.DefinitionId, Is.EqualTo(7));
+            _driver.CloseScreen(0);
+            yield return Until(() => _runner.Run.Alive > 0, "the fight never began once the chest was empty");
+            yield return Press(CommandButtons.Light);
+            Assert.That(_driver.TryGetOpenScreen(0, out _), Is.False, "A swing in a fight opened the chest.");
         }
 
         /// <summary>The carriage brings both knights into the village and they jump off where it stops. From there each has their own

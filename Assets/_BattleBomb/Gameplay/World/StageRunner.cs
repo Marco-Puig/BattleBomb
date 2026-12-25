@@ -400,7 +400,7 @@ namespace BattleBomb.Gameplay.World
             }
 
             StageRun run = _current.Run;
-            if (run.Phase == StagePhase.Complete)
+            if (run.Phase == StagePhase.Complete || _driver.IsAnyoneAtKeptChest)
             {
                 return;
             }

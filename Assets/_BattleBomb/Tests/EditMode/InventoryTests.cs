@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Collections.Generic;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Stats;
@@ -133,24 +134,58 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Prestige_returns_every_over_level_piece()
+        public void A_prestige_keeps_the_pieces_chosen_and_that_knight_alone_leaves_the_rest()
         {
-            var inventory = new Inventory();
-            inventory.Add(Gear(1, ItemSlot.Helmet, QualityRank.Godly, requiredLevel: 40), 1);
-            inventory.Add(Gear(2, ItemSlot.Weapon, QualityRank.Godly, requiredLevel: 35), 1);
-            inventory.Add(Gear(3, ItemSlot.Boots, QualityRank.Rusty, requiredLevel: 1), 1);
-            inventory.TryEquip(0, 40);
-            inventory.TryEquip(0, 40);
-            inventory.TryEquip(0, 40);
-            Assert.That(inventory.Items, Is.Empty, "everything worn before the reset");
+            var sack = new Sack();
+            var knight = new Inventory(sack);
+            var partner = new Inventory(sack);
+            knight.Add(Gear(1, ItemSlot.Helmet, requiredLevel: 40), 1);
+            knight.Add(Gear(2, ItemSlot.Weapon, requiredLevel: 1), 1);
+            partner.Add(Gear(3, ItemSlot.Chest), 1);
+            knight.TryEquip(0, 99);
+            knight.TryEquip(0, 99);
+            partner.TryEquip(0, 99);
+            knight.Add(Gear(4, ItemSlot.Boots, requiredLevel: 9), 1);
+            knight.Add(Gear(5, ItemSlot.Pet), 1);
+            knight.Add(Potion(), 1);
 
-            int returned = inventory.ReturnOverLevelGear(currentLevel: 1);
+            var choices = new System.Collections.Generic.List<KeepPlace>();
+            knight.KeepChoices(choices);
+            Assert.That(choices.Select(place => knight.At(place).DefinitionId), Is.EqualTo(new[] { 1, 2, 4, 5 }), "A potion was offered, or a piece was not.");
+            Assert.That(knight.TryLeaveBehindAllBut(new[] { choices[0], choices[0] }), Is.False, "One piece was kept twice.");
+            Assert.That(knight.TryLeaveBehindAllBut(new[] { choices[0], new KeepPlace(KeepFrom.Sack, 2) }), Is.False, "A potion was kept.");
+            Assert.That((knight.Loadout.Helmet.IsEmpty, sack.Items.Count, sack.Age), Is.EqualTo((false, 3, 0)), "A refusal changed something.");
 
-            Assert.That(returned, Is.EqualTo(2));
-            Assert.That(inventory.Loadout.Helmet.IsEmpty, Is.True);
-            Assert.That(inventory.Loadout.Weapon.IsEmpty, Is.True);
-            Assert.That(inventory.Loadout.Boots.IsEmpty, Is.False, "level-one gear survives");
-            Assert.That(inventory.Items.Count, Is.EqualTo(2));
+            Assert.That(knight.TryLeaveBehindAllBut(choices.Where(place => knight.At(place).DefinitionId is 1 or 4).ToArray()), Is.True);
+            Assert.That(knight.Kept.Select(item => item.DefinitionId), Is.EqualTo(new[] { 1, 4 }));
+            Assert.That(sack.Items.Select(stack => stack.Item.DefinitionId), Is.EqualTo(new[] { 5, PotionId, 2 }), "Something vanished, or was kept twice.");
+            Assert.That(Loadout.Places.All(place => knight.Loadout.Worn(place.Slot, place.Index).IsEmpty), Is.True);
+
+            Assert.That((knight.TryEquip(0, 99), partner.TryEquip(0, 99)), Is.EqualTo((false, true)), "What one knight leaves, only that knight cannot wear.");
+            partner.Unequip(ItemSlot.Chest);
+            Assert.That(knight.TryEquip(sack.Items.Count - 1, 99), Is.False, "What a partner wore at the time came back through them.");
+
+            Assert.That((knight.TryTakeKept(1, 8), knight.TryTakeKept(1, 9)), Is.EqualTo((false, true)), "A kept piece waits for its level, and no longer.");
+            Assert.That((knight.Loadout.Boots.DefinitionId, knight.Kept.Count), Is.EqualTo((4, 1)));
+            Assert.That(knight.Unequip(ItemSlot.Boots) && knight.TryEquip(sack.Items.Count - 1, 9), Is.True, "What came out of the chest cannot be worn again.");
+
+            knight.Add(Gear(2, ItemSlot.Weapon), 1);
+            int old = sack.Items.ToList().FindIndex(stack => stack.Item.DefinitionId == 2);
+            Assert.That(knight.TryEquip(sack.Items.Count - 1, 1), Is.True, "What was found afterwards cannot be worn.");
+            knight.Unequip(ItemSlot.Weapon);
+            Assert.That(knight.IsLeftBehind(sack.Items[old].Item), Is.True);
+
+            knight.KeepChoices(choices);
+            Assert.That(choices.Select(place => (place.From, knight.At(place).DefinitionId)),
+                Is.EqualTo(new[] { (KeepFrom.Chest, 1), (KeepFrom.Worn, 4), (KeepFrom.Sack, 2) }), "What was left behind may not be kept the next time.");
+            Assert.That(knight.TryLeaveBehindAllBut(new[] { choices[1] }), Is.True);
+            Assert.That((knight.Kept.Single().DefinitionId, sack.Items.Any(stack => stack.Item.DefinitionId == 1)), Is.EqualTo((4, true)), "A piece in the chest that is not kept again goes to the sack.");
+
+            // Kept by one knight, taken out, and handed to one who prestiged before them, and after.
+            Assert.That(knight.TryTakeKept(0, 9) && knight.Unequip(ItemSlot.Boots) && partner.TryEquip(sack.Items.Count - 1, 9) && partner.Unequip(ItemSlot.Boots), Is.True);
+            Assert.That(partner.TryLeaveBehindAllBut(new KeepPlace[0]), Is.True);
+            old = sack.Items.ToList().FindIndex(stack => stack.Item.DefinitionId == 4);
+            Assert.That((partner.TryEquip(old, 9), knight.TryEquip(old, 9)), Is.EqualTo((false, true)));
         }
 
         [Test]

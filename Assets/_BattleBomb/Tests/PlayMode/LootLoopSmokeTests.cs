@@ -270,9 +270,9 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(thrown[1], Is.EqualTo(thrown[0]), "The cast a menu interrupted threw a different number of pieces.");
         }
 
-        /// <summary>The chest offers prestige at the last level only, asks twice, and takes the levels and nothing else (D24, D36).</summary>
+        /// <summary>The chest offers prestige at the last level only, asks twice, keeps the pieces marked and leaves the rest (D24).</summary>
         [UnityTest]
-        public IEnumerator At_the_last_level_the_chest_prestiges_a_hero_who_keeps_all_they_own()
+        public IEnumerator At_the_last_level_the_chest_prestiges_a_hero_who_keeps_what_they_mark()
         {
             yield return WalkTo(Chest().Position, "the chest");
             yield return Press(OpenPress);
@@ -304,8 +304,18 @@ namespace BattleBomb.Tests.PlayMode
                 yield return Press(CommandButtons.Confirm);
             }
 
+            Assert.That(_bag.Level, Is.EqualTo(99), "The second yes prestiged before anything was chosen.");
+            yield return Press(CommandButtons.Confirm);
+            yield return Press(CommandButtons.Option);
+            if (pieces > 1)
+            {
+                Assert.That(_bag.Level, Is.EqualTo(99), "Fewer pieces than may be kept, and it did not say so.");
+                yield return Press(CommandButtons.Option);
+            }
+
             Assert.That((_bag.Level, _bag.Ledger.PrestigeCount, _bag.Ledger.UnspentPoints), Is.EqualTo((1, 1, 1)));
-            Assert.That((_bag.Wallet.Balance, _bag.Inventory.Items.Count), Is.EqualTo((coins, pieces)), "Prestige cost something other than levels.");
+            Assert.That((_bag.Wallet.Balance, _bag.Inventory.Items.Count), Is.EqualTo((coins, pieces - 1)), "Prestige cost something other than levels and the piece kept.");
+            Assert.That(_bag.Inventory.Kept.Single().RequiredLevel, Is.EqualTo(40));
             Assert.That(_bag.Inventory.Loadout.Weapon.IsEmpty, Is.True, "The hero still wears what they are too low for.");
             _driver.CloseScreen(0);
         }

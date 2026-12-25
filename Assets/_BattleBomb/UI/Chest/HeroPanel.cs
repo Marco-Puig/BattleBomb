@@ -372,7 +372,7 @@ namespace BattleBomb.UI.Chest
 
             int points = bag.Ledger.UnspentPoints;
             _pointsBack.enabled = points > 0;
-            _pointsBadge.text = points > 0 ? $"{points} POINTS" : string.Empty;
+            _pointsBadge.text = points > 1 ? $"{points} POINTS" : points == 1 ? "1 POINT" : string.Empty;
 
             BaseStats allocations = bag.Ledger.Allocations;
             int[] values = { allocations.Strength, allocations.Hp, allocations.Mana, allocations.Speed };
@@ -394,20 +394,20 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>The offer at the last level, and the two questions behind it (D24).</summary>
-        internal void OfferPrestige(PlayerInventory bag, ChestNavigation nav, string hero)
+        internal void OfferPrestige(PlayerInventory bag, ChestNavigation nav, bool isOffered, string hero)
         {
-            _offer.gameObject.SetActive(bag.Ledger.CanPrestige(bag.Curve));
+            _offer.gameObject.SetActive(isOffered);
             _offer.color = nav.Focus == ChestFocus.Prestige ? UiBuild.Bone : UiBuild.Gold;
             _question.SetShown(nav.Focus == ChestFocus.Question);
             if (nav.TimesAsked == 1)
             {
                 _question.Ask("PRESTIGE?", $"{hero} starts again at level 1, with a new badge and one more stat point for good.\n\n"
-                    + "You lose the levels, and the points you spent.\n\nYou keep every item, your coin and your chest. Gear you are too low for "
-                    + $"goes back to the sack until you can wear it again.\n\nEach level will need {(bag.Curve.PrestigeCostMultiplier - 1f) * 100f:0}% more XP.", nav.IsOnYes);
+                    + $"You lose the levels, and the points you spent.\n\nYou choose {bag.PiecesKept} pieces of gear to keep, which wait until you have their level again. "
+                    + $"{hero} can never wear the rest again, but the other knights can. Your coin stays.\n\nEach level will need {(bag.Curve.PrestigeCostMultiplier - 1f) * 100f:0}% more XP.", nav.IsOnYes);
             }
             else
             {
-                _question.Ask("ARE YOU SURE?", $"{hero} goes from level {bag.Level} to level 1.\n\nThis cannot be undone.", nav.IsOnYes);
+                _question.Ask("ARE YOU SURE?", $"{hero} goes from level {bag.Level} to level 1.\n\nNext you choose what to keep. After that there is no way back.", nav.IsOnYes);
             }
         }
 

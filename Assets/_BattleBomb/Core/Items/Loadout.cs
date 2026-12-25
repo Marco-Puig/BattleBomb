@@ -12,6 +12,13 @@ namespace BattleBomb.Core.Items
     {
         public const int EquipmentSlots = 2;
 
+        /// <summary>Every place something is worn.</summary>
+        public static readonly (ItemSlot Slot, int Index)[] Places =
+        {
+            (ItemSlot.Helmet, 0), (ItemSlot.Chest, 0), (ItemSlot.Boots, 0), (ItemSlot.Weapon, 0), (ItemSlot.Pet, 0),
+            (ItemSlot.Equipment, 0), (ItemSlot.Equipment, 1),
+        };
+
         private ItemInstance _helmet;
         private ItemInstance _chest;
         private ItemInstance _boots;

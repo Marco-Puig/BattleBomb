@@ -35,6 +35,9 @@ namespace BattleBomb.Gameplay.Items
         [SerializeField] private int _maxLevel = 99;
         [SerializeField] private int _pointsPerLevel = 1;
 
+        [Tooltip("Pieces a knight may keep at a prestige (D24).")]
+        [SerializeField, Range(0, PlayerRequest.MostKept)] private int _piecesKept = 3;
+
         [Tooltip("Driver supplying the loot catalog a combine rerolls from. Empty finds it.")]
         [SerializeField] private SimulationDriver _driver;
 
@@ -52,6 +55,8 @@ namespace BattleBomb.Gameplay.Items
         public XpLedger Ledger => _ledger;
 
         public int Level => _ledger.Level;
+
+        public int PiecesKept => _piecesKept;
 
         /// <summary>The couch's money (D51) — shared, like the sack that made it.</summary>
         public Wallet Wallet => Stash.Wallet;
@@ -391,19 +396,28 @@ namespace BattleBomb.Gameplay.Items
         }
 
         /// <summary>
-        /// D24's reset, made real: the ledger resets and banks its permanent point, then D36
-        /// re-locks the stash — every worn piece above level one returns to the bag, no
-        /// grandfather clause.
+        /// D24's reset, made real: the pieces chosen go to the chest, the rest is left behind, and the ledger resets and
+        /// banks its permanent point. One step, so no save holds half of it.
         /// </summary>
-        public bool TryPrestige()
+        public bool TryPrestige(IReadOnlyCollection<KeepPlace> keeps)
         {
-            if (!_ledger.CanPrestige(Curve))
+            if (!_ledger.CanPrestige(Curve) || keeps.Count > _piecesKept || !Inventory.TryLeaveBehindAllBut(keeps))
             {
                 return false;
             }
 
             _ledger = _ledger.Prestige(Curve);
-            Inventory.ReturnOverLevelGear(_ledger.Level);
+            Stash.NotifyChanged();
+            return true;
+        }
+
+        public bool RequestTakeKept(int index)
+        {
+            if (!Inventory.TryTakeKept(index, Level))
+            {
+                return false;
+            }
+
             Stash.NotifyChanged();
             return true;
         }

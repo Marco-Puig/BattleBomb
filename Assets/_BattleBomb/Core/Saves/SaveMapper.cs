@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
@@ -29,11 +30,6 @@ namespace BattleBomb.Core.Saves
     /// </summary>
     public static class SaveMapper
     {
-        private static readonly ItemSlot[] WornSlots =
-        {
-            ItemSlot.Helmet, ItemSlot.Chest, ItemSlot.Boots, ItemSlot.Weapon, ItemSlot.Pet,
-        };
-
         // ── Capture ──────────────────────────────────────────────────────────────────
 
         /// <summary>
@@ -73,7 +69,7 @@ namespace BattleBomb.Core.Saves
 
             return new SaveGame(
                 SaveCodec.CurrentVersion, wallet.Balance, sack.AutoEquip, sack.AutoSell,
-                stacks.ToArray(), roster.ToArray(), CaptureProgress(progress));
+                stacks.ToArray(), roster.ToArray(), CaptureProgress(progress), age: sack.Age);
         }
 
         private static bool HasElement(List<CharacterSave> roster, int elementId)
@@ -93,21 +89,12 @@ namespace BattleBomb.Core.Saves
         {
             var worn = new List<WornSave>();
             Loadout loadout = state.Inventory.Loadout;
-            for (int i = 0; i < WornSlots.Length; i++)
+            foreach ((ItemSlot slot, int index) in Loadout.Places)
             {
-                ItemInstance item = loadout.Worn(WornSlots[i]);
+                ItemInstance item = loadout.Worn(slot, index);
                 if (!item.IsEmpty)
                 {
-                    worn.Add(new WornSave((int)WornSlots[i], 0, ToSave(item)));
-                }
-            }
-
-            for (int i = 0; i < Loadout.EquipmentSlots; i++)
-            {
-                ItemInstance item = loadout.Equipment(i);
-                if (!item.IsEmpty)
-                {
-                    worn.Add(new WornSave((int)ItemSlot.Equipment, i, ToSave(item)));
+                    worn.Add(new WornSave((int)slot, index, ToSave(item)));
                 }
             }
 
@@ -117,7 +104,7 @@ namespace BattleBomb.Core.Saves
                 ledger.Allocations.Strength, ledger.Allocations.Hp, ledger.Allocations.Mana, ledger.Allocations.Speed,
                 ledger.PrestigeCount, worn.ToArray(),
                 (int)state.Inventory.QuickKind, state.Inventory.QuickConsumableId, state.Inventory.QuickEquipmentIndex,
-                state.Inventory.QuickWasFound);
+                state.Inventory.QuickWasFound, state.Inventory.Kept.Select(item => ToSave(item)).ToArray(), state.Inventory.LeftAt);
         }
 
         private static StoryProgressSave CaptureProgress(StoryProgress progress)
@@ -155,7 +142,8 @@ namespace BattleBomb.Core.Saves
                 (int)item.Quality, core, affixes, item.RequiredLevel,
                 item.UpgradeCapacity, item.UpgradesSpent, item.Locked, item.ShotSpeed,
                 (int)item.Consumable.Kind, item.Consumable.Fraction,
-                item.Active.WeaponDamageShare, item.Active.Element.Value, item.Active.Radius, item.Active.CooldownSteps);
+                item.Active.WeaponDamageShare, item.Active.Element.Value, item.Active.Radius, item.Active.CooldownSteps,
+                item.Investment.Age);
         }
 
         // ── Restore ──────────────────────────────────────────────────────────────────
@@ -170,6 +158,7 @@ namespace BattleBomb.Core.Saves
             sack.Entries.Clear();
             sack.AutoEquip = save.AutoEquip;
             sack.AutoSell = save.AutoSell;
+            sack.Age = save.Age;
             ItemStackSave[] stacks = save.Sack;
             for (int i = 0; i < stacks.Length; i++)
             {
@@ -213,6 +202,7 @@ namespace BattleBomb.Core.Saves
             inventory.RestoreQuickSlot(
                 (QuickSlotKind)character.QuickKind, character.QuickConsumableId, character.QuickEquipmentIndex,
                 character.QuickWasFound);
+            inventory.RestoreKept(character.Kept.Where(item => item != null && !item.IsEmpty).Select(item => ToInstance(item, catalog)), character.LeftAt);
 
             return new XpLedger(
                 character.Level, character.XpIntoLevel, character.UnspentPoints,
@@ -225,14 +215,9 @@ namespace BattleBomb.Core.Saves
         /// the loadout is empty, so nothing changes there.</summary>
         private static void ClearLoadout(Loadout loadout)
         {
-            for (int i = 0; i < WornSlots.Length; i++)
+            foreach ((ItemSlot slot, int index) in Loadout.Places)
             {
-                loadout.Swap(WornSlots[i], 0, default);
-            }
-
-            for (int i = 0; i < Loadout.EquipmentSlots; i++)
-            {
-                loadout.Swap(ItemSlot.Equipment, i, default);
+                loadout.Swap(slot, index, default);
             }
         }
 
@@ -260,7 +245,7 @@ namespace BattleBomb.Core.Saves
             CharacterSave hero = source.CharacterOf(elementId);
             return new SaveGame(
                 SaveCodec.CurrentVersion, source.Coins, source.AutoEquip, source.AutoSell, source.Sack,
-                hero != null ? new[] { hero } : System.Array.Empty<CharacterSave>(), new StoryProgressSave());
+                hero != null ? new[] { hero } : System.Array.Empty<CharacterSave>(), new StoryProgressSave(), age: source.Age);
         }
 
         public static StoryProgress RestoreProgress(SaveGame save)
@@ -325,7 +310,7 @@ namespace BattleBomb.Core.Saves
             return new ItemInstance(
                 new ItemIdentity(save.DefinitionId, name, slot, weaponClass, petClass),
                 quality, core, affixes, save.RequiredLevel,
-                new ItemInvestment(save.Capacity, save.Spent, save.Locked),
+                new ItemInvestment(save.Capacity, save.Spent, save.Locked, save.Age),
                 save.ShotSpeed,
                 new RestorePayload((RestoreKind)save.RestoreKind, save.RestoreFraction),
                 new ActivePayload(save.ActiveShare, new ElementId(save.ActiveElement), save.ActiveRadius, save.ActiveCooldown));

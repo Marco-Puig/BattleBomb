@@ -97,6 +97,27 @@ namespace BattleBomb.Tests.PlayMode
                 yield return Until(() => _guest.Results.Count > answers, "the host never answered the guest's equip");
                 Assert.That(new[] { 0, 1 }.Select(place => bag.Inventory.Loadout.Equipment(place).DefinitionId), Is.EqualTo(new[] { 13, id }));
             }
+
+            // It prestiges keeping the stone, and takes it back out: its own copy says so each time.
+            bag.Earn(1e12f);
+            int stone = new KeepPlace(KeepFrom.Worn, System.Array.IndexOf(Loadout.Places, (ItemSlot.Equipment, 0))).Code;
+            foreach ((PlayerRequest ask, int kept) in new[] { (PlayerRequest.Prestige(stone), 1), (PlayerRequest.TakeKept(0), 0) })
+            {
+                _driver.OpenScreen(PlayerId.Two.Value, kept > 0 ? InteractionKind.Chest : InteractionKind.KeptChest);
+                int answers = _guest.Results.Count;
+                answer = _guest.Received.Count;
+                _guest.SendRequest(ask.WithSequence(30 + kept).WithRevision(bag.Inventory.Sack.Revision));
+                yield return Until(() => _guest.Results.Count > answers, "the host never answered the guest's prestige");
+                Assert.That((_guest.Results[answers].Outcome.Ok, bag.Level, bag.Inventory.Kept.Count), Is.EqualTo((true, 1, kept)));
+                copy = LastIndexOf(answer, _guest.Received.Count, m => IsCopy(m, PlayerId.Two.Value));
+                CharacterSave told = ParticipantCodec.Read(Skip(_guest.Received[copy])).State.Characters[0];
+                Assert.That((told.Level, told.Kept.Length, told.LeftAt), Is.EqualTo((1, kept, 1)), "The guest would save something else than the host did.");
+                _driver.CloseScreen(PlayerId.Two.Value);
+            }
+
+            // What it finds now carries its own save's count, not the host's.
+            bag.Take(_driver.RollDebugItem(KnifeDefinitionId, 2.2f));
+            Assert.That((bag.Inventory.Items.Last().Item.Investment.Age, _host.GetComponent<PlayerInventory>().Inventory.Sack.Age), Is.EqualTo((1, 0)));
         }
 
         [UnityTest]

@@ -224,7 +224,7 @@ namespace BattleBomb.Presentation.Cameras
         /// </summary>
         private Transform SubjectOf(int playerId, InteractionKind kind, CharacterActor player)
         {
-            if (kind != InteractionKind.Chest
+            if (kind == InteractionKind.Shopkeeper
                 && _driver.TryGetOpenInteractable(playerId, out WorldInteractable source))
             {
                 return source.transform;

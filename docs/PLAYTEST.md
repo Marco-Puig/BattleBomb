@@ -42,8 +42,13 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - The Red Sword (short, fast) and the Crystal Sword (weaker, better spells) are new. Both names are placeholders: what are they called?
 - The results show your best find and what you are nearest to. Does it make you want one more run?
 
-**Prestige** (new; picture: `docs/art/pilot/job23-prestige.png`. *Dev > Take both players to level 99*, open a chest, then up from the gear in the hero half)
-- Before you say yes: is it plain what you lose and what you keep? Is being asked twice right?
+**Prestige** (new; pictures: `docs/art/pilot/job37-keep.png`, `job37-ready.png`. *Dev > Take both players to level 99*, open a chest, then up from the gear in the hero half)
+- After the two questions you mark up to three pieces. Is it plain that the rest can never be worn by this knight again? Is three the right number?
+- What you kept waits in a green chest where Stage 1 begins (the usual one in another colour, until it is drawn). The first slimes wait while you
+  stand at it with something inside, and it stays shut during a fight. Did you find it without being told? A save that is further on reaches it by
+  starting Stage 1 again.
+- The gear of Stage 1 needs level 20, so after a prestige you fight bare until then. That is the first stage after the first prestige, and about five runs after the
+  tenth. Is that the grind you want, or should a late climb find something it can wear sooner?
 - After it: does level 1 with a badge feel like a reward? The numbers on the badge wait for ten drawings; the colour changes every ten.
 
 **Sound** (new; nobody has heard it yet, only measured it. No music so far, only short jingles)

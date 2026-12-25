@@ -52,6 +52,9 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>Whether to: asked twice, each time starting on no.</summary>
         Question = 10,
+
+        /// <summary>The pieces to keep at a prestige, or the ones waiting in the chest they went to.</summary>
+        Keep = 11,
     }
 
     /// <summary>What the screen must do after a confirm or a cancel — the model decides, the
@@ -71,7 +74,10 @@ namespace BattleBomb.UI.Chest
         ModeSwitched = 10,
         OpenWornMenu = 11,
         RunWornAction = 12,
-        RunPrestige = 13,
+        ChooseKeeps = 13,
+
+        /// <summary>The piece under the cursor: marked to keep, or taken out of its chest.</summary>
+        PickKeep = 14,
     }
 
     /// <summary>The sizes the cursor is clamped against this step. Rebuilt by the screen from
@@ -257,6 +263,13 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
+            if (Focus == ChestFocus.Keep)
+            {
+                int next = Cursor + dx - dy * layout.Columns;
+                Cursor = next >= 0 && next < layout.VisibleCount ? next : Cursor;
+                return;
+            }
+
             if (Focus == ChestFocus.Prestige)
             {
                 if (dx < 0 && layout.HeroBeside)
@@ -383,8 +396,11 @@ namespace BattleBomb.UI.Chest
                     return ChestOutcome.MenuOpened;
 
                 case ChestFocus.Question:
-                    Focus = ChestFocus.Loadout;
-                    return ChestOutcome.RunPrestige;
+                    OpenKeeps();
+                    return ChestOutcome.ChooseKeeps;
+
+                case ChestFocus.Keep:
+                    return ChestOutcome.PickKeep;
 
                 case ChestFocus.Tabs:
                     if (layout.IsShop)
@@ -422,6 +438,32 @@ namespace BattleBomb.UI.Chest
                     return ChestOutcome.RunBuy;
             }
         }
+
+        /// <summary>The chest that holds what was kept shows nothing else, so B there leaves it.</summary>
+        public bool IsAtKeptChest { get; private set; }
+
+        public void OpenKeptChest()
+        {
+            IsAtKeptChest = true;
+            OpenKeeps();
+        }
+
+        private void OpenKeeps()
+        {
+            Focus = ChestFocus.Keep;
+            _tabBefore = Tab;
+            Tab = ChestTab.ItemSack;
+            Cursor = 0;
+        }
+
+        /// <summary>Back to the hero, prestiged or not.</summary>
+        public void CloseKeeps(ChestFocus to)
+        {
+            Focus = to;
+            Tab = _tabBefore;
+        }
+
+        private ChestTab _tabBefore;
 
         private void Ask(int time)
         {
@@ -475,7 +517,7 @@ namespace BattleBomb.UI.Chest
         public ChestOutcome CycleTab(int direction, in ChestLayout layout)
         {
             if (direction == 0 || PendingCombine >= 0
-                || Focus == ChestFocus.Menu || Focus == ChestFocus.Upgrade || Focus == ChestFocus.Question)
+                || Focus == ChestFocus.Menu || Focus == ChestFocus.Upgrade || Focus == ChestFocus.Question || Focus == ChestFocus.Keep)
             {
                 return ChestOutcome.None;
             }
@@ -522,6 +564,12 @@ namespace BattleBomb.UI.Chest
             if (Focus == ChestFocus.Question)
             {
                 Focus = ChestFocus.Prestige;
+                return ChestOutcome.None;
+            }
+
+            if (Focus == ChestFocus.Keep && !IsAtKeptChest)
+            {
+                CloseKeeps(ChestFocus.Prestige);
                 return ChestOutcome.None;
             }
 

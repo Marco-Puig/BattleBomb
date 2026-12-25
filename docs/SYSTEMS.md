@@ -78,7 +78,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   begins with an empty arena, so the pit leaves the view as the fight begins. A stage walked out of is unloaded once no piece
   of it is on screen.
 - **Stage scenes hold nothing that reacts** (`StageSceneAcceptanceTests`). People in a room are markers; `LoadedStage`
-  puts out who stands there, with the chest and the shopkeeper.
+  puts out who stands there, with the chest and the shopkeeper. The chest of what a prestige kept (`StandInKeptChest`) is one of these markers, at Stage 1's start.
 
 ## Spells
 
@@ -123,6 +123,10 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `HudPrompt` is a button with a word beside it: `Over` puts a thing above a place in the world, `Part` moves two that overlap aside.
 - `BadgeView` is the prestige badge (D24), on the HUD, in the chest and at character select. Its emblem is `Badges/1` to `Badges/10` in a Resources
   folder; without a drawing it is the number. The colour behind it comes from the code.
+- **What a prestige keeps** (D24): `Inventory.TryLeaveBehindAllBut` moves the chosen pieces to `Kept`, a knight's own, and the rest to the shared sack in one
+  step. The save counts its prestiges (`Sack.Age`), each piece carries the count it was found at and each knight the count at their last prestige: an older
+  piece is left behind for that knight and nobody else. A combined piece is as old as its older half, so combining a whole pile never mixes ages. A knight who prestiged
+  before the owner of a kept piece can wear it once it is taken out: accepted. How many are kept is on `Player.prefab`.
 - `ItemComparison` is better-or-worse against what is worn, for the card and the chest alike.
 
 ## Sound

@@ -24,14 +24,17 @@ namespace BattleBomb.Core.Saves
         /// save from before the setting existed reads as open.</summary>
         [SerializeField] private bool _closedToFriends;
 
+        [SerializeField] private int _age;
+
         public SaveGame()
         {
         }
 
         public SaveGame(
             int version, int coins, bool autoEquip, bool autoSell,
-            ItemStackSave[] sack, CharacterSave[] characters, StoryProgressSave story, bool closedToFriends = false)
+            ItemStackSave[] sack, CharacterSave[] characters, StoryProgressSave story, bool closedToFriends = false, int age = 0)
         {
+            _age = age;
             _closedToFriends = closedToFriends;
             _version = version;
             _coins = coins;
@@ -59,13 +62,24 @@ namespace BattleBomb.Core.Saves
 
         public bool ClosedToFriends => _closedToFriends;
 
+        /// <summary>How many prestiges it has seen (<see cref="Items.Sack.Age"/>).</summary>
+        public int Age => _age;
+
         /// <summary>The same save with the open-to-friends setting as the player left it.</summary>
-        public SaveGame WithClosedToFriends(bool closed) =>
-            new SaveGame(_version, _coins, _autoEquip, _autoSell, Sack, Characters, Story, closed);
+        public SaveGame WithClosedToFriends(bool closed)
+        {
+            var copy = (SaveGame)MemberwiseClone();
+            copy._closedToFriends = closed;
+            return copy;
+        }
 
         /// <summary>The same save stamped with a version — what a migration step returns.</summary>
-        public SaveGame WithVersion(int version) =>
-            new SaveGame(version, _coins, _autoEquip, _autoSell, Sack, Characters, Story, _closedToFriends);
+        public SaveGame WithVersion(int version)
+        {
+            var copy = (SaveGame)MemberwiseClone();
+            copy._version = version;
+            return copy;
+        }
     }
 
     [Serializable]
@@ -112,6 +126,7 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private int _activeElement;
         [SerializeField] private float _activeRadius;
         [SerializeField] private int _activeCooldown;
+        [SerializeField] private int _age;
 
         public ItemSave()
         {
@@ -121,8 +136,9 @@ namespace BattleBomb.Core.Saves
             int definitionId, string name, int slot, int weaponClass, int petClass, int quality,
             GearContributionSave coreStats, AffixSave[] affixes, int requiredLevel, int capacity, int spent, bool locked,
             float shotSpeed, int restoreKind, float restoreFraction,
-            float activeShare, int activeElement, float activeRadius, int activeCooldown)
+            float activeShare, int activeElement, float activeRadius, int activeCooldown, int age = 0)
         {
+            _age = age;
             _definitionId = definitionId;
             _name = name ?? string.Empty;
             _slot = slot;
@@ -163,16 +179,18 @@ namespace BattleBomb.Core.Saves
         public int ActiveElement => _activeElement;
         public float ActiveRadius => _activeRadius;
         public int ActiveCooldown => _activeCooldown;
+        public int Age => _age;
 
         /// <summary>A default-constructed entry — JsonUtility's stand-in for "nothing here".</summary>
         public bool IsEmpty => _definitionId == 0;
 
         /// <summary>The same item at a different rank — what a ladder migration returns.</summary>
-        public ItemSave WithQuality(int quality) => new ItemSave(
-            _definitionId, _name, _slot, _weaponClass, _petClass, quality,
-            CoreStats, Affixes, _requiredLevel, _capacity, _spent, _locked,
-            _shotSpeed, _restoreKind, _restoreFraction,
-            _activeShare, _activeElement, _activeRadius, _activeCooldown);
+        public ItemSave WithQuality(int quality)
+        {
+            var copy = (ItemSave)MemberwiseClone();
+            copy._quality = quality;
+            return copy;
+        }
     }
 
     /// <summary>
@@ -283,6 +301,8 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private int _quickConsumableId;
         [SerializeField] private int _quickEquipmentIndex;
         [SerializeField] private bool _quickWasFound;
+        [SerializeField] private ItemSave[] _kept;
+        [SerializeField] private int _leftAt;
 
         public CharacterSave()
         {
@@ -291,8 +311,11 @@ namespace BattleBomb.Core.Saves
         public CharacterSave(
             int elementId, int level, float xpIntoLevel, int unspentPoints,
             int strength, int hp, int mana, int speed, int prestigeCount,
-            WornSave[] worn, int quickKind, int quickConsumableId, int quickEquipmentIndex, bool quickWasFound = false)
+            WornSave[] worn, int quickKind, int quickConsumableId, int quickEquipmentIndex, bool quickWasFound = false,
+            ItemSave[] kept = null, int leftAt = 0)
         {
+            _kept = kept;
+            _leftAt = leftAt;
             _elementId = elementId;
             _level = level;
             _xpIntoLevel = xpIntoLevel;
@@ -326,11 +349,17 @@ namespace BattleBomb.Core.Saves
         /// <summary>False in a save from before it was kept, so what is there counts as chosen.</summary>
         public bool QuickWasFound => _quickWasFound;
 
+        /// <summary>What waits in the chest since a prestige, and the save's age at the last one (D24).</summary>
+        public ItemSave[] Kept => _kept ?? Array.Empty<ItemSave>();
+        public int LeftAt => _leftAt;
+
         /// <summary>The same character wearing a rewritten loadout — what a migration returns.</summary>
-        public CharacterSave WithWorn(WornSave[] worn) => new CharacterSave(
-            _elementId, _level, _xpIntoLevel, _unspentPoints,
-            _strength, _hp, _mana, _speed, _prestigeCount,
-            worn, _quickKind, _quickConsumableId, _quickEquipmentIndex, _quickWasFound);
+        public CharacterSave WithWorn(WornSave[] worn)
+        {
+            var copy = (CharacterSave)MemberwiseClone();
+            copy._worn = worn;
+            return copy;
+        }
     }
 
     [Serializable]

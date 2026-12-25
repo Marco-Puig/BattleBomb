@@ -23,7 +23,7 @@ namespace BattleBomb.UI.Combat
         [Tooltip("Driver whose enemies are read. Leave empty to find the one in the scene.")]
         [SerializeField] private SimulationDriver _driver;
 
-        [Tooltip("How long the pale part waits after a hit before it drains.")]
+        [Tooltip("How long the pale part waits after the first of a row of hits before it drains.")]
         [SerializeField] private float _paleSeconds = 0.6f;
 
         [Tooltip("How much of the whole bar the pale part drains in a second.")]
@@ -55,7 +55,7 @@ namespace BattleBomb.UI.Combat
                 _boss = boss;
                 PaleFraction = left;
             }
-            else if (left < Fraction)
+            else if (left < Fraction && PaleFraction <= Fraction)
             {
                 _paleUntil = Time.time + _paleSeconds;
             }

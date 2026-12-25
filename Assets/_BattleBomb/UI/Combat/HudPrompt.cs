@@ -2,6 +2,7 @@ using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.UI.Chest;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BattleBomb.UI.Combat
 {
@@ -12,12 +13,19 @@ namespace BattleBomb.UI.Combat
     internal sealed class HudPrompt
     {
         private readonly PromptRow _row;
+        private readonly Image _plate;
         private (PromptKey, string, PromptKey?, InputFamily, ButtonChoices, int) _shown;
 
-        internal HudPrompt(Transform parent)
+        internal HudPrompt(Transform parent, bool hasPlate = false)
         {
             Place = UiBuild.Rect("Prompt", parent);
             Place.pivot = new Vector2(0.5f, 0f);
+            if (hasPlate)
+            {
+                _plate = UiBuild.Round("Plate", Place, new Color(UiBuild.Board.r, UiBuild.Board.g, UiBuild.Board.b, 0.8f), 16f);
+                UiBuild.Stretch(_plate.rectTransform, -10f);
+            }
+
             _row = new PromptRow(Place, isPage: true, isOverTheFight: true);
             _row.Place(0f, 1f, 0f, 0f, 0f);
         }
@@ -37,6 +45,11 @@ namespace BattleBomb.UI.Combat
             _shown = now;
             var button = new Prompt(key, caption);
             _row.Show(first is PromptKey before ? new[] { before == PromptKey.Move ? Down(family) : new Prompt(before, "then"), button } : new[] { button }, family);
+            if (_plate != null)
+            {
+                _plate.enabled = caption.Length > 0 || first != null;
+            }
+
             Place.sizeDelta = new Vector2(_row.Width, PromptRow.PageHeight);
         }
 

@@ -123,7 +123,7 @@ namespace BattleBomb.UI.Combat
                 if (other != null)
                 {
                     bool isLeft = knight.Position.x < otherKnight.Position.x;
-                    HudPrompt.Part(isLeft ? one.Value.Place : other.Place, isLeft ? other.Place : one.Value.Place, 24f);
+                    HudPrompt.Part(isLeft ? one.Value.Place : other.Place, isLeft ? other.Place : one.Value.Place, 40f);
                 }
 
                 other = one.Value;
@@ -198,7 +198,7 @@ namespace BattleBomb.UI.Combat
             }
 
             _canvas = _canvas != null ? _canvas : (RectTransform)UiBuild.MenuCanvas("Lesson Canvas", transform, 50);
-            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(TaughtHere()), Badge = new HudPrompt(_canvas) };
+            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(TaughtHere()), Badge = new HudPrompt(_canvas, hasPlate: true) };
         }
     }
 }

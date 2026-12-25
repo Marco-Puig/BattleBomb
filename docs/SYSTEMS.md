@@ -107,6 +107,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   `NpcLife.Wear` still sizes a spectator by its texture, which is right only while those drawings stay below 512 × 512 pixels.
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
 - **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion, Take both players to level 99. Nothing there is saved.
+- **BattleBomb > Dev > Film**, out of play mode: two bots (`ClipBot`) play and `ClipMaker` leaves an MP4 with sound in `Builds/Clips`, about two
+  minutes each. A new clip is a stage, a moment to wait for and a line in the menu. It needs ffmpeg on the path.
 
 ## The HUD
 

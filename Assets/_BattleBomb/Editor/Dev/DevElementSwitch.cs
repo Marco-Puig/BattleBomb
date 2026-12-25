@@ -139,7 +139,7 @@ namespace BattleBomb.Editor.Dev
             Debug.Log($"Dev: casts now have look {look}, from a {rank} knife. Until play mode ends, this run saves to memory only.");
         }
 
-        private static void Wear(int seat, string element)
+        internal static void Wear(int seat, string element)
         {
             CharacterActor player = Local(seat);
             CharacterDefinition hero = AssetDatabase.FindAssets("t:" + nameof(CharacterDefinition))
@@ -181,7 +181,7 @@ namespace BattleBomb.Editor.Dev
             return null;
         }
 
-        private static void HoldTheSave()
+        internal static void HoldTheSave()
         {
             GameSession session = GameSession.Find();
             if (session == null || session.Store == null || session.Store == _held)

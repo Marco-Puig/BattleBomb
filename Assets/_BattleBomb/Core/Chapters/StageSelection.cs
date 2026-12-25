@@ -32,14 +32,13 @@ namespace BattleBomb.Core.Chapters
                     }
                 }
             }
-            else
-            {
-                PointAtTheNextTier();
-            }
         }
 
         public int ChapterIndex { get; private set; }
         public int TierIndex { get; private set; }
+
+        /// <summary>The lower level of the knights about to play.</summary>
+        public int KnightLevel { get; private set; }
 
         /// <summary>The beaten stage picked to play again; below zero, the chapter itself.</summary>
         public int ReplayStage { get; private set; } = -1;
@@ -84,9 +83,28 @@ namespace BattleBomb.Core.Chapters
             ReplayStage = -1;
         }
 
-        /// <summary>The newest difficulty that is open and not beaten, or the last once all are.</summary>
-        private void PointAtTheNextTier() =>
-            TierIndex = Mathf.Clamp(_progress.HighestTierBeaten(SelectedChapter.Id), 0, Mathf.Max(0, _tiers.Count - 1));
+        /// <summary>Points at the hardest open difficulty knights of this level can play, unless they go on where they left off and can
+        /// play that. Knights of the same level again change nothing, so a choice already made stays made.</summary>
+        public void Meet(int level)
+        {
+            if (level == KnightLevel)
+            {
+                return;
+            }
+
+            KnightLevel = level;
+            TierIndex = IsInProgress ? TierIndex : Mathf.Max(0, _tiers.Count - 1);
+            while (TierIndex > 0 && (!IsSelectionUnlocked || IsTooHard))
+            {
+                TierIndex--;
+            }
+
+            Replay(ReplayStage);
+        }
+
+        /// <summary>What drops in the chapter's first real stage on this difficulty is over the knights' level.</summary>
+        public bool IsTooHard => TierIndex > 0 && SelectedChapter.StageCount > 0
+            && SelectedChapter.Stages[Mathf.Min(SelectedChapter.OpeningStages, SelectedChapter.StageCount - 1)].LevelStamp + _tiers[TierIndex].LevelBump > KnightLevel;
 
         public void MoveTier(int delta)
         {

@@ -109,6 +109,11 @@ namespace BattleBomb.Tests.PlayMode
                 _driver.GetType().GetMethod("RollEliteSpawn", Hidden).Invoke(_driver, elite);
                 Assert.That(((ItemInstance)elite[1]).IsEmpty || ((ItemInstance)elite[1]).IsConsumable, Is.False, "An elite carries nothing, or nothing that shows (D22).");
             }
+
+            SimTarget dummy = _driver.Targets.Ordered[0];
+            float left = dummy.Health.Current;
+            object[] blow = { _player, dummy, new HitResult(left * 10f, Vector3.zero, 0), false, 0, ElementId.None, 1f };
+            Assert.That(_driver.GetType().GetMethod("LandHit", Hidden).Invoke(_driver, blow), Is.EqualTo(left), "A blow is paid for more health than it took.");
         }
 
         /// <summary>The rack is the simulation's: rolled as the shop opens, the same all visit, untouched by a purchase it

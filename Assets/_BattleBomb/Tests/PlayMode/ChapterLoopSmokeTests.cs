@@ -365,6 +365,11 @@ namespace BattleBomb.Tests.PlayMode
             yield return null;
             string[] said = Object.FindObjectsByType<UnityEngine.UI.Text>().Select(each => each.text).ToArray();
             Assert.That(said.Contains("3 points to spend") && said.Contains("+3"), Is.True, "Nothing outside the chest says they have points.");
+
+            typeof(PlayerInventory).GetMethod("SetLedger", Hidden).Invoke(bag, new object[] { new XpLedger(bag.Curve.MaxLevel, 0f, 3, bag.Ledger.Allocations, 0) });
+            yield return null;
+            yield return null;
+            Assert.That(Object.FindObjectsByType<UnityEngine.UI.Text>().Any(each => each.text == "A badge is waiting"), Is.True, "At the top level the chest still talks of points.");
         }
 
         /// <summary>Stage 1's last arena has no room after it. Each knight crosses into the next stage without moving the other, and the

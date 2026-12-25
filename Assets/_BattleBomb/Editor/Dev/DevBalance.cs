@@ -19,7 +19,8 @@ namespace BattleBomb.Editor.Dev
     /// <summary>
     /// Plays Chapter 1's data a thousand times over with the game's own rules for elites, drops, XP, gear and prices, and writes
     /// what came of it to <c>docs/BALANCE.md</c>. Nobody walks, dodges or misses in it, so its times are the least a fight can
-    /// take. Its knight wears the better rank, whatever the item, puts points into strength and health by turns, and sells the rest after each run.
+    /// take. Its knight wears the better rank, whatever the item, puts points into strength and health by turns, and
+    /// after each run sells the rest and spends it on upgrades, the weapon's until it takes no more, then the armour's.
     /// </summary>
     internal static class DevBalance
     {
@@ -29,7 +30,7 @@ namespace BattleBomb.Editor.Dev
 
         private sealed class Row
         {
-            public float Level, Coins, Drops, Legendaries, Mythicals, TooHigh, Seconds, Weapon, Upgrade;
+            public float Level, Coins, Drops, Legendaries, Mythicals, TooHigh, Seconds, Weapon, Upgrade, Bought;
             public readonly float[] Kill = new float[3];
             public readonly float[] Falls = new float[2];
         }
@@ -64,8 +65,8 @@ namespace BattleBomb.Editor.Dev
             var text = new StringBuilder("# Balance: what Chapter 1 pays and how hard it is\n\n"
                 + $"Written by **BattleBomb > Dev > Measure the balance**: {Games} games, played from the data. Don't edit it by hand.\n"
                 + "Nobody walks, dodges or misses in it, so the times are the least a fight can take. The knight wears the better rank,\n"
-                + "puts points into strength and health by turns, and sells everything else after each run. The first run plays the opening;\n"
-                + "the game skips it once the chapter is beaten.\n");
+                + "puts points into strength and health by turns, and after each run sells everything else and buys upgrades: the weapon's damage until\n"
+                + "it takes no more, then the armour's defence. The first run plays the opening; the game skips it once the chapter is beaten.\n");
             for (int players = 1; players <= 2; players++)
             {
                 Play(players, text);
@@ -93,12 +94,13 @@ namespace BattleBomb.Editor.Dev
                 Inventory[] bags = Enumerable.Range(0, players).Select(_ => new Inventory(sack)).ToArray();
                 XpLedger ledger = XpLedger.Fresh;
                 int turn = 0;
+                int coins = 0;
                 int legendary = MostRuns + 1;
                 int full = MostRuns + 1;
                 for (int run = 0; run < MostRuns; run++)
                 {
                     Row row = rows[run];
-                    TierSpec tier = tiers[run < 2 ? 0 : run == 2 ? 1 : 2];
+                    TierSpec tier = tiers[Mathf.Min(run, 2)];
                     float tough = tier.HealthMultiplier * EnemyScaling.HealthFor(players);
                     StatSheet sheet = Sheet(bags[0], ledger);
                     for (int i = 0; i < _measured.Length; i++)
@@ -195,8 +197,12 @@ namespace BattleBomb.Editor.Dev
 
                     for (int i = sack.Items.Count - 1; i >= 0; i--)
                     {
-                        row.Coins += bags[0].Sell(i);
+                        int paid = bags[0].Sell(i);
+                        row.Coins += paid;
+                        coins += paid;
                     }
+
+                    row.Bought += Spend(bags, ref coins);
 
                     row.Level += ledger.Level;
                     full = ledger.Level >= _curve.MaxLevel ? Mathf.Min(full, run + 1) : full;
@@ -209,17 +215,42 @@ namespace BattleBomb.Editor.Dev
             text.Append($"\n## {(players == 1 ? "Alone" : "Two players")}\n\n");
             text.Append($"Level after the first enemy {firstKill / Games:0}, then after each stage of the first run: {string.Join(", ", stageLevels.Select(level => $"{level / Games:0}"))}. ");
             text.Append($"Level {_curve.MaxLevel} comes in run {Middle(top)}. Half the games have found a Legendary that is not the boss's by run {Middle(firstLegendary)}.\n\n");
-            text.Append("| Run | Tier | Level after | Gear found | Legendary | Mythical | Too high to wear | Money | Maxing the weapon costs | Weapon's rank |"
+            text.Append("| Run | Tier | Level after | Gear found | Legendary | Mythical | Too high to wear | Money | Maxing the weapon costs | Upgrades bought | Weapon's rank |"
                 + " Small slime | Large slime | Champion | Small's hits to fall | Champion's | All fights |\n");
-            text.Append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+            text.Append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
             for (int run = 0; run < 7; run++)
             {
                 Row row = rows[run];
                 string Of(float sum, string format = "0") => (sum / Games).ToString(format);
-                text.Append($"| {run + 1} | {tiers[run < 2 ? 0 : run == 2 ? 1 : 2].Name} | {Of(row.Level)} | {Of(row.Drops)} | {Of(row.Legendaries, "0.0")} | {Of(row.Mythicals, "0.0")}"
-                    + $" | {Of(row.TooHigh, "0.0")} | {Of(row.Coins)} | {Of(row.Upgrade)} | {Of(row.Weapon, "0.0")} | {Of(row.Kill[0], "0.0")} s | {Of(row.Kill[1], "0.0")} s"
+                text.Append($"| {run + 1} | {tiers[Mathf.Min(run, 2)].Name} | {Of(row.Level)} | {Of(row.Drops)} | {Of(row.Legendaries, "0.0")} | {Of(row.Mythicals, "0.0")}"
+                    + $" | {Of(row.TooHigh, "0.0")} | {Of(row.Coins)} | {Of(row.Upgrade)} | {Of(row.Bought, "0.0")} | {Of(row.Weapon, "0.0")} | {Of(row.Kill[0], "0.0")} s | {Of(row.Kill[1], "0.0")} s"
                     + $" | {Of(row.Kill[2], "0")} s | {Of(row.Falls[0])} | {Of(row.Falls[1])} | {Of(row.Seconds / 60f, "0.0")} min |\n");
             }
+        }
+
+        /// <summary>One piece after another, the weapons first: a piece that costs more than there is waits for the next run's coins.</summary>
+        private static int Spend(Inventory[] bags, ref int coins)
+        {
+            int bought = 0;
+            foreach (ItemSlot slot in new[] { ItemSlot.Weapon, ItemSlot.Chest, ItemSlot.Helmet, ItemSlot.Boots })
+            {
+                foreach (Inventory bag in bags)
+                {
+                    while (ItemUpgrade.CanUpgrade(bag.Loadout.Worn(slot)))
+                    {
+                        int price = PriceBook.Default.UpgradeCost(bag.Loadout.Worn(slot));
+                        if (price > coins || !bag.TryUpgradeWorn(slot, 0, UpgradeTarget.Core(slot == ItemSlot.Weapon ? CoreStatId.WeaponDamage : CoreStatId.Defence)))
+                        {
+                            return bought;
+                        }
+
+                        coins -= price;
+                        bought++;
+                    }
+                }
+            }
+
+            return bought;
         }
 
         private static void Prices(StringBuilder text)

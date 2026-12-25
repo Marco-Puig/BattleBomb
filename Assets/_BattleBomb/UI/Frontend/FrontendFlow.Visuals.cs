@@ -37,6 +37,7 @@ namespace BattleBomb.UI.Frontend
         private Button[] _tierRows;
         private Text _chapterName;
         private Text _chapterNote;
+        private Text _tierNote;
         private PromptRow _promptRow;
         private Button _primary;
         private Button _back;
@@ -174,14 +175,16 @@ namespace BattleBomb.UI.Frontend
             UiBuild.Pin(board, 700f, 140f, 1120f, 442f);
             _chapterName = UiBuild.Label("Name", board, string.Empty, 72, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display).At(48f, 40f, 1020f, 76f);
             _chapterNote = UiBuild.Label("Note", board, string.Empty, 34, UiBuild.Up, TextAnchor.MiddleLeft, UiBuild.Ui).At(48f, 130f, 1020f, 44f);
-            UiBuild.Caps("Difficulty", board, "DIFFICULTY", UiBuild.Brass, TextAnchor.MiddleLeft).At(48f, 230f, 600f, 40f);
+            UiBuild.Caps("Difficulty", board, "DIFFICULTY", UiBuild.Brass, TextAnchor.MiddleLeft).At(48f, 204f, 600f, 40f);
             _tierRows = new Button[_tiers.Length];
             for (int i = 0; i < _tierRows.Length; i++)
             {
                 int tier = i;
-                _tierRows[i] = UiBuild.Button(board, _tiers[i] != null ? _tiers[i].DisplayName : "?", 48f + i * 344f, 290f, 320f, 104f, 40,
+                _tierRows[i] = UiBuild.Button(board, _tiers[i] != null ? _tiers[i].DisplayName : "?", 48f + i * 344f, 258f, 320f, 104f, 40,
                     () => _selection.MoveTier(tier - _selection.TierIndex));
             }
+
+            _tierNote = UiBuild.Label("Too Hard", board, string.Empty, 30, UiBuild.Worse, TextAnchor.MiddleLeft, UiBuild.Ui).At(48f, 378f, 1020f, 40f);
         }
 
         private void BuildTitle(Transform page)
@@ -425,6 +428,8 @@ namespace BattleBomb.UI.Frontend
                 : _selection.IsResuming ? "Continue: " + StageName(_selection.LaunchStageIndex)
                 : _selection.ReplayStage >= 0 ? "Play again: " + StageName(_selection.ReplayStage)
                 : null;
+
+            _tierNote.text = _selection.IsSelectionUnlocked && _selection.IsTooHard ? $"Too hard for {_roster[_state.PickOf(Weakest)].DisplayName} yet" : null;
 
             string StageName(int stage) => _selection.SelectedChapter.Stages[stage].DisplayName;
 

@@ -342,6 +342,11 @@ namespace BattleBomb.UI.Frontend
                 _input.Players.LastDeviceOf(new PlayerId(0)),
                 _input.Players.LastDeviceOf(new PlayerId(1)));
 
+            if (_state.Screen == FrontendScreen.Chapters)
+            {
+                _selection.Meet(LevelOf(Weakest));
+            }
+
             if (_state.Screen == FrontendScreen.Launching)
             {
                 LaunchNow();
@@ -350,6 +355,11 @@ namespace BattleBomb.UI.Frontend
 
             Repaint();
         }
+
+        private int LevelOf(int slot) => Mathf.Max(1, (_state.IsRemote(slot) ? _session.Net.GuestBadge : _session.BadgeOf(_state.PickOf(slot))).Level);
+
+        /// <summary>The seat whose knight has the lower level.</summary>
+        private int Weakest => _state.IsJoined(1) && LevelOf(1) < LevelOf(0) ? 1 : 0;
 
         /// <summary>
         /// The host's side of the lobby (D59): a connected guest sits in Player 2's slot with their own pick; a couch

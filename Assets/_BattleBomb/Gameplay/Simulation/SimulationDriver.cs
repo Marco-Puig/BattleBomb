@@ -1499,9 +1499,8 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     HitResult hit = RollPlayerHit(
                         attacker, attack, ElementId.None, attacker.DamageScale, target, out bool crit);
-                    StealLife(attacker, hit.Damage);
                     attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                    LandHit(attacker, target, hit, crit, attack.StunSteps, attacker.Infusion, attacker.InfusionScale);
+                    StealLife(attacker, LandHit(attacker, target, hit, crit, attack.StunSteps, attacker.Infusion, attacker.InfusionScale));
                 }
                 else if (owner is CharacterActor partner)
                 {
@@ -1559,9 +1558,8 @@ namespace BattleBomb.Gameplay.Simulation
                 if (owner is SimTarget target)
                 {
                     HitResult hit = RollPlayerHit(caster, cast, element, 1f, target, out bool crit);
-                    StealLife(caster, hit.Damage);
                     casterHitstop = Mathf.Max(casterHitstop, hit.HitstopSteps);
-                    LandHit(caster, target, hit, crit, cast.StunSteps, element, CastSourceScale);
+                    StealLife(caster, LandHit(caster, target, hit, crit, cast.StunSteps, element, CastSourceScale));
                 }
             }
 
@@ -1629,16 +1627,27 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>A player's hit arrives: the body takes it, everyone watching hears of it, and its element leaves
-        /// its mark.</summary>
-        private void LandHit(
+        /// its mark. Returns the health it really took, without what was left over of the blow.</summary>
+        private float LandHit(
             CharacterActor attacker, SimTarget target, in HitResult hit, bool crit, int stunSteps,
             ElementId element, float elementScale)
         {
+            float before = target.Health.Current;
             target.ApplyHit(hit);
+            float taken = before - target.Health.Current;
             target.ApplyStun(stunSteps);
             HitLanded?.Invoke(new HitEvent(attacker, target, hit.Damage, target.Position, false, crit, false, hit.HitstopSteps));
             ApplyElementalRider(
                 element, elementScale, target.Statuses, target.Defence, hit.Damage, target, target.Position);
+            return taken;
+        }
+
+        private static void StealLife(CharacterActor attacker, float taken)
+        {
+            if (attacker != null)
+            {
+                attacker.Heal(taken * attacker.Sheet.LifeSteal);
+            }
         }
 
         /// <summary>
@@ -1681,15 +1690,6 @@ namespace BattleBomb.Gameplay.Simulation
             if (burst > 0f)
             {
                 HitLanded?.Invoke(new HitEvent(null, target, burst, position, false, false, true));
-            }
-        }
-
-        private static void StealLife(CharacterActor attacker, float damage)
-        {
-            float steal = attacker.Sheet.LifeSteal;
-            if (steal > 0f && damage > 0f)
-            {
-                attacker.Heal(damage * steal);
             }
         }
 
@@ -1900,18 +1900,14 @@ namespace BattleBomb.Gameplay.Simulation
             float damage = DamageCalculator.Resolve(p.Damage, p.Element, target.Defence, Encounter.Climate, gear);
             ElementId element = p.Element;
             float elementScale = CastSourceScale;
-            if (shooter != null)
+            if (shooter != null && !isCast)
             {
-                StealLife(shooter, damage);
-                if (!isCast)
-                {
-                    // An arrow carries the bow's infusion the same way a swing carries a sword's.
-                    element = shooter.Infusion;
-                    elementScale = shooter.InfusionScale;
-                }
+                // An arrow carries the bow's infusion the same way a swing carries a sword's.
+                element = shooter.Infusion;
+                elementScale = shooter.InfusionScale;
             }
 
-            LandHit(shooter, target, new HitResult(damage, impulse, PlayerShotHitstop), crit, 0, element, elementScale);
+            StealLife(shooter, LandHit(shooter, target, new HitResult(damage, impulse, PlayerShotHitstop), crit, 0, element, elementScale));
             return true;
         }
 

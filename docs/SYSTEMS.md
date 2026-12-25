@@ -46,6 +46,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   walks over every such thing in Chapter 1, so a new one is data.
 - **A chapter's opening** (the prelude) is `_openingStages` at the front of the chapter: whoever has beaten the chapter starts past them. Its
   words are `_crawl`, a text file with a blank line between two passages; `FrontendScreen.Crawl` shows them on both PCs.
+- **The difficulty the page opens on:** `StageSelection.Meet` takes the lower level of the knights and points at the hardest open one whose first
+  stage drops gear they can wear, or keeps the one a run in progress is on if they can play that. A harder one says so and stays open.
 - **Playing a stage again:** `StageSelection.CanReplay` says which: any stage on a difficulty its chapter is beaten on, and the opening once
   it is past. The run then goes on from there, and `StoryProgress.SetReplayResume` keeps the player's place in the story unless the replay gets further.
 - **An arrival:** the first arena has `FlightSteps`, the stage's first performer runs in with the knights aboard, and

@@ -12,10 +12,8 @@ namespace BattleBomb.Gameplay.Loot
     /// deterministic winner.
     ///
     /// Its presentation is the loop made legible: it pops out
-    /// of the corpse with a small arc instead of appearing, and it glows *from beneath* in its
-    /// quality colour — subtle at the bottom of the ladder, a real light source at the top — so
-    /// a good drop is readable across the arena without a beam announcing it. What pops is the item's own picture, or a
-    /// spinning cube for one that has none. A boss's own item (D23) does not pop: it stands point down where the boss fell.
+    /// of the corpse with a small arc instead of appearing. What pops is the item's own picture on a plate rimmed in its quality
+    /// colour, bigger the better it is, or a spinning cube for one that has none. A boss's own item (D23) does not pop: it stands point down where the boss fell.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DropPickup : MonoBehaviour
@@ -27,18 +25,18 @@ namespace BattleBomb.Gameplay.Loot
         private const float SignatureScale = 2.2f;
 
         /// <summary>How tall a drop's picture is, and how far its middle is above the token's.</summary>
-        private const float PictureSize = 1.15f;
-        private const float PictureLift = 0.32f;
+        private const float PictureSize = 0.8f;
+        private const float PictureLift = 0.3f;
+
+        /// <summary>The plate's side at the very bottom and top of D33's ladder.</summary>
+        private const float PlateLow = 0.95f;
+        private const float PlateHigh = 1.3f;
 
         /// <summary>How high the pop arcs, and how long it takes to settle.</summary>
         private const float BounceHeight = 0.85f;
         private const float BounceSeconds = 0.45f;
 
-        /// <summary>Light range and brightness at the very bottom and top of D33's ladder.</summary>
-        private const float GlowRangeLow = 1.1f;
-        private const float GlowRangeHigh = 3.4f;
-        private const float GlowIntensityLow = 0.5f;
-        private const float GlowIntensityHigh = 5.5f;
+        private static Sprite _plate;
 
         private ItemInstance _item;
         private Transform _token;
@@ -65,32 +63,14 @@ namespace BattleBomb.Gameplay.Loot
             var root = new GameObject("Drop");
             root.transform.position = new Vector3(corpse.x, RestHeight, corpse.z);
 
-            Color quality = QualityColors.For(item.Quality);
-            float fraction = RankFraction(item.Quality);
             Sprite picture = pictures?.For(item.DefinitionId);
             bool isStanding = picture != null && pictures.IsSignature(item.DefinitionId);
-            Transform token = isStanding ? null : Token(root.transform, quality, picture);
-            float glowHeight = 0.08f;
-            float glowShare = 1f;
+            Transform token = isStanding ? null : Token(root.transform, item.Quality, picture);
             if (isStanding)
             {
-                glowHeight = 0.9f;
-                glowShare = 0.4f;
                 Transform sword = Picture("Signature", root.transform, picture, SignatureScale, 0.25f);
                 sword.RotateAround(root.transform.position + Vector3.up * 0.25f, Vector3.forward, 180f);
             }
-
-            // The glow sits *under* the item, so what the player reads is the ground lighting up
-            // like a light source.
-            var glow = new GameObject("Glow");
-            glow.transform.SetParent(root.transform, false);
-            glow.transform.localPosition = new Vector3(0f, -RestHeight + glowHeight, 0f);
-            var light = glow.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = quality;
-            light.range = Mathf.Lerp(GlowRangeLow, GlowRangeHigh, fraction);
-            light.intensity = glowShare * Mathf.Lerp(GlowIntensityLow, GlowIntensityHigh, fraction);
-            light.shadows = LightShadows.None;
 
             DropPickup pickup = root.AddComponent<DropPickup>();
             pickup._item = item;
@@ -119,20 +99,49 @@ namespace BattleBomb.Gameplay.Loot
             return picture.transform;
         }
 
-        private static Transform Token(Transform root, Color quality, Sprite picture)
+        private static Transform Token(Transform root, QualityRank quality, Sprite picture)
         {
             if (picture != null)
             {
                 var held = new GameObject("Token").transform;
                 held.SetParent(root, false);
+                held.rotation = Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
+                Transform plate = Picture("Plate", held, Plate(), Mathf.Lerp(PlateLow, PlateHigh, RankFraction(quality)), PictureLift);
+                plate.localPosition += Vector3.forward * 0.02f;
+                plate.GetComponent<SpriteRenderer>().color = QualityColors.For(quality);
                 Picture("Picture", held, picture, PictureSize / Mathf.Max(picture.bounds.size.x, picture.bounds.size.y), PictureLift);
                 return held;
             }
 
             MeshRenderer token = PlainShape.Create(PrimitiveType.Cube, "Token", root, castsShadow: true);
             token.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
-            token.Tint(quality);
+            token.Tint(QualityColors.For(quality));
             return token.transform;
+        }
+
+        /// <summary>One unit square: a dark line, a white rim for the quality to tint, and dark inside, like an item's cell in the sack.</summary>
+        private static Sprite Plate()
+        {
+            const int Side = 128;
+            const float Corner = 24f;
+            if (_plate != null)
+            {
+                return _plate;
+            }
+
+            var dark = new Color(0.12f, 0.1f, 0.16f);
+            var texture = new Texture2D(Side, Side, TextureFormat.RGBA32, mipChain: true) { name = "Drop Plate", wrapMode = TextureWrapMode.Clamp };
+            for (int i = 0; i < Side * Side; i++)
+            {
+                var past = new Vector2(Mathf.Abs(i % Side - Side * 0.5f + 0.5f), Mathf.Abs(i / Side - Side * 0.5f + 0.5f)) - Vector2.one * (Side * 0.5f - Corner);
+                float depth = Corner - Vector2.Max(past, Vector2.zero).magnitude;
+                Color shade = Color.Lerp(dark, Color.white, Mathf.Clamp01(depth - 4f) * Mathf.Clamp01(13f - depth));
+                shade.a = Mathf.Clamp01(depth);
+                texture.SetPixel(i % Side, i / Side, shade);
+            }
+
+            texture.Apply();
+            return _plate = Sprite.Create(texture, new Rect(0f, 0f, Side, Side), Vector2.one * 0.5f, Side);
         }
 
         /// <summary>Where this rank sits on the ladder, 0 at the bottom and 1 at the top rung.</summary>

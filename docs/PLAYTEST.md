@@ -34,7 +34,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 **Weapons and drops** (new; pictures: `docs/art/pilot/job28-weapons.png`, `job28-drops.png`, `job28-results.png`)
 - Each weapon is in the hand now. Wear each and swing: is the knife too small to see? The bow is aimed for light attacks and still swung like
   a club for heavy ones: funny, or wrong?
-- Drops are pictures, with no more cubes. Can you tell from across the screen what fell?
+- Drops are pictures on a small plate, rimmed in the colour of their quality (`job35-drops.png`); the glow under them is gone. Can you tell from
+  across the screen what fell, and how good it is? Or do the plates look too much like a menu?
 - The Red Sword (short, fast) and the Crystal Sword (weaker, better spells) are new. Both names are placeholders: what are they called?
 - The results show your best find and what you are nearest to. Does it make you want one more run?
 
@@ -124,7 +125,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   taller and reach exactly as far as it hits.
 
 **How hard, how fast** (`BALANCE.md` has the numbers; your own save is already far along, so *Dev > Start as a new player*)
-- After beating the chapter its page opens on Hard by itself. Right, or would you play Normal again?
+- After beating the chapter its page opens on the hardest difficulty your knight is ready for: Hard from level 30, Nightmare from 45. A harder one
+  says "Too hard for Frost yet" (`job35-too-hard.png`) and still lets you in. Right, or should it stay shut?
 - Your very first slime takes you from level 1 to 11, and the first run ends near 44. That is what your pace (45, 55, 65, 99) means while the
   story is one chapter. Fun, or silly?
 - The champion always drops his Legendary sword, so a second Normal run is very easy, and Hard is made for a knight who has it. Right?

@@ -17,7 +17,7 @@ namespace BattleBomb.UI.Combat
     /// <summary>
     /// The prompts that teach: the button alone, over the player's head, or over the loot or the chest it is for. Each player on this
     /// machine has their own (<see cref="PlayerLessons"/>), counted from their own commands, so a partner's success hides nothing.
-    /// Over a chest it also says how many points they have to spend there.
+    /// Over a chest it also says how many points they have to spend there, or that a prestige is waiting.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LessonHud : MonoBehaviour
@@ -25,7 +25,7 @@ namespace BattleBomb.UI.Combat
         private const float Size = 1.5f;
         private const float SeenFrom = 9f;
 
-        /// <summary>This near a chest, points to spend are the reason to open it.</summary>
+        /// <summary>This near a chest, points to spend or a badge to take are the reason to open it.</summary>
         private const float PointsSeenFrom = 4f;
 
         private const float Close = 2.6f;
@@ -110,9 +110,8 @@ namespace BattleBomb.UI.Combat
                     continue;
                 }
 
-                int points = lesson == Lesson.OpenChest ? PointsOf(knight) : 0;
                 one.Value.Badge.Show(
-                    Keys[(int)lesson], _driver.Players.FamilyOf(knight.PlayerId), points == 0 ? string.Empty : points == 1 ? "1 point to spend" : $"{points} points to spend",
+                    Keys[(int)lesson], _driver.Players.FamilyOf(knight.PlayerId), lesson == Lesson.OpenChest ? WaitingFor(knight) : string.Empty,
                     lesson == Lesson.Aura ? PromptKey.Move : lesson == Lesson.Leap ? PromptKey.Jump : (PromptKey?)null);
 
                 // The stick leans from side to side; a button is pushed down.
@@ -155,7 +154,7 @@ namespace BattleBomb.UI.Combat
             }
 
             WorldInteractable chest = Chest(knight);
-            float seenFrom = lessons.Wants(Lesson.OpenChest) ? SeenFrom : PointsOf(knight) > 0 ? PointsSeenFrom : 0f;
+            float seenFrom = lessons.Wants(Lesson.OpenChest) ? SeenFrom : WaitingFor(knight).Length > 0 ? PointsSeenFrom : 0f;
             if (chest != null && Apart(knight, chest.Position) < seenFrom)
             {
                 at = chest.Position + Vector3.up * 2.2f;
@@ -165,8 +164,16 @@ namespace BattleBomb.UI.Combat
             return lessons.Next(MomentOf(knight));
         }
 
-        private static int PointsOf(CharacterActor knight) =>
-            knight.TryGetComponent(out PlayerInventory bag) ? bag.Ledger.UnspentPoints : 0;
+        private static string WaitingFor(CharacterActor knight)
+        {
+            if (!knight.TryGetComponent(out PlayerInventory bag))
+            {
+                return string.Empty;
+            }
+
+            int points = bag.Ledger.UnspentPoints;
+            return bag.Ledger.CanPrestige(bag.Curve) ? "A badge is waiting" : points == 0 ? string.Empty : points == 1 ? "1 point to spend" : $"{points} points to spend";
+        }
 
         private WorldInteractable Chest(CharacterActor knight) =>
             _driver.Interactables.Where(each => each.Kind == InteractionKind.Chest && each.Position.x < _driver.Bounds.MaxX).OrderBy(each => Apart(knight, each.Position)).FirstOrDefault();

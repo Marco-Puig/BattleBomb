@@ -113,7 +113,6 @@ every second rank: any weapon, **Rusty, Clean, Pristine, Mythical**, each about 
 |---|---|
 | Hit sparks | Light: a small white-yellow star. Heavy: bigger, with speed lines. Crit: the biggest, sharpest star, never a skull. About 0.12 s |
 | Dust | Pale puffs at jump-off, landing and hard turns. About 0.3 s |
-| Drop glow | A soft ring under the item, plus a beam at the top of the ladder. Greys tinted by `QualityColors` |
 | Level-up | A starburst round the hero, then rising sparkles. About 1 s |
 | Revive heartbeat | An outlined heart beating every 45 steps. A press on the beat gives a big bright pulse, a rushed one a small dim one; silence dims it |
 | Stars when down | Chunky gold stars circle the head until the revive, a fifth of a hero's height |

@@ -84,8 +84,8 @@ Pure Core logic, the same in every mode, and the most valuable thing to test: a 
 destroys trust in the chase.
 
 ### 5.4 Drops
-A drop pops from the body with a small bounce and glows from below in its quality colour, faint at the bottom of
-the ladder and a real light at the top. Walking over it shows its card; Light takes it with a quick grab, never
+A drop pops from the body with a small bounce: its picture on a plate rimmed in its quality colour, bigger the
+better it is, with no glow (it only turned the sand yellow). Walking over it shows its card; Light takes it with a quick grab, never
 a swing. A full sack refuses it with a red X and a 200/200 flash. Who gets it and how good it is: D23.
 
 ### 5.5 Growing stronger

@@ -81,14 +81,34 @@ namespace BattleBomb.Tests.EditMode
             progress.ClearResume();
             progress.RecordCompletion("c1", 0);
             Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((1, false)));
+        }
 
-            for (int beaten = 0; beaten < TierSpec.Defaults.Length; beaten++)
+        /// <summary>The page opens on the hardest open difficulty whose first gear the weaker knight could wear: levels 20, 30 and 45 here. Harder
+        /// ones stay open and say so, and so does the one they were in the middle of.</summary>
+        [Test]
+        public void The_page_opens_on_a_difficulty_these_knights_can_play([Values(0, 1, 2, 3)] int beaten, [Values(1, 29, 30, 44, 45, 99)] int level, [Values] bool isInProgress)
+        {
+            var progress = new StoryProgress();
+            for (int tier = 0; tier < beaten; tier++)
             {
-                progress.RecordCompletion("c1", beaten);
-                selection = new StageSelection(new[] { opening }, TierSpec.Defaults, progress);
-                Assert.That((selection.TierIndex, selection.CanLaunch), Is.EqualTo((Mathf.Min(beaten + 1, TierSpec.Defaults.Length - 1), true)),
-                    "Its page does not open on the newest difficulty still to beat.");
+                progress.RecordCompletion("c1", tier);
             }
+
+            int open = Mathf.Min(beaten, 2);
+            if (isInProgress)
+            {
+                progress.SetResume("c1", 1, 0, open);
+            }
+
+            var stages = new[] { Three()[0].Stages[0], new StageSpec("s", "s", "Geo", new ArenaSpec[0], 20, 1f, ElementalMultipliers.Neutral) };
+            var selection = new StageSelection(new[] { new ChapterSpec("c1", "One", stages, openingStages: 1) }, TierSpec.Defaults, progress);
+            selection.Meet(level);
+            int plays = level >= 45 ? 2 : level >= 30 ? 1 : 0;
+            Assert.That((selection.TierIndex, selection.CanLaunch, selection.IsTooHard), Is.EqualTo((Mathf.Min(open, plays), true, false)));
+
+            selection.MoveTier(open - selection.TierIndex);
+            selection.Meet(level);
+            Assert.That((selection.TierIndex, selection.CanLaunch, selection.IsTooHard), Is.EqualTo((open, true, open > plays)), "A harder one they chose was taken away, or does not say it is one.");
         }
 
         /// <summary>Down the list go a chapter, its stages that may be played again, and the next chapter; up it is the same

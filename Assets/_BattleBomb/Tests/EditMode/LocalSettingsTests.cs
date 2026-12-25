@@ -43,7 +43,7 @@ namespace BattleBomb.Tests.EditMode
             LocalSettings read = LocalSettings.FromJson(settings.ToJson());
             Assert.That((read.Volume, LocalSettings.DamageNumberSizes[read.DamageNumbers]), Is.EqualTo((50, "Off")));
             Assert.That((read.VolumeOf(SoundBus.Music), read.VolumeOf(SoundBus.Effects), read.VolumeOf(SoundBus.Menus)), Is.EqualTo((60, 100, 100)));
-            Assert.That((read.Display, read.IsVSync, read.IsTextLarge, read.FrameCap, read.ShakeShare), Is.EqualTo((new DisplayChoice(true, 1280, 720), false, true, 240, 0.5f)));
+            Assert.That((read.Display, read.IsVSync, read.IsTextLarge, read.FrameCap, read.ShakeShare), Is.EqualTo((new DisplayChoice(true, 1280, 720), false, false, 240, 0.5f)));
             Assert.That(read.Buttons.Of(InputFamily.Keyboard, PromptKey.Magic), Is.EqualTo("leftShift"));
             foreach (string broken in new[] { "[\"j\",\"j\",\"l\",\"i\",\"space\"]", "[\"j\"]", "[\"j\",\"k\",\"escape\",\"i\",\"space\"]", "[\"j\",\"k\",\"no such key\",\"i\",\"space\"]" })
             {
@@ -52,6 +52,7 @@ namespace BattleBomb.Tests.EditMode
             }
 
             Assert.That(new LocalSettings().Display.IsSet, Is.False, "A new player's screen is left as the machine has it.");
+            Assert.That(new LocalSettings().IsTextLarge, Is.True, "Text starts on Large.");
 
             settings.StepVolume(-9);
             Assert.That(settings.Volume, Is.Zero);

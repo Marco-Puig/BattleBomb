@@ -287,7 +287,7 @@ namespace BattleBomb.UI.Chest
                         break;
 
                     case SettingsRow.TextSize:
-                        _values[i].text = settings.IsTextLarge ? "Large" : "Normal";
+                        _values[i].text = UiText.IsLarge ? "Large" : "Normal";
                         break;
 
                     case SettingsRow.ScreenShake:

@@ -216,7 +216,8 @@ namespace BattleBomb.UI.Chest
 
         private void TickScreens()
         {
-            if (_screens.Count == 0)
+            // A menu for everybody lies over them.
+            if (_screens.Count == 0 || _driver.MenuPauseHeld)
             {
                 return;
             }

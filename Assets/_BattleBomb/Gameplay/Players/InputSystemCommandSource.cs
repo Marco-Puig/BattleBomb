@@ -44,6 +44,13 @@ namespace BattleBomb.Gameplay.Players
 
         public int LastDeviceId => _input != null ? _input.LastDeviceId : SeatAssignment.NoDevice;
 
+        internal bool HasSpareController => _input != null && _input.HasSpareController;
+
+        internal int AskForSeat(bool isOpen, bool isAskable) => _input != null ? _input.AskForSeat(isOpen, isAskable) : SeatAssignment.NoDevice;
+
+        /// <summary>This seat's controls for somebody whose knight is not in the world yet.</summary>
+        internal SeatInput NewInput() => new SeatInput(_controls, _seat);
+
         public PlayerCommand Sample(int frame)
         {
             if (_input == null)
@@ -89,7 +96,7 @@ namespace BattleBomb.Gameplay.Players
             }
 
             // Built here rather than in Awake: a mid-play recompile re-runs OnEnable but not Awake.
-            _input = new SeatInput(_controls, _seat);
+            _input = NewInput();
             _lookedForSession = false;
 
             _host = _driver != null ? _driver : FindHost();

@@ -54,8 +54,7 @@ Partly done along the way: the puppet rig, the slimes, the casts, the tavern. Le
 - **Sound:** the first effects and jingles are in. Left: what `docs/art/AUDIO.md` §2 lists as silent, a bigger library if Michael wants
   one, and the music, which waits for the finished story.
 - **The prestige badge's ten emblems,** drawn; numbers stand in for them. And the chest of what a prestige kept: the usual one, tinted, stands in.
-- **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks. Steam Deck asks for letters of 9 pixels at
-  1280 × 800, about 13 in our sizes; theirs start at 10.
+- **The chest and shop on a phone** (D5): a new layout, from mockups Michael picks.
 - **A combat feel pass** with real art on screen.
 
 Screens and wiring that systems still wait on:
@@ -79,7 +78,7 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 - **Builds:** a beta branch, the tests on every push (GameCI).
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**
-  - Steam Input can show a PlayStation pad twice, and its shadow could join as Player 2. Needs a PlayStation pad to see.
+  - Steam Input can show a PlayStation pad twice, and its shadow could join as Player 2, or ask to in every chest room. Needs a PlayStation pad to see.
   - A game started by mouse gives Player 1 no device, so the first press at character select becomes theirs. That suits
     one player who reaches for a pad, and wrongs a couch where Player 2 presses first.
   - Two identical pads asleep together can wake swapped: nothing they report tells them apart.

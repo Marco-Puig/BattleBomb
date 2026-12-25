@@ -20,8 +20,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   menus' own buttons cannot be changed: do you miss any of them? Is it clear what to do without being told?
 - Settings, then Display, in the demo build (the editor has no screen to change): try a window and another size. Press nothing and it
   goes back after 10 s: long enough? Enter also goes back; Keep is one step to the right. Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
-- Settings, then Display: **Text size**, Normal or Large (`docs/art/pilot/job24-chest-large.png`). Can you read everything from the couch? Is Normal too small
-  anywhere? Should a Steam Deck start on Large?
+- Settings, then Display: **Text size**, Normal or Large (`docs/art/pilot/job24-chest-large.png`). It starts on Large. Can you read everything from the couch?
 - The chest takes the mouse now: one click goes to an item, a second opens what you can do with it, the wheel moves through the sack. Do you miss dragging?
 - Press F8 anywhere. A line says which folder has the picture, log, save copy and notes. Send that folder with anything you report.
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
@@ -42,8 +41,11 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   clearing the room first still a choice?
 - A friend off the picture has an arrow at the edge in their colour, with the heart if they are down. Do you see it in time?
 - After 3 s at the way on it says "Waiting for Player 2." Help, or nagging?
-- Player 2: Escape, then "Stop playing". Their knight goes, the fight counts one player again, and what they earned is kept. Joining
-  again is from character select.
+- Player 2: Escape, then "Stop playing". Their knight goes, the fight counts one player again, and what they earned is kept. They
+  can sit down again in any chest room.
+- Alone in a chest room, press a button on a second controller (`job34-join.png`): a friend picks a knight and joins, and the next slimes count two.
+  The line that offers it (`job34-invite.png`) shows for 8 s after the room opens or a controller is plugged in: long enough to notice? If you only swapped controllers
+  yourself, B ("Not now") keeps it yours: clear?
 - The results count friends picked up, times swallowed, the biggest hit and friends shoved. The words are placeholders. Do you laugh?
 - At a chest on the couch, your half of the screen shows your knight: big enough?
 - Online, as the guest: pick up a friend at both lag settings. Is a press at the biggest heart a good one now?

@@ -119,11 +119,11 @@ namespace BattleBomb.UI.Chest
 
             _pipLabel = UiBuild.Label("CapacityLabel", foot, "CAPACITY", 9, UiBuild.Faint,
                 TextAnchor.MiddleLeft, UiBuild.Mono);
-            UiBuild.Pin(_pipLabel.rectTransform, 0f, 4f, 70f, 18f);
+            UiBuild.Pin(_pipLabel.rectTransform, 0f, 4f, 100f, 18f);
             for (int i = 0; i < _pips.Length; i++)
             {
                 _pips[i] = UiBuild.Box($"Pip {i}", foot, UiBuild.Brass);
-                UiBuild.Pin(_pips[i].rectTransform, 74f + i * 14f, 8f, 11f, 11f);
+                UiBuild.Pin(_pips[i].rectTransform, 104f + i * 14f, 8f, 11f, 11f);
                 _pips[i].enabled = false;
             }
 

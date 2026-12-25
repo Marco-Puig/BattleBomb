@@ -22,9 +22,23 @@ namespace BattleBomb.Gameplay.Net
                 remote = actor.gameObject.AddComponent<RemoteCommandSource>();
             }
 
+            remote.enabled = true;
             remote.Bind(id);
             actor.BindSource(remote);
             return remote;
+        }
+
+        /// <summary>The couch: the body takes orders from its own seat's devices, though a guest may have had it before.</summary>
+        internal static void MakeLocal(CharacterActor actor)
+        {
+            if (actor.TryGetComponent(out RemoteCommandSource remote))
+            {
+                remote.enabled = false;
+            }
+
+            var device = actor.GetComponent<InputSystemCommandSource>();
+            device.enabled = true;
+            actor.BindSource(device);
         }
 
         /// <summary>Guest: the host's body is drawn from snapshots and takes orders from nobody here.

@@ -1,9 +1,16 @@
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Players;
+using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Session;
+using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
+using BattleBomb.Gameplay.World.Markers;
 using BattleBomb.Platform;
 using BattleBomb.UI.Frontend;
 using NUnit.Framework;
@@ -50,6 +57,8 @@ namespace BattleBomb.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator DropTheSession()
         {
+            Time.captureDeltaTime = 0f;
+
             // The next suite loads Gameplay, and a session with nobody seated deactivates every player.
             foreach (GameSession session in Object.FindObjectsByType<GameSession>())
             {
@@ -120,6 +129,102 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(flow.State.IsJoined(1), Is.False, "Player 1's own pad joined a phantom Player 2.");
             Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Chapters),
                 "A on the pad Player 1 came back on did not ready them.");
+        }
+
+        /// <summary>In a chest room a press on a second controller picks from the knights that are left. The next slimes are for two; once
+        /// Player 2 stops, the ones after are for one. Whoever is turned down has handed Player 1 a controller.</summary>
+        [UnityTest]
+        public IEnumerator A_friend_sits_down_at_a_chest_fights_and_gets_up_again()
+        {
+            var first = InputSystem.AddDevice<Gamepad>();
+            var second = InputSystem.AddDevice<Gamepad>();
+            SceneManager.LoadScene("Frontend", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+            GameSession session = GameSession.Find();
+            session.Chapter = session.Chapters[1];
+            session.Characters[0] = session.Roster[1];
+            session.Characters[1] = null;
+            session.ResumeCheckpointArena = 0;
+            NetSession net = NetSession.FindOrCreate();
+            Time.captureDeltaTime = 1f / 60f;
+            session.EnterMatch();
+            yield return Until(() => Object.FindAnyObjectByType<StageRunner>() is StageRunner found && found.IsStageLoaded && found.Phase == StagePhase.AtCheckpoint, "the room never loaded");
+            var runner = Object.FindAnyObjectByType<StageRunner>();
+            var driver = Object.FindAnyObjectByType<SimulationDriver>();
+            var join = Object.FindAnyObjectByType<CouchJoin>();
+            typeof(SimulationDriver).GetField("_eliteRules", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(driver, default(EliteRules));
+
+            yield return Tap(first.buttonEast);
+            Assert.That((join.IsAsking, join.IsInviting), Is.EqualTo((false, true)), "Player 1's own controller asked, or nobody says a friend can sit down.");
+            int said = driver.Frame;
+            yield return Until(() => !join.IsInviting, "The line that says so never goes");
+            Assert.That(driver.Frame - said, Is.InRange(420, 480), "The line is not up for about eight seconds.");
+            yield return Tap(second.buttonWest);
+            Assert.That((join.IsAsking, driver.PausedForScreen, join.Pick), Is.EqualTo((true, true, 2)), "The second controller was not offered the next knight.");
+            PhoneSizes.AssertOn("Join Canvas");
+            foreach (int expected in new[] { 3, 0, 2 })
+            {
+                yield return Tap(second.dpad.right);
+                Assert.That(join.Pick, Is.EqualTo(expected), "The knights do not go round past Player 1's.");
+            }
+
+            yield return Tap(second.buttonSouth);
+            Assert.That((driver.Characters.Ordered.Count, driver.Players.LocalCount, driver.PausedForScreen, net.IsFull, session.Seats.SecondSeatDevice),
+                Is.EqualTo((2, 2, false, true, second.deviceId)), "Player 2 is not sitting down.");
+            Assert.That(driver.Characters.Ordered[1].Definition, Is.SameAs(session.Roster[2]));
+            yield return AssertHealthAt(1, 1.5f);
+
+            yield return Until(() =>
+            {
+                foreach (EnemyActor enemy in Object.FindObjectsByType<EnemyActor>())
+                {
+                    typeof(EnemyActor).GetMethod("ApplyStatusDamage", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(enemy, new object[] { 1e6f });
+                }
+
+                return runner.Phase == StagePhase.GateOpen;
+            }, "the gate never opened");
+            CheckpointRoomMarker room = Object.FindObjectsByType<CheckpointRoomMarker>().Single(each => each.AfterArena == 1);
+            PlaceAll(room.RespawnPosition);
+            yield return Until(() => runner.Phase == StagePhase.AtCheckpoint, "the next room was never reached");
+            Object.FindAnyObjectByType<SessionBinder>().StopPlaying(new PlayerId(1));
+            yield return null;
+            Assert.That((driver.Characters.Ordered.Count, net.IsFull, session.Characters[1] == null), Is.EqualTo((1, false, true)), "Their seat is not free again.");
+
+            yield return Tap(second.buttonWest);
+            Assert.That(join.IsAsking, Is.True, "They cannot sit down again.");
+            yield return Tap(second.buttonEast);
+            Assert.That((join.IsAsking, driver.PausedForScreen, driver.Characters.Ordered.Count, session.Seats.Owns(0, second.deviceId)), Is.EqualTo((false, false, 1, true)), "Not now did not give it to Player 1.");
+            yield return Until(() => runner.Run.IsAirlock && Object.FindObjectsByType<StageExitMarker>().Length > 1, "the next stage never came");
+            PlaceAll(new Vector3(Object.FindObjectsByType<StageExitMarker>().Min(exit => exit.X) + 1f, 0f, 0f));
+            yield return Until(() => runner.StageIndex == 1, "Player 1 could not leave alone");
+            yield return AssertHealthAt(0, 1f);
+
+            void PlaceAll(Vector3 at)
+            {
+                foreach (CharacterActor knight in driver.Characters.Ordered)
+                {
+                    typeof(CharacterActor).GetMethod("PlaceAt", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(knight, new object[] { at });
+                }
+            }
+
+            IEnumerator AssertHealthAt(int arena, float times)
+            {
+                PlaceAll(new Vector3(Object.FindObjectsByType<ArenaMarker>().Where(each => each.gameObject.scene == runner.StageScene).Single(each => each.Index == arena).MinX + 1.5f, 0f, 0f));
+                yield return Until(() => Object.FindObjectsByType<EnemyActor>().Length > 0, "no enemy came");
+                EnemyActor enemy = Object.FindAnyObjectByType<EnemyActor>();
+                Assert.That(enemy.Spec.MaxHealth, Is.EqualTo(enemy.Definition.ToRuntime().MaxHealth * times).Within(0.01f), $"An enemy for {driver.Characters.Ordered.Count} has the wrong health.");
+            }
+        }
+
+        private static IEnumerator Until(System.Func<bool> isSo, string otherwise)
+        {
+            for (int i = 0; i < 6000 && !isSo(); i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(isSo(), Is.True, otherwise);
         }
 
         [UnityTest]

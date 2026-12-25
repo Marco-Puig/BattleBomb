@@ -240,7 +240,7 @@ namespace BattleBomb.UI.Chest
             _mark.fontSize = Mathf.RoundToInt(cellSize * 0.2f);
             _markChip.enabled = _mark.text.Length > 0;
             _markChip.color = rank;
-            Corner(_markChip.rectTransform, 0f, 1f, cellSize * 0.24f, Vector2.zero);
+            Corner(_markChip.rectTransform, 0f, 1f, Mathf.Max(18f, cellSize * 0.24f), Vector2.zero);
 
             _lock.enabled = item.Locked;
             if (item.Locked)

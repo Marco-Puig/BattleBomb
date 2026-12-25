@@ -32,7 +32,7 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private bool _isVSync = true;
         [SerializeField] private int _frameCap;
         [SerializeField] private int _screenShake = 2;
-        [SerializeField] private bool _isTextLarge;
+        [SerializeField] private bool _isTextNormal;
         [SerializeField] private ButtonChoices _buttons = new ButtonChoices();
         [SerializeField] private uint _lineSeed;
         [SerializeField] private int _linesSaid;
@@ -59,7 +59,7 @@ namespace BattleBomb.Core.Saves
         /// <summary>How much of a shake is drawn, 0 to 1.</summary>
         public float ShakeShare => ScreenShake / (ScreenShakes.Length - 1f);
 
-        public bool IsTextLarge => _isTextLarge;
+        public bool IsTextLarge => !_isTextNormal;
 
         public ButtonChoices Buttons => _buttons;
 
@@ -67,7 +67,7 @@ namespace BattleBomb.Core.Saves
 
         public void SwitchVSync() => _isVSync = !_isVSync;
 
-        public void SwitchTextSize() => _isTextLarge = !_isTextLarge;
+        public void SwitchTextSize() => _isTextNormal = !_isTextNormal;
 
         public void StepFrameCap(int by) =>
             _frameCap = FrameCaps[(Math.Max(0, Array.IndexOf(FrameCaps, _frameCap)) + by + FrameCaps.Length) % FrameCaps.Length];

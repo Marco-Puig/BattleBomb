@@ -26,6 +26,7 @@ Endless is next; PvP and missions may follow.
 That means the Input System, a platform interface, touch-sized targets, and a budget set by the weakest machine.
 Every screen built or reworked from now on works on a phone: at 1920 × 1080, text no smaller than 30, anything to tap
 at least 120 high with its invisible margin, and nothing that needs a key or a hover. The chest and shop are still too small.
+Text starts on Large everywhere (Michael, 25 December 2026); Normal is a choice in Settings, and a page is laid out and judged at Large.
 
 ## D6: The plan covers the whole game and changes as we learn
 `ROADMAP.md`.
@@ -340,7 +341,8 @@ it is right. Online came before content, because adding it late means rebuilding
   Start starts the game at the title. A button held across a scene change is not a press.
 - **The five fight buttons can be changed**, for controller and keyboard each, for everyone on the machine. A button another
   action has is swapped. Moving, Pause and the menus' buttons never change, so nobody can lock themselves out.
-- **Seats:** Player 2 owns the device they joined with, Player 1 every other one. A controller that sleeps
+- **Seats:** Player 2 owns the device they joined with, Player 1 every other one. With Player 1 alone in a chest room, a press on a
+  device they are not playing with is a friend asking to join (D59). A controller that sleeps
   keeps its seat. Prompts show the device last pressed, in Kenney's button pictures:
   PlayStation's on a PlayStation pad, Xbox's on every other. A key with a word on it is drawn by name.
 

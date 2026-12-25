@@ -51,7 +51,7 @@ namespace BattleBomb.UI.Chest
             _title = UiBuild.Label("Title", _root, "CLEAR THE JUNK", 24, UiBuild.Bone,
                 TextAnchor.UpperLeft, UiBuild.Display);
             _blurb = UiBuild.Label("Blurb", _root,
-                "Sells every unlocked piece below this. Worn gear and consumables are never touched.",
+                "Sells unlocked gear below this, never what is worn.",
                 12, UiBuild.Muted, TextAnchor.UpperLeft, UiBuild.Ui);
 
             _stepper = UiBuild.Box("Stepper", _root, UiBuild.Well);

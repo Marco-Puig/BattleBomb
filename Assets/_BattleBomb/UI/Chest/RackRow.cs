@@ -199,7 +199,7 @@ namespace BattleBomb.UI.Chest
                 _chips[i].enabled = true;
                 _chips[i].color = new Color(tint.r, tint.g, tint.b, 0.16f);
 
-                float width = 16f + text.Length * 6.4f;
+                float width = 16f + _chipLabels[i].preferredWidth;
                 RectTransform chip = _chips[i].rectTransform;
                 chip.anchorMin = new Vector2(0f, 0.5f);
                 chip.anchorMax = new Vector2(0f, 0.5f);

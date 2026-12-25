@@ -45,6 +45,12 @@ namespace BattleBomb.Gameplay.Players
         private CommandButtons _tapped;
         private InputDevice _tappedOn;
 
+        private readonly HashSet<InputDevice> _known = new HashSet<InputDevice>();
+        private bool _isSeatOpen;
+        private bool _isAskable;
+        private int _askedBy = SeatAssignment.NoDevice;
+        private int _home = SeatAssignment.NoDevice;
+
         public SeatInput(InputActionAsset controls, int seat)
         {
             _actions = Object.Instantiate(controls);
@@ -99,6 +105,31 @@ namespace BattleBomb.Gameplay.Players
 
         public InputFamily Family => MachineButtons.FamilyOf(_lastDevice);
 
+        /// <summary>A controller this seat has not played with since the other seat opened.</summary>
+        public bool HasSpareController => Played != null && Gamepad.all.Any(pad => pad != Played && !_known.Contains(pad));
+
+        /// <summary>The device last pressed, or in a scene where nothing has been yet, the one brought from the front door.</summary>
+        private InputDevice Played => _lastPressed ?? InputSystem.GetDeviceById(_home);
+
+        /// <summary>
+        /// While the other seat <paramref name="isOpen"/>, the first press on a device this seat was not playing with asks for it
+        /// and is no press of this seat's (D59). It asks once: after that the device is this seat's like any other. Returns the
+        /// one that asked since the last call, or <see cref="SeatAssignment.NoDevice"/>.
+        /// </summary>
+        public int AskForSeat(bool isOpen, bool isAskable)
+        {
+            int asked = _askedBy;
+            _askedBy = SeatAssignment.NoDevice;
+            _isSeatOpen = isOpen;
+            _isAskable = isAskable;
+            if (!isOpen)
+            {
+                _known.Clear();
+            }
+
+            return asked;
+        }
+
         /// <summary>
         /// Rebinds to exactly the devices the seats give this one. Cheap when nothing changed, so
         /// it runs before every sample: a controller plugged in mid-game belongs to somebody on the
@@ -113,6 +144,7 @@ namespace BattleBomb.Gameplay.Players
             }
 
             _returned.Clear();
+            _home = seats.FirstSeatHome;
 
             _owned.Clear();
             ReadOnlyArray<InputDevice> devices = InputSystem.devices;
@@ -197,6 +229,16 @@ namespace BattleBomb.Gameplay.Players
             CommandButtons again = _tapped & before & held;
             held = (held | (_tapped & ~before)) & ~again;
             _tapped = again;
+
+            if (_isSeatOpen && (held & ~before) != CommandButtons.None && _tappedOn != null)
+            {
+                _known.Add(Played ?? _tappedOn);
+                if (_known.Add(_tappedOn) && _isAskable)
+                {
+                    _askedBy = _tappedOn.deviceId;
+                    before = held;
+                }
+            }
 
             // The device of a fresh press, not of whichever held action came last in the list:
             // someone resting on another pad's shoulder must not take Player 2's join press.

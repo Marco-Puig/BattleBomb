@@ -103,22 +103,36 @@ namespace BattleBomb.Gameplay.Session
             }
             else if (net != null && net.Role != NetRole.Guest)
             {
-                // Hosting with nobody in yet — open to a friend, or one waiting in their lobby: the host's half comes up
-                // now and binds them late, at a checkpoint room (D59). Not over a couch Player 2,
-                // who has the seat for the whole run: then the game is full, whatever the front door last said. Offline
-                // too: the settings row can open a game launched closed, mid-run.
-                int seat = net.GuestPlayerId.Value;
-                bool seatTaken = seat < _players.Length && _players[seat] != null && _players[seat].gameObject.activeSelf;
-                net.SetFull(seatTaken);
-                if (!seatTaken)
-                {
-                    gameObject.AddComponent<NetHost>().Begin(
-                        net, _session, _driver, FindAnyObjectByType<World.StageRunner>(), null, this);
-                }
+                SeatIsTaken(_players.Length > 1 && _players[1] != null && _players[1].gameObject.activeSelf);
             }
             else if (guesting)
             {
                 BindGuest(net);
+            }
+
+            if (!guesting && _players.Length > 1 && _players[0] != null && _players[1] != null)
+            {
+                gameObject.AddComponent<CouchJoin>().Begin(_session, _driver, this, _players[0], _players[1]);
+            }
+        }
+
+        /// <summary>
+        /// A couch Player 2 has the second seat, so the game is full, whatever the front door last said; or nobody has, and the host's
+        /// half is up to bind a friend late, at a checkpoint room (D59). Offline too: the settings row can open a game launched closed, mid-run.
+        /// </summary>
+        private void SeatIsTaken(bool isTaken)
+        {
+            NetSession net = _session.Net;
+            if (net == null)
+            {
+                return;
+            }
+
+            net.SetFull(isTaken);
+            if (!isTaken && !TryGetComponent(out NetHost _))
+            {
+                gameObject.AddComponent<NetHost>().Begin(
+                    net, _session, _driver, FindAnyObjectByType<World.StageRunner>(), null, this);
             }
         }
 
@@ -166,8 +180,7 @@ namespace BattleBomb.Gameplay.Session
             }
 
             SaveGame save = _session.LoadedSave;
-            IReadOnlyList<ItemSpec> catalog = _driver.ItemSpecs;
-            SaveMapper.RestoreSack(save, _stash.Sack, catalog);
+            SaveMapper.RestoreSack(save, _stash.Sack, _driver.ItemSpecs);
 
             // The same sack instance back in, deliberately: every PlayerInventory built its
             // Inventory over it at OnEnable, and handing back a different one would leave two
@@ -178,20 +191,20 @@ namespace BattleBomb.Gameplay.Session
             for (int i = 0; i < _players.Length; i++)
             {
                 // The guest's seat wears the guest's own gear (RestoreGuest), never the host's.
-                if (_players[i] == null || !_players[i].gameObject.activeSelf || i == _remoteSeat)
+                if (_players[i] != null && _players[i].gameObject.activeSelf && i != _remoteSeat)
                 {
-                    continue;
+                    RestoreKnight(_players[i], save);
                 }
+            }
+        }
 
-                PlayerInventory bag = _players[i].GetComponent<PlayerInventory>();
-                CharacterSave saved = save.CharacterOf(_players[i].Element.Value);
-                if (bag == null || saved == null)
-                {
-                    continue;
-                }
-
-                XpLedger ledger = SaveMapper.RestoreCharacter(saved, bag.Inventory, catalog);
-                bag.SetLedger(ledger);
+        /// <summary>What the save has of this knight. One never played starts fresh.</summary>
+        private void RestoreKnight(CharacterActor actor, SaveGame save)
+        {
+            if (actor.TryGetComponent(out PlayerInventory bag))
+            {
+                CharacterSave saved = save?.CharacterOf(actor.Element.Value) ?? new CharacterSave(actor.Element.Value, 1, 0f, 0, 0, 0, 0, 0, 0, null, 0, 0, 0);
+                bag.SetLedger(SaveMapper.RestoreCharacter(saved, bag.Inventory, _driver.ItemSpecs));
             }
         }
 
@@ -288,14 +301,9 @@ namespace BattleBomb.Gameplay.Session
                 return;
             }
 
-            IReadOnlyList<ItemSpec> catalog = _driver.ItemSpecs;
-            SaveMapper.RestoreSack(brought, bag.Stash.Sack, catalog);
+            SaveMapper.RestoreSack(brought, bag.Stash.Sack, _driver.ItemSpecs);
             bag.Stash.Restore(bag.Stash.Sack, SaveMapper.RestoreWallet(brought));
-            CharacterSave saved = brought.CharacterOf(actor.Element.Value);
-            if (saved != null)
-            {
-                bag.SetLedger(SaveMapper.RestoreCharacter(saved, bag.Inventory, catalog));
-            }
+            RestoreKnight(actor, brought);
         }
 
         /// <summary>
@@ -336,6 +344,41 @@ namespace BattleBomb.Gameplay.Session
         }
 
         /// <summary>
+        /// A friend sits down on the couch in a checkpoint room (D59): the second player object wakes as their knight, as this machine's
+        /// save has them, at full health with the room as home. Their seat is already theirs. Player 1's screen closes, since each
+        /// has half the display now, and friends online are turned away. Runs when <see cref="BindLate"/> may.
+        /// </summary>
+        internal void SitDown(CharacterDefinition knight, Vector3 respawn)
+        {
+            CharacterActor actor = _players[1];
+            _driver.CloseScreen(0);
+            _session.Characters[1] = knight;
+            actor.SetDefinition(knight);
+            actor.GetComponent<PlayerInventory>().UseStash(_stash);
+            NetSeats.MakeLocal(actor);
+            actor.gameObject.SetActive(true);
+            RestoreKnight(actor, _session.LoadedSave);
+            actor.SetSpawnPoint(respawn);
+            actor.ResetForAttempt();
+            OnCouchChanged(isPair: true);
+        }
+
+        private void OnCouchChanged(bool isPair)
+        {
+            SeatIsTaken(isPair);
+            if (_session.Net != null)
+            {
+                _session.Net.OpenToFriends(!isPair && !_session.ClosedToFriends);
+            }
+
+            World.StageRunner runner = FindAnyObjectByType<World.StageRunner>();
+            if (runner != null)
+            {
+                runner.RefreshBounds();
+            }
+        }
+
+        /// <summary>
         /// Somebody on the couch puts their controller down: what they have is saved, their knight leaves the world, and Player 1 has every
         /// device again. Solo's rules come back by themselves, as when a guest leaves.
         /// </summary>
@@ -359,6 +402,7 @@ namespace BattleBomb.Gameplay.Session
             {
                 _session.Characters[player.Value] = null;
                 _session.Seats.AllToTheFirst();
+                OnCouchChanged(isPair: false);
             }
         }
 

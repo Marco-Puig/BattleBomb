@@ -19,6 +19,7 @@ namespace BattleBomb.UI.Combat
         private NetGuest _guest;
         private SimulationDriver _driver;
         private Gameplay.World.StageRunner _runner;
+        private Gameplay.Session.CouchJoin _couch;
         private float _nextLook;
         private Gameplay.Session.GameSession _session;
 
@@ -64,6 +65,7 @@ namespace BattleBomb.UI.Combat
                     {
                         _driver = FindAnyObjectByType<SimulationDriver>();
                         _runner = FindAnyObjectByType<Gameplay.World.StageRunner>();
+                        _couch = FindAnyObjectByType<Gameplay.Session.CouchJoin>();
                     }
 
                     if (_session == null)
@@ -100,6 +102,11 @@ namespace BattleBomb.UI.Combat
                 {
                     // True while they walk to one, and in one for the moment it takes.
                     return "You join the host in a checkpoint room.";
+                }
+
+                if (_couch != null && _couch.IsInviting)
+                {
+                    return "Player 2 can join: press a button on the other controller.";
                 }
 
                 if (_runner != null && _runner.WaitedFor is Core.Players.PlayerId late)

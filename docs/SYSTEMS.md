@@ -154,8 +154,12 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 - They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`. A hero's card reads its head from the `CharacterDefinition` and its four lines from the element.
 - **The boss's bar is at the bottom:** the nearest lane ends 910 px down of 1080, so it hides no fighter and no warning, and the top is where a boss's face is.
-- **Text size** (Normal, Large in the settings): every `Label` is a `UiText`, which draws itself a quarter bigger, and at least 20, as far as its box has
-  room. Lay a page out at Normal and leave a small text a box taller than it. `PhoneSizes` checks that nothing is lost at Large.
+- **Text size** (Large, or Normal in the settings): every `Label` is a `UiText`, which draws itself a quarter bigger, and at least 20, as far as its box has
+  room. Judge a page at Large. The size in the code is Normal's, so give a small text a box taller than it. `PhoneSizes` checks that nothing is lost at Large.
+  In the chest and shop nothing is under 14 at Large.
+- **Sitting down on the couch in a checkpoint room:** `CouchJoin` (Gameplay) listens while Player 1 is alone in one, `SeatInput.AskForSeat` turns the first press on
+  a device they were not playing with into the question, and `JoinPage` draws it. `SessionBinder.SitDown` seats them, `StopPlaying` lets them go. Turned down, that
+  device is Player 1's until the next room.
 - **Quality is never only a colour:** `QualityColors.MarkFor` is the first letter of its name, on every `ItemCell` and on a drop's plate.
 - **The mouse in the chest:** a first click goes to a thing (`ChestNavigation.PointAt`), a second does what A does there; the wheel moves the sack. There is no
   dragging: two clicks do everything it would.

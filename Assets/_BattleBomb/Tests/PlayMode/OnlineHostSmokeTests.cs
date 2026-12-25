@@ -100,6 +100,11 @@ namespace BattleBomb.Tests.PlayMode
                 "Player 2 ran on after the guest said goodbye — only the silence cap would have stopped them.");
             yield return Steps(35);
             Assert.That(_guestBody.gameObject.activeSelf, Is.False, "The guest's body stayed in the world after they left (D61).");
+
+            GameSession session = GameSession.Find();
+            typeof(SessionBinder).GetMethod("SitDown", Hidden).Invoke(Object.FindAnyObjectByType<SessionBinder>(), new object[] { session.Roster[3], _host.Position });
+            Assert.That((_driver.Players.IsLocal(PlayerId.Two), _driver.InventoryOf(1).Stash == _driver.InventoryOf(0).Stash, session.Net.IsFull),
+                Is.EqualTo((true, true, true)), "A friend on the couch did not get the seat the guest left, or plays from the guest's sack.");
         }
 
         [UnityTest]

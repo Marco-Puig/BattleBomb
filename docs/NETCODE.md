@@ -5,7 +5,7 @@ Two players in any shape: alone, on one couch, or one per PC. The couch plays ex
 
 ## 1. What it is like
 
-- A solo game is open to Steam friends by default; a setting closes it, and a couch game is full. A friend joins at
+- A solo game is open to Steam friends by default; a setting closes it, and a couch game is full, from the moment a friend sits down in a chest room to when they stop playing. A friend joins at
   character select or waits for the host's next checkpoint room, and appears once their PC has loaded (D59).
 - Nothing pauses online: chests, shops and settings open over a running game (D60). The stage exit waits for both PCs.
 - Each player keeps what they earned. Each PC saves its own player, at the host's autosave moments; only the host's save

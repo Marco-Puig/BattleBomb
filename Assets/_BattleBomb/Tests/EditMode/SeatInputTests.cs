@@ -325,6 +325,33 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void A_press_on_another_device_asks_for_an_open_seat_once()
+        {
+            var seats = new SeatAssignment();
+            SeatInput one = Seat(0, seats);
+            PlayerCommand Tap(Gamepad pad)
+            {
+                Press(pad.buttonWest);
+                PlayerCommand command = Next(one, seats);
+                Release(pad.buttonWest);
+                Next(one, seats);
+                return command;
+            }
+
+            Tap(_padA);
+            one.AskForSeat(isOpen: true, isAskable: true);
+            Assert.That(one.HasSpareController, Is.True);
+            Assert.That((Tap(_padA).WasPressed(CommandButtons.Light), one.AskForSeat(true, true)), Is.EqualTo((true, SeatAssignment.NoDevice)), "Player 1's own controller asked.");
+            Assert.That((Tap(_padB).WasPressed(CommandButtons.Light), one.AskForSeat(true, true)), Is.EqualTo((false, _padB.deviceId)), "A press that asks is no swing.");
+            Assert.That((Tap(_padB).WasPressed(CommandButtons.Light), one.AskForSeat(true, true)), Is.EqualTo((true, SeatAssignment.NoDevice)), "Turned down, it is Player 1's.");
+            Tap(_padA);
+            Assert.That((one.AskForSeat(true, true), one.HasSpareController), Is.EqualTo((SeatAssignment.NoDevice, false)), "Player 1 going back to the first one asked.");
+            one.AskForSeat(isOpen: false, isAskable: false);
+            Tap(_padB);
+            Assert.That(one.AskForSeat(true, true), Is.EqualTo(SeatAssignment.NoDevice), "A press in a fight asked.");
+        }
+
+        [Test]
         public void A_key_still_held_elsewhere_does_not_take_the_press()
         {
             var seats = new SeatAssignment();

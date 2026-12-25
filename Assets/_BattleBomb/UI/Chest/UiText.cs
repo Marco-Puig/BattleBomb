@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// Text that is drawn bigger when the player asks for it, as far as its box has room: never on more lines than it has at the usual
+    /// Text that is drawn bigger unless the player asks for the normal size, as far as its box has room: never on more lines than it has at the usual
     /// size, never cut. <see cref="Text.fontSize"/> stays the usual size, so whoever lays a screen out thinks of one size only.
     /// </summary>
     internal sealed class UiText : Text

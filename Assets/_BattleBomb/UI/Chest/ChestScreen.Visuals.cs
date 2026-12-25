@@ -197,12 +197,12 @@ namespace BattleBomb.UI.Chest
                 TextAnchor.MiddleCenter, UiBuild.Ui);
 
             _sackMeterText = UiBuild.Label("SackText", pad, string.Empty, 9, UiBuild.Faint,
-                TextAnchor.UpperRight, UiBuild.Mono);
-            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 140f, 17f);
+                TextAnchor.MiddleRight, UiBuild.Mono);
+            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 140f, 20f);
             meterText.anchorMin = new Vector2(1f, 1f);
             meterText.anchorMax = new Vector2(1f, 1f);
             meterText.pivot = new Vector2(1f, 1f);
-            meterText.anchoredPosition = new Vector2(-28f, 3f - headTop);
+            meterText.anchoredPosition = new Vector2(-28f, 5f - headTop);
 
             _sackMeter = UiBuild.Meter("SackMeter", pad, UiBuild.Brass);
             RectTransform well = (RectTransform)_sackMeter.transform.parent;
@@ -210,7 +210,7 @@ namespace BattleBomb.UI.Chest
             well.anchorMax = new Vector2(1f, 1f);
             well.pivot = new Vector2(1f, 1f);
             well.sizeDelta = new Vector2(118f, 7f);
-            well.anchoredPosition = new Vector2(-28f, -(headTop + 18f));
+            well.anchoredPosition = new Vector2(-28f, -(headTop + 19f));
 
             // Leaving must be reachable by every input the game has: a tap or click on this, B,
             // Escape, or Start. A screen with no visible way out is the same as having none.
@@ -429,7 +429,7 @@ namespace BattleBomb.UI.Chest
             {
                 _subtitle.text = buying
                     ? $"THIS VISIT · {_stock.Count} {(_stock.Count == 1 ? "ROLL" : "ROLLS")}"
-                    : "YOU GET HALF OF WHAT IT IS WORTH";
+                    : "SELLS FOR HALF ITS WORTH";
                 SetTab(_tabBuy, buying);
                 SetTab(_tabSell, !buying);
             }

@@ -15,7 +15,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             GameObject canvas = GameObject.Find(canvasName);
             Assert.That(canvas, Is.Not.Null, $"There is no {canvasName}.");
-            Canvas.ForceUpdateCanvases();
+            SetLarge(false);
             // The last page is drawn over the others.
             Transform front = canvas.transform.Cast<Transform>().Last(each => each.gameObject.activeSelf);
             Text[] texts = front.GetComponentsInChildren<Text>().Where(each => each.enabled && each.text.Length > 0 && !each.canvasRenderer.cull).ToArray();
@@ -27,8 +27,6 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That(usual[i], Is.GreaterThan(0), $"'{texts[i].text}' in {canvasName} does not fit its box, so nothing of it shows.");
                 Assert.That(texts[i].cachedTextGenerator.vertexCount, Is.EqualTo(usual[i]), $"Large text cuts '{texts[i].text}' in {canvasName}.");
             }
-
-            SetLarge(false);
 
             Button[] buttons = front.GetComponentsInChildren<Button>();
             Rect page = Area(canvas.transform, (RectTransform)canvas.transform, Vector4.zero);

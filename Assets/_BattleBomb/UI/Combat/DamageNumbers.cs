@@ -92,7 +92,7 @@ namespace BattleBomb.UI.Combat
 
                 Vector3 world = _entries[i].World + Vector3.up * (_riseUnitsPerSecond * age);
                 Vector3 screen = _camera.WorldToScreenPoint(world);
-                if (screen.z <= 0f)
+                if (screen.z <= 0f || IsUnderScreen(screen.x))
                 {
                     continue;
                 }
@@ -118,6 +118,10 @@ namespace BattleBomb.UI.Combat
                 DrawEdged(rect, _entries[i].Amount, color, 3f * unit);
             }
         }
+
+        /// <summary>IMGUI is over every canvas, so nothing is drawn on the half an open chest or shop has.</summary>
+        private bool IsUnderScreen(float x) =>
+            _driver.TryGetOpenScreen(x < Screen.width * 0.5f ? 0 : 1, out _) && _driver.Players.LocalCount > 1;
 
         /// <summary>The number in a dark edge of its own all round, to be read over anything.</summary>
         private void DrawEdged(Rect rect, string text, Color color, float edge)

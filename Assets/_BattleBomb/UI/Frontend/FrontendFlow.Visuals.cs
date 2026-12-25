@@ -212,6 +212,9 @@ namespace BattleBomb.UI.Frontend
             cover.aspectRatio = 1.5f;
             cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
+            UiBuild.Legible(UiBuild.Label("Version", title, "Version " + Application.version, UiBuild.MinText, UiBuild.Bone, TextAnchor.UpperRight, UiBuild.Ui))
+                .At(1120f, 24f, 700f, 44f);
+
             float[] knights = { 118f, 358f, 1582f, 1342f };
             for (int i = 0; i < _roster.Length && i < knights.Length; i++)
             {

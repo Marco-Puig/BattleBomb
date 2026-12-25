@@ -49,6 +49,9 @@ namespace BattleBomb.Gameplay.Loot
             return _frame[Index(rank)];
         }
 
+        /// <summary>The first letter of the rank's name, no two alike, which says it without a colour. Nothing has none.</summary>
+        public static string MarkFor(QualityRank rank) => rank == QualityRank.Nothing ? string.Empty : rank.ToString().Substring(0, 1);
+
         /// <summary>The rank's colour for text, lifted where the frame colour would not read.</summary>
         public static Color TextFor(QualityRank rank)
         {

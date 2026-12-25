@@ -20,6 +20,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   menus' own buttons cannot be changed: do you miss any of them? Is it clear what to do without being told?
 - Settings, then Display, in the demo build (the editor has no screen to change): try a window and another size. Press nothing and it
   goes back after 10 s: long enough? Enter also goes back; Keep is one step to the right. Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
+- Settings, then Display: **Text size**, Normal or Large (`docs/art/pilot/job24-chest-large.png`). Can you read everything from the couch? Is Normal too small
+  anywhere? Should a Steam Deck start on Large?
+- The chest takes the mouse now: one click goes to an item, a second opens what you can do with it, the wheel moves through the sack. Do you miss dragging?
 - Press F8 anywhere. A line says which folder has the picture, log, save copy and notes. Send that folder with anything you report.
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
 - Wear an Ember Stone (in Unity, Settings has "[Debug] Give loot"), press A on it in the hero half, then Quick-use: is it clear what the quick button does now? And does its burst feel worth
@@ -50,6 +53,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   a club for heavy ones: funny, or wrong?
 - Drops are pictures on a small plate, rimmed in the colour of their quality (`job35-drops.png`); the glow under them is gone. Can you tell from
   across the screen what fell, and how good it is? Or do the plates look too much like a menu?
+- Every piece also carries the first letter of its quality, in the sack, in the shop and on the ground (`job24-sack.png`, `job24-drops.png`), for who
+  cannot tell the colours apart. In the way?
 - The Red Sword (short, fast) and the Crystal Sword (weaker, better spells) are new. Both names are placeholders: what are they called?
 - The results show your best find and what you are nearest to. Does it make you want one more run?
 

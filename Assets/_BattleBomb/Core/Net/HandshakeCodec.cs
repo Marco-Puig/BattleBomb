@@ -1,3 +1,4 @@
+using System;
 using BattleBomb.Core.Chapters;
 
 namespace BattleBomb.Core.Net
@@ -129,17 +130,21 @@ namespace BattleBomb.Core.Net
         /// <summary>Null when the guest may join; otherwise the reason both screens show.</summary>
         public static string CheckHello(in HelloMessage hello, string localBuildId)
         {
-            if (hello.Protocol != NetProtocol.Version)
+            if (hello.Protocol == NetProtocol.Version && hello.BuildId == (localBuildId ?? string.Empty))
             {
-                return $"Different network protocol (host {NetProtocol.Version}, guest {hello.Protocol}). Update both games.";
+                return null;
             }
 
-            if (hello.BuildId != (localBuildId ?? string.Empty))
-            {
-                return $"Different versions of the game (host {localBuildId}, guest {hello.BuildId}).";
-            }
-
-            return null;
+            int guestIsNewer = NumberOf(hello.BuildId).CompareTo(NumberOf(localBuildId));
+            guestIsNewer = guestIsNewer != 0 ? guestIsNewer : hello.Protocol.CompareTo(NetProtocol.Version);
+            string both = $"(host {localBuildId}, guest {hello.BuildId})";
+            return guestIsNewer == 0
+                ? $"The two games are different versions {both}. Update both."
+                : $"The {(guestIsNewer < 0 ? "guest" : "host")}'s game is an older version {both}. Update it to play together.";
         }
+
+        /// <summary>A build's id is its number, a dash and its commit.</summary>
+        private static Version NumberOf(string buildId) =>
+            Version.TryParse((buildId ?? string.Empty).Split('-')[0], out Version number) ? number : new Version();
     }
 }

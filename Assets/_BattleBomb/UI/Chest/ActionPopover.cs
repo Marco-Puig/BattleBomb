@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Items;
 using BattleBomb.Gameplay.Loot;
@@ -27,7 +28,7 @@ namespace BattleBomb.UI.Chest
         private readonly List<Text> _rowLabels = new List<Text>();
         private readonly List<Text> _rowPrices = new List<Text>();
 
-        internal ActionPopover(RectTransform parent, int maxRows)
+        internal ActionPopover(RectTransform parent, int maxRows, Action<int> pick)
         {
             Image border = UiBuild.Box("Popover", parent, UiBuild.Brass);
             _root = border.rectTransform;
@@ -37,6 +38,7 @@ namespace BattleBomb.UI.Chest
 
             Image body = UiBuild.Box("Body", _root, UiBuild.Well);
             UiBuild.Stretch(body.rectTransform, 3f);
+            border.raycastTarget = true;
 
             _arrow = UiBuild.Box("Arrow", _root, UiBuild.Brass);
             UiBuild.Pin(_arrow.rectTransform, 22f, -7f, 14f, 8f);
@@ -51,6 +53,8 @@ namespace BattleBomb.UI.Chest
             {
                 Image back = UiBuild.Box($"Row {i}", body.rectTransform, Color.clear);
                 UiBuild.Pin(back.rectTransform, 0f, HeaderHeight + i * RowHeight, Width - 6f, RowHeight);
+                int row = i;
+                UiBuild.Clickable(back, () => pick(row));
                 _rowBacks.Add(back);
 
                 _rowLabels.Add(UiBuild.Label("Label", back.rectTransform, string.Empty, 13,

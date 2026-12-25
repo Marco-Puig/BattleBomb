@@ -97,7 +97,7 @@ namespace BattleBomb.UI.Chest
         private readonly List<Text> _totalName = new List<Text>();
         private readonly List<Text> _totalValue = new List<Text>();
 
-        internal HeroPanel(RectTransform parent, System.Action<bool> answer)
+        internal HeroPanel(RectTransform parent, System.Action<bool> answer, System.Action<ChestFocus, int, bool> point, System.Action<int> pick)
         {
             _root = UiBuild.Rect("Hero", parent);
             UiBuild.Stretch(_root);
@@ -113,6 +113,7 @@ namespace BattleBomb.UI.Chest
             _badge = new BadgeView(pad, 128f, -8f, 68f);
             _offer = UiBuild.Framed("Prestige", pad, UiBuild.Brass, UiBuild.Gold, 14f, 4f);
             UiBuild.Pin(_offer.rectTransform, 250f, -10f, 260f, 50f);
+            UiBuild.Clickable(_offer, () => point(ChestFocus.Prestige, 0, true));
             UiBuild.Label("Text", _offer.transform, "PRESTIGE", 30, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
 
             Text levelLabel = UiBuild.Legible(UiBuild.Label("LevelLabel", pad, "LEVEL", 10, UiBuild.Muted,
@@ -145,7 +146,7 @@ namespace BattleBomb.UI.Chest
             _xpText.rectTransform.anchorMin = new Vector2(1f, 1f);
             _xpText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _xpText.rectTransform.pivot = new Vector2(1f, 1f);
-            _xpText.rectTransform.anchoredPosition = new Vector2(0f, -58f);
+            _xpText.rectTransform.anchoredPosition = new Vector2(0f, -53f);
 
             UiBuild.Pin(UiBuild.Rule("Rule", pad, 3f, UiBuild.BrassDim).rectTransform,
                 0f, 76f, 0f, 3f).anchorMax = new Vector2(1f, 1f);
@@ -162,6 +163,12 @@ namespace BattleBomb.UI.Chest
             BuildColumn(doll, Right, RightLabels, 1f, -SlotSize);
             BuildWornRow(doll);
 
+            for (int i = 0; i < _cells.Count; i++)
+            {
+                int slot = i;
+                _cells[i].TakeClicks(() => point(ChestFocus.Loadout, slot, false));
+            }
+
             _shadow = UiBuild.Box("Shadow", doll, new Color(0f, 0f, 0f, 0.55f));
             Centre(_shadow.rectTransform, 0.5f, 0.24f, 250f, 30f);
 
@@ -171,7 +178,7 @@ namespace BattleBomb.UI.Chest
 
             // The verb list for a worn piece floats over this half, not the sack's, so it needs
             // its own popover anchored in the doll's space.
-            _popover = new ActionPopover(doll, 6);
+            _popover = new ActionPopover(doll, 6, pick);
 
             _quick = new ItemCell(doll, "Quick");
             _quickLabel = UiBuild.Legible(UiBuild.Label("QuickLabel", doll, "QUICK-USE", 9, UiBuild.Bone,
@@ -193,7 +200,7 @@ namespace BattleBomb.UI.Chest
             UiBuild.Pin(baseLabel.rectTransform, 18f, 16f, 140f, 16f);
 
             _pointsBack = UiBuild.Box("PointsBack", stats, UiBuild.Brass);
-            UiBuild.Pin(_pointsBack.rectTransform, 118f, 12f, 78f, 20f);
+            UiBuild.Pin(_pointsBack.rectTransform, 130f, 12f, 94f, 22f);
             _pointsBadge = UiBuild.Label("Points", _pointsBack.rectTransform, string.Empty, 10,
                 UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Ui);
 
@@ -201,6 +208,8 @@ namespace BattleBomb.UI.Chest
             {
                 Image row = UiBuild.Box($"Stat {i}", stats, Color.clear);
                 UiBuild.Pin(row.rectTransform, 14f, 42f + i * 32f, 210f, 30f);
+                int stat = i;
+                UiBuild.Clickable(row, () => point(ChestFocus.Stats, stat, false));
                 _statRow.Add(row);
 
                 Text name = UiBuild.Label("N", row.rectTransform, StatNames[i], 13, UiBuild.Bone,
@@ -216,6 +225,7 @@ namespace BattleBomb.UI.Chest
 
                 Image plus = UiBuild.Box("Plus", row.rectTransform, UiBuild.Brass);
                 UiBuild.Pin(plus.rectTransform, 182f, 4f, 22f, 22f);
+                UiBuild.Clickable(plus, () => point(ChestFocus.Stats, stat, true));
                 UiBuild.Label("PlusText", plus.rectTransform, "+", 16, UiBuild.OnBrass,
                     TextAnchor.MiddleCenter, UiBuild.Display);
             }
@@ -227,7 +237,7 @@ namespace BattleBomb.UI.Chest
             for (int i = 0; i < 6; i++)
             {
                 RectTransform cellRect = UiBuild.Rect($"Total {i}", stats);
-                UiBuild.Pin(cellRect, 260f + (i % 2) * 200f, 42f + (i / 2) * 32f, 190f, 26f);
+                UiBuild.Pin(cellRect, 260f + (i % 2) * 230f, 42f + (i / 2) * 32f, 190f, 26f);
 
                 Text name = UiBuild.Label("N", cellRect, string.Empty, 12, UiBuild.Muted,
                     TextAnchor.MiddleLeft, UiBuild.Ui);

@@ -75,17 +75,14 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 
 ## 6. Early Access readiness (M13)
 
-- **Settings** still missing: text size, quality readable without colour.
 - **Steam Deck** at 1280×800, performance on the weakest machine we mean to support, achievements, cloud saves.
-- **Builds:** versions, a beta branch, save migration across versions, the tests on every push (GameCI).
+- **Builds:** a beta branch, the tests on every push (GameCI).
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**
   - Steam Input can show a PlayStation pad twice, and its shadow could join as Player 2. Needs a PlayStation pad to see.
   - A game started by mouse gives Player 1 no device, so the first press at character select becomes theirs. That suits
     one player who reaches for a pad, and wrongs a couch where Player 2 presses first.
   - Two identical pads asleep together can wake swapped: nothing they report tells them apart.
-  - The chest takes no mouse but its Close button, so no wheel or drag either.
-  - Ultrawide couch play draws the doll over the stats.
 
 ## Business
 

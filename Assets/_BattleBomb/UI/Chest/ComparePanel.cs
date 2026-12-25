@@ -95,7 +95,7 @@ namespace BattleBomb.UI.Chest
                 _rowValue[i] = UiBuild.Label("V", line, string.Empty, 13, UiBuild.Bone,
                     TextAnchor.MiddleRight, UiBuild.Ui);
                 UiBuild.Stretch(_rowValue[i].rectTransform);
-                _rowValue[i].rectTransform.offsetMax = new Vector2(-56f, 0f);
+                _rowValue[i].rectTransform.offsetMax = new Vector2(-76f, 0f);
                 _rowDelta[i] = UiBuild.Label("D", line, string.Empty, 11, Flat,
                     TextAnchor.MiddleRight, UiBuild.Ui);
 

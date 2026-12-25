@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | Job 24: text size, old saves | 34: sit down and get up on the couch · 29: experiments, off |
+| Builder | Claude, holds Unity | Job 34: sit down and get up on the couch | 29: experiments, off |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says

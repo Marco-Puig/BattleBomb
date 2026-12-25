@@ -52,11 +52,14 @@ namespace BattleBomb.Tests.EditMode.Net
         }
 
         [Test]
-        public void A_hello_is_checked_for_protocol_and_build()
+        public void A_hello_is_checked_and_the_older_game_is_named()
         {
-            Assert.That(HandshakeCodec.CheckHello(new HelloMessage(NetProtocol.Version, "a"), "a"), Is.Null);
-            StringAssert.Contains("protocol", HandshakeCodec.CheckHello(new HelloMessage(NetProtocol.Version + 1, "a"), "a"));
-            StringAssert.Contains("version", HandshakeCodec.CheckHello(new HelloMessage(NetProtocol.Version, "b"), "a"));
+            string Check(int protocol, string guest) => HandshakeCodec.CheckHello(new HelloMessage(NetProtocol.Version + protocol, guest), "0.1.100-abc");
+            Assert.That(Check(0, "0.1.100-abc"), Is.Null);
+            StringAssert.Contains("guest's game is an older", Check(0, "0.1.99-fff"));
+            StringAssert.Contains("host's game is an older", Check(-1, "0.1.101-000"));
+            StringAssert.Contains("host's game is an older", Check(1, "0.1.100-abc"));
+            StringAssert.Contains("Update both", Check(0, "0.1.100-abd"));
         }
 
         private static NetReader Body(NetWriter writer, NetMessageKind expected)

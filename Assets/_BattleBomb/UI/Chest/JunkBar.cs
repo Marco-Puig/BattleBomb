@@ -1,6 +1,7 @@
 using BattleBomb.Core.Items;
 using BattleBomb.Gameplay.Loot;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -18,7 +19,7 @@ namespace BattleBomb.UI.Chest
 
         private const float PadX = 17f;
         private const float PadY = 14f;
-        private const float StepperWidth = 196f;
+        private const float StepperWidth = 248f;
         private const float TotalsWidth = 132f;
 
         private readonly RectTransform _root;
@@ -34,7 +35,7 @@ namespace BattleBomb.UI.Chest
         private readonly Image _coin;
         private readonly Text _total;
 
-        internal JunkBar(RectTransform parent)
+        internal JunkBar(RectTransform parent, UnityAction onClick, UnityAction<int> step)
         {
             _root = UiBuild.Rect("JunkBar", parent);
 
@@ -44,13 +45,13 @@ namespace BattleBomb.UI.Chest
 
             _back = UiBuild.Box("Back", _root, UiBuild.Well);
             UiBuild.Stretch(_back.rectTransform);
+            UiBuild.Clickable(_back, onClick);
             _back.color = new Color(UiBuild.Down.r, UiBuild.Down.g, UiBuild.Down.b, 0.09f);
 
             _title = UiBuild.Label("Title", _root, "CLEAR THE JUNK", 24, UiBuild.Bone,
                 TextAnchor.UpperLeft, UiBuild.Display);
             _blurb = UiBuild.Label("Blurb", _root,
-                "Sells every unlocked piece below the threshold. Worn gear, locks and "
-                    + "consumables are never touched.",
+                "Sells every unlocked piece below this. Worn gear and consumables are never touched.",
                 12, UiBuild.Muted, TextAnchor.UpperLeft, UiBuild.Ui);
 
             _stepper = UiBuild.Box("Stepper", _root, UiBuild.Well);
@@ -60,6 +61,14 @@ namespace BattleBomb.UI.Chest
                 TextAnchor.MiddleCenter, UiBuild.Display);
             _arrows = UiBuild.Label("Arrows", _stepper.rectTransform, "◀ ▶", 11, UiBuild.Brass,
                 TextAnchor.MiddleRight, UiBuild.Ui);
+
+            for (int side = 0; side < 2; side++)
+            {
+                int by = side * 2 - 1;
+                Image half = UiBuild.Box("Step", _stepper.rectTransform, Color.clear);
+                UiBuild.Place(half.rectTransform, side * 0.5f, 0f, 0.5f + side * 0.5f, 1f);
+                UiBuild.Clickable(half, () => step(by));
+            }
 
             _pieces = UiBuild.Label("Pieces", _root, string.Empty, 9, UiBuild.Faint,
                 TextAnchor.UpperRight, UiBuild.Mono);
@@ -92,8 +101,8 @@ namespace BattleBomb.UI.Chest
             stepper.pivot = new Vector2(1f, 1f);
             stepper.anchoredPosition = new Vector2(-(PadX + TotalsWidth + 16f), -(PadY + 12f));
 
-            UiBuild.StretchX(_below.rectTransform, 10f);
-            UiBuild.StretchX(_rank.rectTransform, 10f);
+            UiBuild.Pin(_below.rectTransform, 10f, 0f, 50f, 38f);
+            UiBuild.Pin(_rank.rectTransform, 60f, 0f, 130f, 38f);
             UiBuild.StretchX(_arrows.rectTransform, 10f);
 
             UiBuild.PinRight(_pieces.rectTransform, PadX, PadY + 6f, TotalsWidth, 15f);

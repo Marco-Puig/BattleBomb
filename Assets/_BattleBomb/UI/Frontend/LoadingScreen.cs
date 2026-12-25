@@ -91,7 +91,7 @@ namespace BattleBomb.UI.Frontend
 
             Write(At(0f, 400f, 1920f, 100f), _title, UiBuild.Display, 92f * unit, UiBuild.Gold);
             Write(At(0f, 496f, 1920f, 56f), _twist, UiBuild.Display, 44f * unit, UiBuild.Bone);
-            Write(At(0f, 980f, 1920f, 40f), _tip, UiBuild.Ui, UiBuild.MinText * unit, UiBuild.Bone);
+            Write(At(0f, 970f, 1920f, 60f), _tip, UiBuild.Ui, UiText.Wanted(UiBuild.MinText) * unit, UiBuild.Bone);
 
             Fill(At(508f, 676f, 904f, 26f), Texture2D.whiteTexture, UiBuild.BrassDim);
             Fill(At(510f, 678f, 900f, 22f), Texture2D.whiteTexture, UiBuild.Well);

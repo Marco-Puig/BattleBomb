@@ -71,6 +71,42 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void A_click_goes_to_a_thing_and_a_second_click_there_confirms()
+        {
+            var nav = new ChestNavigation();
+            Assert.That(nav.PointAt(ChestFocus.Grid, 3, Layout()), Is.False);
+            Assert.That((nav.Cursor, nav.PointAt(ChestFocus.Grid, 3, Layout())), Is.EqualTo((3, true)));
+            Assert.That(nav.PointAt(ChestFocus.Grid, 999, Layout()), Is.False, "An empty cell was taken for an item.");
+
+            nav.PointAt(ChestFocus.Menu, 1, Layout());
+            Assert.That(nav.Focus, Is.EqualTo(ChestFocus.Grid), "A list that is not open took a click.");
+            nav.Confirm(Layout());
+            nav.PointAt(ChestFocus.Menu, 1, Layout());
+            Assert.That((nav.Focus, nav.Action), Is.EqualTo((ChestFocus.Menu, 1)));
+            Assert.That((nav.PointAt(ChestFocus.Grid, 3, Layout()), nav.Focus), Is.EqualTo((false, ChestFocus.Grid)), "A click beside the menu did not close it.");
+
+            nav.BeginCombine(3);
+            nav.PointAt(ChestFocus.Filters, 2, Layout());
+            Assert.That((nav.Filter, nav.PendingCombine), Is.EqualTo((0, 3)), "A click left a combine half made.");
+            nav.CancelCombine();
+            nav.PointAt(ChestFocus.Filters, 2, Layout());
+            Assert.That((nav.Filter, nav.Cursor, nav.Focus), Is.EqualTo((2, 0, ChestFocus.Grid)));
+        }
+
+        [Test]
+        public void The_wheel_moves_the_view_and_the_cursor_stays_in_it()
+        {
+            var nav = new ChestNavigation();
+            var layout = new ChestLayout(60, 8, ChestNavigation.FilterCount, 5, 2, 0, false, 0, false, rows: 5);
+            nav.Scroll(2, layout);
+            Assert.That((nav.TopRow, nav.Cursor), Is.EqualTo((2, 16)));
+            nav.Scroll(9, layout);
+            Assert.That((nav.TopRow, nav.Cursor, nav.IsCursorDrawn(layout)), Is.EqualTo((3, 24, true)), "Eight rows, five drawn.");
+            nav.Scroll(-9, layout);
+            Assert.That((nav.TopRow, nav.Cursor), Is.EqualTo((0, 0)));
+        }
+
+        [Test]
         public void A_pending_combine_is_cancelled_before_anything_else_backs_out()
         {
             var nav = new ChestNavigation();

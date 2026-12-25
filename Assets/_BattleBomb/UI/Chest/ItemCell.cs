@@ -1,6 +1,7 @@
 using BattleBomb.Core.Items;
 using BattleBomb.Gameplay.Loot;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -12,12 +13,9 @@ namespace BattleBomb.UI.Chest
     /// alpha, which is the same trick the design does with drop-shadows, so every existing PNG
     /// and every future one gets a die-cut edge with no per-item authoring.
     ///
-    /// Rank speaks twice: hue on the frame, and frame weight from <see cref="QualityFrames"/>.
+    /// Rank speaks three times: hue on the frame, frame weight and shape from <see cref="QualityFrames"/>, and its first letter in the corner.
     /// Focus speaks in neither — it is bone white and dimensional, so it stays unambiguous on a
     /// Shiny cell and a Mythical one alike.
-    ///
-    /// Not yet built: the octagon and hexagon frame silhouettes for the top two rungs, and the
-    /// halo. Both need a shaped sprite; weight and hue carry the ladder until then.
     /// </summary>
     internal sealed class ItemCell
     {
@@ -37,6 +35,8 @@ namespace BattleBomb.UI.Chest
         private readonly Image _plate;
         private readonly Text _plateText;
         private readonly Text _count;
+        private readonly Image _markChip;
+        private readonly Text _mark;
         private readonly Image _lock;
         private readonly Image _wornChip;
         private readonly Text _wornText;
@@ -82,12 +82,16 @@ namespace BattleBomb.UI.Chest
             _count = UiBuild.Label(
                 "Count", bed, string.Empty, 16, UiBuild.Bone, TextAnchor.LowerRight, UiBuild.Display);
 
+            _markChip = UiBuild.Box("Quality", _lift, Color.white);
+            _mark = UiBuild.Label("Letter", _markChip.transform, string.Empty, 14, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
             _lock = UiBuild.Box("Lock", _lift, UiBuild.Bone);
             _wornChip = UiBuild.Box("Worn", _lift, UiBuild.Brass);
             _wornText = UiBuild.Label(
                 "WornText", _wornChip.rectTransform, "W", 10, UiBuild.OnBrass,
                 TextAnchor.MiddleCenter, UiBuild.Mono);
         }
+
+        internal void TakeClicks(UnityAction onClick) => UiBuild.Clickable(_frame, onClick);
 
         /// <summary>Places the cell in its parent by normalised fractions.</summary>
         internal void Place(float minX, float minY, float maxX, float maxY, float pad) =>
@@ -140,8 +144,8 @@ namespace BattleBomb.UI.Chest
             _icon.enabled = false;
             _plate.enabled = false;
             _plateText.text = string.Empty;
-            _count.text = string.Empty;
-            _lock.enabled = false;
+            _count.text = _mark.text = string.Empty;
+            _markChip.enabled = _lock.enabled = false;
             _wornChip.enabled = false;
             _wornText.enabled = false;
         }
@@ -232,10 +236,16 @@ namespace BattleBomb.UI.Chest
             _count.rectTransform.offsetMin = new Vector2(0f, 1f);
             _count.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
+            _mark.text = QualityColors.MarkFor(item.Quality);
+            _mark.fontSize = Mathf.RoundToInt(cellSize * 0.2f);
+            _markChip.enabled = _mark.text.Length > 0;
+            _markChip.color = rank;
+            Corner(_markChip.rectTransform, 0f, 1f, cellSize * 0.24f, Vector2.zero);
+
             _lock.enabled = item.Locked;
             if (item.Locked)
             {
-                Corner(_lock.rectTransform, 0f, 1f, cellSize * 0.22f, new Vector2(-4f, 4f));
+                Corner(_lock.rectTransform, 0f, 0f, cellSize * 0.22f, new Vector2(-4f, -4f));
             }
 
             _wornChip.enabled = worn;

@@ -1,3 +1,8 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using BattleBomb.Core.Items;
 using BattleBomb.Core.Saves;
 using NUnit.Framework;
 using UnityEngine;
@@ -57,6 +62,27 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(load.Save.Characters, Is.Not.Null, "Migration fills the arrays the old shape lacked.");
             Assert.That(load.Save.Story, Is.Not.Null);
         }
+
+        /// <summary>One made-up save for each version there has been, holding only what that version knew. A new version needs its file.</summary>
+        [Test]
+        public void A_save_of_every_version_opens_with_everything_in_it([NUnit.Framework.Range(0, SaveCodec.CurrentVersion)] int version)
+        {
+            string text = File.ReadAllText($"{Application.dataPath}/_BattleBomb/Tests/EditMode/Saves/version-{version}.json");
+            SaveLoad load = SaveCodec.Decode(text);
+            Assert.That((load.Ok, load.Save.Version), Is.EqualTo((true, SaveCodec.CurrentVersion)));
+
+            string now = SaveCodec.Encode(load.Save);
+            Assert.That(Names(text).Except(Names(now)), Is.Empty, "A field has a new name, so what older saves hold under the old one is lost.");
+            string Unmoved(string save) => Regex.Replace(save, "\"(_version|_quality|_resumeStageIndex)\":\\d+", string.Empty);
+            Assert.That(Unmoved(now), Is.EqualTo(Unmoved(JsonUtility.ToJson(JsonUtility.FromJson<SaveGame>(text)))), "Opening it changed something no step is meant to.");
+
+            ItemSave[] gear = load.Save.Sack.Select(stack => stack.Item).Concat(load.Save.Characters.SelectMany(hero => hero.Worn.Select(worn => worn.Item).Concat(hero.Kept)))
+                .Where(item => item.Slot != (int)ItemSlot.Consumable).ToArray();
+            Assert.That(gear.Select(item => ((QualityRank)item.Quality).ToString()), Is.EqualTo(gear.Select(item => item.Name.Split(' ')[0])), "D33's ladder moved under it.");
+            Assert.That((gear.Length, load.Save.Story.ResumeStageIndex, load.Save.Coins), Is.EqualTo((version < 4 ? 9 : 10, 2, 1234)));
+        }
+
+        private static IEnumerable<string> Names(string save) => Regex.Matches(save, "\"_\\w+\":").Select(match => match.Value).Distinct();
 
         [Test]
         public void A_run_saved_before_the_prelude_goes_on_in_the_stage_it_was_in()

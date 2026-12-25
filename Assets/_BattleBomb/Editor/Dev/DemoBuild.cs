@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using BattleBomb.Gameplay.Data;
@@ -6,6 +7,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Debug = UnityEngine.Debug;
 
 namespace BattleBomb.Editor.Dev
 {
@@ -22,10 +24,11 @@ namespace BattleBomb.Editor.Dev
         [MenuItem("BattleBomb/Dev/Make the demo build")]
         internal static void Make()
         {
-            string real = PlayerSettings.productName;
+            (string real, string version) = (PlayerSettings.productName, PlayerSettings.bundleVersion);
             try
             {
                 PlayerSettings.productName = Product;
+                PlayerSettings.bundleVersion = $"{version.Substring(0, version.LastIndexOf('.'))}.{Git("rev-list --count HEAD")}-{Git("describe --always --dirty=+ --exclude=*")}";
                 BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Select(scene => scene.path).Where(path => !path.Contains("Fixture")).ToArray(),
@@ -37,13 +40,22 @@ namespace BattleBomb.Editor.Dev
                     File.Copy("steam_appid.txt", Folder + "steam_appid.txt", true);
                 }
 
-                Debug.Log($"Demo build: {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalSize / 1048576} MB, {report.summary.totalTime.TotalSeconds:0} s.");
+                Debug.Log($"Demo build {PlayerSettings.bundleVersion}: {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalSize / 1048576} MB, {report.summary.totalTime.TotalSeconds:0} s.");
             }
             finally
             {
-                PlayerSettings.productName = real;
+                (PlayerSettings.productName, PlayerSettings.bundleVersion) = (real, version);
                 AssetDatabase.SaveAssets();
             }
+        }
+
+        /// <summary>The count of commits numbers a build, so the older of two is known; a + says there was work not committed.</summary>
+        private static string Git(string arguments)
+        {
+            using var git = Process.Start(new ProcessStartInfo("git", arguments) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });
+            string said = git.StandardOutput.ReadToEnd().Trim();
+            git.WaitForExit();
+            return git.ExitCode == 0 ? said : throw new BuildFailedException($"git {arguments} failed, so the build has no version.");
         }
 
         public void OnProcessScene(Scene scene, BuildReport report)

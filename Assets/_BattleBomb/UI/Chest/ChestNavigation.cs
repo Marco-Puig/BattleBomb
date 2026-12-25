@@ -664,6 +664,85 @@ namespace BattleBomb.UI.Chest
         public void SelectCell(int index, int visibleCount) =>
             Cursor = Mathf.Clamp(index, 0, Mathf.Max(0, visibleCount - 1));
 
+        /// <summary>
+        /// A click on a thing of this kind: the cursor goes to it. True when it was there already, so the click is a confirm. What is
+        /// open over the rest, or not yet answered, is not clicked past.
+        /// </summary>
+        public bool PointAt(ChestFocus on, int index, in ChestLayout layout)
+        {
+            int count = on switch
+            {
+                ChestFocus.Filters => layout.FilterCount,
+                ChestFocus.Grid or ChestFocus.Keep => layout.VisibleCount,
+                ChestFocus.Menu => layout.MenuCount,
+                ChestFocus.Upgrade => layout.UpgradeCount,
+                ChestFocus.Stock => layout.StockCount,
+                ChestFocus.Loadout => LoadoutSlots,
+                ChestFocus.Stats => HeroRows,
+                _ => 1,
+            };
+            bool isList = on == ChestFocus.Menu || on == ChestFocus.Upgrade;
+            if (index < 0 || index >= count || Focus == ChestFocus.Question || (Focus == ChestFocus.Keep) != (on == ChestFocus.Keep)
+                || (isList && Focus != on) || (PendingCombine >= 0 && !isList && on != ChestFocus.Grid))
+            {
+                return false;
+            }
+
+            bool wasThere = Focus == on && index == on switch
+            {
+                ChestFocus.Grid or ChestFocus.Keep => Cursor,
+                ChestFocus.Menu => Action,
+                ChestFocus.Upgrade => UpgradeCursor,
+                ChestFocus.Stock => StockCursor,
+                ChestFocus.Loadout => LoadoutCursor,
+                ChestFocus.Stats => StatCursor,
+                ChestFocus.Filters => -1,
+                _ => 0,
+            };
+            Focus = on == ChestFocus.Filters ? ChestFocus.Grid : on;
+            switch (on)
+            {
+                case ChestFocus.Filters:
+                    (Filter, Cursor) = (index, 0);
+                    break;
+                case ChestFocus.Grid:
+                case ChestFocus.Keep:
+                    Cursor = index;
+                    break;
+                case ChestFocus.Menu:
+                    Action = index;
+                    break;
+                case ChestFocus.Upgrade:
+                    UpgradeCursor = index;
+                    break;
+                case ChestFocus.Stock:
+                    StockCursor = index;
+                    break;
+                case ChestFocus.Loadout:
+                    LoadoutCursor = index;
+                    break;
+                case ChestFocus.Stats:
+                    StatCursor = index;
+                    break;
+            }
+
+            return wasThere;
+        }
+
+        /// <summary>The wheel: the view goes this many rows down, and the cursor with it, so what it is on is always drawn.</summary>
+        public void Scroll(int rows, in ChestLayout layout)
+        {
+            if (Focus == ChestFocus.Menu || Focus == ChestFocus.Upgrade || Focus == ChestFocus.Question)
+            {
+                return;
+            }
+
+            int before = TopRow;
+            int filledRows = (layout.VisibleCount + layout.Columns - 1) / layout.Columns;
+            TopRow = Mathf.Clamp(TopRow + rows, 0, Mathf.Max(0, filledRows - layout.Rows));
+            SelectCell(Cursor + (TopRow - before) * layout.Columns, layout.VisibleCount);
+        }
+
         /// <summary>The sack changed under us: keep the cursor inside what is left.</summary>
         public void ClampCursor(int visibleCount)
         {

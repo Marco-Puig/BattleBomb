@@ -4,6 +4,7 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Stats;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -31,7 +32,10 @@ namespace BattleBomb.UI.Chest
             var root = (RectTransform)transform;
 
             _sackRoot = UiBuild.Place(UiBuild.Rect("ItemSack", root), 0f, 0f, _split ? 1f : 0.5f, 1f);
-            UiBuild.Box("Board", _sackRoot, UiBuild.Board);
+            UiBuild.Box("Board", _sackRoot, UiBuild.Board).raycastTarget = true;
+            var wheel = new EventTrigger.Entry { eventID = EventTriggerType.Scroll };
+            wheel.callback.AddListener(turn => TurnWheel((PointerEventData)turn));
+            _sackRoot.gameObject.AddComponent<EventTrigger>().triggers.Add(wheel);
 
             // The chest's hinge: a brass edge down the seam between the halves.
             Image seam = UiBuild.Box("Seam", _sackRoot, UiBuild.BrassDim);
@@ -72,7 +76,7 @@ namespace BattleBomb.UI.Chest
             _gridRoot = UiBuild.Rect("Grid", gridArea);
             UiBuild.Stretch(_gridRoot);
             BuildGrid();
-            _popover = new ActionPopover(gridArea, 6);
+            _popover = new ActionPopover(gridArea, 6, PickRow);
 
             // The rack occupies the same band as the grid and the two are never both up: Buy
             // shows four priced rows, Sell shows the sack.
@@ -86,7 +90,8 @@ namespace BattleBomb.UI.Chest
                 _rackRoot.offsetMax = new Vector2(0f, GridTop - FilterTop);
                 for (int i = 0; i < ShopStockCount; i++)
                 {
-                    _rackRows.Add(new RackRow(_rackRoot, $"Roll {i}"));
+                    int roll = i;
+                    _rackRows.Add(new RackRow(_rackRoot, $"Roll {i}", () => Point(ChestFocus.Stock, roll)));
                 }
 
                 _rackEmpty = UiBuild.Label("Bare", _rackRoot,
@@ -111,7 +116,7 @@ namespace BattleBomb.UI.Chest
                 _junkArea.pivot = new Vector2(0.5f, 0f);
                 _junkArea.sizeDelta = new Vector2(0f, JunkBar.Height);
                 _junkArea.anchoredPosition = new Vector2(0f, 288f);
-                _junkBar = new JunkBar(_junkArea);
+                _junkBar = new JunkBar(_junkArea, () => Point(ChestFocus.Junk, 0), by => Point(ChestFocus.Junk, 0, step: by));
             }
 
             // Last in the pad, so the popover draws over the compare panel it overhangs from the
@@ -142,7 +147,7 @@ namespace BattleBomb.UI.Chest
                     heroBody.offsetMax = new Vector2(0f, -42f);
                 }
 
-                _heroPanel = new HeroPanel(heroBody, AnswerFromPointer);
+                _heroPanel = new HeroPanel(heroBody, AnswerFromPointer, (focus, index, isPress) => Point(focus, index, isPress), PickRow);
             }
 
             // The sack/hero strip belongs to the screen, not to a half: split shows one half at a
@@ -177,7 +182,7 @@ namespace BattleBomb.UI.Chest
             {
                 _subtitle = UiBuild.Label("Subtitle", pad, string.Empty, 10, UiBuild.Brass,
                     TextAnchor.LowerLeft, UiBuild.Mono);
-                UiBuild.Pin(_subtitle.rectTransform, 226f, (HasTabs ? 42f : 0f) + 14f, 430f, 26f);
+                UiBuild.Pin(_subtitle.rectTransform, 226f, (HasTabs ? 42f : 0f) + 14f, 276f, 26f);
             }
 
             float headTop = HasTabs ? 46f : 4f;
@@ -187,17 +192,17 @@ namespace BattleBomb.UI.Chest
             pill.anchorMin = new Vector2(1f, 1f);
             pill.anchorMax = new Vector2(1f, 1f);
             pill.pivot = new Vector2(1f, 1f);
-            pill.anchoredPosition = new Vector2(-150f, -headTop);
+            pill.anchoredPosition = new Vector2(-172f, -headTop);
             _coin = UiBuild.Label("Coin", coinPill.rectTransform, string.Empty, 15, UiBuild.Gold,
                 TextAnchor.MiddleCenter, UiBuild.Ui);
 
             _sackMeterText = UiBuild.Label("SackText", pad, string.Empty, 9, UiBuild.Faint,
                 TextAnchor.UpperRight, UiBuild.Mono);
-            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 140f, 14f);
+            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 140f, 17f);
             meterText.anchorMin = new Vector2(1f, 1f);
             meterText.anchorMax = new Vector2(1f, 1f);
             meterText.pivot = new Vector2(1f, 1f);
-            meterText.anchoredPosition = new Vector2(-28f, -headTop);
+            meterText.anchoredPosition = new Vector2(-28f, 3f - headTop);
 
             _sackMeter = UiBuild.Meter("SackMeter", pad, UiBuild.Brass);
             RectTransform well = (RectTransform)_sackMeter.transform.parent;
@@ -210,7 +215,6 @@ namespace BattleBomb.UI.Chest
             // Leaving must be reachable by every input the game has: a tap or click on this, B,
             // Escape, or Start. A screen with no visible way out is the same as having none.
             Image closeBox = UiBuild.Box("Close", pad, UiBuild.Well);
-            closeBox.raycastTarget = true;
             RectTransform close = UiBuild.Pin(closeBox.rectTransform, 0f, headTop, 22f, 22f);
             close.anchorMin = new Vector2(1f, 1f);
             close.anchorMax = new Vector2(1f, 1f);
@@ -219,14 +223,11 @@ namespace BattleBomb.UI.Chest
             UiBuild.Label("X", closeBox.rectTransform, "✕", 13, UiBuild.Muted,
                 TextAnchor.MiddleCenter, UiBuild.Ui);
 
-            var button = closeBox.gameObject.AddComponent<Button>();
-            button.targetGraphic = closeBox;
+            Button button = UiBuild.Clickable(closeBox, CloseFromPointer);
             ColorBlock colors = button.colors;
             colors.highlightedColor = new Color(0.55f, 0.22f, 0.22f);
             colors.pressedColor = new Color(0.75f, 0.28f, 0.26f);
             button.colors = colors;
-            button.onClick.AddListener(CloseFromPointer);
-            UiBuild.PointerOnly(button);
 
             Image rule = UiBuild.Rule("Rule", pad, 3f, UiBuild.BrassDim);
             rule.rectTransform.anchoredPosition = new Vector2(0f, HasTabs ? -96f : -54f);
@@ -254,6 +255,7 @@ namespace BattleBomb.UI.Chest
         {
             Image back = UiBuild.Box($"Tab {caption}", pad, UiBuild.BoardDeep);
             UiBuild.Pin(back.rectTransform, x, 0f, 126f, 34f);
+            UiBuild.Clickable(back, () => PickTab(x == 0f));
             return UiBuild.Label("Text", back.rectTransform, caption, 19, UiBuild.Muted,
                 TextAnchor.MiddleCenter, UiBuild.Display);
         }
@@ -273,6 +275,8 @@ namespace BattleBomb.UI.Chest
                 float width = 34f + FilterNames[i].Length * 8f;
                 Image chip = UiBuild.Box($"Filter {i}", _filterRow, UiBuild.Well);
                 UiBuild.Pin(chip.rectTransform, x, top, width, ChipHeight);
+                int filter = i;
+                UiBuild.Clickable(chip, () => Point(ChestFocus.Filters, filter));
                 _filterChips.Add(chip);
                 _filterLabels.Add(UiBuild.Label("Text", chip.rectTransform, FilterNames[i], 12,
                     UiBuild.Muted, TextAnchor.MiddleCenter, UiBuild.Ui));
@@ -345,7 +349,9 @@ namespace BattleBomb.UI.Chest
             {
                 for (int column = 0; column < Columns; column++)
                 {
+                    int cell = _cells.Count;
                     _cells.Add(new ItemCell(_gridRoot, $"Cell {row}x{column}"));
+                    _cells[cell].TakeClicks(() => Point(Keeping ? ChestFocus.Keep : ChestFocus.Grid, _nav.TopRow * Columns + cell));
                 }
             }
 
@@ -423,7 +429,7 @@ namespace BattleBomb.UI.Chest
             {
                 _subtitle.text = buying
                     ? $"THIS VISIT · {_stock.Count} {(_stock.Count == 1 ? "ROLL" : "ROLLS")}"
-                    : "MONEY ENTERS ONLY BY SELLING · YOU RECEIVE HALF OF VALUE";
+                    : "YOU GET HALF OF WHAT IT IS WORTH";
                 SetTab(_tabBuy, buying);
                 SetTab(_tabSell, !buying);
             }

@@ -3,6 +3,7 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Loot;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -43,7 +44,7 @@ namespace BattleBomb.UI.Chest
         private readonly Text _afford;
         private float _frameSize = FrameSize;
 
-        internal RackRow(RectTransform parent, string name)
+        internal RackRow(RectTransform parent, string name, UnityAction onClick)
         {
             _root = UiBuild.Rect(name, parent);
 
@@ -53,13 +54,14 @@ namespace BattleBomb.UI.Chest
 
             _back = UiBuild.Box("Back", _root, UiBuild.Well);
             UiBuild.Stretch(_back.rectTransform);
+            UiBuild.Clickable(_back, onClick);
 
             _cell = new ItemCell(_root, "Piece");
 
             _name = UiBuild.Label("Name", _root, string.Empty, 25, UiBuild.Bone,
                 TextAnchor.UpperLeft, UiBuild.Display);
             _rankLine = UiBuild.Label("Rank", _root, string.Empty, 10, UiBuild.Brass,
-                TextAnchor.UpperLeft, UiBuild.Mono);
+                TextAnchor.MiddleLeft, UiBuild.Mono);
 
             _chipRow = UiBuild.Rect("Chips", _root);
             for (int i = 0; i < MaxChips; i++)
@@ -112,7 +114,7 @@ namespace BattleBomb.UI.Chest
 
             // A 10px line needs more than 10px of box: Label truncates vertically rather than
             // clipping, so a box measured to the glyph loses the line entirely.
-            UiBuild.Pin(_rankLine.rectTransform, textLeft, rankTop, textWidth, RankHeight);
+            UiBuild.Pin(_rankLine.rectTransform, textLeft, rankTop - 2f, textWidth, RankHeight);
 
             _chipRow.anchorMin = new Vector2(0f, 1f);
             _chipRow.anchorMax = new Vector2(0f, 1f);

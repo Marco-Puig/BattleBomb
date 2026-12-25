@@ -126,7 +126,7 @@ namespace BattleBomb.UI.Combat
             }
 
             GUI.depth = LoadingScreen.Depth - 1;
-            int fontSize = Mathf.Max(14, Screen.height / 36);
+            int fontSize = UiText.Wanted(Mathf.Max(14, Screen.height / 36));
             if (_style == null || _style.fontSize != fontSize)
             {
                 _style = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleCenter, wordWrap = true };

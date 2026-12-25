@@ -44,7 +44,7 @@ namespace BattleBomb.Tests.EditMode
 
         [Test]
         public void A_phone_has_no_screen_mode_to_choose() =>
-            Assert.That(SettingsRows.DisplayFor(phone: true), Is.EqualTo(new[] { SettingsRow.ScreenShake }));
+            Assert.That(SettingsRows.DisplayFor(phone: true), Is.EqualTo(new[] { SettingsRow.TextSize, SettingsRow.ScreenShake }));
 
         [Test]
         public void The_editor_runs_the_development_layout() =>

@@ -141,7 +141,7 @@ namespace BattleBomb.UI.Chest
         }
 
         private static bool HasSteps(SettingsRow row) => IsPicked(row) || row == SettingsRow.DamageNumbers || row == SettingsRow.Volume || BusOf(row) != null
-            || row == SettingsRow.FrameCap || row == SettingsRow.ScreenShake;
+            || row == SettingsRow.FrameCap || row == SettingsRow.TextSize || row == SettingsRow.ScreenShake;
 
         /// <summary>Picked first and then tried, and its value is long.</summary>
         private static bool IsPicked(SettingsRow row) => row == SettingsRow.WindowMode || row == SettingsRow.Resolution;
@@ -197,6 +197,11 @@ namespace BattleBomb.UI.Chest
                     settings.StepFrameCap(by);
                     break;
 
+                case SettingsRow.TextSize:
+                    settings.SwitchTextSize();
+                    UiText.IsLarge = settings.IsTextLarge;
+                    break;
+
                 case SettingsRow.ScreenShake:
                     settings.StepScreenShake(by);
                     break;
@@ -235,6 +240,7 @@ namespace BattleBomb.UI.Chest
             UiBuild.StretchX(label.rectTransform, 32f);
             _edges[row] = button.image;
             float wide = IsPicked(kind) ? 320f : 160f;
+            label.rectTransform.offsetMax = new Vector2(-wide - (HasSteps(kind) ? 208f : 120f), label.rectTransform.offsetMax.y);
             _values[row] = UiBuild.Label("Value", button.transform, string.Empty, 40, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Display)
                 .At(Width - 120f - wide, 0f, wide, Height);
             for (int side = 0; HasSteps(kind) && side < 2; side++)
@@ -278,6 +284,10 @@ namespace BattleBomb.UI.Chest
                         // Vsync sets the pace while it is on, whatever this says.
                         _values[i].text = settings.FrameCap > 0 ? settings.FrameCap.ToString() : "None";
                         _values[i].color = settings.IsVSync ? UiBuild.Muted : UiBuild.Bone;
+                        break;
+
+                    case SettingsRow.TextSize:
+                        _values[i].text = settings.IsTextLarge ? "Large" : "Normal";
                         break;
 
                     case SettingsRow.ScreenShake:
@@ -336,6 +346,8 @@ namespace BattleBomb.UI.Chest
                     return "Vsync";
                 case SettingsRow.FrameCap:
                     return "Most frames a second";
+                case SettingsRow.TextSize:
+                    return "Text size";
                 case SettingsRow.ScreenShake:
                     return "Screen shake";
                 case SettingsRow.GrantTestLoot:

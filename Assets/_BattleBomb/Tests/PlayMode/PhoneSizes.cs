@@ -1,11 +1,13 @@
 using System.Linq;
+using System.Reflection;
+using BattleBomb.UI.Chest;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BattleBomb.Tests.PlayMode
 {
-    /// <summary>D5's sizes for a menu on a phone, measured on what stands on screen: text of 30 or more that shows, and
+    /// <summary>D5's sizes for a menu on a phone, measured on what stands on screen: text of 30 or more that shows, all of it at Large too, and
     /// buttons 120 across with their unseen margins, none lying over another or off the page.</summary>
     internal static class PhoneSizes
     {
@@ -16,11 +18,17 @@ namespace BattleBomb.Tests.PlayMode
             Canvas.ForceUpdateCanvases();
             // The last page is drawn over the others.
             Transform front = canvas.transform.Cast<Transform>().Last(each => each.gameObject.activeSelf);
-            foreach (Text text in front.GetComponentsInChildren<Text>().Where(each => each.enabled && each.text.Length > 0 && !each.canvasRenderer.cull))
+            Text[] texts = front.GetComponentsInChildren<Text>().Where(each => each.enabled && each.text.Length > 0 && !each.canvasRenderer.cull).ToArray();
+            int[] usual = texts.Select(text => text.cachedTextGenerator.vertexCount).ToArray();
+            SetLarge(true);
+            for (int i = 0; i < texts.Length; i++)
             {
-                Assert.That(text.fontSize, Is.GreaterThanOrEqualTo(30), $"'{text.text}' in {canvasName} is too small.");
-                Assert.That(text.cachedTextGenerator.vertexCount, Is.GreaterThan(0), $"'{text.text}' in {canvasName} does not fit its box, so nothing of it shows.");
+                Assert.That(texts[i].fontSize, Is.GreaterThanOrEqualTo(30), $"'{texts[i].text}' in {canvasName} is too small.");
+                Assert.That(usual[i], Is.GreaterThan(0), $"'{texts[i].text}' in {canvasName} does not fit its box, so nothing of it shows.");
+                Assert.That(texts[i].cachedTextGenerator.vertexCount, Is.EqualTo(usual[i]), $"Large text cuts '{texts[i].text}' in {canvasName}.");
             }
+
+            SetLarge(false);
 
             Button[] buttons = front.GetComponentsInChildren<Button>();
             Rect page = Area(canvas.transform, (RectTransform)canvas.transform, Vector4.zero);
@@ -34,6 +42,12 @@ namespace BattleBomb.Tests.PlayMode
                     Assert.That(area.Overlaps(AreaOf(canvas.transform, other)), Is.False, $"{buttons[i].name} and {other.name} in {canvasName} are under one finger.");
                 }
             }
+        }
+
+        private static void SetLarge(bool isLarge)
+        {
+            typeof(SettingsRows).Assembly.GetType("BattleBomb.UI.Chest.UiText").GetProperty("IsLarge", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, isLarge);
+            Canvas.ForceUpdateCanvases();
         }
 
         private static Rect AreaOf(Transform canvas, Button button) => Area(canvas, (RectTransform)button.transform, button.image.raycastPadding);

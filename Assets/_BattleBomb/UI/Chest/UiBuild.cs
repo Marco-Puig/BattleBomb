@@ -351,6 +351,7 @@ namespace BattleBomb.UI.Chest
         /// </summary>
         internal static Transform MenuCanvas(string name, Transform parent, int order, bool takesPointer = false)
         {
+            UiText.IsLarge = GameSession.SettingsOf(GameSession.Find()).IsTextLarge;
             var canvas = new GameObject(name, typeof(Canvas), typeof(CanvasScaler)).GetComponent<Canvas>();
             canvas.transform.SetParent(parent, false);
             Camera camera = Camera.main;
@@ -447,12 +448,23 @@ namespace BattleBomb.UI.Chest
         {
             Vector2 margin = Vector2.Min(Vector2.zero, (image.rectTransform.sizeDelta - Vector2.one * MinTap) * 0.5f);
             image.raycastPadding = new Vector4(margin.x, margin.y, margin.x, margin.y);
+            Button button = Clickable(image, onClick);
+            button.onClick.AddListener(() => SoundBoard.Play(SoundId.MenuConfirm));
+            return button;
+        }
+
+        /// <summary>
+        /// Makes a picture take clicks, just as big as it is, and for the pointer only (D57). The seats read A and Enter themselves; left
+        /// to uGUI a clicked button stays selected, and the UI module's default Submit, every pad's A and Enter, would press it a second
+        /// time, unseen by the seats.
+        /// </summary>
+        internal static Button Clickable(Image image, UnityAction onClick)
+        {
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(onClick);
-            button.onClick.AddListener(() => SoundBoard.Play(SoundId.MenuConfirm));
-            PointerOnly(button);
             return button;
         }
 
@@ -465,21 +477,13 @@ namespace BattleBomb.UI.Chest
             button.GetComponentInChildren<Text>(true).color = isChosen ? OnBrass : Bone;
         }
 
-        /// <summary>
-        /// A button for the pointer only (D57). The seats read A and Enter themselves; left to uGUI a
-        /// clicked button stays selected, and the UI module's default Submit — every pad's A, and
-        /// Enter — would press it a second time, unseen by the seats.
-        /// </summary>
-        internal static void PointerOnly(Button button) =>
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-
         internal static Text Label(
             string name, Transform parent, string value, int size, Color color,
             TextAnchor anchor = TextAnchor.UpperLeft, Font font = null)
         {
             RectTransform rect = Rect(name, parent);
             Stretch(rect);
-            var text = rect.gameObject.AddComponent<Text>();
+            var text = rect.gameObject.AddComponent<UiText>();
             text.font = font != null ? font : Font;
             text.fontSize = size;
             text.color = color;

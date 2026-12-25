@@ -24,6 +24,7 @@ namespace BattleBomb.UI.Chest
         MusicVolume = 16,
         EffectsVolume = 17,
         MenusVolume = 18,
+        TextSize = 19,
     }
 
     /// <summary>
@@ -46,8 +47,8 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>The display page. A phone has one screen, and its own ways with it.</summary>
         public static IReadOnlyList<SettingsRow> DisplayFor(bool phone) => phone
-            ? new[] { SettingsRow.ScreenShake }
-            : new[] { SettingsRow.WindowMode, SettingsRow.Resolution, SettingsRow.VSync, SettingsRow.FrameCap, SettingsRow.ScreenShake };
+            ? new[] { SettingsRow.TextSize, SettingsRow.ScreenShake }
+            : new[] { SettingsRow.WindowMode, SettingsRow.Resolution, SettingsRow.VSync, SettingsRow.FrameCap, SettingsRow.TextSize, SettingsRow.ScreenShake };
 
         private static readonly SettingsRow[] Release =
         {

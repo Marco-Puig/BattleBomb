@@ -7,6 +7,7 @@ using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -83,6 +84,7 @@ namespace BattleBomb.UI.Chest
         private float _flashUntil;
         private float _repeatAt;
         private Vector2 _lastMove;
+        private float _wheel;
 
         private readonly List<int> _visible = new List<int>();
         private readonly List<UpgradeTarget> _upgradeTargets = new List<UpgradeTarget>();
@@ -538,6 +540,55 @@ namespace BattleBomb.UI.Chest
                 _nav.CloseKeeps(ChestFocus.Loadout);
                 Flash($"Prestige {_bag.Ledger.PrestigeCount}, level 1." + (hasKept ? " What you kept waits at the start of Stage 1." : string.Empty));
             });
+        }
+
+        /// <summary>A click: the first goes to a thing, the second does what A does there, and a press on a row of a list or a plus is both.</summary>
+        private void Point(ChestFocus focus, int index, bool isPress = false, int step = 0)
+        {
+            CollectVisible();
+            bool wasThere = _nav.PointAt(focus, index, Layout());
+            if (step != 0 && _nav.Focus == focus)
+            {
+                Navigate(step, 0);
+            }
+            else if (!Waiting && (wasThere || (isPress && _nav.Focus == focus)))
+            {
+                Confirm();
+                return;
+            }
+            else
+            {
+                MenuSounds.HearMoves(default, Vector2Int.right);
+            }
+
+            Refresh();
+        }
+
+        private void PickRow(int row) => Point(_nav.Focus == ChestFocus.Upgrade ? ChestFocus.Upgrade : ChestFocus.Menu, row, isPress: true);
+
+        private void PickTab(bool isFirst)
+        {
+            if (isFirst != (IsShop ? Buying : _nav.Tab == ChestTab.ItemSack))
+            {
+                CollectVisible();
+                _nav.CycleTab(1, Layout());
+                MenuSounds.HearMoves(default, Vector2Int.right);
+                Refresh();
+            }
+        }
+
+        private void TurnWheel(PointerEventData turn)
+        {
+            _wheel -= EventSystem.current.currentInputModule.ConvertPointerEventScrollDeltaToTicks(turn.scrollDelta).y;
+            int rows = (int)_wheel;
+            if (rows != 0 && !Buying)
+            {
+                CollectVisible();
+                _nav.Scroll(rows, Layout());
+                Refresh();
+            }
+
+            _wheel -= rows;
         }
 
         private void AnswerFromPointer(bool yes)

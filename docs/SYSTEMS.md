@@ -154,6 +154,11 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 - They are built in code at 1920 × 1080 from `UiBuild` (`MenuCanvas`, `Page`, `Button`, `Caps`) and `PromptRow`. A hero's card reads its head from the `CharacterDefinition` and its four lines from the element.
 - **The boss's bar is at the bottom:** the nearest lane ends 910 px down of 1080, so it hides no fighter and no warning, and the top is where a boss's face is.
+- **Text size** (Normal, Large in the settings): every `Label` is a `UiText`, which draws itself a quarter bigger, and at least 20, as far as its box has
+  room. Lay a page out at Normal and leave a small text a box taller than it. `PhoneSizes` checks that nothing is lost at Large.
+- **Quality is never only a colour:** `QualityColors.MarkFor` is the first letter of its name, on every `ItemCell` and on a drop's plate.
+- **The mouse in the chest:** a first click goes to a thing (`ChestNavigation.PointAt`), a second does what A does there; the wheel moves the sack. There is no
+  dragging: two clicks do everything it would.
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
 - **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
   its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.
@@ -177,6 +182,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   and writes `BALANCE.md`. Run it before and after changing an enemy, a wave, a tier or a price. When a chapter is added, the XP curve's
   base on `Player.prefab` has to follow: the table shows the right one beside it.
 - **The demo:** **BattleBomb > Dev > Make the demo build** puts it in `Builds/Demo`, without the test chapter, with saves of its own.
+- **The version** is `0.1.<commits>-<commit>`, with a + when the folder held uncommitted work. The build tool sets it for the build only; the title and the F8
+  report show it, and a guest of another version is told which of the two games is older.
+- **When the save's version goes up,** add a made-up save of the old one to `Tests/EditMode/Saves`: every version there must open with everything in it.
 - What only developers get is inside `#if DEBUG || UNITY_EDITOR`. Never set Managed Code Variant to Debug: that puts
   it in a release.
 - **A cube, ball or card made in play** comes from `PlainShape`. Unity's own come with a material only the editor has, and a build draws

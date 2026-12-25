@@ -2,6 +2,7 @@ using BattleBomb.Core.Items;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace BattleBomb.Gameplay.Loot
 {
@@ -36,7 +37,11 @@ namespace BattleBomb.Gameplay.Loot
         private const float BounceHeight = 0.85f;
         private const float BounceSeconds = 0.45f;
 
+        /// <summary>The square with the quality's letter on it, in the plate's top left corner.</summary>
+        private const float MarkSize = 0.28f;
+
         private static Sprite _plate;
+        private static Sprite _square;
 
         private ItemInstance _item;
         private Transform _token;
@@ -103,13 +108,18 @@ namespace BattleBomb.Gameplay.Loot
         {
             if (picture != null)
             {
-                var held = new GameObject("Token").transform;
+                var held = new GameObject("Token", typeof(SortingGroup)).transform;
                 held.SetParent(root, false);
                 held.rotation = Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
                 Transform plate = Picture("Plate", held, Plate(), Mathf.Lerp(PlateLow, PlateHigh, RankFraction(quality)), PictureLift);
-                plate.localPosition += Vector3.forward * 0.02f;
                 plate.GetComponent<SpriteRenderer>().color = QualityColors.For(quality);
-                Picture("Picture", held, picture, PictureSize / Mathf.Max(picture.bounds.size.x, picture.bounds.size.y), PictureLift);
+                if (quality != QualityRank.Nothing)
+                {
+                    Mark(plate, quality);
+                }
+
+                Picture("Picture", held, picture, PictureSize / Mathf.Max(picture.bounds.size.x, picture.bounds.size.y), PictureLift)
+                    .GetComponent<SpriteRenderer>().sortingOrder = 1;
                 return held;
             }
 
@@ -117,6 +127,29 @@ namespace BattleBomb.Gameplay.Loot
             token.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
             token.Tint(QualityColors.For(quality));
             return token.transform;
+        }
+
+        /// <summary>The letter that says the quality without its colour, as on an item's cell in the sack.</summary>
+        private static void Mark(Transform plate, QualityRank quality)
+        {
+            _square = _square != null ? _square : Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), Vector2.one * 0.5f, 4f);
+            Transform square = Picture("Quality", plate, _square, MarkSize, 0f);
+            square.localPosition = new Vector3(MarkSize * 0.5f - 0.5f, 0.5f - MarkSize * 0.5f);
+            var back = square.GetComponent<SpriteRenderer>();
+            back.color = QualityColors.For(quality);
+            back.sortingOrder = 1;
+            var letter = new GameObject("Letter").AddComponent<TextMesh>();
+            letter.transform.SetParent(square, false);
+            letter.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var ink = letter.GetComponent<MeshRenderer>();
+            ink.sharedMaterial = letter.font.material;
+            ink.sortingOrder = 2;
+            letter.text = QualityColors.MarkFor(quality);
+            letter.fontSize = 64;
+            letter.characterSize = 0.13f;
+            letter.fontStyle = FontStyle.Bold;
+            letter.anchor = TextAnchor.MiddleCenter;
+            letter.color = Color.black;
         }
 
         /// <summary>One unit square: a dark line, a white rim for the quality to tint, and dark inside, like an item's cell in the sack.</summary>

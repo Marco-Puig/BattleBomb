@@ -17,8 +17,8 @@ namespace BattleBomb.UI.Chest
         /// <summary>A button no key here names, or null for those of <see cref="Key"/>.</summary>
         internal readonly PromptGlyph? Picture;
 
-        internal Prompt(PromptGlyph picture)
-            : this(PromptKey.Move, string.Empty) => Picture = picture;
+        internal Prompt(PromptGlyph picture, string caption = "")
+            : this(PromptKey.Move, caption) => Picture = picture;
 
         internal Prompt(PromptKey key, string caption, bool gold = false)
         {
@@ -39,6 +39,7 @@ namespace BattleBomb.UI.Chest
         private readonly bool _isPage;
         private readonly float _height;
         private readonly bool _toTheRight;
+        private readonly bool _isOverTheFight;
 
         internal const float PageHeight = 44f;
 
@@ -70,11 +71,12 @@ namespace BattleBomb.UI.Chest
             internal Text Caption;
         }
 
-        internal PromptRow(RectTransform parent, bool isPage = false, bool toTheRight = false)
+        internal PromptRow(RectTransform parent, bool isPage = false, bool toTheRight = false, bool isOverTheFight = false)
         {
             _isPage = isPage;
             _height = isPage ? PageHeight : 24f;
             _toTheRight = toTheRight;
+            _isOverTheFight = isOverTheFight;
             _root = UiBuild.Rect("Prompts", parent);
             _flash = UiBuild.Label("Flash", _root, string.Empty, 12, UiBuild.Gold,
                 TextAnchor.MiddleLeft, UiBuild.Ui);
@@ -106,7 +108,7 @@ namespace BattleBomb.UI.Chest
             _flash.gameObject.SetActive(false);
             _labels.Clear();
 
-            float limit = _root.rect.width;
+            float limit = _isOverTheFight ? 0f : _root.rect.width;
             float x = 0f;
             int used = 0;
             for (int i = 0; i < prompts.Count; i++)
@@ -214,6 +216,11 @@ namespace BattleBomb.UI.Chest
                 entry.Caption = UiBuild.Label("Caption", entry.Root, string.Empty, 12, CaptionColor,
                     TextAnchor.MiddleLeft, UiBuild.Ui);
                 entry.Caption.horizontalOverflow = HorizontalWrapMode.Overflow;
+                if (_isOverTheFight)
+                {
+                    UiBuild.Legible(entry.Caption);
+                }
+
                 _entries.Add(entry);
             }
 
@@ -241,7 +248,7 @@ namespace BattleBomb.UI.Chest
 
             entry.Caption.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * 0.5f);
             entry.Caption.text = prompt.Caption;
-            entry.Caption.color = prompt.Gold ? UiBuild.Gold : CaptionColor;
+            entry.Caption.color = prompt.Gold ? UiBuild.Gold : _isOverTheFight ? UiBuild.Bone : CaptionColor;
             float caption = Mathf.Ceil(entry.Caption.preferredWidth);
             UiBuild.Pin(entry.Caption.rectTransform, x + Gap, 0f, caption + 2f, _height);
 

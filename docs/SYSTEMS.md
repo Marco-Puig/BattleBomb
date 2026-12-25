@@ -52,6 +52,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   `StageRunner.StepArrival` throws them to `Landing` where it stops. A `Quake` cue shakes the picture (`CameraRig`).
 - **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` counts them for each player, twice each, and `LessonHud` shows
   the button to that player only, on their own PC, from their own commands. Nothing is sent. None show while a `Watch` cue has the camera.
+  Counts last until the game scene closes. Stages after the opening teach only a player who has yet to beat the chapter. Over a chest
+  close by it says how many points they have to spend, in every stage and for everybody.
 - **Two switches** sit on the chapter's asset: `_restAtChest` (on) and `_wonRoomsStayWon` (off, it argues with D49). Either can go alone.
 - **Two players:** every enemy has half again the health (`EnemyScaling.HealthFor`), and a wave brings its `ExtraForTwo`. Never more damage.
 - **Loot that is sure to drop:** a wave's `Elites`, for a place that teaches picking up.

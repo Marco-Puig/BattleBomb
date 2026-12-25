@@ -182,7 +182,8 @@ attackers, stat pets and uniques; only stat pets are built.
 From where it dropped. Prestige re-locks it, and it comes back as levels are re-earned.
 
 ## D37: One quick-use slot
-Holds a consumable or a worn piece with an active; a potion picked up goes in while it is empty. Actives deal damage derived from the weapon and have real cooldowns.
+Holds a consumable or a worn piece with an active; a potion picked up goes in while it is empty, and one for health replaces one for mana
+that came there the same way. What a player chose stays. Actives deal damage derived from the weapon and have real cooldowns.
 
 ## Elements and magic
 

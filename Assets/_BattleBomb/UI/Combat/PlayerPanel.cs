@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// One player's head, name, level, health, mana, XP and quick item. Big enough for a phone (D5), so the bars carry no numbers. The
+    /// One player's head, points to spend, name, level, health, mana, XP and quick item. Big enough for a phone (D5), so the bars carry no numbers. The
     /// line on the mana is what a splash costs: red while there is too little (D39). Each piece is touched only when it changes.
     /// </summary>
     internal sealed class PlayerPanel
@@ -33,6 +33,8 @@ namespace BattleBomb.UI.Combat
         private readonly BadgeView _badge;
         private readonly Image _levelTag;
         private readonly Text _level;
+        private readonly Image _pointsTag;
+        private readonly Text _points;
         private readonly Image _health;
         private readonly Text _down;
         private readonly Image _mana;
@@ -47,6 +49,7 @@ namespace BattleBomb.UI.Combat
         private CharacterDefinition _hero;
         private bool _isDown;
         private int _shownLevel;
+        private int _shownPoints = -1;
         private int _shownItem = -1;
         private int _shownCount = -1;
 
@@ -64,6 +67,11 @@ namespace BattleBomb.UI.Combat
             UiBuild.Pin(_levelTag.rectTransform, BarsAt + Bars - 96f, 10f, 96f, 38f);
             _level = UiBuild.Label("Text", _levelTag.transform, string.Empty, 32, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
             _level.verticalOverflow = VerticalWrapMode.Overflow;
+
+            _pointsTag = UiBuild.Framed("Points", box, UiBuild.Gold, UiBuild.Board, 12f, 3f);
+            UiBuild.Pin(_pointsTag.rectTransform, 76f, 84f, 52f, 40f);
+            _points = UiBuild.Label("Text", _pointsTag.transform, string.Empty, UiBuild.MinText, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
+            _points.verticalOverflow = VerticalWrapMode.Overflow;
 
             _health = Bar(box, "Health", 54f, 34f, UiBuild.Down);
             RectTransform shine = UiBuild.Round("Shine", _health.transform, Shine, 5f).rectTransform;
@@ -131,6 +139,14 @@ namespace BattleBomb.UI.Combat
             // A guest holds its own sack only (D61): its partner's potions are in the host's.
             bool isKnown = !driver.IsReplica || driver.Players.IsLocal(knight.PlayerId);
             _slot.SetActive(isKnown);
+            int points = isKnown ? ledger.UnspentPoints : 0;
+            if (_shownPoints != points)
+            {
+                _shownPoints = points;
+                _pointsTag.gameObject.SetActive(points > 0);
+                _points.text = $"+{points}";
+            }
+
             if (isKnown)
             {
                 ShowQuickItem(knight, bag.Inventory, driver);

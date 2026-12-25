@@ -95,8 +95,12 @@ namespace BattleBomb.Core.Combat
 
         /// <summary>A Jump may end what they do now: a charge, or the recovery of any swing but the slam. Never a cast, nor a
         /// swing that has yet to hit (D26).</summary>
-        public bool YieldsToAJump => Phase == AttackPhase.Charging
-            || (Phase == AttackPhase.Recovery && !IsCasting && !CurrentAttack.ResolvesOnLanding);
+        public bool YieldsToAJump => Phase == AttackPhase.Charging || (Phase == AttackPhase.Recovery && IsCutByAJump);
+
+        /// <summary>A swing on its way to where a Jump may end it, so the Jump waits for as long as that takes.</summary>
+        public bool WillYieldToAJump => (Phase == AttackPhase.Startup || Phase == AttackPhase.Active) && IsCutByAJump;
+
+        private bool IsCutByAJump => !IsCasting && !CurrentAttack.ResolvesOnLanding;
 
         /// <summary>Over at once. An attack pressed since is still to come.</summary>
         public CombatState Ended() => new CombatState(

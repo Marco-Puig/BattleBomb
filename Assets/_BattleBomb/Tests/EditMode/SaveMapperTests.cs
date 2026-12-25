@@ -146,7 +146,6 @@ namespace BattleBomb.Tests.EditMode
             var sack = new Sack();
             var inventory = new Inventory(sack);
             inventory.Add(Potion(), 20);
-            inventory.AssignQuickConsumable(30);
             SaveGame save = SaveMapper.Capture(sack, Wallet.Empty, new[] { new CharacterState(new ElementId(1), XpLedger.Fresh, inventory) }, new StoryProgress());
 
             SaveLoad load = SaveCodec.Decode(SaveCodec.Encode(save));
@@ -156,7 +155,7 @@ namespace BattleBomb.Tests.EditMode
             SaveMapper.RestoreCharacter(load.Save.Characters[0], restored, Catalog);
 
             Assert.That(restored.QuickKind, Is.EqualTo(QuickSlotKind.Consumable));
-            Assert.That(restored.QuickConsumableId, Is.EqualTo(30));
+            Assert.That((restored.QuickConsumableId, restored.QuickWasFound), Is.EqualTo((30, true)));
         }
 
         [Test]

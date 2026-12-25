@@ -353,6 +353,18 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return Until(() => _driver.Pickups.Count > 0, "nothing dropped to learn on");
+
+            PlayerInventory bag = _player.GetComponent<PlayerInventory>();
+            typeof(PlayerInventory).GetMethod("SetLedger", Hidden).Invoke(bag, new object[] { new XpLedger(4, 0f, 3, bag.Ledger.Allocations, 0) });
+            _runner.Launch(_runner.Chapter, 1, 0);
+            yield return Until(() => _runner.StageIndex == 1 && prompts.Showing(0) != null, "stage 1 taught nothing");
+            Assert.That(prompts.Showing(0), Is.EqualTo(Lesson.Light), "Stage 1 forgot that they had learned to walk.");
+            _runner.Launch(_runner.Chapter, 1, 0, 1);
+            yield return Until(() => _runner.IsStageLoaded && _runner.Run.CheckpointArena == 1, "they never woke at the chest");
+            yield return Until(() => prompts.Showing(0) == Lesson.OpenChest, "nothing asked them to open the chest");
+            yield return null;
+            string[] said = Object.FindObjectsByType<UnityEngine.UI.Text>().Select(each => each.text).ToArray();
+            Assert.That(said.Contains("3 points to spend") && said.Contains("+3"), Is.True, "Nothing outside the chest says they have points.");
         }
 
         /// <summary>Stage 1's last arena has no room after it. Each knight crosses into the next stage without moving the other, and the

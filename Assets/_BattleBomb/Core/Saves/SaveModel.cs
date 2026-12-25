@@ -282,6 +282,7 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private int _quickKind;
         [SerializeField] private int _quickConsumableId;
         [SerializeField] private int _quickEquipmentIndex;
+        [SerializeField] private bool _quickWasFound;
 
         public CharacterSave()
         {
@@ -290,7 +291,7 @@ namespace BattleBomb.Core.Saves
         public CharacterSave(
             int elementId, int level, float xpIntoLevel, int unspentPoints,
             int strength, int hp, int mana, int speed, int prestigeCount,
-            WornSave[] worn, int quickKind, int quickConsumableId, int quickEquipmentIndex)
+            WornSave[] worn, int quickKind, int quickConsumableId, int quickEquipmentIndex, bool quickWasFound = false)
         {
             _elementId = elementId;
             _level = level;
@@ -305,6 +306,7 @@ namespace BattleBomb.Core.Saves
             _quickKind = quickKind;
             _quickConsumableId = quickConsumableId;
             _quickEquipmentIndex = quickEquipmentIndex;
+            _quickWasFound = quickWasFound;
         }
 
         public int ElementId => _elementId;
@@ -321,11 +323,14 @@ namespace BattleBomb.Core.Saves
         public int QuickConsumableId => _quickConsumableId;
         public int QuickEquipmentIndex => _quickEquipmentIndex;
 
+        /// <summary>False in a save from before it was kept, so what is there counts as chosen.</summary>
+        public bool QuickWasFound => _quickWasFound;
+
         /// <summary>The same character wearing a rewritten loadout — what a migration returns.</summary>
         public CharacterSave WithWorn(WornSave[] worn) => new CharacterSave(
             _elementId, _level, _xpIntoLevel, _unspentPoints,
             _strength, _hp, _mana, _speed, _prestigeCount,
-            worn, _quickKind, _quickConsumableId, _quickEquipmentIndex);
+            worn, _quickKind, _quickConsumableId, _quickEquipmentIndex, _quickWasFound);
     }
 
     [Serializable]

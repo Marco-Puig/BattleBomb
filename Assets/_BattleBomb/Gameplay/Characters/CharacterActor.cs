@@ -188,6 +188,8 @@ namespace BattleBomb.Gameplay.Characters
         public StatusTrack Statuses { get; } = new StatusTrack();
 
         /// <summary>What the plain Magic press costs right now, for the HUD to mark on the pool.</summary>
+        public bool CanCast(MagicCastKind kind) => new MagicContext(_activeMagic, _mana.Current, _leapAvailable).CanCast(kind);
+
         public float SplashManaCost => _activeMagic.Splash.IsAuthored ? _activeMagic.Splash.ManaCost : 0f;
 
         /// <summary>The cast currently resolving, for Presentation to draw. None most of the time.</summary>
@@ -515,7 +517,7 @@ namespace BattleBomb.Gameplay.Characters
         private void PhaseMovement(in PlayerCommand effective, in ArenaBounds bounds, float dt)
         {
             AttackPhase phase = _combat.Phase;
-            int jumpWaits = Mathf.Max(0, _state.JumpBufferedFor - 1);
+            int jumpWaits = _combat.WillYieldToAJump ? _state.JumpBufferedFor : Mathf.Max(0, _state.JumpBufferedFor - 1);
             MovementTuning stepTuning = _thrownSteps > 0
                 ? _tuning.Thrown(_thrownSteps * dt)
                 : InWater(SlowedByStatuses(_activeTuning), phase);

@@ -116,7 +116,8 @@ namespace BattleBomb.Core.Saves
                 state.Element.Value, ledger.Level, ledger.XpIntoLevel, ledger.UnspentPoints,
                 ledger.Allocations.Strength, ledger.Allocations.Hp, ledger.Allocations.Mana, ledger.Allocations.Speed,
                 ledger.PrestigeCount, worn.ToArray(),
-                (int)state.Inventory.QuickKind, state.Inventory.QuickConsumableId, state.Inventory.QuickEquipmentIndex);
+                (int)state.Inventory.QuickKind, state.Inventory.QuickConsumableId, state.Inventory.QuickEquipmentIndex,
+                state.Inventory.QuickWasFound);
         }
 
         private static StoryProgressSave CaptureProgress(StoryProgress progress)
@@ -210,7 +211,8 @@ namespace BattleBomb.Core.Saves
             }
 
             inventory.RestoreQuickSlot(
-                (QuickSlotKind)character.QuickKind, character.QuickConsumableId, character.QuickEquipmentIndex);
+                (QuickSlotKind)character.QuickKind, character.QuickConsumableId, character.QuickEquipmentIndex,
+                character.QuickWasFound);
 
             return new XpLedger(
                 character.Level, character.XpIntoLevel, character.UnspentPoints,

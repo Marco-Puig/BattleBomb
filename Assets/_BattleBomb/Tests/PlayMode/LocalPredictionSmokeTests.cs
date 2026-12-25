@@ -140,7 +140,7 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That(during, Is.Not.EqualTo(AttackPhase.Startup), "It cut the blow off.");
             }
 
-            for (int at = kit.Heavy.StartupSteps; at < kit.Heavy.TotalSteps; at++)
+            for (int at = 0; at < kit.Heavy.TotalSteps; at++)
             {
                 Assert.That(Press(CommandButtons.Heavy, 2, at).Left, Is.InRange(at, Mathf.Max(at, kit.Heavy.StartupSteps + kit.Heavy.ActiveSteps + 4)), $"A Jump {at} steps into a Heavy.");
             }

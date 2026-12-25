@@ -42,6 +42,29 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void An_aura_is_asked_for_in_a_crowd_and_a_leap_near_an_enemy_and_what_was_done_stays_done_in_the_next_stage()
+        {
+            LessonMoment Among(int foes, bool isGrounded = true) => new LessonMoment(isGrounded, true, false, false, false, canAura: true, canLeap: true, foes);
+            var lessons = new PlayerLessons(new[] { Lesson.Magic, Lesson.Aura });
+            var down = new PlayerCommand(0, Vector2.down, CommandButtons.Magic, CommandButtons.Magic, CommandButtons.None);
+            for (int press = 0; press < PlayerLessons.Times; press++)
+            {
+                Assert.That(lessons.Next(Among(PlayerLessons.Crowd)), Is.EqualTo(Lesson.Magic), "An aura counted as the plain cast.");
+                lessons.Step(down, Among(0));
+                lessons.Step(Press(CommandButtons.Magic), Among(0, isGrounded: false));
+            }
+
+            Assert.That((lessons.Wants(Lesson.Magic), lessons.Wants(Lesson.Aura)), Is.EqualTo((true, false)));
+            lessons.Teach(new[] { Lesson.Leap, Lesson.Aura });
+            Assert.That(lessons.Next(Among(PlayerLessons.Crowd)), Is.Null, "The next stage began the count again.");
+
+            lessons = new PlayerLessons(new[] { Lesson.Leap, Lesson.Aura });
+            Assert.That((lessons.Next(Among(0)), lessons.Next(Among(1))), Is.EqualTo(((Lesson?)null, (Lesson?)Lesson.Leap)));
+            lessons.Teach(new[] { Lesson.Aura });
+            Assert.That((lessons.Next(Among(PlayerLessons.Crowd - 1)), lessons.Next(Among(PlayerLessons.Crowd))), Is.EqualTo(((Lesson?)null, (Lesson?)Lesson.Aura)));
+        }
+
+        [Test]
         public void Light_beside_loot_or_a_chest_is_taking_or_opening_and_not_a_swing()
         {
             var lessons = new PlayerLessons(new[] { Lesson.Light, Lesson.TakeLoot, Lesson.OpenChest });

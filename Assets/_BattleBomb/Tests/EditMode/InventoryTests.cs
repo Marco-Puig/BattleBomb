@@ -177,6 +177,23 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(inventory.QuickKind, Is.EqualTo(QuickSlotKind.Consumable), "The next one found does not fill it again.");
         }
 
+        [TestCase(false, PotionId)]
+        [TestCase(true, 101)]
+        public void A_health_potion_takes_the_slot_from_a_mana_potion_nobody_chose(bool isChosen, int inTheSlot)
+        {
+            var inventory = new Inventory();
+            inventory.Add(new ItemInstance(new ItemIdentity(101, "Mana", ItemSlot.Consumable), QualityRank.Rusty, GearContribution.Zero, new AffixRoll[0], 1, consumable: new RestorePayload(RestoreKind.Mana, 0.35f)), 1);
+            if (isChosen)
+            {
+                inventory.AssignQuickConsumable(101);
+            }
+
+            var loaded = new Inventory(inventory.Sack);
+            loaded.RestoreQuickSlot(inventory.QuickKind, inventory.QuickConsumableId, inventory.QuickEquipmentIndex, inventory.QuickWasFound);
+            loaded.Add(Potion(), 1);
+            Assert.That(loaded.QuickConsumableId, Is.EqualTo(inTheSlot));
+        }
+
         [Test]
         public void Potions_split_stacks_by_quality_and_the_weakest_drinks_first()
         {

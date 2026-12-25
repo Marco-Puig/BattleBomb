@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Loot;
+using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
@@ -15,6 +17,7 @@ namespace BattleBomb.UI.Combat
     /// <summary>
     /// The prompts that teach: the button alone, over the player's head, or over the loot or the chest it is for. Each player on this
     /// machine has their own (<see cref="PlayerLessons"/>), counted from their own commands, so a partner's success hides nothing.
+    /// Over a chest it also says how many points they have to spend there.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class LessonHud : MonoBehaviour
@@ -22,12 +25,17 @@ namespace BattleBomb.UI.Combat
         private const float Size = 1.5f;
         private const float SeenFrom = 9f;
 
+        /// <summary>This near a chest, points to spend are the reason to open it.</summary>
+        private const float PointsSeenFrom = 4f;
+
+        private const float Close = 2.6f;
+
         /// <summary>Nobody is asked to drink with this share of their health left.</summary>
         private const float HurtBelow = 0.7f;
 
         private static readonly PromptKey[] Keys =
         {
-            PromptKey.Move, PromptKey.Jump, PromptKey.Light, PromptKey.Heavy, PromptKey.Magic, PromptKey.QuickUse, PromptKey.Light, PromptKey.Light,
+            PromptKey.Move, PromptKey.Jump, PromptKey.Light, PromptKey.Heavy, PromptKey.Magic, PromptKey.QuickUse, PromptKey.Light, PromptKey.Light, PromptKey.Magic, PromptKey.Magic,
         };
 
         private sealed class Pupil
@@ -64,13 +72,11 @@ namespace BattleBomb.UI.Combat
                 _taught = _stages.Lessons;
                 foreach (Pupil pupil in _pupils.Values)
                 {
-                    Destroy(pupil.Place.gameObject);
+                    pupil.Lessons.Teach(TaughtHere());
                 }
-
-                _pupils.Clear();
             }
 
-            if (_taught == null || _taught.Count == 0)
+            if (_taught == null)
             {
                 return;
             }
@@ -84,6 +90,10 @@ namespace BattleBomb.UI.Combat
                 }
             }
         }
+
+        /// <summary>The opening teaches everybody. The stages after it go on only for whoever has yet to beat the chapter.</summary>
+        private IReadOnlyList<Lesson> TaughtHere() =>
+            _stages.StageIndex > 0 && GameSession.Find()?.Progress.HighestTierBeaten(_stages.Chapter.Id) > 0 ? System.Array.Empty<Lesson>() : _taught;
 
         private void LateUpdate()
         {
@@ -100,7 +110,10 @@ namespace BattleBomb.UI.Combat
                     continue;
                 }
 
-                one.Value.Badge.Show(Keys[(int)lesson], _driver.Players.FamilyOf(knight.PlayerId));
+                int points = lesson == Lesson.OpenChest ? PointsOf(knight) : 0;
+                one.Value.Badge.Show(
+                    Keys[(int)lesson], _driver.Players.FamilyOf(knight.PlayerId), points == 0 ? string.Empty : points == 1 ? "1 point to spend" : $"{points} points to spend",
+                    lesson == Lesson.Aura ? PromptKey.Move : lesson == Lesson.Leap ? PromptKey.Jump : (PromptKey?)null);
 
                 // The stick leans from side to side; a button is pushed down.
                 float beat = Mathf.Sin(Time.unscaledTime * 6f);
@@ -142,7 +155,8 @@ namespace BattleBomb.UI.Combat
             }
 
             WorldInteractable chest = Chest(knight);
-            if (chest != null && lessons.Wants(Lesson.OpenChest) && Apart(knight, chest.Position) < SeenFrom)
+            float seenFrom = lessons.Wants(Lesson.OpenChest) ? SeenFrom : PointsOf(knight) > 0 ? PointsSeenFrom : 0f;
+            if (chest != null && Apart(knight, chest.Position) < seenFrom)
             {
                 at = chest.Position + Vector3.up * 2.2f;
                 return Lesson.OpenChest;
@@ -151,6 +165,9 @@ namespace BattleBomb.UI.Combat
             return lessons.Next(MomentOf(knight));
         }
 
+        private static int PointsOf(CharacterActor knight) =>
+            knight.TryGetComponent(out PlayerInventory bag) ? bag.Ledger.UnspentPoints : 0;
+
         private WorldInteractable Chest(CharacterActor knight) =>
             _driver.Interactables.Where(each => each.Kind == InteractionKind.Chest && each.Position.x < _driver.Bounds.MaxX).OrderBy(each => Apart(knight, each.Position)).FirstOrDefault();
 
@@ -158,12 +175,17 @@ namespace BattleBomb.UI.Combat
         {
             WorldInteractable chest = Chest(knight);
             PlayerInventory bag = knight.GetComponent<PlayerInventory>();
+            bool isForMana = bag != null && bag.Inventory.QuickStack.Item.Restores == RestoreKind.Mana;
             return new LessonMoment(
                 knight.IsGrounded,
-                knight.Mana.Current >= knight.SplashManaCost,
-                bag != null && bag.Inventory.QuickKind != QuickSlotKind.Empty && knight.Condition.Health.Current < knight.Condition.Health.Max * HurtBelow,
+                knight.CanCast(MagicCastKind.Splash),
+                bag != null && bag.Inventory.QuickKind != QuickSlotKind.Empty
+                    && (isForMana ? knight.Mana.Fraction : knight.Condition.Health.Current / knight.Condition.Health.Max) < HurtBelow,
                 _driver.Pickups.Any(each => each != null && Apart(knight, each.Position) <= SimulationDriver.GrabRadius),
-                chest != null && Apart(knight, chest.Position) <= chest.Radius);
+                chest != null && Apart(knight, chest.Position) <= chest.Radius,
+                knight.CanCast(MagicCastKind.Aura),
+                knight.CanCast(MagicCastKind.Leap),
+                _driver.Targets.Ordered.Count(each => each is EnemyActor && !each.IsDepleted && Apart(knight, each.Position) < Close));
         }
 
         private static float Apart(CharacterActor knight, Vector3 thing) => Vector3.ProjectOnPlane(knight.Position - thing, Vector3.up).magnitude;
@@ -176,7 +198,7 @@ namespace BattleBomb.UI.Combat
             }
 
             _canvas = _canvas != null ? _canvas : (RectTransform)UiBuild.MenuCanvas("Lesson Canvas", transform, 50);
-            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(_taught), Badge = new HudPrompt(_canvas) };
+            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(TaughtHere()), Badge = new HudPrompt(_canvas) };
         }
     }
 }

@@ -52,6 +52,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - The crawl has your words: is it the right speed? Should a press skip all of it, as now, or only hurry it?
 - The carriage: funny? You cannot steer for its 2.5 s.
 - The prompts: is a button over your head enough to know what to do? Do two times each feel right, or do they nag?
+  They now go on in Stage 1 until you have done each twice. Two are new: the burst round you when three enemies stand close, and the second
+  jump in the pit (`docs/art/pilot/job32-points-and-moves.png`). Does each come when the move helps?
+- Points to spend: a gold +3 on your panel, and words over the chest when you stand near. Enough to make you open it, or too much?
 - The castle: can you follow it, from the cheering to the king leaving? It takes 9 s before you may fight: too long?
 - Did you see what happened to the crown? Most players should miss it, but not all.
 - The minions are a knight's height, and the alien the king fights is twice that: big enough?

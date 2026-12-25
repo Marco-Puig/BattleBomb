@@ -6,36 +6,44 @@ using UnityEngine;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// One button over the fight, with or without a word, in the middle of the bottom of its place. Drawn again only when the
-    /// button, the word or the device changes.
+    /// One button over the fight, or two in turn, with or without a word, in the middle of the bottom of its place. Drawn again only
+    /// when a button, the word or the device changes.
     /// </summary>
     internal sealed class HudPrompt
     {
         private readonly PromptRow _row;
-        private (PromptKey, string, InputFamily, ButtonChoices, int) _shown;
+        private (PromptKey, string, PromptKey?, InputFamily, ButtonChoices, int) _shown;
 
         internal HudPrompt(Transform parent)
         {
             Place = UiBuild.Rect("Prompt", parent);
             Place.pivot = new Vector2(0.5f, 0f);
-            _row = new PromptRow(Place, isPage: true);
+            _row = new PromptRow(Place, isPage: true, isOverTheFight: true);
             _row.Place(0f, 1f, 0f, 0f, 0f);
         }
 
         internal RectTransform Place { get; }
 
-        internal void Show(PromptKey key, InputFamily family, string caption = "")
+        /// <summary><paramref name="first"/> is what comes before the button: Jump, or Move for the stick held down.</summary>
+        internal void Show(PromptKey key, InputFamily family, string caption = "", PromptKey? first = null)
         {
             ButtonChoices choices = MachineButtons.Choices;
-            var now = (key, caption, family, choices, choices.Changes);
+            var now = (key, caption, first, family, choices, choices.Changes);
             if (now.Equals(_shown))
             {
                 return;
             }
 
             _shown = now;
-            _row.Show(new[] { new Prompt(key, caption) }, family);
+            var button = new Prompt(key, caption);
+            _row.Show(first is PromptKey before ? new[] { before == PromptKey.Move ? Down(family) : new Prompt(before, "then"), button } : new[] { button }, family);
             Place.sizeDelta = new Vector2(_row.Width, PromptRow.PageHeight);
+        }
+
+        private static Prompt Down(InputFamily family)
+        {
+            PromptGlyph[] move = MachineButtons.Glyphs(family, PromptKey.Move);
+            return new Prompt(move[family == InputFamily.Keyboard ? 2 : 0], "down +");
         }
 
         /// <summary>Where a place in the world is on a canvas, from the canvas's middle.</summary>

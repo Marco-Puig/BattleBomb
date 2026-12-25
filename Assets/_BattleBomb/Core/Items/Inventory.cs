@@ -29,6 +29,7 @@ namespace BattleBomb.Core.Items
 
         private QuickSlotKind _quickKind;
         private int _quickConsumableId;
+        private bool _quickWasFound;
         private int _quickEquipmentIndex;
         private int _quickCooldown;
 
@@ -81,6 +82,9 @@ namespace BattleBomb.Core.Items
         public bool IsFull => _sack.IsFull;
 
         public QuickSlotKind QuickKind => _quickKind;
+        /// <summary>Nobody chose what is in the slot: it was picked up while the slot was empty.</summary>
+        public bool QuickWasFound => _quickWasFound;
+
         public int QuickConsumableId => _quickConsumableId;
         public int QuickEquipmentIndex => _quickEquipmentIndex;
         /// <summary>Steps until the quick slot can be used again. Set only on a guest, to what the host says.</summary>
@@ -144,7 +148,7 @@ namespace BattleBomb.Core.Items
                     }
 
                     _items[stack] = new ItemStack(_items[stack].Item, _items[stack].Count + 1);
-                    ReadyIfNothingIs(item);
+                    ReadyWhatIsFound(item);
                     _sack.Touch();
                     return new AddResult(true, false, 0);
                 }
@@ -162,7 +166,7 @@ namespace BattleBomb.Core.Items
             }
 
             _items.Add(new ItemStack(item, 1));
-            ReadyIfNothingIs(item);
+            ReadyWhatIsFound(item);
             _sack.Touch();
 
             if (!item.IsConsumable && AutoEquip && item.RequiredLevel <= currentLevel)
@@ -653,12 +657,14 @@ namespace BattleBomb.Core.Items
             return Unequip(slot, equipmentIndex, forced: true);
         }
 
-        /// <summary>A potion picked up goes into the quick slot while that is empty, never over what is there.</summary>
-        private void ReadyIfNothingIs(in ItemInstance item)
+        /// <summary>A potion picked up goes into the quick slot while that is empty, and one for health over one for mana that came
+        /// there the same way. Never over a choice.</summary>
+        private void ReadyWhatIsFound(in ItemInstance item)
         {
-            if (item.IsConsumable && _quickKind == QuickSlotKind.Empty)
+            bool isBetter = _quickWasFound && item.Restores == RestoreKind.Health && QuickStack.Item.Restores == RestoreKind.Mana;
+            if (item.IsConsumable && (_quickKind == QuickSlotKind.Empty || isBetter))
             {
-                AssignQuickConsumable(item.DefinitionId);
+                _quickWasFound = AssignQuickConsumable(item.DefinitionId);
             }
         }
 
@@ -671,6 +677,7 @@ namespace BattleBomb.Core.Items
 
             _quickKind = QuickSlotKind.Consumable;
             _quickConsumableId = definitionId;
+            _quickWasFound = false;
             return true;
         }
 
@@ -683,19 +690,22 @@ namespace BattleBomb.Core.Items
 
             _quickKind = QuickSlotKind.EquipmentActive;
             _quickEquipmentIndex = equipmentIndex;
+            _quickWasFound = false;
             return true;
         }
 
         public void ClearQuickSlot()
         {
             _quickKind = QuickSlotKind.Empty;
+            _quickWasFound = false;
             _quickConsumableId = 0;
             _quickEquipmentIndex = 0;
         }
 
         /// <summary>A load (D52) putting the quick slot back exactly as it was saved.</summary>
-        public void RestoreQuickSlot(QuickSlotKind kind, int consumableId, int equipmentIndex)
+        public void RestoreQuickSlot(QuickSlotKind kind, int consumableId, int equipmentIndex, bool wasFound = false)
         {
+            _quickWasFound = wasFound;
             _quickKind = kind;
             _quickConsumableId = consumableId;
             _quickEquipmentIndex = equipmentIndex;

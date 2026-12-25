@@ -393,18 +393,20 @@ namespace BattleBomb.Core.Saves
         [SerializeField] private int _resumeStageIndex;
         [SerializeField] private int _resumeCheckpointArena = -1;
         [SerializeField] private int _resumeTierIndex;
+        [SerializeField] private int _resumeTwist;
 
         public StoryProgressSave()
         {
         }
 
-        public StoryProgressSave(ChapterProgressSave[] chapters, string resumeChapterId, int resumeStageIndex, int resumeCheckpointArena, int resumeTierIndex = 0)
+        public StoryProgressSave(ChapterProgressSave[] chapters, string resumeChapterId, int resumeStageIndex, int resumeCheckpointArena, int resumeTierIndex = 0, int resumeTwist = 0)
         {
             _chapters = chapters ?? Array.Empty<ChapterProgressSave>();
             _resumeChapterId = resumeChapterId ?? string.Empty;
             _resumeStageIndex = resumeStageIndex;
             _resumeCheckpointArena = resumeCheckpointArena;
             _resumeTierIndex = resumeTierIndex;
+            _resumeTwist = resumeTwist;
         }
 
         public ChapterProgressSave[] Chapters => _chapters ?? Array.Empty<ChapterProgressSave>();
@@ -412,6 +414,7 @@ namespace BattleBomb.Core.Saves
         public int ResumeStageIndex => _resumeStageIndex;
         public int ResumeCheckpointArena => _resumeCheckpointArena;
         public int ResumeTierIndex => _resumeTierIndex;
+        public int ResumeTwist => _resumeTwist;
     }
 
     [Serializable]
@@ -419,18 +422,21 @@ namespace BattleBomb.Core.Saves
     {
         [SerializeField] private string _chapterId;
         [SerializeField] private int _tiersBeaten;
+        [SerializeField] private int[] _winners;
 
         public ChapterProgressSave()
         {
         }
 
-        public ChapterProgressSave(string chapterId, int tiersBeaten)
+        public ChapterProgressSave(string chapterId, int tiersBeaten, int[] winners)
         {
             _chapterId = chapterId ?? string.Empty;
             _tiersBeaten = tiersBeaten;
+            _winners = winners;
         }
 
         public string ChapterId => _chapterId ?? string.Empty;
         public int TiersBeaten => _tiersBeaten;
+        public int[] Winners => _winners ?? Array.Empty<int>();
     }
 }

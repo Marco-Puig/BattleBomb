@@ -118,7 +118,7 @@ results count what the two did to each other. Online: D58–D62 and `NETCODE.md`
 
 ## 8. Modes
 
-**Story** in chapters, replayed on three tiers. **Endless** is in Early Access: generated, escalating, needs no
+**Story** in chapters, replayed on six tiers (D50). **Endless** is in Early Access: generated, escalating, needs no
 story. PvP and missions may come later. Tier and loot table are inputs to an encounter, never baked into a chapter.
 Chapters, stages, the wipe and the save: D48–D53.
 

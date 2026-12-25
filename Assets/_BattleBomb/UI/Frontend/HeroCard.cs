@@ -92,12 +92,7 @@ namespace BattleBomb.UI.Frontend
 
             for (int side = -1; hasChoice && side <= 1; side += 2)
             {
-                int by = side;
-                Image arrow = UiBuild.Box("Step", _picking, UiBuild.BrassDim);
-                arrow.sprite = UiBuild.Disc;
-                UiBuild.Pin(arrow.rectTransform, Width * 0.5f + side * 220f - 40f, 150f, 80f, 80f);
-                UiBuild.Label("Arrow", arrow.transform, side < 0 ? "<" : ">", 44, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Display);
-                UiBuild.Tappable(arrow, () => step(by));
+                Stepper(_picking, side, Width * 0.5f + side * 220f - 40f, 150f, step);
             }
 
             _doing = UiBuild.Round("Doing", _hero, UiBuild.Well, 14f);
@@ -167,6 +162,16 @@ namespace BattleBomb.UI.Frontend
         }
 
         private Texture PortraitOf(int pick) => pick >= 0 && pick < _roster.Count && _roster[pick] != null ? _roster[pick].Drawing(HeroDrawing.HeadNeutral) : null;
+
+        /// <summary>A round arrow that takes a choice one along, to the left below zero.</summary>
+        internal static Button Stepper(Transform parent, int side, float x, float y, Action<int> step)
+        {
+            Image arrow = UiBuild.Box("Step", parent, UiBuild.BrassDim);
+            arrow.sprite = UiBuild.Disc;
+            UiBuild.Pin(arrow.rectTransform, x, y, 80f, 80f);
+            UiBuild.Label("Arrow", arrow.transform, side < 0 ? "<" : ">", 44, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Display);
+            return UiBuild.Tappable(arrow, () => step(side));
+        }
 
         /// <summary>A round frame with a head in it.</summary>
         internal static RawImage Ring(Transform parent, float x, float y, float size, float border, Color color, out Image edge)

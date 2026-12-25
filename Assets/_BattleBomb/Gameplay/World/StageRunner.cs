@@ -282,10 +282,10 @@ namespace BattleBomb.Gameplay.World
             _chapter = chapter;
             _driver.PaysEach = chapter.PaysEach;
             _tierIndex = Mathf.Clamp(tierIndex, 0, Mathf.Max(0, tiers.Length - 1));
-            _tier = tiers[_tierIndex];
+            _tier = tiers[_tierIndex].With(Twisted);
             _current = new LoadedStage(
                 definition,
-                new StageRun(definition.ToRuntime(), resumeCheckpointArena, chapter.WonRoomsStayWon),
+                new StageRun(definition.ToRuntime(_tier), resumeCheckpointArena, chapter.WonRoomsStayWon),
                 stageIndex,
                 _generation);
             StageLoadRequested?.Invoke(stageIndex, true, 0f, resumeCheckpointArena);
@@ -545,6 +545,8 @@ namespace BattleBomb.Gameplay.World
             run.IsAirlock
             || (run.Phase == StagePhase.GateOpen && run.IsFinalArena && !run.NextIsCheckpoint);
 
+        private static Twist Twisted => Session.GameSession.Find()?.Twist ?? Twist.None;
+
         private float EnemyHealth => _tier.HealthMultiplier * EnemyScaling.HealthFor(_driver.Characters.Ordered.Count);
 
         private int SpawnWave(in WaveSpec wave)
@@ -574,7 +576,7 @@ namespace BattleBomb.Gameplay.World
             return _spawner.SpawnWave(
                 definition, wave.CountFor(_driver.Characters.Ordered.Count), arena.SpawnPoints,
                 EnemyHealth, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex,
-                wave.RollsElement, wave.Elites);
+                wave.RollsElement, wave.Elites, run.Alive);
         }
 
         private void StepPlayerPositions()
@@ -873,7 +875,7 @@ namespace BattleBomb.Gameplay.World
             }
 
             _next = new LoadedStage(
-                next, new StageRun(next.ToRuntime(), wonRoomsStayWon: _chapter.WonRoomsStayWon), _current.StageIndex + 1, _generation);
+                next, new StageRun(next.ToRuntime(_tier), wonRoomsStayWon: _chapter.WonRoomsStayWon), _current.StageIndex + 1, _generation);
             StageLoadRequested?.Invoke(_next.StageIndex, false, _current.Exit.X, -1);
             BeginLoad(_next, _current.Exit.X);
         }
@@ -991,7 +993,7 @@ namespace BattleBomb.Gameplay.World
                 _guestWakesAtChest = load.ResumeCheckpointArena >= 0;
                 UnloadEverything();
                 _current = new LoadedStage(
-                    definition, new StageRun(definition.ToRuntime(), load.ResumeCheckpointArena), load.StageIndex, _generation);
+                    definition, new StageRun(definition.ToRuntime(_tier), load.ResumeCheckpointArena), load.StageIndex, _generation);
 
                 // A late guest's launch stage stands where the host's airlocks slid it.
                 BeginLoad(_current, load.Placed ? load.FirstArenaMinX : (float?)null);
@@ -1000,7 +1002,7 @@ namespace BattleBomb.Gameplay.World
 
             UnloadBehind();
             _next?.Unload();
-            _next = new LoadedStage(definition, new StageRun(definition.ToRuntime()), load.StageIndex, _generation);
+            _next = new LoadedStage(definition, new StageRun(definition.ToRuntime(_tier)), load.StageIndex, _generation);
             BeginLoad(_next, load.FirstArenaMinX);
         }
 
@@ -1197,6 +1199,7 @@ namespace BattleBomb.Gameplay.World
             EnemyActor one = null;
             EnemyActor two = null;
             float nearest = float.MaxValue;
+            int patience = _tier.Twist == Twist.Joining ? EnemyBrain.SoonAloneSteps : EnemyBrain.LeftAloneSteps;
             IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -1204,7 +1207,7 @@ namespace BattleBomb.Gameplay.World
                 {
                     float apart = Vector3.Distance(targets[i].Position, targets[j].Position);
                     if (apart < nearest && targets[i] is EnemyActor first && targets[j] is EnemyActor second
-                        && first.IsLeftAlone && second.IsLeftAlone && first.Definition == second.Definition)
+                        && first.IsLeftAlone(patience) && second.IsLeftAlone(patience) && first.Definition == second.Definition)
                     {
                         (one, two, nearest) = (first, second, apart);
                     }
@@ -1250,7 +1253,7 @@ namespace BattleBomb.Gameplay.World
                 TierSpec[] tiers = TierDefinition.ToRuntime(_tiers);
                 _chapter = launched != null ? launched.Chapter : null;
                 _tierIndex = Mathf.Clamp(launched != null ? launched.TierIndex : 0, 0, Mathf.Max(0, tiers.Length - 1));
-                _tier = tiers[_tierIndex];
+                _tier = tiers[_tierIndex].With(Twisted);
                 return;
             }
 

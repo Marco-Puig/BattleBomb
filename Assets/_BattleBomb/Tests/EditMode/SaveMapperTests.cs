@@ -177,16 +177,18 @@ namespace BattleBomb.Tests.EditMode
         {
             var progress = new StoryProgress();
             progress.RecordCompletion("c1", 1);
-            progress.SetResume("c2", 1, 0, 1);
+            progress.RecordWinner("c1", 1, new ElementId(2));
+            progress.SetResume("c2", 1, 0, 1, Twist.Joining);
             SaveGame save = SaveMapper.Capture(new Sack(), Wallet.Empty, new CharacterState[0], progress);
 
             StoryProgress restored = SaveMapper.RestoreProgress(SaveCodec.Decode(SaveCodec.Encode(save)).Save);
 
             Assert.That(restored.HighestTierBeaten("c1"), Is.EqualTo(2));
             Assert.That(restored.HighestTierBeaten("c9"), Is.Zero);
+            Assert.That((restored.HasWon("c1", 1, new ElementId(2)), restored.HasWon("c1", 1, new ElementId(1)), restored.HasWon("c1", 0, new ElementId(2)), restored.HasWon("c1", 5, new ElementId(2))), Is.EqualTo((true, false, false, false)));
             Assert.That(restored.ResumeChapterId, Is.EqualTo("c2"));
             Assert.That(restored.ResumeStageIndex, Is.EqualTo(1));
-            Assert.That((restored.ResumeCheckpointArena, restored.ResumeTierIndex), Is.EqualTo((0, 1)));
+            Assert.That((restored.ResumeCheckpointArena, restored.ResumeTierIndex, restored.ResumeTwist), Is.EqualTo((0, 1, Twist.Joining)));
         }
 
         [Test]

@@ -39,10 +39,11 @@ namespace BattleBomb.Core.Enemies
         /// The spawn draw. Always consumes exactly one number so the stream advances identically
         /// whether or not this spawn came up elite (D10).
         /// </summary>
-        public DeterministicRandom Roll(in DeterministicRandom rng, out bool isElite)
+        /// <param name="isArmoured">The run whose twist is that one in four is an elite.</param>
+        public DeterministicRandom Roll(in DeterministicRandom rng, out bool isElite, bool isArmoured = false)
         {
             DeterministicRandom next = rng.NextFloat(out float draw);
-            isElite = draw < Chance;
+            isElite = draw < (isArmoured ? 0.25f : Chance);
             return next;
         }
     }

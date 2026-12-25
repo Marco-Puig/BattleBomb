@@ -1,13 +1,13 @@
 {
-  "Core": 14015,
-  "Gameplay": 14273,
+  "Core": 14150,
+  "Gameplay": 14310,
   "Presentation": 4002,
-  "UI": 11031,
+  "UI": 11071,
   "Platform": 1690,
-  "Editor": 3313,
-  "Tests/EditMode": 17810,
-  "Tests/PlayMode": 8593,
+  "Editor": 3314,
+  "Tests/EditMode": 17830,
+  "Tests/PlayMode": 8598,
   "ArtSource": 3026,
-  "docs": 2088,
+  "docs": 2105,
   "scripts": 306
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;
@@ -76,7 +77,7 @@ namespace BattleBomb.Tests.EditMode
                     Assert.That(Bodies(enemy), Is.EqualTo(enemy.name == "SlimeBrute" ? 4 : enemy.name == "SlimeRanged" ? 2 : 1), enemy.name);
                 }
 
-                foreach (ArenaSpec arena in stage.ToRuntime().Arenas)
+                foreach (ArenaSpec arena in TierSpec.Defaults.SelectMany(tier => stage.ToRuntime(tier).Arenas))
                 {
                     int together = 0;
                     foreach (WaveSpec wave in arena.Waves)
@@ -108,22 +109,22 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void The_three_tier_assets_match_the_paper_rows()
+        public void The_tier_assets_match_the_paper_rows()
         {
-            string[] names = { "Normal", "Hard", "Nightmare" };
-            for (int i = 0; i < names.Length; i++)
+            for (int i = 0; i < TierSpec.Defaults.Length; i++)
             {
-                var tier = AssetDatabase.LoadAssetAtPath<TierDefinition>(TierFolder + names[i] + ".asset");
-                Assert.That(tier, Is.Not.Null, "Missing tier asset " + names[i]);
+                TierSpec paper = TierSpec.Defaults[i];
+                var tier = AssetDatabase.LoadAssetAtPath<TierDefinition>(TierFolder + paper.Name + ".asset");
+                Assert.That(tier, Is.Not.Null, "Missing tier asset " + paper.Name);
 
                 TierSpec spec = tier.ToRuntime();
-                TierSpec paper = TierSpec.Defaults[i];
                 Assert.That(spec.Name, Is.EqualTo(paper.Name));
                 Assert.That(spec.HealthMultiplier, Is.EqualTo(paper.HealthMultiplier).Within(0.001f));
                 Assert.That(spec.DamageMultiplier, Is.EqualTo(paper.DamageMultiplier).Within(0.001f));
                 Assert.That(spec.LevelBump, Is.EqualTo(paper.LevelBump));
                 Assert.That(spec.LootMultiplier, Is.EqualTo(paper.LootMultiplier).Within(0.001f));
                 Assert.That(spec.XpMultiplier, Is.EqualTo(paper.XpMultiplier).Within(0.001f));
+                Assert.That((spec.GroupsTogether, spec.OneBigger), Is.EqualTo((paper.GroupsTogether, paper.OneBigger)));
             }
         }
     }

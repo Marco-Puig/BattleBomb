@@ -54,17 +54,22 @@ namespace BattleBomb.Tests.EditMode
         {
             var progress = new StoryProgress();
             progress.RecordCompletion("c1", 0);
-            progress.SetResume("c2", 1, 0, 1);
+            progress.SetResume("c2", 1, 0, 1, Twist.BigOnes);
             var selection = new StageSelection(Three(), TierSpec.Defaults, progress);
 
             Assert.That(selection.ChapterIndex, Is.EqualTo(1), "Continue lands on the chapter in progress.");
             Assert.That(selection.LaunchStageIndex, Is.EqualTo(1));
             Assert.That(selection.LaunchCheckpointArena, Is.EqualTo(0));
             Assert.That(selection.TierIndex, Is.EqualTo(1), "Continue changed the difficulty.");
+            Assert.That(selection.LaunchTwist(true, 0f), Is.EqualTo(Twist.BigOnes), "Continue changed the run's twist.");
 
             selection.MoveChapter(-1);
             Assert.That(selection.LaunchStageIndex, Is.Zero, "Any other chapter starts from its first stage.");
             Assert.That(selection.LaunchCheckpointArena, Is.EqualTo(-1));
+
+            Assert.That(selection.LaunchTwist(true, 0f), Is.EqualTo(Twist.None), "Not beaten there yet.");
+            selection.MoveTier(-1);
+            Assert.That((selection.LaunchTwist(true, 0f), selection.LaunchTwist(false, 0f)), Is.EqualTo((Twist.Joining, Twist.None)));
         }
 
         [Test]
@@ -83,10 +88,10 @@ namespace BattleBomb.Tests.EditMode
             Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((1, false)));
         }
 
-        /// <summary>The page opens on the hardest open difficulty whose first gear the weaker knight could wear: levels 20, 30 and 45 here. Harder
+        /// <summary>The page opens on the hardest open difficulty whose first gear the weaker knight could wear: levels 20, 30, 45 and 55 here. Harder
         /// ones stay open and say so, and so does the one they were in the middle of.</summary>
         [Test]
-        public void The_page_opens_on_a_difficulty_these_knights_can_play([Values(0, 1, 2, 3)] int beaten, [Values(1, 29, 30, 44, 45, 99)] int level, [Values] bool isInProgress)
+        public void The_page_opens_on_a_difficulty_these_knights_can_play([Values(0, 1, 2, 3)] int beaten, [Values(1, 29, 30, 44, 45, 55)] int level, [Values] bool isInProgress)
         {
             var progress = new StoryProgress();
             for (int tier = 0; tier < beaten; tier++)
@@ -94,7 +99,7 @@ namespace BattleBomb.Tests.EditMode
                 progress.RecordCompletion("c1", tier);
             }
 
-            int open = Mathf.Min(beaten, 2);
+            int open = beaten;
             if (isInProgress)
             {
                 progress.SetResume("c1", 1, 0, open);
@@ -103,7 +108,7 @@ namespace BattleBomb.Tests.EditMode
             var stages = new[] { Three()[0].Stages[0], new StageSpec("s", "s", "Geo", new ArenaSpec[0], 20, 1f, ElementalMultipliers.Neutral) };
             var selection = new StageSelection(new[] { new ChapterSpec("c1", "One", stages, openingStages: 1) }, TierSpec.Defaults, progress);
             selection.Meet(level);
-            int plays = level >= 45 ? 2 : level >= 30 ? 1 : 0;
+            int plays = level >= 55 ? 3 : level >= 45 ? 2 : level >= 30 ? 1 : 0;
             Assert.That((selection.TierIndex, selection.CanLaunch, selection.IsTooHard), Is.EqualTo((Mathf.Min(open, plays), true, false)));
 
             selection.MoveTier(open - selection.TierIndex);

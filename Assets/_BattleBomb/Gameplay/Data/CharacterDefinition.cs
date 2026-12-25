@@ -54,7 +54,7 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private float _reviveRequiredProgress = 10f;
 
         [Tooltip("Progress a hit on the reviver takes. As much as completes a revive: any hit starts it over.")]
-        [SerializeField] private float _reviveLostToHit = 10f;
+        [SerializeField] private float _reviveLostToHit = 2f;
 
         [Tooltip("Progress the downed player's own Light adds on the beat, once somebody is reviving them. 0: nothing.")]
         [SerializeField] private float _reviveOwnPress;

@@ -96,8 +96,8 @@ namespace BattleBomb.Gameplay.Characters
             ? Mathf.Clamp01((float)_brain.StepsInPhase / EnemyBrain.GrowSteps)
             : 0f;
 
-        /// <summary>The smallest of its sizes, with nothing in it, that has neither struck nor been struck for a while.</summary>
-        internal bool IsLeftAlone => _brain.Phase == EnemyPhase.Approach && _brain.StepsInPhase >= EnemyBrain.LeftAloneSteps
+        /// <summary>The smallest of its sizes, with nothing in it, that has neither struck nor been struck for this long.</summary>
+        internal bool IsLeftAlone(int steps) => _brain.Phase == EnemyPhase.Approach && _brain.StepsInPhase >= steps
             && !IsDepleted && !_isElite && _definition.SplitsInto == null && _definition.GrowsInto != null;
 
         /// <summary>The one it walks to while both are merging with each other, or none.</summary>
@@ -135,10 +135,10 @@ namespace BattleBomb.Gameplay.Characters
         internal void Configure(
             EnemyDefinition definition, int seed = 0,
             bool isElite = false, in ItemInstance carriedDrop = default,
-            float healthMultiplier = 1f, float damageMultiplier = 1f, ElementId? element = null)
+            float healthMultiplier = 1f, float damageMultiplier = 1f, ElementId? element = null, bool knowsMore = true)
         {
             _definition = definition;
-            _spec = EnemyScaling.Scale(definition.ToRuntime(), healthMultiplier, damageMultiplier);
+            _spec = EnemyScaling.Scale(definition.ToRuntime(knowsMore), healthMultiplier, damageMultiplier);
             _spec = _spec.WithElement(element ?? _spec.Tuning.Element);
             _isElite = isElite;
             _carriedDrop = carriedDrop;

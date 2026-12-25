@@ -112,12 +112,12 @@ namespace BattleBomb.Core.Saves
             var chapters = new List<ChapterProgressSave>();
             foreach (KeyValuePair<string, int> entry in progress.TiersBeaten)
             {
-                chapters.Add(new ChapterProgressSave(entry.Key, entry.Value));
+                chapters.Add(new ChapterProgressSave(entry.Key, entry.Value, progress.WinnersOf(entry.Key)));
             }
 
             return new StoryProgressSave(
                 chapters.ToArray(), progress.ResumeChapterId, progress.ResumeStageIndex, progress.ResumeCheckpointArena,
-                progress.ResumeTierIndex);
+                progress.ResumeTierIndex, (int)progress.ResumeTwist);
         }
 
         public static ItemSave ToSave(in ItemInstance item)
@@ -257,13 +257,13 @@ namespace BattleBomb.Core.Saves
             {
                 if (chapters[i] != null)
                 {
-                    progress.RestoreTiersBeaten(chapters[i].ChapterId, chapters[i].TiersBeaten);
+                    progress.RestoreTiersBeaten(chapters[i].ChapterId, chapters[i].TiersBeaten, chapters[i].Winners);
                 }
             }
 
             if (story.ResumeChapterId.Length > 0)
             {
-                progress.SetResume(story.ResumeChapterId, story.ResumeStageIndex, story.ResumeCheckpointArena, story.ResumeTierIndex);
+                progress.SetResume(story.ResumeChapterId, story.ResumeStageIndex, story.ResumeCheckpointArena, story.ResumeTierIndex, (Twist)story.ResumeTwist);
             }
 
             return progress;

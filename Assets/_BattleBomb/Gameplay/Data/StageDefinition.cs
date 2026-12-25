@@ -130,7 +130,8 @@ namespace BattleBomb.Gameplay.Data
 
         public int IndexOf(EnemyDefinition enemy) => Array.IndexOf(_enemies, enemy);
 
-        public StageSpec ToRuntime()
+        /// <param name="tier">The difficulty it is played on, which may send its fights another way. None: as authored.</param>
+        public StageSpec ToRuntime(in TierSpec tier = default)
         {
             var arenas = new ArenaSpec[_arenas != null ? _arenas.Length : 0];
             for (int i = 0; i < arenas.Length; i++)
@@ -145,7 +146,7 @@ namespace BattleBomb.Gameplay.Data
                 }
 
                 arenas[i] = new ArenaSpec(
-                    waves,
+                    tier.Arrange(waves, enemy => IndexOf(EnemyAt(enemy)?.GrowsInto)),
                     arena.Ending != ArenaEnding.None,
                     arena.Ending == ArenaEnding.CheckpointWithShopkeeper,
                     arena.Beats,

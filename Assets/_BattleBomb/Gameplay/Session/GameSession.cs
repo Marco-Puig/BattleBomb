@@ -27,6 +27,9 @@ namespace BattleBomb.Gameplay.Session
         public int StageIndex { get; set; }
         public int TierIndex { get; set; }
 
+        /// <summary>What this run is given, on a difficulty already beaten.</summary>
+        public Twist Twist { get; set; }
+
         /// <summary>A beaten stage is being played again, which leaves the player's place in the story alone.</summary>
         public bool IsReplay { get; set; }
 

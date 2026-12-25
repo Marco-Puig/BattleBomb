@@ -130,7 +130,7 @@ namespace BattleBomb.Gameplay.Net
 
             _writer.Reset();
             HandshakeCodec.WriteLaunch(_writer, new LaunchMessage(
-                chapterId, stage, tier, resume, picks, _net.GuestPlayerId.Value, dropIn));
+                chapterId, stage, tier, resume, picks, _net.GuestPlayerId.Value, dropIn, _session.Twist));
             _net.Send(NetChannel.Reliable, _writer);
             _launchSent = true;
             _launchedPick = _net.GuestPick;

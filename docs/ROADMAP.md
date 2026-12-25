@@ -10,7 +10,7 @@ Done work is in git, not here.
 | Platform | PC, aiming for Steam Deck. Consoles and mobile later |
 | Players | Two, on a couch or online |
 | Heroes | Four |
-| Chapters | Two, each with its region, enemy family and boss, on three tiers |
+| Chapters | Two, each with its region, enemy family and boss, on every difficulty |
 | Endless | Yes |
 | Art and sound | AI art and music, disclosed; licensed sound effects |
 

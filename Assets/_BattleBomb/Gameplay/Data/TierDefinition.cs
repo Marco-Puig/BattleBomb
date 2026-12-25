@@ -14,10 +14,20 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private float _lootMultiplier = 1f;
         [SerializeField] private float _xpMultiplier = 1f;
 
+        [Tooltip("A group that would wait for the one before it to fall arrives with it instead, unless either is already two.")]
+        [SerializeField] private bool _groupsTogether;
+
+        [Tooltip("One of every group comes a size bigger.")]
+        [SerializeField] private bool _oneBigger;
+
+        [Tooltip("Its enemies also use the attacks marked as learned.")]
+        [SerializeField] private bool _knowsMore;
+
         public string DisplayName => _displayName;
 
         public TierSpec ToRuntime() =>
-            new TierSpec(_displayName, _healthMultiplier, _damageMultiplier, _levelBump, _lootMultiplier, _xpMultiplier);
+            new TierSpec(_displayName, _healthMultiplier, _damageMultiplier, _levelBump, _lootMultiplier, _xpMultiplier,
+                _groupsTogether, _oneBigger, _knowsMore);
 
         public static TierSpec[] ToRuntime(TierDefinition[] definitions)
         {

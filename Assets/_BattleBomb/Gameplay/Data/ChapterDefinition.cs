@@ -27,6 +27,9 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("With two players, an elite and the boss drop a piece for each of them. Off: one for both (D23).")]
         [SerializeField] private bool _paysEach;
 
+        [Tooltip("A new run on a difficulty already beaten is given a twist, told on the loading screen.")]
+        [SerializeField] private bool _givesTwists;
+
         public string Id => _id;
 
         public bool RestAtChest => _restAtChest;
@@ -34,6 +37,8 @@ namespace BattleBomb.Gameplay.Data
         public bool WonRoomsStayWon => _wonRoomsStayWon;
 
         public bool PaysEach => _paysEach;
+
+        public bool GivesTwists => _givesTwists;
 
         public string Crawl => _crawl != null ? _crawl.text : null;
 

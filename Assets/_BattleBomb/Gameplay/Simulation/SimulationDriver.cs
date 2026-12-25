@@ -377,7 +377,7 @@ namespace BattleBomb.Gameplay.Simulation
         internal bool RollEliteSpawn(bool isSure, out ItemInstance carried)
         {
             carried = default;
-            _spawnRng = _eliteRules.Roll(_spawnRng, out bool isElite);
+            _spawnRng = _eliteRules.Roll(_spawnRng, out bool isElite, Encounter.Twist == Twist.Armoured);
             isElite |= isSure;
             if (!isElite)
             {

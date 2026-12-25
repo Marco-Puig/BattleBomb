@@ -75,6 +75,11 @@ namespace BattleBomb.Core.Chapters
         /// <summary>Launching starts the story from its beginning.</summary>
         public bool StartsTheStory => !IsResuming && LaunchStageIndex < SelectedChapter.OpeningStages;
 
+        /// <summary>A run gone on with keeps its twist. A new one on a difficulty already beaten draws one, if the chapter gives them.</summary>
+        public Twist LaunchTwist(bool givesTwists, float draw) =>
+            IsResuming ? _progress.ResumeTwist
+            : givesTwists && _progress.HighestTierBeaten(SelectedChapter.Id) > TierIndex ? _tiers[TierIndex].TwistAt(draw) : Twist.None;
+
         public int LaunchCheckpointArena => IsResuming ? _progress.ResumeCheckpointArena : -1;
 
         public void MoveChapter(int delta)

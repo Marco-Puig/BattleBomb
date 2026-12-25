@@ -133,10 +133,11 @@ namespace BattleBomb.Gameplay.Data
         public ItemDefinition SignatureDrop => _signatureDrop;
         public QualityRank SignatureFloor => _signatureFloor;
 
-        public EnemySpec ToRuntime() => new EnemySpec(
+        /// <param name="knowsMore">Whether it also uses the attacks it has learned.</param>
+        public EnemySpec ToRuntime(bool knowsMore = true) => new EnemySpec(
             new EnemyTuning(
                 _archetype,
-                Array.ConvertAll(_attacks, attack => attack.Blow),
+                Array.ConvertAll(Array.FindAll(_attacks, attack => knowsMore || !attack.IsLearned), attack => attack.Blow),
                 Mathf.Max(1, _cooldownSteps),
                 _interruptible,
                 Mathf.Max(1, _staggerSteps),
@@ -173,6 +174,9 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("StartupSteps IS the telegraph — author it long enough to read (D22).")]
         [SerializeField] private AttackSpec _blow = new AttackSpec();
 
+        [Tooltip("Used only on a difficulty whose enemies know more. After the ones it always has.")]
+        [SerializeField] private bool _isLearned;
+
         [Tooltip("Shown until its blow lands. It swells through a wind-up whose body is the one it rests in.")]
         [SerializeField] private EnemyPose _windup;
 
@@ -186,6 +190,7 @@ namespace BattleBomb.Gameplay.Data
         [SerializeField] private SoundId _blowSound;
 
         public AttackTuning Blow => _blow.ToRuntime();
+        public bool IsLearned => _isLearned;
         public EnemyPose Windup => _windup;
         public float Squash => _squash;
         public SoundId WindupSound => _windupSound;

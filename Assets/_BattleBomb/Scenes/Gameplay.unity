@@ -669,6 +669,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 86309f77dca7adc4485d811a1516e42c, type: 2}
   - {fileID: 11400000, guid: 431622b7f981f3142864b95cf06cf678, type: 2}
   - {fileID: 11400000, guid: 5e0c73d9aa8c5514b839b71b3e26564f, type: 2}
+  - {fileID: 11400000, guid: 38342b58e51f38f4ebee0aaba80ac0a7, type: 2}
+  - {fileID: 11400000, guid: 72475777bd6c60847983f5603712a9fe, type: 2}
+  - {fileID: 11400000, guid: 8161b804b31841343a8074349f97eb80, type: 2}
   _defaultTierIndex: 0
   _chestPrefab: {fileID: 7440998993953094110, guid: 058adb588246f0e4c94c0d930750214f, type: 3}
   _shopkeeperPrefab: {fileID: 7219444083224615182, guid: 2555cda659f001646827f1f1d666302b, type: 3}

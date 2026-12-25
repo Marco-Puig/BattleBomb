@@ -50,6 +50,13 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   stage drops gear they can wear, or keeps the one a run in progress is on if they can play that. A harder one says so and stays open.
 - **Playing a stage again:** `StageSelection.CanReplay` says which: any stage on a difficulty its chapter is beaten on, and the opening once
   it is past. The run then goes on from there, and `StoryProgress.SetReplayResume` keeps the player's place in the story unless the replay gets further.
+- **A difficulty** is a `TierDefinition` row, and `TierSpec.Defaults` is the same rows on paper (a test compares them). `TierSpec.Arrange` turns a fight's
+  waves into that difficulty's as the stage is built, so nothing is authored twice. A new row must also go into the `_tiers` of the Frontend and Gameplay
+  scenes: a missing one plays as Normal without a word.
+- **Who has beaten what:** `StoryProgress.WinnersOf`, a bit for each knight and difficulty. Each PC lights only its own players' heads.
+- **A run's twist** is off (`_givesTwists` on the chapter's asset). `StageSelection.LaunchTwist` draws it, `TierSpec.With` applies it, and it travels in the
+  launch message and the save. **An attack enemies learn** is one marked `_isLearned`, used where the row says `_knowsMore`: off everywhere. The
+  champion has one, a quicker sweep.
 - **An arrival:** the first arena has `FlightSteps`, the stage's first performer runs in with the knights aboard, and
   `StageRunner.StepArrival` throws them to `Landing` where it stops. A `Quake` cue shakes the picture (`CameraRig`).
 - **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` counts them for each player, twice each, and `LessonHud` shows

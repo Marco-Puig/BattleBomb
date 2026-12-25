@@ -542,6 +542,8 @@ namespace BattleBomb.Tests.PlayMode
             AssertNotMoved(body, "A downed player, as their partner was thrown");
             Assert.That(_driver.Bounds.MinX, Is.GreaterThan(body.x), "The body holds the camera back.");
             yield return PushRight(() => Object.FindAnyObjectByType<ResultsScreen>().IsOpen, "the end of the chapter");
+            Assert.That(_player.Element != _partner.Element && new[] { _player, _partner }.All(knight => GameSession.Find().Progress.HasWon("chapter-1", 0, knight.Element)), Is.True,
+                "Both knights beat the chapter, and not both are remembered for it.");
         }
 
         /// <summary>The pit's last slime, beaten with nobody near it, flies whole onto the gate, and the way opens once that lies flat.

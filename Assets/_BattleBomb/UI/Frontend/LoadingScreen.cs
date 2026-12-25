@@ -1,3 +1,5 @@
+using System.Linq;
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.World;
@@ -24,7 +26,18 @@ namespace BattleBomb.UI.Frontend
             (PromptKey.Light, "Press {0} beside a fallen friend to revive them."),
         };
 
+        /// <summary>One for each twist, in their order (working labels).</summary>
+        private static readonly string[] Twists =
+        {
+            null,
+            "Together: every group arrives with the one before it.",
+            "Joining: slimes left alone soon join, and more of them come.",
+            "Armoured: one enemy in four carries a prize inside.",
+            "Big ones: one of every group is a size bigger.",
+        };
+
         private string _title;
+        private string _twist;
         private string _tip;
         private Texture _slime;
         private Texture _face;
@@ -33,13 +46,14 @@ namespace BattleBomb.UI.Frontend
         private Scene _from;
         private float _filled;
 
-        internal static void Show(string title, InputFamily family, Texture slime, Texture face)
+        internal static void Show(string title, Twist twist, InputFamily family, Texture slime, Texture face)
         {
             var screen = new GameObject("Loading Screen").AddComponent<LoadingScreen>();
             DontDestroyOnLoad(screen.gameObject);
             (PromptKey key, string text) = Tips[Random.Range(0, Tips.Length)];
             screen._from = SceneManager.GetActiveScene();
             screen._title = title;
+            screen._twist = Twists.ElementAtOrDefault((int)twist);
             screen._tip = string.Format(text, PromptRow.Inline(family, key));
             screen._slime = slime;
             screen._face = face;
@@ -76,6 +90,7 @@ namespace BattleBomb.UI.Frontend
             Fill(At(820f, 800f, 1300f, 520f), UiBuild.Disc.texture, UiBuild.BoardDeep);
 
             Write(At(0f, 400f, 1920f, 100f), _title, UiBuild.Display, 92f * unit, UiBuild.Gold);
+            Write(At(0f, 496f, 1920f, 56f), _twist, UiBuild.Display, 44f * unit, UiBuild.Bone);
             Write(At(0f, 980f, 1920f, 40f), _tip, UiBuild.Ui, UiBuild.MinText * unit, UiBuild.Bone);
 
             Fill(At(508f, 676f, 904f, 26f), Texture2D.whiteTexture, UiBuild.BrassDim);

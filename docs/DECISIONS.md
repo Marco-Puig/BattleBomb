@@ -124,7 +124,7 @@ The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 - **The badge is the reward, not the power.** Ten emblems, one per prestige, each with one, two, then three
   dots (levels 1, 34, 67). Every ten prestiges add a new background, forever, tinted in code.
 - **Pace:** two Normal runs of the story reach about 45 and 55, one Hard run 65, and four or five Nightmare
-  runs 99. Tiers pay 1, 1.5 and 2.25 times XP. The curve: exponent 2.25, base = the story's XP on
+  runs 99. Tiers pay 1, 1.5 and 2.25 times XP, and those after Nightmare as much a run as Nightmare. The curve: exponent 2.25, base = the story's XP on
   Normal / 70,000, so it is set again with every chapter (`BALANCE.md` shows it).
 - Rejected: XP doubling per level. A bar that never visibly moves feels capped.
 
@@ -158,6 +158,8 @@ fills an empty slot or puts on a better one of the same item, and never swaps a 
 A heartbeat pulses over the downed partner every 45 steps. A press on the beat is worth 2.0 progress; a
 rushed press (within 15 steps of the last) 0.5. Average accuracy sets the health, 25% to 65%. Sixty quiet
 steps drain a chunk, and an empty bar drops the channel. Mashing is fast and poor, rhythm slow and rich.
+A hit on the reviver takes 2 of the 10 it needs, not everything (`_reviveLostToHit`; 10 is how it was). A default from the
+bots, which wiped 15 times in 30 instead of 25: Michael can turn it back.
 
 ## Stats, loot and gear
 
@@ -278,7 +280,8 @@ Loot, XP and money stay; enemies since the last chest come back. Quitting mid-st
 Reaching a chest room that becomes the wipe point (D53) gives everyone full health and mana: a wipe did, so arriving hurt was worse than dying.
 
 ## D50: Difficulty tiers, shown by name only
-Normal, Hard, Nightmare, and more beyond Nightmare. A tier is a row: enemy stats, enemy level, loot progress. Chapter N opens when N−1 is beaten on any tier;
+Normal, Hard, Nightmare, and beyond it three more (Nightmare 2, 3 and 4 until Michael names them), each a different fight: in the first the groups
+arrive two at a time, in the next one of every group is a size bigger, in the last both. A tier is a row: enemy stats, enemy level, loot progress, and how the groups come. Chapter N opens when N−1 is beaten on any tier;
 the next tier of a chapter opens when it is beaten on the one below. The numbers never show in the shipped game.
 
 ## D51: One save per machine, shared by the couch
@@ -299,7 +302,7 @@ Later: the sack while down, to sell and sort only, closing as a rescue starts.
 ## Release
 
 ## D54: Steam Early Access on PC, with online co-op
-Four heroes, two chapters with bosses on three tiers, and Endless. No launch date: a milestone finishes when
+Four heroes, two chapters with bosses on every tier, and Endless. No launch date: a milestone finishes when
 it is right. Online came before content, because adding it late means rebuilding every boss, effect and menu.
 
 ## D55: AI art and music first, always recorded

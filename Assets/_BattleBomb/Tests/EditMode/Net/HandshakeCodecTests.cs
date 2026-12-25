@@ -1,3 +1,4 @@
+using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using NUnit.Framework;
 
@@ -69,12 +70,12 @@ namespace BattleBomb.Tests.EditMode.Net
         public void A_launch_says_whether_the_guest_drops_into_a_run_already_going()
         {
             var writer = new NetWriter();
-            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 1, 0, 2, new[] { 0, 0 }, 1, dropIn: true));
+            HandshakeCodec.WriteLaunch(writer, new LaunchMessage("fixture", 1, 0, 2, new[] { 0, 0 }, 1, dropIn: true, Twist.Armoured));
             var reader = new NetReader(writer.ToArray());
             reader.ReadByte();
             LaunchMessage back = HandshakeCodec.ReadLaunch(reader);
 
-            Assert.That(back.DropIn, Is.True);
+            Assert.That((back.DropIn, back.Twist), Is.EqualTo((true, Twist.Armoured)));
             Assert.That(back.StageIndex, Is.EqualTo(1));
             Assert.That(back.ResumeCheckpointArena, Is.EqualTo(2));
             Assert.That(new LaunchMessage("fixture", 0, 0, -1, new[] { 0, 0 }, 1).DropIn, Is.False);

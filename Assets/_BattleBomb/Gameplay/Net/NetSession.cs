@@ -700,6 +700,7 @@ namespace BattleBomb.Gameplay.Net
             session.Chapter = chapter;
             session.StageIndex = launch.StageIndex;
             session.TierIndex = launch.TierIndex;
+            session.Twist = launch.Twist;
             session.ResumeCheckpointArena = launch.ResumeCheckpointArena;
             JoinedMidRun = launch.DropIn;
             for (int i = 0; i < session.Characters.Length; i++)

@@ -56,11 +56,22 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Tiers_are_named_for_the_player_and_numbered_for_the_code()
+        public void Beyond_Nightmare_groups_come_two_at_a_time_or_with_one_a_size_bigger_or_both()
         {
-            Assert.That(TierSpec.Defaults.Length, Is.EqualTo(3));
-            Assert.That(TierSpec.Defaults[0].Name, Is.EqualTo("Normal"));
-            Assert.That(TierSpec.Defaults[2].Name, Is.EqualTo("Nightmare"));
+            WaveSpec[] waves = { new WaveSpec(0, 4, 120, false, elites: 1, extraForTwo: 1), new WaveSpec(0, 6, 60, true), new WaveSpec(0, 3, 60, true), new WaveSpec(1, 2, 0, false), new WaveSpec(1, 4, 60, true), new WaveSpec(2, 1, 90, true) };
+            string Come(int tier) => string.Join(" ", System.Array.ConvertAll(TierSpec.Defaults[tier].Arrange(waves, enemy => enemy < 2 ? enemy + 1 : -1),
+                wave => $"{wave.Count}x{wave.EnemyIndex}{(wave.WaitsForPreviousWave ? "w" : "@")}{wave.DelaySteps}"));
+
+            Assert.That(Come(2), Is.EqualTo("4x0@120 6x0w60 3x0w60 2x1@0 4x1w60 1x2w90"), "Up to Nightmare they come as authored.");
+            Assert.That(Come(3), Is.EqualTo("4x0@120 6x0@0 3x0w60 2x1@0 4x1w60 1x2@0"));
+            Assert.That(Come(4), Is.EqualTo("1x1@120 3x0@0 1x1w60 5x0@0 1x1w60 2x0@0 1x2@0 1x1@0 1x2w60 3x1@0 1x2w90"));
+            Assert.That(Come(5), Is.EqualTo("1x1@120 3x0@0 1x1@0 5x0@0 1x1w60 2x0@0 1x2@0 1x1@0 1x2w60 3x1@0 1x2@0"));
+            Assert.That(TierSpec.Defaults[5].TwistAt(1f), Is.EqualTo(Twist.Armoured), "It drew a twist that changes nothing there.");
+            TierSpec joining = TierSpec.Defaults[2].With(Twist.Joining);
+            Assert.That(joining.Arrange(waves, enemy => enemy < 2 ? enemy + 1 : -1)[0].Count, Is.EqualTo(5));
+            Assert.That((joining.LootMultiplier, TierSpec.Defaults[2].With(Twist.Together).GroupsTogether), Is.EqualTo((1.6f * 1.1f, true)));
+            WaveSpec rest = TierSpec.Defaults[4].Arrange(waves, enemy => enemy + 1)[1];
+            Assert.That((rest.Elites, rest.CountFor(2)), Is.EqualTo((1, 4)), "Its elite or its extra one for two was lost.");
         }
 
         [Test]

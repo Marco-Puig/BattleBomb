@@ -9,6 +9,7 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Core.Stats;
+using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Session;
@@ -204,6 +205,8 @@ namespace BattleBomb.Tests.PlayMode
             SaveGame written = Written();
             Assert.That(SaveMapper.RestoreProgress(written).HighestTierBeaten("fixture"), Is.GreaterThan(0),
                 "The chapter the guest finished with the host is not in the guest's own save (D61).");
+            CharacterActor own = Object.FindAnyObjectByType<SimulationDriver>().Characters.Ordered[1];
+            Assert.That(SaveMapper.RestoreProgress(written).WinnersOf("fixture"), Is.EqualTo(new[] { 1 << own.Element.Value }), "The guest's save remembers another knight than their own.");
             Assert.That(written.Story.ResumeChapterId, Is.EqualTo("fixture"),
                 "Finishing the host's run cleared the guest's own resume point in that chapter; only the credit is theirs (D61).");
             Assert.That(written.Story.ResumeStageIndex, Is.EqualTo(1));

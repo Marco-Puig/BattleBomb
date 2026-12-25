@@ -132,7 +132,7 @@ namespace BattleBomb.UI.Frontend
             }
         }
 
-        private void Cover() => LoadingScreen.Show(_session.Chapter.DisplayName, FamilyOf(0), _slime, _slimeFace);
+        private void Cover() => LoadingScreen.Show(_session.Chapter.DisplayName, _session.Twist, FamilyOf(0), _slime, _slimeFace);
 
         /// <summary>Back from the pause menu: the couch was chosen before the machine booted, so
         /// put it back as it was and land on chapter select. Every present slot joins before
@@ -511,6 +511,7 @@ namespace BattleBomb.UI.Frontend
             _session.StageIndex = _selection.LaunchStageIndex;
             _session.ResumeCheckpointArena = _selection.LaunchCheckpointArena;
             _session.TierIndex = _selection.TierIndex;
+            _session.Twist = _selection.LaunchTwist(_session.Chapter.GivesTwists, UnityEngine.Random.value);
             _session.IsReplay = _selection.ReplayStage >= 0;
             for (int i = 0; i < FrontendState.Slots; i++)
             {

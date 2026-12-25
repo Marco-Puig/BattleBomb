@@ -145,7 +145,7 @@ namespace BattleBomb.Tests.PlayMode
             typeof(SimulationDriver).GetField("_eliteRules", Hidden).SetValue(Object.FindAnyObjectByType<SimulationDriver>(), default(EliteRules));
             var spawner = Object.FindAnyObjectByType<EnemySpawner>();
             typeof(EnemySpawner).GetMethod("SpawnWave", Hidden)
-                .Invoke(spawner, new object[] { definition, count, new List<Vector3> { at }, 1f, 1f, stage, roster, rollsElement, 0 });
+                .Invoke(spawner, new object[] { definition, count, new List<Vector3> { at }, 1f, 1f, stage, roster, rollsElement, 0, 0 });
             return spawner.transform.GetChild(spawner.transform.childCount - 1).GetComponent<EnemyActor>();
         }
 

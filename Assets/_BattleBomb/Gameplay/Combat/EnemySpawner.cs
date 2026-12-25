@@ -52,14 +52,14 @@ namespace BattleBomb.Gameplay.Combat
         }
 
         /// <summary>
-        /// Spawns one wave across the arena's points, cycling through them. Returns how many
+        /// Spawns one wave across the arena's points, cycling through them after those already here. Returns how many
         /// actually appeared, which is what the stage run counts as alive. Disabled (the smoke
         /// suites quiet the arena this way) it spawns nothing and says so.
         /// </summary>
         internal int SpawnWave(
             EnemyDefinition definition, int count, IReadOnlyList<Vector3> points,
             float healthMultiplier, float damageMultiplier, int stageIndex = -1, int rosterIndex = -1,
-            bool rollsElement = false, int elites = 0)
+            bool rollsElement = false, int elites = 0, int alreadyHere = 0)
         {
             if (!enabled || definition == null || count <= 0 || points == null || points.Count == 0)
             {
@@ -84,8 +84,9 @@ namespace BattleBomb.Gameplay.Combat
 
             for (int i = 0; i < count; i++)
             {
-                Vector3 at = points[i % points.Count];
-                at.z += ((i / points.Count) % 3 - 1) * 1.2f;
+                int place = i + alreadyHere;
+                Vector3 at = points[place % points.Count];
+                at.z += ((place / points.Count) % 3 - 1) * 1.2f;
 
                 // The elite draw happens here, before the body exists to be looked at (D22).
                 ItemInstance carried = default;
@@ -141,7 +142,7 @@ namespace BattleBomb.Gameplay.Combat
             go.name = $"{definition.name} {_serial:000}{(isElite ? " (Elite)" : string.Empty)}";
             _brood.Add(go);
             EnemyActor actor = go.GetComponent<EnemyActor>();
-            actor.Configure(definition, _serial, isElite, carried, healthMultiplier, damageMultiplier, element);
+            actor.Configure(definition, _serial, isElite, carried, healthMultiplier, damageMultiplier, element, _driver.Encounter.KnowsMore);
             actor.SetOrigin(++_nextNetId, stageIndex, rosterIndex);
             return actor;
         }

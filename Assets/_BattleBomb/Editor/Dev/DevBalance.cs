@@ -80,7 +80,7 @@ namespace BattleBomb.Editor.Dev
             _stages = chapter.Stages.ToArray();
             _opening = chapter.ToRuntime().OpeningStages;
             _paysEach = chapter.PaysEach;
-            _tiers = new[] { "Normal", "Hard", "Nightmare" }.Select(name => All<TierDefinition>().Single(tier => tier.name == name).ToRuntime()).ToArray();
+            _tiers = TierSpec.Defaults.Select(row => All<TierDefinition>().Single(tier => tier.name == row.Name).ToRuntime()).ToArray();
             _measured = new[] { "SlimeGrunt", "SlimeBrute", "Champion" }.Select(name => All<EnemyDefinition>().Single(enemy => enemy.name == name)).ToArray();
             CharacterDefinition hero = All<CharacterDefinition>().Single(one => one.name == "Ash");
             _tuning = hero.ToStatTuning();
@@ -118,7 +118,7 @@ namespace BattleBomb.Editor.Dev
                 for (int run = 0; run < MostRuns; run++)
                 {
                     Row row = rows[run];
-                    TierSpec tier = _tiers[Mathf.Min(run, 2)];
+                    TierSpec tier = _tiers[Mathf.Min(run, _tiers.Length - 1)];
                     float tough = tier.HealthMultiplier * EnemyScaling.HealthFor(players);
                     StatSheet sheet = Sheet(save.Bags[0], save.Ledger);
                     for (int i = 0; i < _measured.Length; i++)
@@ -163,7 +163,7 @@ namespace BattleBomb.Editor.Dev
             {
                 Row row = rows[run];
                 string Of(float sum, string format = "0") => (sum / Games).ToString(format);
-                text.Append($"| {run + 1} | {_tiers[Mathf.Min(run, 2)].Name} | {Of(row.Level)} | {Of(row.Drops)} | {Of(row.Legendaries, "0.0")} | {Of(row.Mythicals, "0.0")}"
+                text.Append($"| {run + 1} | {_tiers[Mathf.Min(run, _tiers.Length - 1)].Name} | {Of(row.Level)} | {Of(row.Drops)} | {Of(row.Legendaries, "0.0")} | {Of(row.Mythicals, "0.0")}"
                     + $" | {Of(row.TooHigh, "0.0")} | {Of(row.Coins)} | {Of(row.Upgrade)} | {Of(row.Bought, "0.0")} | {Of(row.Weapon, "0.0")} | {Of(row.Kill[0], "0.0")} s | {Of(row.Kill[1], "0.0")} s"
                     + $" | {Of(row.Kill[2], "0")} s | {Of(row.Falls[0])} | {Of(row.Falls[1])} | {Of(row.Seconds / 60f, "0.0")} min |\n");
             }
@@ -171,7 +171,7 @@ namespace BattleBomb.Editor.Dev
 
         private static void PlayStage(Game save, int s, in TierSpec tier, in StatSheet sheet, Row row)
         {
-            StageSpec stage = _stages[s].ToRuntime();
+            StageSpec stage = _stages[s].ToRuntime(tier);
             float tough = tier.HealthMultiplier * EnemyScaling.HealthFor(save.Bags.Length);
             EncounterInputs encounter = EncounterInputs.From(tier, stage);
             GenerationContext Context(float quality) => new GenerationContext(quality, encounter.LevelStamp, _items, _table, _weights, _elements);
@@ -282,7 +282,8 @@ namespace BattleBomb.Editor.Dev
             text.Append("\n## Climbing again after a prestige\n\nAlone, with a Legendary helmet, chestplate and weapon kept from Nightmare's three stages, one of each, and every other piece left behind.\n"
                 + "Each run is on the hardest difficulty whose gear the knight may wear, and starts at the chest. First the fights of the first run, at the start of each stage.\n\n"
                 + "| Prestige | Stage | Level | Pieces worn | Small slime | Large slime | Champion | Small's hits to fall | Champion's |\n|---|---|---|---|---|---|---|---|---|\n");
-            var waits = new StringBuilder("\n| Prestige | Kept piece | Runs before it is worn | On Normal | On Hard | On Nightmare |\n|---|---|---|---|---|---|\n");
+            var waits = new StringBuilder("\n| Prestige | Kept piece | Runs before it is worn |"
+                + string.Concat(_tiers.Select(tier => $" On {tier.Name} |")) + "\n|---|---|---|" + string.Concat(_tiers.Select(_ => "---|")) + "\n");
             foreach (int prestige in new[] { 0, 1, 3, 10 })
             {
                 var seen = new float[_stages.Length, 7];

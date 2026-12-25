@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | Job 36: beyond Nightmare | 34: sit down and get up on the couch · 24: text size, old saves · 29: experiments, off |
+| Builder | Claude, holds Unity | Job 24: text size, old saves | 34: sit down and get up on the couch · 29: experiments, off |
 | Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
@@ -21,7 +21,7 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    shown on the crashed ship, a chapter picture before starting.
 3. **A play session:** `../PLAYTEST.md` part 1. Start with stage 1 alone: is its last fight a wall, and is
    being sent back two rooms after losing it too far? **One with Marco:** part 2.
-4. **From the reviews of 24 December:** how many pieces does a prestige keep (built with three), and what are the difficulties after Nightmare called, and the two new swords (now Red Sword and Crystal Sword)? After a wipe, do rooms already won stay won (D49)? Built and off; it cut a bot's wipes by two thirds. With Marco: which element beats which (D41)? Do elites and the boss pay each player (D23)? Does a far weaker partner get a lift?
+4. **From the reviews of 24 December:** how many pieces does a prestige keep (built with three), and what are the difficulties after Nightmare called, and the two new swords (now Red Sword and Crystal Sword)? After a wipe, do rooms already won stay won (D49)? Built and off; it cut a bot's wipes by two thirds. With Marco: which element beats which (D41)? Do elites and the boss pay each player (D23)? Does a far weaker partner get a lift? Is a twist wanted for each run on a difficulty already beaten (built, off)?
 5. **Sound:** the first sounds are Kenney's free ones, for you to judge; there is no music yet. Pick a bigger library if they fall short. Most licences forbid sharing the raw files, so the repo should go private first (recommended), or the files stay out of git.
 6. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
    `origin/Redo` branch is merged: delete it there too?

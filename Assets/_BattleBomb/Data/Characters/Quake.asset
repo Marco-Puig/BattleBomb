@@ -44,7 +44,7 @@ MonoBehaviour:
   _hitStaggerSteps: 15
   _hitGraceSteps: 30
   _reviveRequiredProgress: 10
-  _reviveLostToHit: 10
+  _reviveLostToHit: 2
   _reviveOwnPress: 0
   _reviveBeatSteps: 45
   _reviveRushSteps: 15

@@ -35,7 +35,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Two on the couch: do you ever look at the wrong panel?
 
 **Two players** (new; pictures: `docs/art/pilot/job33-camera.png`, `job33-hero-page.png`, `job33-results.png`)
-- A hit while you pick up a friend starts the rescue over. Do you ever manage it in the middle of a fight, and should you?
+- A hit while you pick up a friend takes a fifth of the rescue, no longer all of it. Do you now manage it in the middle of a fight, and is
+  clearing the room first still a choice?
 - A friend off the picture has an arrow at the edge in their colour, with the heart if they are down. Do you see it in time?
 - After 3 s at the way on it says "Waiting for Player 2." Help, or nagging?
 - Player 2: Escape, then "Stop playing". Their knight goes, the fight counts one player again, and what they earned is kept. Joining
@@ -145,6 +146,12 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   story is one chapter. Fun, or silly?
 - The champion always drops his Legendary sword, so a second Normal run is very easy, and Hard is made for a knight who has it. Right?
 - Hard, then Nightmare: does each feel like a step up from the last? Does a hit there hurt enough, or too much?
+- Three difficulties after Nightmare, each opened by beating the one before: *Nightmare 2* sends the groups two at a time, *3* makes one of every
+  group a size bigger, *4* does both. Different fights, or only harder? They need real names.
+- The difficulty row has arrows now, and the knights who have beaten that difficulty light up beside it (`job36-difficulty.png`). Old saves start
+  with none lit, because they never noted who won. Does it make you want the missing heads?
+- Two ideas, both off: `Builds/Clips/champion-quick-sweep-on.mp4` beside `-off.mp4` (is the quicker sweep fair?), and a twist for each run on a difficulty you have beaten
+  (`job36-twist.png`): Together, Joining, Armoured, Big ones. Wanted?
 - With two: half again the health and one more slime in most waves. Too easy, or a slog?
 
 **Heroes and loot**

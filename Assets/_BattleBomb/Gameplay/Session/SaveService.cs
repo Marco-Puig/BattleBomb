@@ -162,11 +162,11 @@ namespace BattleBomb.Gameplay.Session
 
             if (_session.IsReplay)
             {
-                _session.Progress.SetReplayResume(chapterId, stageIndex, arena, _session.TierIndex);
+                _session.Progress.SetReplayResume(chapterId, stageIndex, arena, _session.TierIndex, _session.Twist);
             }
             else
             {
-                _session.Progress.SetResume(chapterId, stageIndex, arena, _session.TierIndex);
+                _session.Progress.SetResume(chapterId, stageIndex, arena, _session.TierIndex, _session.Twist);
             }
 
             SaveNow();
@@ -206,6 +206,14 @@ namespace BattleBomb.Gameplay.Session
             else
             {
                 _session.Progress.RecordCompletion(chapterId, _runner.TierIndex);
+            }
+
+            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            {
+                if (_driver.Players.IsLocal(knight.PlayerId))
+                {
+                    _session.Progress.RecordWinner(chapterId, _runner.TierIndex, knight.Element);
+                }
             }
 
             if (_session.Progress.HighestTierBeaten(chapterId) > tiersBefore

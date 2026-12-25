@@ -62,6 +62,9 @@ namespace BattleBomb.Core.Enemies
         /// <summary>One that has neither struck nor been struck for this long is left alone.</summary>
         public const int LeftAloneSteps = 480;
 
+        /// <summary>The same in a run whose twist is that they join.</summary>
+        public const int SoonAloneSteps = 150;
+
         public static EnemyStepResult Step(in EnemyState state, in EnemyPerception view, in EnemyTuning tuning)
         {
             if (state.HitstopSteps > 0)

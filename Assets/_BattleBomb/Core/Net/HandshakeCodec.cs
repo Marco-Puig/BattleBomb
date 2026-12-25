@@ -42,10 +42,13 @@ namespace BattleBomb.Core.Net
         /// world has it, rather than standing at the stage's spawn with the host.</summary>
         public readonly bool DropIn;
 
+        public readonly Twist Twist;
+
         public LaunchMessage(
             string chapterId, int stageIndex, int tierIndex, int resumeCheckpointArena,
-            int[] rosterPicks, int guestPlayerId, bool dropIn = false)
+            int[] rosterPicks, int guestPlayerId, bool dropIn = false, Twist twist = Twist.None)
         {
+            Twist = twist;
             DropIn = dropIn;
             ChapterId = chapterId ?? string.Empty;
             StageIndex = stageIndex;
@@ -101,6 +104,7 @@ namespace BattleBomb.Core.Net
 
             writer.WriteInt(launch.GuestPlayerId);
             writer.WriteBool(launch.DropIn);
+            writer.WriteByte((byte)launch.Twist);
         }
 
         public static LaunchMessage ReadLaunch(NetReader reader)
@@ -116,7 +120,7 @@ namespace BattleBomb.Core.Net
             }
 
             int guest = reader.ReadInt();
-            return new LaunchMessage(chapter, stage, tier, resume, picks, guest, reader.ReadBool());
+            return new LaunchMessage(chapter, stage, tier, resume, picks, guest, reader.ReadBool(), (Twist)reader.ReadByte());
         }
 
         /// <summary>A bare message: its kind is its whole content.</summary>

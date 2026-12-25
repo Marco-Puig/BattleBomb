@@ -3,6 +3,7 @@ using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.UI.Chest;
@@ -34,7 +35,11 @@ namespace BattleBomb.UI.Frontend
         private Text _ending;
         private Button[] _chapterRows;
         private Button[] _stageRows;
-        private Button[] _tierRows;
+        private Text _tierName;
+        private Button _easier;
+        private Button _harder;
+        private RawImage[] _winners;
+        private Image[] _winnerRings;
         private Text _chapterName;
         private Text _chapterNote;
         private Text _tierNote;
@@ -176,12 +181,20 @@ namespace BattleBomb.UI.Frontend
             _chapterName = UiBuild.Label("Name", board, string.Empty, 72, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display).At(48f, 40f, 1020f, 76f);
             _chapterNote = UiBuild.Label("Note", board, string.Empty, 34, UiBuild.Up, TextAnchor.MiddleLeft, UiBuild.Ui).At(48f, 130f, 1020f, 44f);
             UiBuild.Caps("Difficulty", board, "DIFFICULTY", UiBuild.Brass, TextAnchor.MiddleLeft).At(48f, 204f, 600f, 40f);
-            _tierRows = new Button[_tiers.Length];
-            for (int i = 0; i < _tierRows.Length; i++)
+            _easier = HeroCard.Stepper(board, -1, 48f, 270f, by => _selection.MoveTier(by));
+            _harder = HeroCard.Stepper(board, 1, 492f, 270f, by => _selection.MoveTier(by));
+            Image chosen = UiBuild.Round("Chosen", board, UiBuild.Well, 14f);
+            UiBuild.Pin(chosen.rectTransform, 140f, 258f, 340f, 104f);
+            _tierName = UiBuild.Label("Name", chosen.transform, string.Empty, 44, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Display);
+
+            float across = 1072f - _roster.Length * 116f + 12f;
+            UiBuild.Caps("Beaten By", board, "BEATEN BY", UiBuild.Brass, TextAnchor.MiddleLeft).At(across, 204f, 400f, 40f);
+            _winners = new RawImage[_roster.Length];
+            _winnerRings = new Image[_roster.Length];
+            for (int i = 0; i < _winners.Length; i++)
             {
-                int tier = i;
-                _tierRows[i] = UiBuild.Button(board, _tiers[i] != null ? _tiers[i].DisplayName : "?", 48f + i * 344f, 258f, 320f, 104f, 40,
-                    () => _selection.MoveTier(tier - _selection.TierIndex));
+                _winners[i] = HeroCard.Ring(board, across + i * 116f, 258f, 104f, 4f, UiBuild.BrassDim, out _winnerRings[i]);
+                _winners[i].texture = _roster[i].Drawing(HeroDrawing.HeadNeutral);
             }
 
             _tierNote = UiBuild.Label("Too Hard", board, string.Empty, 30, UiBuild.Worse, TextAnchor.MiddleLeft, UiBuild.Ui).At(48f, 378f, 1020f, 40f);
@@ -417,9 +430,15 @@ namespace BattleBomb.UI.Frontend
                 }
             }
 
-            for (int i = 0; i < _tierRows.Length; i++)
+            _tierName.text = _tiers[_selection.TierIndex].DisplayName;
+            _tierName.color = _selection.IsSelectionUnlocked ? UiBuild.Bone : UiBuild.Faint;
+            _easier.gameObject.SetActive(_selection.TierIndex > 0);
+            _harder.gameObject.SetActive(_selection.TierIndex < _tiers.Length - 1);
+            for (int i = 0; i < _winners.Length; i++)
             {
-                Paint(_tierRows[i], i == _selection.TierIndex, _selection.IsUnlocked(_selection.ChapterIndex, i));
+                bool hasWon = _session.Progress.HasWon(_selection.SelectedChapter.Id, _selection.TierIndex, _roster[i].Element);
+                _winners[i].color = hasWon ? Color.white : new Color(0.16f, 0.14f, 0.2f);
+                _winnerRings[i].color = hasWon ? UiBuild.Brass : UiBuild.BrassDim;
             }
 
             _chapterName.text = _live.Count > 0 ? _live[_selection.ChapterIndex].DisplayName : null;

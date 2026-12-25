@@ -61,6 +61,30 @@ MonoBehaviour:
     _squash: 0.2
     _windupSound: 82
     _blowSound: 83
+  - _blow:
+      _startupSteps: 36
+      _activeSteps: 6
+      _recoverySteps: 45
+      _damage: 10
+      _reachX: 6
+      _depthTolerance: 6
+      _lungeDistance: 0
+      _maxTargets: 2
+      _knockbackSpeed: 12
+      _launchSpeed: 0
+      _hitstopSteps: 5
+      _moveSpeedScale: 1
+      _resolvesOnLanding: 0
+      _stunSteps: 0
+      _reachUp: 0.8
+    _isLearned: 1
+    _windup:
+      _back: {fileID: 2800000, guid: 7328cc3230b79d54e8c771ddb8517fc7, type: 3}
+      _front: {fileID: 2800000, guid: c1981cbafb95ef046859f3b13b294fdc, type: 3}
+      _face: {fileID: 2800000, guid: e4dc985258ef6ee47a268d8a3a7d0c59, type: 3}
+    _squash: 0.35
+    _windupSound: 82
+    _blowSound: 83
   _swallow:
     StepsIn: 30
     PressesOut: 10

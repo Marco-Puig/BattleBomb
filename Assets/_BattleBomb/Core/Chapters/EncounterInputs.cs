@@ -17,6 +17,8 @@ namespace BattleBomb.Core.Chapters
         public readonly float DamageMultiplier;
         public readonly float XpMultiplier;
         public readonly ElementalMultipliers Climate;
+        public readonly bool KnowsMore;
+        public readonly Twist Twist;
 
         public EncounterInputs(
             int levelStamp,
@@ -25,7 +27,9 @@ namespace BattleBomb.Core.Chapters
             float healthMultiplier,
             float damageMultiplier,
             float xpMultiplier,
-            in ElementalMultipliers climate)
+            in ElementalMultipliers climate,
+            bool knowsMore = false,
+            Twist twist = Twist.None)
         {
             LevelStamp = levelStamp < 1 ? 1 : levelStamp;
             LootProgress = lootProgress < 0f ? 0f : lootProgress;
@@ -34,6 +38,8 @@ namespace BattleBomb.Core.Chapters
             DamageMultiplier = damageMultiplier <= 0f ? 1f : damageMultiplier;
             XpMultiplier = xpMultiplier <= 0f ? 1f : xpMultiplier;
             Climate = climate;
+            KnowsMore = knowsMore;
+            Twist = twist;
         }
 
         /// <summary>The bare test scene's numbers: level 1, a loot dial of 2, no climate.</summary>
@@ -46,6 +52,8 @@ namespace BattleBomb.Core.Chapters
             tier.HealthMultiplier,
             tier.DamageMultiplier,
             tier.XpMultiplier,
-            stage.Climate);
+            stage.Climate,
+            tier.KnowsMore,
+            tier.Twist);
     }
 }

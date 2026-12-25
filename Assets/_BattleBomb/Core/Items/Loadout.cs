@@ -42,6 +42,43 @@ namespace BattleBomb.Core.Items
             }
         }
 
+        /// <summary>Which place a piece for this slot would take: for equipment an empty one, or else the one chosen.</summary>
+        public int PlaceFor(ItemSlot slot, int chosen = 0)
+        {
+            if (slot != ItemSlot.Equipment)
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < EquipmentSlots; i++)
+            {
+                if (_equipment[i].IsEmpty)
+                {
+                    return i;
+                }
+            }
+
+            return chosen >= 0 && chosen < EquipmentSlots ? chosen : 0;
+        }
+
+        /// <summary>Where the weakest piece in this slot is worn, or an empty place. <paramref name="definitionId"/> asks for one item only,
+        /// and the answer is then -1 when it is not worn.</summary>
+        public int WeakestPlace(ItemSlot slot, int definitionId = 0)
+        {
+            int weakest = -1;
+            for (int i = 0; i < (slot == ItemSlot.Equipment ? EquipmentSlots : 1); i++)
+            {
+                ItemInstance worn = Worn(slot, i);
+                if ((definitionId == 0 || worn.DefinitionId == definitionId)
+                    && (weakest < 0 || worn.IsEmpty || (!Worn(slot, weakest).IsEmpty && worn.Quality < Worn(slot, weakest).Quality)))
+                {
+                    weakest = i;
+                }
+            }
+
+            return weakest;
+        }
+
         internal ItemInstance Swap(ItemSlot slot, int equipmentIndex, in ItemInstance item)
         {
             ItemInstance previous;

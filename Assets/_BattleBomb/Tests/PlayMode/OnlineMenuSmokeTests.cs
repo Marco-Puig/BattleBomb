@@ -87,6 +87,16 @@ namespace BattleBomb.Tests.PlayMode
             copy = LastIndexOf(answer, _guest.Received.Count, m => IsCopy(m, PlayerId.Two.Value));
             Assert.That(copy, Is.GreaterThanOrEqualTo(0), "The guest's own screen still shows an empty quick slot.");
             Assert.That(ParticipantCodec.Read(Skip(_guest.Received[copy])).State.Characters[0].QuickKind, Is.EqualTo((int)QuickSlotKind.EquipmentActive));
+
+            // A second piece goes beside the stone, and a third over the one the guest chose.
+            for (int id = 21; id <= 22; id++)
+            {
+                bag.Take(new ItemInstance(new ItemIdentity(id, "Charm", ItemSlot.Equipment), QualityRank.Shiny, default, new AffixRoll[0], 1));
+                int answers = _guest.Results.Count;
+                _guest.SendRequest(PlayerRequest.Equip(bag.Inventory.Items.Count - 1, over: 1).WithSequence(id).WithRevision(bag.Inventory.Sack.Revision));
+                yield return Until(() => _guest.Results.Count > answers, "the host never answered the guest's equip");
+                Assert.That(new[] { 0, 1 }.Select(place => bag.Inventory.Loadout.Equipment(place).DefinitionId), Is.EqualTo(new[] { 13, id }));
+            }
         }
 
         [UnityTest]

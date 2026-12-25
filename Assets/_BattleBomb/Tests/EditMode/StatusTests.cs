@@ -283,6 +283,15 @@ namespace BattleBomb.Tests.EditMode
                 "Elemental Resistance's second bite works on afflictions without damage too.");
         }
 
+        [TestCase(0.1f, 45)]
+        [TestCase(0.4f, 180)]
+        [TestCase(0.8f, 180)]
+        public void An_ice_weapons_roll_sets_how_long_its_slow_lasts(float roll, int steps)
+        {
+            Chill.Price(100f, roll, 1f, out int duration, out _);
+            Assert.That(duration, Is.EqualTo(steps));
+        }
+
         [Test]
         public void The_strike_carries_a_slow_from_spec_to_track()
         {

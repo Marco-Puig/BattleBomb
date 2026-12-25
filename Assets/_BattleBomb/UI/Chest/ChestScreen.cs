@@ -500,7 +500,7 @@ namespace BattleBomb.UI.Chest
             switch (_menu[_nav.Action])
             {
                 case ItemAction.Equip:
-                    Send(PlayerRequest.Equip(bagIndex),
+                    Send(PlayerRequest.Equip(bagIndex, WornSlot.EquipmentIndex),
                         outcome => Flash(outcome.Ok ? "Equipped." : "Cannot equip — check the level."));
                     break;
 

@@ -76,7 +76,8 @@ namespace BattleBomb.Core.Items
         private static PlayerRequest Of(PlayerRequestKind kind, int a = 0, int b = 0, int c = 0, int d = 0) =>
             new PlayerRequest(kind, -1, 0, 0, a, b, c, d);
 
-        public static PlayerRequest Equip(int bagIndex) => Of(PlayerRequestKind.Equip, bagIndex);
+        /// <summary><paramref name="over"/> is which worn equipment it replaces when no place is empty.</summary>
+        public static PlayerRequest Equip(int bagIndex, int over = 0) => Of(PlayerRequestKind.Equip, bagIndex, over);
 
         public static PlayerRequest Unequip(ItemSlot slot, int equipmentIndex) =>
             Of(PlayerRequestKind.Unequip, (int)slot, equipmentIndex);

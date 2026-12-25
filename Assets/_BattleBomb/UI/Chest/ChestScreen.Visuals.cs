@@ -704,7 +704,7 @@ namespace BattleBomb.UI.Chest
         {
             ItemInstance worn = item.IsConsumable
                 ? default
-                : _bag.Inventory.Loadout.Worn(item.Slot);
+                : _bag.Inventory.Loadout.Worn(item.Slot, _bag.Inventory.Loadout.PlaceFor(item.Slot, WornSlot.EquipmentIndex));
             int next = ItemUpgrade.CanUpgrade(item) ? _bag.Inventory.Prices.UpgradeCost(item) : 0;
             _compare.Set(item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null, next, Host != null ? Host.Elements : ElementCatalog.Empty);
         }
@@ -958,7 +958,7 @@ namespace BattleBomb.UI.Chest
                 ItemInstance item = _stock[i];
                 ItemInstance worn = item.IsConsumable
                     ? default
-                    : _bag.Inventory.Loadout.Worn(item.Slot);
+                    : _bag.Inventory.Loadout.Worn(item.Slot, _bag.Inventory.Loadout.WeakestPlace(item.Slot));
                 int price = _bag.Inventory.Prices.BuyPrice(item);
 
                 _rackRows[i].Place(i * (rowHeight + RackRow.Gap), width, rowHeight);

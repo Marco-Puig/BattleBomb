@@ -19,7 +19,7 @@ namespace BattleBomb.Editor.Dev
     /// <summary>
     /// Plays Chapter 1's data a thousand times over with the game's own rules for elites, drops, XP, gear and prices, and writes
     /// what came of it to <c>docs/BALANCE.md</c>. Nobody walks, dodges or misses in it, so its times are the least a fight can
-    /// take. Its knight wears the better rank, puts points into strength and health by turns, and sells the rest after each run.
+    /// take. Its knight wears the better rank, whatever the item, puts points into strength and health by turns, and sells the rest after each run.
     /// </summary>
     internal static class DevBalance
     {
@@ -39,6 +39,7 @@ namespace BattleBomb.Editor.Dev
         private static QualityTable _table;
         private static DropWeights _weights;
         private static StageDefinition[] _stages;
+        private static int _opening;
         private static EnemyDefinition[] _measured;
         private static StatTuning _tuning;
         private static CombatKit _kit;
@@ -51,7 +52,9 @@ namespace BattleBomb.Editor.Dev
             _elements = All<ElementDefinition>().Select(element => element.Id).ToArray();
             _table = All<QualityLadder>().Single().ToTable();
             _weights = All<QualityLadder>().Single().ToWeights();
-            _stages = All<ChapterDefinition>().Single(chapter => chapter.Id == "chapter-1").Stages.ToArray();
+            ChapterDefinition chapter = All<ChapterDefinition>().Single(one => one.Id == "chapter-1");
+            _stages = chapter.Stages.ToArray();
+            _opening = chapter.ToRuntime().OpeningStages;
             _measured = new[] { "SlimeGrunt", "SlimeBrute", "Champion" }.Select(name => All<EnemyDefinition>().Single(enemy => enemy.name == name)).ToArray();
             CharacterDefinition hero = All<CharacterDefinition>().Single(one => one.name == "Ash");
             _tuning = hero.ToStatTuning();
@@ -61,7 +64,8 @@ namespace BattleBomb.Editor.Dev
             var text = new StringBuilder("# Balance: what Chapter 1 pays and how hard it is\n\n"
                 + $"Written by **BattleBomb > Dev > Measure the balance**: {Games} games, played from the data. Don't edit it by hand.\n"
                 + "Nobody walks, dodges or misses in it, so the times are the least a fight can take. The knight wears the better rank,\n"
-                + "puts points into strength and health by turns, and sells everything else after each run.\n");
+                + "puts points into strength and health by turns, and sells everything else after each run. The first run plays the opening;\n"
+                + "the game skips it once the chapter is beaten.\n");
             for (int players = 1; players <= 2; players++)
             {
                 Play(players, text);
@@ -85,7 +89,7 @@ namespace BattleBomb.Editor.Dev
                 RunSeeds seeds = RunSeeds.From((uint)game + 1);
                 var loot = new DeterministicRandom(seeds.Loot);
                 var spawn = new DeterministicRandom(seeds.Spawn);
-                var sack = new Sack { AutoEquip = true };
+                var sack = new Sack();
                 Inventory[] bags = Enumerable.Range(0, players).Select(_ => new Inventory(sack)).ToArray();
                 XpLedger ledger = XpLedger.Fresh;
                 int turn = 0;
@@ -105,7 +109,7 @@ namespace BattleBomb.Editor.Dev
                     row.Falls[0] += Blows(sheet, _measured[0], tier);
                     row.Falls[1] += Blows(sheet, _measured[2], tier);
 
-                    for (int s = 0; s < _stages.Length; s++)
+                    for (int s = run == 0 ? 0 : _opening; s < _stages.Length; s++)
                     {
                         StageSpec stage = _stages[s].ToRuntime();
                         EncounterInputs encounter = EncounterInputs.From(tier, stage);
@@ -165,7 +169,12 @@ namespace BattleBomb.Editor.Dev
                                     legendary = Mathf.Min(legendary, run + 1);
                                 }
 
-                                bags[turn++ % players].Add(item, ledger.Level);
+                                Inventory bag = bags[turn++ % players];
+                                int place = bag.Loadout.WeakestPlace(item.Slot);
+                                if (bag.Add(item, ledger.Level).Taken && item.Quality > bag.Loadout.Worn(item.Slot, place).Quality)
+                                {
+                                    bag.TryEquip(bag.Items.Count - 1, ledger.Level, place);
+                                }
                             }
                         }
 
@@ -215,8 +224,9 @@ namespace BattleBomb.Editor.Dev
 
         private static void Prices(StringBuilder text)
         {
-            float run = _stages.Sum(stage => stage.ToRuntime().Arenas.Sum(arena => arena.Waves.Sum(wave => wave.Count * stage.EnemyAt(wave.EnemyIndex).ToRuntime().XpReward)));
-            float nightmare = run * All<TierDefinition>().Single(tier => tier.name == "Nightmare").ToRuntime().XpMultiplier;
+            float Pays(int from) => _stages.Skip(from).Sum(stage => stage.ToRuntime().Arenas.Sum(arena => arena.Waves.Sum(wave => wave.Count * stage.EnemyAt(wave.EnemyIndex).ToRuntime().XpReward)));
+            float run = Pays(0);
+            float nightmare = Pays(_opening) * All<TierDefinition>().Single(tier => tier.name == "Nightmare").ToRuntime().XpMultiplier;
             float Cycle(int prestige) => Enumerable.Range(1, _curve.MaxLevel - 1).Sum(level => _curve.XpToNext(level, prestige));
             text.Append($"\n## Experience\n\nThe chapter pays {run:0} XP on Normal. D24's base for it is {run / 70000f:0.00}; the game's is {_curve.BaseXp:0.00}, exponent {_curve.LevelExponent}.\n\n");
             text.Append("| Prestige | " + string.Join(" | ", Enumerable.Range(1, 10)) + " |\n|" + string.Concat(Enumerable.Repeat("---|", 11)) + "\n");

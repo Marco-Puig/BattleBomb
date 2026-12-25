@@ -25,7 +25,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 **The HUD** (new; pictures: `docs/art/pilot/job21-hud-solo.png` and `job21-hud-couch.png`)
 - Your panel: can you read health, mana and the quick item in a fight without looking for them? Its bars have no numbers: do you miss them?
 - The small line in the mana bar is what your spell costs, red when you cannot pay. Clear without being told?
-- Loot on the ground: does the card help you choose, or is it in the way of the fight? Fill the sack too: is "SACK FULL" clear?
+- Loot on the ground: does the card help you choose, or is it in the way of the fight? Fill the sack too: is "SACK FULL" clear? And "YOU HAVE 5" for a sixth potion
+  (`docs/art/pilot/job27-cards.png`)?
+- Wear two equipment pieces, say an Ember Stone and a Lucky Charm: do you feel stronger for it, and is it clear which one a third replaces?
 - Reviving: the heart is biggest on the beat. Can you press in time with it? Rays mean a good press, grey a hurried one.
 - Two on the couch: do you ever look at the wrong panel?
 

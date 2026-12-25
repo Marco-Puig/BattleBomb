@@ -118,7 +118,7 @@ namespace BattleBomb.UI.Combat
             }
             else if (hasRoom)
             {
-                ItemComparison.Build(item, _bag.Inventory.Loadout.Worn(item.Slot), driver.Elements, _rows);
+                ItemComparison.Build(item, _bag.Inventory.Loadout.Worn(item.Slot, _bag.Inventory.Loadout.WeakestPlace(item.Slot)), driver.Elements, _rows);
                 _rows.RemoveAll(row => row.IsEmpty);
                 for (int i = _rows.Count - 1; i >= 0 && _rows.Count > MostRows; i--)
                 {
@@ -153,9 +153,10 @@ namespace BattleBomb.UI.Combat
 
             bool isTooHigh = hasRoom && item.RequiredLevel > _bag.Level;
             float height = RowsAt + (hasRoom ? deep * RowHeight : 60f);
-            _full.text = hasRoom ? string.Empty : $"SACK FULL  {_bag.Inventory.SlotsUsed} / {_bag.Inventory.Rules.Capacity}";
+            bool isStackFull = _bag.Inventory.IsStackFull(item);
+            _full.text = hasRoom ? string.Empty : isStackFull ? $"YOU HAVE {_bag.Inventory.Rules.StackLimit}" : $"SACK FULL  {_bag.Inventory.SlotsUsed} / {_bag.Inventory.Rules.Capacity}";
             _note.enabled = isTooHigh || !hasRoom;
-            _note.text = hasRoom ? $"Needs level {item.RequiredLevel}, you are {_bag.Level}" : "Sell or combine at the chest to make room.";
+            _note.text = hasRoom ? $"Needs level {item.RequiredLevel}, you are {_bag.Level}" : isStackFull ? "Drink one to take another." : "Sell or combine at the chest to make room.";
             _note.color = hasRoom ? UiBuild.Down : UiBuild.Bone;
 
             _name.rectTransform.sizeDelta = new Vector2(Width - 120f + (isWide ? Column : 0f), 78f);

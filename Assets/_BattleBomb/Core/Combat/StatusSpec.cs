@@ -34,6 +34,9 @@ namespace BattleBomb.Core.Combat
             MoveScale = Mathf.Clamp01(moveScale);
         }
 
+        /// <summary>From this share on, a mark that only slows lasts its whole length. A smaller one lasts less.</summary>
+        private const float FullSlow = 0.4f;
+
         /// <summary>An element that marks nothing — legal, and the default.</summary>
         public bool IsIdle => DurationSteps <= 0;
 
@@ -43,13 +46,14 @@ namespace BattleBomb.Core.Combat
         /// <summary>
         /// The pricing rule (D38/D40): the applying hit's already-resolved damage decides the
         /// status's strength, the source decides its share of that — a cast's mark is twice an
-        /// infusion's — and the defender's resistance to this element shortens what lands (D40).
+        /// infusion's — and the defender's resistance to this element shortens what lands (D40). A mark that does no
+        /// damage has only its length to give, so there the share sets that.
         /// </summary>
         public void Price(
             float hitDamage, float sourceScale, float resistanceMultiplier,
             out int durationSteps, out float damagePerTick)
         {
-            durationSteps = Mathf.RoundToInt(DurationSteps * Mathf.Max(0f, resistanceMultiplier));
+            durationSteps = Mathf.RoundToInt(DurationSteps * Mathf.Max(0f, resistanceMultiplier) * (DamageShare > 0f ? 1f : Mathf.Clamp01(sourceScale / FullSlow)));
             damagePerTick = Mathf.Max(0f, hitDamage) * DamageShare * Mathf.Max(0f, sourceScale) / TickCount;
         }
     }

@@ -136,7 +136,7 @@ Light or Heavy. It never cuts a cast, a slam or a swing before it hits.
 
 ## D27: Two passive equipment slots
 No turrets or placed objects, no items that gate the story, and bows are weapons. Potions are instant use.
-Some pieces carry an active, fired from D37's slot.
+Some pieces carry an active, fired from D37's slot. A new piece takes the empty slot, else the one last chosen on the hero panel.
 
 ## D28: Enemies fight like a crowd, not a queue
 - One melee attacker per player at a time (paper); the rest circle at a hover ring. The brute never waits.
@@ -148,7 +148,8 @@ Some pieces carry an active, fired from D37's slot.
 How well you do it sets the health restored. D31 is the current form.
 
 ## D30: Loot is looked at, then taken
-Walking over a drop shows its stats, and Light takes it into the sack. Auto-equip is a setting, off by default.
+Walking over a drop shows its stats, and Light takes it into the sack. Auto-equip is a setting, off by default: it
+fills an empty slot or puts on a better one of the same item, and never swaps a build away.
 
 ## D31: The heartbeat revive
 A heartbeat pulses over the downed partner every 45 steps. A press on the beat is worth 2.0 progress; a
@@ -213,7 +214,7 @@ climate multiplies an element's damage for everyone, enemies included.
 | Element | Signature cast | On hit |
 |---|---|---|
 | Fire | Mid-range line along the ground | Burn |
-| Ice | Long-range, low damage, drawn as a wave of spikes; one lane | Chill (working name): slowed |
+| Ice | Long-range, low damage, drawn as a wave of spikes; one lane | Chill (working name): slowed; a weapon's roll sets how long |
 | Earth | Short rock wall that erupts and falls | Stun; infusion gives the wielder crit chance |
 | Air | Mid-range gust that launches | Launch; infusion gives the wielder knockback |
 

@@ -566,17 +566,21 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That((copy, left), Is.EqualTo((Save, Save)));
         }
 
-        /// <summary>A worn piece's own menu puts its active on the quick button, and says so. The compare panel gives an infusion or
+        /// <summary>A second piece of equipment goes beside the first. A worn piece's own menu puts its active on the quick button, and says so. The compare panel gives an infusion or
         /// a magic range a row only when one of the two has it.</summary>
         [UnityTest]
-        public IEnumerator A_worn_active_is_picked_on_its_menu_and_rare_stats_show_in_the_comparison()
+        public IEnumerator A_second_piece_is_worn_beside_the_first_an_active_is_picked_on_its_menu_and_rare_stats_show_in_the_comparison()
         {
             ItemInstance Piece(int id, ItemSlot slot, ActivePayload active, params AffixRoll[] affixes) => new ItemInstance(
                 new ItemIdentity(id, "Piece", slot), QualityRank.Shiny, default, affixes, 1, active: active);
             _bag.Take(Piece(13, ItemSlot.Equipment, new ActivePayload(0.75f, new ElementId(1), 2.8f, 900)));
             Assert.That(_bag.Inventory.TryEquip(0, 99), Is.True);
+            _bag.Take(Piece(11, ItemSlot.Equipment, default));
             _bag.Take(Piece(7, ItemSlot.Weapon, default, new AffixRoll(AffixId.WeaponInfusion, 0.4f, new ElementId(1)), new AffixRoll(AffixId.MagicRange, 1.5f)));
             yield return OpenTheChest();
+            yield return Press(CommandButtons.Confirm);
+            yield return Press(CommandButtons.Confirm);
+            Assert.That(new[] { 0, 1 }.Select(place => _bag.Inventory.Loadout.Equipment(place).DefinitionId), Is.EqualTo(new[] { 13, 11 }));
             Component screen = OpenChestScreen();
             string[] Words(string root) => Named(screen, root, root == "Compare" ? "CompareArea" : "Doll")
                 .GetComponentsInChildren<Text>().Select(text => text.text).ToArray();

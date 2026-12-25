@@ -62,6 +62,7 @@ namespace BattleBomb.Tests.EditMode
                 inventory.Add(Potion(), currentLevel: 1);
             }
 
+            Assert.That((inventory.HasRoomFor(Potion()), inventory.IsStackFull(Potion())), Is.EqualTo((false, true)), "The loot card would say Take.");
             AddResult sixth = inventory.Add(Potion(), currentLevel: 1);
 
             Assert.That(sixth.Taken, Is.False, "A sixth identical potion has nowhere to go (D43).");

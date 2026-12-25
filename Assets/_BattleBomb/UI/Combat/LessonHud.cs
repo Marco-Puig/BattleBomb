@@ -123,7 +123,7 @@ namespace BattleBomb.UI.Combat
                 if (other != null)
                 {
                     bool isLeft = knight.Position.x < otherKnight.Position.x;
-                    HudPrompt.Part(isLeft ? one.Value.Place : other.Place, isLeft ? other.Place : one.Value.Place, 40f);
+                    HudPrompt.Part(isLeft ? one.Value.Place : other.Place, isLeft ? other.Place : one.Value.Place, 70f);
                 }
 
                 other = one.Value;

@@ -87,34 +87,40 @@ namespace BattleBomb.Tests.EditMode
             inventory.Add(Gear(2, ItemSlot.Equipment), 1);
             inventory.Add(Gear(3, ItemSlot.Equipment), 1);
 
-            Assert.That(inventory.TryEquip(0, 1, equipmentIndex: 0), Is.True);
-            Assert.That(inventory.TryEquip(0, 1, equipmentIndex: 1), Is.True);
+            Assert.That(inventory.TryEquip(0, 1), Is.True);
+            Assert.That(inventory.TryEquip(0, 1), Is.True, "An empty place goes first.");
             Assert.That(inventory.Loadout.Equipment(0).DefinitionId, Is.EqualTo(1));
             Assert.That(inventory.Loadout.Equipment(1).DefinitionId, Is.EqualTo(2));
 
-            Assert.That(inventory.TryEquip(0, 1, equipmentIndex: 0), Is.True);
-            Assert.That(inventory.Loadout.Equipment(0).DefinitionId, Is.EqualTo(3));
-            Assert.That(inventory.Items[0].Item.DefinitionId, Is.EqualTo(1));
+            Assert.That(inventory.TryEquip(0, 1, equipmentIndex: 1), Is.True);
+            Assert.That(inventory.Loadout.Equipment(1).DefinitionId, Is.EqualTo(3));
+            Assert.That(inventory.Items[0].Item.DefinitionId, Is.EqualTo(2));
         }
 
         [Test]
-        public void Auto_equip_only_upgrades_by_rank_and_respects_the_lock()
+        public void Auto_equip_fills_a_slot_or_betters_the_same_item_and_respects_the_lock()
         {
             var inventory = new Inventory { AutoEquip = true };
 
             Assert.That(inventory.Add(Gear(1, ItemSlot.Helmet, QualityRank.Torn), 10).Equipped, Is.True,
                 "an empty slot fills");
-            Assert.That(inventory.Add(Gear(2, ItemSlot.Helmet, QualityRank.Rusty), 10).Equipped, Is.False,
+            Assert.That(inventory.Add(Gear(1, ItemSlot.Helmet, QualityRank.Rusty), 10).Equipped, Is.False,
                 "a downgrade stays in the bag — Rusty sits below Torn");
-            Assert.That(inventory.Loadout.Helmet.DefinitionId, Is.EqualTo(1));
+            Assert.That(inventory.Loadout.Helmet.Quality, Is.EqualTo(QualityRank.Torn));
 
-            Assert.That(inventory.Add(Gear(3, ItemSlot.Helmet, QualityRank.Shiny), 10).Equipped, Is.True,
+            Assert.That(inventory.Add(Gear(3, ItemSlot.Helmet, QualityRank.Godly), 10).Equipped, Is.False, "It swapped a chosen piece for another item.");
+            Assert.That(inventory.Add(Gear(1, ItemSlot.Helmet, QualityRank.Shiny), 10).Equipped, Is.True,
                 "a strictly better rank replaces");
-            Assert.That(inventory.Loadout.Helmet.DefinitionId, Is.EqualTo(3));
+            Assert.That(inventory.Loadout.Helmet.Quality, Is.EqualTo(QualityRank.Shiny));
 
-            Assert.That(inventory.Add(Gear(4, ItemSlot.Helmet, QualityRank.Godly, requiredLevel: 40), 10).Equipped,
+            Assert.That(inventory.Add(Gear(1, ItemSlot.Helmet, QualityRank.Godly, requiredLevel: 40), 10).Equipped,
                 Is.False, "over-level gear never auto-equips");
-            Assert.That(inventory.Loadout.Helmet.DefinitionId, Is.EqualTo(3));
+
+            Assert.That((inventory.Add(Gear(5, ItemSlot.Equipment, QualityRank.Shiny), 10).Equipped, inventory.Add(Gear(6, ItemSlot.Equipment, QualityRank.Torn), 10).Equipped),
+                Is.EqualTo((true, true)), "The second place stayed empty.");
+            Assert.That(inventory.Loadout.WeakestPlace(ItemSlot.Equipment), Is.EqualTo(1), "The loot card compares with the better of the two.");
+            Assert.That(inventory.Add(Gear(6, ItemSlot.Equipment, QualityRank.Clean), 10).Equipped, Is.True);
+            Assert.That((inventory.Loadout.Equipment(0).DefinitionId, inventory.Loadout.Equipment(1).Quality), Is.EqualTo((5, QualityRank.Clean)));
         }
 
         [Test]

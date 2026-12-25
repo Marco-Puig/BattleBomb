@@ -125,8 +125,8 @@ namespace BattleBomb.Core.Items
         /// Takes an item into the bag (D43). Consumables stack by definition and quality up to
         /// the stack limit — a sixth identical potion has nowhere to go and the pickup refuses.
         /// A full sack refuses too, unless auto-sell is on and enough unlocked can be sold to
-        /// make room. With auto-equip on, gear equips itself only when its slot is empty or its
-        /// quality rank strictly beats the worn piece's, and the level lock still applies.
+        /// make room. With auto-equip on, gear equips itself only into an empty slot or over the same item
+        /// at a lower rank, so it never swaps a build away, and the level lock still applies.
         /// </summary>
         public AddResult Add(in ItemInstance item, int currentLevel)
         {
@@ -171,9 +171,11 @@ namespace BattleBomb.Core.Items
 
             if (!item.IsConsumable && AutoEquip && item.RequiredLevel <= currentLevel)
             {
-                ItemInstance worn = Loadout.Worn(item.Slot);
-                if ((worn.IsEmpty || item.Quality > worn.Quality)
-                    && TryEquip(_items.Count - 1, currentLevel))
+                int place = Loadout.PlaceFor(item.Slot);
+                bool isEmpty = Loadout.Worn(item.Slot, place).IsEmpty;
+                place = isEmpty ? place : Loadout.WeakestPlace(item.Slot, item.DefinitionId);
+                if ((isEmpty || (place >= 0 && item.Quality > Loadout.Worn(item.Slot, place).Quality))
+                    && TryEquip(_items.Count - 1, currentLevel, place))
                 {
                     return new AddResult(true, true, coins);
                 }
@@ -544,9 +546,16 @@ namespace BattleBomb.Core.Items
         private bool CanMakeRoom =>
             !IsFull || (AutoSell && _items.Count(stack => !stack.Item.Locked) > _items.Count - Rules.Capacity);
 
-        /// <summary>Whether the sack is not too full to take this: it has or can make a slot, or holds a stack of it.</summary>
+        /// <summary>Whether the sack would take this: onto its stack, which holds only so many, or into a slot it has or can make.</summary>
         public bool HasRoomFor(in ItemInstance item) =>
-            CanMakeRoom || (item.IsConsumable && FindStackFor(item) >= 0);
+            item.IsConsumable && FindStackFor(item) >= 0 ? !IsStackFull(item) : CanMakeRoom;
+
+        /// <summary>It holds as many of this potion as it may.</summary>
+        public bool IsStackFull(in ItemInstance item)
+        {
+            int stack = item.IsConsumable ? FindStackFor(item) : -1;
+            return stack >= 0 && _items[stack].Count >= Rules.StackLimit;
+        }
 
         private int FindStackFor(in ItemInstance item)
         {
@@ -564,7 +573,8 @@ namespace BattleBomb.Core.Items
         }
 
         /// <summary>
-        /// Wears the bag item at this index; the displaced piece returns to the bag. Refuses
+        /// Wears the bag item at this index; the displaced piece returns to the bag. Equipment goes into an empty place
+        /// first, and only over the one named when both are taken. Refuses
         /// consumables and anything above the current level — the D36 lock lives here.
         /// </summary>
         public bool TryEquip(int bagIndex, int currentLevel, int equipmentIndex = 0)
@@ -581,6 +591,7 @@ namespace BattleBomb.Core.Items
             }
 
             _items.RemoveAt(bagIndex);
+            equipmentIndex = Loadout.PlaceFor(item.Slot, equipmentIndex);
             ItemInstance previous = Loadout.Swap(item.Slot, equipmentIndex, item);
             if (!previous.IsEmpty)
             {
@@ -589,7 +600,7 @@ namespace BattleBomb.Core.Items
 
             _sack.Touch();
             if (item.Slot == ItemSlot.Equipment && _quickKind == QuickSlotKind.EquipmentActive
-                && _quickEquipmentIndex == equipmentIndex)
+                && _quickEquipmentIndex == equipmentIndex && previous.DefinitionId != item.DefinitionId)
             {
                 ClearQuickSlot();
             }

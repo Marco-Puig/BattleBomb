@@ -53,7 +53,7 @@ namespace BattleBomb.Gameplay.Items
             switch (request.Kind)
             {
                 case PlayerRequestKind.Equip:
-                    return RequestOutcome.From(bag.RequestEquip(request.A));
+                    return RequestOutcome.From(bag.RequestEquip(request.A, request.B));
 
                 case PlayerRequestKind.Unequip:
                     return RequestOutcome.From(bag.RequestUnequip((ItemSlot)request.A, request.B));

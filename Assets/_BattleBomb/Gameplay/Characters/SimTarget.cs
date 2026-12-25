@@ -25,6 +25,8 @@ namespace BattleBomb.Gameplay.Characters
         public Health Health => _health;
         public virtual bool IsDepleted => _health.IsDepleted;
 
+        internal virtual bool CanBeHit => !IsDepleted;
+
         /// <summary>The elements currently marking it (D40), or null for a body no element marks.</summary>
         public virtual StatusTrack Statuses => null;
 
@@ -34,7 +36,8 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>What every damage resolution asks for (D40).</summary>
         internal virtual ElementalDefence Defence => ElementalDefence.None;
 
-        internal abstract void ApplyHit(in HitResult hit);
+        /// <param name="isLight">Some go on winding up through one of the quick blows.</param>
+        internal abstract void ApplyHit(in HitResult hit, bool isLight = false);
 
         /// <summary>A reaction's hold (D41), for a body with something to interrupt.</summary>
         internal virtual void ApplyStun(int steps)

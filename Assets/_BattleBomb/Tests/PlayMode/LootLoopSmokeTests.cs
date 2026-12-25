@@ -112,7 +112,7 @@ namespace BattleBomb.Tests.PlayMode
 
             SimTarget dummy = _driver.Targets.Ordered[0];
             float left = dummy.Health.Current;
-            object[] blow = { _player, dummy, new HitResult(left * 10f, Vector3.zero, 0), false, 0, ElementId.None, 1f };
+            object[] blow = { _player, dummy, new HitResult(left * 10f, Vector3.zero, 0), false, 0, ElementId.None, 1f, false, false };
             Assert.That(_driver.GetType().GetMethod("LandHit", Hidden).Invoke(_driver, blow), Is.EqualTo(left), "A blow is paid for more health than it took.");
         }
 

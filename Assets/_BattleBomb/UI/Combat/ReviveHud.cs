@@ -73,7 +73,7 @@ namespace BattleBomb.UI.Combat
                 }
                 else
                 {
-                    CharacterActor helper = HelperOf(knights, i);
+                    CharacterActor helper = _driver.CanRise(knights[i]) ? knights[i] : HelperOf(knights, i);
                     marker.ShowDown(helper, helper != null && !isOff && _driver.Players.IsLocal(helper.PlayerId), _driver);
                 }
             }

@@ -40,6 +40,7 @@ namespace BattleBomb.Editor.Dev
         {
             internal int Stage, ResumeAt, Seconds, After;
             internal int[] Weapons = { 7, 7 };
+            internal Trials Trials;
             internal Func<SimulationDriver, StageRunner, bool> Moment;
         }
 
@@ -55,6 +56,12 @@ namespace BattleBomb.Editor.Dev
                     {
                         Stage = 1, ResumeAt = 2, Seconds = 16, After = 16, Moment = (_, stage) => IsFightIn(stage, 3), Weapons = name == "knife-and-bow" ? new[] { 7, 8 } : new[] { 15, 16 },
                     };
+                case "arriving-off":
+                case "arriving-on":
+                    return new Shot { Stage = 1, ResumeAt = -1, Seconds = 16, After = 16, Moment = (_, stage) => IsFightIn(stage, 0), Trials = { FallsIn = name.EndsWith("-on") } };
+                case "bowling-off":
+                case "bowling-on":
+                    return new Shot { Stage = 2, ResumeAt = -1, Seconds = 18, After = 22, Moment = (_, stage) => IsFightIn(stage, 1), Trials = { BodiesBowl = name.EndsWith("-on") } };
                 case "loot":
                     return new Shot { Stage = 1, ResumeAt = 2, Seconds = 8, After = 3, Moment = (game, _) => game.Pickups.Any(each => each != null && !each.Item.IsConsumable) };
                 case "pit":
@@ -69,6 +76,10 @@ namespace BattleBomb.Editor.Dev
         [MenuItem(Menu + "A fight in stage 1")] private static void Fight() => Film("fight");
         [MenuItem(Menu + "A fight with a knife and a bow")] private static void KnifeAndBow() => Film("knife-and-bow");
         [MenuItem(Menu + "A fight with the two new swords")] private static void RedAndCrystal() => Film("red-and-crystal");
+        [MenuItem(Menu + "Slimes arriving")] private static void Arriving() => Film("arriving-off");
+        [MenuItem(Menu + "Slimes arriving, thrown in")] private static void ThrownIn() => Film("arriving-on");
+        [MenuItem(Menu + "Bodies thrown")] private static void Thrown() => Film("bowling-off");
+        [MenuItem(Menu + "Bodies thrown, bowling")] private static void Bowling() => Film("bowling-on");
         [MenuItem(Menu + "The first gear to drop")] private static void Loot() => Film("loot");
         [MenuItem(Menu + "The launch into the pit")] private static void Pit() => Film("pit");
         [MenuItem(Menu + "The champion's grab")] private static void Grab() => Film("grab");
@@ -106,6 +117,7 @@ namespace BattleBomb.Editor.Dev
             yield return new WaitUntil(() => stage.IsStageLoaded);
             Dress(game, shot.Weapons);
             stage.Launch(AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), shot.Stage, 0, shot.ResumeAt);
+            typeof(SimulationDriver).GetProperty("Trials", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, shot.Trials);
             yield return new WaitUntil(() => stage.IsStageLoaded && stage.StageIndex == shot.Stage);
 
             Directory.CreateDirectory(Folder);

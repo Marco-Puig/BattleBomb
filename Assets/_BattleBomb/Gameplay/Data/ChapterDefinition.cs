@@ -30,6 +30,8 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("A new run on a difficulty already beaten is given a twist, told on the loading screen.")]
         [SerializeField] private bool _givesTwists;
 
+        [SerializeField] private Trials _trials;
+
         public string Id => _id;
 
         public bool RestAtChest => _restAtChest;
@@ -39,6 +41,8 @@ namespace BattleBomb.Gameplay.Data
         public bool PaysEach => _paysEach;
 
         public bool GivesTwists => _givesTwists;
+
+        public Trials Trials => _trials;
 
         public string Crawl => _crawl != null ? _crawl.text : null;
 

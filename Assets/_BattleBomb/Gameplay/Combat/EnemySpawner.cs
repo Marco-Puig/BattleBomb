@@ -24,6 +24,10 @@ namespace BattleBomb.Gameplay.Combat
         [Tooltip("Driver the elite roll and the reset come from. Leave empty to find the one in the scene.")]
         [SerializeField] private Simulation.SimulationDriver _driver;
 
+        /// <summary>How far past the arena's edge a wave that is thrown in starts, and how long the first of it is in the air.</summary>
+        private const float FromBeyond = 4f;
+        private const int ArrivalSteps = 36;
+
         private readonly List<GameObject> _brood = new List<GameObject>();
         private int _serial;
 
@@ -91,9 +95,15 @@ namespace BattleBomb.Gameplay.Combat
                 // The elite draw happens here, before the body exists to be looked at (D22).
                 ItemInstance carried = default;
                 bool isElite = !definition.Swallows && _driver.RollEliteSpawn(i < elites, out carried);
-                Spawn(
+                EnemyActor arrived = Spawn(
                     definition, at, healthMultiplier, damageMultiplier, stageIndex, rosterIndex,
                     rollsElement ? _driver.RollElement() : null, isElite, carried);
+                if (_driver.Trials.FallsIn && !definition.Swallows)
+                {
+                    ArenaBounds arena = _driver.Bounds;
+                    at.x = at.x < arena.Center.x ? arena.MinX - FromBeyond : arena.MaxX + FromBeyond;
+                    arrived.ArriveFrom(at, ArrivalSteps + place % 4 * 6, _driver.StepDuration);
+                }
             }
 
             return count;
@@ -142,10 +152,12 @@ namespace BattleBomb.Gameplay.Combat
             go.name = $"{definition.name} {_serial:000}{(isElite ? " (Elite)" : string.Empty)}";
             _brood.Add(go);
             EnemyActor actor = go.GetComponent<EnemyActor>();
-            actor.Configure(definition, _serial, isElite, carried, healthMultiplier, damageMultiplier, element, _driver.Encounter.KnowsMore);
+            actor.Configure(definition, _serial, isElite, carried, healthMultiplier, damageMultiplier, element, _driver.Encounter.KnowsMore, HoldsWindups(isElite));
             actor.SetOrigin(++_nextNetId, stageIndex, rosterIndex);
             return actor;
         }
+
+        private bool HoldsWindups(bool isElite) => _driver.Trials.Holds(isElite, _driver.Encounter.HealthMultiplier > 1f);
 
         /// <summary>
         /// The guest's copy of an enemy the host spawned: the same prefab and archetype, configured at
@@ -170,7 +182,7 @@ namespace BattleBomb.Gameplay.Combat
             }
 
             ItemInstance carried = snapshot.CarriedItem != 0 ? ItemWire.StandIn(snapshot.CarriedItem) : default;
-            actor.Configure(definition, 0, snapshot.IsElite, carried, 1f, 1f, snapshot.Element);
+            actor.Configure(definition, 0, snapshot.IsElite, carried, 1f, 1f, snapshot.Element, holdsWindups: HoldsWindups(snapshot.IsElite));
             actor.SetOrigin(snapshot.NetId, snapshot.StageIndex, snapshot.RosterIndex);
             _brood.Add(go);
             return actor;

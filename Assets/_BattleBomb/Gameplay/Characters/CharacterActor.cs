@@ -212,6 +212,14 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>Where in the chain the light in hand sits, 0 for the opener; 0 for any other move.</summary>
         public int LightInChain => _activeKit == null ? 0 : _activeKit.ChainPositionOf(_combat);
 
+        /// <summary>The blow in hand is one of the quick ones.</summary>
+        internal bool IsLightBlow => _combat.Swing == SwingKind.Light || _combat.Swing == SwingKind.Pop;
+
+        /// <summary>The blow in hand ends a string: the last light, or anything heavy.</summary>
+        internal bool IsFinisher => _combat.Swing == SwingKind.Light
+            ? LightInChain == _activeKit.ChainLength - 1
+            : _combat.Swing != SwingKind.None && !IsLightBlow;
+
         /// <summary>How far through its windup the attack in hand is: 0 on its first step, 1 at release.</summary>
         public float WindupFraction => _combat.Phase == AttackPhase.Startup && _combat.CurrentAttack.StartupSteps > 0
             ? Mathf.Clamp01((float)_combat.StepsInPhase / _combat.CurrentAttack.StartupSteps)
@@ -246,7 +254,7 @@ namespace BattleBomb.Gameplay.Characters
         /// resolves in priority order: the revive channel first (D25), then the loot grab (D30),
         /// then the chest (D42), then the swing. Loot outranks the chest deliberately: you pick
         /// the drop up, then open the bag to sort it.
-        /// <paramref name="isJoined"/> says that partner pressed Light too.
+        /// <paramref name="isJoined"/> says that partner pressed Light too, and <paramref name="isRising"/> that the one to revive is this very player.
         /// <para>
         /// <paramref name="isPrediction"/> is a guest stepping its own knight ahead of the host's answer (D62): they move, swing
         /// and spend mana, and nothing that is the host's to decide happens — no hit, revive, draught or escape.
@@ -254,7 +262,7 @@ namespace BattleBomb.Gameplay.Characters
         /// </summary>
         internal ActorStepResult Step(
             int frame, in PlayerCommand command, in ArenaBounds bounds, float dt,
-            int reviveTarget, bool lootInReach, bool interactableInReach = false, bool isPrediction = false, bool isJoined = false)
+            int reviveTarget, bool lootInReach, bool interactableInReach = false, bool isPrediction = false, bool isJoined = false, bool isRising = false)
         {
             _previous = _state;
             if (_condition.IsSwallowed)
@@ -278,7 +286,7 @@ namespace BattleBomb.Gameplay.Characters
             // contextual Light resolves revive before grab before swing; the machine always runs
             // so hitstop counts down; a cast's lift lands after BeginAttack so it is the last
             // word on velocity; hit windows resolve only after the body has moved.
-            int completedRevive = PhaseRevive(ref effective, frozen || isPrediction, _condition.IsDown ? -1 : reviveTarget, isJoined, out float reviveFraction);
+            int completedRevive = PhaseRevive(ref effective, isRising ? command : effective, frozen || isPrediction, _condition.IsDown && !isRising ? -1 : reviveTarget, isJoined, isRising, out float reviveFraction);
             bool grabbedLoot = ClaimLight(ref effective, frozen, lootInReach, completedRevive);
             bool opened = ClaimLight(ref effective, frozen, interactableInReach, completedRevive);
             if (!isPrediction)
@@ -312,16 +320,17 @@ namespace BattleBomb.Gameplay.Characters
         /// its buttons. While the channel runs, attack presses never reach the machine; each
         /// press earns by its heartbeat timing, and accuracy prices the revive (D31).
         /// </summary>
-        private int PhaseRevive(ref PlayerCommand effective, bool frozen, int reviveTarget, bool isJoined, out float reviveFraction)
+        private int PhaseRevive(
+            ref PlayerCommand effective, in PlayerCommand pressed, bool frozen, int reviveTarget, bool isJoined, bool isRising, out float reviveFraction)
         {
             reviveFraction = 0f;
             int completedRevive = -1;
             if (!frozen)
             {
-                bool mayChannel = _condition.InControl && _combat.Phase == AttackPhase.Ready;
+                bool mayChannel = isRising || _condition.InControl && _combat.Phase == AttackPhase.Ready;
                 _revive = ReviveChannel.Next(
                     _revive,
-                    (effective.Pressed & CommandButtons.Light) != 0,
+                    (pressed.Pressed & CommandButtons.Light) != 0,
                     reviveTarget,
                     mayChannel,
                     _reviveBeatSteps,

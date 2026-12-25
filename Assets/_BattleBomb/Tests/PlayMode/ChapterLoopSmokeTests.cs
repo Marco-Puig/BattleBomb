@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
@@ -968,6 +969,82 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(HitResolver.Resolve(enemy.Position, enemy.Facing, enemy.Attack, new[] { underTheJump }, new List<int>()),
                 Is.EqualTo(1), "The jumper was never in the blow's way, so this proves nothing.");
             Assert.That(struck, Is.EqualTo(new[] { _partner }), "One blow should miss the player in the air and hit the one on the ground.");
+        }
+
+        /// <summary>The rules on trial, each alone and all of them off by default: a wave thrown in, a light that no longer
+        /// stops a wind-up, a thrown body that bowls, and a knight alone who gets up once.</summary>
+        [UnityTest]
+        public IEnumerator Each_rule_on_trial_changes_its_own_part_of_a_fight_and_is_off_until_chosen()
+        {
+            yield return LaunchFromTheFrontDoor(expectContinue: false);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the first arena's gate never opened");
+            PropertyInfo trials = typeof(SimulationDriver).GetProperty("Trials", Hidden);
+            Assert.That(trials.GetValue(_driver), Is.EqualTo(default(Trials)), "Nothing on trial may be on until Michael chooses it.");
+            Vector3 home = _player.Position;
+            Vector3 Beside(float x) => home + new Vector3(x, 0f, 0f);
+
+            trials.SetValue(_driver, new Trials { FallsIn = true });
+            float edge = _driver.Bounds.MaxX;
+            EnemyActor thrown = Spawn("SlimeGrunt", new Vector3(edge - 1f, home.y, 0f));
+            Assert.That(thrown.Position.x, Is.GreaterThan(edge), "It did not start beyond the edge.");
+            float highest = 0f;
+            yield return Until(() =>
+            {
+                highest = Mathf.Max(highest, thrown.Position.y - home.y);
+                return highest > 1f && thrown.Position.y - home.y < 0.01f;
+            }, "it never landed");
+            Assert.That(thrown.Position.x, Is.EqualTo(edge - 1f).Within(0.3f), "It did not land where the wave stands.");
+            Object.Destroy(thrown.gameObject);
+
+            typeof(SimulationDriver).GetMethod("SetEncounter", Hidden).Invoke(_driver, new object[] { new EncounterInputs(1, 2f, 1f, 5f, 1f, 1f, ElementalMultipliers.Neutral) });
+            foreach (WindupsHold holds in new[] { WindupsHold.Nobody, WindupsHold.EveryoneOnHard })
+            {
+                trials.SetValue(_driver, new Trials { WindupsHold = holds });
+                Place(_player, home);
+                EnemyActor winding = Spawn("SlimeGrunt", Beside(1f));
+                yield return Until(() => winding.Phase == EnemyPhase.Telegraph, "it never wound up");
+                float health = winding.Health.Current;
+                bool isStopped = false;
+                _input.Set(Vector2.zero, CommandButtons.Light);
+                yield return Until(() =>
+                {
+                    isStopped |= winding.Phase == EnemyPhase.Staggered;
+                    return winding.Phase != EnemyPhase.Telegraph;
+                }, "its wind-up never ended");
+                _input.Set(Vector2.zero, CommandButtons.None);
+                Assert.That(winding.Health.Current, Is.LessThan(health), "The light missed, so this proves nothing.");
+                Assert.That(isStopped, Is.EqualTo(holds == WindupsHold.Nobody), $"A light on a begun wind-up, held by {holds}.");
+                Object.Destroy(winding.gameObject);
+                yield return Steps(60);
+            }
+
+            trials.SetValue(_driver, new Trials { BodiesBowl = true });
+            Place(_player, home);
+            EnemyActor near = Spawn("SlimeGrunt", Beside(1.2f));
+            EnemyActor behind = Spawn("SlimeGrunt", Beside(2.4f));
+            float whole = behind.Health.Current;
+            float standsAt = 0f;
+            _driver.HitLanded += hit => standsAt = hit.Target == behind && standsAt == 0f ? near.Position.x : standsAt;
+            Hurt(near, near.Health.Current - 1f);
+            yield return Press(CommandButtons.Light);
+            yield return Until(() => behind.Health.Current < whole, "the thrown body bowled into nothing");
+            Assert.That(standsAt, Is.GreaterThan(home.x + 1.4f), "The one behind was struck by the blow itself.");
+            Object.Destroy(behind.gameObject);
+            yield return Steps(60);
+
+            trials.SetValue(_driver, new Trials { SecondWind = true });
+            Hurt(_player, 1e6f);
+            yield return Until(() => _player.Condition.IsDown, "they never fell");
+            yield return Until(() =>
+            {
+                _input.Set(Vector2.zero, _player.Revive.IsActive && _player.ReviveBeat < 0.9f || _driver.Frame % 4 < 2 ? CommandButtons.None : CommandButtons.Light);
+                return !_player.Condition.IsDown;
+            }, "they never beat their own heart back up");
+            _input.Set(Vector2.zero, CommandButtons.None);
+            Assert.That(_driver.AttemptEnding, Is.False);
+            yield return Steps(5);
+            Hurt(_player, 1e6f);
+            yield return Until(() => _driver.AttemptEnding, "a second wind came twice before a chest");
         }
 
         /// <summary>A body wider than a player's is struck where its side is, and nobody stands inside it.</summary>

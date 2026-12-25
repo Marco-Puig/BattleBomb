@@ -1404,7 +1404,7 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         private static void Strike(EnemyActor slime) =>
-            typeof(EnemyActor).GetMethod("ApplyHit", Hidden).Invoke(slime, new object[] { default(HitResult) });
+            typeof(EnemyActor).GetMethod("ApplyHit", Hidden).Invoke(slime, new object[] { default(HitResult), false });
 
         private List<EnemyActor> Standing() => _driver.Targets.Ordered.OfType<EnemyActor>().ToList();
 

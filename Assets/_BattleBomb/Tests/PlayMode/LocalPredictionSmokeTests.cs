@@ -84,7 +84,7 @@ namespace BattleBomb.Tests.PlayMode
                 for (int frame = answered + 1; frame <= answered + RoundTrip; frame++)
                 {
                     dummyAt.SetValue(dummy, dummyStood[frame - 1]);
-                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { frame, commands[frame], _driver.Bounds, _driver.StepDuration, -1, false, false, true, false });
+                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { frame, commands[frame], _driver.Bounds, _driver.StepDuration, -1, false, false, true, false, false });
                 }
 
                 PlayerSnapshot again = Capture(_host);
@@ -121,7 +121,7 @@ namespace BattleBomb.Tests.PlayMode
                     CommandButtons held = (step < verbSteps ? verb : CommandButtons.None) | (step >= jumpAt && step < jumpAt + 3 ? CommandButtons.Jump : CommandButtons.None);
                     PlayerCommand command = PlayerCommand.FromState(step, Vector2.zero, held, before);
                     before = held;
-                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { step, command, _driver.Bounds, _driver.StepDuration, -1, false, false, true, false });
+                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { step, command, _driver.Bounds, _driver.StepDuration, -1, false, false, true, false, false });
                     PlayerSnapshot now = Capture(_host);
                     if (hasLanded && !now.Motor.IsGrounded)
                     {

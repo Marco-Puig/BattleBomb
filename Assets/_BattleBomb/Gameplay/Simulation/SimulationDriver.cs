@@ -72,6 +72,16 @@ namespace BattleBomb.Gameplay.Simulation
         /// Brutes never wait, so the real ceiling a player faces is this plus the brutes.</summary>
         private const int MaxMeleeAttackersPerTarget = 1;
 
+        /// <summary>Bowling, on trial: how much faster a finisher or a killing blow throws a body, what the body it meets takes for every
+        /// point of the thrower's weapon scale, the share of its speed that one takes over, and how slow it no longer bowls.</summary>
+        private const float BowlThrow = 1.8f;
+        private const float BowlDamage = 4f;
+        private const float BowlPasses = 0.6f;
+        private const float BowlSlowest = 3f;
+
+        /// <summary>The second wind, on trial: how long a knight alone on the floor has to get up.</summary>
+        private const int SecondWindSteps = 360;
+
         /// <summary>Narrower than nothing: whoever is inside another is in nobody's way.</summary>
         private const float NoRoom = -100f;
 
@@ -94,6 +104,7 @@ namespace BattleBomb.Gameplay.Simulation
         private readonly List<bool> _playerDowned = new List<bool>();
         private readonly List<bool> _playerOutOfReach = new List<bool>();
         private readonly List<int> _attackTokens = new List<int>();
+        private int _windLeft;
         private readonly List<ProjectileState> _projectiles = new List<ProjectileState>();
         private readonly List<EnemyActor> _dying = new List<EnemyActor>();
         private readonly Dictionary<int, LocalPlayerRequests> _localRequests = new Dictionary<int, LocalPlayerRequests>();
@@ -961,6 +972,7 @@ namespace BattleBomb.Gameplay.Simulation
             CapturePlayerSnapshot(actors);
             StepEnemies(frame, actors, bounds);
             SeparateBodies(actors, bounds);
+            BowlBodies();
             StepProjectiles(actors, StepDuration);
             StepStatuses(actors);
             ResolveDeaths();
@@ -1037,12 +1049,12 @@ namespace BattleBomb.Gameplay.Simulation
                 }
 
                 int grabTarget = FindGrabTarget(actor);
-                int fallen = FindReviveTarget(actors, i);
-                bool isJoined = fallen >= 0 && _commands.TryGetValue(actors[fallen].PlayerId.Value, out PlayerCommand theirs)
+                int fallen = CanRise(actor) ? i : FindReviveTarget(actors, i);
+                bool isJoined = fallen >= 0 && fallen != i && _commands.TryGetValue(actors[fallen].PlayerId.Value, out PlayerCommand theirs)
                     && theirs.WasPressed(CommandButtons.Light) && !_openScreens.ContainsKey(actors[fallen].PlayerId.Value);
                 ActorStepResult result = actor.Step(
                     frame, command, bounds, StepDuration, fallen, grabTarget >= 0,
-                    !screenOpen && interactable != null, isJoined: isJoined);
+                    !screenOpen && interactable != null, isJoined: isJoined, isRising: fallen == i);
 
                 if (result.OpenedInteractable && interactable != null)
                 {
@@ -1055,7 +1067,14 @@ namespace BattleBomb.Gameplay.Simulation
                 if (result.RevivedPartner >= 0 && result.RevivedPartner < actors.Count)
                 {
                     actors[result.RevivedPartner].ApplyRevive(result.ReviveFraction);
-                    Count(actor, pickedUp: 1);
+                    if (result.RevivedPartner == i)
+                    {
+                        _windLeft = 0;
+                    }
+                    else
+                    {
+                        Count(actor, pickedUp: 1);
+                    }
                 }
 
                 if (result.GrabbedLoot && grabTarget >= 0 && grabTarget < _pickups.Count
@@ -1158,6 +1177,43 @@ namespace BattleBomb.Gameplay.Simulation
             }
         }
 
+        /// <summary>A body that a blow has thrown bowls into the first one in its way: that one is hurt, and all but the biggest are thrown on.</summary>
+        private void BowlBodies()
+        {
+            IReadOnlyList<SimTarget> targets = Targets.Ordered;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                if (!(targets[i] is EnemyActor thrown) || thrown.BowlDamage <= 0f)
+                {
+                    continue;
+                }
+
+                Vector3 way = thrown.Velocity;
+                way.y = 0f;
+                if (way.magnitude < BowlSlowest)
+                {
+                    thrown.Bowl(null, 0f);
+                    continue;
+                }
+
+                if (targets.FirstOrDefault(each => each is EnemyActor other && other.CanBeHit && other.BowlDamage <= 0f && Meets(thrown, other, way)) is EnemyActor met)
+                {
+                    LandHit(
+                        thrown.BowledBy, met, new HitResult(thrown.BowlDamage, met.Spec.Tuning.Interruptible ? way * BowlPasses : met.Velocity, PlayerShotHitstop),
+                        false, 0, ElementId.None, 0f);
+                    thrown.Bowl(null, 0f);
+                    thrown.Slow(1f - BowlPasses);
+                }
+            }
+        }
+
+        private static bool Meets(EnemyActor thrown, EnemyActor other, Vector3 way)
+        {
+            Vector3 to = other.Position - thrown.Position;
+            return other != thrown && Vector3.Dot(way, to) > 0f && Mathf.Abs(to.x) < thrown.BodyRadius + other.BodyRadius
+                && Mathf.Abs(to.z) < 2f * BodySeparation.PersonalRadius && Mathf.Abs(to.y) < 2f * thrown.BodyRadius;
+        }
+
         /// <summary>
         /// Every burning thing pays its tick (D40), players and enemies alike. Ticks land before
         /// deaths resolve, so a burn can be the killing blow. They deal damage and nothing else:
@@ -1247,7 +1303,7 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     _bodyPositions.Add(enemy.Position);
                     _bodyVelocities.Add(enemy.Velocity);
-                    _bodyRadii.Add(enemy.BodyRadius);
+                    _bodyRadii.Add(enemy.IsArriving ? NoRoom : enemy.BodyRadius);
                 }
             }
 
@@ -1348,6 +1404,9 @@ namespace BattleBomb.Gameplay.Simulation
 
             _dying.Clear();
         }
+
+        /// <summary>The rules on trial in this chapter.</summary>
+        internal Trials Trials { get; set; }
 
         /// <summary>Whether an elite and a boss drop a piece for each player rather than one for both. The chapter says.</summary>
         internal bool PaysEach { get; set; }
@@ -1485,12 +1544,24 @@ namespace BattleBomb.Gameplay.Simulation
                 selfIndex, actors[selfIndex].ReviveRange);
         }
 
+        internal void GiveSecondWind() => _windLeft = SecondWindSteps;
+
+        /// <summary>This knight is down and alone, and may still beat their own heart back up.</summary>
+        public bool CanRise(CharacterActor knight) =>
+            Trials.SecondWind && _windLeft > 0 && Characters.Ordered.Count == 1 && knight.Condition.IsDown;
+
         /// <summary>
         /// The attempt-over beat: everyone down starts the countdown, anyone standing
         /// back up cancels it, and the trigger resets players, bolts, and the encounter together.
         /// </summary>
         private void StepAttemptFlow(IReadOnlyList<CharacterActor> actors)
         {
+            if (actors.Count == 1 && CanRise(actors[0]))
+            {
+                _windLeft--;
+                return;
+            }
+
             _attempt = _attempt.Step(AttemptCountdown.AllDown(_playerDowned));
             if (!_attempt.Triggers(AttemptResetBeatSteps))
             {
@@ -1498,6 +1569,7 @@ namespace BattleBomb.Gameplay.Simulation
             }
 
             _attempt = default;
+            GiveSecondWind();
             for (int i = 0; i < actors.Count; i++)
             {
                 actors[i].ResetForAttempt();
@@ -1560,7 +1632,7 @@ namespace BattleBomb.Gameplay.Simulation
                     HitResult hit = RollPlayerHit(
                         attacker, attack, ElementId.None, attacker.DamageScale, target, out bool crit);
                     attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
-                    StealLife(attacker, LandHit(attacker, target, hit, crit, attack.StunSteps, attacker.Infusion, attacker.InfusionScale));
+                    StealLife(attacker, LandHit(attacker, target, hit, crit, attack.StunSteps, attacker.Infusion, attacker.InfusionScale, attacker.IsLightBlow, attacker.IsFinisher));
                 }
                 else if (owner is CharacterActor partner)
                 {
@@ -1688,10 +1760,20 @@ namespace BattleBomb.Gameplay.Simulation
         /// its mark. Returns the health it really took, without what was left over of the blow.</summary>
         private float LandHit(
             CharacterActor attacker, SimTarget target, in HitResult hit, bool crit, int stunSteps,
-            ElementId element, float elementScale)
+            ElementId element, float elementScale, bool isLight = false, bool isFinisher = false)
         {
             float before = target.Health.Current;
-            target.ApplyHit(hit);
+            var body = target as EnemyActor;
+            bool isThrown = Trials.BodiesBowl && body != null && attacker != null && body.Spec.Tuning.Interruptible
+                && (isFinisher || (isLight && hit.Damage >= before));
+            target.ApplyHit(
+                isThrown ? new HitResult(hit.Damage, Vector3.Scale(hit.Impulse, new Vector3(BowlThrow, 1f, BowlThrow)), hit.HitstopSteps) : hit,
+                isLight);
+            if (isThrown)
+            {
+                body.Bowl(attacker, BowlDamage * attacker.DamageScale);
+            }
+
             float taken = before - target.Health.Current;
             target.ApplyStun(stunSteps);
             if (attacker != null)
@@ -1837,7 +1919,7 @@ namespace BattleBomb.Gameplay.Simulation
             IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
-                if (targets[i].IsDepleted)
+                if (!targets[i].CanBeHit)
                 {
                     continue;
                 }
@@ -1978,7 +2060,7 @@ namespace BattleBomb.Gameplay.Simulation
                 elementScale = shooter.InfusionScale;
             }
 
-            StealLife(shooter, LandHit(shooter, target, new HitResult(damage, impulse, PlayerShotHitstop), crit, 0, element, elementScale));
+            StealLife(shooter, LandHit(shooter, target, new HitResult(damage, impulse, PlayerShotHitstop), crit, 0, element, elementScale, isLight: !isCast));
             return true;
         }
 
@@ -1991,7 +2073,7 @@ namespace BattleBomb.Gameplay.Simulation
             IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
-                if (targets[i].IsDepleted)
+                if (!targets[i].CanBeHit)
                 {
                     continue;
                 }

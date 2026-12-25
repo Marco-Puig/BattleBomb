@@ -523,7 +523,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.ArenaMarker
   _index: 3
   _halfWidth: 8
-  _spawnPoints: []
+  _spawnPoints:
+  - {x: 7, y: 0, z: 1.2}
+  - {x: 6.4, y: 0, z: -1.2}
 --- !u!4 &376616661
 Transform:
   m_ObjectHideFlags: 0
@@ -3269,7 +3271,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.ArenaMarker
   _index: 0
   _halfWidth: 8
-  _spawnPoints: []
+  _spawnPoints:
+  - {x: 7, y: 0, z: 1.2}
+  - {x: 6.4, y: 0, z: -1.2}
 --- !u!4 &1388203764
 Transform:
   m_ObjectHideFlags: 0
@@ -3451,7 +3455,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.ArenaMarker
   _index: 2
   _halfWidth: 8
-  _spawnPoints: []
+  _spawnPoints:
+  - {x: 7, y: 0, z: 1.2}
+  - {x: 6.4, y: 0, z: -1.2}
 --- !u!4 &1493178750
 Transform:
   m_ObjectHideFlags: 0
@@ -3768,7 +3774,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.ArenaMarker
   _index: 1
   _halfWidth: 8
-  _spawnPoints: []
+  _spawnPoints:
+  - {x: 7, y: 0, z: 1.2}
+  - {x: 6.4, y: 0, z: -1.2}
 --- !u!4 &1778209537
 Transform:
   m_ObjectHideFlags: 0

@@ -69,7 +69,7 @@ namespace BattleBomb.Gameplay.Characters
             transform.position = _state.Position;
         }
 
-        internal override void ApplyHit(in HitResult hit)
+        internal override void ApplyHit(in HitResult hit, bool isLight = false)
         {
             bool wasDepleted = _health.IsDepleted;
             TakeHit(hit, _tuning);

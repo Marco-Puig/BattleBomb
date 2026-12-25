@@ -13,6 +13,16 @@ namespace BattleBomb.Core.Enemies
         /// of their own, so a partner has doubled the pressure (D28).</summary>
         public static float HealthFor(int players) => 1f + HealthPerPartner * Math.Max(0, players - 1);
 
+        /// <summary>The shortest warning of a blow that a light does not stop: long enough to see it and get away.</summary>
+        private const int HeldWarningSteps = 26;
+
+        public static EnemySpec WarnedLonger(in EnemySpec spec)
+        {
+            AttackTuning[] attacks = Array.ConvertAll(
+                spec.Tuning.Attacks, a => a.WithPhases(Math.Max(HeldWarningSteps, a.StartupSteps), a.ActiveSteps, a.RecoverySteps));
+            return spec.With(spec.Tuning.With(attacks, spec.Tuning.Element), spec.MaxHealth);
+        }
+
         public static EnemySpec Scale(in EnemySpec spec, float healthMultiplier, float damageMultiplier)
         {
             AttackTuning[] attacks = Array.ConvertAll(spec.Tuning.Attacks, a => a.WithPower(a.Damage * damageMultiplier, a.ReachX));

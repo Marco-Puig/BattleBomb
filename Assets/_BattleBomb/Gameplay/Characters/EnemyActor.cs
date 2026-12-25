@@ -43,12 +43,17 @@ namespace BattleBomb.Gameplay.Characters
         private bool _hasFallen;
         private MovementTuning? _thrown;
         private bool _isElite;
+        private bool _holdsWindups;
         private ItemInstance _carriedDrop;
         private EnemyActor _other;
         private CharacterActor _swallowed;
 
         public Facing Facing => _state.Facing;
         public override bool IsDepleted => !_configured || _health.IsDepleted;
+        internal override bool CanBeHit => !IsDepleted && _thrown == null;
+
+        /// <summary>In the air on its way into the arena: it does nothing until it has landed, but it can be made to grow.</summary>
+        internal bool IsArriving => !IsDepleted && _thrown != null;
         public bool IsConfigured => _configured;
         public EnemySpec Spec => _spec;
         public EnemyDefinition Definition => _definition;
@@ -112,6 +117,14 @@ namespace BattleBomb.Gameplay.Characters
 
         internal override float BodyRadius => _spec.BodyRadius;
 
+        /// <summary>Thrown by a blow: what the next body it meets takes from it, or 0, and whose blow it was.</summary>
+        internal float BowlDamage { get; private set; }
+        internal CharacterActor BowledBy { get; private set; }
+
+        internal void Bowl(CharacterActor by, float damage) => (BowledBy, BowlDamage) = (by, damage);
+
+        internal void Slow(float keeps) => _state = _state.Knocked(_state.Velocity * keeps, _spec.Movement, 0);
+
         /// <summary>Resistances plus its own element.</summary>
         internal override ElementalDefence Defence => _spec.Defence;
 
@@ -135,7 +148,8 @@ namespace BattleBomb.Gameplay.Characters
         internal void Configure(
             EnemyDefinition definition, int seed = 0,
             bool isElite = false, in ItemInstance carriedDrop = default,
-            float healthMultiplier = 1f, float damageMultiplier = 1f, ElementId? element = null, bool knowsMore = true)
+            float healthMultiplier = 1f, float damageMultiplier = 1f, ElementId? element = null, bool knowsMore = true,
+            bool holdsWindups = false)
         {
             _definition = definition;
             _spec = EnemyScaling.Scale(definition.ToRuntime(knowsMore), healthMultiplier, damageMultiplier);
@@ -148,6 +162,8 @@ namespace BattleBomb.Gameplay.Characters
                 _spec = EliteSpec.Promote(_spec, EliteRules.Default);
             }
 
+            _holdsWindups = holdsWindups;
+            _spec = holdsWindups ? EnemyScaling.WarnedLonger(_spec) : _spec;
             _health = new Health(_spec.MaxHealth);
             _brain = EnemyState.Seeded(seed);
             _targetIndex = -1;
@@ -177,20 +193,20 @@ namespace BattleBomb.Gameplay.Characters
                 CarryInside(bounds, dt);
             }
 
+            if (IsArriving)
+            {
+                Drift(frame, new ArenaBounds(bounds.MinX - 100f, bounds.MaxX + 100f, bounds.GroundY), dt);
+                _brain = EnemyBrain.Step(_brain, EnemyPerception.NoTarget(_state.Position), _spec.Tuning).State;
+                return false;
+            }
+
             if (_health.IsDepleted)
             {
                 // The dying beat: still physical, so a killing blow's knockback lands and
                 // settles before the driver despawns the corpse and rolls the drop. In the air on its
                 // way to a spot that beat waits, and on the spot it lies still.
                 _depletedSteps = _thrown != null ? 0 : _depletedSteps + 1;
-                _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _thrown ?? _spec.Movement, bounds, dt);
-                if (_thrown != null && _state.IsGrounded)
-                {
-                    _thrown = null;
-                    _state = MotorState.AtRest(_state.Position, _state.Facing);
-                }
-
-                transform.position = _state.Position;
+                Drift(frame, bounds, dt);
                 return false;
             }
 
@@ -245,8 +261,21 @@ namespace BattleBomb.Gameplay.Characters
             return result.AttackStarted && !_spec.Tuning.FightsAtRange;
         }
 
+        /// <summary>Its body goes on with nobody steering it.</summary>
+        private void Drift(int frame, in ArenaBounds bounds, float dt)
+        {
+            _state = CharacterMotor.Step(_state, PlayerCommand.Idle(frame), _thrown ?? _spec.Movement, bounds, dt);
+            if (_thrown != null && _state.IsGrounded)
+            {
+                _thrown = null;
+                _state = MotorState.AtRest(_state.Position, _state.Facing);
+            }
+
+            transform.position = _state.Position;
+        }
+
         /// <summary>A player's landed hit: pipeline damage, knockback, hitstop, and the flinch. It helps out whoever is inside.</summary>
-        internal override void ApplyHit(in HitResult hit)
+        internal override void ApplyHit(in HitResult hit, bool isLight)
         {
             if (Inside != null)
             {
@@ -255,7 +284,7 @@ namespace BattleBomb.Gameplay.Characters
 
             TakeHit(hit, _spec.Movement);
             _brain = _brain.WithHitstop(hit.HitstopSteps);
-            _brain = EnemyBrain.Interrupted(_brain, _spec.Tuning);
+            _brain = isLight && _holdsWindups && _brain.Phase == EnemyPhase.Telegraph ? _brain : EnemyBrain.Interrupted(_brain, _spec.Tuning);
         }
 
         /// <summary>
@@ -367,11 +396,25 @@ namespace BattleBomb.Gameplay.Characters
             if (!_hasFallen)
             {
                 _hasFallen = true;
-                _thrown = _spec.Movement.Thrown(steps * dt);
-                _state = _state.Thrown(spot, _thrown.Value, steps * dt);
+                Throw(spot, steps, dt);
             }
 
             return _thrown == null;
+        }
+
+        private void Throw(Vector3 spot, int steps, float dt)
+        {
+            _thrown = _spec.Movement.Thrown(steps * dt);
+            _state = _state.Thrown(spot, _thrown.Value, steps * dt);
+        }
+
+        /// <summary>It is thrown in from out there, to land where it was put.</summary>
+        internal void ArriveFrom(Vector3 beyond, int steps, float dt)
+        {
+            Vector3 spot = _state.Position;
+            _state = _previous = MotorState.AtRest(beyond, beyond.x > spot.x ? Facing.Left : Facing.Right);
+            transform.position = beyond;
+            Throw(spot, steps, dt);
         }
 
         /// <summary>Raised on every PC as its beaten body leaves the world, while it still stands where it fell.</summary>

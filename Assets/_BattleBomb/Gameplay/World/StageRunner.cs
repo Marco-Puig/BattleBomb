@@ -83,6 +83,7 @@ namespace BattleBomb.Gameplay.World
         /// <summary>A room that throws its players on (<see cref="StepStrain"/>): how near its opening they all have to be, for how
         /// long, and how far its last step draws them in. They can swim away from the first half of it, and from no more.</summary>
         private const float OpeningReach = 1.2f;
+        private const float KnightsRoom = 3f;
         private const int StrainSteps = 90;
         private const float DrawnIn = 0.3f;
         private const float FloorBehind = 4f;
@@ -281,6 +282,8 @@ namespace BattleBomb.Gameplay.World
             TierSpec[] tiers = TierDefinition.ToRuntime(_tiers);
             _chapter = chapter;
             _driver.PaysEach = chapter.PaysEach;
+            _driver.Trials = chapter.Trials;
+            _driver.GiveSecondWind();
             _tierIndex = Mathf.Clamp(tierIndex, 0, Mathf.Max(0, tiers.Length - 1));
             _tier = tiers[_tierIndex].With(Twisted);
             _current = new LoadedStage(
@@ -574,10 +577,26 @@ namespace BattleBomb.Gameplay.World
             }
 
             return _spawner.SpawnWave(
-                definition, wave.CountFor(_driver.Characters.Ordered.Count), arena.SpawnPoints,
+                definition, wave.CountFor(_driver.Characters.Ordered.Count), ClearOfKnights(arena),
                 EnemyHealth, _tier.DamageMultiplier, _current.StageIndex, wave.EnemyIndex,
                 wave.RollsElement, wave.Elites, run.Alive);
         }
+
+        /// <summary>Where a wave appears. A point with a knight on it gives way to the one across the arena, unless one is there too.</summary>
+        private Vector3[] ClearOfKnights(ArenaMarker arena)
+        {
+            Vector3[] points = arena.SpawnPoints.ToArray();
+            for (int i = 0; i < points.Length; i++)
+            {
+                Vector3 across = points[i];
+                across.x = arena.MinX + arena.MaxX - across.x;
+                points[i] = IsNearAKnight(points[i].x) && !IsNearAKnight(across.x) ? across : points[i];
+            }
+
+            return points;
+        }
+
+        private bool IsNearAKnight(float x) => Living.Any(knight => Mathf.Abs(knight.Position.x - x) < KnightsRoom);
 
         private void StepPlayerPositions()
         {
@@ -620,6 +639,7 @@ namespace BattleBomb.Gameplay.World
                             if (whole)
                             {
                                 SetHome(slot => room.RespawnPosition + PartnerOffset(slot));
+                                _driver.GiveSecondWind();
                                 foreach (CharacterActor knight in _chapter.RestAtChest ? _driver.Characters.Ordered : Array.Empty<CharacterActor>())
                                 {
                                     knight.Rest();
@@ -1168,7 +1188,7 @@ namespace BattleBomb.Gameplay.World
             IReadOnlyList<SimTarget> targets = _driver.Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
-                if (!(targets[i] is EnemyActor enemy) || enemy.SwellFraction < 1f)
+                if (!(targets[i] is EnemyActor enemy) || enemy.SwellFraction < 1f || enemy.IsArriving)
                 {
                     continue;
                 }
@@ -1252,6 +1272,7 @@ namespace BattleBomb.Gameplay.World
                 Session.GameSession launched = Session.GameSession.Find();
                 TierSpec[] tiers = TierDefinition.ToRuntime(_tiers);
                 _chapter = launched != null ? launched.Chapter : null;
+                _driver.Trials = _chapter != null ? _chapter.Trials : default;
                 _tierIndex = Mathf.Clamp(launched != null ? launched.TierIndex : 0, 0, Mathf.Max(0, tiers.Length - 1));
                 _tier = tiers[_tierIndex].With(Twisted);
                 return;

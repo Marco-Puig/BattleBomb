@@ -114,6 +114,10 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - The big slime's fight, alone on Normal, is lighter now: still the hardest of the stage, or dull? Two still get the old one.
 - Arriving at a chest fills your health and mana, and a potion you pick up is ready to drink if nothing else is. Did you notice, and is it too kind?
 
+- Slimes now come from ahead instead of popping up beside you, and the first fight is shorter and easier for it. Better, or do you miss being surrounded?
+- Four ideas, all off. Clips in `Builds/Clips`: `arriving-off` and `-on` (slimes are thrown in), `bowling-off` and `-on` (a thrown slime knocks over the next).
+  Without a clip: alone, once per chest, you beat your own heart back up (`job29-second-wind.png`); and a Light no longer stops a slime that has begun to swell, which now warns longer. Which do you want?
+
 **Inside it, and the launch**
 - Rising (hold Jump) and sinking: too fast, too slow? Does the floating gear you cannot take bother you?
 - The launch: funny? Are the squeeze and the flight (1.5 s each) the right length? With a partner down, going to

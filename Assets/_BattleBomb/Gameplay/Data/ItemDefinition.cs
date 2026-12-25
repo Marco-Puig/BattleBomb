@@ -29,6 +29,9 @@ namespace BattleBomb.Gameplay.Data
             "draws the hatched placeholder plate, which is meant to look unfinished.")]
         [SerializeField] private Sprite _icon;
 
+        [Tooltip("A weapon as it is drawn in the hand, its pivot on the grip (HERO_TEMPLATE, section 9). Without one the hero holds the plain sword.")]
+        [SerializeField] private Sprite _held;
+
         [Header("Weapon")]
         [SerializeField] private float _weaponDamage;
 
@@ -89,6 +92,8 @@ namespace BattleBomb.Gameplay.Data
         /// The UI resolves an icon by definition id through <see cref="ItemIconLibrary"/>.
         /// </summary>
         public Sprite Icon => _icon;
+
+        public Sprite Held => _held;
 
         public bool IsSignature => _signatureOnly;
 

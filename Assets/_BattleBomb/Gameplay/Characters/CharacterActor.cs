@@ -219,6 +219,12 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The worn weapon's class — a bow turns chain Lights into shots (D34).</summary>
         public WeaponClass WeaponClass => _weaponClass;
 
+        /// <summary>Which weapon is in hand: 0 for none.</summary>
+        public int WeaponId { get; private set; }
+
+        /// <summary>A bow's Light looses an arrow, so it is aimed and not swung.</summary>
+        public bool IsAiming => _weaponClass == WeaponClass.Bow && SwingInHand == SwingKind.Light;
+
         /// <summary>How good the weapon in hand is: Nothing for none.</summary>
         public QualityRank WeaponRank { get; private set; }
 
@@ -1007,6 +1013,7 @@ namespace BattleBomb.Gameplay.Characters
                 : 1f;
             ItemInstance weapon = _bag != null ? _bag.Inventory.Loadout.Weapon : default;
             _weaponClass = weapon.IsEmpty ? WeaponClass.None : weapon.WeaponClass;
+            WeaponId = weapon.DefinitionId;
             WeaponRank = weapon.Quality;
             _shotSpeed = weapon.ShotSpeed > 0f ? weapon.ShotSpeed : 12f;
             _activeKit = _kit.ScaledBySwingSpeed(_sheet.SwingSpeedMultiplier);

@@ -2955,6 +2955,7 @@ MonoBehaviour:
   _back: {fileID: 7403447737537787638}
   _head: {fileID: 68141507128597404}
   _freeHand: {fileID: 7356324269237123682}
+  _sword: {fileID: 5954181650289512485}
   _body:
   - {fileID: 7327762835926829022}
   - {fileID: 8000169772673104695}

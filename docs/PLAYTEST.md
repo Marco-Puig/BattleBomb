@@ -31,6 +31,13 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Reviving: the heart is biggest on the beat. Can you press in time with it? Rays mean a good press, grey a hurried one.
 - Two on the couch: do you ever look at the wrong panel?
 
+**Weapons and drops** (new; pictures: `docs/art/pilot/job28-weapons.png`, `job28-drops.png`, `job28-results.png`)
+- Each weapon is in the hand now. Wear each and swing: is the knife too small to see? The bow is aimed for light attacks and still swung like
+  a club for heavy ones: funny, or wrong?
+- Drops are pictures, with no more cubes. Can you tell from across the screen what fell?
+- The Red Sword (short, fast) and the Crystal Sword (weaker, better spells) are new. Both names are placeholders: what are they called?
+- The results show your best find and what you are nearest to. Does it make you want one more run?
+
 **Prestige** (new; picture: `docs/art/pilot/job23-prestige.png`. *Dev > Take both players to level 99*, open a chest, then up from the gear in the hero half)
 - Before you say yes: is it plain what you lose and what you keep? Is being asked twice right?
 - After it: does level 1 with a badge feel like a reward? The numbers on the badge wait for ten drawings; the colour changes every ten.

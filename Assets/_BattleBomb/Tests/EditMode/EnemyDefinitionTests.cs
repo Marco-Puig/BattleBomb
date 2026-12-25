@@ -104,6 +104,9 @@ namespace BattleBomb.Tests.EditMode
             var catalog = AssetDatabase.FindAssets("t:ItemDefinition", new[] { $"{Data}/Items" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)).ToRuntime()).ToArray();
             Assert.That(catalog.Count(item => item.Id == champion.SignatureDrop.Id), Is.EqualTo(1), "Two items share its id.");
+            float Strength(ItemSpec weapon) => weapon.BaseStats.WeaponDamage * (1f + weapon.BaseStats.SwingSpeedBonus);
+            Assert.That(catalog.Where(item => item.Slot == ItemSlot.Weapon && !item.SignatureOnly).Max(Strength),
+                Is.LessThan(Strength(catalog.Single(item => item.Id == champion.SignatureDrop.Id))), "A common weapon beats the boss's own.");
 
             QualityTable ladder = AssetDatabase.LoadAssetAtPath<QualityLadder>($"{Data}/Items/QualityLadder.asset").ToTable();
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"{Data}/Chapters/Chapter1/Chapter1Stage3.asset");

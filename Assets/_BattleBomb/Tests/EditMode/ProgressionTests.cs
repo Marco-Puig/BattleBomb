@@ -40,6 +40,21 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(After(3.5f + 5 * 2.25f), Is.EqualTo(99));
         }
 
+        [TestCase(12, 0, 30, 100, GoalKind.Upgrade, 70)]
+        [TestCase(12, 0, 100, 100, GoalKind.Upgrade, 0)]
+        [TestCase(12, 0, 3, 100, GoalKind.Prestige, 87)]
+        [TestCase(12, 0, 500, 0, GoalKind.Prestige, 87)]
+        [TestCase(99, 0, 500, 100, GoalKind.Prestige, 0)]
+        [TestCase(33, 1, 50, 100, GoalKind.Badge, 1)]
+        [TestCase(34, 1, 50, 100, GoalKind.Upgrade, 50)]
+        [TestCase(60, 1, 50, 100, GoalKind.Badge, 7)]
+        [TestCase(90, 1, 50, 100, GoalKind.Prestige, 9)]
+        public void The_next_goal_is_the_one_with_the_most_of_it_done(int level, int prestige, int coins, int upgradeCost, GoalKind kind, int left)
+        {
+            NextGoal goal = NextGoal.Of(new XpLedger(level, 0f, 0, BaseStats.Zero, prestige), Curve, coins, upgradeCost);
+            Assert.That((goal.Kind, goal.Left), Is.EqualTo((kind, left)));
+        }
+
         [Test]
         public void Earning_exactly_one_level_banks_one_point()
         {

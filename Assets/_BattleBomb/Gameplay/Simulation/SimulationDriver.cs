@@ -185,6 +185,7 @@ namespace BattleBomb.Gameplay.Simulation
         private readonly List<DropPickup> _pickups = new List<DropPickup>();
         private int _nextPickupId;
         private readonly Dictionary<int, int> _grabCounts = new Dictionary<int, int>();
+        private readonly Dictionary<int, ItemInstance> _bestFinds = new Dictionary<int, ItemInstance>();
 
         /// <summary>Steps a refused grab stays worth showing — long enough to read, short
         /// enough to feel like a rebuke (D43).</summary>
@@ -500,14 +501,10 @@ namespace BattleBomb.Gameplay.Simulation
         /// guest about it once and name it in every snapshot after.</summary>
         private void SpawnPickup(Vector3 at, in ItemInstance item)
         {
-            DropPickup pickup = DropPickup.Spawn(at, item, ++_nextPickupId, SignatureDrawing(item.DefinitionId));
+            DropPickup pickup = DropPickup.Spawn(at, item, ++_nextPickupId, _itemIcons);
             _pickups.Add(pickup);
             PickupSpawned?.Invoke(pickup);
         }
-
-        /// <summary>A signature item's drawing, or null: every other drop is a plain token.</summary>
-        private Sprite SignatureDrawing(int id) =>
-            Array.Exists(_itemCatalog, each => each != null && each.Id == id && each.IsSignature) ? _itemIcons.For(id) : null;
 
         /// <summary>
         /// Debug and tests only: puts a drop on the ground without a kill behind it. The smoke
@@ -562,6 +559,17 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>Drops this player has grabbed (D23) — the HUD's proof the loop works.</summary>
         public int GrabCountFor(int playerIdValue) =>
             _grabCounts.TryGetValue(playerIdValue, out int count) ? count : 0;
+
+        /// <summary>The best gear this player took up in this run, the latest of equals. A guest hears of it at the chapter's end.</summary>
+        public bool TryGetBestFind(int playerIdValue, out ItemInstance find) => _bestFinds.TryGetValue(playerIdValue, out find);
+
+        internal void NoteFind(int playerIdValue, in ItemInstance item)
+        {
+            if (!item.IsConsumable && (!TryGetBestFind(playerIdValue, out ItemInstance best) || item.Quality >= best.Quality))
+            {
+                _bestFinds[playerIdValue] = item;
+            }
+        }
 
         /// <summary>True while this player's last grab is still being refused (D43), for the
         /// red X and the cap flash to draw.</summary>
@@ -1031,6 +1039,7 @@ namespace BattleBomb.Gameplay.Simulation
                     {
                         int id = actor.PlayerId.Value;
                         _grabCounts[id] = GrabCountFor(id) + 1;
+                        NoteFind(id, _pickups[grabTarget].Item);
                         PickupRemoved?.Invoke(_pickups[grabTarget]);
                         Destroy(_pickups[grabTarget].gameObject);
                         _pickups.RemoveAt(grabTarget);
@@ -2047,7 +2056,7 @@ namespace BattleBomb.Gameplay.Simulation
                 }
             }
 
-            _pickups.Add(DropPickup.Spawn(position, item, netId, SignatureDrawing(item.DefinitionId)));
+            _pickups.Add(DropPickup.Spawn(position, item, netId, _itemIcons));
         }
 
         internal void RemoveReplicaPickup(int netId)

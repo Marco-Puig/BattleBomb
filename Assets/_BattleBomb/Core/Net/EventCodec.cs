@@ -83,6 +83,10 @@ namespace BattleBomb.Core.Net
                         into.Add(ReplicatedEvent.OfRack(player, pieces).At(frame));
                         break;
 
+                    case ReplicatedEventKind.BestFound:
+                        into.Add(ReplicatedEvent.OfBestFind(r.ReadInt(), ItemWire.Read(r, catalog)).At(frame));
+                        break;
+
                     case ReplicatedEventKind.BeatCue:
                         var cue = new BeatCue { Kind = (BeatCueKind)r.ReadByte(), Who = r.ReadByte(), Place = r.ReadVector3(), Value = r.ReadInt() };
                         into.Add(ReplicatedEvent.OfCue(cue).At(frame));
@@ -164,6 +168,11 @@ namespace BattleBomb.Core.Net
                         ItemWire.Write(w, e.Rack.Pieces[p]);
                     }
 
+                    break;
+
+                case ReplicatedEventKind.BestFound:
+                    w.WriteInt(e.Rack.PlayerId);
+                    ItemWire.Write(w, e.Rack.Pieces[0]);
                     break;
 
                 case ReplicatedEventKind.BeatCue:

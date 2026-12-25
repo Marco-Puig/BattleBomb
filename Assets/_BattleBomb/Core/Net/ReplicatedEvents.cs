@@ -15,6 +15,7 @@ namespace BattleBomb.Core.Net
         RackChanged = 6,
         BeatCue = 7,
         Spoke = 8,
+        BestFound = 9,
     }
 
     /// <summary>A landed hit, with its two parties as entity references.</summary>
@@ -135,6 +136,10 @@ namespace BattleBomb.Core.Net
         public static ReplicatedEvent OfRack(int playerId, ItemInstance[] pieces) =>
             new ReplicatedEvent(ReplicatedEventKind.RackChanged, 0, default, default, default, new RackRecord(playerId, pieces));
 
+        /// <summary>The best piece a player took up in this run, in a rack of one.</summary>
+        public static ReplicatedEvent OfBestFind(int playerId, in ItemInstance item) =>
+            new ReplicatedEvent(ReplicatedEventKind.BestFound, 0, default, default, default, new RackRecord(playerId, new[] { item }));
+
         /// <summary>Something a stage's performer did: what, where, and its value; its step and spot stay behind.</summary>
         public static ReplicatedEvent OfCue(in BeatCue cue) =>
             new ReplicatedEvent(ReplicatedEventKind.BeatCue, 0, default, default, default, default, cue);
@@ -146,11 +151,11 @@ namespace BattleBomb.Core.Net
         /// <summary>The same event stamped with the step it happened in.</summary>
         public ReplicatedEvent At(int hostFrame) => new ReplicatedEvent(Kind, hostFrame, Hit, Drop, Screen, Rack, Cue);
 
-        /// <summary>Menu state — a screen or a rack — which the guest takes as it arrives rather than when the
+        /// <summary>Menu state — a screen, a rack or a line of the results — which the guest takes as it arrives rather than when the
         /// picture reaches its step: it is not drawn in the world, and a menu a tenth of a second late is a menu
         /// that feels broken.</summary>
         public bool IsMenuState =>
             Kind == ReplicatedEventKind.ScreenOpened || Kind == ReplicatedEventKind.ScreenClosed
-            || Kind == ReplicatedEventKind.RackChanged;
+            || Kind == ReplicatedEventKind.RackChanged || Kind == ReplicatedEventKind.BestFound;
     }
 }

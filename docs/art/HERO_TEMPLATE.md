@@ -119,8 +119,10 @@ serves every quality rank.
 | Hunting Knife (id 7) | 256 × 640 | (0.500, 0.125) | about 0.30 H long |
 | Hunting Bow (id 8) | 384 × 768 | (0.400, 0.500) | about 0.40 H tall; string on the back (left) side |
 | its arrow (the shot) | 512 × 128 | (0.500, 0.500) | about 0.25 H long, flying right |
-| Sword (no item yet: `weapon/sword`) | 512 × 1152 | (0.500, 0.200) | about 0.60 H long; double-edged |
-| Balon's Sword (no item yet: `weapon/balons-sword`) | 640 × 1152 | (0.500, 0.200) | as long as the sword; its tip curls forward |
+| Sword (`weapon/sword`: in the hand of whoever wears a weapon with no drawing, or none) | 512 × 1152 | (0.500, 0.200) | about 0.60 H long; double-edged |
+| Balon's Sword (id 14) | 640 × 1152 | (0.500, 0.200) | as long as the sword; its tip curls forward |
+| Red Sword (id 15) | 512 × 1152 | (0.500, 0.200) | the short one, 0.48 H long |
+| Crystal Sword (id 16) | 512 × 1152 | (0.500, 0.200) | as long as the sword |
 
 A bow taller than 0.40 H would touch the ground at rest. The sword is held up or angled, never straight down. Every grip is
 about 0.06 H wide, so the same `grip` hand closes round all of them.

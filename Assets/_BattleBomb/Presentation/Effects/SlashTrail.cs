@@ -116,7 +116,7 @@ namespace BattleBomb.Presentation.Effects
 
             Vector3 shoulder = _puppet.Shoulder.position;
             bool live = _actor.CombatPhase == AttackPhase.Active && _actor.ActiveCast == MagicCastKind.None
-                && !_actor.Condition.IsDown;
+                && !_actor.IsAiming && !_actor.Condition.IsDown;
             if (_shown <= 0f && !live)
             {
                 _facing = _actor.Facing == Facing.Left ? -1f : 1f;

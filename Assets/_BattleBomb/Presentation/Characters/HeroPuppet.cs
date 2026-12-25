@@ -42,6 +42,9 @@ namespace BattleBomb.Presentation.Characters
         [SerializeField] private Renderer _head;
         [SerializeField] private Renderer _freeHand;
 
+        [Tooltip("The weapon's card. It is the plain sword, kept for whatever has no drawing of its own.")]
+        [SerializeField] private Renderer _sword;
+
         [Tooltip("The cards with one drawing each, in HeroDrawing order from the torso on.")]
         [SerializeField] private Renderer[] _body = new Renderer[0];
 
@@ -92,6 +95,10 @@ namespace BattleBomb.Presentation.Characters
         private CharacterDefinition _worn;
         private HeadLabel _headShown;
         private HandLabel _handShown;
+        private int _weaponShown;
+        private Texture _plainSword;
+        private Vector3 _swordRest;
+        private Vector3 _swordSize;
 
         /// <summary>The weapon's far end, for trails and impacts to follow.</summary>
         public Transform WeaponTip => _weaponTip;
@@ -107,6 +114,9 @@ namespace BattleBomb.Presentation.Characters
             _rootRest = _root.localPosition;
             _armFrontRest = _armFront.localScale;
             _scaleRest = transform.localScale;
+            _plainSword = _sword.sharedMaterial.mainTexture;
+            _swordRest = _sword.transform.localPosition;
+            _swordSize = _sword.transform.localScale;
             if (_head != null)
             {
                 _head.transform.parent.localScale = new Vector3(_headScale, _headScale, 1f);
@@ -154,6 +164,11 @@ namespace BattleBomb.Presentation.Characters
             if (_worn != _actor.Definition)
             {
                 Dress(_actor.Definition);
+            }
+
+            if (_weaponShown != _actor.WeaponId)
+            {
+                Hold(_actor.WeaponId);
             }
 
             bool down = _actor.Condition.IsDown;
@@ -204,6 +219,7 @@ namespace BattleBomb.Presentation.Characters
             float crouch = 0f;
             SwingKind move = down ? SwingKind.None
                 : phase == AttackPhase.Charging ? SwingKind.Heavy
+                : _actor.IsAiming ? SwingKind.None
                 : _actor.SwingInHand;
             int light = _actor.LightInChain;
             SwingStroke stroke = SwingStroke.For(move, light);
@@ -241,6 +257,17 @@ namespace BattleBomb.Presentation.Characters
                 {
                     lean *= 0.5f;
                 }
+            }
+            else if (_actor.IsAiming && !down)
+            {
+                // The bow stands upright at arm's length while the other hand draws the string back and lets it go.
+                bool isDrawing = phase == AttackPhase.Startup;
+                lean = isDrawing ? 4f : -3f;
+                armFront = 88f;
+                weapon = -armFront - _leanAngle.Value;
+                armBack = isDrawing ? 80f - 70f * _actor.WindupFraction : -25f;
+                stiffness = 1400f;
+                damping = 60f;
             }
             else if (phase == AttackPhase.Startup || phase == AttackPhase.Charging)
             {
@@ -418,6 +445,19 @@ namespace BattleBomb.Presentation.Characters
             {
                 Draw(_body[i], HeroDrawing.Torso + i);
             }
+        }
+
+        /// <summary>Puts the worn weapon in the hand, its pivot on the grip. The tip stays where the plain sword's is: every weapon
+        /// reaches as far, and the trail shows how far that is.</summary>
+        private void Hold(int weapon)
+        {
+            _weaponShown = weapon;
+            Sprite held = _driver != null ? _driver.ItemIcons.HeldFor(weapon) : null;
+            Vector2 size = held != null ? held.rect.size / held.pixelsPerUnit : (Vector2)_swordSize;
+            Vector2 middle = held != null ? (held.rect.size * 0.5f - held.pivot) / held.pixelsPerUnit : (Vector2)_swordRest;
+            _sword.material.mainTexture = held != null ? held.texture : _plainSword;
+            _sword.transform.localPosition = new Vector3(middle.x, middle.y, _swordRest.z);
+            _sword.transform.localScale = new Vector3(size.x, size.y, 1f);
         }
 
         private void Draw(Renderer card, HeroDrawing part)

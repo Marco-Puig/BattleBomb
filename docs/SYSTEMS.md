@@ -105,6 +105,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - `ArtImport` decides how a big drawing is stored. Unity leaves one with smaller copies of itself uncompressed, and does not say so, unless
   its sides are powers of two, so it is stretched to that. Size its card by `ArtImport.DrawnSize`, never by the texture.
   `NpcLife.Wear` still sizes a spectator by its texture, which is right only while those drawings stay below 512 × 512 pixels.
+- **An item's pictures** are on its `ItemDefinition`: `_icon` for menus, cards and the ground, `_held` for the hand, a sprite of 800 pixels a
+  unit with its pivot on the grip. Without them it is a cube on the ground and the plain sword in the hand. A new one goes in
+  the driver's `_itemCatalog` in the Gameplay scene, and raises `NetProtocol.Version`.
 - URP Lit ignores a renderer's `receiveShadows`: turn it off on the material, or a card takes its own proxy's shadow.
 - **BattleBomb > Dev**, in play mode: Element, Look, Grow the nearest enemy, Fight the champion, Take both players to level 99. Nothing there is saved.
 - **BattleBomb > Dev > Film**, out of play mode: two bots (`ClipBot`) play and `ClipMaker` leaves an MP4 with sound in `Builds/Clips`, about two

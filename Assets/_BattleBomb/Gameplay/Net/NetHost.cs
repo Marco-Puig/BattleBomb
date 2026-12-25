@@ -499,7 +499,18 @@ namespace BattleBomb.Gameplay.Net
             _answers.Clear();
         }
 
-        private void OnChapterCompleted() => SendMoment(MomentKind.ChapterCompleted);
+        private void OnChapterCompleted()
+        {
+            foreach (CharacterActor actor in _driver.Characters.Ordered)
+            {
+                if (_driver.TryGetBestFind(actor.PlayerId.Value, out Core.Items.ItemInstance find))
+                {
+                    _pending.Add(ReplicatedEvent.OfBestFind(actor.PlayerId.Value, find));
+                }
+            }
+
+            SendMoment(MomentKind.ChapterCompleted);
+        }
 
         private void OnCheckpointReached(int stage, int arena) => SendMoment(MomentKind.CheckpointReached);
 

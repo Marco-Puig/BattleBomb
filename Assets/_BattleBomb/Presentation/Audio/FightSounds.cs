@@ -393,7 +393,7 @@ namespace BattleBomb.Presentation.Audio
                 }
 
                 SoundBoard.PlayAt(SoundId.DropPop, drop.Position, 1f + _rise * (int)drop.Item.Quality);
-                if (drop.Item.Quality >= QualityRank.Legendary)
+                if (drop.Item.Quality >= QualityRank.Legendary && !drop.Item.IsConsumable)
                 {
                     SoundBoard.PlayAt(SoundId.DropGreat, drop.Position);
                 }

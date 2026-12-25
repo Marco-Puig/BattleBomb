@@ -18,6 +18,7 @@ MonoBehaviour:
   _weaponClass: 1
   _petClass: 0
   _icon: {fileID: 21300000, guid: 60a0a946fc2d4b947b5bba1e8e4fa859, type: 3}
+  _held: {fileID: 21300000, guid: 60a0a946fc2d4b947b5bba1e8e4fa859, type: 3}
   _weaponDamage: 14
   _swingSpeedBonus: 0.1
   _shotSpeed: 0

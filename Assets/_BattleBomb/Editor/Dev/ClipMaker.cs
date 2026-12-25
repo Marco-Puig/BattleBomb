@@ -39,6 +39,7 @@ namespace BattleBomb.Editor.Dev
         private sealed class Shot
         {
             internal int Stage, ResumeAt, Seconds, After;
+            internal int[] Weapons = { 7, 7 };
             internal Func<SimulationDriver, StageRunner, bool> Moment;
         }
 
@@ -48,6 +49,14 @@ namespace BattleBomb.Editor.Dev
             {
                 case "fight":
                     return new Shot { Stage = 1, ResumeAt = 2, Seconds = 16, After = 16, Moment = (_, stage) => IsFightIn(stage, 3) };
+                case "knife-and-bow":
+                case "red-and-crystal":
+                    return new Shot
+                    {
+                        Stage = 1, ResumeAt = 2, Seconds = 16, After = 16, Moment = (_, stage) => IsFightIn(stage, 3), Weapons = name == "knife-and-bow" ? new[] { 7, 8 } : new[] { 15, 16 },
+                    };
+                case "loot":
+                    return new Shot { Stage = 1, ResumeAt = 2, Seconds = 8, After = 3, Moment = (game, _) => game.Pickups.Any(each => each != null && !each.Item.IsConsumable) };
                 case "pit":
                     return new Shot { Stage = 2, ResumeAt = -1, Seconds = 14, After = 4, Moment = (_, stage) => IsFightIn(stage, 1) };
                 case "grab":
@@ -58,6 +67,9 @@ namespace BattleBomb.Editor.Dev
         }
 
         [MenuItem(Menu + "A fight in stage 1")] private static void Fight() => Film("fight");
+        [MenuItem(Menu + "A fight with a knife and a bow")] private static void KnifeAndBow() => Film("knife-and-bow");
+        [MenuItem(Menu + "A fight with the two new swords")] private static void RedAndCrystal() => Film("red-and-crystal");
+        [MenuItem(Menu + "The first gear to drop")] private static void Loot() => Film("loot");
         [MenuItem(Menu + "The launch into the pit")] private static void Pit() => Film("pit");
         [MenuItem(Menu + "The champion's grab")] private static void Grab() => Film("grab");
         [MenuItem(Menu + "A good drop")] private static void Drop() => Film("drop");
@@ -92,7 +104,7 @@ namespace BattleBomb.Editor.Dev
             StageRunner stage = Object.FindAnyObjectByType<StageRunner>();
             Application.runInBackground = true;
             yield return new WaitUntil(() => stage.IsStageLoaded);
-            Dress(game);
+            Dress(game, shot.Weapons);
             stage.Launch(AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), shot.Stage, 0, shot.ResumeAt);
             yield return new WaitUntil(() => stage.IsStageLoaded && stage.StageIndex == shot.Stage);
 
@@ -149,8 +161,8 @@ namespace BattleBomb.Editor.Dev
             }
         }
 
-        /// <summary>Knights partway through the chapter: the level, points spent, a rare knife and steel on.</summary>
-        private static void Dress(SimulationDriver game)
+        /// <summary>Knights partway through the chapter: the level, points spent, a weapon and steel on.</summary>
+        private static void Dress(SimulationDriver game, int[] weapons)
         {
             foreach (MonoBehaviour box in Object.FindObjectsByType<MonoBehaviour>().Where(each => each.GetType().Name == "NetDevOverlay"))
             {
@@ -177,7 +189,7 @@ namespace BattleBomb.Editor.Dev
                 }
 
                 bag.SetAutoEquip(true);
-                foreach (int item in new[] { 7, 4, 5, 6 })
+                foreach (int item in new[] { weapons[knight.PlayerId.Value], 4, 5, 6 })
                 {
                     bag.Take(game.RollDebugItem(item, 0.6f));
                 }

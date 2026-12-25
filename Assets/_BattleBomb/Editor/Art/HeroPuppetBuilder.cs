@@ -89,8 +89,9 @@ namespace BattleBomb.Editor.Art
                 cards.AddRange(body);
                 cards.Add(freeHand);
                 cards.Add(head);
-                cards.Add(Card(weapon, Washable($"{Materials}/sword.mat", RoomKitBuilder.ImportTexture(Sword, TextureWrapMode.Clamp)),
-                    "sword", new Vector2(512f, 1152f), new Vector2(0.5f, 0.2f), 9));
+                Renderer sword = Card(weapon, Washable($"{Materials}/sword.mat", RoomKitBuilder.ImportTexture(Sword, TextureWrapMode.Clamp)),
+                    "sword", new Vector2(512f, 1152f), new Vector2(0.5f, 0.2f), 9);
+                cards.Add(sword);
 
                 var rig = new SerializedObject(puppet.gameObject.AddComponent<HeroPuppet>());
                 rig.FindProperty("_lean").objectReferenceValue = lean;
@@ -104,6 +105,7 @@ namespace BattleBomb.Editor.Art
                 rig.FindProperty("_back").objectReferenceValue = back;
                 rig.FindProperty("_head").objectReferenceValue = head;
                 rig.FindProperty("_freeHand").objectReferenceValue = freeHand;
+                rig.FindProperty("_sword").objectReferenceValue = sword;
                 rig.FindProperty("_koStars").objectReferenceValue = KoStars(puppet);
                 Fill(rig.FindProperty("_body"), body);
                 rig.ApplyModifiedPropertiesWithoutUndo();

@@ -14,37 +14,28 @@ namespace BattleBomb.Gameplay.Data
     /// </summary>
     public sealed class ItemIconLibrary
     {
-        private readonly Dictionary<int, Sprite> _icons = new Dictionary<int, Sprite>();
+        private readonly Dictionary<int, ItemDefinition> _items = new Dictionary<int, ItemDefinition>();
 
-        public int Count => _icons.Count;
-
-        /// <summary>Rebuilds from the authored catalog. Definitions without an icon are skipped.</summary>
-        public void Rebuild(IReadOnlyList<ItemDefinition> definitions)
+        /// <summary>Rebuilds from the authored catalog. The first to claim an id keeps it, as in the element catalog.</summary>
+        public void Rebuild(IEnumerable<ItemDefinition> definitions)
         {
-            _icons.Clear();
-            if (definitions == null)
+            _items.Clear();
+            foreach (ItemDefinition definition in definitions ?? System.Array.Empty<ItemDefinition>())
             {
-                return;
-            }
-
-            for (int i = 0; i < definitions.Count; i++)
-            {
-                ItemDefinition definition = definitions[i];
-                if (definition == null || definition.Icon == null)
+                if (definition != null)
                 {
-                    continue;
-                }
-
-                // First one wins, matching how the element catalog resolves a duplicate id.
-                if (!_icons.ContainsKey(definition.Id))
-                {
-                    _icons.Add(definition.Id, definition.Icon);
+                    _items.TryAdd(definition.Id, definition);
                 }
             }
         }
 
         /// <summary>The item's icon, or null when it has none yet.</summary>
-        public Sprite For(int definitionId) =>
-            _icons.TryGetValue(definitionId, out Sprite icon) ? icon : null;
+        public Sprite For(int definitionId) => _items.TryGetValue(definitionId, out ItemDefinition item) ? item.Icon : null;
+
+        /// <summary>The weapon as it is held, or null when it has no such drawing.</summary>
+        public Sprite HeldFor(int definitionId) => _items.TryGetValue(definitionId, out ItemDefinition item) ? item.Held : null;
+
+        /// <summary>A boss's own (D23), which stands where it drops.</summary>
+        public bool IsSignature(int definitionId) => _items.TryGetValue(definitionId, out ItemDefinition item) && item.IsSignature;
     }
 }

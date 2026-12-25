@@ -235,6 +235,10 @@ namespace BattleBomb.Gameplay.Net
                 case ReplicatedEventKind.RackChanged:
                     _driver.ApplyReplicaRack(e.Rack.PlayerId, e.Rack.Pieces);
                     break;
+
+                case ReplicatedEventKind.BestFound:
+                    _driver.NoteFind(e.Rack.PlayerId, e.Rack.Pieces[0]);
+                    break;
             }
         }
 

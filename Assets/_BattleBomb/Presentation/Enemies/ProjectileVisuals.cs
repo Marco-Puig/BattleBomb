@@ -12,7 +12,7 @@ namespace BattleBomb.Presentation.Enemies
     /// projectile's depth is combat information (D14), and the blob is where that truth lives on
     /// screen. The bolt itself renders raised to chest height while the simulation flies at foot
     /// height, so jumping still clears what the eye tracks. Bolt size scales with damage: the
-    /// caster's slow artillery visibly outweighs the archer's poke. A player's bolt whose element has a
+    /// caster's slow artillery visibly outweighs the archer's poke. A bow's shot is drawn as its arrow. A player's bolt whose element has a
     /// drawn signature (<see cref="SignatureFx"/>) is left to it, ball and blob both: its row runs on the
     /// ground in the bolt's lane, so it carries the depth itself. Reads the driver's list and owns only
     /// its own pool.
@@ -21,7 +21,7 @@ namespace BattleBomb.Presentation.Enemies
     public sealed class ProjectileVisuals : MonoBehaviour
     {
         private static readonly Color BoltColor = new Color(1f, 0.85f, 0.3f);
-        private static readonly Color ArrowColor = new Color(0.45f, 0.9f, 1f);
+        private const float ArrowScale = 1.6f;
         private static readonly Color BlobColor = new Color(0.1f, 0.1f, 0.1f);
 
         [Tooltip("Driver whose projectiles are shown. Leave empty to find the one in the scene.")]
@@ -30,9 +30,12 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("How high above its simulated flight line a bolt renders.")]
         [SerializeField] private float _boltHeight = 1f;
 
+        [Tooltip("The arrow a player's bow looses, drawn flying right.")]
+        [SerializeField] private Sprite _arrow;
+
         private readonly List<Transform> _bolts = new List<Transform>();
         private readonly List<Transform> _blobs = new List<Transform>();
-        private readonly List<bool> _tintedAsArrow = new List<bool>();
+        private readonly List<SpriteRenderer> _arrows = new List<SpriteRenderer>();
         private SignatureFx[] _signatures;
 
         private void OnEnable() => _driver = SimulationDriver.Find(_driver);
@@ -54,7 +57,7 @@ namespace BattleBomb.Presentation.Enemies
 
             _bolts.Clear();
             _blobs.Clear();
-            _tintedAsArrow.Clear();
+            _arrows.Clear();
         }
 
         private void LateUpdate()
@@ -70,7 +73,10 @@ namespace BattleBomb.Presentation.Enemies
             {
                 _bolts.Add(CreateBall("Bolt", BoltColor));
                 _blobs.Add(CreateBall("BoltShadow", BlobColor));
-                _tintedAsArrow.Add(false);
+                SpriteRenderer arrow = new GameObject("Arrow").AddComponent<SpriteRenderer>();
+                arrow.sprite = _arrow;
+                arrow.transform.SetParent(_bolts[_bolts.Count - 1], false);
+                _arrows.Add(arrow);
             }
 
             // Straight-line flight, so the render position can lead the fixed step exactly.
@@ -91,17 +97,14 @@ namespace BattleBomb.Presentation.Enemies
                 }
 
                 ProjectileState projectile = projectiles[i];
-                if (_tintedAsArrow[i] != projectile.FromPlayer)
-                {
-                    // A pooled ball changed sides: the player's arrows read cool, bolts warm.
-                    _tintedAsArrow[i] = projectile.FromPlayer;
-                    _bolts[i].GetComponent<MeshRenderer>().Tint(projectile.FromPlayer ? ArrowColor : BoltColor);
-                }
-
                 Vector3 at = projectile.Position + projectile.Velocity * lead;
                 float size = 0.3f + 0.03f * projectile.Damage;
                 _bolts[i].position = new Vector3(at.x, at.y + _boltHeight, at.z);
                 _bolts[i].localScale = Vector3.one * size;
+                _bolts[i].GetComponent<MeshRenderer>().enabled = !projectile.FromPlayer;
+                _arrows[i].enabled = projectile.FromPlayer;
+                _arrows[i].flipX = projectile.Velocity.x < 0f;
+                _arrows[i].transform.localScale = Vector3.one * (ArrowScale / size);
                 _blobs[i].position = new Vector3(at.x, 0.03f, at.z);
                 _blobs[i].localScale = new Vector3(size * 1.2f, 0.02f, size * 1.2f);
             }

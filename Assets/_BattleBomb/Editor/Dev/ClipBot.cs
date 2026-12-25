@@ -1,6 +1,7 @@
 using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
+using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Spatial;
@@ -83,7 +84,8 @@ namespace BattleBomb.Editor.Dev
         private (Vector2, CommandButtons) Fight(EnemyActor foe, Vector3 at, int frame, ArenaBounds bounds)
         {
             Vector3 way = foe.Position - at;
-            float reach = 0.75f + 0.45f * foe.Spec.BodyRadius;
+            bool shoots = _me.WeaponClass == WeaponClass.Bow;
+            float reach = shoots ? 4f : 0.75f + 0.45f * foe.Spec.BodyRadius;
             if (Mathf.Abs(way.x) > reach || Mathf.Abs(way.z) > 0.35f)
             {
                 way.x = Mathf.Abs(way.x) < 0.3f ? (at.x > bounds.Center.x ? -0.5f : 0.5f) : way.x - Mathf.Sign(way.x) * reach * 0.8f;
@@ -93,7 +95,7 @@ namespace BattleBomb.Editor.Dev
             bool faces = _me.Facing == (way.x > 0f ? Facing.Right : Facing.Left);
             int beat = (frame + PlayerId.Value * 90) % 420;
             CommandButtons attack = beat < 60 && _me.CanCast(MagicCastKind.Splash) ? CommandButtons.Magic
-                : _me.LightInChain >= 2 ? CommandButtons.Heavy : CommandButtons.Light;
+                : _me.LightInChain >= 2 && !shoots ? CommandButtons.Heavy : CommandButtons.Light;
             return (new Vector2(faces ? 0f : Mathf.Sign(way.x) * 0.5f, 0f), Tap(frame, 14, attack));
         }
 

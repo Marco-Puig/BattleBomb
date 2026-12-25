@@ -376,6 +376,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fb7383c03be8abf46a12148a4dacf30a, type: 2}
   - {fileID: 11400000, guid: 3d484a85673f94c468b64cfbe3c19a32, type: 2}
   - {fileID: 11400000, guid: 26c476e612e6b4b4b9bb3b3591313b9e, type: 2}
+  - {fileID: 11400000, guid: c1888b285f83ea741ad926a8a89879fb, type: 2}
+  - {fileID: 11400000, guid: 61fce3acbc6e82d4697ddeee77ed8784, type: 2}
   _elementCatalog:
   - {fileID: 11400000, guid: c4e227b8d9270d14086365c05b1fda4f, type: 2}
   - {fileID: 11400000, guid: 730f40ea4b55f0a419466713887f71dc, type: 2}
@@ -615,6 +617,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Enemies.ProjectileVisuals
   _driver: {fileID: 463551038}
   _boltHeight: 1
+  _arrow: {fileID: 21300000, guid: 2bdda3b1d53d1a74595ad76be1b81b6e, type: 3}
 --- !u!1 &1062282531
 GameObject:
   m_ObjectHideFlags: 0

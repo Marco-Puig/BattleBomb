@@ -1,4 +1,5 @@
 using BattleBomb.Core.Items;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;
 using UnityEngine;
 
@@ -13,8 +14,8 @@ namespace BattleBomb.Gameplay.Loot
     /// Its presentation is the loop made legible: it pops out
     /// of the corpse with a small arc instead of appearing, and it glows *from beneath* in its
     /// quality colour — subtle at the bottom of the ladder, a real light source at the top — so
-    /// a good drop is readable across the arena without a beam announcing it. A boss's own item (D23) neither
-    /// pops nor spins: it stands point down where the boss fell.
+    /// a good drop is readable across the arena without a beam announcing it. What pops is the item's own picture, or a
+    /// spinning cube for one that has none. A boss's own item (D23) does not pop: it stands point down where the boss fell.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DropPickup : MonoBehaviour
@@ -24,6 +25,10 @@ namespace BattleBomb.Gameplay.Loot
 
         /// <summary>How much bigger than in a hand a signature item stands. Its point is under the ground, which hides it.</summary>
         private const float SignatureScale = 2.2f;
+
+        /// <summary>How tall a drop's picture is, and how far its middle is above the token's.</summary>
+        private const float PictureSize = 1.15f;
+        private const float PictureLift = 0.32f;
 
         /// <summary>How high the pop arcs, and how long it takes to settle.</summary>
         private const float BounceHeight = 0.85f;
@@ -41,6 +46,7 @@ namespace BattleBomb.Gameplay.Loot
         private Vector3 _from;
         private float _age;
         private float _spin;
+        private bool _isPicture;
 
         public ItemInstance Item => _item;
 
@@ -52,7 +58,7 @@ namespace BattleBomb.Gameplay.Loot
         /// <summary>A boss's own item, standing where it fell.</summary>
         internal bool IsSignature { get; private set; }
 
-        internal static DropPickup Spawn(Vector3 corpse, in ItemInstance item, int netId = 0, Sprite standing = null)
+        internal static DropPickup Spawn(Vector3 corpse, in ItemInstance item, int netId = 0, ItemIconLibrary pictures = null)
         {
             // The root never moves: the driver grabs from here, and the HUD projects from here.
             // Only the token child bounces and spins, so the animation is pure decoration.
@@ -61,19 +67,17 @@ namespace BattleBomb.Gameplay.Loot
 
             Color quality = QualityColors.For(item.Quality);
             float fraction = RankFraction(item.Quality);
-            Transform token = standing != null ? null : Token(root.transform, quality);
+            Sprite picture = pictures?.For(item.DefinitionId);
+            bool isStanding = picture != null && pictures.IsSignature(item.DefinitionId);
+            Transform token = isStanding ? null : Token(root.transform, quality, picture);
             float glowHeight = 0.08f;
             float glowShare = 1f;
-            if (standing != null)
+            if (isStanding)
             {
                 glowHeight = 0.9f;
                 glowShare = 0.4f;
-                var sword = new GameObject("Signature");
-                sword.transform.SetParent(root.transform, false);
-                sword.transform.localPosition = new Vector3(0f, 0.25f, 0f);
-                sword.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-                sword.transform.localScale = Vector3.one * SignatureScale;
-                sword.AddComponent<SpriteRenderer>().sprite = standing;
+                Transform sword = Picture("Signature", root.transform, picture, SignatureScale, 0.25f);
+                sword.RotateAround(root.transform.position + Vector3.up * 0.25f, Vector3.forward, 180f);
             }
 
             // The glow sits *under* the item, so what the player reads is the ground lighting up
@@ -93,18 +97,38 @@ namespace BattleBomb.Gameplay.Loot
             pickup._rest = root.transform.position;
             pickup._from = new Vector3(corpse.x, corpse.y + 0.2f, corpse.z);
             pickup._token = token;
+            pickup._isPicture = picture != null;
             if (token != null)
             {
                 token.position = pickup._from;
             }
 
             pickup.NetId = netId;
-            pickup.IsSignature = standing != null;
+            pickup.IsSignature = isStanding;
             return pickup;
         }
 
-        private static Transform Token(Transform root, Color quality)
+        /// <summary>A drawing with its middle this high, whatever its pivot.</summary>
+        private static Transform Picture(string name, Transform parent, Sprite drawing, float scale, float height)
         {
+            var picture = new GameObject(name).AddComponent<SpriteRenderer>();
+            picture.sprite = drawing;
+            picture.transform.SetParent(parent, false);
+            picture.transform.localScale = Vector3.one * scale;
+            picture.transform.localPosition = Vector3.up * height - drawing.bounds.center * scale;
+            return picture.transform;
+        }
+
+        private static Transform Token(Transform root, Color quality, Sprite picture)
+        {
+            if (picture != null)
+            {
+                var held = new GameObject("Token").transform;
+                held.SetParent(root, false);
+                Picture("Picture", held, picture, PictureSize / Mathf.Max(picture.bounds.size.x, picture.bounds.size.y), PictureLift);
+                return held;
+            }
+
             MeshRenderer token = PlainShape.Create(PrimitiveType.Cube, "Token", root, castsShadow: true);
             token.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
             token.Tint(quality);
@@ -122,8 +146,11 @@ namespace BattleBomb.Gameplay.Loot
                 return;
             }
 
-            _spin += Time.deltaTime * 40f;
-            _token.rotation = Quaternion.Euler(45f, 45f + _spin, 0f);
+            if (!_isPicture)
+            {
+                _spin += Time.deltaTime * 40f;
+                _token.rotation = Quaternion.Euler(45f, 45f + _spin, 0f);
+            }
 
             if (_age >= BounceSeconds)
             {

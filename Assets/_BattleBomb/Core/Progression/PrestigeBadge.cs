@@ -7,6 +7,8 @@ namespace BattleBomb.Core.Progression
     public readonly struct PrestigeBadge : IEquatable<PrestigeBadge>
     {
         public const int Emblems = 10;
+        public const int SecondDot = 34;
+        public const int ThirdDot = 67;
 
         public readonly int Count;
         public readonly int Level;
@@ -24,7 +26,7 @@ namespace BattleBomb.Core.Progression
 
         public int Background => IsNone ? 0 : (Count - 1) / Emblems;
 
-        public int Dots => IsNone ? 0 : Level >= 67 ? 3 : Level >= 34 ? 2 : 1;
+        public int Dots => IsNone ? 0 : Level >= ThirdDot ? 3 : Level >= SecondDot ? 2 : 1;
 
         public bool Equals(PrestigeBadge other) => (Count, Level) == (other.Count, other.Level);
     }

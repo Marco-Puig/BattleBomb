@@ -357,7 +357,7 @@ namespace BattleBomb.Tests.PlayMode
         {
             HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            GameSession.Find().Progress.SetResume("chapter-1", 3, -1);
+            GameSession.Find().Progress.SetResume("chapter-1", 3, 0);
             yield return LaunchTheHost(players: 2, ChapterOne);
             _runner.SpawnsEnabled = true;
             CharacterActor guestBody = _driver.Characters.Ordered[1];

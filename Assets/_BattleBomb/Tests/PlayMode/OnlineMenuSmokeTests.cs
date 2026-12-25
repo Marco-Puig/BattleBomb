@@ -176,8 +176,10 @@ namespace BattleBomb.Tests.PlayMode
             const int PotionDefinitionId = 9;
             PlayerInventory bag = _guestBody.GetComponent<PlayerInventory>();
             bag.Take(_driver.RollDebugItem(PotionDefinitionId, 2.2f));
-            Assert.That(bag.Inventory.AssignQuickConsumable(PotionDefinitionId), Is.True, "The draught would not go in the quick slot.");
             yield return Steps(NetProtocol.ParticipantMinSteps + 4);
+            int taken = LastIndexOf(0, _guest.Received.Count, m => IsParticipant(m, PlayerId.Two.Value, full: true));
+            Assert.That(ParticipantCodec.Read(Skip(_guest.Received[taken])).State.Characters[0].QuickKind, Is.EqualTo((int)QuickSlotKind.Consumable),
+                "The guest's own screen does not show the draught it picked up as ready.");
             int revision = bag.Inventory.Sack.Revision;
             int before = _guest.Received.Count;
 

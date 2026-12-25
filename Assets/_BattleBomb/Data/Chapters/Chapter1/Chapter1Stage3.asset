@@ -19,7 +19,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2f13d35d97b599d41bbb12c0e201377e, type: 2}
   _arenas:
   - Waves: []
-    Ending: 0
+    Ending: 1
     Music: 0
     Beats: []
     FlightSteps: 0

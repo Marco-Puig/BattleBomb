@@ -59,22 +59,22 @@ MonoBehaviour:
         Spot: 
         Value: 1
       - Kind: 4
-        AtStep: 36
+        AtStep: 60
         Who: 0
         Spot: 
         Value: 1
       - Kind: 4
-        AtStep: 54
+        AtStep: 110
         Who: 0
         Spot: 
         Value: 1
       - Kind: 4
-        AtStep: 72
+        AtStep: 160
         Who: 0
         Spot: 
         Value: 1
       - Kind: 3
-        AtStep: 88
+        AtStep: 176
         Who: 0
         Spot: 
         Value: 0
@@ -153,7 +153,7 @@ MonoBehaviour:
   - Waves:
     - EnemyIndex: 0
       Count: 4
-      DelaySteps: 30
+      DelaySteps: 130
       WaitsForPreviousWave: 0
       RollsElement: 1
       Elites: 0
@@ -238,7 +238,7 @@ MonoBehaviour:
   - Waves:
     - EnemyIndex: 0
       Count: 4
-      DelaySteps: 30
+      DelaySteps: 210
       WaitsForPreviousWave: 0
       RollsElement: 1
       Elites: 0
@@ -358,18 +358,18 @@ MonoBehaviour:
   - Waves:
     - EnemyIndex: 0
       Count: 4
-      DelaySteps: 30
+      DelaySteps: 170
       WaitsForPreviousWave: 0
       RollsElement: 1
       Elites: 0
       ExtraForTwo: 1
     - EnemyIndex: 1
-      Count: 5
+      Count: 3
       DelaySteps: 90
       WaitsForPreviousWave: 1
       RollsElement: 1
       Elites: 0
-      ExtraForTwo: 1
+      ExtraForTwo: 3
     - EnemyIndex: 2
       Count: 1
       DelaySteps: 90

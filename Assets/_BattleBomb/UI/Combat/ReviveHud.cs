@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BattleBomb.Core.Combat;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
+using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +20,9 @@ namespace BattleBomb.UI.Combat
 
         private readonly Dictionary<int, ReviveMarker> _markers = new Dictionary<int, ReviveMarker>();
         private RectTransform _canvas;
+        private StageRunner _runner;
         private GameObject _wiped;
+        private Text _wipedLine;
 
         private void OnEnable() => _driver = SimulationDriver.Find(_driver);
 
@@ -88,8 +91,16 @@ namespace BattleBomb.UI.Combat
                 board.rectTransform.sizeDelta = new Vector2(1000f, 250f);
                 board.rectTransform.anchoredPosition = new Vector2(0f, 80f);
                 UiBuild.Label("Title", board.transform, "WIPED OUT", 130, UiBuild.Down, TextAnchor.MiddleCenter, UiBuild.Display).At(0f, 26f, 1000f, 130f);
-                UiBuild.Label("Line", board.transform, "Back to the chest. Everything you grabbed is kept.", 36, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Ui)
+                _wipedLine = UiBuild.Label("Line", board.transform, string.Empty, 36, UiBuild.Bone, TextAnchor.MiddleCenter, UiBuild.Ui)
                     .At(0f, 172f, 1000f, 44f);
+                _runner = FindAnyObjectByType<StageRunner>();
+            }
+
+            if (isShown)
+            {
+                _wipedLine.text = _runner != null && _runner.WakesAtChest
+                    ? "Back to the chest. Everything you grabbed is kept."
+                    : "Back to the start. Everything you grabbed is kept.";
             }
 
             _wiped.SetActive(isShown);

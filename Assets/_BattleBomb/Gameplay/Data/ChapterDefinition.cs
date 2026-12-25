@@ -18,7 +18,17 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("The words that go up the screen before the opening, a blank line between two passages. None: straight in.")]
         [SerializeField] private TextAsset _crawl;
 
+        [Tooltip("Reaching a chest room with everyone standing gives them all their health and mana back.")]
+        [SerializeField] private bool _restAtChest = true;
+
+        [Tooltip("After a wipe, the rooms already won since the last chest open without a fight. Off: they are fought again (D49).")]
+        [SerializeField] private bool _wonRoomsStayWon;
+
         public string Id => _id;
+
+        public bool RestAtChest => _restAtChest;
+
+        public bool WonRoomsStayWon => _wonRoomsStayWon;
 
         public string Crawl => _crawl != null ? _crawl.text : null;
 

@@ -144,6 +144,7 @@ namespace BattleBomb.Core.Items
                     }
 
                     _items[stack] = new ItemStack(_items[stack].Item, _items[stack].Count + 1);
+                    ReadyIfNothingIs(item);
                     _sack.Touch();
                     return new AddResult(true, false, 0);
                 }
@@ -161,6 +162,7 @@ namespace BattleBomb.Core.Items
             }
 
             _items.Add(new ItemStack(item, 1));
+            ReadyIfNothingIs(item);
             _sack.Touch();
 
             if (!item.IsConsumable && AutoEquip && item.RequiredLevel <= currentLevel)
@@ -649,6 +651,15 @@ namespace BattleBomb.Core.Items
             }
 
             return Unequip(slot, equipmentIndex, forced: true);
+        }
+
+        /// <summary>A potion picked up goes into the quick slot while that is empty, never over what is there.</summary>
+        private void ReadyIfNothingIs(in ItemInstance item)
+        {
+            if (item.IsConsumable && _quickKind == QuickSlotKind.Empty)
+            {
+                AssignQuickConsumable(item.DefinitionId);
+            }
         }
 
         public bool AssignQuickConsumable(int definitionId)

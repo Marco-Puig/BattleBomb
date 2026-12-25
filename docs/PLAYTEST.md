@@ -71,7 +71,10 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   and run at the right distance? Its drawing is twice as tall as the grey one was: still "small"?
 - The big slime: do you want the sword, and feel robbed rather than cheated? Is it plainly the same one each time,
   and bigger (sword, cart, shed, house)? At the end, is it clear that it is the way on?
-- The big slime's fight, alone on Normal: hard, or a wall? A simple bot in the gear it found lost it 9 times in a row; two on the couch won it.
+- Each theft now plays before the fight starts: did you see all four? After a wipe you wait 2 to 3 s for them again: does it grate?
+- The well: run straight at the alien and it panics before it has grown three slimes. Did you find that out by yourself?
+- The big slime's fight, alone on Normal, is lighter now: still the hardest of the stage, or dull? Two still get the old one.
+- Arriving at a chest fills your health and mana, and a potion you pick up is ready to drink if nothing else is. Did you notice, and is it too kind?
 
 **Inside it, and the launch**
 - Rising (hold Jump) and sinking: too fast, too slow? Does the floating gear you cannot take bother you?
@@ -85,6 +88,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Swallowed: is ten presses the right amount? Alone, is it boring?
 - Do his 2 s of standing still read as the moment to hit him? Do you lose your knight behind him?
 - His health bar: does the pale part show what your last hits did? Does the bar ever cover something you need to see?
+- The road has a chest before the champion, so losing to him lets you change gear. Seconds after the ticket booth's: one too many?
 - The road (stage 3): do the crowds pour in and close a ring? Does the row along the bottom feel like standing in one, or is it in
   the way? He is taller now, 7 with his arm up: does he tower?
 - His drawn body: can you tell the raised hand (grab) from the crossed arm (sweep)?
@@ -105,6 +109,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   taller and reach exactly as far as it hits.
 
 **How hard, how fast** (`BALANCE.md` has the numbers; your own save is already far along, so *Dev > Start as a new player*)
+- After beating the chapter its page opens on Hard by itself. Right, or would you play Normal again?
 - Your very first slime takes you from level 1 to 11, and the first run ends near 44. That is what your pace (45, 55, 65, 99) means while the
   story is one chapter. Fun, or silly?
 - The champion always drops his Legendary sword, so a second Normal run is very easy, and Hard is made for a knight who has it. Right?

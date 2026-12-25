@@ -126,6 +126,9 @@ namespace BattleBomb.Gameplay.World
         /// the same stage twice. Only a hand-over or a fresh launch clears it.</summary>
         private bool _preloadRequested;
 
+        /// <summary>What a guest has seen of <see cref="WakesAtChest"/>: its own run never moves.</summary>
+        private bool _guestWakesAtChest;
+
         /// <summary>What the clamp was last built for. The run can open a gate on a step this
         /// runner did nothing else on — the arena's last enemy dying — and the clamp *is* the
         /// gate, so it has to follow every phase change, not only the ones caused here.</summary>
@@ -183,6 +186,9 @@ namespace BattleBomb.Gameplay.World
         public StagePhase? Phase => _current?.Run.Phase;
 
         public ChapterDefinition Chapter => _chapter;
+
+        /// <summary>A wipe now stands everyone up at a chest, not where the stage begins.</summary>
+        public bool WakesAtChest => _replica ? _guestWakesAtChest : _current != null && _current.Run.CheckpointArena >= 0;
 
         /// <summary>Where in the chapter the players are, or -1 before a launch.</summary>
         public int StageIndex => _current != null ? _current.StageIndex : -1;
@@ -268,7 +274,7 @@ namespace BattleBomb.Gameplay.World
             _tier = tiers[_tierIndex];
             _current = new LoadedStage(
                 definition,
-                new StageRun(definition.ToRuntime(), resumeCheckpointArena),
+                new StageRun(definition.ToRuntime(), resumeCheckpointArena, chapter.WonRoomsStayWon),
                 stageIndex,
                 _generation);
             StageLoadRequested?.Invoke(stageIndex, true, 0f, resumeCheckpointArena);
@@ -596,6 +602,10 @@ namespace BattleBomb.Gameplay.World
                             if (whole)
                             {
                                 SetHome(slot => room.RespawnPosition + PartnerOffset(slot));
+                                foreach (CharacterActor knight in _chapter.RestAtChest ? _driver.Characters.Ordered : Array.Empty<CharacterActor>())
+                                {
+                                    knight.Rest();
+                                }
                             }
 
                             ApplyBounds();
@@ -827,7 +837,7 @@ namespace BattleBomb.Gameplay.World
             }
 
             _next = new LoadedStage(
-                next, new StageRun(next.ToRuntime()), _current.StageIndex + 1, _generation);
+                next, new StageRun(next.ToRuntime(), wonRoomsStayWon: _chapter.WonRoomsStayWon), _current.StageIndex + 1, _generation);
             StageLoadRequested?.Invoke(_next.StageIndex, false, _current.Exit.X, -1);
             BeginLoad(_next, _current.Exit.X);
         }
@@ -942,6 +952,7 @@ namespace BattleBomb.Gameplay.World
 
             if (load.IsLaunch)
             {
+                _guestWakesAtChest = load.ResumeCheckpointArena >= 0;
                 UnloadEverything();
                 _current = new LoadedStage(
                     definition, new StageRun(definition.ToRuntime(), load.ResumeCheckpointArena), load.StageIndex, _generation);
@@ -976,12 +987,17 @@ namespace BattleBomb.Gameplay.World
             LoadedStage previous = _current;
             _current = _next;
             _next = null;
+            _guestWakesAtChest = false;
             _driver.SetEncounter(EncounterInputs.From(_tier, _current.Run.Spec));
             LeaveBehind(previous);
             return true;
         }
 
-        internal void RaiseReached(MomentKind moment) => Reached?.Invoke(moment);
+        internal void RaiseReached(MomentKind moment)
+        {
+            _guestWakesAtChest |= moment == MomentKind.CheckpointReached && CouchIsWhole();
+            Reached?.Invoke(moment);
+        }
 
         /// <summary>The music where <paramref name="x"/> is on this stage, or none while there is no stage.</summary>
         public SoundId MusicAt(float x)

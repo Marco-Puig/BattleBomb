@@ -1472,6 +1472,62 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &840415402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 840415404}
+  - component: {fileID: 840415403}
+  m_Layer: 0
+  m_Name: Room
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &840415403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840415402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b80d79b503acaf4aa0abc6f401ec4bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.CheckpointRoomMarker
+  _afterArena: 0
+  _halfWidth: 5
+  _chestOffset: {x: -0.5, y: 0, z: 1.6}
+  _shopkeeperOffset: {x: 1.5, y: 0, z: 1.5}
+  _dummyOffset: {x: 3.2, y: 0, z: -1.8}
+  _respawnOffset: {x: 0, y: 0, z: 0}
+  _water:
+    Height: 0
+    SpeedScale: 0
+    RiseSpeed: 0
+    SinkSpeed: 0
+    Ease: 0
+--- !u!4 &840415404
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 840415402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &895028368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2131,7 +2187,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BattleBomb.Gameplay::BattleBomb.Gameplay.World.Markers.ArenaMarker
   _index: 0
-  _halfWidth: 8
+  _halfWidth: 3
   _spawnPoints: []
 --- !u!4 &1388203764
 Transform:
@@ -2142,7 +2198,7 @@ Transform:
   m_GameObject: {fileID: 1388203762}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -5, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3279,6 +3335,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 364463015}
   - {fileID: 1388203764}
+  - {fileID: 840415404}
   - {fileID: 909806270}
   - {fileID: 238082106}
   - {fileID: 440346600}

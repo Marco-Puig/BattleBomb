@@ -757,6 +757,13 @@ namespace BattleBomb.Gameplay.Characters
             transform.position = _spawnPosition;
         }
 
+        /// <summary>A chest room reached: health and mana are full again, and nothing else changes.</summary>
+        internal void Rest()
+        {
+            Heal(_sheet.MaxHealth);
+            _mana = ManaPool.Full(_sheet.MaxMana);
+        }
+
         /// <summary>
         /// Tests and debug only: this player goes down now, as if a hit had finished them. The
         /// attempt flow (D25) takes it from here, so the wipe path a smoke suite walks is the

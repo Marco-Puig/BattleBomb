@@ -32,6 +32,10 @@ namespace BattleBomb.Core.Chapters
                     }
                 }
             }
+            else
+            {
+                PointAtTheNextTier();
+            }
         }
 
         public int ChapterIndex { get; private set; }
@@ -79,6 +83,10 @@ namespace BattleBomb.Core.Chapters
             ChapterIndex = Mathf.Clamp(ChapterIndex + delta, 0, Mathf.Max(0, _chapters.Count - 1));
             ReplayStage = -1;
         }
+
+        /// <summary>The newest difficulty that is open and not beaten, or the last once all are.</summary>
+        private void PointAtTheNextTier() =>
+            TierIndex = Mathf.Clamp(_progress.HighestTierBeaten(SelectedChapter.Id), 0, Mathf.Max(0, _tiers.Count - 1));
 
         public void MoveTier(int delta)
         {

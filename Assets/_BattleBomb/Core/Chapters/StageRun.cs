@@ -26,6 +26,8 @@ namespace BattleBomb.Core.Chapters
     public sealed class StageRun
     {
         private readonly StageSpec _spec;
+        private readonly bool _wonRoomsStayWon;
+        private int _won = -1;
         private int _arena;
         private int _nextWave;
         private int _alive;
@@ -36,11 +38,13 @@ namespace BattleBomb.Core.Chapters
 
         /// <summary>
         /// A fresh stage starts at its first arena; one resumed at a saved checkpoint stands up
-        /// in that room, because D49 makes a resume and a wipe the same boundary.
+        /// in that room, because D49 makes a resume and a wipe the same boundary. With
+        /// <paramref name="wonRoomsStayWon"/>, an arena won before a wipe opens without a fight after it.
         /// </summary>
-        public StageRun(in StageSpec spec, int resumeCheckpointArena = -1)
+        public StageRun(in StageSpec spec, int resumeCheckpointArena = -1, bool wonRoomsStayWon = false)
         {
             _spec = spec;
+            _wonRoomsStayWon = wonRoomsStayWon;
             CheckpointArena = Mathf.Clamp(resumeCheckpointArena, -1, spec.ArenaCount - 1);
             StandUpAtCheckpoint();
         }
@@ -250,7 +254,7 @@ namespace BattleBomb.Core.Chapters
             Phase = _arena >= _spec.ArenaCount ? StagePhase.Complete : StagePhase.Fighting;
             _beats = new BeatRun(Phase == StagePhase.Fighting ? _spec.Arenas[_arena].Beats : Array.Empty<BeatSpec>());
 
-            if (Phase == StagePhase.Fighting && _spec.Arenas[_arena].WaveCount == 0)
+            if (Phase == StagePhase.Fighting && (_spec.Arenas[_arena].WaveCount == 0 || (_wonRoomsStayWon && _arena <= _won)))
             {
                 // An empty arena is a corridor: nothing to fight, the way is already open.
                 Phase = StagePhase.GateOpen;
@@ -274,6 +278,7 @@ namespace BattleBomb.Core.Chapters
             if (_arena < _spec.ArenaCount && _nextWave >= _spec.Arenas[_arena].WaveCount)
             {
                 Phase = StagePhase.GateOpen;
+                _won = _arena;
                 _beats.Clear();
             }
         }

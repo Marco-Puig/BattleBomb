@@ -259,6 +259,19 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
+        public void With_the_switch_on_a_room_won_before_a_wipe_opens_without_a_fight_and_the_next_is_fought()
+        {
+            var run = new StageRun(TwoArenas(checkpointAfterFirst: false), wonRoomsStayWon: true);
+            ClearArena(run);
+            run.EnterNextArena();
+            run.ResetToCheckpoint();
+            Assert.That((run.ArenaIndex, run.Phase), Is.EqualTo((0, StagePhase.GateOpen)));
+
+            run.EnterNextArena();
+            Assert.That((run.ArenaIndex, run.Phase), Is.EqualTo((1, StagePhase.Fighting)));
+        }
+
+        [Test]
         public void Resuming_at_a_saved_checkpoint_stands_up_in_that_room_by_the_same_rule_as_a_wipe()
         {
             var run = new StageRun(TwoArenas(), resumeCheckpointArena: 0);

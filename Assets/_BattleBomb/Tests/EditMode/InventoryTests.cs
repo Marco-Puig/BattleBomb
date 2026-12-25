@@ -154,7 +154,7 @@ namespace BattleBomb.Tests.EditMode
             inventory.Add(Potion(), 1);
             inventory.Add(Potion(), 1);
 
-            Assert.That(inventory.AssignQuickConsumable(PotionId), Is.True);
+            Assert.That(inventory.QuickConsumableId, Is.EqualTo(PotionId), "A potion picked up is not ready to drink.");
 
             QuickUseResult first = inventory.UseQuickSlot(QuickCooldown);
             Assert.That(first.Used, Is.True);
@@ -172,6 +172,9 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(second.Used, Is.True);
             Assert.That(inventory.Items, Is.Empty, "the stack is gone");
             Assert.That(inventory.QuickKind, Is.EqualTo(QuickSlotKind.Empty), "exhaustion clears the slot");
+
+            inventory.Add(Potion(), 1);
+            Assert.That(inventory.QuickKind, Is.EqualTo(QuickSlotKind.Consumable), "The next one found does not fill it again.");
         }
 
         [Test]

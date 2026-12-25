@@ -1444,7 +1444,6 @@ namespace BattleBomb.Gameplay.Simulation
             }
 
             _pickups.Clear();
-            _grabCounts.Clear();
             _refusedGrabs.Clear();
             CloseAllScreens();
             AttemptReset?.Invoke();

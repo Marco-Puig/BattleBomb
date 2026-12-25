@@ -1,6 +1,7 @@
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -80,6 +81,14 @@ namespace BattleBomb.Tests.EditMode
             progress.ClearResume();
             progress.RecordCompletion("c1", 0);
             Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((1, false)));
+
+            for (int beaten = 0; beaten < TierSpec.Defaults.Length; beaten++)
+            {
+                progress.RecordCompletion("c1", beaten);
+                selection = new StageSelection(new[] { opening }, TierSpec.Defaults, progress);
+                Assert.That((selection.TierIndex, selection.CanLaunch), Is.EqualTo((Mathf.Min(beaten + 1, TierSpec.Defaults.Length - 1), true)),
+                    "Its page does not open on the newest difficulty still to beat.");
+            }
         }
 
         /// <summary>Down the list go a chapter, its stages that may be played again, and the next chapter; up it is the same

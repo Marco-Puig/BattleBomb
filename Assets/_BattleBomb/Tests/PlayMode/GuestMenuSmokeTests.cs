@@ -266,7 +266,10 @@ namespace BattleBomb.Tests.PlayMode
             // The guest's own run of this chapter, a stage further on than the host's.
             GameSession.Find().Progress.SetResume("fixture", 1, 0);
             yield return JoinRecording(Recording(extra));
+            StageRunner runner = Object.FindAnyObjectByType<StageRunner>();
+            Assert.That(runner.WakesAtChest, Is.False, "A guest at the start of a stage would be told a wipe leads to a chest.");
             yield return UntilFrames(() => _replica.RenderFrame >= Start + 60, "The guest never drew past the first checkpoint.");
+            Assert.That(runner.WakesAtChest, Is.True, "Past a chest, the guest would be told a wipe leads to the start of the stage.");
             Assert.That(_store.Names(), Is.Empty,
                 "The guest wrote a save before the host had sent it anything of its own — an empty stash over its file.");
 

@@ -90,7 +90,10 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(SceneLoaded(StageOneScene), Is.True, "The stage's geometry scene never streamed in behind the launch (D48).");
 
             GameSession.Find().TierIndex = 1;
+            var condition = typeof(CharacterActor).GetField("_condition", Hidden);
+            condition.SetValue(_player, _player.Condition.Drained(_player.Condition.Health.Max * 0.9f));
             yield return ClearInto(theRoomAfterArena: 0);
+            Assert.That(_player.Condition.Health.Current, Is.EqualTo(_player.Condition.Health.Max), "The chest room gave no health back.");
             Assert.That(Object.FindAnyObjectByType<SaveService>().Writes, Is.GreaterThan(0), "Reaching a checkpoint wrote nothing (D52).");
             SaveLoad load = SaveCodec.Decode(Blob());
             Assert.That(load.Ok, Is.True, $"The autosave cannot be read back: {load.Reason}.");
@@ -114,6 +117,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Press(CommandButtons.Light);
             yield return Until(() => _bag.Inventory.SlotsUsed > before, "the grab never landed");
             int kept = _bag.Inventory.SlotsUsed;
+            int grabbed = _driver.GrabCountFor(0);
 
             // A disk that refuses the save made here holds nobody up, and the next save gets through.
             SaveService saves = Object.FindAnyObjectByType<SaveService>();
@@ -149,10 +153,11 @@ namespace BattleBomb.Tests.PlayMode
             yield return WalkToX(Arena(1).MaxX - 1f, "somewhere past the stage spawn");
             yield return Until(() => left == null && _driver.Pickups.Count == 0, "what was left in the stage behind is still kept");
             _driver.DebugDownPlayers();
+            yield return Until(() => HudSays("Revive Canvas", "Back to the start. Everything you grabbed is kept."), "it promised a chest that is not behind them");
             yield return Until(
                 () => !_player.Condition.IsDown && Vector3.Distance(_player.Position, home) < 2f,
                 "the wipe never stood the player back up at the stage spawn");
-            Assert.That(_bag.Inventory.SlotsUsed, Is.EqualTo(kept), "A wipe confiscated loot. D49 keeps it.");
+            Assert.That((_bag.Inventory.SlotsUsed, _driver.GrabCountFor(0)), Is.EqualTo((kept, grabbed)), "A wipe confiscated loot, or forgot it was grabbed. D49 keeps it.");
             Assert.That(_runner.Run.ArenaIndex, Is.Zero,
                 "No checkpoint had been reached in this stage, so a wipe restarts it at its first arena.");
         }
@@ -340,7 +345,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _runner.Run.Alive == 3, "the slimes never came, or no extra one for the partner");
             EnemyActor[] slimes = Object.FindObjectsByType<EnemyActor>();
             Assert.That(slimes.Select(each => each.Definition.name), Is.All.EqualTo("SlimeGrunt"));
-            Assert.That(slimes.Min(each => each.Health.Max), Is.EqualTo(slimes[0].Definition.ToRuntime().MaxHealth * 1.5f), "They are not tougher for two.");
+            float tougher = slimes[0].Definition.ToRuntime().MaxHealth * 1.5f;
+            Assert.That(slimes.Select(each => each.Health.Max), Is.EqualTo(slimes.Select(each => each.IsElite ? tougher * EliteRules.Default.HealthMultiplier : tougher)).Within(0.01f), "They are not tougher for two.");
             foreach (EnemyActor slime in slimes)
             {
                 Beat(slime);

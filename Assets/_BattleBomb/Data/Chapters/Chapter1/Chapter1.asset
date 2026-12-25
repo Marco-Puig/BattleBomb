@@ -21,3 +21,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4f8e358b65aec004bb7f9d6df76c89f5, type: 2}
   _openingStages: 1
   _crawl: {fileID: 4900000, guid: 2991e076c9e43b64aa794a1dbbfde4a6, type: 3}
+  _restAtChest: 1
+  _wonRoomsStayWon: 0

@@ -180,7 +180,7 @@ attackers, stat pets and uniques; only stat pets are built.
 From where it dropped. Prestige re-locks it, and it comes back as levels are re-earned.
 
 ## D37: One quick-use slot
-Holds a consumable or a worn piece with an active. Actives deal damage derived from the weapon and have real cooldowns.
+Holds a consumable or a worn piece with an active; a potion picked up goes in while it is empty. Actives deal damage derived from the weapon and have real cooldowns.
 
 ## Elements and magic
 
@@ -268,6 +268,7 @@ The simulation does not know. The ground shadow matters more for it.
 
 ## D49: A wipe keeps everything you earned
 Loot, XP and money stay; enemies since the last chest come back. Quitting mid-stage resumes by the same rule.
+Reaching a chest room that becomes the wipe point (D53) gives everyone full health and mana: a wipe did, so arriving hurt was worse than dying.
 
 ## D50: Three difficulty tiers, shown by name only
 A tier is a row: enemy stats, enemy level, loot progress. Chapter N opens when N−1 is beaten on any tier;

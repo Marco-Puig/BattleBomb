@@ -209,7 +209,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
 
         /// <summary>A thing goes only once the slime has run onto it, and what lies in the road is gone before the fastest knight can be
         /// there: the most Speed there is, a partner's hardest blow behind them, their longest lunge at the end. Gear that adds to a
-        /// blow is left out: nothing is there to pick up.</summary>
+        /// blow is left out: nothing is there to pick up. A knight who walks on sees it all before the first wave is there.</summary>
         [Test]
         public void What_the_big_slime_takes_goes_under_it_and_before_the_fastest_knight_can_reach_it()
         {
@@ -224,8 +224,10 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                 Inspect(stage, (scene, spec) =>
                 {
                     Dictionary<string, Vector3> spots = AcceptanceFixture.FindAll<NpcMarker>(scene).ToDictionary(spot => spot.name, spot => spot.transform.position);
-                    foreach (BeatSpec[] beats in spec.Arenas.Select(arena => arena.Beats))
+                    for (int index = 0; index < spec.ArenaCount; index++)
                     {
+                        BeatSpec[] beats = spec.Arenas[index].Beats;
+                        float entry = AcceptanceFixture.FindAll<ArenaMarker>(scene).First(arena => arena.Index == index).MinX;
                         BeatCue[] cues = beats.SelectMany(beat => beat.Cues).ToArray();
                         BeatSpec[] near = beats.Where(beat => beat.WithinDistance > 0f).ToArray();
                         Assert.That(cues.Where(cue => cue.Kind == BeatCueKind.Appear || cue.Kind == BeatCueKind.Run).Select(cue => cue.Spot)
@@ -237,6 +239,8 @@ namespace BattleBomb.Tests.EditMode.Acceptance
                             string slime = beat.Cues.Last(run => run.Kind == BeatCueKind.Run && run.AtStep + run.Value <= gone.AtStep).Spot;
                             Assert.That(Vector3.Distance(spots[slime], spots[thing]), Is.LessThan(1f), $"{stage}: '{thing}' goes with the slime somewhere else.");
                             Assert.That(spots[thing].z > DepthBand.Max || atOnce + fastest * gone.AtStep / 60f < beat.WithinDistance, Is.True, $"{stage}: a knight can be at '{thing}' first.");
+                            float walked = beat.WithinDistance > 0f ? Mathf.Max(0f, spots[beat.FromSpot].x - beat.WithinDistance - entry) : 0f;
+                            Assert.That(beat.AfterSteps + walked / knight.ToRuntime().MaxSpeed * 60f + gone.AtStep, Is.LessThanOrEqualTo(spec.Arenas[index].Waves[0].DelaySteps), $"{stage}: '{thing}' is taken in the middle of a fight.");
                             taken++;
                         }
                     }

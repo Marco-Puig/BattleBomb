@@ -110,10 +110,15 @@ namespace BattleBomb.Presentation.Cameras
             }
 
             _targets.Clear();
+            ArenaBounds bounds = _driver.Bounds;
             IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
             for (int i = 0; i < actors.Count; i++)
             {
-                _targets.Add(actors[i].Position);
+                // A body left behind the arena is not in the fight: kept in the picture, it would push the one who is out of it.
+                if (!actors[i].Condition.IsDown || actors[i].Position.x >= bounds.MinX)
+                {
+                    _targets.Add(actors[i].Position);
+                }
             }
 
             float tallest = 0f;
@@ -124,7 +129,6 @@ namespace BattleBomb.Presentation.Cameras
             }
 
             _runner = _runner != null ? _runner : FindAnyObjectByType<StageRunner>();
-            ArenaBounds bounds = _driver.Bounds;
             bool isQuaking = false;
             foreach (StagePerformer performer in _runner != null ? _runner.Performers : System.Array.Empty<StagePerformer>())
             {
@@ -133,7 +137,7 @@ namespace BattleBomb.Presentation.Cameras
                 {
                     _targets.Add(performer.Position);
                     bounds = new ArenaBounds(bounds.MinX, Mathf.Max(bounds.MaxX, performer.Position.x + _edgeInset), bounds.GroundY);
-                    for (int i = 0; i < actors.Count; i++)
+                    for (int i = 0; i < _targets.Count; i++)
                     {
                         // One too far behind to fit in the same picture is left out of it, and not the one it is about.
                         _targets[i] = new Vector3(Mathf.Max(_targets[i].x, performer.Position.x - WatchedReach), _targets[i].y, _targets[i].z);

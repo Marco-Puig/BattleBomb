@@ -199,11 +199,11 @@ namespace BattleBomb.UI.Frontend
             cover.aspectRatio = 1.5f;
             cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
-            float[] knights = { 118f, 358f, 1342f, 1582f };
-            for (int i = 0; i < _knights.Length && i < knights.Length; i++)
+            float[] knights = { 118f, 358f, 1582f, 1342f };
+            for (int i = 0; i < _roster.Length && i < knights.Length; i++)
             {
                 bool isTurned = i >= 2;
-                RectTransform knight = Picture("Knight", title, _knights[i]);
+                RectTransform knight = Picture("Knight", title, _roster[i].Portrait);
                 UiBuild.Pin(knight, knights[i] + (isTurned ? 220f : 0f), 640f, 220f, 305f);
                 knight.localScale = new Vector3(isTurned ? -1f : 1f, 1f, 1f);
             }

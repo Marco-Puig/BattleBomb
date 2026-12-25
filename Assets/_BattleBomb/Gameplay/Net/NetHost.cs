@@ -503,6 +503,7 @@ namespace BattleBomb.Gameplay.Net
         {
             foreach (CharacterActor actor in _driver.Characters.Ordered)
             {
+                _pending.Add(ReplicatedEvent.OfTally(actor.PlayerId.Value, _driver.TallyOf(actor.PlayerId.Value)));
                 if (_driver.TryGetBestFind(actor.PlayerId.Value, out Core.Items.ItemInstance find))
                 {
                     _pending.Add(ReplicatedEvent.OfBestFind(actor.PlayerId.Value, find));

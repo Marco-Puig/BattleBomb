@@ -12,10 +12,10 @@ namespace BattleBomb.UI.Chest
     /// The right half of the chest screen (UI Pass 01): what the hero is wearing, pinned around
     /// the hero themselves, with the allocation and the gear totals underneath.
     ///
-    /// The middle is deliberately empty when <c>framed</c> — solo and online, the world camera
+    /// The middle is deliberately empty solo and online: the world camera
     /// pushes the player into this half and the live character shows through the canvas, so
     /// drawing anything here would cover them. In local co-op there is no camera move (the other
-    /// player is still using it), so the middle falls back to the design's marked placeholder.
+    /// player is still using it), so the middle shows the knight's picture.
     /// </summary>
     internal sealed class HeroPanel
     {
@@ -87,8 +87,7 @@ namespace BattleBomb.UI.Chest
         private readonly List<Text> _cellLabels = new List<Text>();
         private readonly ItemCell _quick;
         private readonly Text _quickLabel;
-        private readonly Image _placeholder;
-        private readonly Text _placeholderText;
+        private readonly Image _knight;
         private readonly Image _shadow;
         private readonly Text _pointsBadge;
         private readonly Image _pointsBack;
@@ -164,14 +163,11 @@ namespace BattleBomb.UI.Chest
             BuildWornRow(doll);
 
             _shadow = UiBuild.Box("Shadow", doll, new Color(0f, 0f, 0f, 0.55f));
-            Centre(_shadow.rectTransform, 0.5f, 0.16f, 250f, 30f);
+            Centre(_shadow.rectTransform, 0.5f, 0.24f, 250f, 30f);
 
-            _placeholder = UiBuild.Box("Placeholder", doll, new Color(0.965f, 0.937f, 0.886f, 0.07f));
-            _placeholder.sprite = UiBuild.Hatch;
-            _placeholder.type = Image.Type.Tiled;
-            Centre(_placeholder.rectTransform, 0.5f, 0.56f, 290f, 400f);
-            _placeholderText = UiBuild.Label("PlaceholderText", _placeholder.rectTransform,
-                "HERO SPRITE\n2D BILLBOARD", 11, UiBuild.Muted, TextAnchor.MiddleCenter, UiBuild.Mono);
+            _knight = UiBuild.Box("Knight", doll, Color.white);
+            _knight.preserveAspect = true;
+            Centre(_knight.rectTransform, 0.5f, 0.58f, 290f, 360f);
 
             // The verb list for a worn piece floats over this half, not the sack's, so it needs
             // its own popover anchored in the doll's space.
@@ -336,12 +332,12 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>
-        /// Redraws from live state. <paramref name="framed"/> is true when the world camera has
+        /// Redraws from live state. <paramref name="knight"/> is null when the world camera has
         /// pushed the hero into this half, in which case the middle stays clear for them.
         /// </summary>
         internal void Set(
             PlayerInventory bag, in StatSheet sheet, int cursor, bool statsFocused,
-            bool framed, ChestScreenHost host, int loadoutCursor = -1)
+            Sprite knight, ChestScreenHost host, int loadoutCursor = -1)
         {
             _loadoutCursor = loadoutCursor;
 
@@ -359,9 +355,8 @@ namespace BattleBomb.UI.Chest
             UiBuild.SetFill(_xpFill, isTop ? 1f : toNext > 0f ? into / toNext : 0f);
             _xpText.text = isTop ? "THE LAST LEVEL" : $"{into:F0} / {toNext:F0} XP";
 
-            _placeholder.enabled = !framed;
-            _placeholderText.enabled = !framed;
-            _shadow.enabled = !framed;
+            _knight.sprite = knight;
+            _knight.enabled = _shadow.enabled = knight != null;
 
             int index = 0;
             FillColumn(bag, Left, host, ref index);

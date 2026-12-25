@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using BattleBomb.Gameplay.Data;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
@@ -53,6 +54,7 @@ namespace BattleBomb.UI.Frontend
         private Text[] _finds;
         private Image[] _findIcons;
         private Text[] _goals;
+        private Text[] _pair;
         private SaveService _saves;
         private bool _open;
         private bool _holdingPause;
@@ -217,12 +219,14 @@ namespace BattleBomb.UI.Frontend
             _finds = new Text[actors.Count];
             _findIcons = new Image[actors.Count];
             _goals = new Text[actors.Count];
+            _pair = new Text[actors.Count];
+            bool isPair = actors.Count > 1;
             float left = (1920f - actors.Count * 740f + 40f) * 0.5f;
             for (int i = 0; i < actors.Count; i++)
             {
                 CharacterDefinition hero = actors[i].Definition;
                 RectTransform card = UiBuild.Framed("Player", page, UiBuild.Board, UiBuild.Brass, 20f).rectTransform;
-                UiBuild.Pin(card, left + i * 740f, 230f, 700f, 430f);
+                UiBuild.Pin(card, left + i * 740f, isPair ? 220f : 230f, 700f, isPair ? 520f : 430f);
                 HeroCard.Ring(card, 36f, 40f, 180f, 4f, UiBuild.Brass, out _).texture = hero != null ? hero.Drawing(HeroDrawing.HeadNeutral) : null;
                 UiBuild.Label("Name", card, $"P{i + 1}  {(hero != null ? hero.DisplayName : null)}", 60, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Display)
                     .At(256f, 40f, 420f, 64f);
@@ -231,10 +235,11 @@ namespace BattleBomb.UI.Frontend
                 _findIcons[i].preserveAspect = true;
                 UiBuild.Pin(_findIcons[i].rectTransform, 36f, 246f, 100f, 100f);
                 _finds[i] = UiBuild.Label("Find", card, string.Empty, 36, UiBuild.Bone, TextAnchor.MiddleLeft, UiBuild.Ui).At(156f, 246f, 520f, 100f);
+                _pair[i] = UiBuild.Label("Pair", card, string.Empty, 30, UiBuild.Muted, TextAnchor.UpperLeft, UiBuild.Ui).At(36f, 414f, 640f, 84f);
                 _goals[i] = UiBuild.Label("Goal", card, string.Empty, 32, UiBuild.Gold, TextAnchor.MiddleLeft, UiBuild.Ui).At(36f, 362f, 640f, 44f);
             }
 
-            _newsText = UiBuild.Label("News", page, string.Empty, 44, UiBuild.Up, TextAnchor.UpperCenter, UiBuild.Display).At(100f, 680f, 1720f, 160f);
+            _newsText = UiBuild.Label("News", page, string.Empty, 44, UiBuild.Up, TextAnchor.UpperCenter, UiBuild.Display).At(100f, isPair ? 750f : 680f, 1720f, isPair ? 94f : 160f);
             _promptRow = PromptRow.AtFoot(page);
 
             UiBuild.Mark(UiBuild.Button(page, _driver.IsReplica ? "Leave the game" : "Continue", 760f, 850f, 400f, 104f, 48, Leave), !_driver.IsReplica);
@@ -275,6 +280,11 @@ namespace BattleBomb.UI.Frontend
                 _findIcons[i].sprite = found ? _driver.ItemIcons.For(find.DefinitionId) : null;
                 _findIcons[i].enabled = _findIcons[i].sprite != null;
                 _finds[i].text = found ? $"Best find\n{UiBuild.Tint(find.DisplayName, QualityColors.TextFor(find.Quality))}" : string.Empty;
+
+                RunTally tally = _driver.TallyOf(actors[i].PlayerId.Value);
+                _pair[i].text = actors.Count > 1
+                    ? $"Friend picked up  {tally.FriendsPickedUp}      Swallowed  {tally.TimesSwallowed}\nBiggest hit  {tally.BiggestHit:0}      Friend shoved  {tally.FriendsShoved}"
+                    : string.Empty;
 
                 // A partner on another PC has their own results to say what is next for them.
                 _goals[i].text = bag != null && _driver.Players.IsLocal(actors[i].PlayerId) ? GoalOf(bag) : string.Empty;

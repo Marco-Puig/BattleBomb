@@ -155,8 +155,15 @@ namespace BattleBomb.Gameplay.Characters
             ? Mathf.Clamp01(_revive.Progress / _reviveRequiredProgress)
             : 0f;
 
-        /// <summary>The heartbeat's period, so the HUD's pulse beats on the accuracy clock (D31).</summary>
-        public int ReviveBeatSteps => _reviveBeatSteps;
+        /// <summary>How well a press now would meet the heartbeat (D31), 0–1: the pulse to draw.</summary>
+        public float ReviveBeat => _revive.IsActive ? ReviveChannel.PressAccuracy(_revive.StepsElapsed + StepsToHost, _reviveBeatSteps) : 0f;
+
+        /// <summary>How many beats of the heart have reached their biggest, or -1 while they revive nobody: the pulse to hear.</summary>
+        public int ReviveBeats => _revive.IsActive ? (_revive.StepsElapsed + StepsToHost + _reviveBeatSteps / 2) / _reviveBeatSteps : -1;
+
+        /// <summary>On a guest, how many steps the host will have played before it hears what its own knight presses now. Zero for
+        /// everybody else.</summary>
+        internal int StepsToHost { get; set; }
 
         internal float ReviveRange => _reviveRange;
         public float ChargeFraction => _activeKit == null || _activeKit.ChargeThresholdSteps <= 0
@@ -239,6 +246,7 @@ namespace BattleBomb.Gameplay.Characters
         /// resolves in priority order: the revive channel first (D25), then the loot grab (D30),
         /// then the chest (D42), then the swing. Loot outranks the chest deliberately: you pick
         /// the drop up, then open the bag to sort it.
+        /// <paramref name="isJoined"/> says that partner pressed Light too.
         /// <para>
         /// <paramref name="isPrediction"/> is a guest stepping its own knight ahead of the host's answer (D62): they move, swing
         /// and spend mana, and nothing that is the host's to decide happens — no hit, revive, draught or escape.
@@ -246,7 +254,7 @@ namespace BattleBomb.Gameplay.Characters
         /// </summary>
         internal ActorStepResult Step(
             int frame, in PlayerCommand command, in ArenaBounds bounds, float dt,
-            int reviveTarget, bool lootInReach, bool interactableInReach = false, bool isPrediction = false)
+            int reviveTarget, bool lootInReach, bool interactableInReach = false, bool isPrediction = false, bool isJoined = false)
         {
             _previous = _state;
             if (_condition.IsSwallowed)
@@ -270,7 +278,7 @@ namespace BattleBomb.Gameplay.Characters
             // contextual Light resolves revive before grab before swing; the machine always runs
             // so hitstop counts down; a cast's lift lands after BeginAttack so it is the last
             // word on velocity; hit windows resolve only after the body has moved.
-            int completedRevive = PhaseRevive(ref effective, frozen || isPrediction, reviveTarget, out float reviveFraction);
+            int completedRevive = PhaseRevive(ref effective, frozen || isPrediction, _condition.IsDown ? -1 : reviveTarget, isJoined, out float reviveFraction);
             bool grabbedLoot = ClaimLight(ref effective, frozen, lootInReach, completedRevive);
             bool opened = ClaimLight(ref effective, frozen, interactableInReach, completedRevive);
             if (!isPrediction)
@@ -304,7 +312,7 @@ namespace BattleBomb.Gameplay.Characters
         /// its buttons. While the channel runs, attack presses never reach the machine; each
         /// press earns by its heartbeat timing, and accuracy prices the revive (D31).
         /// </summary>
-        private int PhaseRevive(ref PlayerCommand effective, bool frozen, int reviveTarget, out float reviveFraction)
+        private int PhaseRevive(ref PlayerCommand effective, bool frozen, int reviveTarget, bool isJoined, out float reviveFraction)
         {
             reviveFraction = 0f;
             int completedRevive = -1;
@@ -319,6 +327,7 @@ namespace BattleBomb.Gameplay.Characters
                     _reviveBeatSteps,
                     _reviveRushSteps,
                     _revivePumpDecaySteps);
+                _revive = isJoined && _definition != null && _definition.ReviveOwnPress > 0f ? _revive.Joined(_definition.ReviveOwnPress, _reviveBeatSteps) : _revive;
                 if (_revive.IsComplete(_reviveRequiredProgress))
                 {
                     completedRevive = _revive.TargetIndex;
@@ -637,6 +646,7 @@ namespace BattleBomb.Gameplay.Characters
             if (damage > 0f)
             {
                 DropWhatTheyDid();
+                _revive = _revive.Struck(_definition != null ? _definition.ReviveLostToHit : 0f);
             }
 
             ApplyImpulse(hit.Impulse);

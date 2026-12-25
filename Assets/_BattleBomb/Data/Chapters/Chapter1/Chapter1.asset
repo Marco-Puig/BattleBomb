@@ -23,3 +23,4 @@ MonoBehaviour:
   _crawl: {fileID: 4900000, guid: 2991e076c9e43b64aa794a1dbbfde4a6, type: 3}
   _restAtChest: 1
   _wonRoomsStayWon: 0
+  _paysEach: 0

@@ -112,6 +112,13 @@ namespace BattleBomb.Gameplay.Net
             }
 
             float render = _clock.Advance(_buffer.NewestFrame);
+            CharacterActor own = _world.PlayerById(_local.Value);
+            if (own != null)
+            {
+                // Predicted, they stand as the host's newest word had them; else as the picture does, which is older.
+                own.StepsToHost = _prediction.StepsAhead + (_prediction.IsActive ? 0 : Mathf.Max(0, Mathf.RoundToInt(_buffer.NewestFrame - render)));
+            }
+
             if (_buffer.TrySample(render, out WorldSnapshot from, out WorldSnapshot to, out float t))
             {
                 _world.Apply(from, to, t, render);
@@ -238,6 +245,10 @@ namespace BattleBomb.Gameplay.Net
 
                 case ReplicatedEventKind.BestFound:
                     _driver.NoteFind(e.Rack.PlayerId, e.Rack.Pieces[0]);
+                    break;
+
+                case ReplicatedEventKind.RunTold:
+                    _driver.ApplyReplicaTally(e.Screen.PlayerId, e.Tally);
                     break;
             }
         }

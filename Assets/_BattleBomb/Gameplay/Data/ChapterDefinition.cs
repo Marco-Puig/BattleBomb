@@ -24,11 +24,16 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("After a wipe, the rooms already won since the last chest open without a fight. Off: they are fought again (D49).")]
         [SerializeField] private bool _wonRoomsStayWon;
 
+        [Tooltip("With two players, an elite and the boss drop a piece for each of them. Off: one for both (D23).")]
+        [SerializeField] private bool _paysEach;
+
         public string Id => _id;
 
         public bool RestAtChest => _restAtChest;
 
         public bool WonRoomsStayWon => _wonRoomsStayWon;
+
+        public bool PaysEach => _paysEach;
 
         public string Crawl => _crawl != null ? _crawl.text : null;
 

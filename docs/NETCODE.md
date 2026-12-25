@@ -63,6 +63,8 @@ That was before prediction. It has to be judged again with it on.
 A snapshot says which command the host had played and where that left them: they are put there and the commands since are
 played again. A difference is slid away over about ten steps. Moving, being crowded, swinging and spending mana are predicted. Hits,
 grabs, revives, draughts and shops are the host's. After 0.75 s with no answer the knight waits.
+- Their own rescue's heart and its sound run ahead by the steps the host will have played when a press reaches it
+  (`CharacterActor.StepsToHost`), so a press at the biggest heart is a good press at any lag.
 - Whatever a step carries that nothing drawn shows (a lunge, a throw) must be in `CarriedMotion`, or the replay goes wrong.
 - A blow that lands freezes the attacker on the host. The guest hears it a round trip later and steps back into the swing:
   `CombatPhase` keeps that from being drawn as a second strike.

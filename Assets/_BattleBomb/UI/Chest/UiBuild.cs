@@ -82,6 +82,7 @@ namespace BattleBomb.UI.Chest
         private static Sprite _octagon;
         private static Sprite _hexagon;
         private static Sprite _disc;
+        private static Sprite _arrow;
         private static Sprite _heart;
         private static Sprite _roundedSquare;
 
@@ -190,6 +191,12 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>A coin, a round badge, the ring round a head: enough corners to pass for a circle
         /// at each of their sizes.</summary>
+        /// <summary>A pointer to the right.</summary>
+        internal static Sprite Arrow => _arrow != null ? _arrow : Polygon(ref _arrow, "UiBuild.Arrow", new[]
+        {
+            new Vector2(0.14f, 0.08f), new Vector2(0.94f, 0.5f), new Vector2(0.14f, 0.92f), new Vector2(0.34f, 0.5f),
+        });
+
         internal static Sprite Disc => _disc != null ? _disc : Polygon(ref _disc, "UiBuild.Disc", Ring(96));
 
         /// <summary>The heart over a downed player.</summary>

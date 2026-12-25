@@ -134,7 +134,9 @@ namespace BattleBomb.Tests.EditMode
                 Assert.That(drawing != null ? drawing.name.StartsWith(name.ToLowerInvariant() + "-") : part == HeroDrawing.BackPiece, Is.True, $"{name}'s {part}.");
             }
 
-            string[] mayDiffer = { "m_Name", "_displayName", "_drawings", "_backPieceAngle", "_element" };
+            Assert.That(hero.Portrait != null && AssetDatabase.GetAssetPath(hero.Portrait).ToLowerInvariant().Contains(name.ToLowerInvariant()), Is.True, $"{name}'s portrait.");
+
+            string[] mayDiffer = { "m_Name", "_displayName", "_drawings", "_portrait", "_backPieceAngle", "_element" };
             var theirs = new SerializedObject(LoadHero("Ash"));
             SerializedProperty field = new SerializedObject(hero).GetIterator();
             for (bool more = field.NextVisible(true); more; more = field.NextVisible(false))

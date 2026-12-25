@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Stats;
@@ -208,6 +209,7 @@ namespace BattleBomb.Tests.EditMode.Net
                 ReplicatedEvent.OfCue(new BeatCue { Kind = BeatCueKind.Grow, Who = 2, Place = new Vector3(9f, 1f, -2f), Value = 80 }).At(43),
                 ReplicatedEvent.OfSpeech(new Vector3(4f, 0f, 1f), 99).At(44),
                 ReplicatedEvent.OfBestFind(1, knife).At(45),
+                ReplicatedEvent.OfTally(1, new RunTally { FriendsPickedUp = 3, TimesSwallowed = 2, FriendsShoved = 40, BiggestHit = 71.5f }).At(46),
             };
 
             var writer = new NetWriter();
@@ -217,7 +219,8 @@ namespace BattleBomb.Tests.EditMode.Net
             var received = new List<ReplicatedEvent>();
             EventCodec.Read(reader, null, received);
 
-            Assert.That(received.Count, Is.EqualTo(7));
+            Assert.That(received.Count, Is.EqualTo(8));
+            Assert.That((received[7].Screen.PlayerId, received[7].Tally, received[7].IsMenuState), Is.EqualTo((1, sent[7].Tally, true)));
             Assert.That((received[6].Kind, received[6].Rack.PlayerId, received[6].Rack.Pieces[0].Quality, received[6].IsMenuState),
                 Is.EqualTo((ReplicatedEventKind.BestFound, 1, QualityRank.Shiny, true)));
             Assert.That(received[0].Kind, Is.EqualTo(ReplicatedEventKind.RackChanged));

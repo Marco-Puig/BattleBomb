@@ -113,7 +113,8 @@ drops a signature item. Chapter 1: the slimes, and the champion.
 
 Two players on a couch or online. The camera frames both, so a fight must stay readable when they separate.
 Difficulty scales with player count. Hitting your partner shoves them (D21), a downed one is revived with a
-heartbeat (D31), and drops belong to whoever grabs them. Online: D58–D62 and `NETCODE.md`.
+heartbeat (D31), and drops belong to whoever grabs them. On the couch Player 2 can stop playing from the pause menu, and the
+results count what the two did to each other. Online: D58–D62 and `NETCODE.md`.
 
 ## 8. Modes
 

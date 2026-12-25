@@ -28,6 +28,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 2969a041797f5504a9a7bb485ea38d81, type: 3}
   - {fileID: 2800000, guid: c1b83ec125e97554c8253930e7f30cc5, type: 3}
   - {fileID: 2800000, guid: d6e92e6e16a57bf4fafdb9d52d0c2e81, type: 3}
+  _portrait: {fileID: 21300000, guid: 32ecdfc49b8a03d458c86aacefa57a0a, type: 3}
   _backPieceAngle: 0
   _maxSpeed: 6
   _acceleration: 60
@@ -43,6 +44,8 @@ MonoBehaviour:
   _hitStaggerSteps: 15
   _hitGraceSteps: 30
   _reviveRequiredProgress: 10
+  _reviveLostToHit: 10
+  _reviveOwnPress: 0
   _reviveBeatSteps: 45
   _reviveRushSteps: 15
   _revivePumpDecaySteps: 60

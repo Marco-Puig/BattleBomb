@@ -167,11 +167,15 @@ namespace BattleBomb.Tests.PlayMode
             typeof(SimulationDriver).GetMethod("SetEncounter", Hidden)
                 .Invoke(_driver, new object[] { EncounterInputs.From(TierSpec.Defaults[1], _runner.Run.Spec) });
 
+            typeof(SimulationDriver).GetProperty("PaysEach", Hidden).SetValue(_driver, true);
+            Hold(doomed[0], BalonsSword);
             var settled = new List<EnemyActor>();
+            var lying = new List<int>();
             var steps = new List<int>();
             System.Action<EnemyActor> onDeath = beaten =>
             {
                 settled.Add(beaten);
+                lying.Add(_driver.Pickups.Count);
                 steps.Add(_driver.Frame);
             };
 
@@ -193,6 +197,7 @@ namespace BattleBomb.Tests.PlayMode
             List<PlayerInventory> bags = new List<CharacterActor>(_driver.Characters.Ordered)
                 .ConvertAll(player => player.GetComponent<PlayerInventory>());
             Assert.That(bags.ConvertAll(bag => bag.Ledger), Is.EqualTo(new[] { paid, paid }), "Hard pays each player 1.5 times the XP.");
+            Assert.That(lying[1] - lying[0], Is.EqualTo(2), "With the switch on, an elite pays each of two players.");
         }
 
         /// <summary>From the step a stage is left, nothing in it can be hit or opened; it stays drawn until the camera has

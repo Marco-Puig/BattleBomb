@@ -187,6 +187,10 @@ namespace BattleBomb.Gameplay.Simulation
         private int _nextPickupId;
         private readonly Dictionary<int, int> _grabCounts = new Dictionary<int, int>();
         private readonly Dictionary<int, ItemInstance> _bestFinds = new Dictionary<int, ItemInstance>();
+        private readonly Dictionary<int, RunTally> _tallies = new Dictionary<int, RunTally>();
+
+        /// <summary>Who has taken the boss's own item since it last fell: there is one each.</summary>
+        private readonly HashSet<int> _tookSignature = new HashSet<int>();
 
         /// <summary>Steps a refused grab stays worth showing — long enough to read, short
         /// enough to feel like a rebuke (D43).</summary>
@@ -381,15 +385,16 @@ namespace BattleBomb.Gameplay.Simulation
             }
 
             _spawnRng = _spawnRng.NextFloat(out float spread);
-            float quality = (DropRoll.SpreadMin + spread) * Encounter.LootProgress
-                * Encounter.LootDifficulty * _eliteRules.QualityBonus;
 
             // It drops what is seen inside it (D22), so the roll is forced into a slot worth seeing there.
             _spawnRng = _spawnRng.NextIndex(EliteItemSlots.Length, out int slot);
 
-            _spawnRng = ItemGenerator.Roll(_spawnRng, Rolling(quality).WithForcedSlot(EliteItemSlots[slot]), out carried);
+            _spawnRng = ItemGenerator.Roll(_spawnRng, RollingElite(spread, EliteItemSlots[slot]), out carried);
             return true;
         }
+
+        private GenerationContext RollingElite(float spread, ItemSlot slot) =>
+            Rolling((DropRoll.SpreadMin + spread) * Encounter.LootProgress * Encounter.LootDifficulty * _eliteRules.QualityBonus).WithForcedSlot(slot);
 
         /// <summary>The element one enemy takes as it appears, or none. The host rolls it and the guest is told.</summary>
         internal ElementId? RollElement()
@@ -570,6 +575,21 @@ namespace BattleBomb.Gameplay.Simulation
             {
                 _bestFinds[playerIdValue] = item;
             }
+        }
+
+        /// <summary>What this player did in this run. The host counts, and a guest hears of it at the chapter's end.</summary>
+        public RunTally TallyOf(int playerIdValue) => _tallies.TryGetValue(playerIdValue, out RunTally tally) ? tally : default;
+
+        internal void ApplyReplicaTally(int playerIdValue, in RunTally tally) => _tallies[playerIdValue] = tally;
+
+        private void Count(CharacterActor actor, int pickedUp = 0, int swallowed = 0, int shoved = 0, float hit = 0f)
+        {
+            RunTally tally = TallyOf(actor.PlayerId.Value);
+            tally.FriendsPickedUp += pickedUp;
+            tally.TimesSwallowed += swallowed;
+            tally.FriendsShoved += shoved;
+            tally.BiggestHit = Mathf.Max(tally.BiggestHit, hit);
+            _tallies[actor.PlayerId.Value] = tally;
         }
 
         /// <summary>True while this player's last grab is still being refused (D43), for the
@@ -1017,10 +1037,12 @@ namespace BattleBomb.Gameplay.Simulation
                 }
 
                 int grabTarget = FindGrabTarget(actor);
+                int fallen = FindReviveTarget(actors, i);
+                bool isJoined = fallen >= 0 && _commands.TryGetValue(actors[fallen].PlayerId.Value, out PlayerCommand theirs)
+                    && theirs.WasPressed(CommandButtons.Light) && !_openScreens.ContainsKey(actors[fallen].PlayerId.Value);
                 ActorStepResult result = actor.Step(
-                    frame, command, bounds, StepDuration,
-                    FindReviveTarget(actors, i), grabTarget >= 0,
-                    !screenOpen && interactable != null);
+                    frame, command, bounds, StepDuration, fallen, grabTarget >= 0,
+                    !screenOpen && interactable != null, isJoined: isJoined);
 
                 if (result.OpenedInteractable && interactable != null)
                 {
@@ -1033,16 +1055,23 @@ namespace BattleBomb.Gameplay.Simulation
                 if (result.RevivedPartner >= 0 && result.RevivedPartner < actors.Count)
                 {
                     actors[result.RevivedPartner].ApplyRevive(result.ReviveFraction);
+                    Count(actor, pickedUp: 1);
                 }
 
                 if (result.GrabbedLoot && grabTarget >= 0 && grabTarget < _pickups.Count
                     && _pickups[grabTarget] != null)
                 {
                     PlayerInventory bag = actor.GetComponent<PlayerInventory>();
-                    AddResult taken = bag != null ? bag.Take(_pickups[grabTarget].Item) : AddResult.Refused;
+                    bool isFriends = _pickups[grabTarget].IsSignature && IsFriendsSignature(actor);
+                    AddResult taken = bag != null && !isFriends ? bag.Take(_pickups[grabTarget].Item) : AddResult.Refused;
                     if (taken.Taken)
                     {
                         int id = actor.PlayerId.Value;
+                        if (_pickups[grabTarget].IsSignature)
+                        {
+                            _tookSignature.Add(id);
+                        }
+
                         _grabCounts[id] = GrabCountFor(id) + 1;
                         NoteFind(id, _pickups[grabTarget].Item);
                         PickupRemoved?.Invoke(_pickups[grabTarget]);
@@ -1283,13 +1312,23 @@ namespace BattleBomb.Gameplay.Simulation
                 if (enemy.Definition.SignatureDrop != null)
                 {
                     GenerationContext signature = Rolling(Encounter.LootProgress * Encounter.LootDifficulty).WithSignature(enemy.Definition.SignatureDrop.Id, enemy.Definition.SignatureFloor);
-                    _lootRng = ItemGenerator.Roll(_lootRng, signature, out ItemInstance own);
-                    SpawnPickup(enemy.Position, own);
+                    _tookSignature.Clear();
+                    for (int piece = 0; piece < PiecesFromTheBest; piece++)
+                    {
+                        _lootRng = ItemGenerator.Roll(_lootRng, signature, out ItemInstance own);
+                        SpawnPickup(enemy.Position + Vector3.right * (piece * BesideIt), own);
+                    }
                 }
                 else if (enemy.IsElite && !enemy.CarriedDrop.IsEmpty)
                 {
                     // It drops the item seen inside it (D22), which was rolled as it spawned.
                     SpawnPickup(enemy.Position, enemy.CarriedDrop);
+                    for (int piece = 1; piece < PiecesFromTheBest; piece++)
+                    {
+                        _lootRng = _lootRng.NextFloat(out float spread);
+                        _lootRng = ItemGenerator.Roll(_lootRng, RollingElite(spread, enemy.CarriedDrop.Slot), out ItemInstance another);
+                        SpawnPickup(enemy.Position + Vector3.right * (piece * BesideIt), another);
+                    }
                 }
                 else
                 {
@@ -1309,6 +1348,17 @@ namespace BattleBomb.Gameplay.Simulation
 
             _dying.Clear();
         }
+
+        /// <summary>Whether an elite and a boss drop a piece for each player rather than one for both. The chapter says.</summary>
+        internal bool PaysEach { get; set; }
+
+        private int PiecesFromTheBest => PaysEach ? Characters.Ordered.Count : 1;
+
+        private const float BesideIt = 1.4f;
+
+        /// <summary>This player has their one of the boss's own, and somebody here still has not.</summary>
+        private bool IsFriendsSignature(CharacterActor actor) =>
+            PaysEach && _tookSignature.Contains(actor.PlayerId.Value) && Characters.Ordered.Any(other => !_tookSignature.Contains(other.PlayerId.Value));
 
         /// <summary>The drop this player's Light would take right now, or null.</summary>
         public DropPickup GrabTargetOf(CharacterActor player)
@@ -1518,8 +1568,7 @@ namespace BattleBomb.Gameplay.Simulation
                         attack, attacker.Position, attacker.Facing, attacker.StrikeMomentum,
                         ElementId.None, 1f, TargetKind.Partner, partner.Position,
                         ElementalDefence.None, ElementalMultipliers.Neutral);
-                    partner.ApplyImpulse(shove.Impulse);
-                    HitLanded?.Invoke(new HitEvent(attacker, partner, 0f, partner.Position, true, false, false, shove.HitstopSteps));
+                    Shove(attacker, partner, shove.Impulse, shove.HitstopSteps);
                 }
             }
 
@@ -1560,8 +1609,7 @@ namespace BattleBomb.Gameplay.Simulation
                         cast, caster.Position, caster.Facing, caster.StrikeMomentum,
                         ElementId.None, 1f, TargetKind.Partner, partner.Position,
                         ElementalDefence.None, ElementalMultipliers.Neutral);
-                    partner.ApplyImpulse(shove.Impulse);
-                    HitLanded?.Invoke(new HitEvent(caster, partner, 0f, partner.Position, true));
+                    Shove(caster, partner, shove.Impulse, 0);
                     continue;
                 }
 
@@ -1646,10 +1694,22 @@ namespace BattleBomb.Gameplay.Simulation
             target.ApplyHit(hit);
             float taken = before - target.Health.Current;
             target.ApplyStun(stunSteps);
+            if (attacker != null)
+            {
+                Count(attacker, hit: hit.Damage);
+            }
+
             HitLanded?.Invoke(new HitEvent(attacker, target, hit.Damage, target.Position, false, crit, false, hit.HitstopSteps));
             ApplyElementalRider(
                 element, elementScale, target.Statuses, target.Defence, hit.Damage, target, target.Position);
             return taken;
+        }
+
+        private void Shove(CharacterActor by, CharacterActor partner, Vector3 impulse, int hitstop)
+        {
+            partner.ApplyImpulse(impulse);
+            Count(by, shoved: 1);
+            HitLanded?.Invoke(new HitEvent(by, partner, 0f, partner.Position, true, false, false, hitstop));
         }
 
         private static void StealLife(CharacterActor attacker, float taken)
@@ -1727,6 +1787,7 @@ namespace BattleBomb.Gameplay.Simulation
                 if (attacker.IsGrabbing)
                 {
                     attacker.Swallow(victim);
+                    Count(victim, swallowed: victim.Condition.IsSwallowed ? 1 : 0);
                     break;
                 }
             }

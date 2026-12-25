@@ -287,6 +287,37 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_player.Position.x, Is.LessThan(room.EntryX), "The wipe stood the players up in the room they never banked (D53).");
         }
 
+        /// <summary>Whoever is still behind at the way on is named after a while. Then Player 2 stops playing from their own pause menu: the
+        /// road opens for Player 1 alone, slimes come for one, and their knight stays in the save.</summary>
+        [UnityTest]
+        public IEnumerator Player_two_is_waited_for_and_can_stop_playing()
+        {
+            yield return ContinueFrom("fixture", 0, 0, players: 2);
+            CharacterDefinition theirs = _partner.Definition;
+            float line = Arena(1).MinX + 1f;
+            PlaceThem(line, line - 6f);
+            yield return Until(() => Object.FindAnyObjectByType<UI.Combat.NetBanner>().Line == "Waiting for Player 2.", "nobody said who is waited for");
+            Assert.That(_runner.Run.ArenaIndex, Is.Zero, "The fight began without player two.");
+
+            PauseMenu menu = Object.FindAnyObjectByType<PauseMenu>();
+            _partnerInput.Set(Vector2.zero, CommandButtons.Pause);
+            yield return UntilFrames(() => menu.IsOpen, "player two could not pause");
+            _partnerInput.Release();
+            yield return RealSeconds(0.1f);
+            Assert.That(GameObject.Find("Stop playing"), Is.Not.Null, "Player two is offered no way to stop.");
+            foreach ((Vector2 stick, CommandButtons button) in new[] { (Vector2.down, CommandButtons.None), (Vector2.down, CommandButtons.None), (Vector2.zero, CommandButtons.Confirm) })
+            {
+                _partnerInput.Set(stick, button);
+                yield return RealSeconds(0.1f);
+                _partnerInput.Release();
+                yield return RealSeconds(0.1f);
+            }
+
+            Assert.That((menu.IsOpen, _driver.PausedForScreen, _driver.Characters.Ordered.Count), Is.EqualTo((false, false, 1)), "Player two did not leave.");
+            Assert.That(SaveCodec.Decode(Blob()).Save.CharacterOf(theirs.Element.Value), Is.Not.Null, "Their knight is not in the save.");
+            yield return Until(() => _runner.Run.ArenaIndex == 1, "the road never opened for the one who plays on");
+        }
+
         /// <summary>Two knights make for the sword in the road from both sides, and the big slime has it first and is bigger for
         /// it. A wipe while it grows puts everything back as the stage began.</summary>
         [UnityTest]
@@ -579,7 +610,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.DebugDownPlayer(_partner.PlayerId.Value);
             yield return Steps(15);
             Assert.That(_partner.Condition.IsDown, Is.True, "Player two would not stay down.");
-            Assert.That(HudSays("Player Canvas", "DOWN") && HudSays("Revive Canvas", "On the beat"), Is.True, "Nothing says they are down and how to help.");
+            yield return Until(() => HudSays("Player Canvas", "DOWN") && HudSays("Revive Canvas", "On the beat"), "nothing says they are down and how to help");
             PhoneSizes.AssertOn("Revive Canvas");
         }
 

@@ -17,6 +17,9 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("Their drawings in HeroDrawing order, filled by BattleBomb > Art > Rebuild hero puppet.")]
         [SerializeField] private Texture2D[] _drawings = new Texture2D[0];
 
+        [Tooltip("The whole knight standing, for a menu.")]
+        [SerializeField] private Sprite _portrait;
+
         [Tooltip("Degrees their cape or scarf hangs back from straight down when they stand still.")]
         [SerializeField] private float _backPieceAngle;
 
@@ -49,6 +52,12 @@ namespace BattleBomb.Gameplay.Data
         [Header("Revive (D25/D31)")]
         [Tooltip("Progress that completes a revive. A press on the beat earns 2, a rushed mash press 0.5.")]
         [SerializeField] private float _reviveRequiredProgress = 10f;
+
+        [Tooltip("Progress a hit on the reviver takes. As much as completes a revive: any hit starts it over.")]
+        [SerializeField] private float _reviveLostToHit = 10f;
+
+        [Tooltip("Progress the downed player's own Light adds on the beat, once somebody is reviving them. 0: nothing.")]
+        [SerializeField] private float _reviveOwnPress;
 
         [Tooltip("Steps per heartbeat — press at the pulse's peak for full accuracy.")]
         [SerializeField] private int _reviveBeatSteps = 45;
@@ -150,6 +159,8 @@ namespace BattleBomb.Gameplay.Data
         /// <summary>One of the hero's drawings, or null where they have none.</summary>
         public Texture2D Drawing(HeroDrawing part) => (int)part < _drawings.Length ? _drawings[(int)part] : null;
 
+        public Sprite Portrait => _portrait;
+
         public float BackPieceAngle => _backPieceAngle;
 
         /// <summary>The element's asset, for what a menu says of it. Null for a character with no magic.</summary>
@@ -160,6 +171,12 @@ namespace BattleBomb.Gameplay.Data
         public int HitStaggerSteps => Mathf.Max(0, _hitStaggerSteps);
 
         public int HitGraceSteps => Mathf.Max(0, _hitGraceSteps);
+
+        /// <summary>What a hit on the reviver takes from a revive under way.</summary>
+        public float ReviveLostToHit => Mathf.Max(0f, _reviveLostToHit);
+
+        /// <summary>What the downed player's own press on the beat adds, or 0.</summary>
+        public float ReviveOwnPress => Mathf.Max(0f, _reviveOwnPress);
 
         public float ReviveRequiredProgress => Mathf.Max(1f, _reviveRequiredProgress);
 

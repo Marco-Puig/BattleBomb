@@ -34,6 +34,16 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Reviving: the heart is biggest on the beat. Can you press in time with it? Rays mean a good press, grey a hurried one.
 - Two on the couch: do you ever look at the wrong panel?
 
+**Two players** (new; pictures: `docs/art/pilot/job33-camera.png`, `job33-hero-page.png`, `job33-results.png`)
+- A hit while you pick up a friend starts the rescue over. Do you ever manage it in the middle of a fight, and should you?
+- A friend off the picture has an arrow at the edge in their colour, with the heart if they are down. Do you see it in time?
+- After 3 s at the way on it says "Waiting for Player 2." Help, or nagging?
+- Player 2: Escape, then "Stop playing". Their knight goes, the fight counts one player again, and what they earned is kept. Joining
+  again is from character select.
+- The results count friends picked up, times swallowed, the biggest hit and friends shoved. The words are placeholders. Do you laugh?
+- At a chest on the couch, your half of the screen shows your knight: big enough?
+- Online, as the guest: pick up a friend at both lag settings. Is a press at the biggest heart a good one now?
+
 **Weapons and drops** (new; pictures: `docs/art/pilot/job28-weapons.png`, `job28-results.png`)
 - Each weapon is in the hand now. Wear each and swing: is the knife too small to see? The bow is aimed for light attacks and still swung like
   a club for heavy ones: funny, or wrong?

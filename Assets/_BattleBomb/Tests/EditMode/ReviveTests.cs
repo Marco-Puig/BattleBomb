@@ -141,14 +141,23 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Losing_control_breaks_the_channel()
+        public void A_hit_takes_its_part_and_staggered_nothing_is_earned_while_the_beat_goes_on()
         {
-            ReviveChannel channel = Step(ReviveChannel.Inactive, true);
-            channel = Step(channel, false);
+            var channel = new ReviveChannel(1, 5f, 10, 3, 1.5f, 2);
 
-            channel = Step(channel, false, inControl: false);
+            channel = Step(channel.Struck(2f), true, inControl: false);
 
-            Assert.That(channel.IsActive, Is.False);
+            Assert.That((channel.Progress, channel.StepsElapsed, channel.StepsSincePump, channel.Pumps), Is.EqualTo((3f, 11, 3, 2)));
+            Assert.That(channel.Struck(3f).IsActive, Is.False, "A hit that takes all there is starts it over.");
+            Assert.That(Step(ReviveChannel.Inactive, true, inControl: false).IsActive, Is.False, "Staggered, nobody starts one.");
+        }
+
+        [Test]
+        public void The_downed_players_press_counts_on_the_beat_only_and_starts_nothing()
+        {
+            Assert.That(new ReviveChannel(1, 5f, Beat / 2, 3, 0f, 0).Joined(1f, Beat).Progress, Is.EqualTo(6f));
+            Assert.That(new ReviveChannel(1, 5f, Beat / 4, 3, 0f, 0).Joined(1f, Beat).Progress, Is.EqualTo(5f));
+            Assert.That(ReviveChannel.Inactive.Joined(1f, Beat).IsActive, Is.False);
         }
 
         [Test]

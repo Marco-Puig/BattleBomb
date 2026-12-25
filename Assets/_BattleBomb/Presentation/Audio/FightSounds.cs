@@ -192,7 +192,7 @@ namespace BattleBomb.Presentation.Audio
                 IsDown = actor.Condition.IsDown,
                 Walked = before.Walked,
                 Marks = actor.Statuses.Count,
-                Beats = actor.Revive.IsActive ? actor.Revive.StepsElapsed / Mathf.Max(1, actor.ReviveBeatSteps) : -1,
+                Beats = actor.ReviveBeats,
                 Pumps = actor.Revive.IsActive ? actor.Revive.Pumps : 0,
                 Accuracy = actor.Revive.AccuracySum,
                 Grabs = _driver.GrabCountFor(id),

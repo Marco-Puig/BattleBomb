@@ -336,6 +336,33 @@ namespace BattleBomb.Gameplay.Session
         }
 
         /// <summary>
+        /// Somebody on the couch puts their controller down: what they have is saved, their knight leaves the world, and Player 1 has every
+        /// device again. Solo's rules come back by themselves, as when a guest leaves.
+        /// </summary>
+        public void StopPlaying(PlayerId player)
+        {
+            CharacterActor leaving = _driver.Characters.ById(player.Value);
+            if (leaving == null || _driver.Players.LocalCount < 2)
+            {
+                return;
+            }
+
+            SaveService saves = FindAnyObjectByType<SaveService>();
+            if (saves != null)
+            {
+                saves.SaveNow();
+            }
+
+            _driver.CloseScreen(player.Value);
+            leaving.gameObject.SetActive(false);
+            if (_session != null)
+            {
+                _session.Characters[player.Value] = null;
+                _session.Seats.AllToTheFirst();
+            }
+        }
+
+        /// <summary>
         /// The guest is gone (D61): their body leaves the world with them, so the host carries on solo — and solo's rules
         /// come back by themselves, because there is one player again; nothing lies at the exit line holding a gate shut.
         /// What the guest carried leaves with them: their own machine saved it at its last autosave. Runs from the

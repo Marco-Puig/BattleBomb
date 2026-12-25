@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 
 namespace BattleBomb.Core.Net
@@ -85,6 +86,13 @@ namespace BattleBomb.Core.Net
 
                     case ReplicatedEventKind.BestFound:
                         into.Add(ReplicatedEvent.OfBestFind(r.ReadInt(), ItemWire.Read(r, catalog)).At(frame));
+                        break;
+
+                    case ReplicatedEventKind.RunTold:
+                        into.Add(ReplicatedEvent.OfTally(r.ReadInt(), new RunTally
+                        {
+                            FriendsPickedUp = r.ReadInt(), TimesSwallowed = r.ReadInt(), FriendsShoved = r.ReadInt(), BiggestHit = r.ReadFloat(),
+                        }).At(frame));
                         break;
 
                     case ReplicatedEventKind.BeatCue:
@@ -173,6 +181,14 @@ namespace BattleBomb.Core.Net
                 case ReplicatedEventKind.BestFound:
                     w.WriteInt(e.Rack.PlayerId);
                     ItemWire.Write(w, e.Rack.Pieces[0]);
+                    break;
+
+                case ReplicatedEventKind.RunTold:
+                    w.WriteInt(e.Screen.PlayerId);
+                    w.WriteInt(e.Tally.FriendsPickedUp);
+                    w.WriteInt(e.Tally.TimesSwallowed);
+                    w.WriteInt(e.Tally.FriendsShoved);
+                    w.WriteFloat(e.Tally.BiggestHit);
                     break;
 
                 case ReplicatedEventKind.BeatCue:

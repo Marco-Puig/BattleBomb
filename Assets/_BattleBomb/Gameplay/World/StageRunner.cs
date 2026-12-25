@@ -89,6 +89,12 @@ namespace BattleBomb.Gameplay.World
 
         private int _strain;
 
+        /// <summary>This long at the way on, and the display says whom it waits for.</summary>
+        private const int WaitedSteps = 180;
+
+        private int _waited;
+        private CharacterActor _straggler;
+
         /// <summary>Everyone is off what brought them to the stage.</summary>
         private bool _hasLanded;
 
@@ -195,6 +201,10 @@ namespace BattleBomb.Gameplay.World
 
         public int TierIndex => _tierIndex;
 
+        /// <summary>Who has kept a friend waiting for a while at the way on, which opens when everyone standing has crossed. Read
+        /// from where they stand, so both PCs know it.</summary>
+        public PlayerId? WaitedFor => _waited >= WaitedSteps && _straggler != null ? _straggler.PlayerId : (PlayerId?)null;
+
         public TierSpec Tier => _tier;
 
         /// <summary>How much of the stage last asked for is in memory, from 0 to 1.</summary>
@@ -270,6 +280,7 @@ namespace BattleBomb.Gameplay.World
 
             TierSpec[] tiers = TierDefinition.ToRuntime(_tiers);
             _chapter = chapter;
+            _driver.PaysEach = chapter.PaysEach;
             _tierIndex = Mathf.Clamp(tierIndex, 0, Mathf.Max(0, tiers.Length - 1));
             _tier = tiers[_tierIndex];
             _current = new LoadedStage(
@@ -389,6 +400,11 @@ namespace BattleBomb.Gameplay.World
         private void OnStepped(int frame)
         {
             Beats.Step(!_replica && SpawnsEnabled && IsStageLoaded ? _current.Run.Beats : null, _driver);
+            if (frame % PlayerCheckEverySteps == 0)
+            {
+                StepWaiting();
+            }
+
             if (_replica)
             {
                 return;
@@ -645,6 +661,26 @@ namespace BattleBomb.Gameplay.World
 
                     break;
             }
+        }
+
+        private void StepWaiting()
+        {
+            _straggler = IsStageLoaded && !_driver.Targets.Ordered.Any(target => target is EnemyActor) ? Straggler() : null;
+            _waited = _straggler != null ? _waited + PlayerCheckEverySteps : 0;
+        }
+
+        private CharacterActor Straggler()
+        {
+            float farthest = Living.Select(knight => knight.Position.x).DefaultIfEmpty(float.MinValue).Max();
+            ArenaBounds open = _driver.Bounds;
+            float line = _current.Exit != null && open.MaxX >= _current.Exit.X && farthest >= _current.Exit.X ? _current.Exit.X : float.MinValue;
+            for (int i = 0; _current.Arena(i) != null; i++)
+            {
+                float entry = _current.Arena(i).MinX + ArenaEntryMargin;
+                line = entry > open.MinX + 2f * ArenaEntryMargin && farthest >= entry ? Mathf.Max(line, entry) : line;
+            }
+
+            return Living.FirstOrDefault(knight => knight.Position.x < line);
         }
 
         private void TryEnterNextArena(StageRun run)

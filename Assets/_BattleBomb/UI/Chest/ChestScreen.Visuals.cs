@@ -1040,9 +1040,8 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>
-        /// The hero half. <c>framed</c> says the world camera has pushed the real character into
-        /// this half, which is true solo and online and false in local co-op — there the camera
-        /// belongs to both players and cannot be taken.
+        /// The hero half. Solo and online the world camera has pushed the real character into it; in local
+        /// co-op the camera belongs to both players, so it shows a picture of them.
         /// </summary>
         private void RefreshHero()
         {
@@ -1050,7 +1049,7 @@ namespace BattleBomb.UI.Chest
             _heroPanel.Set(
                 _bag, sheet, _nav.StatCursor,
                 statsFocused: _nav.Focus == ChestFocus.Stats,
-                framed: !_split,
+                knight: _split && _sheetSource != null && _sheetSource.Definition != null ? _sheetSource.Definition.Portrait : null,
                 host: Host,
                 loadoutCursor: OnLoadout ? _nav.LoadoutCursor : -1);
             _heroPanel.OfferPrestige(_bag, _nav, Layout().CanPrestige, HeroName);

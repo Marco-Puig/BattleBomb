@@ -10,8 +10,8 @@ namespace BattleBomb.Core.Combat
     /// last) only <see cref="SloppyPumpProgress"/> at zero. The health restored is the average
     /// accuracy across the channel: mashing completes fastest and pays the floor, riding the
     /// beat takes longer and pays the ceiling. Silence drains progress until the channel drops.
-    /// It still breaks on lost control, leaving range, or a target change, and always restarts
-    /// from zero. Completion is the caller's to read and apply; this struct never touches
+    /// It breaks on leaving range or a target change, and always restarts from zero; a hit takes a part of it
+    /// (<see cref="Struck"/>), and nothing is earned or lost until the reviver has control again. Completion is the caller's to read and apply; this struct never touches
     /// anyone's health.
     /// </summary>
     public readonly struct ReviveChannel
@@ -21,6 +21,9 @@ namespace BattleBomb.Core.Combat
 
         /// <summary>What a press on the beat's centre is worth (D31 paper).</summary>
         public const float PerfectPumpProgress = 2f;
+
+        /// <summary>How near the beat's centre a downed player's own press counts.</summary>
+        private const float OnTheBeat = 0.8f;
 
         /// <summary>Index of the partner being revived, or -1 while no channel runs.</summary>
         public readonly int TargetIndex;
@@ -70,7 +73,7 @@ namespace BattleBomb.Core.Combat
             1f - 2f * Mathf.Abs(BeatPhase(stepsElapsed, beatSteps) - 0.5f);
 
         /// <summary>
-        /// One step of the channel's whole rulebook: no control or no valid target breaks it, a
+        /// One step of the channel's whole rulebook: no control holds it, no valid target breaks it, a
         /// target change breaks it, a press earns by its timing, and silence decays — one sloppy
         /// chunk lost per <paramref name="pumpDecaySteps"/> quiet steps, dropping the channel at
         /// zero. The starting press opens the channel at a sloppy chunk, unrated.
@@ -84,14 +87,14 @@ namespace BattleBomb.Core.Combat
             int rushSteps,
             int pumpDecaySteps)
         {
-            if (!inControl || targetIndex < 0)
+            if (targetIndex < 0)
             {
                 return Inactive;
             }
 
             if (!current.IsActive)
             {
-                return lightPressed
+                return lightPressed && inControl
                     ? new ReviveChannel(targetIndex, SloppyPumpProgress, 1, 0, 0f, 0)
                     : Inactive;
             }
@@ -102,6 +105,12 @@ namespace BattleBomb.Core.Combat
             }
 
             int steps = current.StepsElapsed + 1;
+            if (!inControl)
+            {
+                return new ReviveChannel(
+                    targetIndex, current.Progress, steps, current.StepsSincePump, current.AccuracySum, current.Pumps);
+            }
+
             if (lightPressed)
             {
                 bool rushed = current.StepsSincePump + 1 < rushSteps;
@@ -124,6 +133,17 @@ namespace BattleBomb.Core.Combat
             return new ReviveChannel(
                 targetIndex, current.Progress, steps, quiet, current.AccuracySum, current.Pumps);
         }
+
+        /// <summary>A hit landed on the reviver: it takes this much, and a channel left with nothing drops.</summary>
+        public ReviveChannel Struck(float loss) => Progress > loss
+            ? new ReviveChannel(TargetIndex, Progress - loss, StepsElapsed, StepsSincePump, AccuracySum, Pumps)
+            : Inactive;
+
+        /// <summary>The downed player pressed along: near the beat's centre it is worth this much, and anywhere else nothing,
+        /// so mashing on the floor buys little.</summary>
+        public ReviveChannel Joined(float worth, int beatSteps) => IsActive && PressAccuracy(StepsElapsed, beatSteps) >= OnTheBeat
+            ? new ReviveChannel(TargetIndex, Progress + worth, StepsElapsed, StepsSincePump, AccuracySum, Pumps)
+            : this;
 
         /// <summary>D31's price: precision buys health. Average accuracy maps linearly between
         /// the authored floor and ceiling.</summary>

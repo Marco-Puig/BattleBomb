@@ -257,11 +257,6 @@ MonoBehaviour:
   _monoFont: {fileID: 12800000, guid: 63678e76bc9aaf8438b49cc3d86829c2, type: 3}
   _titleBackground: {fileID: 21300000, guid: 5efb00ec8e8cfcf4cab24744f07a7c10, type: 3}
   _logo: {fileID: 21300000, guid: dde1aa4e70893ac4dade0e6e36d87fec, type: 3}
-  _knights:
-  - {fileID: 21300000, guid: 32ecdfc49b8a03d458c86aacefa57a0a, type: 3}
-  - {fileID: 21300000, guid: eb621422d7bdbf9488a6d65bba4a4d25, type: 3}
-  - {fileID: 21300000, guid: 3fc33d30b4c4ebb429c5efec7267fed5, type: 3}
-  - {fileID: 21300000, guid: 53f7f496d0c91d64bb369baabd0d9fdc, type: 3}
   _slime: {fileID: 2800000, guid: 94c679b4d84a7a4428a760a4425bb2ab, type: 3}
   _slimeFace: {fileID: 2800000, guid: 2e7adec48adee4845971def9b5b03d0d, type: 3}
 --- !u!4 &1664217835

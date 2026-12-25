@@ -118,7 +118,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 ## The HUD
 
 - `UI/Combat`, one canvas each, built from `UiBuild` like the menus: `PlayerHud` (a `PlayerPanel` for each player, their own first on a guest),
-  `LootHud` (a `LootCard` over the drop a grab would take), `ReviveHud` (a `ReviveMarker` over whoever is down or swallowed, and WIPED OUT).
+  `LootHud` (a `LootCard` over the drop a grab would take), `ReviveHud` (a `ReviveMarker` over whoever is down or swallowed, an arrow
+  at the edge for a friend off the picture, and WIPED OUT). `NetBanner` says who is waited for at the way on.
 - It only watches, and writes a text or a bar again only when it changed. Keep it so: a text that changes is drawn anew.
 - `HudPrompt` is a button with a word beside it: `Over` puts a thing above a place in the world, `Part` moves two that overlap aside.
 - `BadgeView` is the prestige badge (D24), on the HUD, in the chest and at character select. Its emblem is `Badges/1` to `Badges/10` in a Resources

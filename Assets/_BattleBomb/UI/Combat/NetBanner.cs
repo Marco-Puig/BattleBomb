@@ -18,6 +18,7 @@ namespace BattleBomb.UI.Combat
         private GUIStyle _style;
         private NetGuest _guest;
         private SimulationDriver _driver;
+        private Gameplay.World.StageRunner _runner;
         private float _nextLook;
         private Gameplay.Session.GameSession _session;
 
@@ -62,6 +63,7 @@ namespace BattleBomb.UI.Combat
                     if (_driver == null)
                     {
                         _driver = FindAnyObjectByType<SimulationDriver>();
+                        _runner = FindAnyObjectByType<Gameplay.World.StageRunner>();
                     }
 
                     if (_session == null)
@@ -98,6 +100,11 @@ namespace BattleBomb.UI.Combat
                 {
                     // True while they walk to one, and in one for the moment it takes.
                     return "You join the host in a checkpoint room.";
+                }
+
+                if (_runner != null && _runner.WaitedFor is Core.Players.PlayerId late)
+                {
+                    return $"Waiting for Player {late.Value + 1}.";
                 }
 
                 if (NetSession.FriendJoinWaiting)

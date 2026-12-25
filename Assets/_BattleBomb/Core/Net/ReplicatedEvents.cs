@@ -1,4 +1,5 @@
 using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace BattleBomb.Core.Net
         BeatCue = 7,
         Spoke = 8,
         BestFound = 9,
+        RunTold = 10,
     }
 
     /// <summary>A landed hit, with its two parties as entity references.</summary>
@@ -101,12 +103,14 @@ namespace BattleBomb.Core.Net
         public readonly ScreenRecord Screen;
         public readonly RackRecord Rack;
         public readonly BeatCue Cue;
+        public readonly RunTally Tally;
 
         private ReplicatedEvent(
             ReplicatedEventKind kind, int hostFrame, in HitRecord hit, in DropRecord drop, in ScreenRecord screen, in RackRecord rack,
-            in BeatCue cue = default)
+            in BeatCue cue = default, in RunTally tally = default)
         {
             Cue = cue;
+            Tally = tally;
             Kind = kind;
             HostFrame = hostFrame;
             Hit = hit;
@@ -140,6 +144,10 @@ namespace BattleBomb.Core.Net
         public static ReplicatedEvent OfBestFind(int playerId, in ItemInstance item) =>
             new ReplicatedEvent(ReplicatedEventKind.BestFound, 0, default, default, default, new RackRecord(playerId, new[] { item }));
 
+        /// <summary>What a player did in this run, for the results.</summary>
+        public static ReplicatedEvent OfTally(int playerId, in RunTally tally) =>
+            new ReplicatedEvent(ReplicatedEventKind.RunTold, 0, default, default, new ScreenRecord(playerId, 0), default, tally: tally);
+
         /// <summary>Something a stage's performer did: what, where, and its value; its step and spot stay behind.</summary>
         public static ReplicatedEvent OfCue(in BeatCue cue) =>
             new ReplicatedEvent(ReplicatedEventKind.BeatCue, 0, default, default, default, default, cue);
@@ -149,13 +157,13 @@ namespace BattleBomb.Core.Net
             new ReplicatedEvent(ReplicatedEventKind.Spoke, 0, default, default, default, default, new BeatCue { Place = speaker, Value = line });
 
         /// <summary>The same event stamped with the step it happened in.</summary>
-        public ReplicatedEvent At(int hostFrame) => new ReplicatedEvent(Kind, hostFrame, Hit, Drop, Screen, Rack, Cue);
+        public ReplicatedEvent At(int hostFrame) => new ReplicatedEvent(Kind, hostFrame, Hit, Drop, Screen, Rack, Cue, Tally);
 
         /// <summary>Menu state — a screen, a rack or a line of the results — which the guest takes as it arrives rather than when the
         /// picture reaches its step: it is not drawn in the world, and a menu a tenth of a second late is a menu
         /// that feels broken.</summary>
         public bool IsMenuState =>
             Kind == ReplicatedEventKind.ScreenOpened || Kind == ReplicatedEventKind.ScreenClosed
-            || Kind == ReplicatedEventKind.RackChanged || Kind == ReplicatedEventKind.BestFound;
+            || Kind == ReplicatedEventKind.RackChanged || Kind == ReplicatedEventKind.BestFound || Kind == ReplicatedEventKind.RunTold;
     }
 }

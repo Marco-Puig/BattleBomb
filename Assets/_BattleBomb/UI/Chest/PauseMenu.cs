@@ -13,9 +13,9 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// The pause menu: resume, the settings, or leave the run. Any player opens it with Pause and
-    /// is the one who steers it; anybody else on this display can close it with theirs. The settings that belong to a run are switched here, one each for the whole machine, since a
-    /// couch shares one save (D51).
+    /// The pause menu: resume, the settings, or leave the run; on the couch, Player 2 can also stop playing.
+    /// Any player opens it with Pause and is the one who steers it; anybody else on this display can close it with theirs. The settings
+    /// that belong to a run are switched here, one each for the whole machine, since a couch shares one save (D51).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PauseMenu : MonoBehaviour
@@ -26,13 +26,18 @@ namespace BattleBomb.UI.Chest
         private readonly List<PlayerInventory> _bags = new List<PlayerInventory>();
         private readonly List<int> _bagOwners = new List<int>();
         private readonly List<Prompt> _prompts = new List<Prompt>();
-        private readonly Button[] _choices = new Button[3];
+        private const int Resume = 0;
+        private const int Settings = 1;
+        private const int Stop = 2;
+
+        private readonly Button[] _choices = new Button[4];
         private readonly HashSet<int> _busy = new HashSet<int>();
         private readonly HashSet<int> _busyBefore = new HashSet<int>();
 
         private PromptRow _promptRow;
         private SettingsPage _settings;
         private GameObject _page;
+        private RectTransform _panel;
         private Text _seat;
         private MenuStick _stick;
         private bool _open;
@@ -142,6 +147,11 @@ namespace BattleBomb.UI.Chest
             MenuPress press = MenuPress.From(command);
             Vector2Int step = _stick.Step(command.Move);
             _cursor = SettingsRows.Step(_cursor, step.y, _choices.Length);
+            if (_cursor == Stop && !CanStop)
+            {
+                _cursor = SettingsRows.Step(_cursor, step.y, _choices.Length);
+            }
+
             if (!press.Back && !press.Pause)
             {
                 MenuSounds.Hear(press, new Vector2Int(0, step.y));
@@ -164,19 +174,31 @@ namespace BattleBomb.UI.Chest
 
         private void Choose(int choice)
         {
-            if (choice == 0)
+            if (choice == Resume)
             {
                 Close();
             }
-            else if (choice == 1)
+            else if (choice == Settings)
             {
                 _settings.Open();
+            }
+            else if (choice == Stop)
+            {
+                var leaving = new PlayerId(_owner);
+                Close();
+                SessionBinder binder = FindAnyObjectByType<SessionBinder>();
+                if (binder != null)
+                {
+                    binder.StopPlaying(leaving);
+                }
             }
             else
             {
                 Leave();
             }
         }
+
+        private bool CanStop => _owner > 0 && !_driver.IsReplica && _driver.Players.LocalCount > 1;
 
         private GameSession _session;
 
@@ -388,17 +410,17 @@ namespace BattleBomb.UI.Chest
             RectTransform page = UiBuild.Page("Pause", canvas, dim);
             _page = page.parent.gameObject;
             RectTransform panel = UiBuild.Framed("Panel", page, UiBuild.Board, UiBuild.Brass, 22f).rectTransform;
-            UiBuild.Pin(panel, 610f, 240f, 700f, 560f);
+            _panel = panel;
             UiBuild.Label("Heading", panel, "PAUSED", 72, UiBuild.Gold, TextAnchor.MiddleLeft, UiBuild.Display).At(44f, 34f, 400f, 72f);
             Image tag = UiBuild.Round("Seat", panel, UiBuild.Brass, 8f);
             UiBuild.Pin(tag.rectTransform, 586f, 48f, 70f, 44f);
             _seat = UiBuild.Caps("Text", tag.transform, string.Empty, UiBuild.OnBrass, TextAnchor.MiddleCenter);
 
-            string[] names = { "Resume", "Settings", _driver.IsReplica ? "Leave the game" : "Return to chapter select" };
+            string[] names = { "Resume", "Settings", "Stop playing", _driver.IsReplica ? "Leave the game" : "Return to chapter select" };
             for (int i = 0; i < names.Length; i++)
             {
                 int choice = i;
-                _choices[i] = UiBuild.Button(panel, names[i], 44f, 142f + i * 130f, 612f, 104f, 44, () => Choose(choice));
+                _choices[i] = UiBuild.Button(panel, names[i], 44f, 0f, 612f, 104f, 44, () => Choose(choice));
             }
 
             _promptRow = PromptRow.AtFoot(page);
@@ -407,10 +429,16 @@ namespace BattleBomb.UI.Chest
 
         private void Paint(InputFamily family)
         {
+            int rows = 0;
             for (int i = 0; i < _choices.Length; i++)
             {
+                _choices[i].gameObject.SetActive(i != Stop || CanStop);
+                UiBuild.Pin((RectTransform)_choices[i].transform, 44f, 142f + rows * 130f, 612f, 104f);
+                rows += i != Stop || CanStop ? 1 : 0;
                 UiBuild.Mark(_choices[i], i == _cursor);
             }
+
+            UiBuild.Pin(_panel, 610f, 240f, 700f, 170f + rows * 130f);
 
             _prompts.Clear();
             _prompts.Add(new Prompt(PromptKey.Move, "Move"));

@@ -163,7 +163,8 @@ namespace BattleBomb.Tests.PlayMode
         public IEnumerator The_hosts_chapter_end_opens_the_guests_results_over_nothing_and_is_credited_to_it()
         {
             List<(int, byte[])> extra = Bags();
-            extra.Add((Start + 150, Message(writer => EventCodec.Write(writer, new[] { ReplicatedEvent.OfBestFind(0, Knife()), ReplicatedEvent.OfBestFind(1, Knife()) }))));
+            extra.Add((Start + 150, Message(writer => EventCodec.Write(writer, new[] { ReplicatedEvent.OfBestFind(0, Knife()), ReplicatedEvent.OfBestFind(1, Knife()),
+                ReplicatedEvent.OfTally(1, new RunTally { FriendsPickedUp = 7 }) }))));
             extra.Add((Start + 150, Moment(MomentKind.ChapterCompleted)));
 
             // The guest's own run of this chapter, a stage further on than the host's.
@@ -184,6 +185,7 @@ namespace BattleBomb.Tests.PlayMode
             PhoneSizes.AssertOn("Results Canvas");
             string[] lines = GameObject.Find("Results Canvas").GetComponentsInChildren<Text>().Select(text => text.text).ToArray();
             Assert.That(lines.Count(line => line.StartsWith("Best find") && line.Contains("Knife")), Is.EqualTo(2), "The host's word on both players' best finds is not on the results.");
+            Assert.That(lines.Count(line => line.StartsWith("Friend picked up  7")), Is.EqualTo(1), "The host's count of rescues is not on the results.");
             Assert.That(lines.Count(line => line.EndsWith("to prestige") || line.EndsWith("upgrade")), Is.EqualTo(1), "The guest is told one goal, their own.");
             Assert.That(GameObject.Find("Results Canvas").GetComponentsInChildren<Image>().Select(image => image.sprite != null ? image.sprite.name : null), Has.Member("buttonEast"),
                 "The guest holds a controller, and its results name a key.");

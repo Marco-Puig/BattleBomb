@@ -24,6 +24,9 @@ namespace BattleBomb.Tests.PlayMode
         /// <summary>About Bad lag: 200 ms there and back.</summary>
         private const int RoundTrip = 12;
 
+        private int _roundTrip = RoundTrip;
+        private int _rescueFrom = int.MaxValue;
+
         private readonly Dictionary<int, PlayerSnapshot> _stood = new Dictionary<int, PlayerSnapshot>();
         private ScriptedCommandSource _hands;
         private int _hostMovesThemAt;
@@ -81,7 +84,7 @@ namespace BattleBomb.Tests.PlayMode
                 for (int frame = answered + 1; frame <= answered + RoundTrip; frame++)
                 {
                     dummyAt.SetValue(dummy, dummyStood[frame - 1]);
-                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { frame, commands[frame], _driver.Bounds, _driver.StepDuration, -1, false, false, true });
+                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { frame, commands[frame], _driver.Bounds, _driver.StepDuration, -1, false, false, true, false });
                 }
 
                 PlayerSnapshot again = Capture(_host);
@@ -118,7 +121,7 @@ namespace BattleBomb.Tests.PlayMode
                     CommandButtons held = (step < verbSteps ? verb : CommandButtons.None) | (step >= jumpAt && step < jumpAt + 3 ? CommandButtons.Jump : CommandButtons.None);
                     PlayerCommand command = PlayerCommand.FromState(step, Vector2.zero, held, before);
                     before = held;
-                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { step, command, _driver.Bounds, _driver.StepDuration, -1, false, false, true });
+                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { step, command, _driver.Bounds, _driver.StepDuration, -1, false, false, true, false });
                     PlayerSnapshot now = Capture(_host);
                     if (hasLanded && !now.Motor.IsGrounded)
                     {
@@ -230,6 +233,26 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
+        /// <summary>Whatever the lag, a guest who presses when their heart is drawn at its biggest is on the host's beat, whether their
+        /// knight is predicted or the picture's.</summary>
+        [UnityTest]
+        public IEnumerator A_press_at_the_biggest_heart_is_on_the_hosts_beat([Values(2, 7, 13)] int lag, [Values] bool isPredicted)
+        {
+            yield return JoinAHostThatAnswers();
+            _roundTrip = lag;
+            GameSession.Find().Net.PredictsOwnKnight = isPredicted;
+            yield return Steps(60);
+            _rescueFrom = _driver.Frame;
+            yield return Steps(60);
+            for (int beat = 0; beat < 3; beat++)
+            {
+                yield return UntilFrames(() => _guestBody.ReviveBeat < 0.3f, "the heart never got small");
+                yield return UntilFrames(() => _guestBody.ReviveBeat > 0.95f, "the heart never got big");
+                Assert.That(ReviveChannel.PressAccuracy(_driver.Frame + 1 - _rescueFrom, _guestBody.Definition.ReviveBeatSteps), Is.GreaterThan(0.85f),
+                    $"At {lag} steps of lag the heart is drawn off the beat.");
+            }
+        }
+
         /// <summary>A host that falls silent: they stop where they are, and are not pulled back; the switch gives them to the picture.</summary>
         [UnityTest]
         public IEnumerator They_wait_for_a_silent_host_and_the_switch_gives_them_to_the_picture()
@@ -272,6 +295,8 @@ namespace BattleBomb.Tests.PlayMode
         private IEnumerator JoinAHostThatAnswers()
         {
             _stood.Clear();
+            _roundTrip = RoundTrip;
+            _rescueFrom = int.MaxValue;
             _hostMovesThemAt = int.MaxValue;
             _movedAt = int.MaxValue;
             _isSilent = false;
@@ -297,7 +322,7 @@ namespace BattleBomb.Tests.PlayMode
         private byte[] Answered(byte[] payload)
         {
             var reader = new NetReader(payload);
-            int answers = _driver.Frame - RoundTrip;
+            int answers = _driver.Frame - _roundTrip;
             if ((NetMessageKind)reader.ReadByte() != NetMessageKind.Snapshot || !_stood.TryGetValue(answers, out PlayerSnapshot stood))
             {
                 return payload;
@@ -311,6 +336,12 @@ namespace BattleBomb.Tests.PlayMode
             if (answers > _hostMovesThemAt && answers < _movedAt)
             {
                 stood = stood.WithMotor(stood.Motor.Nudged(Vector3.right, _driver.Bounds));
+            }
+
+            if (answers > _rescueFrom)
+            {
+                stood = new PlayerSnapshot(stood.PlayerId, stood.Motor, stood.Combat, stood.Condition,
+                    new ReviveChannel(0, 1f, answers - _rescueFrom, 0, 0f, 0), stood.Mana, stood.LeapAvailable, stood.Statuses, -1, 0, 0, 0, stood.Carried);
             }
 
             var world = new WorldSnapshot();

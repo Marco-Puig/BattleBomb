@@ -63,6 +63,7 @@ namespace BattleBomb.Editor.Dev
         private static StageDefinition[] _stages;
         private static TierSpec[] _tiers;
         private static int _opening;
+        private static bool _paysEach;
         private static EnemyDefinition[] _measured;
         private static StatTuning _tuning;
         private static CombatKit _kit;
@@ -78,6 +79,7 @@ namespace BattleBomb.Editor.Dev
             ChapterDefinition chapter = All<ChapterDefinition>().Single(one => one.Id == "chapter-1");
             _stages = chapter.Stages.ToArray();
             _opening = chapter.ToRuntime().OpeningStages;
+            _paysEach = chapter.PaysEach;
             _tiers = new[] { "Normal", "Hard", "Nightmare" }.Select(name => All<TierDefinition>().Single(tier => tier.name == name).ToRuntime()).ToArray();
             _measured = new[] { "SlimeGrunt", "SlimeBrute", "Champion" }.Select(name => All<EnemyDefinition>().Single(enemy => enemy.name == name)).ToArray();
             CharacterDefinition hero = All<CharacterDefinition>().Single(one => one.name == "Ash");
@@ -193,51 +195,62 @@ namespace BattleBomb.Editor.Dev
                     save.Ledger = save.Ledger.Earn(enemy.XpReward * tier.XpMultiplier, _curve);
                     save.FirstKill = isFirst ? save.Ledger.Level : save.FirstKill;
 
-                    ItemInstance item = default;
-                    if (definition.SignatureDrop != null)
+                    int slot = -1;
+                    for (int piece = _paysEach && (isElite || definition.SignatureDrop != null) ? save.Bags.Length : 1; piece > 0; piece--)
                     {
-                        save.Loot = ItemGenerator.Roll(save.Loot, Context(encounter.LootProgress * encounter.LootDifficulty)
-                            .WithSignature(definition.SignatureDrop.Id, definition.SignatureFloor), out item);
-                    }
-                    else if (isElite)
-                    {
-                        save.Loot = save.Loot.NextFloat(out float spread).NextIndex(4, out int slot);
-                        float quality = (DropRoll.SpreadMin + spread) * encounter.LootProgress * encounter.LootDifficulty * EliteRules.Default.QualityBonus;
-                        save.Loot = ItemGenerator.Roll(save.Loot, Context(quality).WithForcedSlot((ItemSlot)slot), out item);
-                    }
-                    else
-                    {
-                        save.Loot = DropRoll.Roll(save.Loot, enemy.Rank, encounter.LootProgress, encounter.LootDifficulty, out DropDecision drop);
-                        if (drop.Dropped)
-                        {
-                            save.Loot = ItemGenerator.Roll(save.Loot, Context(drop.Quality), out item);
-                        }
-                    }
-
-                    if (item.IsEmpty || item.IsConsumable)
-                    {
-                        continue;
-                    }
-
-                    row.Drops++;
-                    row.TooHigh += item.RequiredLevel > save.Ledger.Level ? 1 : 0;
-                    row.Legendaries += item.Quality == QualityRank.Legendary ? 1 : 0;
-                    row.Mythicals += item.Quality == QualityRank.Mythical ? 1 : 0;
-                    if (item.Quality >= QualityRank.Legendary && definition.SignatureDrop == null)
-                    {
-                        save.HasLegendary = true;
-                    }
-
-                    Inventory bag = save.Bags[save.Turn++ % save.Bags.Length];
-                    int place = bag.Loadout.WeakestPlace(item.Slot);
-                    if (bag.Add(item, save.Ledger.Level).Taken && item.Quality > bag.Loadout.Worn(item.Slot, place).Quality)
-                    {
-                        bag.TryEquip(bag.Items.Count - 1, save.Ledger.Level, place);
+                        Drop(save, definition, enemy.Rank, encounter, Context, isElite, ref slot, row);
                     }
                 }
             }
 
             Spend(save);
+        }
+
+        private static void Drop(Game save, EnemyDefinition definition, int rank, in EncounterInputs encounter,
+            System.Func<float, GenerationContext> context, bool isElite, ref int slot, Row row)
+        {
+            ItemInstance item = default;
+            if (definition.SignatureDrop != null)
+            {
+                save.Loot = ItemGenerator.Roll(save.Loot, context(encounter.LootProgress * encounter.LootDifficulty)
+                    .WithSignature(definition.SignatureDrop.Id, definition.SignatureFloor), out item);
+            }
+            else if (isElite)
+            {
+                save.Loot = save.Loot.NextFloat(out float spread);
+                save.Loot = slot < 0 ? save.Loot.NextIndex(4, out slot) : save.Loot;
+                float quality = (DropRoll.SpreadMin + spread) * encounter.LootProgress * encounter.LootDifficulty * EliteRules.Default.QualityBonus;
+                save.Loot = ItemGenerator.Roll(save.Loot, context(quality).WithForcedSlot((ItemSlot)slot), out item);
+            }
+            else
+            {
+                save.Loot = DropRoll.Roll(save.Loot, rank, encounter.LootProgress, encounter.LootDifficulty, out DropDecision drop);
+                if (drop.Dropped)
+                {
+                    save.Loot = ItemGenerator.Roll(save.Loot, context(drop.Quality), out item);
+                }
+            }
+
+            if (item.IsEmpty || item.IsConsumable)
+            {
+                return;
+            }
+
+            row.Drops++;
+            row.TooHigh += item.RequiredLevel > save.Ledger.Level ? 1 : 0;
+            row.Legendaries += item.Quality == QualityRank.Legendary ? 1 : 0;
+            row.Mythicals += item.Quality == QualityRank.Mythical ? 1 : 0;
+            if (item.Quality >= QualityRank.Legendary && definition.SignatureDrop == null)
+            {
+                save.HasLegendary = true;
+            }
+
+            Inventory bag = save.Bags[save.Turn++ % save.Bags.Length];
+            int place = bag.Loadout.WeakestPlace(item.Slot);
+            if (bag.Add(item, save.Ledger.Level).Taken && item.Quality > bag.Loadout.Worn(item.Slot, place).Quality)
+            {
+                bag.TryEquip(bag.Items.Count - 1, save.Ledger.Level, place);
+            }
         }
 
         private static void Spend(Game save)

@@ -45,9 +45,6 @@ namespace BattleBomb.UI.Frontend
         [SerializeField] private Sprite _titleBackground;
         [SerializeField] private Sprite _logo;
 
-        [Tooltip("Left to right. The two on the right are turned to face the menu.")]
-        [SerializeField] private Sprite[] _knights = new Sprite[4];
-
         [Tooltip("The slime that rides the loading bar, and its face.")]
         [SerializeField] private Texture2D _slime;
         [SerializeField] private Texture2D _slimeFace;

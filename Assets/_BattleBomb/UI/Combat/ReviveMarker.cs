@@ -119,8 +119,7 @@ namespace BattleBomb.UI.Combat
             _rays.SetActive(isFlashing && _isGood);
             _arc.fillAmount = isHelped ? helper.ReviveProgress : 0f;
             _arc.color = isFlashing && !_isGood ? UiBuild.InkDim : UiBuild.Gold;
-            float beat = isHelped ? ReviveChannel.PressAccuracy(helper.Revive.StepsElapsed, helper.ReviveBeatSteps) : 0f;
-            _heart.localScale = Vector3.one * (0.8f + 0.45f * beat);
+            _heart.localScale = Vector3.one * (0.8f + 0.45f * (isHelped ? helper.ReviveBeat : 0f));
         }
 
         private void Set(bool isInside, bool canHelp, bool isWaiting)

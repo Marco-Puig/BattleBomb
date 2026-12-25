@@ -33,7 +33,7 @@ namespace BattleBomb.Tests.EditMode.Acceptance
             Assert.That(PathOf(fields, "_uiFont"), Is.EqualTo(Fonts + "Archivo-Variable.ttf"));
             Assert.That(PathOf(fields, "_monoFont"), Is.EqualTo(Fonts + "SpaceMono-Regular.ttf"));
 
-            foreach (string picture in new[] { "_titleBackground", "_logo", "_slime", "_slimeFace" }.Concat(Enumerable.Range(0, 4).Select(i => $"_knights.Array.data[{i}]")))
+            foreach (string picture in new[] { "_titleBackground", "_logo", "_slime", "_slimeFace" })
             {
                 Assert.That(PathOf(fields, picture), Is.Not.Empty, $"The front door is missing {picture}.");
             }

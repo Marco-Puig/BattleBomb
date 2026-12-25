@@ -87,6 +87,7 @@ namespace BattleBomb.Gameplay.Simulation
         private readonly Dictionary<int, PlayerCommand> _commands = new Dictionary<int, PlayerCommand>();
         private readonly List<Vector3> _candidatePositions = new List<Vector3>();
         private readonly List<Component> _candidateOwners = new List<Component>();
+        private int _enemyCandidates;
         private readonly List<int> _hitIndices = new List<int>();
         private readonly List<Vector3> _playerPositions = new List<Vector3>();
         private readonly List<bool> _playerDowned = new List<bool>();
@@ -1474,11 +1475,11 @@ namespace BattleBomb.Gameplay.Simulation
             if (attack.ResolvesOnLanding)
             {
                 // The slam bursts radially around the landing point (D14 as the reticle).
-                HitResolver.ResolveRadial(attacker.Position, attack, _candidatePositions, _hitIndices);
+                HitResolver.ResolveRadial(attacker.Position, attack, _candidatePositions, _hitIndices, _enemyCandidates);
             }
             else
             {
-                HitResolver.Resolve(attacker.Position, attacker.Facing, attack, _candidatePositions, _hitIndices);
+                HitResolver.Resolve(attacker.Position, attacker.Facing, attack, _candidatePositions, _hitIndices, _enemyCandidates);
             }
 
             int attackerHitstop = 0;
@@ -1521,11 +1522,11 @@ namespace BattleBomb.Gameplay.Simulation
             CollectCandidates(caster.Position, caster, includePartners: true);
             if (cast.IsRadial)
             {
-                HitResolver.ResolveRadial(caster.Position, cast, _candidatePositions, _hitIndices);
+                HitResolver.ResolveRadial(caster.Position, cast, _candidatePositions, _hitIndices, _enemyCandidates);
             }
             else
             {
-                HitResolver.Resolve(caster.Position, caster.Facing, cast, _candidatePositions, _hitIndices);
+                HitResolver.Resolve(caster.Position, caster.Facing, cast, _candidatePositions, _hitIndices, _enemyCandidates);
             }
 
             ElementId element = caster.Element;
@@ -1923,6 +1924,7 @@ namespace BattleBomb.Gameplay.Simulation
                 _candidateOwners.Add(targets[i]);
             }
 
+            _enemyCandidates = _candidateOwners.Count;
             if (!includePartners)
             {
                 return;

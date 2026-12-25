@@ -29,6 +29,13 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(r.Attack.Damage, Is.EqualTo(Kit.AerialHeavy.Damage));
         }
 
+        [TestCase(0.1f, 0.5f)]
+        [TestCase(1.6f, 1f)]
+        [TestCase(2.1f, 1.5f)]
+        [TestCase(9f, 2f)]
+        public void A_slam_is_worth_the_height_it_starts_from(float height, float share) =>
+            Assert.That(Kit.SlamFrom(Kit.AerialHeavy, height).Damage, Is.EqualTo(Kit.AerialHeavy.Damage * share).Within(1e-4f));
+
         [Test]
         public void The_slam_holds_its_startup_until_landing()
         {

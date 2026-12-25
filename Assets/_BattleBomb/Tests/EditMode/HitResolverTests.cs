@@ -50,6 +50,10 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(count, Is.EqualTo(Attack.MaxTargets));
             Assert.That(_hits, Is.EqualTo(new[] { 1, 2 }), "The farthest of the three is dropped.");
+
+            Vector3[] withAPartner = { new Vector3(1.5f, 0f, 0f), new Vector3(1f, 0f, 0.5f), new Vector3(0.5f, 0f, 0f) };
+            HitResolver.Resolve(Origin, Facing.Right, Attack, withAPartner, _hits, enemies: 2);
+            Assert.That(_hits, Is.EqualTo(new[] { 2, 1, 0 }), "A partner between them used up one of the swing's targets.");
         }
 
         [Test]

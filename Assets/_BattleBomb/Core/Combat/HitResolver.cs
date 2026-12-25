@@ -23,87 +23,52 @@ namespace BattleBomb.Core.Combat
 
         /// <summary>
         /// Fills <paramref name="hits"/> with the indices of struck candidates, nearest first on
-        /// |Δx|, capped at the attack's <c>MaxTargets</c>. Returns the number of hits.
+        /// |Δx|, capped at the attack's <c>MaxTargets</c>. Those from <paramref name="enemies"/> on are partners: struck
+        /// as well, never instead of an enemy (D21). Returns the number of hits.
         /// </summary>
         public static int Resolve(
             Vector3 attacker,
             Facing facing,
             in AttackTuning attack,
             IReadOnlyList<Vector3> candidates,
-            IList<int> hits)
-        {
-            hits.Clear();
-            if (candidates == null)
-            {
-                return 0;
-            }
-
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                if (!IsInReach(attacker, facing, attack, candidates[i]))
-                {
-                    continue;
-                }
-
-                float distance = Mathf.Abs(candidates[i].x - attacker.x);
-                int insertAt = hits.Count;
-                for (int h = 0; h < hits.Count; h++)
-                {
-                    if (distance < Mathf.Abs(candidates[hits[h]].x - attacker.x))
-                    {
-                        insertAt = h;
-                        break;
-                    }
-                }
-
-                hits.Insert(insertAt, i);
-                if (hits.Count > attack.MaxTargets)
-                {
-                    hits.RemoveAt(hits.Count - 1);
-                }
-            }
-
-            return hits.Count;
-        }
+            IList<int> hits,
+            int enemies = int.MaxValue) => Collect(attacker, facing, attack, false, candidates, hits, enemies);
 
         /// <summary>
         /// The slam's landing burst: every candidate within <c>ReachX</c> of the centre on the
         /// ground plane, facing-free — an AoE crosses depth by construction. Nearest first on
-        /// planar distance, capped at <c>MaxTargets</c>. Returns the number of hits.
+        /// planar distance; otherwise as <see cref="Resolve"/>.
         /// </summary>
         public static int ResolveRadial(
             Vector3 center,
             in AttackTuning attack,
             IReadOnlyList<Vector3> candidates,
-            IList<int> hits)
+            IList<int> hits,
+            int enemies = int.MaxValue) => Collect(center, Facing.Right, attack, true, candidates, hits, enemies);
+
+        private static int Collect(
+            Vector3 from, Facing facing, in AttackTuning attack, bool radial,
+            IReadOnlyList<Vector3> candidates, IList<int> hits, int enemies)
         {
             hits.Clear();
-            if (candidates == null)
+            for (int i = 0; candidates != null && i < candidates.Count; i++)
             {
-                return 0;
-            }
-
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                float distance = PlanarSqrDistance(center, candidates[i]);
-                if (distance > attack.ReachX * attack.ReachX
-                    || !IsInHeight(center, attack, candidates[i]))
+                float distance = Distance(from, candidates[i], radial);
+                if (radial
+                    ? distance > attack.ReachX * attack.ReachX || !IsInHeight(from, attack, candidates[i])
+                    : !IsInReach(from, facing, attack, candidates[i]))
                 {
                     continue;
                 }
 
-                int insertAt = hits.Count;
-                for (int h = 0; h < hits.Count; h++)
+                int insertAt = 0;
+                while (insertAt < hits.Count && distance >= Distance(from, candidates[hits[insertAt]], radial))
                 {
-                    if (distance < PlanarSqrDistance(center, candidates[hits[h]]))
-                    {
-                        insertAt = h;
-                        break;
-                    }
+                    insertAt += 1;
                 }
 
                 hits.Insert(insertAt, i);
-                if (hits.Count > attack.MaxTargets)
+                if (i < enemies && hits.Count > attack.MaxTargets)
                 {
                     hits.RemoveAt(hits.Count - 1);
                 }
@@ -111,6 +76,9 @@ namespace BattleBomb.Core.Combat
 
             return hits.Count;
         }
+
+        private static float Distance(Vector3 a, Vector3 b, bool radial) =>
+            radial ? PlanarSqrDistance(a, b) : Mathf.Abs(b.x - a.x);
 
         /// <summary>
         /// The soft lunge's target: the nearest candidate the lunge can actually convert into a hit

@@ -159,6 +159,10 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(unmoved.Phase, Is.EqualTo(EnemyPhase.Telegraph),
                 "The brute never flinches â€” jump and depth are the answer (D26).");
             Assert.That(unmoved.StepsInPhase, Is.EqualTo(3));
+
+            EnemyState stunned = EnemyBrain.Stunned(midTelegraph, brute, 45);
+            Assert.That((stunned.Phase, stunned.StepsInPhase, stunned.HitstopSteps), Is.EqualTo((EnemyPhase.Telegraph, 1, 45)),
+                "After a stun his slam came without its warning.");
         }
 
         [Test]

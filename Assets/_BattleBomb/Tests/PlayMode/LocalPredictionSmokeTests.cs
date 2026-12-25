@@ -56,7 +56,9 @@ namespace BattleBomb.Tests.PlayMode
             yield return Hold(new Vector2(0.7f, 0.7f), CommandButtons.Jump, 50);
             yield return Hold(Vector2.left, CommandButtons.Light, 4);
             yield return Hold(Vector2.left, CommandButtons.None, 12);
-            yield return Hold(Vector2.zero, CommandButtons.Light, 50);
+            yield return Hold(Vector2.zero, CommandButtons.Light, 5);
+            yield return Hold(Vector2.zero, CommandButtons.Jump, 3);
+            yield return Hold(Vector2.zero, CommandButtons.None, 42);
             typeof(TrainingDummy).GetField("_hasHome", Hidden).SetValue(dummy, false);
             dummyAt.SetValue(dummy, MotorState.AtRest(_host.Position + Vector3.left * 2f));
             yield return Hold(Vector2.zero, CommandButtons.None, 3);
@@ -92,6 +94,62 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That((again.Motor, again.Combat, again.Mana, again.Carried), Is.EqualTo((host.Motor, host.Combat, host.Mana, host.Carried)),
                     $"Played again from {answered - from} steps in, they end at {again.Motor.Position} and not {host.Motor.Position}.");
             }
+        }
+
+        /// <summary>A Jump pressed at any step of a Light, a Heavy or a charge gets them off the ground, though never before the blow has
+        /// had its moment, and nothing cuts a cast or a slam short (D26).</summary>
+        [UnityTest]
+        public IEnumerator A_jump_pressed_in_a_swing_always_answers()
+        {
+            yield return OpenFrontDoor("prediction-jump");
+            yield return LaunchTheHost(1);
+            yield return Steps(30);
+            PlayerSnapshot rest = Capture(_host);
+            CombatKit kit = CombatKit.Default;
+
+            (int Left, AttackPhase During) Press(CommandButtons verb, int verbSteps, int jumpAt, bool fromTheAir = false)
+            {
+                typeof(CharacterActor).GetMethod("ApplyReplica", Hidden).Invoke(_host, new object[] { fromTheAir ? rest.WithMotor(rest.Motor.Knocked(Vector3.up, MovementTuning.Default, 0)) : rest });
+                CommandButtons before = CommandButtons.None;
+                AttackPhase during = AttackPhase.Ready;
+                bool hasLanded = !fromTheAir;
+                for (int step = 0; step < jumpAt + 60; step++)
+                {
+                    CommandButtons held = (step < verbSteps ? verb : CommandButtons.None) | (step >= jumpAt && step < jumpAt + 3 ? CommandButtons.Jump : CommandButtons.None);
+                    PlayerCommand command = PlayerCommand.FromState(step, Vector2.zero, held, before);
+                    before = held;
+                    typeof(CharacterActor).GetMethod("Step", Hidden).Invoke(_host, new object[] { step, command, _driver.Bounds, _driver.StepDuration, -1, false, false, true });
+                    PlayerSnapshot now = Capture(_host);
+                    if (hasLanded && !now.Motor.IsGrounded)
+                    {
+                        return (step, during);
+                    }
+
+                    hasLanded |= now.Motor.IsGrounded;
+                    during = now.Combat.Phase;
+                }
+
+                return (-1, during);
+            }
+
+            AttackTuning light = kit.StepAt(0).OnLight;
+            for (int at = 0; at < light.TotalSteps; at++)
+            {
+                (int left, AttackPhase during) = Press(CommandButtons.Light, 2, at);
+                Assert.That(left, Is.InRange(at, Mathf.Max(at, light.StartupSteps + light.ActiveSteps + 1)), $"A Jump {at} steps into a Light.");
+                Assert.That(during, Is.Not.EqualTo(AttackPhase.Startup), "It cut the blow off.");
+            }
+
+            for (int at = kit.Heavy.StartupSteps; at < kit.Heavy.TotalSteps; at++)
+            {
+                Assert.That(Press(CommandButtons.Heavy, 2, at).Left, Is.InRange(at, Mathf.Max(at, kit.Heavy.StartupSteps + kit.Heavy.ActiveSteps + 4)), $"A Jump {at} steps into a Heavy.");
+            }
+
+            Assert.That(Press(CommandButtons.Heavy, 40, 20).Left, Is.EqualTo(20), "A charge held them down.");
+            Assert.That(Press(CommandButtons.Heavy, 2, 14, fromTheAir: true).Left, Is.GreaterThanOrEqualTo(kit.AerialHeavy.TotalSteps), "A Jump cut the slam's recovery short.");
+            var magic = (MagicKit)typeof(CharacterActor).GetField("_activeMagic", Hidden).GetValue(_host);
+            int cast = magic.For(MagicKit.Choose(Vector2.zero, true)).Attack.TotalSteps;
+            Assert.That(Press(CommandButtons.Magic, 2, cast - 6).Left, Is.GreaterThanOrEqualTo(cast), "A Jump cut a cast short.");
         }
 
         /// <summary>The host freezes them as their blow lands, and says so a round trip later: they step back into the swing and are not

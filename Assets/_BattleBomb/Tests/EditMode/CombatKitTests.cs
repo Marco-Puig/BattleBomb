@@ -24,6 +24,9 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(kit.StepAt(2).HasHeavy, Is.True, "L-L-H: the ender lives after two Lights.");
             Assert.That(kit.StepAt(2).OnHeavy.LaunchSpeed, Is.GreaterThan(0f),
                 "The ender is a launcher (D19).");
+            AttackTuning light = kit.StepAt(2).OnLight;
+            AttackTuning ender = kit.StepAt(2).OnHeavy;
+            Assert.That(ender.Damage / ender.TotalSteps, Is.GreaterThan(light.Damage / light.TotalSteps), "Mashing Light is worth more than the combo.");
         }
 
         [Test]

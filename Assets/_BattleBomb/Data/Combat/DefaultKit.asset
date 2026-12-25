@@ -90,11 +90,11 @@ MonoBehaviour:
       _startupSteps: 8
       _activeSteps: 4
       _recoverySteps: 16
-      _damage: 8
+      _damage: 14
       _reachX: 1.6
       _depthTolerance: 1
       _lungeDistance: 1.2
-      _maxTargets: 2
+      _maxTargets: 4
       _knockbackSpeed: 3
       _launchSpeed: 9
       _hitstopSteps: 3
@@ -157,5 +157,7 @@ MonoBehaviour:
     _hitstopSteps: 5
     _moveSpeedScale: 0.3
     _resolvesOnLanding: 1
+  _slamFloor: 0.5
+  _slamCeiling: 2
   _comboWindowSteps: 12
   _inputBufferSteps: 12

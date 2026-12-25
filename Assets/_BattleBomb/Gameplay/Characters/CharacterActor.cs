@@ -64,6 +64,7 @@ namespace BattleBomb.Gameplay.Characters
         private Vector3 _lungePerStep;
         private int _lungeStepsLeft;
         private bool _attackRooted;
+        private bool _quickUseWaits;
         private Vector3 _strikeMomentum;
         private PlayerCondition _condition;
         private int _hitStaggerSteps;
@@ -264,8 +265,13 @@ namespace BattleBomb.Gameplay.Characters
             int completedRevive = PhaseRevive(ref effective, frozen || isPrediction, reviveTarget, out float reviveFraction);
             bool grabbedLoot = ClaimLight(ref effective, frozen, lootInReach, completedRevive);
             bool opened = ClaimLight(ref effective, frozen, interactableInReach, completedRevive);
-            PhaseQuickUse(effective, frozen || isPrediction);
+            if (!isPrediction)
+            {
+                PhaseQuickUse(effective, frozen);
+            }
+
             CombatStepResult combat = PhaseCombatMachine(effective);
+            PhaseJump(effective, frozen);
             if (frozen)
             {
                 // Hitstop freezes the whole character — the machine above only counted it down.
@@ -273,7 +279,7 @@ namespace BattleBomb.Gameplay.Characters
             }
 
             PhaseVitals(dt, isPrediction ? null : _bag);
-            PhaseCastAndAttack(effective, combat);
+            PhaseCastAndAttack(effective, combat, bounds.GroundY);
             PhaseMovement(effective, ClampFor(bounds), dt);
             if (!isPrediction)
             {
@@ -343,15 +349,17 @@ namespace BattleBomb.Gameplay.Characters
 
         /// <summary>
         /// The quick-use press (D37): drinks whatever the slot holds. `effective` is already
-        /// idle without control, so the downed and staggered never quaff.
+        /// idle without control, so the downed and staggered never quaff. A press in a hit pause waits for its end.
         /// </summary>
         private void PhaseQuickUse(in PlayerCommand effective, bool frozen)
         {
-            if (frozen || _bag == null || (effective.Pressed & CommandButtons.Equipment) == 0)
+            _quickUseWaits |= effective.WasPressed(CommandButtons.Equipment);
+            if (frozen || _bag == null || !_quickUseWaits)
             {
                 return;
             }
 
+            _quickUseWaits = false;
             QuickUseResult quick = _bag.Inventory.UseQuickSlot(_quickUseCooldownSteps);
             if (quick.Used)
             {
@@ -390,11 +398,34 @@ namespace BattleBomb.Gameplay.Characters
                 _leapAvailable = true;
             }
 
+            if (effective.WasPressed(CommandButtons.Jump))
+            {
+                _combat = _combat.WithoutBuffer();
+            }
+
             var magic = new MagicContext(_activeMagic, _mana.Current, _leapAvailable);
             CombatStepResult combat = CombatMachine.Step(
                 _combat, effective, _activeKit, magic, _state.IsGrounded);
             _combat = combat.State;
             return combat;
+        }
+
+        /// <summary>
+        /// Jump always answers: pressed in a swing, a charge or a hit pause, it is remembered as attacks are, and ends what may
+        /// be ended (D26). The motor then finds it waiting and jumps.
+        /// </summary>
+        private void PhaseJump(in PlayerCommand effective, bool frozen)
+        {
+            bool isBusy = frozen || _combat.Phase != AttackPhase.Ready;
+            if (isBusy && effective.WasPressed(CommandButtons.Jump))
+            {
+                _state = _state.WithJump(_activeKit.InputBufferSteps);
+            }
+
+            if (!frozen && _state.JumpBufferedFor > 0 && _state.IsGrounded && _combat.YieldsToAJump)
+            {
+                _combat = _combat.Ended();
+            }
         }
 
         /// <summary>Grace, stagger, mana regen, and the quick slot's cooldown all tick here.</summary>
@@ -413,7 +444,7 @@ namespace BattleBomb.Gameplay.Characters
         /// starting an attack in the air zeroes vertical speed so the swing hangs (the aerial
         /// rule), and a lunge snap zeroes velocity outright — either would eat the climb the leap exists to give.
         /// </summary>
-        private void PhaseCastAndAttack(in PlayerCommand effective, in CombatStepResult combat)
+        private void PhaseCastAndAttack(in PlayerCommand effective, in CombatStepResult combat, float ground)
         {
             if (combat.CastStarted)
             {
@@ -428,6 +459,11 @@ namespace BattleBomb.Gameplay.Characters
             if (combat.AttackStarted)
             {
                 _swungAt = effective.Frame;
+                if (combat.Attack.ResolvesOnLanding)
+                {
+                    _combat = _combat.With(_activeKit.SlamFrom(combat.Attack, _state.Position.y - ground));
+                }
+
                 BeginAttack(effective, combat.Attack);
             }
 
@@ -479,6 +515,7 @@ namespace BattleBomb.Gameplay.Characters
         private void PhaseMovement(in PlayerCommand effective, in ArenaBounds bounds, float dt)
         {
             AttackPhase phase = _combat.Phase;
+            int jumpWaits = Mathf.Max(0, _state.JumpBufferedFor - 1);
             MovementTuning stepTuning = _thrownSteps > 0
                 ? _tuning.Thrown(_thrownSteps * dt)
                 : InWater(SlowedByStatuses(_activeTuning), phase);
@@ -487,6 +524,7 @@ namespace BattleBomb.Gameplay.Characters
                 _attackRooted = false;
                 _lungeStepsLeft = 0;
                 _state = CharacterMotor.Step(_state, effective, stepTuning, bounds, dt);
+                jumpWaits = _state.JumpBufferedFor;
             }
             else if (_attackRooted)
             {
@@ -506,10 +544,11 @@ namespace BattleBomb.Gameplay.Characters
                     && !_combat.CurrentAttack.ResolvesOnLanding
                     && !_combat.IsCasting;
                 MovementTuning tuning = stallGravity ? stepTuning.Scaled(gravity: 0f) : stepTuning;
-                _state = CharacterMotor.Step(_state, CombatMove(effective, phase), tuning, bounds, dt);
+                _state = CharacterMotor.Step(_state.WithJump(0), CombatMove(effective, phase), tuning, bounds, dt);
                 StepLunge(bounds);
             }
 
+            _state = _state.WithJump(jumpWaits);
             _thrownSteps = _state.IsGrounded ? 0 : _thrownSteps;
         }
 
@@ -589,7 +628,7 @@ namespace BattleBomb.Gameplay.Characters
             _condition = _condition.Hit(damage, _hitStaggerSteps, _hitGraceSteps);
             if (damage > 0f)
             {
-                _combat = CombatState.Ready;
+                DropWhatTheyDid();
             }
 
             ApplyImpulse(hit.Impulse);
@@ -632,7 +671,14 @@ namespace BattleBomb.Gameplay.Characters
             }
 
             _condition = _condition.Held(steps);
+            DropWhatTheyDid();
+        }
+
+        private void DropWhatTheyDid()
+        {
             _combat = CombatState.Ready;
+            _state = _state.WithJump(0);
+            _quickUseWaits = false;
         }
 
         /// <summary>Swallowed: nothing they had in hand goes on, and what burned them is out, so nobody goes down in there.</summary>

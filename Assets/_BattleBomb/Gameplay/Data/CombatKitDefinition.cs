@@ -29,6 +29,12 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("Jump→Heavy: the slam — lands radially where the grounded shadow marks.")]
         [SerializeField] private AttackSpec _aerialHeavy = AttackSpec.From(CombatKit.Default.AerialHeavy);
 
+        [Tooltip("The least of its damage a slam deals, from a tiny hop. 1 here and below makes height count for nothing.")]
+        [SerializeField] private float _slamFloor = CombatKit.Default.SlamFloor;
+
+        [Tooltip("The most, from high up. The top of a plain jump deals 1.")]
+        [SerializeField] private float _slamCeiling = CombatKit.Default.SlamCeiling;
+
         [Header("Windows")]
         [Tooltip("Steps after recovery in which a follow-up press still continues the chain.")]
         [SerializeField] private int _comboWindowSteps = CombatKit.Default.ComboWindowSteps;
@@ -58,7 +64,9 @@ namespace BattleBomb.Gameplay.Data
                 Mathf.Max(1, _comboWindowSteps),
                 Mathf.Max(1, _inputBufferSteps),
                 _aerialLight.ToRuntime(),
-                _aerialHeavy.ToRuntime());
+                _aerialHeavy.ToRuntime(),
+                _slamFloor,
+                _slamCeiling);
         }
 
         private static List<ComboStepSpec> DefaultChain()

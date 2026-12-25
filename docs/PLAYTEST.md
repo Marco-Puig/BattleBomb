@@ -64,6 +64,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some
   of them, in the middle of a fight?
 - Jumping a small one's bump: too easy, too hard? Is the large one's slam fair to jump?
+- Jump now works in the middle of fighting: it cuts short the end of a Light or Heavy, and a charge. Does it feel like your knight listens?
+- Slam (Jump, then Heavy): from a tiny hop it is weak, from the top of the jump strong. Did you notice, and is waiting for the top fun?
+- Light, Light, Heavy now hits up to four and hard. Is it worth finishing?
 - A large one fades for 0.75 s, then comes apart. Right, or should it burst at once?
 - Two small ones left alone for 8 s merge. Does it read as "stop them"?
 - *Dev > Grow the nearest enemy*: clear? Enough time?

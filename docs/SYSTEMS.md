@@ -7,6 +7,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **An attack's height** is `AttackTuning.ReachUp`: 2.5, or 0.8 for small and large slimes, which a jump clears from
   step 5 to 28 of 33. The first *player* attack to author it must add it to the wire. Change an attack or enemy
   through its `With` methods.
+- **A stun** (Earth's cast) makes one that no blow stops start its wind-up again, so its attack never comes unannounced.
 - **Size** is `_bodyRadius`: the room it takes along the road, and how far out it is hit. However wide, it is no
   deeper than a player, so lanes stay open.
 - **Element** is rolled by the host when the wave says `RollsElement`, and travels in every snapshot.

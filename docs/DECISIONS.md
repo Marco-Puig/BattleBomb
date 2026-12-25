@@ -91,7 +91,8 @@ Extra height is always a separate, explicit mechanic (D39's leap).
 - **Combos are button sequences** (`L-L-L`, and `L-L-H` launches), authored as data, never code. The stick
   aims; it never picks the melee combo.
 - **Aerials:** jump then Light pops enemies up for a hit or two, short of juggling. Jump then Heavy slams
-  where the shadow lands.
+  where the shadow lands, and is worth its height: half its damage from a tiny hop, all of it from the top of a jump, up to
+  double from higher. Both ends are numbers in the kit.
 - **Each player has two elements:** the weapon's infusion on hits, the character's own on Magic. Statuses react.
 - **Equipment never becomes the meta:** its damage derives from the weapon's, and cooldowns are real.
 - *Gear* means armor and weapon. *Equipment* means the worn utility pieces (D27).
@@ -100,7 +101,7 @@ Extra height is always a separate, explicit mechanic (D39's leap).
 They are how a better weapon is felt. Size and off are settings; numbers are presentation only.
 
 ## D21: Hitting your partner shoves them and never hurts them
-It keeps the couch lively without punishing fighting side by side.
+It keeps the couch lively without punishing fighting side by side. A partner in the way never uses up one of a swing's targets.
 
 ## D22: Enemies are archetypes × regions × ranks, plus elites
 - Four archetypes carry all behaviour: melee grunt, ranged, caster, brute (slow and telegraphed).
@@ -130,7 +131,8 @@ D31 is how the revive plays, D53 what happens meanwhile.
 
 ## D26: No block
 Defence is the armor stat and moving well. The thumb budget (D17) has no room for a sixth verb. Heavy is
-on watch for the same reason.
+on watch for the same reason. So Jump always answers: it is remembered during a swing, and ends a charge or the recovery of a
+Light or Heavy. It never cuts a cast, a slam or a swing before it hits.
 
 ## D27: Two passive equipment slots
 No turrets or placed objects, no items that gate the story, and bows are weapons. Potions are instant use.

@@ -84,6 +84,24 @@ namespace BattleBomb.Core.Combat
             Mathf.Max(HitstopSteps, steps), CurrentAttack, BufferedCast, CurrentCast, Swing);
 
         /// <summary>True while a cast rather than a swing is in flight.</summary>
+        public CombatState With(in AttackTuning attack) => new CombatState(
+            Phase, StepsInPhase, ComboIndex, ComboWindowLeft, Buffered, BufferedFor, ChargeSteps,
+            HitstopSteps, attack, BufferedCast, CurrentCast, Swing);
+
+        /// <summary>No press waits. The latest press wins, and a Jump is one the machine never sees.</summary>
+        public CombatState WithoutBuffer() => new CombatState(
+            Phase, StepsInPhase, ComboIndex, ComboWindowLeft, CommandButtons.None, 0, ChargeSteps,
+            HitstopSteps, CurrentAttack, MagicCastKind.None, CurrentCast, Swing);
+
+        /// <summary>A Jump may end what they do now: a charge, or the recovery of any swing but the slam. Never a cast, nor a
+        /// swing that has yet to hit (D26).</summary>
+        public bool YieldsToAJump => Phase == AttackPhase.Charging
+            || (Phase == AttackPhase.Recovery && !IsCasting && !CurrentAttack.ResolvesOnLanding);
+
+        /// <summary>Over at once. An attack pressed since is still to come.</summary>
+        public CombatState Ended() => new CombatState(
+            AttackPhase.Ready, 0, 0, 0, Buffered, BufferedFor, 0, 0, default, BufferedCast);
+
         public bool IsCasting => CurrentCast != MagicCastKind.None && Phase != AttackPhase.Ready;
     }
 }

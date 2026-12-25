@@ -20,6 +20,11 @@ namespace BattleBomb.Core.Combat
         /// <summary>Jump→Heavy: the slam — resolves radially where the shadow marks the landing (D19/D14).</summary>
         public readonly AttackTuning AerialHeavy;
 
+        /// <summary>The least and the most of its damage a slam deals, by the height it was begun at. 1 and 1 make height count for
+        /// nothing.</summary>
+        public readonly float SlamFloor;
+        public readonly float SlamCeiling;
+
         public readonly int ChargeThresholdSteps;
         public readonly int ComboWindowSteps;
         public readonly int InputBufferSteps;
@@ -32,7 +37,9 @@ namespace BattleBomb.Core.Combat
             int comboWindowSteps,
             int inputBufferSteps,
             AttackTuning aerialLight = default,
-            AttackTuning aerialHeavy = default)
+            AttackTuning aerialHeavy = default,
+            float slamFloor = 1f,
+            float slamCeiling = 1f)
         {
             if (steps == null || steps.Length == 0)
             {
@@ -49,10 +56,16 @@ namespace BattleBomb.Core.Combat
             ChargedHeavy = chargedHeavy;
             AerialLight = aerialLight;
             AerialHeavy = aerialHeavy;
+            SlamFloor = slamFloor;
+            SlamCeiling = slamCeiling;
             ChargeThresholdSteps = chargeThresholdSteps;
             ComboWindowSteps = comboWindowSteps;
             InputBufferSteps = inputBufferSteps;
         }
+
+        /// <summary>The slam begun this high above the ground (D19): at the top of a plain jump, 1.6, it deals its own damage.</summary>
+        public AttackTuning SlamFrom(in AttackTuning slam, float height) =>
+            slam.WithPower(slam.Damage * Math.Max(SlamFloor, Math.Min(SlamCeiling, height - 0.6f)), slam.ReachX);
 
         public int ChainLength => _steps.Length;
 
@@ -104,7 +117,9 @@ namespace BattleBomb.Core.Combat
                 ComboWindowSteps,
                 InputBufferSteps,
                 Scaled(AerialLight, inverse),
-                Scaled(AerialHeavy, inverse));
+                Scaled(AerialHeavy, inverse),
+                SlamFloor,
+                SlamCeiling);
         }
 
         private static AttackTuning Scaled(in AttackTuning attack, float inverse) => attack.WithPhases(
@@ -136,8 +151,8 @@ namespace BattleBomb.Core.Combat
                         moveSpeedScale: 1f),
                     new AttackTuning(
                         startupSteps: 8, activeSteps: 4, recoverySteps: 16,
-                        damage: 8f, reachX: 1.6f, depthTolerance: 1f, lungeDistance: 1.2f,
-                        maxTargets: 2, knockbackSpeed: 3f, launchSpeed: 9f, hitstopSteps: 3,
+                        damage: 14f, reachX: 1.6f, depthTolerance: 1f, lungeDistance: 1.2f,
+                        maxTargets: 4, knockbackSpeed: 3f, launchSpeed: 9f, hitstopSteps: 3,
                         moveSpeedScale: 0.8f)),
             },
             heavy: new AttackTuning(
@@ -162,6 +177,8 @@ namespace BattleBomb.Core.Combat
                 startupSteps: 4, activeSteps: 2, recoverySteps: 12,
                 damage: 14f, reachX: 2.2f, depthTolerance: 1.1f, lungeDistance: 0f,
                 maxTargets: 4, knockbackSpeed: 10f, launchSpeed: 0f, hitstopSteps: 5,
-                moveSpeedScale: 0.3f, resolvesOnLanding: true));
+                moveSpeedScale: 0.3f, resolvesOnLanding: true),
+            slamFloor: 0.5f,
+            slamCeiling: 2f);
     }
 }

@@ -42,6 +42,9 @@ namespace BattleBomb.Core.Movement
             : new MotorState(
                 bounds.ClampHorizontal(Position + push), Velocity, Facing, IsGrounded, StepsSinceGrounded, JumpBufferedFor);
 
+        public MotorState WithJump(int bufferedFor) =>
+            new MotorState(Position, Velocity, Facing, IsGrounded, StepsSinceGrounded, bufferedFor);
+
         /// <summary>Struck: the impulse replaces the velocity, and an upward one takes the body off the ground with no
         /// coyote jump left.</summary>
         public MotorState Knocked(Vector3 impulse, in MovementTuning tuning, int jumpBufferedFor)

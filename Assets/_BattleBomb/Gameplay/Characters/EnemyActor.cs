@@ -289,8 +289,7 @@ namespace BattleBomb.Gameplay.Characters
                 return;
             }
 
-            _brain = EnemyBrain.Interrupted(_brain, _spec.Tuning);
-            _brain = _brain.WithHitstop(steps);
+            _brain = EnemyBrain.Stunned(_brain, _spec.Tuning, steps);
         }
 
         /// <summary>It takes in whom it has struck, unless that put them down.</summary>

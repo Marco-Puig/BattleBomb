@@ -140,6 +140,14 @@ namespace BattleBomb.Core.Enemies
                 ? new EnemyState(EnemyPhase.Staggered, 1, state.HitstopSteps, state.Seed, state.AgeSteps, state.Attack)
                 : state;
 
+        /// <summary>Held still by a stun. One that no blow stops starts its wind-up again afterwards, so its attack never comes
+        /// without its warning.</summary>
+        public static EnemyState Stunned(in EnemyState state, in EnemyTuning tuning, int steps)
+        {
+            EnemyState held = Interrupted(state, tuning);
+            return (held.Phase == EnemyPhase.Telegraph ? Enter(EnemyPhase.Telegraph, held) : held).WithHitstop(steps);
+        }
+
         private static EnemyStepResult StepApproach(
             in EnemyState state, in EnemyPerception view, in EnemyTuning tuning)
         {

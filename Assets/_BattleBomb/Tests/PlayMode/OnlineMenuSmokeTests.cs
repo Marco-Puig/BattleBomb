@@ -183,6 +183,7 @@ namespace BattleBomb.Tests.PlayMode
             int revision = bag.Inventory.Sack.Revision;
             int before = _guest.Received.Count;
 
+            _guestBody.GetType().GetMethod("ApplyHitstop", Hidden).Invoke(_guestBody, new object[] { 15 });
             _guest.Held = CommandButtons.Equipment;
             yield return Steps(3);
             _guest.Held = CommandButtons.None;

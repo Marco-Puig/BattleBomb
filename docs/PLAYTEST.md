@@ -20,7 +20,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   menus' own buttons cannot be changed: do you miss any of them? Is it clear what to do without being told?
 - Settings, then Display, in the demo build (the editor has no screen to change): try a window and another size. Press nothing and it
   goes back after 10 s: long enough? Enter also goes back; Keep is one step to the right. Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
-- Settings, then Display: **Text size**, Normal or Large (`docs/art/pilot/job24-chest-large.png`). It starts on Large. Can you read everything from the couch?
+- Settings, then Display: **Text size**, Normal or Large (`docs/art/pilot/job24-chest-large.png`). It starts on Large. Can you read everything from the couch? If anyone has a Steam Deck: the chest and shop have the smallest words.
 - The chest takes the mouse now: one click goes to an item, a second opens what you can do with it, the wheel moves through the sack. Do you miss dragging?
 - Press F8 anywhere. A line says which folder has the picture, log, save copy and notes. Send that folder with anything you report.
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?

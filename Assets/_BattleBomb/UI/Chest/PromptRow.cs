@@ -62,6 +62,9 @@ namespace BattleBomb.UI.Chest
         /// <summary>Every picture is a square with a quarter of its button's size round it.</summary>
         private const float PictureSize = 128f / 96f;
 
+        /// <summary>The sticks and shoulder buttons are drawn with small letters, so they stand larger to be read on a Steam Deck.</summary>
+        private const float SmallPrint = 1.35f;
+
         private static readonly Dictionary<string, Sprite> Pictures = new Dictionary<string, Sprite>();
 
         private sealed class Entry
@@ -74,7 +77,7 @@ namespace BattleBomb.UI.Chest
         internal PromptRow(RectTransform parent, bool isPage = false, bool toTheRight = false, bool isOverTheFight = false)
         {
             _isPage = isPage;
-            _height = isPage ? PageHeight : 24f;
+            _height = isPage ? PageHeight : 36f;
             _toTheRight = toTheRight;
             _isOverTheFight = isOverTheFight;
             _root = UiBuild.Rect("Prompts", parent);
@@ -246,7 +249,7 @@ namespace BattleBomb.UI.Chest
                 }
             }
 
-            entry.Caption.fontSize = _isPage ? UiBuild.MinText : Mathf.RoundToInt(_height * 0.5f);
+            entry.Caption.fontSize = _isPage ? UiBuild.MinText : 12;
             entry.Caption.text = prompt.Caption;
             entry.Caption.color = prompt.Gold ? UiBuild.Gold : _isOverTheFight ? UiBuild.Bone : CaptionColor;
             float caption = Mathf.Ceil(entry.Caption.preferredWidth);
@@ -265,12 +268,13 @@ namespace BattleBomb.UI.Chest
             name.gameObject.SetActive(picture == null);
             if (picture != null)
             {
-                float margin = _height * (PictureSize - 1f) * 0.5f;
+                float size = _height * (glyph.Tone == GlyphTone.Brass && glyph.Label.Length > 1 ? SmallPrint : 1f);
+                float margin = size * (PictureSize - 1f) * 0.5f;
                 badge.sprite = picture;
                 badge.type = Image.Type.Simple;
                 badge.color = glyph.Tone == GlyphTone.Key ? ToneColor(glyph.Tone) : Color.white;
-                UiBuild.Pin(badge.rectTransform, x - margin, -margin, _height * PictureSize, _height * PictureSize);
-                return _height;
+                UiBuild.Pin(badge.rectTransform, x - margin, (_height - size) * 0.5f - margin, size * PictureSize, size * PictureSize);
+                return size;
             }
 
             bool round = glyph.Shape == GlyphShape.Round && glyph.Label.Length == 1;

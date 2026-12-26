@@ -249,7 +249,7 @@ namespace BattleBomb.Tests.PlayMode
 
         /// <summary>A body on the floor takes no knockback from a partner's swing, or it could be walked forward a swing at a
         /// time, and stays where it fell as the survivor advances. The room the survivor enters alone opens, banks nothing
-        /// and stands nobody up, so the wipe goes back past it (D53). Heavy, because Light beside a body is the revive.</summary>
+        /// and stands nobody up, so the wipe goes back past it (D53). Heavy, because Light beside a body is the revive, mashed or not.</summary>
         [UnityTest]
         public IEnumerator A_downed_partner_stays_where_they_fell_through_swings_and_the_survivors_advance()
         {
@@ -271,6 +271,16 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(shoves, Is.GreaterThan(0), "No swing ever connected with the downed partner, so this proves nothing.");
             AssertNotMoved(body, $"A downed player, hit by {shoves} of their partner's swings");
+
+            yield return Press(CommandButtons.Heavy);
+            yield return Until(() =>
+            {
+                _input.Set(Vector2.zero, _driver.Frame % 10 < 5 ? CommandButtons.Light : CommandButtons.None);
+                return !_partner.Condition.IsDown;
+            }, "with nobody left to hit, Light mashed out of a swing only swung again");
+            _input.Set(Vector2.zero, CommandButtons.None);
+            yield return Steps(90);
+            yield return DownThePartner();
 
             yield return StepOutOfTheirLane();
             CheckpointRoomMarker room = RoomAfter(0);

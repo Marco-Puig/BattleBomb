@@ -76,7 +76,7 @@ namespace BattleBomb.UI.Items
             {
                 foreach (ElementSpec element in elements.Specs)
                 {
-                    string name = $"{element.Name} {(affix == AffixId.WeaponInfusion ? "infusion" : "resistance")}";
+                    string name = $"{element.Name} {(affix == AffixId.WeaponInfusion ? "infusion" : "resist")}";
                     AddIfAny(rows, new CompareRow(name, item.Rolled(affix, element.Id), worn.Rolled(affix, element.Id), "F0", "%"));
                 }
             }

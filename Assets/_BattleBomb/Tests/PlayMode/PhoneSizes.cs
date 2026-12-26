@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using BattleBomb.UI.Chest;
@@ -11,6 +12,9 @@ namespace BattleBomb.Tests.PlayMode
     /// buttons 120 across with their unseen margins, none lying over another or off the page.</summary>
     internal static class PhoneSizes
     {
+        private const float CapitalHeight = 0.72f;
+        private static readonly Type UiText = typeof(SettingsRows).Assembly.GetType("BattleBomb.UI.Chest.UiText");
+
         internal static void AssertOn(string canvasName)
         {
             GameObject canvas = GameObject.Find(canvasName);
@@ -42,9 +46,23 @@ namespace BattleBomb.Tests.PlayMode
             }
         }
 
+        /// <summary>Valve's rule for the Steam Deck, on a page too full for D5's sizes: at Large, on 1280 across, no letter is under 9 pixels high.</summary>
+        internal static void AssertReadable(string canvasName)
+        {
+            SetLarge(true);
+            Text[] texts = GameObject.Find(canvasName).GetComponentsInChildren<Text>()
+                .Where(each => each.enabled && each.text.Any(char.IsLetterOrDigit) && !each.canvasRenderer.cull).ToArray();
+            Assert.That(texts, Is.Not.Empty);
+            foreach (Text text in texts)
+            {
+                var size = (int)UiText.GetMethod("Fitting", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(text, null);
+                Assert.That(size * CapitalHeight * 1280f / 1920f, Is.GreaterThanOrEqualTo(9f), $"'{text.text}' ({text.name} in {canvasName}) is too small on a Steam Deck.");
+            }
+        }
+
         private static void SetLarge(bool isLarge)
         {
-            typeof(SettingsRows).Assembly.GetType("BattleBomb.UI.Chest.UiText").GetProperty("IsLarge", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, isLarge);
+            UiText.GetProperty("IsLarge", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, isLarge);
             Canvas.ForceUpdateCanvases();
         }
 

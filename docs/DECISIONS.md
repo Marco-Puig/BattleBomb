@@ -130,7 +130,7 @@ The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 - Rejected: XP doubling per level. A bar that never visibly moves feels capped.
 
 ## D25: A downed player is revived by their partner
-Walk over and press Light. Both down returns to the last checkpoint; solo, going down ends the attempt.
+Walk over and press Light. With nobody left to hit, a mashed Light revives too, instead of swinging on. Both down returns to the last checkpoint; solo, going down ends the attempt.
 D31 is how the revive plays, D53 what happens meanwhile.
 
 ## D26: No block

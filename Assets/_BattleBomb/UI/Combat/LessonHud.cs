@@ -146,8 +146,8 @@ namespace BattleBomb.UI.Combat
         private Lesson? Pick(CharacterActor knight, PlayerLessons lessons, out Vector3 at)
         {
             at = knight.Position + Vector3.up * 2.6f;
-            DropPickup loot = _driver.Pickups.Where(each => each != null && Apart(knight, each.Position) < SeenFrom).OrderBy(each => Apart(knight, each.Position)).FirstOrDefault();
-            if (loot != null && lessons.Wants(Lesson.TakeLoot))
+            DropPickup loot = Loot(knight);
+            if (loot != null && Apart(knight, loot.Position) < SeenFrom && lessons.Wants(Lesson.TakeLoot))
             {
                 at = loot.Position + Vector3.up * 1.6f;
                 return Apart(knight, loot.Position) > SimulationDriver.GrabRadius ? Lesson.TakeLoot : (Lesson?)null;
@@ -176,11 +176,43 @@ namespace BattleBomb.UI.Combat
         }
 
         private WorldInteractable Chest(CharacterActor knight) =>
-            _driver.Interactables.Where(each => each.Kind == InteractionKind.Chest && each.Position.x < _driver.Bounds.MaxX).OrderBy(each => Apart(knight, each.Position)).FirstOrDefault();
+            Nearest(_driver.Interactables, knight, (each, maxX) => each.Kind == InteractionKind.Chest && each.Position.x < maxX ? each.Position : (Vector3?)null);
+
+        private DropPickup Loot(CharacterActor knight) => Nearest(_driver.Pickups, knight, (each, _) => each != null ? each.Position : (Vector3?)null);
+
+        /// <summary>Asked every frame and every step, so it makes nothing: <paramref name="placeOf"/> captures nothing, and says null for what does not count.</summary>
+        private T Nearest<T>(IReadOnlyList<T> things, CharacterActor knight, System.Func<T, float, Vector3?> placeOf) where T : class
+        {
+            T nearest = null;
+            float best = float.MaxValue;
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (placeOf(things[i], _driver.Bounds.MaxX) is Vector3 place && Apart(knight, place) < best)
+                {
+                    nearest = things[i];
+                    best = Apart(knight, place);
+                }
+            }
+
+            return nearest;
+        }
+
+        private int FoesClose(CharacterActor knight)
+        {
+            int close = 0;
+            for (int i = 0; i < _driver.Targets.Ordered.Count; i++)
+            {
+                SimTarget each = _driver.Targets.Ordered[i];
+                close += each is EnemyActor && !each.IsDepleted && Apart(knight, each.Position) < Close ? 1 : 0;
+            }
+
+            return close;
+        }
 
         private LessonMoment MomentOf(CharacterActor knight)
         {
             WorldInteractable chest = Chest(knight);
+            DropPickup loot = Loot(knight);
             PlayerInventory bag = knight.GetComponent<PlayerInventory>();
             bool isForMana = bag != null && bag.Inventory.QuickStack.Item.Restores == RestoreKind.Mana;
             return new LessonMoment(
@@ -188,11 +220,11 @@ namespace BattleBomb.UI.Combat
                 knight.CanCast(MagicCastKind.Splash),
                 bag != null && bag.Inventory.QuickKind != QuickSlotKind.Empty
                     && (isForMana ? knight.Mana.Fraction : knight.Condition.Health.Current / knight.Condition.Health.Max) < HurtBelow,
-                _driver.Pickups.Any(each => each != null && Apart(knight, each.Position) <= SimulationDriver.GrabRadius),
+                loot != null && Apart(knight, loot.Position) <= SimulationDriver.GrabRadius,
                 chest != null && Apart(knight, chest.Position) <= chest.Radius,
                 knight.CanCast(MagicCastKind.Aura),
                 knight.CanCast(MagicCastKind.Leap),
-                _driver.Targets.Ordered.Count(each => each is EnemyActor && !each.IsDepleted && Apart(knight, each.Position) < Close));
+                FoesClose(knight));
         }
 
         private static float Apart(CharacterActor knight, Vector3 thing) => Vector3.ProjectOnPlane(knight.Position - thing, Vector3.up).magnitude;

@@ -25,7 +25,7 @@ namespace BattleBomb.UI.Chest
         private const float PadX = 15f;
         private const float PadY = 13f;
         private const float PriceWidth = 168f;
-        private const float RankHeight = 17f;
+        private const float RankHeight = 18f;
         private const float ChipHeight = 20f;
 
         private static readonly List<Delta> Scratch = new List<Delta>();
@@ -124,7 +124,7 @@ namespace BattleBomb.UI.Chest
 
             UiBuild.PinRight(_coin.rectTransform, PadX + 74f, pad + 6f, 12f, 12f);
             UiBuild.PinRight(_price.rectTransform, PadX, pad, PriceWidth - 24f, 26f);
-            UiBuild.PinRight(_afford.rectTransform, PadX, pad + 30f, PriceWidth - 8f, 15f);
+            UiBuild.PinRight(_afford.rectTransform, PadX, pad + 30f, PriceWidth - 8f, 18f);
         }
 
         internal void SetActive(bool on) => _root.gameObject.SetActive(on);
@@ -163,7 +163,7 @@ namespace BattleBomb.UI.Chest
             _coin.color = canAfford
                 ? UiBuild.Gold
                 : new Color(UiBuild.Down.r, UiBuild.Down.g, UiBuild.Down.b, 0.7f);
-            _afford.text = canAfford ? "AFFORDABLE" : "NOT ENOUGH COIN";
+            _afford.text = canAfford ? "AFFORDABLE" : "NOT ENOUGH";
             _afford.color = canAfford
                 ? new Color(UiBuild.Up.r, UiBuild.Up.g, UiBuild.Up.b, 0.8f)
                 : new Color(UiBuild.Down.r, UiBuild.Down.g, UiBuild.Down.b, 0.8f);

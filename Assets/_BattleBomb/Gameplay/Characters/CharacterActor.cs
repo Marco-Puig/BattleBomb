@@ -301,6 +301,11 @@ namespace BattleBomb.Gameplay.Characters
             // physics (knockback, gravity), it just takes no orders.
             PlayerCommand effective = _condition.InControl ? command : PlayerCommand.Idle(frame);
             bool frozen = _combat.HitstopSteps > 0;
+            if (_combat.Phase != AttackPhase.Ready && (reviveTarget >= 0 || lootInReach || interactableInReach) && !_driver.IsAnyFoeUp)
+            {
+                // With nobody left to hit, mashing Light must not queue one swing after another: the next press is for what is in reach.
+                effective = WithoutLight(effective);
+            }
 
             // The named phases below are the step's contract, in load-bearing order:
             // contextual Light resolves revive before grab before swing; the machine always runs

@@ -198,7 +198,7 @@ namespace BattleBomb.UI.Chest
 
             _sackMeterText = UiBuild.Label("SackText", pad, string.Empty, 9, UiBuild.Faint,
                 TextAnchor.MiddleRight, UiBuild.Mono);
-            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 140f, 20f);
+            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 144f, 20f);
             meterText.anchorMin = new Vector2(1f, 1f);
             meterText.anchorMax = new Vector2(1f, 1f);
             meterText.pivot = new Vector2(1f, 1f);
@@ -272,7 +272,7 @@ namespace BattleBomb.UI.Chest
             float x = 0f;
             for (int i = 0; i < FilterNames.Length; i++)
             {
-                float width = 34f + FilterNames[i].Length * 8f;
+                float width = 28f + FilterNames[i].Length * 9.2f;
                 Image chip = UiBuild.Box($"Filter {i}", _filterRow, UiBuild.Well);
                 UiBuild.Pin(chip.rectTransform, x, top, width, ChipHeight);
                 int filter = i;
@@ -280,7 +280,7 @@ namespace BattleBomb.UI.Chest
                 _filterChips.Add(chip);
                 _filterLabels.Add(UiBuild.Label("Text", chip.rectTransform, FilterNames[i], 12,
                     UiBuild.Muted, TextAnchor.MiddleCenter, UiBuild.Ui));
-                x += width + 6f;
+                x += width + 4f;
             }
 
             Image sortBox = UiBuild.Box("Sort", _filterRow, UiBuild.Well);
@@ -436,7 +436,7 @@ namespace BattleBomb.UI.Chest
 
             int used = inventory.SlotsUsed;
             int capacity = Mathf.Max(1, inventory.Rules.Capacity);
-            _sackMeterText.text = $"SACK {used} / {capacity}";
+            _sackMeterText.text = $"SACK {used}/{capacity}";
             UiBuild.SetFill(_sackMeter, used / (float)capacity);
 
             // Split shows one half at a time and the tabs say which. Solo shows both at once, so

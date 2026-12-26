@@ -51,7 +51,7 @@ namespace BattleBomb.UI.Chest
             _title = UiBuild.Label("Title", _root, "CLEAR THE JUNK", 24, UiBuild.Bone,
                 TextAnchor.UpperLeft, UiBuild.Display);
             _blurb = UiBuild.Label("Blurb", _root,
-                "Sells unlocked gear below this, never what is worn.",
+                "Never sells what is locked or worn.",
                 12, UiBuild.Muted, TextAnchor.UpperLeft, UiBuild.Ui);
 
             _stepper = UiBuild.Box("Stepper", _root, UiBuild.Well);
@@ -101,11 +101,11 @@ namespace BattleBomb.UI.Chest
             stepper.pivot = new Vector2(1f, 1f);
             stepper.anchoredPosition = new Vector2(-(PadX + TotalsWidth + 16f), -(PadY + 12f));
 
-            UiBuild.Pin(_below.rectTransform, 10f, 0f, 50f, 38f);
-            UiBuild.Pin(_rank.rectTransform, 60f, 0f, 130f, 38f);
+            UiBuild.Pin(_below.rectTransform, 6f, 0f, 64f, 38f);
+            UiBuild.Pin(_rank.rectTransform, 70f, 0f, 124f, 38f);
             UiBuild.StretchX(_arrows.rectTransform, 10f);
 
-            UiBuild.PinRight(_pieces.rectTransform, PadX, PadY + 6f, TotalsWidth, 15f);
+            UiBuild.PinRight(_pieces.rectTransform, PadX, PadY - 4f, TotalsWidth, 18f);
 
             // The total is right-aligned and the coin is pinned, so a narrow box keeps the two
             // together whether the sweep is worth 0 or 1240.

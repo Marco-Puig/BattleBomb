@@ -134,6 +134,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(30);
             Assert.That(_driver.TryGetOpenScreen(0, out InteractionKind kind) && kind == InteractionKind.Shopkeeper, Is.True,
                 "The shop closed by itself, so the visit proves nothing.");
+            PhoneSizes.AssertReadable("Chest Canvas");
 
             _bag.Stash.TrySpend(_bag.Wallet.Balance);
             int items = _bag.Inventory.Items.Count;
@@ -291,6 +292,7 @@ namespace BattleBomb.Tests.PlayMode
 
             yield return Push(Vector2.up);
             Assert.That(IsOffered(), Is.True);
+            PhoneSizes.AssertReadable("Chest Canvas");
             yield return Press(CommandButtons.Confirm);
             yield return Push(Vector2.right);
             yield return Press(CommandButtons.Confirm);
@@ -305,6 +307,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             Assert.That(_bag.Level, Is.EqualTo(99), "The second yes prestiged before anything was chosen.");
+            PhoneSizes.AssertReadable("Chest Canvas");
             yield return Press(CommandButtons.Confirm);
             yield return Press(CommandButtons.Option);
             if (pieces > 1)
@@ -599,7 +602,7 @@ namespace BattleBomb.Tests.PlayMode
             Component screen = OpenChestScreen();
             string[] Words(string root) => Named(screen, root, root == "Compare" ? "CompareArea" : "Doll")
                 .GetComponentsInChildren<Text>().Select(text => text.text).ToArray();
-            Assert.That(Words("Compare"), Does.Contain("Magic range").And.Contain("Fire infusion").And.Contain("40%").And.None.Contains("resistance"));
+            Assert.That(Words("Compare"), Does.Contain("Magic range").And.Contain("Fire infusion").And.Contain("40%").And.None.Contains("resist"));
 
             yield return Press(CommandButtons.TabNext);
             for (int row = 0; row < 3; row++)
@@ -643,6 +646,7 @@ namespace BattleBomb.Tests.PlayMode
             ItemInstance underCursor = _bag.Inventory.Items[40].Item;
 
             yield return Press(CommandButtons.Confirm);
+            PhoneSizes.AssertReadable("Chest Canvas");
             RectTransform popover = Named(screen, "Popover", "GridArea");
             RectTransform cell = Named(screen, "Cell 4x0", "Grid");
             Assert.That(popover.anchoredPosition.y,

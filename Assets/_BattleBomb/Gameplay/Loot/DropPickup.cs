@@ -142,7 +142,10 @@ namespace BattleBomb.Gameplay.Loot
             letter.transform.SetParent(square, false);
             letter.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var ink = letter.GetComponent<MeshRenderer>();
-            ink.sharedMaterial = letter.font.material;
+            ink.sharedMaterial = back.sharedMaterial;
+            var glyphs = new MaterialPropertyBlock();
+            glyphs.SetTexture("_MainTex", letter.font.material.mainTexture);
+            ink.SetPropertyBlock(glyphs);
             ink.sortingOrder = 2;
             letter.text = QualityColors.MarkFor(quality);
             letter.fontSize = 64;

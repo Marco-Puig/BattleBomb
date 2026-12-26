@@ -1500,7 +1500,7 @@ namespace BattleBomb.Gameplay.Simulation
                 to.y = 0f;
                 float sq = to.sqrMagnitude;
                 if (sq < bestSq && (kind != null || (sq <= candidate.Radius * candidate.Radius
-                    && (candidate.Kind != InteractionKind.KeptChest || !Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted)))))
+                    && (candidate.Kind != InteractionKind.KeptChest || !IsAnyFoeUp))))
                 {
                     best = candidate;
                     bestSq = sq;
@@ -1509,6 +1509,8 @@ namespace BattleBomb.Gameplay.Simulation
 
             return best;
         }
+
+        internal bool IsAnyFoeUp => Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted);
 
         /// <summary>A knight is taking their gear out of the chest they kept it in, or stands at it with some inside: the next wave waits.</summary>
         internal bool IsAnyoneAtKeptChest { get; private set; }

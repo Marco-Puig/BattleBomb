@@ -74,7 +74,7 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 
 ## 6. Early Access readiness (M13)
 
-- **Steam Deck** at 1280×800, performance on the weakest machine we mean to support, achievements, cloud saves.
+- **Steam Deck:** the pages fit and read at 1280×800, except loading, the online lobby and the opening's lessons, not looked at yet; still to be held in the hand and timed on a real one. Then the weakest machine we mean to support, achievements, cloud saves.
 - **Builds:** a beta branch, the tests on every push (GameCI).
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**

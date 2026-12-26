@@ -369,7 +369,8 @@ namespace BattleBomb.UI.Chest
                 canvas.gameObject.AddComponent<GraphicRaycaster>();
                 if (EventSystem.current == null)
                 {
-                    new GameObject("Menu Event System", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                    // One for the whole game: Unity's module never lets go of the controls it makes for itself, a set for every new one.
+                    Object.DontDestroyOnLoad(new GameObject("Menu Event System", typeof(EventSystem), typeof(InputSystemUIInputModule)));
                 }
             }
 

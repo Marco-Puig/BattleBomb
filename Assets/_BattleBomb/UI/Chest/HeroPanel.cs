@@ -116,9 +116,9 @@ namespace BattleBomb.UI.Chest
             UiBuild.Clickable(_offer, () => point(ChestFocus.Prestige, 0, true));
             UiBuild.Label("Text", _offer.transform, "PRESTIGE", 30, UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Display);
 
-            Text levelLabel = UiBuild.Legible(UiBuild.Label("LevelLabel", pad, "LEVEL", 10, UiBuild.Muted,
+            Text levelLabel = UiBuild.Legible(UiBuild.Label("LevelLabel", pad, "LEVEL", 10, UiBuild.Bone,
                 TextAnchor.UpperRight, UiBuild.Mono));
-            UiBuild.Pin(levelLabel.rectTransform, 0f, 14f, 320f, 16f);
+            UiBuild.Pin(levelLabel.rectTransform, 0f, 14f, 320f, 18f);
             levelLabel.rectTransform.anchorMin = new Vector2(1f, 1f);
             levelLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
             levelLabel.rectTransform.pivot = new Vector2(1f, 1f);
@@ -140,9 +140,9 @@ namespace BattleBomb.UI.Chest
             xpWell.sizeDelta = new Vector2(300f, 9f);
             xpWell.anchoredPosition = new Vector2(0f, -46f);
 
-            _xpText = UiBuild.Legible(UiBuild.Label("XpText", pad, string.Empty, 10, UiBuild.Muted,
+            _xpText = UiBuild.Legible(UiBuild.Label("XpText", pad, string.Empty, 10, UiBuild.Bone,
                 TextAnchor.UpperRight, UiBuild.Mono));
-            UiBuild.Pin(_xpText.rectTransform, 0f, 58f, 300f, 16f);
+            UiBuild.Pin(_xpText.rectTransform, 0f, 58f, 300f, 18f);
             _xpText.rectTransform.anchorMin = new Vector2(1f, 1f);
             _xpText.rectTransform.anchorMax = new Vector2(1f, 1f);
             _xpText.rectTransform.pivot = new Vector2(1f, 1f);
@@ -197,10 +197,10 @@ namespace BattleBomb.UI.Chest
 
             Text baseLabel = UiBuild.Label("BaseLabel", stats, "BASE STATS", 10, UiBuild.Brass,
                 TextAnchor.UpperLeft, UiBuild.Mono);
-            UiBuild.Pin(baseLabel.rectTransform, 18f, 16f, 140f, 16f);
+            UiBuild.Pin(baseLabel.rectTransform, 14f, 15f, 120f, 18f);
 
             _pointsBack = UiBuild.Box("PointsBack", stats, UiBuild.Brass);
-            UiBuild.Pin(_pointsBack.rectTransform, 130f, 12f, 94f, 22f);
+            UiBuild.Pin(_pointsBack.rectTransform, 136f, 12f, 112f, 22f);
             _pointsBadge = UiBuild.Label("Points", _pointsBack.rectTransform, string.Empty, 10,
                 UiBuild.OnBrass, TextAnchor.MiddleCenter, UiBuild.Ui);
 
@@ -232,7 +232,7 @@ namespace BattleBomb.UI.Chest
 
             Text gearLabel = UiBuild.Label("GearLabel", stats, "WITH GEAR", 10, UiBuild.Brass,
                 TextAnchor.UpperLeft, UiBuild.Mono);
-            UiBuild.Pin(gearLabel.rectTransform, 260f, 16f, 140f, 16f);
+            UiBuild.Pin(gearLabel.rectTransform, 260f, 16f, 140f, 18f);
 
             for (int i = 0; i < 6; i++)
             {
@@ -321,12 +321,12 @@ namespace BattleBomb.UI.Chest
             RectTransform parent, string caption, float anchorX, float offsetX, float top)
         {
             Text label = UiBuild.Legible(UiBuild.Label($"{caption} label", parent, caption, 9,
-                UiBuild.Muted, TextAnchor.UpperCenter, UiBuild.Mono));
+                UiBuild.Bone, TextAnchor.UpperCenter, UiBuild.Mono));
             RectTransform rect = label.rectTransform;
             rect.anchorMin = new Vector2(anchorX, 1f);
             rect.anchorMax = new Vector2(anchorX, 1f);
             rect.pivot = new Vector2(0f, 1f);
-            rect.sizeDelta = new Vector2(SlotSize, 14f);
+            rect.sizeDelta = new Vector2(SlotSize, 18f);
             rect.anchoredPosition = new Vector2(offsetX, -(top + SlotSize + 3f));
             return label;
         }
@@ -447,7 +447,7 @@ namespace BattleBomb.UI.Chest
             _quickLabel.rectTransform.anchorMin = new Vector2(0.5f, 0f);
             _quickLabel.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             _quickLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _quickLabel.rectTransform.sizeDelta = new Vector2(120f, 14f);
+            _quickLabel.rectTransform.sizeDelta = new Vector2(120f, 18f);
             _quickLabel.rectTransform.anchoredPosition = new Vector2(0f, 20f);
 
             ItemStack quick = bag.Inventory.QuickStack;

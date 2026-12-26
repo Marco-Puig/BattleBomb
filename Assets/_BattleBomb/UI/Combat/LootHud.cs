@@ -10,7 +10,7 @@ namespace BattleBomb.UI.Combat
 {
     /// <summary>
     /// A drop's card (D30): over the drop a player's Light would take now, read against what that
-    /// player wears. Two players over drops have a card each, side by side. A refused grab (D43) flashes a red X over the player,
+    /// player wears. Two players over drops have a card each, side by side, and none covers the ring over a fallen friend. A refused grab (D43) flashes a red X over the player,
     /// punishing on purpose, so it is learned the first time; the card says why.
     /// </summary>
     [DisallowMultipleComponent]
@@ -56,7 +56,8 @@ namespace BattleBomb.UI.Combat
 
             LootCard first = null;
             CharacterActor firstKnight = null;
-            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            IReadOnlyList<CharacterActor> knights = _driver.Characters.Ordered;
+            foreach (CharacterActor knight in knights)
             {
                 Seat seat = SeatOf(knight.PlayerId.Value);
                 seat.Cross.SetActive(!_driver.MenuPauseHeld && _driver.WasGrabRefused(knight.PlayerId.Value));
@@ -72,6 +73,12 @@ namespace BattleBomb.UI.Combat
                 }
 
                 seat.Card.Root.anchoredPosition = HudPrompt.Over(_canvas, camera, drop.Position + Vector3.up * 2.9f);
+                if (CoversARing(seat.Card.Root, knights, camera))
+                {
+                    seat.Card.Root.gameObject.SetActive(false);
+                    continue;
+                }
+
                 if (first != null)
                 {
                     bool isLeft = knight.Position.x < firstKnight.Position.x;
@@ -90,6 +97,19 @@ namespace BattleBomb.UI.Combat
                 first = seat.Card;
                 firstKnight = knight;
             }
+        }
+
+        private bool CoversARing(RectTransform card, IReadOnlyList<CharacterActor> knights, Camera camera)
+        {
+            foreach (CharacterActor knight in knights)
+            {
+                if (knight.Condition.IsDown && Mathf.Abs(HudPrompt.Over(_canvas, camera, knight.Position).x - card.anchoredPosition.x) < (card.sizeDelta.x + ReviveMarker.Size) * 0.5f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Whole on the screen, wherever the drop lies, with room for a second card on its left, or left of one.</summary>

@@ -57,6 +57,10 @@ namespace BattleBomb.Presentation.Audio
         private struct Foe
         {
             public EnemyPhase Phase;
+            public float Windup;
+
+            /// <summary>A stun sent its wind-up back to the start, and still holds it there.</summary>
+            public bool IsHeldBack;
             public bool IsBeaten;
             public int Marks;
         }
@@ -338,9 +342,11 @@ namespace BattleBomb.Presentation.Audio
                     continue;
                 }
 
-                var now = new Foe { Phase = enemy.Phase, IsBeaten = enemy.IsDepleted, Marks = enemy.Statuses.Count };
+                var now = new Foe { Phase = enemy.Phase, Windup = enemy.TelegraphFraction, IsBeaten = enemy.IsDepleted, Marks = enemy.Statuses.Count };
+                _foesBefore.TryGetValue(enemy, out Foe before);
+                now.IsHeldBack = now.Phase == EnemyPhase.Telegraph && before.Phase == now.Phase && (now.Windup < before.Windup || (before.IsHeldBack && now.Windup == before.Windup));
                 _foes[enemy] = now;
-                if (!_foesBefore.TryGetValue(enemy, out Foe before))
+                if (!_foesBefore.ContainsKey(enemy))
                 {
                     continue;
                 }
@@ -356,7 +362,7 @@ namespace BattleBomb.Presentation.Audio
                     HearMark(enemy.Statuses, enemy.Position);
                 }
 
-                if (now.Phase != before.Phase)
+                if (now.Phase != before.Phase || (before.IsHeldBack && !now.IsHeldBack))
                 {
                     SoundBoard.PlayAt(SoundOf(enemy, before.Phase), enemy.Position);
                 }

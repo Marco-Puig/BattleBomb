@@ -29,7 +29,7 @@ shapes first and dress it after, and build each step for two networked players f
 |---|---|---|
 | 1–9 | Four knights to choose from; slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
 | 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, in grey shapes; its crawl needs its pictures |
-| 11 | Balance and a demo build: `BALANCE.md` has the numbers, `Builds/Demo` the build | in, not yet played by Michael |
+| 11 | Balance and a demo build: `BALANCE.md` has the numbers, **BattleBomb > Dev > Make the demo build** the build | in, not yet played by Michael |
 
 Notes for what is left:
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.
@@ -74,7 +74,7 @@ machinery. It waits for its story. Pets beyond stat pets are decided here.
 
 ## 6. Early Access readiness (M13)
 
-- **Steam Deck:** the pages fit and read at 1280×800, except loading, the online lobby and the opening's lessons, not looked at yet; still to be held in the hand and timed on a real one. Then the weakest machine we mean to support, achievements, cloud saves.
+- **Steam Deck:** the pages fit and read at 1280×800 (the potion and chest lessons not looked at); still to be held in the hand and timed on a real one. Then the weakest machine we mean to support, achievements, cloud saves.
 - **Builds:** a beta branch, the tests on every push (GameCI).
 - **Store:** capsule, screenshots, trailer, Steam's Early Access questions, the AI disclosure, the price.
 - **Small things to fix here:**

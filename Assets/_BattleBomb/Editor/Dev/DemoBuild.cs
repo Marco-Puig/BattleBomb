@@ -11,12 +11,11 @@ using Debug = UnityEngine.Debug;
 
 namespace BattleBomb.Editor.Dev
 {
-    /// <summary>Makes the game a stranger can start: a Windows build in <c>Builds/Demo</c>, without the test chapter, that saves
-    /// in a folder of its own and never in the real game's.</summary>
+    /// <summary>Makes the game a stranger can start: a Windows build in <c>Builds/Demo-(version)</c>, without the test chapter,
+    /// that saves in a folder of its own and never in the real game's. An older demo stays: two versions refuse each other online.</summary>
     internal sealed class DemoBuild : IProcessSceneWithReport
     {
         private const string Product = "BattleBomb Demo";
-        private const string Folder = "Builds/Demo/";
         private const string TestChapter = "fixture";
 
         public int callbackOrder => 0;
@@ -29,15 +28,16 @@ namespace BattleBomb.Editor.Dev
             {
                 PlayerSettings.productName = Product;
                 PlayerSettings.bundleVersion = $"{version.Substring(0, version.LastIndexOf('.'))}.{Git("rev-list --count HEAD")}-{Git("describe --always --dirty=+ --exclude=*")}";
+                string folder = $"Builds/Demo-{PlayerSettings.bundleVersion}/";
                 BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Select(scene => scene.path).Where(path => !path.Contains("Fixture")).ToArray(),
-                    locationPathName = Folder + Product + ".exe",
+                    locationPathName = folder + Product + ".exe",
                     target = BuildTarget.StandaloneWindows64,
                 });
                 if (report.summary.result == BuildResult.Succeeded)
                 {
-                    File.Copy("steam_appid.txt", Folder + "steam_appid.txt", true);
+                    File.Copy("steam_appid.txt", folder + "steam_appid.txt", true);
                 }
 
                 Debug.Log($"Demo build {PlayerSettings.bundleVersion}: {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalSize / 1048576} MB, {report.summary.totalTime.TotalSeconds:0} s.");

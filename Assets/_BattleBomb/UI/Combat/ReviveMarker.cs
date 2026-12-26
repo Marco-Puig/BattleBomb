@@ -15,7 +15,7 @@ namespace BattleBomb.UI.Combat
     /// </summary>
     internal sealed class ReviveMarker
     {
-        private const float Size = 150f;
+        internal const float Size = 150f;
         private const float FlashSeconds = 0.35f;
 
         /// <summary>From this much of a perfect press on, it was on the beat.</summary>

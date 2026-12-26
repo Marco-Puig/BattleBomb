@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Players;
@@ -272,6 +273,9 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(shoves, Is.GreaterThan(0), "No swing ever connected with the downed partner, so this proves nothing.");
             AssertNotMoved(body, $"A downed player, hit by {shoves} of their partner's swings");
 
+            _driver.SpawnDebugDrop(_player.Position, _driver.RollDebugItem(KnifeDefinitionId, 2.2f));
+            yield return Steps(5);
+            Assert.That(HudSays("Loot Canvas", "Take"), Is.False, "A drop's card covers the ring over a fallen friend.");
             yield return Press(CommandButtons.Heavy);
             yield return Until(() =>
             {
@@ -279,6 +283,7 @@ namespace BattleBomb.Tests.PlayMode
                 return !_partner.Condition.IsDown;
             }, "with nobody left to hit, Light mashed out of a swing only swung again");
             _input.Set(Vector2.zero, CommandButtons.None);
+            yield return Until(() => HudSays("Loot Canvas", "Take"), "the card never came back once the friend was up");
             yield return Steps(90);
             yield return DownThePartner();
 
@@ -1154,7 +1159,8 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _driver.AttemptEnding, "a second wind came twice before a chest");
         }
 
-        /// <summary>A body wider than a player's is struck where its side is, and nobody stands inside it.</summary>
+        /// <summary>A body wider than a player's is struck where its side is, and nobody stands inside it. Stunned late in its
+        /// wind-up, it warns again from the start, and is heard to.</summary>
         [UnityTest]
         public IEnumerator A_wide_body_is_hit_at_its_edge_and_is_given_room()
         {
@@ -1173,6 +1179,17 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(40);
             Vector3 between = near.Position - _partner.Position;
             Assert.That(new Vector2(between.x, between.z).magnitude, Is.GreaterThan(1.9f), "The partner was left standing inside it.");
+
+            Object.Destroy(far.gameObject);
+            yield return Until(() => near.TelegraphFraction > 0.8f, "it never wound up");
+            typeof(EnemyActor).GetMethod("ApplyStun", Hidden).Invoke(near, new object[] { 45 });
+            int stunned = _driver.Frame;
+            int warnings = 0;
+            System.Action<SoundId> hear = id => warnings += id == near.AttackLook.WindupSound ? 1 : 0;
+            SoundBoard.Asked += hear;
+            yield return Until(() => near.Phase == EnemyPhase.Active, "it never struck");
+            SoundBoard.Asked -= hear;
+            Assert.That((warnings, _driver.Frame - stunned > 85), Is.EqualTo((1, true)), "After a stun its slam came without a new warning.");
         }
 
         /// <summary>Everything this body is drawn with that can be tinted: an enemy's back, front and face, in that order.</summary>

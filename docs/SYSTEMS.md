@@ -190,7 +190,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **The numbers** (XP, gear, tiers, prices): **BattleBomb > Dev > Measure the balance** plays Chapter 1's data a thousand times in ten seconds
   and writes `BALANCE.md`. Run it before and after changing an enemy, a wave, a tier or a price. When a chapter is added, the XP curve's
   base on `Player.prefab` has to follow: the table shows the right one beside it.
-- **The demo:** **BattleBomb > Dev > Make the demo build** puts it in `Builds/Demo`, without the test chapter, with saves of its own.
+- **The demo:** **BattleBomb > Dev > Make the demo build** puts it in `Builds/Demo-<version>`, without the test chapter, with saves of its own.
 - **The version** is `0.1.<commits>-<commit>`, with a + when the folder held uncommitted work. The build tool sets it for the build only; the title and the F8
   report show it, and a guest of another version is told which of the two games is older.
 - **When the save's version goes up,** add a made-up save of the old one to `Tests/EditMode/Saves`: every version there must open with everything in it.

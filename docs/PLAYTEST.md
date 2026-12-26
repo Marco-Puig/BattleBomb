@@ -189,7 +189,7 @@ Net panel shows. The guest pastes it over `127.0.0.1:7777` and presses **Join**.
 may be blocking Unity there; whether to allow it is the host's choice.
 
 - Your own hero, moving and attacking: fine, noticeable, or too late?
-- Fight, revive, grab a drop, open a chest, buy, wipe, and finish the chapter. Does each work on both screens?
+- Fight, revive, grab a drop, open a chest, buy, wipe, and finish the chapter. Does each work on both screens? With loot lying beside a fallen friend, the heart shows and the loot's card waits.
 - The guest leaves and joins again. The guest closes the window outright. The host quits.
 - Afterwards each starts a solo game. Did both keep what they earned?
 

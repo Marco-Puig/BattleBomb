@@ -376,5 +376,9 @@ damage and enemies come from the host.
 
 ## Open
 - **Reaction pairs** (D41), the attack for **pets**, **Godly** (D33): Michael and Marco.
+- **Proposed after the reviews of 24 December, Michael's to settle:** with two players an elite and the boss drop a piece for each (`_paysEach`,
+  built, off; Hard has to get tougher first); a far weaker partner never does or survives less than half of what their friend does; levels 1 to 65
+  cost the same after every prestige, so gear comes back as fast the tenth time; a twist for each run of a beaten difficulty; life steal
+  slows toward a ceiling (6% proposed, 100% today). The rules already on trial are in `SYSTEMS.md`.
 - **O2, Git LFS:** not used. Commit hero binaries rarely, keep one high-resolution source per asset. Turn
   it on when an asset wants more than 50 MB or the repo's pack grows by about 500 MB (from 1.51 GiB).

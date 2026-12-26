@@ -63,6 +63,13 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(mighty.WeaponDamage, Is.GreaterThan(weak.WeaponDamage), "Strength is weapons.");
             Assert.That(mighty.MagicDamage, Is.EqualTo(weak.MagicDamage),
                 "D32/D39: the caster build is found in loot, never allocated.");
+
+            var wise = new BaseStats(strength: 0, hp: 0, mana: 50, speed: 0);
+            Assert.That(StatSheet.Build(wise, Tuning, gear).MagicPower, Is.EqualTo(1f), "On trial, so off until chosen.");
+            StatSheet mage = StatSheet.Build(wise, Tuning, gear, magicPerMana: 0.01f);
+            Assert.That(mage.ManaRegen, Is.EqualTo(weak.ManaRegen * 1.5f).Within(1e-4f));
+            Assert.That(MagicKit.Default.ScaledByGear(mage.MagicDamage, 0f, mage.MagicPower).Splash.Attack.Damage,
+                Is.EqualTo((MagicKit.Default.Splash.Attack.Damage + 10f) * 1.5f).Within(1e-3f));
         }
 
         [Test]

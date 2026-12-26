@@ -11,6 +11,7 @@ using BattleBomb.Core.Movement;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
+using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Combat;
 using BattleBomb.Gameplay.Data;
@@ -1031,6 +1032,102 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(standsAt, Is.GreaterThan(home.x + 1.4f), "The one behind was struck by the blow itself.");
             Object.Destroy(behind.gameObject);
             yield return Steps(60);
+
+            object Ask(string method, params object[] with) => typeof(SimulationDriver).GetMethod(method, Hidden).Invoke(_driver, with);
+            float given = 0f;
+            IEnumerator PunchUntil(EnemyActor body, System.Func<bool> isDone, string what)
+            {
+                float dry = 0f;
+                typeof(CharacterActor).GetField("_mana", Hidden).SetValue(_player, ManaPool.FromValues(100f, 0f));
+                yield return Until(() =>
+                {
+                    given = _player.Mana.Current - dry;
+                    dry = _player.Mana.Current;
+                    float way = body.Position.x - _player.Position.x;
+                    bool isNear = Mathf.Abs(way) < 1.3f;
+                    _input.Set(new Vector2(isNear ? Mathf.Sign(way) * 0.1f : Mathf.Sign(way), 0f), isNear && _driver.Frame % 12 < 5 ? CommandButtons.Light : CommandButtons.None);
+                    return isDone();
+                }, what);
+                _input.Set(Vector2.zero, CommandButtons.None);
+            }
+
+            foreach (bool isOn in new[] { false, true })
+            {
+                trials.SetValue(_driver, new Trials { ThrowsFriendsHigh = isOn, BoltsPierce = isOn, FightingFeedsMagic = isOn });
+                Place(_player, home);
+                Ask("Shove", _player, _player, new Vector3(0f, 11f, 0f), 0);
+                float height = 0f;
+                yield return Until(() =>
+                {
+                    float before = height;
+                    height = Mathf.Max(height, _player.Position.y - home.y);
+                    return height > 0.5f && height == before;
+                }, "the friend was not thrown up");
+                Assert.That(height, isOn ? Is.GreaterThan(2f) : Is.LessThan(1.6f), "How high a throw of 11 lifts a friend.");
+                yield return Until(() => _player.Position.y - home.y < 0.01f, "the friend never came down");
+
+                EnemyActor[] lane = { Spawn("SlimeGrunt", Beside(2f)), Spawn("SlimeGrunt", Beside(3.5f)) };
+                var struck = new List<object>();
+                void Note(HitEvent hit) => struck.Add(hit.Target);
+                _driver.HitLanded += Note;
+                Ask("SpawnCastBolt", _player, MagicKit.Default.Splash.Attack.WithPower(1f, 8f), 14f);
+                yield return Until(() => _driver.Projectiles.Count == 0, "the bolt never ended");
+                _driver.HitLanded -= Note;
+                Assert.That(struck.Count(lane.Contains), Is.EqualTo(isOn ? 2 : 1), "How many of the two in its lane a bolt hits, each once.");
+                Object.Destroy(lane[1].gameObject);
+                Object.Destroy(lane[0].gameObject);
+
+                Place(_player, home);
+                EnemyActor unburnt = Spawn("SlimeGrunt", Beside(1.2f));
+                yield return PunchUntil(unburnt, () => unburnt.Health.Current < unburnt.Health.Max, "the light missed");
+                Assert.That(given, isOn ? Is.GreaterThanOrEqualTo(2f) : Is.LessThan(1f), "What a weapon's hit gives.");
+                Object.Destroy(unburnt.gameObject);
+                yield return Steps(60);
+            }
+
+            trials.SetValue(_driver, default(Trials));
+            Loadout worn = _player.GetComponent<PlayerInventory>().Inventory.Loadout;
+            ItemInstance plain = worn.Weapon;
+            var strong = new ItemInstance(plain.Identity, plain.Quality, plain.CoreStats,
+                new[] { new AffixRoll(AffixId.HeavyBursts, 1f), new AffixRoll(AffixId.ThirdLightShoots, 1f), new AffixRoll(AffixId.KillGivesMana, 1f) }, 1);
+            foreach (ItemInstance weapon in new[] { plain, strong })
+            {
+                bool isStrong = weapon.AffixCount == 3;
+                typeof(Loadout).GetMethod("Swap", Hidden).Invoke(worn, new object[] { ItemSlot.Weapon, 0, weapon });
+                Place(_player, home);
+                EnemyActor front = Spawn("SlimeBrute", Beside(1.2f));
+                EnemyActor back = Spawn("SlimeBrute", Beside(-1.6f));
+                float whole2 = back.Health.Current;
+                yield return Press(CommandButtons.Heavy);
+                yield return Until(() => front.Health.Current < front.Health.Max, "the heavy missed");
+                Assert.That(back.Health.Current < whole2, Is.EqualTo(isStrong), "A heavy bursts behind the wearer only with the power.");
+                Object.Destroy(back.gameObject);
+                yield return Steps(60);
+
+                Place(_player, front.Position - new Vector3(1.2f, 0f, 0f));
+                bool hasShot = false;
+                yield return Until(() =>
+                {
+                    _input.Set(Vector2.zero, _driver.Frame % 12 < 5 ? CommandButtons.Light : CommandButtons.None);
+                    hasShot |= _driver.Projectiles.Any(shot => shot.FromPlayer);
+                    return _player.LightInChain == 2 && _player.CombatPhase == AttackPhase.Recovery;
+                }, "the third light never came");
+                _input.Set(Vector2.zero, CommandButtons.None);
+                Assert.That(hasShot, Is.EqualTo(isStrong), "The third light shoots only with the power.");
+                yield return Steps(60);
+
+                Hurt(front, front.Health.Current - 1f);
+                Place(_player, front.Position - new Vector3(1.2f, 0f, 0f));
+                yield return PunchUntil(front, () => front.IsDepleted, "the light missed");
+                Assert.That(given, isStrong ? Is.GreaterThanOrEqualTo(4f) : Is.LessThan(1f), "What a kill gives.");
+                yield return Steps(90);
+                foreach (EnemyActor piece in _driver.Targets.Ordered.OfType<EnemyActor>().ToArray())
+                {
+                    Object.Destroy(piece.gameObject);
+                }
+
+                yield return Steps(2);
+            }
 
             trials.SetValue(_driver, new Trials { SecondWind = true });
             Hurt(_player, 1e6f);

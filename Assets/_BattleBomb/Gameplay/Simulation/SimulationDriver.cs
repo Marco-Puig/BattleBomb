@@ -106,6 +106,9 @@ namespace BattleBomb.Gameplay.Simulation
         private readonly List<int> _attackTokens = new List<int>();
         private int _windLeft;
         private readonly List<ProjectileState> _projectiles = new List<ProjectileState>();
+
+        /// <summary>Whom each bolt that goes on through bodies has hit. A bolt is known by whose it is and the frame its life ends on.</summary>
+        private readonly HashSet<(int Bolt, SimTarget Body)> _struck = new HashSet<(int, SimTarget)>();
         private readonly List<EnemyActor> _dying = new List<EnemyActor>();
         private readonly Dictionary<int, LocalPlayerRequests> _localRequests = new Dictionary<int, LocalPlayerRequests>();
         private readonly List<PlayerRequest> _remoteRequests = new List<PlayerRequest>();
@@ -1367,7 +1370,14 @@ namespace BattleBomb.Gameplay.Simulation
 
                 if (enemy.Definition.SignatureDrop != null)
                 {
-                    GenerationContext signature = Rolling(Encounter.LootProgress * Encounter.LootDifficulty).WithSignature(enemy.Definition.SignatureDrop.Id, enemy.Definition.SignatureFloor);
+                    QualityRank floor = enemy.Definition.SignatureFloor;
+                    if (Encounter.SignatureLuck > 0f)
+                    {
+                        _lootRng = _lootRng.NextFloat(out float luck);
+                        floor = luck < Encounter.SignatureLuck ? QualityRank.Mythical : floor;
+                    }
+
+                    GenerationContext signature = Rolling(Encounter.LootProgress * Encounter.LootDifficulty).WithSignature(enemy.Definition.SignatureDrop.Id, floor);
                     _tookSignature.Clear();
                     for (int piece = 0; piece < PiecesFromTheBest; piece++)
                     {
@@ -1406,7 +1416,20 @@ namespace BattleBomb.Gameplay.Simulation
         }
 
         /// <summary>The rules on trial in this chapter.</summary>
-        internal Trials Trials { get; set; }
+        internal Trials Trials
+        {
+            get => _trials;
+            set
+            {
+                _trials = value;
+                foreach (CharacterActor knight in Characters.Ordered)
+                {
+                    knight.RefreshStats();
+                }
+            }
+        }
+
+        private Trials _trials;
 
         /// <summary>Whether an elite and a boss drop a piece for each player rather than one for both. The chapter says.</summary>
         internal bool PaysEach { get; set; }
@@ -1633,6 +1656,7 @@ namespace BattleBomb.Gameplay.Simulation
                         attacker, attack, ElementId.None, attacker.DamageScale, target, out bool crit);
                     attackerHitstop = Mathf.Max(attackerHitstop, hit.HitstopSteps);
                     StealLife(attacker, LandHit(attacker, target, hit, crit, attack.StunSteps, attacker.Infusion, attacker.InfusionScale, attacker.IsLightBlow, attacker.IsFinisher));
+                    Feed(attacker, target);
                 }
                 else if (owner is CharacterActor partner)
                 {
@@ -1642,6 +1666,11 @@ namespace BattleBomb.Gameplay.Simulation
                         ElementalDefence.None, ElementalMultipliers.Neutral);
                     Shove(attacker, partner, shove.Impulse, shove.HitstopSteps);
                 }
+            }
+
+            if (attackerHitstop > 0 && attacker.TryBurst())
+            {
+                Burst(attacker, HeavyBurstShare, HeavyBurstRadius, ElementId.None);
             }
 
             if (attackerHitstop > 0)
@@ -1705,12 +1734,18 @@ namespace BattleBomb.Gameplay.Simulation
         /// build and can never outgrow it (D19's surviving guard). It carries the item's element,
         /// so it marks and reacts like every other elemental hit.
         /// </summary>
-        internal void ResolveEquipmentActive(CharacterActor wearer, in QuickUseResult active)
+        internal void ResolveEquipmentActive(CharacterActor wearer, in QuickUseResult active) =>
+            Burst(wearer, active.ActiveWeaponDamageShare, active.ActiveRadius, active.ActiveElement);
+
+        private const float HeavyBurstShare = 0.4f;
+        private const float HeavyBurstRadius = 2.5f;
+
+        private void Burst(CharacterActor wearer, float share, float radius, ElementId element)
         {
-            float damage = wearer.Sheet.WeaponDamage * active.ActiveWeaponDamageShare;
+            float damage = wearer.Sheet.WeaponDamage * share;
             var burst = new AttackTuning(
                 startupSteps: 0, activeSteps: 1, recoverySteps: 0,
-                damage: damage, reachX: active.ActiveRadius, depthTolerance: active.ActiveRadius,
+                damage: damage, reachX: radius, depthTolerance: radius,
                 lungeDistance: 0f, maxTargets: 8, knockbackSpeed: 5f, launchSpeed: 0f,
                 hitstopSteps: 2, moveSpeedScale: 1f, resolvesOnLanding: false, isRadial: true);
 
@@ -1722,9 +1757,9 @@ namespace BattleBomb.Gameplay.Simulation
                 if (_candidateOwners[_hitIndices[i]] is SimTarget target)
                 {
                     HitResult hit = HitApplication.Apply(
-                        burst, wearer.Position, wearer.Facing, Vector3.zero, active.ActiveElement, 1f,
+                        burst, wearer.Position, wearer.Facing, Vector3.zero, element, 1f,
                         TargetKind.Enemy, target.Position, target.Defence, Encounter.Climate);
-                    LandHit(wearer, target, hit, false, 0, active.ActiveElement, CastSourceScale);
+                    LandHit(wearer, target, hit, false, 0, element, CastSourceScale);
                 }
             }
         }
@@ -1779,6 +1814,10 @@ namespace BattleBomb.Gameplay.Simulation
             if (attacker != null)
             {
                 Count(attacker, hit: hit.Damage);
+                if (before > 0f && target.IsDepleted && attacker.Has(AffixId.KillGivesMana))
+                {
+                    attacker.GainMana(KillPowerMana);
+                }
             }
 
             HitLanded?.Invoke(new HitEvent(attacker, target, hit.Damage, target.Position, false, crit, false, hit.HitstopSteps));
@@ -1787,8 +1826,28 @@ namespace BattleBomb.Gameplay.Simulation
             return taken;
         }
 
+        private const float KillPowerMana = 4f;
+        private const float HitMana = 2f;
+        private const float KillMana = 3f;
+
+        /// <summary>A weapon's hit gives mana, on trial. A spell's gives none, so no spell pays for the next.</summary>
+        private void Feed(CharacterActor attacker, SimTarget target)
+        {
+            if (Trials.FightingFeedsMagic && attacker != null)
+            {
+                attacker.GainMana(HitMana + (target.IsDepleted ? KillMana : 0f));
+            }
+        }
+
+        private const float FriendThrow = 1.4f;
+
         private void Shove(CharacterActor by, CharacterActor partner, Vector3 impulse, int hitstop)
         {
+            if (Trials.ThrowsFriendsHigh)
+            {
+                impulse.y *= FriendThrow;
+            }
+
             partner.ApplyImpulse(impulse);
             Count(by, shoved: 1);
             HitLanded?.Invoke(new HitEvent(by, partner, 0f, partner.Position, true, false, false, hitstop));
@@ -1961,6 +2020,11 @@ namespace BattleBomb.Gameplay.Simulation
 
         private void StepProjectiles(IReadOnlyList<CharacterActor> players, float dt)
         {
+            if (_projectiles.Count == 0)
+            {
+                _struck.Clear();
+            }
+
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
                 ProjectileState p = ProjectileSimulation.Step(_projectiles[i], dt);
@@ -2013,7 +2077,10 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         private bool ResolvePlayerShot(IReadOnlyList<CharacterActor> players, in ProjectileState p)
         {
-            CollectCandidates(p.Position, null, includePartners: false);
+            bool isCast = !p.Element.IsNone;
+            bool pierces = isCast && Trials.BoltsPierce;
+            int bolt = pierces ? (Frame + p.LifeSteps) * 4 + p.OwnerPlayerId : -1;
+            CollectCandidates(p.Position, null, includePartners: false, bolt);
             int hit = ProjectileSimulation.HitTest(p, _candidatePositions, ProjectileRadius);
             if (hit < 0)
             {
@@ -2024,7 +2091,6 @@ namespace BattleBomb.Gameplay.Simulation
 
             // A bolt with its own element is a cast (D46): its damage was priced as magic when
             // the kit was built, so the weapon's damage scale never touches it — only the crit.
-            bool isCast = !p.Element.IsNone;
             float gear = 1f;
             float knockback = 1f;
             bool crit = false;
@@ -2061,11 +2127,21 @@ namespace BattleBomb.Gameplay.Simulation
             }
 
             StealLife(shooter, LandHit(shooter, target, new HitResult(damage, impulse, PlayerShotHitstop), crit, 0, element, elementScale, isLight: !isCast));
-            return true;
+            if (!isCast)
+            {
+                Feed(shooter, target);
+            }
+
+            if (pierces)
+            {
+                _struck.Add((bolt, target));
+            }
+
+            return !pierces;
         }
 
         /// <summary>Everything an attack from here could hit, each at the point of it the attack would meet first.</summary>
-        private void CollectCandidates(Vector3 from, CharacterActor except, bool includePartners)
+        private void CollectCandidates(Vector3 from, CharacterActor except, bool includePartners, int bolt = -1)
         {
             _candidatePositions.Clear();
             _candidateOwners.Clear();
@@ -2073,7 +2149,7 @@ namespace BattleBomb.Gameplay.Simulation
             IReadOnlyList<SimTarget> targets = Targets.Ordered;
             for (int i = 0; i < targets.Count; i++)
             {
-                if (!targets[i].CanBeHit)
+                if (!targets[i].CanBeHit || (bolt >= 0 && _struck.Contains((bolt, targets[i]))))
                 {
                     continue;
                 }

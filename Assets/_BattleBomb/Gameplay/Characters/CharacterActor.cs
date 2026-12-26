@@ -215,6 +215,26 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>The blow in hand is one of the quick ones.</summary>
         internal bool IsLightBlow => _combat.Swing == SwingKind.Light || _combat.Swing == SwingKind.Pop;
 
+        internal bool Has(AffixId power) => _bag != null && _bag.Inventory.Loadout.Has(power);
+
+        private const float ThirdLightShare = 0.5f;
+
+        private int _burstWait;
+
+        /// <summary>A heavy blow landed: whether the wearer's power bursts with it, at most once a second.</summary>
+        internal bool TryBurst()
+        {
+            if (_burstWait > 0 || IsLightBlow || !Has(AffixId.HeavyBursts))
+            {
+                return false;
+            }
+
+            _burstWait = Core.Simulation.SimulationClock.DefaultStepsPerSecond;
+            return true;
+        }
+
+        internal void GainMana(float amount) => _mana = _mana.Restored(amount);
+
         /// <summary>The blow in hand ends a string: the last light, or anything heavy.</summary>
         internal bool IsFinisher => _combat.Swing == SwingKind.Light
             ? LightInChain == _activeKit.ChainLength - 1
@@ -459,6 +479,7 @@ namespace BattleBomb.Gameplay.Characters
         {
             _condition = _condition.Step();
             _mana = _mana.Step(_sheet.ManaRegen, dt);
+            _burstWait--;
             if (bag != null)
             {
                 bag.Inventory.Step();
@@ -631,6 +652,10 @@ namespace BattleBomb.Gameplay.Characters
             else
             {
                 _driver.ResolveHits(this, combat.Attack);
+                if (combat.Attack.Equals(_activeKit.StepAt(_activeKit.ChainLength - 1).OnLight) && Has(AffixId.ThirdLightShoots))
+                {
+                    _driver.SpawnPlayerShot(this, combat.Attack.WithPower(_statTuning.UnarmedDamage * ThirdLightShare, 0f));
+                }
             }
         }
 
@@ -1026,7 +1051,7 @@ namespace BattleBomb.Gameplay.Characters
                     knockbackBonus: infused.InfusionKnockback * _infusionScale));
             }
 
-            _sheet = StatSheet.Build(allocations, _statTuning, _gearScratch, _resistScratch);
+            _sheet = StatSheet.Build(allocations, _statTuning, _gearScratch, _resistScratch, _driver != null ? _driver.Trials.MagicPerMana : 0f);
             _damageScale = _statTuning.UnarmedDamage > 0f
                 ? _sheet.WeaponDamage / _statTuning.UnarmedDamage
                 : 1f;
@@ -1036,7 +1061,7 @@ namespace BattleBomb.Gameplay.Characters
             WeaponRank = weapon.Quality;
             _shotSpeed = weapon.ShotSpeed > 0f ? weapon.ShotSpeed : 12f;
             _activeKit = _kit.ScaledBySwingSpeed(_sheet.SwingSpeedMultiplier);
-            _activeMagic = _magic.ScaledByGear(_sheet.MagicDamage, _sheet.MagicRange);
+            _activeMagic = _magic.ScaledByGear(_sheet.MagicDamage, _sheet.MagicRange, _sheet.MagicPower);
             _activeTuning = _tuning.Scaled(speed: _sheet.NetMoveSpeedMultiplier);
             _condition = _condition.Resized(_sheet.MaxHealth);
             _mana = _mana.Resized(_sheet.MaxMana);

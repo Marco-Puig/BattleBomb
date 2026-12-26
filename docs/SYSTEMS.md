@@ -64,7 +64,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   Counts last until the game scene closes. Stages after the opening teach only a player who has yet to beat the chapter. Over a chest
   close by it says how many points they have to spend, in every stage and for everybody.
 - **Rules on trial** are one list on the chapter's asset, `Trials`, all off, handed to the driver at launch: waves thrown in from beyond the edge, a second wind for a
-  knight alone, thrown bodies that bowl, and wind-ups a Light does not stop. One that is chosen becomes the rule; one turned down is deleted.
+  knight alone, thrown bodies that bowl, wind-ups a Light does not stop, Mana points that make spells
+  stronger, mana from a weapon's hits, a friend thrown higher, and bolts that go on through their lane. Three more are numbers beside what they change: the ladder's
+  `PromotionChance` (0.02) and `Powers` (0) for each rank, and a difficulty's `_signatureLuck` (0). The save version goes up when `Powers` does. One that is chosen becomes the rule; one turned down is deleted.
 - **A wave stands** on its arena's `_spawnPoints`, ahead of the players. A point with a knight within 3 gives way to the one across.
 - **Two switches** sit on the chapter's asset: `_restAtChest` (on) and `_wonRoomsStayWon` (off, it argues with D49). Either can go alone.
 - **Two players:** every enemy has half again the health (`EnemyScaling.HealthFor`), and a wave brings its `ExtraForTwo`. Never more damage.

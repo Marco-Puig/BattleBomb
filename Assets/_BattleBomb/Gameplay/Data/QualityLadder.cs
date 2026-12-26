@@ -24,6 +24,12 @@ namespace BattleBomb.Gameplay.Data
             public int AffixMax;
             public int UpgradeCapacity;
 
+            [Tooltip("How often combining two of this rank gives one a rank higher, from 0 to 1. D44's 0.02 everywhere until Michael chooses more.")]
+            public float PromotionChance;
+
+            [Tooltip("How many powers a piece of this rank carries. On trial: 0 everywhere until Michael chooses it.")]
+            public int Powers;
+
             public Row(float minScore, float statBudget, int affixMin, int affixMax, int upgradeCapacity)
             {
                 MinScore = minScore;
@@ -31,6 +37,8 @@ namespace BattleBomb.Gameplay.Data
                 AffixMin = affixMin;
                 AffixMax = affixMax;
                 UpgradeCapacity = upgradeCapacity;
+                PromotionChance = ItemCombine.PromotionChance;
+                Powers = 0;
             }
         }
 
@@ -71,7 +79,8 @@ namespace BattleBomb.Gameplay.Data
             {
                 rows[i] = new QualityRow(
                     _rows[i].MinScore, _rows[i].StatBudget,
-                    _rows[i].AffixMin, _rows[i].AffixMax, _rows[i].UpgradeCapacity);
+                    _rows[i].AffixMin, _rows[i].AffixMax, _rows[i].UpgradeCapacity,
+                    _rows[i].PromotionChance, _rows[i].Powers);
             }
 
             return new QualityTable(rows);

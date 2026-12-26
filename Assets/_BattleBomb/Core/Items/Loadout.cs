@@ -121,6 +121,20 @@ namespace BattleBomb.Core.Items
             }
         }
 
+        /// <summary>Whether any worn piece has this power. Two of the same are one.</summary>
+        public bool Has(AffixId power)
+        {
+            foreach (ItemInstance piece in new[] { _helmet, _chest, _boots, _weapon, _pet, _equipment[0], _equipment[1] })
+            {
+                if (piece.Rolled(power, ElementId.None) > 0f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// Every elemental-resistance roll across the loadout, as raw per-element reductions
         /// (D40). They cannot ride in the flat contribution block, so they travel beside it and

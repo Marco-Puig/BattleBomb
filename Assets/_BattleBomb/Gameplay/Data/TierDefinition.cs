@@ -23,11 +23,14 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("Its enemies also use the attacks marked as learned.")]
         [SerializeField] private bool _knowsMore;
 
+        [Tooltip("How often the boss's own piece is Mythical, from 0 to 1. On trial: 0 everywhere until Michael chooses it.")]
+        [SerializeField] private float _signatureLuck;
+
         public string DisplayName => _displayName;
 
         public TierSpec ToRuntime() =>
             new TierSpec(_displayName, _healthMultiplier, _damageMultiplier, _levelBump, _lootMultiplier, _xpMultiplier,
-                _groupsTogether, _oneBigger, _knowsMore);
+                _groupsTogether, _oneBigger, _knowsMore, signatureLuck: _signatureLuck);
 
         public static TierSpec[] ToRuntime(TierDefinition[] definitions)
         {

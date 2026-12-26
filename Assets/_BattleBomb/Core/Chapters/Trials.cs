@@ -32,6 +32,18 @@ namespace BattleBomb.Core.Chapters
         [Tooltip("Whose wind-up a Light no longer stops once it has begun. Everything stronger still does, and their warnings are never short.")]
         public WindupsHold WindupsHold;
 
+        [Tooltip("What each Mana point adds to the damage of spells and to the mana that comes back, as a share: 0.01 is a hundredth. 0 is off.")]
+        public float MagicPerMana;
+
+        [Tooltip("Each enemy a weapon hits gives 2 mana, and each it beats 3 more.")]
+        public bool FightingFeedsMagic;
+
+        [Tooltip("A blow that throws up throws a friend 1.4 times as fast as an enemy, high enough for a big slam.")]
+        public bool ThrowsFriendsHigh;
+
+        [Tooltip("A spell that flies goes on through everybody in its lane, and hits each once.")]
+        public bool BoltsPierce;
+
         public bool Holds(bool isElite, bool isHard) =>
             (isElite && WindupsHold != WindupsHold.Nobody) || (isHard && WindupsHold == WindupsHold.EveryoneOnHard);
     }

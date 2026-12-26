@@ -4,7 +4,8 @@ namespace BattleBomb.Core.Items
 {
     /// <summary>
     /// One row of D33's ladder: the score threshold that reaches the rank, and the three things
-    /// the rank grants — a stat budget, an affix count range, and upgrade capacity.
+    /// the rank grants — a stat budget, an affix count range, and upgrade capacity — and the two on trial: how often a combine
+    /// comes back a rank up, and how many powers a piece carries.
     /// </summary>
     public readonly struct QualityRow
     {
@@ -14,8 +15,14 @@ namespace BattleBomb.Core.Items
         public readonly int AffixMax;
         public readonly int UpgradeCapacity;
 
-        public QualityRow(float minScore, float statBudget, int affixMin, int affixMax, int upgradeCapacity)
+        public readonly float PromotionChance;
+        public readonly int Powers;
+
+        public QualityRow(float minScore, float statBudget, int affixMin, int affixMax, int upgradeCapacity,
+            float promotionChance = ItemCombine.PromotionChance, int powers = 0)
         {
+            PromotionChance = Mathf.Clamp01(promotionChance);
+            Powers = Mathf.Max(0, powers);
             MinScore = minScore;
             StatBudget = statBudget;
             AffixMin = Mathf.Max(0, affixMin);

@@ -117,6 +117,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Slimes now come from ahead instead of popping up beside you, and the first fight is shorter and easier for it. Better, or do you miss being surrounded?
 - Four ideas, all off. Clips in `Builds/Clips`: `arriving-off` and `-on` (slimes are thrown in), `bowling-off` and `-on` (a thrown slime knocks over the next).
   Without a clip: alone, once per chest, you beat your own heart back up (`job29-second-wind.png`); and a Light no longer stops a slime that has begun to swell, which now warns longer. Which do you want?
+- Six more, all off. Clips: `friend-off` and `-on` (a friend is thrown high enough for a big slam), `ice-bolt-off` and `-on` (the bolt goes on through everybody in its lane).
+  Without a clip: Mana points also make spells stronger; your weapon's hits give mana; Legendary and Mythical pieces do something of their own (`job29-powers.png`, placeholder
+  words); combining pays more often, and the champion's sword is sometimes Mythical from Hard on. Which do you want?
 
 **Inside it, and the launch**
 - Rising (hold Jump) and sinking: too fast, too slow? Does the floating gear you cannot take bother you?

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Loot;
@@ -24,8 +25,8 @@ namespace BattleBomb.Tests.EditMode
                 new GearContribution(defence: 0.08f, weight: 4f)),
         };
 
-        private static GenerationContext Context(float score = 3f, int level = 10) =>
-            new GenerationContext(score, level, Catalog, QualityTable.Default, DropWeights.Default);
+        private static GenerationContext Context(float score = 3f, int level = 10, QualityTable table = default) =>
+            new GenerationContext(score, level, Catalog, table, DropWeights.Default);
 
         private static ItemInstance Knife(
             QualityRank quality = QualityRank.Shiny,
@@ -257,6 +258,12 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(rate, Is.EqualTo(ItemCombine.PromotionChance).Within(0.006f),
                 $"{promotions} promotions in {trials} combines — the jackpot must stay a jackpot.");
+
+            QualityRow[] rows = Enumerable.Range(0, QualityTable.RankCount).Select(rank => QualityTable.Default.For((QualityRank)rank)).ToArray();
+            QualityRow shiny = rows[(int)QualityRank.Shiny];
+            rows[(int)QualityRank.Shiny] = new QualityRow(shiny.MinScore, shiny.StatBudget, shiny.AffixMin, shiny.AffixMax, shiny.UpgradeCapacity, promotionChance: 1f);
+            ItemCombine.Combine(rng, Knife(), Knife(), Context(table: new QualityTable(rows)), out CombineResult sure);
+            Assert.That(sure.Promoted, Is.True, "The ladder's own chance for a rank is not used.");
         }
 
         [Test]

@@ -40,9 +40,14 @@ namespace BattleBomb.Core.Chapters
 
         public readonly Twist Twist;
 
+        /// <summary>How often the boss's own piece is Mythical, whatever its floor.</summary>
+        public readonly float SignatureLuck;
+
         public TierSpec(string name, float healthMultiplier, float damageMultiplier, int levelBump, float lootMultiplier,
-            float xpMultiplier, bool groupsTogether = false, bool oneBigger = false, bool knowsMore = false, Twist twist = Twist.None)
+            float xpMultiplier, bool groupsTogether = false, bool oneBigger = false, bool knowsMore = false, Twist twist = Twist.None,
+            float signatureLuck = 0f)
         {
+            SignatureLuck = Mathf.Clamp01(signatureLuck);
             Name = name ?? string.Empty;
             HealthMultiplier = Mathf.Max(0.01f, healthMultiplier);
             DamageMultiplier = Mathf.Max(0.01f, damageMultiplier);
@@ -58,7 +63,7 @@ namespace BattleBomb.Core.Chapters
         /// <summary>This difficulty with a run's twist on it, which pays a little better; elites pay for themselves.</summary>
         public TierSpec With(Twist twist) => twist == Twist.None ? this : new TierSpec(
             Name, HealthMultiplier, DamageMultiplier, LevelBump, LootMultiplier * (twist == Twist.Armoured ? 1f : TwistPays), XpMultiplier,
-            GroupsTogether || twist == Twist.Together, OneBigger || twist == Twist.BigOnes, KnowsMore, twist);
+            GroupsTogether || twist == Twist.Together, OneBigger || twist == Twist.BigOnes, KnowsMore, twist, SignatureLuck);
 
         /// <summary>The twist a draw from 0 to 1 lands on, of those that change this difficulty.</summary>
         public Twist TwistAt(float draw)

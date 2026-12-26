@@ -67,6 +67,11 @@ namespace BattleBomb.Core.Items
                 }
             }
 
+            if (spec.Slot != ItemSlot.Consumable && row.Powers > 0)
+            {
+                next = RollPowers(next, row.Powers, ref affixes);
+            }
+
             // The container is the potency: a Vial heals a sip, an Elixir
             // heals most of a pool — the rank's budget scales the effect like any other stat.
             float heal = spec.ConsumableHealFraction > 0f
@@ -268,6 +273,22 @@ namespace BattleBomb.Core.Items
                 affixes[i] = new AffixRoll(id, magnitude, element);
             }
 
+            return next;
+        }
+
+        private static DeterministicRandom RollPowers(in DeterministicRandom rng, int count, ref AffixRoll[] affixes)
+        {
+            var pool = new List<AffixId> { AffixId.HeavyBursts, AffixId.ThirdLightShoots, AffixId.KillGivesMana };
+            var all = new List<AffixRoll>(affixes);
+            DeterministicRandom next = rng;
+            for (int i = 0; i < count && pool.Count > 0; i++)
+            {
+                next = next.NextIndex(pool.Count, out int index);
+                all.Add(new AffixRoll(pool[index], 1f));
+                pool.RemoveAt(index);
+            }
+
+            affixes = all.ToArray();
             return next;
         }
 

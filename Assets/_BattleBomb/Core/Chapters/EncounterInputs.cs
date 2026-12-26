@@ -19,6 +19,7 @@ namespace BattleBomb.Core.Chapters
         public readonly ElementalMultipliers Climate;
         public readonly bool KnowsMore;
         public readonly Twist Twist;
+        public readonly float SignatureLuck;
 
         public EncounterInputs(
             int levelStamp,
@@ -29,8 +30,10 @@ namespace BattleBomb.Core.Chapters
             float xpMultiplier,
             in ElementalMultipliers climate,
             bool knowsMore = false,
-            Twist twist = Twist.None)
+            Twist twist = Twist.None,
+            float signatureLuck = 0f)
         {
+            SignatureLuck = signatureLuck;
             LevelStamp = levelStamp < 1 ? 1 : levelStamp;
             LootProgress = lootProgress < 0f ? 0f : lootProgress;
             LootDifficulty = lootDifficulty < 0f ? 0f : lootDifficulty;
@@ -54,6 +57,7 @@ namespace BattleBomb.Core.Chapters
             tier.XpMultiplier,
             stage.Climate,
             tier.KnowsMore,
-            tier.Twist);
+            tier.Twist,
+            tier.SignatureLuck);
     }
 }

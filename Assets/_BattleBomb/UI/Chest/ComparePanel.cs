@@ -23,7 +23,7 @@ namespace BattleBomb.UI.Chest
     {
         private const int Rows = 4;
         private const int Columns = 3;
-        private const int RowCount = ItemComparison.Always + 9;
+        private const int RowCount = ItemComparison.Always + 12;
 
         private static readonly Color Flat = new Color(0.965f, 0.937f, 0.886f, 0.28f);
 

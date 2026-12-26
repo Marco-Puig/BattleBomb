@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Loot;
@@ -29,8 +30,8 @@ namespace BattleBomb.Tests.EditMode
         /// <summary>Two synthetic elements (D38) — the generator never learns their names.</summary>
         private static readonly ElementId[] Elements = { new ElementId(1), new ElementId(2) };
 
-        private static GenerationContext Context(float score, int level = 1) =>
-            new GenerationContext(score, level, Catalog, QualityTable.Default, DropWeights.Default, Elements);
+        private static GenerationContext Context(float score, int level = 1, QualityTable table = default) =>
+            new GenerationContext(score, level, Catalog, table, DropWeights.Default, Elements);
 
         [Test]
         public void The_same_seed_and_context_replay_the_identical_item()
@@ -107,6 +108,18 @@ namespace BattleBomb.Tests.EditMode
                 Assert.That(item.AffixCount, Is.InRange(3, 4));
                 counts.Add(item.AffixCount);
             }
+
+            QualityRow top = QualityTable.Default.For(QualityRank.Mythical);
+            var rows = new QualityRow[QualityTable.RankCount];
+            System.Array.Fill(rows, new QualityRow(0f, top.StatBudget, top.AffixMin, top.AffixMax, top.UpgradeCapacity, powers: 2));
+            ItemGenerator.Roll(rng, context, out ItemInstance plain);
+            ItemGenerator.Roll(rng, Context(99f, table: new QualityTable(rows)).WithForcedSlot(ItemSlot.Weapon), out ItemInstance strong);
+            AffixId[] powers = strong.Affixes.Where(affix => affix.IsPower).Select(affix => affix.Id).ToArray();
+            Assert.That(powers.Distinct().Count(), Is.EqualTo(2), "Two powers, never the same twice.");
+            Assert.That(strong.Affixes.Where(affix => !affix.IsPower), Is.EqualTo(plain.Affixes), "A power changed the rest of the roll.");
+            var targets = new List<UpgradeTarget>();
+            ItemUpgrade.Targets(strong, targets);
+            Assert.That(targets.Any(target => target.IsAffix && strong.Affixes[target.AffixIndex].IsPower), Is.False, "A power has no size to raise.");
 
             Assert.That(counts, Does.Contain(3), "even the top rank can come up short");
             Assert.That(counts, Does.Contain(4));

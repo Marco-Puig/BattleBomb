@@ -18,46 +18,64 @@ MonoBehaviour:
     AffixMin: 0
     AffixMax: 0
     UpgradeCapacity: 0
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 0.7
     StatBudget: 0.7
     AffixMin: 0
     AffixMax: 0
     UpgradeCapacity: 1
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 0.95
     StatBudget: 0.85
     AffixMin: 0
     AffixMax: 1
     UpgradeCapacity: 1
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 1.2
     StatBudget: 1
     AffixMin: 1
     AffixMax: 1
     UpgradeCapacity: 2
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 1.6
     StatBudget: 1.2
     AffixMin: 1
     AffixMax: 2
     UpgradeCapacity: 3
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 2.1
     StatBudget: 1.45
     AffixMin: 2
     AffixMax: 2
     UpgradeCapacity: 4
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 2.8
     StatBudget: 1.75
     AffixMin: 2
     AffixMax: 3
     UpgradeCapacity: 5
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 3.7
     StatBudget: 2.1
     AffixMin: 3
     AffixMax: 3
     UpgradeCapacity: 6
+    PromotionChance: 0.02
+    Powers: 0
   - MinScore: 5
     StatBudget: 2.5
     AffixMin: 3
     AffixMax: 4
     UpgradeCapacity: 8
+    PromotionChance: 0.02
+    Powers: 0
   _helmetWeight: 11
   _chestWeight: 11
   _bootsWeight: 11

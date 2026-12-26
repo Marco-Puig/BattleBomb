@@ -41,6 +41,8 @@ namespace BattleBomb.Editor.Dev
             internal int Stage, ResumeAt, Seconds, After;
             internal int[] Weapons = { 7, 7 };
             internal Trials Trials;
+            internal string Element = "Ice";
+            internal ClipBot.Habit Habit;
             internal Func<SimulationDriver, StageRunner, bool> Moment;
         }
 
@@ -62,6 +64,19 @@ namespace BattleBomb.Editor.Dev
                 case "bowling-off":
                 case "bowling-on":
                     return new Shot { Stage = 2, ResumeAt = -1, Seconds = 18, After = 22, Moment = (_, stage) => IsFightIn(stage, 1), Trials = { BodiesBowl = name.EndsWith("-on") } };
+                case "friend-off":
+                case "friend-on":
+                    return new Shot
+                    {
+                        Stage = 1, ResumeAt = 2, Seconds = 16, After = 16, Moment = (_, stage) => IsFightIn(stage, 3), Element = "Air", Habit = ClipBot.Habit.Throws,
+                        Trials = { ThrowsFriendsHigh = name.EndsWith("-on") },
+                    };
+                case "ice-bolt-off":
+                case "ice-bolt-on":
+                    return new Shot
+                    {
+                        Stage = 1, ResumeAt = 2, Seconds = 16, After = 16, Moment = (_, stage) => IsFightIn(stage, 3), Habit = ClipBot.Habit.Casts, Trials = { BoltsPierce = name.EndsWith("-on") },
+                    };
                 case "loot":
                     return new Shot { Stage = 1, ResumeAt = 2, Seconds = 8, After = 3, Moment = (game, _) => game.Pickups.Any(each => each != null && !each.Item.IsConsumable) };
                 case "pit":
@@ -80,6 +95,10 @@ namespace BattleBomb.Editor.Dev
         [MenuItem(Menu + "Slimes arriving, thrown in")] private static void ThrownIn() => Film("arriving-on");
         [MenuItem(Menu + "Bodies thrown")] private static void Thrown() => Film("bowling-off");
         [MenuItem(Menu + "Bodies thrown, bowling")] private static void Bowling() => Film("bowling-on");
+        [MenuItem(Menu + "A friend thrown up")] private static void Friend() => Film("friend-off");
+        [MenuItem(Menu + "A friend thrown up, higher")] private static void FriendHigh() => Film("friend-on");
+        [MenuItem(Menu + "Ice's bolt")] private static void Bolt() => Film("ice-bolt-off");
+        [MenuItem(Menu + "Ice's bolt, going through")] private static void BoltThrough() => Film("ice-bolt-on");
         [MenuItem(Menu + "The first gear to drop")] private static void Loot() => Film("loot");
         [MenuItem(Menu + "The launch into the pit")] private static void Pit() => Film("pit");
         [MenuItem(Menu + "The champion's grab")] private static void Grab() => Film("grab");
@@ -115,7 +134,7 @@ namespace BattleBomb.Editor.Dev
             StageRunner stage = Object.FindAnyObjectByType<StageRunner>();
             Application.runInBackground = true;
             yield return new WaitUntil(() => stage.IsStageLoaded);
-            Dress(game, shot.Weapons);
+            Dress(game, shot);
             stage.Launch(AssetDatabase.LoadAssetAtPath<ChapterDefinition>("Assets/_BattleBomb/Data/Chapters/Chapter1/Chapter1.asset"), shot.Stage, 0, shot.ResumeAt);
             typeof(SimulationDriver).GetProperty("Trials", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, shot.Trials);
             yield return new WaitUntil(() => stage.IsStageLoaded && stage.StageIndex == shot.Stage);
@@ -174,7 +193,7 @@ namespace BattleBomb.Editor.Dev
         }
 
         /// <summary>Knights partway through the chapter: the level, points spent, a weapon and steel on.</summary>
-        private static void Dress(SimulationDriver game, int[] weapons)
+        private static void Dress(SimulationDriver game, Shot shot)
         {
             foreach (MonoBehaviour box in Object.FindObjectsByType<MonoBehaviour>().Where(each => each.GetType().Name == "NetDevOverlay"))
             {
@@ -187,7 +206,7 @@ namespace BattleBomb.Editor.Dev
             {
                 if (knight.PlayerId.Value == 1)
                 {
-                    DevElementSwitch.Wear(1, "Ice");
+                    DevElementSwitch.Wear(1, shot.Element);
                 }
 
                 PlayerInventory bag = knight.GetComponent<PlayerInventory>();
@@ -201,12 +220,12 @@ namespace BattleBomb.Editor.Dev
                 }
 
                 bag.SetAutoEquip(true);
-                foreach (int item in new[] { weapons[knight.PlayerId.Value], 4, 5, 6 })
+                foreach (int item in new[] { shot.Weapons[knight.PlayerId.Value], 4, 5, 6 })
                 {
                     bag.Take(game.RollDebugItem(item, 0.6f));
                 }
 
-                _ = new ClipBot(game, knight);
+                _ = new ClipBot(game, knight, knight.PlayerId.Value == 1 ? shot.Habit : ClipBot.Habit.Fights);
             }
         }
 

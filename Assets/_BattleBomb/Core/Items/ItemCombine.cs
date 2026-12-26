@@ -28,7 +28,7 @@ namespace BattleBomb.Core.Items
     /// </summary>
     public static class ItemCombine
     {
-        /// <summary>The jackpot: how often a reroll comes back one rank up (D44, tunable).</summary>
+        /// <summary>The jackpot: how often a reroll comes back one rank up (D44). The ladder can say otherwise for a rank.</summary>
         public const float PromotionChance = 0.02f;
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace BattleBomb.Core.Items
             // The ceiling is the ladder's top rung, not a named rank: ranks reserved for a later
             // release sit above RankCount and must stay unreachable until the table grows.
             next = next.NextFloat(out float promotionDraw);
-            bool promoted = promotionDraw < PromotionChance
+            bool promoted = promotionDraw < context.Table.For(a.Quality).PromotionChance
                 && (int)a.Quality < QualityTable.RankCount - 1;
             QualityRank rank = promoted ? a.Quality + 1 : a.Quality;
 

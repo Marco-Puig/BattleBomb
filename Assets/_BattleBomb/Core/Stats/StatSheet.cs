@@ -35,6 +35,9 @@ namespace BattleBomb.Core.Stats
         /// <summary>Units every cast's reach gains from gear: the worn Magic Range on its slowing curve (D63).</summary>
         public readonly float MagicRange;
 
+        /// <summary>What every cast's damage is multiplied by.</summary>
+        public readonly float MagicPower;
+
         /// <summary>What incoming elements are worth against this build (D40), 1 being neutral.</summary>
         public readonly ElementalMultipliers ElementalResistance;
 
@@ -42,11 +45,12 @@ namespace BattleBomb.Core.Stats
             float maxHealth, float maxMana, float manaRegen, float weaponDamage,
             float swingSpeedMultiplier, float critChance, float critDamageMultiplier,
             float defence, float moveSpeedMultiplier, float slowResist, float weightSlow,
-            float lifeSteal, float knockbackMultiplier, float magicDamage, float magicRange,
+            float lifeSteal, float knockbackMultiplier, float magicDamage, float magicRange, float magicPower,
             in ElementalMultipliers elementalResistance)
         {
             MagicDamage = magicDamage;
             MagicRange = magicRange;
+            MagicPower = magicPower;
             ElementalResistance = elementalResistance;
             MaxHealth = maxHealth;
             MaxMana = maxMana;
@@ -80,7 +84,8 @@ namespace BattleBomb.Core.Stats
             in BaseStats stats,
             in StatTuning tuning,
             IReadOnlyList<GearContribution> gear,
-            IReadOnlyList<ElementalMultiplier> elementalResistances = null)
+            IReadOnlyList<ElementalMultiplier> elementalResistances = null,
+            float magicPerMana = 0f)
         {
             float weaponDamage = 0f;
             float swingBonus = 0f;
@@ -131,12 +136,13 @@ namespace BattleBomb.Core.Stats
                 speedBonus = tuning.MoveSpeedCapBonus;
             }
 
+            float magicPower = 1f + stats.Mana * magicPerMana;
             float netWeight = Mathf.Max(0f, weight * (1f - Mathf.Clamp01(weightReduction)));
 
             return new StatSheet(
                 maxHealth: tuning.BaseMaxHealth + stats.Hp * tuning.HealthPerPoint + healthBonus,
                 maxMana: tuning.BaseMaxMana + stats.Mana * tuning.ManaPerPoint + manaBonus,
-                manaRegen: tuning.BaseManaRegen + manaRegen,
+                manaRegen: (tuning.BaseManaRegen + manaRegen) * magicPower,
                 weaponDamage: weaponDamage * (1f + stats.Strength * tuning.DamagePerStrengthPoint),
                 swingSpeedMultiplier: Mathf.Max(MinSwingSpeedMultiplier, 1f + swingBonus),
                 critChance: Mathf.Clamp01(critChance),
@@ -149,6 +155,7 @@ namespace BattleBomb.Core.Stats
                 knockbackMultiplier: 1f + knockbackBonus,
                 magicDamage: Mathf.Max(0f, magicDamage),
                 magicRange: Slowing(Mathf.Max(0f, magicRange), tuning.MagicRangeCeiling, tuning.MagicRangeScale),
+                magicPower: magicPower,
                 elementalResistance: BuildResistance(elementalResistances, tuning.ElementalResistCap));
         }
 

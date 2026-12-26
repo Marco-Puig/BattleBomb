@@ -120,20 +120,20 @@ namespace BattleBomb.Core.Combat
         /// every cast, which is the entire caster build — Strength never reaches here (D32), so
         /// what a character's magic is worth is decided in loot.
         /// </summary>
-        public MagicKit ScaledByGear(float bonusDamage, float bonusRange)
+        public MagicKit ScaledByGear(float bonusDamage, float bonusRange, float power = 1f)
         {
-            if (bonusDamage <= 0f && bonusRange <= 0f)
+            if (bonusDamage <= 0f && bonusRange <= 0f && power <= 1f)
             {
                 return this;
             }
 
             return new MagicKit(
-                Boosted(Splash, bonusDamage, bonusRange),
-                Boosted(Aura, bonusDamage, bonusRange),
-                Boosted(Leap, bonusDamage, bonusRange));
+                Boosted(Splash, bonusDamage, bonusRange, power),
+                Boosted(Aura, bonusDamage, bonusRange, power),
+                Boosted(Leap, bonusDamage, bonusRange, power));
         }
 
-        private static MagicCast Boosted(in MagicCast cast, float bonusDamage, float bonusRange)
+        private static MagicCast Boosted(in MagicCast cast, float bonusDamage, float bonusRange, float power)
         {
             if (!cast.IsAuthored)
             {
@@ -141,7 +141,7 @@ namespace BattleBomb.Core.Combat
             }
 
             return new MagicCast(
-                cast.Attack.WithPower(cast.Attack.Damage + bonusDamage, cast.Attack.ReachX + bonusRange),
+                cast.Attack.WithPower((cast.Attack.Damage + bonusDamage) * power, cast.Attack.ReachX + bonusRange),
                 cast.ManaCost, cast.LiftSpeed, cast.Delivery, cast.ProjectileSpeed);
         }
 

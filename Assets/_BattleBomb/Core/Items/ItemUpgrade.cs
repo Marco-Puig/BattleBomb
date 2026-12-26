@@ -88,7 +88,10 @@ namespace BattleBomb.Core.Items
 
             for (int i = 0; i < item.AffixCount; i++)
             {
-                buffer.Add(UpgradeTarget.Affix(i));
+                if (!item.Affixes[i].IsPower)
+                {
+                    buffer.Add(UpgradeTarget.Affix(i));
+                }
             }
 
             return buffer.Count;
@@ -117,7 +120,7 @@ namespace BattleBomb.Core.Items
 
             if (target.IsAffix)
             {
-                if (target.AffixIndex >= item.AffixCount)
+                if (target.AffixIndex >= item.AffixCount || item.Affixes[target.AffixIndex].IsPower)
                 {
                     return false;
                 }

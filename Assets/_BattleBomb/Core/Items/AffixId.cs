@@ -18,5 +18,10 @@ namespace BattleBomb.Core.Items
         MagicRange = 101,
         ElementalResistance = 102,
         WeaponInfusion = 103,
+
+        /// <summary>Powers, on trial: what a piece does, rather than a number it adds. A heavy blow that lands bursts around the wearer.</summary>
+        HeavyBursts = 104,
+        ThirdLightShoots = 105,
+        KillGivesMana = 106,
     }
 }

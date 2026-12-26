@@ -15,6 +15,7 @@ namespace BattleBomb.UI.Items
         private readonly string _format;
         private readonly string _unit;
         private readonly bool _isLowerBetter;
+        private readonly bool _isPower;
 
         internal CompareRow(string name, float mine, float worn, string format, string unit = "", bool isLowerBetter = false)
         {
@@ -25,7 +26,12 @@ namespace BattleBomb.UI.Items
             _format = format;
             _unit = unit;
             _isLowerBetter = isLowerBetter;
+            _isPower = false;
         }
+
+        /// <summary>Something a piece does or does not do.</summary>
+        internal CompareRow(string name, bool mine, bool worn)
+            : this(name, mine ? 1f : 0f, worn ? 1f : 0f, "F0") => _isPower = true;
 
         internal bool IsEmpty => Mine <= 0f && Worn <= 0f;
 
@@ -33,9 +39,9 @@ namespace BattleBomb.UI.Items
 
         internal bool IsBetter => _isLowerBetter ? Mine < Worn : Mine > Worn;
 
-        internal string Value => Mine.ToString(_format) + _unit;
+        internal string Value => _isPower ? (Mine > 0f ? "yes" : "no") : Mine.ToString(_format) + _unit;
 
-        internal string Change => IsSame ? "—" : (Mine > Worn ? "▲ +" : "▼ ") + (Mine - Worn).ToString(_format) + _unit;
+        internal string Change => IsSame ? "—" : _isPower ? (Mine > Worn ? "▲" : "▼") : (Mine > Worn ? "▲ +" : "▼ ") + (Mine - Worn).ToString(_format) + _unit;
     }
 
     /// <summary>The lines of an item against the worn one, for the chest's compare panel and a drop's card.</summary>
@@ -63,6 +69,9 @@ namespace BattleBomb.UI.Items
             rows.Add(new CompareRow("Knockback", mine.KnockbackBonus, theirs.KnockbackBonus, "F0", "%"));
             rows.Add(new CompareRow("Magic damage", mine.MagicDamage, theirs.MagicDamage, "F0"));
             AddIfAny(rows, new CompareRow("Magic range", mine.MagicRange, theirs.MagicRange, "F1"));
+            AddPower(rows, "Heavy bursts", AffixId.HeavyBursts, item, worn);
+            AddPower(rows, "Third light shoots", AffixId.ThirdLightShoots, item, worn);
+            AddPower(rows, "Kill gives mana", AffixId.KillGivesMana, item, worn);
             foreach (AffixId affix in new[] { AffixId.WeaponInfusion, AffixId.ElementalResistance })
             {
                 foreach (ElementSpec element in elements.Specs)
@@ -72,6 +81,9 @@ namespace BattleBomb.UI.Items
                 }
             }
         }
+
+        private static void AddPower(List<CompareRow> rows, string name, AffixId power, in ItemInstance item, in ItemInstance worn) =>
+            AddIfAny(rows, new CompareRow(name, item.Rolled(power, ElementId.None) > 0f, worn.Rolled(power, ElementId.None) > 0f));
 
         private static void AddIfAny(List<CompareRow> rows, in CompareRow row)
         {

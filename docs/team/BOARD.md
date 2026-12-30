@@ -7,16 +7,16 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | A new demo that says why a join failed, then job 43: the seven things from the first real play | 44: the new opening |
-| Art | OpenCode (GPT) | Job 3 is posted: the wreck, the carriage with its horse, the opening's paintings, a study of loot that shows its quality | The pieces Michael picks from job 2's sheets |
+| Builder | Claude, holds Unity | Job 43: the seven things from the first real play | 44: the new opening. 45: the pictures Art has finished |
+| Art | OpenCode (GPT) | Job 4 is posted: what Michael picked on 30 December, a new king, and the rest of job 3. ChatGPT's image allowance is back on 31 December, about 15:45 | |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
 when Art has answered. How Art's lane works: `opencode.md`. What is left overall: `../ROADMAP.md`.
 
 ## Waiting on Michael
 
-1. **Art's image tool,** if OpenRouter stops it again: which paid connection, or do you make the pictures yourself?
-2. **Chapter 1:** what should change about the champion's body; which aliens are in the game. Unknown and so not
+1. **The crashed ship:** disc, capsule or two lobes. And what the king should be like: none of the first three was liked.
+2. **Chapter 1:** which aliens are in the game. Unknown and so not
    built: whether touching the big slime throws you back, whether the gear floating inside it is loot, the crown
    shown on the crashed ship, a chapter picture before starting.
 3. **A play session:** `../PLAYTEST.md` part 1. Start with stage 1 alone: is its last fight a wall, and is

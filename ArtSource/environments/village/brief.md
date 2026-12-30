@@ -35,10 +35,10 @@ attaches it and copies it. The big slime takes the buildings one by one, so each
 ## The tutorial carriage
 
 **Attach:** `ArtSource/_style/AI/_raw/ch1-village.png`; `ArtSource/environments/village/AI/village-cart__ai_v1.png` for timber and wheel shapes; `ArtSource/_style/AI/_raw/ch1-knights-a.png` for knight scale.
-**Judge:** can you see where two knights jump out and where they would land, even with the carriage viewed from game distance?
+**Judge:** can you read the arrival at game distance, and could the horse, carriage and carpet each be cut out cleanly?
 
 ```
-Make one wide comparison sheet, three equal panels with clean gutters. Show the carriage stopped on the reference village road from the slightly elevated side-on gameplay angle. In each, show two small, closed-helmet knights at the open exit for scale, with space to jump down into a wide, clear, evenly lit play band. Left: rounded covered carriage with an open side door and one low step. Middle: open wagon with a low hinged side that folds flat to give the knights a wide exit. Right: tall enclosed carriage with a curved roof and a wide open rear step, seen at a slight angle so the opening reads. Use the reference cart's chunky timber and round wheels, with clear differences in roof shape and exit placement. Frame the carriage body, not its means of pulling; leave open space in front with no driver, draft animal or aliens. Keep the road and scenery behind simple and free of dark outlines.
+Make one wide comparison sheet, three equal panels with clean gutters, at a slightly elevated side-on gameplay angle. Each panel shows the arrival as three complete, separately cuttable pieces: a chunky storybook horse in front facing right, a carriage behind it, and a quiet red carpet on the ground next to its exit. Leave visible transparent gutters between their silhouettes; show the short harness on the horse without reins or shafts bridging the gap. Draw the carpet wide enough for two knights side by side. Use the knight reference for scale but draw no people, driver or aliens. Left: rounded covered carriage with an open side door and one low step. Middle: open wagon with a low hinged side that folds flat for a wide exit. Right: tall enclosed carriage with a curved roof and wide open rear step, angled only enough to show the opening. Use the reference cart's chunky timber and round wheels. Keep the carpet flat and low-contrast, without a heavy outline.
 Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
 characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
 thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
@@ -46,7 +46,34 @@ hard-edged shadow tone about 25% darker and slightly cooler, and at most one sma
 comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
 exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
 painted ground shadow, and no symbols, emblems or writing anywhere.
-Output: one wide sheet, whole carriage visible in each panel, no fog, bloom, glow, vignette, colour grade, watermarks or outer border.
+Output: one wide sheet, true transparent alpha, every horse, carriage and carpet fully visible, no fog, bloom, glow, vignette, colour grade, watermarks or outer border.
+```
+
+## The arrival carpet
+
+**Attach:** `ArtSource/_style/AI/_raw/ch1-village.png` for the game's camera and painted scenery.
+**Judge:** can two knights stand side by side, and would a ground warning stay legible on the red?
+
+```
+Draw three isolated, aligned sprite pieces on one transparent sheet for a red arrival carpet running left to right. View it from the game's side-on camera about 24 degrees down, lying flat. Show a left end, a repeatable central strip, and a right end with clear transparent gaps. Keep the straight edges, depth, colour and thin low-contrast border at exactly the same height and angle across all three pieces so they join. The middle tiles left to right. It is wide enough across its depth for two little knights. Use a quiet mid-value brick red, with almost no texture and enough contrast against a dark ground shadow and a bright warning. Soft painted edges, no black outline, no heavy fringe, motifs, figures, lettering, shadows, bloom, glow, fog, vignette or colour grade.
+```
+
+## Someone to talk to
+
+**Attach:** `ArtSource/_style/AI/_raw/ch1-knights-a.png` for line and scale; `ArtSource/_style/AI/_raw/ch1-village.png` for the village palette.
+**Judge:** which ordinary person looks friendly and distinct beside a closed-helmet knight?
+
+```
+One wide comparison sheet of four full-body, unnamed village people, same scale, ground line and three-quarter view. Left to right: a round shopkeeper with an apron and folded towels; a tall villager with rolled sleeves and an open-handed greeting; a short basket seller holding their basket low to one side; a broad villager in a simple headscarf waving. Give them plainly different silhouettes and approachable expressions without implying a backstory, heraldry or rank. Match the characters' bold warm near-black outlines, flat colours, one hard-edged shadow tone, big heads and rounded hands. Transparent background, clear gutters, all figures whole. No knights, aliens, words, bloom, glow, fog, vignette or colour grade.
+```
+
+## Festive village dressing
+
+**Attach:** `ArtSource/_style/AI/_raw/ch1-village.png`.
+**Judge:** does the village feel ready for a celebration while still looking like the same village?
+
+```
+One transparent scenery sheet for the reference storybook village. Draw two separate short strings of plain fabric bunting, one gently sagging and one shallow, plus three separate small cloth flags on simple poles. Use large readable shapes, muted sky blue, warm red and gold, clean painted edges and no dark outline. Leave clear transparent room between every cutout. No buildings, people, aliens, symbols, emblems, text, painted shadows, bloom, glow, fog, vignette or colour grade.
 ```
 
 ## The village road (landscape 1536×1024)

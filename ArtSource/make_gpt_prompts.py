@@ -31,12 +31,22 @@ PHASES = [
         ('environments/castle-tavern/brief.md', 'The celebration hall', RAW.format('environments/castle-tavern', 'castle-hall-looks.png')),
         ('npcs/butler/brief.md', 'The butler with the crown', RAW.format('npcs/butler', 'butler-looks.png')),
         ('environments/crashed-ship/brief.md', 'The crashed ship', RAW.format('environments/crashed-ship', 'crashed-ship-looks.png')),
-        ('environments/village/brief.md', 'The tutorial carriage', RAW.format('environments/village', 'carriage-looks.png')),
     ]),
     ('Opening paintings', 'Three separate paintings for the opening crawl.', 135, [
         ('environments/opening/brief.md', 'A castle on a hill', RAW.format('environments/opening', 'opening-castle.png')),
         ('environments/opening/brief.md', 'The villages around the castle', RAW.format('environments/opening', 'opening-villages.png')),
         ('environments/opening/brief.md', "The Knight Squad's four lowest", RAW.format('environments/opening', 'opening-four-knights.png')),
+    ]),
+    ('Prelude arrival', 'Compare three carriage designs, each with a horse and red carpet.', 134, [
+        ('environments/village/brief.md', 'The tutorial carriage', RAW.format('environments/village', 'carriage-looks.png')),
+    ]),
+    ('Loot workmanship', 'A study to judge before any item set is drawn.', 138, [
+        ('icons/items/brief.md', 'Loot workmanship study', RAW.format('icons/items', 'loot-workmanship.png')),
+    ]),
+    ('Tutorial village arrival', 'Dress the existing village kit for the calm before the first slime.', 139, [
+        ('environments/village/brief.md', 'The arrival carpet', RAW.format('environments/village', 'arrival-carpet.png')),
+        ('environments/village/brief.md', 'Someone to talk to', RAW.format('npcs/village-greeter', 'village-greeter-looks.png')),
+        ('environments/village/brief.md', 'Festive village dressing', RAW.format('environments/village', 'village-festive-dressing.png')),
     ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). '
      'Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', 51, [

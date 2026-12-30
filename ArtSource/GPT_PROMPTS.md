@@ -5,7 +5,7 @@ change the brief and run the script again.**
 
 ## Where you are
 
-**12 left to make. Next: step 133, The crashed ship.**
+**13 left to make. Next: step 137, The Knight Squad's four lowest.**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
 ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-30.
@@ -22,14 +22,27 @@ ticked ✓ once its file is there, and its prompt leaves this list. Progress as 
 - ✓ 130. The king
 - ✓ 131. The celebration hall
 - ✓ 132. The butler with the crown
--   133. The crashed ship
--   134. The tutorial carriage
+- ✓ 133. The crashed ship
 
 **Opening paintings**
 
--   135. A castle on a hill
--   136. The villages around the castle
+- ✓ 135. A castle on a hill
+- ✓ 136. The villages around the castle
 -   137. The Knight Squad's four lowest
+
+**Prelude arrival**
+
+-   134. The tutorial carriage
+
+**Loot workmanship**
+
+-   138. Loot workmanship study
+
+**Tutorial village arrival**
+
+-   139. The arrival carpet
+-   140. Someone to talk to
+-   141. Festive village dressing
 
 **Temporary music (on hold until the story is finished)**
 
@@ -54,76 +67,9 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## Prelude look studies
-
-*Each sheet offers three choices. The alien designs are still open; leave their space empty.*
-
-### 133. The crashed ship
-
-- **Attach:** everything in the folder `ArtSource/_attach/133/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png` for the road and landscape; `ArtSource/reference/castle-tavern-frame/AI/_raw/tavern-frame-c.png` for the castle masonry.
-- **Judge:** does the shape instantly read as a crashed ship with a clear way past it towards the village?
-- **Save as:** `crashed-ship-looks.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/crashed-ship/brief.md`
-
-```
-Make one wide comparison sheet with three equal panels and clean gutters. In each panel, use a slightly elevated side-on gameplay view, a rounded castle wall on the left and one clear, quiet road across the play band towards distant village roofs on the right. The crashed vessel lies beyond the road: show a short furrow and a few broken pieces there, leaving the road unblocked. Left: broad disc hull with a broken rim, tipped on its edge. Middle: long blunt capsule with a crumpled nose embedded diagonally. Right: compact two-lobed hull with one lobe sunk and a torn seam. Keep the material simple and matte, with no markings. Leave the area beside each wreck empty; no aliens, king, figures, crown or projection.
-Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
-exaggerated, rounded shapes (bulbous trees, curving hills, chunky rocks) with clean painted edges,
-rich saturated colour and bold colour contrast between layers. Crisp and clear: no fog, haze, bloom or
-glow. Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no realistic
-leaves or grass blades, no hazy washed-out distance. Distant layers are simpler and cooler (vivid
-purples, teals and blues), near layers warmer and more saturated (greens and golds). Softer than
-the game's bold-outlined characters and with no black outlines, so the characters and their
-shadows stand out.
-Output: one wide sheet, no vignette, colour grade, writing, watermarks or outer border.
-```
-
-### 134. The tutorial carriage
-
-- **Attach:** everything in the folder `ArtSource/_attach/134/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; `ArtSource/environments/village/AI/village-cart__ai_v1.png` for timber and wheel shapes; `ArtSource/_style/AI/_raw/ch1-knights-a.png` for knight scale.
-- **Judge:** can you see where two knights jump out and where they would land, even with the carriage viewed from game distance?
-- **Save as:** `carriage-looks.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/village/brief.md`
-
-```
-Make one wide comparison sheet, three equal panels with clean gutters. Show the carriage stopped on the reference village road from the slightly elevated side-on gameplay angle. In each, show two small, closed-helmet knights at the open exit for scale, with space to jump down into a wide, clear, evenly lit play band. Left: rounded covered carriage with an open side door and one low step. Middle: open wagon with a low hinged side that folds flat to give the knights a wide exit. Right: tall enclosed carriage with a curved roof and a wide open rear step, seen at a slight angle so the opening reads. Use the reference cart's chunky timber and round wheels, with clear differences in roof shape and exit placement. Frame the carriage body, not its means of pulling; leave open space in front with no driver, draft animal or aliens. Keep the road and scenery behind simple and free of dark outlines.
-Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
-characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
-thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
-hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
-comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
-exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
-painted ground shadow, and no symbols, emblems or writing anywhere.
-Output: one wide sheet, whole carriage visible in each panel, no fog, bloom, glow, vignette, colour grade, watermarks or outer border.
-```
-
----
-
 ## Opening paintings
 
 *Three separate paintings for the opening crawl.*
-
-### 135. A castle on a hill
-
-- **Attach:** None.
-- **Judge:** does the kingdom look inviting and far away, with enough quiet space under the hill for the opening words?
-- **Save as:** `opening-castle.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/opening/brief.md`
-
-```
-Paint one wide storybook kingdom establishing shot. From a low hill across the valley, show an original hilltop castle with one broad, stout keep and about a dozen slender round towers at uneven heights, steep roofs and little pennants. Group the towers in an irregular arc around the keep. Warm-roofed homes huddle at the castle's feet. A tall pale mountain sits behind the castle and huge white clouds rise in a blue sky. Keep the castle and cottages mostly in the upper three quarters; give the bottom quarter a continuous, low-contrast sweep of simple meadow. Use crisp painted edges, exaggerated round shapes, clear colours and simpler cool distant shapes. No characters, words, frame, bloom, glow, fog, haze, vignette or colour grade. Output: one wide 16:9 landscape painting.
-```
-
-### 136. The villages around the castle
-
-- **Attach:** everything in the folder `ArtSource/_attach/136/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`.
-- **Judge:** do the valley villages feel part of the same kingdom, and does one clearly need help?
-- **Save as:** `opening-villages.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/opening/brief.md`
-
-```
-Paint one wide storybook view looking down across several green valleys beneath a distant hilltop castle. In the valleys, scatter small bright clusters of rounded-roof cottages connected by narrow roads. Show one village plainly in trouble: a knocked-over cart and small grey slimes gathering at a broken fence beside its cottages. Keep the other hamlets peaceful. Match the reference's rounded roofs and trees, clean painted edges and happy clear colours. Keep the villages and trouble above the bottom quarter, which is a calm, low-contrast hillside without fine detail, ready for overlaid words. No aliens, lettering, borders, bloom, glow, fog, haze, vignette or colour grade. Output: one wide 16:9 landscape painting.
-```
 
 ### 137. The Knight Squad's four lowest
 
@@ -134,6 +80,87 @@ Paint one wide storybook view looking down across several green valleys beneath 
 
 ```
 Paint one wide storybook scene under the castle walls. Put exactly the four knights from the reference small in the scene, in full colour and standing back to back, all helmets completely closed. Keep their individual silhouettes and colours. Around them, suggest a crowd using only subdued, indistinct dark shapes and a few flat pale eye marks, with two larger anonymous shapes framing the far left and right edges close to the camera. Do not define who the crowd is: no identifiable creatures, uniforms, weapons, alien features or insignia. Use crisp, painted stone and simple cool shadows, with the plain ground kept low-contrast across the bottom quarter for overlaid words. The knights' clean outlines and flat colours carry the focus. No lettering, borders, bloom, glow, fog, haze, vignette or colour grade. Output: one wide 16:9 landscape painting.
+```
+
+---
+
+## Prelude arrival
+
+*Compare three carriage designs, each with a horse and red carpet.*
+
+### 134. The tutorial carriage
+
+- **Attach:** everything in the folder `ArtSource/_attach/134/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; `ArtSource/environments/village/AI/village-cart__ai_v1.png` for timber and wheel shapes; `ArtSource/_style/AI/_raw/ch1-knights-a.png` for knight scale.
+- **Judge:** can you read the arrival at game distance, and could the horse, carriage and carpet each be cut out cleanly?
+- **Save as:** `carriage-looks.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+Make one wide comparison sheet, three equal panels with clean gutters, at a slightly elevated side-on gameplay angle. Each panel shows the arrival as three complete, separately cuttable pieces: a chunky storybook horse in front facing right, a carriage behind it, and a quiet red carpet on the ground next to its exit. Leave visible transparent gutters between their silhouettes; show the short harness on the horse without reins or shafts bridging the gap. Draw the carpet wide enough for two knights side by side. Use the knight reference for scale but draw no people, driver or aliens. Left: rounded covered carriage with an open side door and one low step. Middle: open wagon with a low hinged side that folds flat for a wide exit. Right: tall enclosed carriage with a curved roof and wide open rear step, angled only enough to show the opening. Use the reference cart's chunky timber and round wheels. Keep the carpet flat and low-contrast, without a heavy outline.
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+Output: one wide sheet, true transparent alpha, every horse, carriage and carpet fully visible, no fog, bloom, glow, vignette, colour grade, watermarks or outer border.
+```
+
+---
+
+## Loot workmanship
+
+*A study to judge before any item set is drawn.*
+
+### 138. Loot workmanship study
+
+- **Attach:** everything in the folder `ArtSource/_attach/138/`, in number order. It holds `ArtSource/weapons/sword/AI/sword__ai_v1.png`; `ArtSource/icons/items/leather-chestplate/AI/leather-chestplate__ai_v1.png`; `ArtSource/icons/items/steel-helmet/AI/steel-helmet__ai_v1.png`, in that order.
+- **Judge:** can you tell wear and workmanship apart at 90 px without relying on glow, a frame or the item changing shape?
+- **Save as:** `loot-workmanship.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/icons/items/brief.md`
+
+```
+Make one exact 4-column by 3-row grid of twelve isolated game item icons on transparent alpha, with equal cells and wide clear gutters. Rows top to bottom: the reference plain sword, leather chestplate, steel helmet. Columns left to right: worn, clean, fine, masterwork. In each row keep exactly the same silhouette, outer line weight, scale, viewpoint and placement across all four cells. Worn: small interior chips and rust on steel or a scuffed seam or small tear inside the leather outline. Clean: faithfully redraw today's plain reference. Fine: neater surfaces and one narrow trim inside the original outline. Masterwork: richer material, restrained engraving or tooling, and one small inset gem. Keep the hierarchy visible through a few clear marks and material changes; colour and shine will be tuned in the game. Keep the isolated items fully in their cells. No labels, letters, frames, colour rims, effects, cast shadows, bloom, glow, fog, vignette or colour grade.
+```
+
+---
+
+## Tutorial village arrival
+
+*Dress the existing village kit for the calm before the first slime.*
+
+### 139. The arrival carpet
+
+- **Attach:** everything in the folder `ArtSource/_attach/139/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png` for the game's camera and painted scenery.
+- **Judge:** can two knights stand side by side, and would a ground warning stay legible on the red?
+- **Save as:** `arrival-carpet.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+Draw three isolated, aligned sprite pieces on one transparent sheet for a red arrival carpet running left to right. View it from the game's side-on camera about 24 degrees down, lying flat. Show a left end, a repeatable central strip, and a right end with clear transparent gaps. Keep the straight edges, depth, colour and thin low-contrast border at exactly the same height and angle across all three pieces so they join. The middle tiles left to right. It is wide enough across its depth for two little knights. Use a quiet mid-value brick red, with almost no texture and enough contrast against a dark ground shadow and a bright warning. Soft painted edges, no black outline, no heavy fringe, motifs, figures, lettering, shadows, bloom, glow, fog, vignette or colour grade.
+```
+
+### 140. Someone to talk to
+
+- **Attach:** everything in the folder `ArtSource/_attach/140/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-knights-a.png` for line and scale; `ArtSource/_style/AI/_raw/ch1-village.png` for the village palette.
+- **Judge:** which ordinary person looks friendly and distinct beside a closed-helmet knight?
+- **Save as:** `village-greeter-looks.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+One wide comparison sheet of four full-body, unnamed village people, same scale, ground line and three-quarter view. Left to right: a round shopkeeper with an apron and folded towels; a tall villager with rolled sleeves and an open-handed greeting; a short basket seller holding their basket low to one side; a broad villager in a simple headscarf waving. Give them plainly different silhouettes and approachable expressions without implying a backstory, heraldry or rank. Match the characters' bold warm near-black outlines, flat colours, one hard-edged shadow tone, big heads and rounded hands. Transparent background, clear gutters, all figures whole. No knights, aliens, words, bloom, glow, fog, vignette or colour grade.
+```
+
+### 141. Festive village dressing
+
+- **Attach:** everything in the folder `ArtSource/_attach/141/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`.
+- **Judge:** does the village feel ready for a celebration while still looking like the same village?
+- **Save as:** `village-festive-dressing.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
+
+```
+One transparent scenery sheet for the reference storybook village. Draw two separate short strings of plain fabric bunting, one gently sagging and one shallow, plus three separate small cloth flags on simple poles. Use large readable shapes, muted sky blue, warm red and gold, clean painted edges and no dark outline. Leave clear transparent room between every cutout. No buildings, people, aliens, symbols, emblems, text, painted shadows, bloom, glow, fog, vignette or colour grade.
 ```
 
 ---

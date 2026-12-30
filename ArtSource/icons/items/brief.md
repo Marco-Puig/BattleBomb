@@ -27,9 +27,8 @@ icon matches the weapon in hand.
 
 ## Rules for every icon
 
-- **One icon serves every quality rank.** The sack's cell frame carries the rank colour, and a
-  "Rusty" and a "Shiny" Steel Helmet share this picture (D33: materials are name flavour). Draw
-  each item **new and plain**: not battered, not gleaming, no rank colours.
+- **These icon batches are the clean anchors.** Draw each item new and plain. The ground-loot
+  workmanship study below explores wear and finish while keeping the item recognisable.
 - **Materials read as sets:** leather is warm brown with stitching and buckles; steel is cool grey
   with rivets and rolled edges. The helmet, chest and boots of one material share their motifs.
 - **Same camera for all:** three-quarter view. Weapons sit on a diagonal, lower-left to upper-right.
@@ -43,6 +42,18 @@ The Art lane cuts each icon onto a 512×512 transparent square, saves it as
 sends back a contact sheet at 64 px and 256 px for approval.
 
 ---
+
+## Loot workmanship study
+
+**Attach:** `ArtSource/weapons/sword/AI/sword__ai_v1.png`; `ArtSource/icons/items/leather-chestplate/AI/leather-chestplate__ai_v1.png`; `ArtSource/icons/items/steel-helmet/AI/steel-helmet__ai_v1.png`, in that order.
+**Judge:** can you tell wear and workmanship apart at 90 px without relying on glow, a frame or the item changing shape?
+
+```
+Make one exact 4-column by 3-row grid of twelve isolated game item icons on transparent alpha, with equal cells and wide clear gutters. Rows top to bottom: the reference plain sword, leather chestplate, steel helmet. Columns left to right: worn, clean, fine, masterwork. In each row keep exactly the same silhouette, outer line weight, scale, viewpoint and placement across all four cells. Worn: small interior chips and rust on steel or a scuffed seam or small tear inside the leather outline. Clean: faithfully redraw today's plain reference. Fine: neater surfaces and one narrow trim inside the original outline. Masterwork: richer material, restrained engraving or tooling, and one small inset gem. Keep the hierarchy visible through a few clear marks and material changes; colour and shine will be tuned in the game. Keep the isolated items fully in their cells. No labels, letters, frames, colour rims, effects, cast shadows, bloom, glow, fog, vignette or colour grade.
+```
+
+Review the same twelve drawings in a second grid scaled to 90 px visible height per item; resize
+the generated pixels rather than asking for a second rendering of the items.
 
 ## Batch A: armour (6 icons, 5 kept)
 

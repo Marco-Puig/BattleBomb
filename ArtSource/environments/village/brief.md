@@ -32,6 +32,23 @@ attaches it and copies it. The big slime takes the buildings one by one, so each
 
 ---
 
+## The tutorial carriage
+
+**Attach:** `ArtSource/_style/AI/_raw/ch1-village.png`; `ArtSource/environments/village/AI/village-cart__ai_v1.png` for timber and wheel shapes; `ArtSource/_style/AI/_raw/ch1-knights-a.png` for knight scale.
+**Judge:** can you see where two knights jump out and where they would land, even with the carriage viewed from game distance?
+
+```
+Make one wide comparison sheet, three equal panels with clean gutters. Show the carriage stopped on the reference village road from the slightly elevated side-on gameplay angle. In each, show two small, closed-helmet knights at the open exit for scale, with space to jump down into a wide, clear, evenly lit play band. Left: rounded covered carriage with an open side door and one low step. Middle: open wagon with a low hinged side that folds flat to give the knights a wide exit. Right: tall enclosed carriage with a curved roof and a wide open rear step, seen at a slight angle so the opening reads. Use the reference cart's chunky timber and round wheels, with clear differences in roof shape and exit placement. Frame the carriage body, not its means of pulling; leave open space in front with no driver, draft animal or aliens. Keep the road and scenery behind simple and free of dark outlines.
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+Output: one wide sheet, whole carriage visible in each panel, no fog, bloom, glow, vignette, colour grade, watermarks or outer border.
+```
+
 ## The village road (landscape 1536×1024)
 
 **Attach:** the village picture, `ArtSource/_style/AI/_raw/ch1-village.png`. New chat; every village sheet

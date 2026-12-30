@@ -5,17 +5,31 @@ change the brief and run the script again.**
 
 ## Where you are
 
-**11 left to make. Next: step 126, Swarm alien running.**
+**12 left to make. Next: step 133, The crashed ship.**
 
 **Save every result into one folder, `ArtSource/_raw/`,** named as the step says. A step is
-ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-23.
+ticked ✓ once its file is there, and its prompt leaves this list. Progress as of 2026-12-30.
 
 **Chapter 1 art handoff**
 
--   126. Swarm alien running
--   127. The big slime as scenery
--   128. The champion's new directions
--   129. The ticket booth
+- ✓ 126. Swarm alien running
+- ✓ 127. The big slime as scenery
+- ✓ 128. The champion's new directions
+- ✓ 129. The ticket booth
+
+**Prelude look studies**
+
+- ✓ 130. The king
+- ✓ 131. The celebration hall
+- ✓ 132. The butler with the crown
+-   133. The crashed ship
+-   134. The tutorial carriage
+
+**Opening paintings**
+
+-   135. A castle on a hill
+-   136. The villages around the castle
+-   137. The Knight Squad's four lowest
 
 **Temporary music (on hold until the story is finished)**
 
@@ -40,52 +54,86 @@ Paths starting `Assets/` or `ArtSource/` are inside the BattleBomb folder.
 
 ---
 
-## Chapter 1 art handoff
+## Prelude look studies
 
-*The Art lane generates these directly.*
+*Each sheet offers three choices. The alien designs are still open; leave their space empty.*
 
-### 126. Swarm alien running
+### 133. The crashed ship
 
-- **Attach:** everything in the folder `ArtSource/_attach/126/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-aliens-bugs.png`.
-- **Judge:** is this unmistakably the same small soldier running off with the same crown?
-- **Save as:** `swarm-alien-run.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/npcs/swarm-alien/brief.md`
-
-```
-Draw a single 2D game sprite, full body, of the third figure from the left in the reference: the small black and acid-green beetle soldier gripping the gold crown sideways. Keep its exact charcoal shell plates, lime segmented underside, lime slit eyes, pale mandibles, claws and feet. Keep the exact gold crown and its single green gem, clenched in both hands in front of it; it never wears it. Change only the pose: the soldier is sprinting away to the right, head and shell leaning forward, one leg thrown far back and the other bent forward. Match the near-black outlines, flat cel tones and three-quarter side view. No knight, no other alien, no ground shadow, no effects or speed lines, no text. Whole figure with clear margins, isolated on true transparent alpha.
-```
-
-### 127. The big slime as scenery
-
-- **Attach:** everything in the folder `ArtSource/_attach/127/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; then `ArtSource/props/big-slime/AI/_raw/big-slime-body-2.png` as the old silhouette to move away from.
-- **Judge:** does each version read as part of the village landscape until you notice it is a slime?
-- **Save as:** `big-slime-scenery-looks.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/enemies/brief.md`
+- **Attach:** everything in the folder `ArtSource/_attach/133/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png` for the road and landscape; `ArtSource/reference/castle-tavern-frame/AI/_raw/tavern-frame-c.png` for the castle masonry.
+- **Judge:** does the shape instantly read as a crashed ship with a clear way past it towards the village?
+- **Save as:** `crashed-ship-looks.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/crashed-ship/brief.md`
 
 ```
-Make one wide comparison sheet with three equal side-by-side village scenes and narrow clean gutters, no text. Match the reference village's painted, rounded storybook roofs, trees and roadside. In every panel, show exactly one cottage and one tiny big-headed knight in a fully closed helmet on the road for scale. A massive slime lies beyond the road behind the roofs and trees, the size of a small hill. Give it soft painted edges and the same low contrast as the hills; no character outline. Left: no face, broad low mound half-hidden behind a row of trees. Middle: a single partly hidden eye above the roofs, higher asymmetrical mound with its bulk spreading sideways. Right: a long sleepy hill with two subtle closed eyes between tree crowns, its weight sagging toward one end. Every silhouette can be staged later lying across the road as the way inside: keep the base broad and one lower side clear enough for entry, with no painted doorway. Keep the road clear in these views. These are three visibly different silhouettes of the same creature; no powers, no glow, no bloom, fog, vignette or colour grade.
+Make one wide comparison sheet with three equal panels and clean gutters. In each panel, use a slightly elevated side-on gameplay view, a rounded castle wall on the left and one clear, quiet road across the play band towards distant village roofs on the right. The crashed vessel lies beyond the road: show a short furrow and a few broken pieces there, leaving the road unblocked. Left: broad disc hull with a broken rim, tipped on its edge. Middle: long blunt capsule with a crumpled nose embedded diagonally. Right: compact two-lobed hull with one lobe sunk and a torn seam. Keep the material simple and matte, with no markings. Leave the area beside each wreck empty; no aliens, king, figures, crown or projection.
+Environment style: a whimsical storybook world painted for a 2D side-scrolling game. Simplified,
+exaggerated, rounded shapes (bulbous trees, curving hills, chunky rocks) with clean painted edges,
+rich saturated colour and bold colour contrast between layers. Crisp and clear: no fog, haze, bloom or
+glow. Hand-painted but clearly stylised, never realistic: no photographic detail, no fine textures, no realistic
+leaves or grass blades, no hazy washed-out distance. Distant layers are simpler and cooler (vivid
+purples, teals and blues), near layers warmer and more saturated (greens and golds). Softer than
+the game's bold-outlined characters and with no black outlines, so the characters and their
+shadows stand out.
+Output: one wide sheet, no vignette, colour grade, writing, watermarks or outer border.
 ```
 
-### 128. The champion's new directions
+### 134. The tutorial carriage
 
-- **Attach:** everything in the folder `ArtSource/_attach/128/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-champion.png`; then `ArtSource/_style/AI/_raw/ch1-pit.png`.
-- **Judge:** do the three silhouettes offer genuinely different directions while keeping the same fight?
-- **Save as:** `champion-directions.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/bosses/champion/brief.md`
-
-```
-One wide concept sheet with three distinct side-by-side silhouettes of the same giant slime boss, with clean gutters and no text. Each towers above two rows of little slime spectators and walks on two huge arms, with fists as its ground contact and no legs. Set a small closed-helmet knight in each belly for scale; the knight is visibly behind the translucent front and in front of the denser rear jelly. Work only in neutral greys with bold clean near-black lines on the boss and flat cel shading; no element. Left: low heavy torso, wide planted arms and a broad smug face; firm jelly. Middle: tallest with high sloping shoulders, long arms, a small stern face and a soft sagging waist. Right: asymmetrical rounded shoulders, one fist planted more forward, a wild expressive face and softer drooping jelly. Use three-quarter side views at a common ground line, equal scale, the crowd smaller and visually secondary. No writing, weapons, robe, effects, bloom, glow, haze, fog or vignette.
-```
-
-### 129. The ticket booth
-
-- **Attach:** everything in the folder `ArtSource/_attach/129/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; then `ArtSource/environments/village/AI/village-cottage-b__ai_v1.png`.
-- **Judge:** does it read as somebody's front door turned into a little booth, with room for a knight behind the counter?
-- **Save as:** `ticket-booth.png` in `ArtSource/_raw/`
-- *Brief:* `ArtSource/environments/pit/ticket-booth.md`
+- **Attach:** everything in the folder `ArtSource/_attach/134/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`; `ArtSource/environments/village/AI/village-cart__ai_v1.png` for timber and wheel shapes; `ArtSource/_style/AI/_raw/ch1-knights-a.png` for knight scale.
+- **Judge:** can you see where two knights jump out and where they would land, even with the carriage viewed from game distance?
+- **Save as:** `carriage-looks.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/village/brief.md`
 
 ```
-One cutout scenery card for a 2D side-scrolling village. An old rounded front door from the reference cottages has been made into a little ticket booth: the original wood jamb and curved lintel still show, with a shallow roof, an open serving hatch where the top half of the door was, and one simple counter board at waist height. Keep the opening transparent for a separately placed shopkeeper. Draw the booth alone from directly in front, upright, flat-bottomed and with clear margins. Match the reference village's simple rounded storybook timber, clean painted edges and flat warm colours; no heavy black outline. Leave the chest, shopkeeper and customers out of the card; they are placed separately. True transparent background, no painted ground shadow, signage, words, poster, fog, bloom, glow, vignette or colour grade.
+Make one wide comparison sheet, three equal panels with clean gutters. Show the carriage stopped on the reference village road from the slightly elevated side-on gameplay angle. In each, show two small, closed-helmet knights at the open exit for scale, with space to jump down into a wide, clear, evenly lit play band. Left: rounded covered carriage with an open side door and one low step. Middle: open wagon with a low hinged side that folds flat to give the knights a wide exit. Right: tall enclosed carriage with a curved roof and a wide open rear step, seen at a slight angle so the opening reads. Use the reference cart's chunky timber and round wheels, with clear differences in roof shape and exit placement. Frame the carriage body, not its means of pulling; leave open space in front with no driver, draft animal or aliens. Keep the road and scenery behind simple and free of dark outlines.
+Style: a touchable object in a 2D side-scrolling action game, drawn exactly like the game's
+characters. Bold, smooth, clean outlines in warm near-black (#1A1917): the outer silhouette line is
+thick, inner detail lines are half that. Flat, saturated fill colours, each with exactly one
+hard-edged shadow tone about 25% darker and slightly cooler, and at most one small highlight. Light
+comes from directly above, so the shading is symmetrical left to right. Chunky, rounded, slightly
+exaggerated storybook shapes. No gradients, no fine texture or realistic wood grain, no noise, no
+painted ground shadow, and no symbols, emblems or writing anywhere.
+Output: one wide sheet, whole carriage visible in each panel, no fog, bloom, glow, vignette, colour grade, watermarks or outer border.
+```
+
+---
+
+## Opening paintings
+
+*Three separate paintings for the opening crawl.*
+
+### 135. A castle on a hill
+
+- **Attach:** None.
+- **Judge:** does the kingdom look inviting and far away, with enough quiet space under the hill for the opening words?
+- **Save as:** `opening-castle.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/opening/brief.md`
+
+```
+Paint one wide storybook kingdom establishing shot. From a low hill across the valley, show an original hilltop castle with one broad, stout keep and about a dozen slender round towers at uneven heights, steep roofs and little pennants. Group the towers in an irregular arc around the keep. Warm-roofed homes huddle at the castle's feet. A tall pale mountain sits behind the castle and huge white clouds rise in a blue sky. Keep the castle and cottages mostly in the upper three quarters; give the bottom quarter a continuous, low-contrast sweep of simple meadow. Use crisp painted edges, exaggerated round shapes, clear colours and simpler cool distant shapes. No characters, words, frame, bloom, glow, fog, haze, vignette or colour grade. Output: one wide 16:9 landscape painting.
+```
+
+### 136. The villages around the castle
+
+- **Attach:** everything in the folder `ArtSource/_attach/136/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-village.png`.
+- **Judge:** do the valley villages feel part of the same kingdom, and does one clearly need help?
+- **Save as:** `opening-villages.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/opening/brief.md`
+
+```
+Paint one wide storybook view looking down across several green valleys beneath a distant hilltop castle. In the valleys, scatter small bright clusters of rounded-roof cottages connected by narrow roads. Show one village plainly in trouble: a knocked-over cart and small grey slimes gathering at a broken fence beside its cottages. Keep the other hamlets peaceful. Match the reference's rounded roofs and trees, clean painted edges and happy clear colours. Keep the villages and trouble above the bottom quarter, which is a calm, low-contrast hillside without fine detail, ready for overlaid words. No aliens, lettering, borders, bloom, glow, fog, haze, vignette or colour grade. Output: one wide 16:9 landscape painting.
+```
+
+### 137. The Knight Squad's four lowest
+
+- **Attach:** everything in the folder `ArtSource/_attach/137/`, in number order. It holds `ArtSource/_style/AI/_raw/ch1-knights-a.png`.
+- **Judge:** can you pick out all four knights by colour and silhouette, while the surrounding crowd remains unidentified?
+- **Save as:** `opening-four-knights.png` in `ArtSource/_raw/`
+- *Brief:* `ArtSource/environments/opening/brief.md`
+
+```
+Paint one wide storybook scene under the castle walls. Put exactly the four knights from the reference small in the scene, in full colour and standing back to back, all helmets completely closed. Keep their individual silhouettes and colours. Around them, suggest a crowd using only subdued, indistinct dark shapes and a few flat pale eye marks, with two larger anonymous shapes framing the far left and right edges close to the camera. Do not define who the crowd is: no identifiable creatures, uniforms, weapons, alien features or insignia. Use crisp, painted stone and simple cool shadows, with the plain ground kept low-contrast across the bottom quarter for overlaid words. The knights' clean outlines and flat colours carry the focus. No lettering, borders, bloom, glow, fog, haze, vignette or colour grade. Output: one wide 16:9 landscape painting.
 ```
 
 ---

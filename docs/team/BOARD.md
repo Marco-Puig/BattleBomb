@@ -7,8 +7,8 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | Nothing: every job is in, up to 41 | What Michael picks from the ten rules on trial |
-| Art | OpenCode (GPT) | Paused until about 26 December (GPT's weekly limit). Then job 2: the alien running, the ticket booth, the big slime as scenery, the champion's directions (steps 126–129) | The look of the prelude, as sheets to pick from |
+| Builder | Claude, holds Unity | Job 42: why a friend cannot join over Steam | 43: the seven things from the first real play. 44: the new opening |
+| Art | OpenCode (GPT) | Job 3 is posted: the wreck, the carriage with its horse, the opening's paintings, a study of loot that shows its quality | The pieces Michael picks from job 2's sheets |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says
 when Art has answered. How Art's lane works: `opencode.md`. What is left overall: `../ROADMAP.md`.

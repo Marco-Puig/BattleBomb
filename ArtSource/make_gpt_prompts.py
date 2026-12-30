@@ -26,6 +26,18 @@ PHASES = [
         (CHAMPION, "The champion's new directions", RAW.format('bosses/champion', 'champion-directions.png')),
         ('environments/pit/ticket-booth.md', 'The ticket booth', RAW.format('environments/pit', 'ticket-booth.png')),
     ]),
+    ('Prelude look studies', 'Each sheet offers three choices. The alien designs are still open; leave their space empty.', 130, [
+        ('npcs/king/brief.md', 'The king', RAW.format('npcs/king', 'king-looks.png')),
+        ('environments/castle-tavern/brief.md', 'The celebration hall', RAW.format('environments/castle-tavern', 'castle-hall-looks.png')),
+        ('npcs/butler/brief.md', 'The butler with the crown', RAW.format('npcs/butler', 'butler-looks.png')),
+        ('environments/crashed-ship/brief.md', 'The crashed ship', RAW.format('environments/crashed-ship', 'crashed-ship-looks.png')),
+        ('environments/village/brief.md', 'The tutorial carriage', RAW.format('environments/village', 'carriage-looks.png')),
+    ]),
+    ('Opening paintings', 'Three separate paintings for the opening crawl.', 135, [
+        ('environments/opening/brief.md', 'A castle on a hill', RAW.format('environments/opening', 'opening-castle.png')),
+        ('environments/opening/brief.md', 'The villages around the castle', RAW.format('environments/opening', 'opening-villages.png')),
+        ('environments/opening/brief.md', "The Knight Squad's four lowest", RAW.format('environments/opening', 'opening-four-knights.png')),
+    ]),
     ('Temporary music (on hold until the story is finished)', 'ChatGPT cannot make audio yet (September 2026). '
      'Paste these into the music tool you use; see the note in ArtSource/audio/music/brief.md.', 51, [
         (MUSIC, 'Title theme', 'ArtSource/audio/music/title-theme/AI/_raw/'),

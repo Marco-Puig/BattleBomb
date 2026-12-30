@@ -9,6 +9,8 @@ Where the game's pictures and sounds are made and kept, outside Unity. Each asse
    drawing goes on the list in `make_gpt_prompts.py`; run it to rebuild `GPT_PROMPTS.md`, which is never edited by hand.
 2. **Generate it** in OpenCode, or Michael does in ChatGPT and saves it to `_raw/`. `make_gpt_prompts.py --sort` files
    what is in `ArtSource/_raw/`.
+   In the signed-in ChatGPT browser, reuse one tab and check that the downloaded PNG is saved in ArtSource. Delete
+   nothing in that account: it is Michael's.
 3. **Cut it:** `cut_sheets.py <job>` for sheets, `rig/hero-template/cut_parts.py <skin>` for characters, a kit's own
    `prepare.py` for the rest. First clean the transparency on a copy: `_tools/imgprep.py snap-alpha <png>`.
 4. **Add the manifest row,** then copy the PNG to the same path in Unity (`docs/SYSTEMS.md`).

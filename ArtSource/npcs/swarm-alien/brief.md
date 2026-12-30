@@ -7,9 +7,10 @@ Both poses face right and hold the same crown; mirror for the other direction.
 | Card | Canvas | Ground pivot, from bottom left | Height |
 |---|---|---|---|
 | `swarm-alien-stand__ai_v1.png` | 640 × 512 px | (0.500, 0.0625), between the feet | 354 px at 160 px/u = 2.2125 u |
+| `swarm-alien-run__ai_v1.png` | 640 × 512 px | (0.500, 0.0625), between the feet | 354 px at 160 px/u = 2.2125 u |
 
-The reference's standing knight is 269 px tall and sets 2 u. Use the same canvas and pixel scale
-for the running card; land its lowest foot on the same ground line. Running art is pending.
+The reference's standing knight is 269 px tall and sets 2 u. Both cards use the same canvas and
+pixel scale, with the lowest foot on the same ground line.
 
 ## Swarm alien running
 

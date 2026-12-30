@@ -60,6 +60,25 @@ to match it: three windows, the ceiling beams, logs in the fireplace, a pair of 
 table, and stools at the bar. The fire and the candle flames are left out of the paint, because the
 game adds them as effects in part 3.
 
+## The celebration hall
+
+**Attach:** `ArtSource/reference/castle-tavern-frame/AI/_raw/tavern-frame-c.png`.
+**Judge:** can two players see the same clear floor, the little crown handoff at the back, and the front-wall break without one obscuring another?
+
+```
+Make one wide comparison sheet, three equal panels with clean gutters. Show three floor plans for the same castle celebration, each drawn at the reference's slightly elevated side-on gameplay angle. Keep a broad, evenly lit, low-contrast floor for two players between a rear tier and a short front wall section near the screen edge. Show the front section intact, with a readable breakaway seam, as a separate piece that does not cover the floor. Leave the space at the breach empty; no aliens. Each rear tier has a small spot for the butler holding the crown, visible beyond the players but clearly unreachable from the play band. Do not draw the butler or crown here. Use a few celebrating, closed-helmet knights for scale. Left: long timber banquet hall with a shallow rear dais. Middle: tall rounded stone hall with an open rear gallery. Right: compact celebration hall with a broad side stair rising outside the play band to a rear landing.
+Environment style: a whimsical storybook interior painted for a 2D side-scrolling game.
+Simplified, exaggerated, rounded shapes (chunky rounded timber beams, big soft-cornered stones,
+bulging barrels, curving shelves) with clean painted edges and rich, saturated, clear colour. Warm
+hearth and candle light in golds and ambers, with cooler deep blues and purples in the shadowed
+corners and through the windows, all painted as clean flat shapes. Crisp and clear: no fog, haze,
+mist, bloom, glow halos or soft light overlay anywhere. Hand-painted but clearly stylised, never
+realistic: no photographic detail, no fine textures, no realistic wood grain or stone pores, no
+washed-out colours. The room itself has no black outlines; only the things a player can touch
+(characters, the chest, the training dummy, the shopkeeper) carry the bold outline.
+Output: one wide sheet, no vignette, colour grade, writing, watermarks or outer border.
+```
+
 ## 4. Back wall (landscape 1536×1024)
 
 **Attach:** tavern frame C (`tavern-frame-c.png`)

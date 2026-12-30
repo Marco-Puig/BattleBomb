@@ -3,6 +3,9 @@
 The checkpoint outside the pit is an improvised booth made from a front door. Place the existing
 `prop/chest` beside it as its own object, and use the existing shopkeeper. The booth card is scenery.
 
+`AI/ticket-booth__ai_v1.png`: 640 × 640 px, bottom-left pivot (0.500, 0.025), visible height
+608 px at 160 px/u = 3.8 u. The hatch is transparent; place the shopkeeper behind it.
+
 ## The ticket booth
 
 **Attach:** `ArtSource/_style/AI/_raw/ch1-village.png`; then `ArtSource/environments/village/AI/village-cottage-b__ai_v1.png`.

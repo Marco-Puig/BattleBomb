@@ -1,5 +1,6 @@
 using System.IO;
 using BattleBomb.Platform;
+using BattleBomb.Platform.Net;
 using BattleBomb.Platform.Steam;
 using NUnit.Framework;
 
@@ -42,6 +43,11 @@ namespace BattleBomb.Tests.Steam
             uint named = uint.Parse(File.ReadAllText("steam_appid.txt").Trim());
             Assert.That(Steamworks.SteamUtils.GetAppID().m_AppId, Is.EqualTo(named),
                 "Steam is running the game as a different app from the one steam_appid.txt names.");
+
+            INetTransport hosting = _steam.CreateTransport();
+            Assert.That(hosting.Listen(), Is.Null);
+            _steam.Shutdown();
+            Assert.DoesNotThrow(hosting.Dispose, "The session, which goes after Steam at a quit, hung up on a dead Steam.");
         }
     }
 }

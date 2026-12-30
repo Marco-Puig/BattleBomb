@@ -106,6 +106,54 @@ namespace BattleBomb.Tests.Steam
             }
         }
 
+        /// <summary>The path two friends take, as far as one PC can: a listening game, a join by Steam ID, accept, a message each way,
+        /// a second friend at a full game, a goodbye, and the seat free again. Steam joins a player to themselves without the relay.</summary>
+        [Test]
+        public void A_join_by_Steam_ID_is_accepted_heard_and_told_why_it_ended()
+        {
+            if (!_started)
+            {
+                Assert.Ignore("The Steam client is not running on this PC.");
+            }
+
+            var joinable = new List<bool>();
+            var host = new SteamP2PTransport(joinable.Add);
+            var guest = new SteamP2PTransport();
+            var second = new SteamP2PTransport();
+            var late = new SteamP2PTransport();
+            try
+            {
+                Assert.That(host.Listen(), Is.Null);
+                guest.Connect(_steam.UserId);
+                Assert.That(Pump(guest, got => got.Count > 0)[0].Kind, Is.EqualTo(NetEventKind.Connected), NetTrail.Text);
+                Assert.That(Pump(host, got => got.Count > 0)[0].Kind, Is.EqualTo(NetEventKind.Connected), NetTrail.Text);
+
+                guest.Send(guest.Peer, NetChannel.Reliable, new byte[] { 1, 2 }, 2);
+                Assert.That(Data(Pump(host, got => got.Count > 0))[0].Payload, Is.EqualTo(new byte[] { 1, 2 }));
+                host.Send(host.Peer, NetChannel.Reliable, new byte[] { 3 }, 1);
+                Assert.That(Data(Pump(guest, got => got.Count > 0))[0].Payload, Is.EqualTo(new byte[] { 3 }));
+
+                second.Connect(_steam.UserId);
+                NetEvent turnedAway = Pump(second, got => got.Exists(e => e.Kind == NetEventKind.Disconnected)).Find(e => e.Kind == NetEventKind.Disconnected);
+                Assert.That(turnedAway.Reason, Does.Contain("The game is full."), NetTrail.Text);
+
+                guest.Dispose();
+                Assert.That(Pump(host, got => got.Count > 0)[0].Kind, Is.EqualTo(NetEventKind.Disconnected), NetTrail.Text);
+                late.Connect(_steam.UserId);
+                Assert.That(Pump(late, got => got.Count > 0)[0].Kind, Is.EqualTo(NetEventKind.Connected), "A second try after a first was not let in.\n" + NetTrail.Text);
+                Assert.That(joinable, Does.Contain(true));
+                Assert.That(NetTrail.Text, Does.Not.Contain(_steam.UserId));
+                TestContext.WriteLine(NetTrail.Text);
+            }
+            finally
+            {
+                late.Dispose();
+                second.Dispose();
+                guest.Dispose();
+                host.Dispose();
+            }
+        }
+
         private SteamP2PTransport Pair(out SteamP2PTransport guest)
         {
             if (!_started)

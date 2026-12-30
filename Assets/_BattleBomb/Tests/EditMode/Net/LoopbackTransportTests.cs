@@ -7,6 +7,13 @@ namespace BattleBomb.Tests.EditMode.Net
 {
     public sealed class LoopbackTransportTests
     {
+        /// <summary>Players send each other their logs, and Steam's own words can carry any of these.</summary>
+        [TestCase("steamid:76561197960287930 gone", "steamid:<hidden> gone")]
+        [TestCase("from 192.168.1.20:7777 at 15:08:46", "from <hidden>:7777 at 15:08:46")]
+        [TestCase("host 0.1.549-886f0096, guest 0.1.547-e0a97c64", "host 0.1.549-886f0096, guest 0.1.547-e0a97c64")]
+        public void The_trail_hides_accounts_and_addresses_and_keeps_the_rest(string line, string kept) =>
+            Assert.That(NetTrail.Clean(line), Is.EqualTo(kept));
+
         [Test]
         public void Connecting_announces_each_side_to_the_other()
         {

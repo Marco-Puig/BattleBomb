@@ -27,7 +27,7 @@ namespace BattleBomb.Editor.Dev
             try
             {
                 PlayerSettings.productName = Product;
-                PlayerSettings.bundleVersion = $"{version.Substring(0, version.LastIndexOf('.'))}.{Git("rev-list --count HEAD")}-{Git("describe --always --dirty=+ --exclude=*")}";
+                PlayerSettings.bundleVersion = $"{version.Substring(0, version.LastIndexOf('.'))}.{Git("rev-list --count HEAD")}-{Git("rev-parse --short HEAD")}{(Git("status --porcelain -uno -- Assets Packages ProjectSettings").Length > 0 ? "+" : string.Empty)}";
                 string folder = $"Builds/Demo-{PlayerSettings.bundleVersion}/";
                 BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
@@ -49,7 +49,7 @@ namespace BattleBomb.Editor.Dev
             }
         }
 
-        /// <summary>The count of commits numbers a build, so the older of two is known; a + says there was work not committed.</summary>
+        /// <summary>The count of commits numbers a build, so the older of two is known; a + says the game had changes not committed.</summary>
         private static string Git(string arguments)
         {
             using var git = Process.Start(new ProcessStartInfo("git", arguments) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });

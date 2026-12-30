@@ -46,6 +46,9 @@ Sending only what changed is the lever, kept for Endless.
 **Steam:** no lobby object. A friend joins through "Join Game" or an invite, which carries `+battlebomb_join <id>`. Until we have our
 own app ID it runs on Valve's test app 480.
 
+**When a join fails,** the guest's title and the host's banner say why, and both logs carry a line per step (`NetTrail`, "Online" in Player.log and
+in an F8 report, in UTC, with no account number or address). Lay the two side by side.
+
 **Without Steam:** the title's test panel hosts on this PC and shows a code or an address a friend can type
 (`LocalSocketTransport`). It closes on anything but a proper greeting.
 

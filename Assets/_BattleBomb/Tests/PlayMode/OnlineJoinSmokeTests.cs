@@ -108,8 +108,10 @@ namespace BattleBomb.Tests.PlayMode
 
             Assert.That(_guest.Refusal, Does.Contain("full"));
             yield return UntilFrames(() => net.Peer.IsNone, "the refused guest's connection never closed");
+            yield return null;
             Assert.That(net.Status, Does.Contain("Refused"), "The host's reason was overwritten when the guest closed.");
             Assert.That(net.IsConnected, Is.False);
+            Assert.That(Object.FindAnyObjectByType<NetBanner>().Line, Does.Contain("could not join").And.Contain("full"), "The host never saw that a friend was turned away.");
         }
 
         [UnityTest]
@@ -691,19 +693,39 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator A_guest_dropped_at_its_own_front_door_keeps_no_reason_for_a_later_return()
+        public IEnumerator A_guest_turned_away_or_dropped_at_its_own_front_door_reads_why_on_the_title_until_it_moves_on([Values] bool isOldVersion)
         {
-            // The host leaving while the guest waits in its lobby takes it out of nothing (D61): no reason is kept to turn its
-            // next ordinary return into a title that says the host left.
-            var playback = new PlaybackTransport(new List<(int Frame, byte[] Payload)>());
-            NetSession net = NetSession.FindOrCreate();
-            net.Join(playback, "playback");
             FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
-            yield return UntilFrames(() => flow.Lobby != null && net.IsConnected, "the guest's front door never became a lobby");
+            flow.State.Confirm(0);
+            Assert.That(flow.State.Screen, Is.Not.EqualTo(FrontendScreen.Title));
+            NetSession net = NetSession.FindOrCreate();
+            LoopbackTransport.CreatePair(out LoopbackTransport hostSide, out LoopbackTransport guestSide);
+            hostSide.Listen();
+            var playback = new PlaybackTransport(new List<(int Frame, byte[] Payload)>());
+            net.Join(isOldVersion ? guestSide : (INetTransport)playback, "76561190000000002");
+            Assert.That(net.Status, Does.Not.Contain("7656"), "The friend's Steam ID was put on the screen.");
+            yield return UntilFrames(() => flow.Lobby != null, "the guest's front door never became a lobby");
 
-            playback.Disconnect(default);
-            yield return UntilFrames(() => net.Role == NetRole.Offline, "the host's leaving never reached the guest");
-            Assert.That(net.TakeEnding(), Is.Null, "A guest dropped at its own front door kept a reason to show on a later return.");
+            if (isOldVersion)
+            {
+                var writer = new NetWriter(256);
+                HandshakeCodec.WriteRefuse(writer, HandshakeCodec.CheckHello(new HelloMessage(NetProtocol.Version, "0.1.547-old"), "0.1.549-new"));
+                hostSide.Send(LoopbackTransport.GuestPeer, NetChannel.Reliable, writer.Buffer, writer.Length);
+            }
+            else
+            {
+                playback.Disconnect(default);
+            }
+
+            yield return UntilFrames(() => net.Role == NetRole.Offline, "the guest never heard");
+            yield return RealSeconds(0.5f);
+            Assert.That(flow.State.Screen, Is.EqualTo(FrontendScreen.Title));
+            Assert.That(flow.Ending, isOldVersion ? Does.Contain("0.1.547-old").And.Contain("0.1.549-new") : Does.Contain("The host left"));
+
+            Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Exclude).OrderByDescending(each => each.transform.position.y).First().onClick.Invoke();
+            yield return null;
+            Assert.That(flow.Ending, Is.Null, "A reason kept would turn an ordinary return from a later game into this title.");
+            hostSide.Dispose();
         }
 
         [UnityTest]

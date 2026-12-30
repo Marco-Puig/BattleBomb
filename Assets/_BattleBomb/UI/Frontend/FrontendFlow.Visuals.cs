@@ -226,7 +226,7 @@ namespace BattleBomb.UI.Frontend
 
             UiBuild.Pin(Picture("Logo", title, _logo), 462f, 190f, 996f, 137f);
             _ending = UiBuild.Label("Ending", title, string.Empty, 34, UiBuild.Worse, TextAnchor.MiddleCenter, UiBuild.Ui)
-                .At(460f, 346f, 1000f, 46f);
+                .At(210f, 330f, 1500f, 88f);
 
             for (int i = 0; i < _titleRows.Length; i++)
             {

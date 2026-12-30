@@ -21,6 +21,8 @@ namespace BattleBomb.Platform.Steam
 
         private const int ReceiveBatch = 32;
 
+        private const string IsFull = "The game is full.";
+
         /// <summary>Task 96 measured the paper case at 86–117 KB/s of snapshots. Steam's estimator starts lower and climbs, so
         /// the floor is set above that, and the ceiling well above the worst case.</summary>
         internal const int SendRateMinBytes = 256 * 1024;
@@ -87,6 +89,7 @@ namespace BattleBomb.Platform.Steam
             Watch();
             SteamNetworkingConfigValue_t[] options = Options();
             _listen = SteamNetworkingSockets.CreateListenSocketP2P(VirtualPort, options.Length, options);
+            NetTrail.Add($"Steam: {(_listen == HSteamListenSocket.Invalid ? "would not listen" : "listening")}; {Relay()}");
             if (_listen == HSteamListenSocket.Invalid)
             {
                 return "Steam would not open a listening socket.";
@@ -109,9 +112,10 @@ namespace BattleBomb.Platform.Steam
             SteamNetworkingConfigValue_t[] options = Options();
             _peer = new NetPeer(steamId);
             _connection = SteamNetworkingSockets.ConnectP2P(ref identity, VirtualPort, options.Length, options);
+            NetTrail.Add($"Steam: {(_connection == HSteamNetConnection.Invalid ? "would not start a connection" : "connecting")}; {Relay()}");
             if (_connection == HSteamNetConnection.Invalid)
             {
-                _inbox.Enqueue(NetEvent.Disconnected(_peer));
+                _inbox.Enqueue(NetEvent.Disconnected(_peer, "Steam would not start the connection."));
                 _peer = NetPeer.None;
             }
         }
@@ -137,6 +141,7 @@ namespace BattleBomb.Platform.Steam
                 if (result != EResult.k_EResultOK
                     && !(result == EResult.k_EResultLimitExceeded && channel == NetChannel.Unreliable))
                 {
+                    NetTrail.Add($"Steam: a message could not be sent, {result}");
                     Lost();
                 }
             }
@@ -195,8 +200,16 @@ namespace BattleBomb.Platform.Steam
             Lost();
         }
 
+        internal bool IsDisposed { get; private set; }
+
         public void Dispose()
         {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            IsDisposed = true;
             if (_connection != HSteamNetConnection.Invalid)
             {
                 SteamNetworkingSockets.CloseConnection(
@@ -236,6 +249,12 @@ namespace BattleBomb.Platform.Steam
         {
             HSteamNetConnection connection = change.m_hConn;
             SteamNetConnectionInfo_t info = change.m_info;
+            if (connection == _connection || (_listen != HSteamListenSocket.Invalid && info.m_hListenSocket == _listen))
+            {
+                string end = info.m_eEndReason != 0 ? $", end reason {info.m_eEndReason}: {info.m_szEndDebug}" : string.Empty;
+                NetTrail.Add($"Steam: {StateName(change.m_eOldState)} to {StateName(info.m_eState)}{end}");
+            }
+
             switch (info.m_eState)
             {
                 case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_Connecting:
@@ -247,12 +266,15 @@ namespace BattleBomb.Platform.Steam
                     if (_connection != HSteamNetConnection.Invalid)
                     {
                         // D11: one guest. A second caller is turned away at the door.
+                        NetTrail.Add("Steam: a second friend was turned away");
                         SteamNetworkingSockets.CloseConnection(
-                            connection, (int)ESteamNetConnectionEnd.k_ESteamNetConnectionEnd_App_Generic, "The game is full.", false);
+                            connection, (int)ESteamNetConnectionEnd.k_ESteamNetConnectionEnd_App_Generic, IsFull, false);
                         return;
                     }
 
-                    if (SteamNetworkingSockets.AcceptConnection(connection) == EResult.k_EResultOK)
+                    EResult accepted = SteamNetworkingSockets.AcceptConnection(connection);
+                    NetTrail.Add($"Steam: a friend is knocking, accept says {accepted}");
+                    if (accepted == EResult.k_EResultOK)
                     {
                         _connection = connection;
                         _peer = new NetPeer(info.m_identityRemote.GetSteamID64());
@@ -274,7 +296,7 @@ namespace BattleBomb.Platform.Steam
                 case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ProblemDetectedLocally:
                     if (connection == _connection)
                     {
-                        Lost();
+                        Lost(WhyOf(info));
                     }
 
                     return;
@@ -307,7 +329,7 @@ namespace BattleBomb.Platform.Steam
         }
 
         /// <summary>The connection is gone: close what is left of it and tell the session once. A host keeps listening.</summary>
-        private void Lost()
+        private void Lost(string why = null)
         {
             NetPeer lost = _peer;
             bool wasConnected = _connected || _connection != HSteamNetConnection.Invalid;
@@ -321,11 +343,32 @@ namespace BattleBomb.Platform.Steam
             _peer = NetPeer.None;
             if (wasConnected && !lost.IsNone)
             {
-                _inbox.Enqueue(NetEvent.Disconnected(lost));
+                _inbox.Enqueue(NetEvent.Disconnected(lost, why));
             }
 
             // A host that lost its guest is still listening, with the seat free again (D59: a friend can drop in).
             Advertise();
+        }
+
+        private static string WhyOf(in SteamNetConnectionInfo_t info)
+        {
+            int reason = info.m_eEndReason;
+            string debug = info.m_szEndDebug ?? string.Empty;
+            string why = debug.Contains(IsFull) ? IsFull
+                : reason < 3000 ? "The other game closed the connection."
+                : reason < 4000 ? "This PC could not reach Steam's network."
+                : reason == (int)ESteamNetConnectionEnd.k_ESteamNetConnectionEnd_Remote_Timeout
+                    || reason == (int)ESteamNetConnectionEnd.k_ESteamNetConnectionEnd_Misc_Timeout ? "The other game did not answer."
+                : "Steam could not connect the two PCs.";
+            return $"{why} (Steam {reason})";
+        }
+
+        private static string StateName(ESteamNetworkingConnectionState state) => state.ToString().Replace("k_ESteamNetworkingConnectionState_", string.Empty);
+
+        private static string Relay()
+        {
+            ESteamNetworkingAvailability relay = SteamNetworkingUtils.GetRelayNetworkStatus(out SteamRelayNetworkStatus_t status);
+            return $"relay {relay.ToString().Replace("k_ESteamNetworkingAvailability_", string.Empty)}, {status.m_debugMsg}";
         }
 
         private void Advertise() =>

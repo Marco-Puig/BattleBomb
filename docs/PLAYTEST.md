@@ -179,7 +179,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 
 ## 2. Online with Marco, from two PCs
 
-Both need the same commit and Steam open. Steam will say you are playing "Spacewar", Valve's test app.
+Both need the same version (top right of the title) and Steam open. If a join fails, both screens say why: press F8 on both PCs and keep the two folders. Steam will say you are playing "Spacewar", Valve's test app.
 1. Michael starts a solo game. Marco, at the title, finds Michael in Steam's friends list and chooses **Join
    Game**. Or Marco types the number from Michael's Net panel into the **Join** box.
 2. Marco picks a hero, readies, and appears at the next checkpoint room.
@@ -190,7 +190,7 @@ may be blocking Unity there; whether to allow it is the host's choice.
 
 - Your own hero, moving and attacking: fine, noticeable, or too late?
 - Fight, revive, grab a drop, open a chest, buy, wipe, and finish the chapter. Does each work on both screens? With loot lying beside a fallen friend, the heart shows and the loot's card waits.
-- The guest leaves and joins again. The guest closes the window outright. The host quits.
+- The guest leaves and joins again. The guest closes the window outright. The host quits: does the guest read "The host left." at once?
 - Afterwards each starts a solo game. Did both keep what they earned?
 
 ## 3. Online in two windows, on one PC

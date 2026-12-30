@@ -17,8 +17,12 @@ namespace BattleBomb.Platform.Net
         public readonly NetChannel Channel;
         public readonly byte[] Payload;
 
-        private NetEvent(NetEventKind kind, NetPeer peer, NetChannel channel, byte[] payload)
+        /// <summary>Why a connection ended, as one sentence for the player, when the transport knows.</summary>
+        public readonly string Reason;
+
+        private NetEvent(NetEventKind kind, NetPeer peer, NetChannel channel, byte[] payload, string reason = null)
         {
+            Reason = reason;
             Kind = kind;
             Peer = peer;
             Channel = channel;
@@ -28,14 +32,14 @@ namespace BattleBomb.Platform.Net
         public static NetEvent Connected(NetPeer peer) =>
             new NetEvent(NetEventKind.Connected, peer, NetChannel.Reliable, null);
 
-        public static NetEvent Disconnected(NetPeer peer) =>
-            new NetEvent(NetEventKind.Disconnected, peer, NetChannel.Reliable, null);
+        public static NetEvent Disconnected(NetPeer peer, string reason = null) =>
+            new NetEvent(NetEventKind.Disconnected, peer, NetChannel.Reliable, null, reason);
 
         public static NetEvent Data(NetPeer peer, NetChannel channel, byte[] payload) =>
             new NetEvent(NetEventKind.Data, peer, channel, payload);
 
         public bool Equals(NetEvent other) =>
-            Kind == other.Kind && Peer == other.Peer && Channel == other.Channel && Payload == other.Payload;
+            Kind == other.Kind && Peer == other.Peer && Channel == other.Channel && Payload == other.Payload && Reason == other.Reason;
 
         public override bool Equals(object obj) => obj is NetEvent other && Equals(other);
 

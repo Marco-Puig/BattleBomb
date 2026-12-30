@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
+using BattleBomb.Platform.Net;
 using Steamworks;
 using UnityEngine;
 
@@ -12,8 +15,12 @@ namespace BattleBomb.Platform.Steam
     /// </summary>
     public sealed class SteamPlatformServices : IPlatformServices, IPlayerIdentity, ILobbyService
     {
+        /// <summary>What a goodbye is given to leave this PC before Steam's network goes with the game.</summary>
+        private const int GoodbyeMs = 200;
+
         private readonly NullPlatformServices _offline = new NullPlatformServices();
         private SteamCallbackPump _pump;
+        private readonly List<SteamP2PTransport> _transports = new List<SteamP2PTransport>();
         private bool _running;
         private Callback<GameRichPresenceJoinRequested_t> _joinRequested;
 
@@ -65,6 +72,7 @@ namespace BattleBomb.Platform.Steam
             {
                 // Steam started the game to join a friend (an invite accepted while it was closed).
                 _pendingJoin = launchedToJoin;
+                NetTrail.Add("Steam: started to join a friend");
             }
 
             _pump = SteamCallbackPump.Create(this);
@@ -79,6 +87,7 @@ namespace BattleBomb.Platform.Steam
                 return;
             }
 
+            HangUp();
             _running = false;
             if (_pump != null)
             {
@@ -103,6 +112,23 @@ namespace BattleBomb.Platform.Steam
             PlatformRegistry.Release(this);
         }
 
+        /// <summary>A connection cannot be closed once Steam has shut down, and the friend on it would wait out the drop timer.</summary>
+        private void HangUp()
+        {
+            bool hadFriend = false;
+            foreach (SteamP2PTransport transport in _transports)
+            {
+                hadFriend |= !transport.Peer.IsNone;
+                transport.Dispose();
+            }
+
+            _transports.Clear();
+            if (hadFriend)
+            {
+                Thread.Sleep(GoodbyeMs);
+            }
+        }
+
         // IPlayerIdentity — the Steam ID is the save's name (Task 109); plain digits, so every store can hold it.
 
         public bool IsSignedIn => _running && SteamUser.BLoggedOn();
@@ -115,7 +141,18 @@ namespace BattleBomb.Platform.Steam
 
         public bool CanHost => _running;
 
-        public Net.INetTransport CreateTransport() => _running ? new SteamP2PTransport(SetJoinable) : null;
+        public INetTransport CreateTransport()
+        {
+            if (!_running)
+            {
+                return null;
+            }
+
+            _transports.RemoveAll(each => each.IsDisposed);
+            var transport = new SteamP2PTransport(SetJoinable);
+            _transports.Add(transport);
+            return transport;
+        }
 
         public bool HasJoinRequest => _pendingJoin != null;
 
@@ -137,7 +174,9 @@ namespace BattleBomb.Platform.Steam
 
         private void OnJoinRequested(GameRichPresenceJoinRequested_t request)
         {
-            if (JoinAddress.TryParse(request.m_rgchConnect, out string address) && address != UserId)
+            bool isJoin = JoinAddress.TryParse(request.m_rgchConnect, out string address) && address != UserId;
+            NetTrail.Add(isJoin ? "Steam: asked to join a friend" : "Steam: asked to join, but not a friend's game of ours");
+            if (isJoin)
             {
                 _pendingJoin = address;
             }

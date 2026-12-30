@@ -6,6 +6,7 @@ using System.Text;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.World;
+using BattleBomb.Platform.Net;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -177,6 +178,7 @@ namespace BattleBomb.Gameplay.Session
                 notes.Append("Lag and corrections: the guest's machine measures them, so its report has them\n");
             }
 
+            notes.Append('\n').Append(NetTrail.Text).Append('\n');
             return notes.ToString();
         }
     }

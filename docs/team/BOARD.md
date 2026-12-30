@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | Job 42: why a friend cannot join over Steam | 43: the seven things from the first real play. 44: the new opening |
+| Builder | Claude, holds Unity | A new demo that says why a join failed, then job 43: the seven things from the first real play | 44: the new opening |
 | Art | OpenCode (GPT) | Job 3 is posted: the wreck, the carriage with its horse, the opening's paintings, a study of loot that shows its quality | The pieces Michael picks from job 2's sheets |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says

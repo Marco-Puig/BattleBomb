@@ -26,6 +26,9 @@ namespace BattleBomb.UI.Combat
         /// <summary>How long the host is told its guest left.</summary>
         private const double LeftSeconds = 3.0;
 
+        /// <summary>Longer, as it has two versions to read.</summary>
+        private const double TurnedAwaySeconds = 12.0;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
@@ -91,6 +94,11 @@ namespace BattleBomb.UI.Combat
                 if (net != null && Time.unscaledTimeAsDouble - net.GuestLeftAt < LeftSeconds)
                 {
                     return "Player 2 left.";
+                }
+
+                if (net != null && Time.unscaledTimeAsDouble - net.TurnedAwayAt < TurnedAwaySeconds)
+                {
+                    return net.TurnedAway;
                 }
 
                 if (_driver != null && _driver.HoldForPeer)

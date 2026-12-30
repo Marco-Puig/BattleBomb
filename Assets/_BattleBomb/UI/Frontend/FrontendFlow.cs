@@ -78,7 +78,7 @@ namespace BattleBomb.UI.Frontend
 
         /// <summary>Said on the title, or null: why the last online game ended here when it was not this machine's choice, or what is
         /// wrong with the save.</summary>
-        public string Ending { get; private set; }
+        public string Ending => _session.Net?.Ending ?? SaveTrouble;
 
         private void OnEnable()
         {
@@ -107,22 +107,22 @@ namespace BattleBomb.UI.Frontend
             SoundBoard.PlayMusic(SoundId.MusicTitle);
 
             LoadSave();
-            _state = new FrontendState(_roster.Length, _session.LoadedSave != null, canQuit: !Application.isMobilePlatform);
+            ToTheTitle();
             _launched = false;
 
             // Dropped by the host (D61): the title, with the reason, rather than the chapter select a clean return lands on.
-            Ending = _session.Net != null ? _session.Net.TakeEnding() : null;
-            if (_session.Chapter != null && Ending == null)
+            if (_session.Chapter != null && _session.Net?.Ending == null)
             {
                 RejoinTheCouch();
             }
-
-            Ending = Ending ?? SaveTrouble;
 
             UiBuild.UseFonts(_displayFont, _uiFont, _monoFont);
             Build();
             Repaint();
         }
+
+        private void ToTheTitle() =>
+            _state = new FrontendState(_roster.Length, _session.LoadedSave != null, canQuit: !Application.isMobilePlatform);
 
         private void OnDisable()
         {
@@ -260,8 +260,10 @@ namespace BattleBomb.UI.Frontend
 
             // A platform friend's game waits to be joined (D59, Task 111) — an accepted invite, a click on "Join Game". Taken
             // here at the front door, and never from under a guest already playing with this machine.
+            bool isBack = _lobby != null;
             if (NetSession.JoinWaitingFriend())
             {
+                isBack = true;
                 net = _session.Net;
             }
 
@@ -275,6 +277,14 @@ namespace BattleBomb.UI.Frontend
             if (net != null && net.TakeBackOwnSave())
             {
                 LoadSave();
+            }
+
+            if (isBack && net.Ending != null)
+            {
+                // A join from further in failed, or the host left the lobby: only the title has room to say why.
+                _movedOnAt = Time.unscaledTime;
+                _settings.Close();
+                ToTheTitle();
             }
 
             SyncRemote(net);
@@ -471,6 +481,7 @@ namespace BattleBomb.UI.Frontend
 
         private void Confirm(int slot)
         {
+            _session.Net?.ForgetEnding();
             if (_state.Screen == FrontendScreen.Chapters)
             {
                 if (slot == 0)

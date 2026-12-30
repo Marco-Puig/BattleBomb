@@ -75,8 +75,6 @@ namespace BattleBomb.Gameplay.Net
         /// <summary>One line for the development panel.</summary>
         public string Status { get; private set; } = "Offline";
 
-        public string LastRefusal { get; private set; }
-
         /// <summary>Guest: this machine's own knight answers its player at once (D62). The developer panel turns it off to compare.</summary>
         public bool PredictsOwnKnight { get; set; } = true;
 
@@ -119,16 +117,16 @@ namespace BattleBomb.Gameplay.Net
         /// before any has.</summary>
         public double GuestLeftAt { get; private set; } = double.NegativeInfinity;
 
-        /// <summary>Why the last game ended on this machine when it was not this machine's choice — "The host left." —
-        /// for the front door's title to say once.</summary>
-        private string _ending;
+        /// <summary>Why the last game ended on this machine, or was never joined, when it was not this machine's choice: for the
+        /// front door's title, until its player moves on or joins again.</summary>
+        public string Ending { get; private set; }
 
-        public string TakeEnding()
-        {
-            string ending = _ending;
-            _ending = null;
-            return ending;
-        }
+        public void ForgetEnding() => Ending = null;
+
+        /// <summary>Host: why a friend could not join, for the banner, and when (unscaled seconds).</summary>
+        public string TurnedAway { get; private set; }
+
+        public double TurnedAwayAt { get; private set; } = double.NegativeInfinity;
 
         /// <summary>Where "open to friends" gets its transport (D59): the platform's own network — Steam's (Task 110) — unless
         /// the development panel has put the local socket in its place; nothing in a build with neither, so nothing opens
@@ -184,7 +182,7 @@ namespace BattleBomb.Gameplay.Net
             INetTransport transport = PlatformRegistry.Current.Lobby.CreateTransport();
             if (transport == null)
             {
-                Status = "There is no online service to join friends through.";
+                Status = NotJoined("There is no online service to join friends through.");
                 return;
             }
 
@@ -294,12 +292,14 @@ namespace BattleBomb.Gameplay.Net
                 // only once something listens, so this machine stays offline and the panel says why.
                 transport.Dispose();
                 Status = refused;
+                NetTrail.Add($"not hosting: {refused}");
                 return;
             }
 
             _transport = transport;
             Role = NetRole.Host;
             Status = "Hosting — waiting for a guest";
+            NetTrail.Add($"hosting, version {Application.version}");
         }
 
         public void Join(INetTransport transport, string address)
@@ -307,7 +307,9 @@ namespace BattleBomb.Gameplay.Net
             Close();
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             Role = NetRole.Guest;
-            Status = $"Joining {address}";
+            Status = "Joining your friend…";
+            ForgetEnding();
+            NetTrail.Add($"joining, version {Application.version}");
             _transport.Connect(address);
         }
 
@@ -483,7 +485,6 @@ namespace BattleBomb.Gameplay.Net
             if (_refusedAt >= 0.0 && Now - _refusedAt > NetProtocol.RefusalGraceSeconds)
             {
                 // The refused guest had its reason and did not close: drop it now.
-                _refusedAt = -1.0;
                 _transport.Disconnect(Peer);
                 return;
             }
@@ -513,12 +514,14 @@ namespace BattleBomb.Gameplay.Net
                     if (!Peer.IsNone)
                     {
                         // D11: one guest. A second connection is turned away at the door.
+                        NetTrail.Add("a second friend was turned away");
                         _transport.Disconnect(netEvent.Peer);
                         return;
                     }
 
                     Peer = netEvent.Peer;
                     _lastReceived = Now;
+                    NetTrail.Add($"connected as the {Role}");
                     if (Role == NetRole.Guest)
                     {
                         _writer.Reset();
@@ -535,7 +538,7 @@ namespace BattleBomb.Gameplay.Net
                         return;
                     }
 
-                    Lost(_welcomed ? "left" : "could not be joined: check the address and the code");
+                    Lost("left", netEvent.Reason);
                     break;
 
                 case NetEventKind.Data:
@@ -570,14 +573,15 @@ namespace BattleBomb.Gameplay.Net
                     case NetMessageKind.Welcome when Role == NetRole.Guest && !_welcomed:
                         HandshakeCodec.ReadWelcome(reader);
                         _welcomed = true;
+                        NetTrail.Add("welcomed by the host");
                         Status = "Joined — waiting for the host to launch";
                         PeerJoined?.Invoke();
                         return;
 
                     case NetMessageKind.Refuse when Role == NetRole.Guest:
-                        LastRefusal = HandshakeCodec.ReadRefuse(reader);
+                        string refusal = HandshakeCodec.ReadRefuse(reader);
                         Close();
-                        Status = $"Refused: {LastRefusal}";
+                        Status = NotJoined(refusal);
                         return;
 
                     case NetMessageKind.LobbyPick when Role == NetRole.Host && _welcomed:
@@ -635,7 +639,8 @@ namespace BattleBomb.Gameplay.Net
             }
             catch (NetFormatException e)
             {
-                Debug.LogWarning($"{name}: a malformed message from {Peer} — {e.Message}. Dropping the connection.", this);
+                Debug.LogWarning($"{name}: a malformed message — {e.Message}. Dropping the connection.", this);
+                NetTrail.Add($"a message made no sense: {e.Message}");
                 _transport?.Disconnect(Peer);
             }
         }
@@ -651,6 +656,7 @@ namespace BattleBomb.Gameplay.Net
                 HandshakeCodec.WriteRefuse(_writer, refusal);
                 Send(NetChannel.Reliable, _writer);
                 Status = $"Refused a guest: {refusal}";
+                TurnAway(refusal);
 
                 // Not dropped here: the guest closes once it has read the reason, and a drop racing the message was how
                 // a lagged guest came to read "The host left" instead. The grace ends it if the guest never does.
@@ -664,6 +670,7 @@ namespace BattleBomb.Gameplay.Net
             HandshakeCodec.WriteWelcome(_writer, new WelcomeMessage(GuestPlayerId.Value));
             Send(NetChannel.Reliable, _writer);
             Status = "A guest joined";
+            NetTrail.Add("a guest joined");
             PeerJoined?.Invoke();
         }
 
@@ -781,36 +788,54 @@ namespace BattleBomb.Gameplay.Net
             }
         }
 
-        private void Lost(string why)
+        private string NotJoined(string why)
+        {
+            NetTrail.Add($"not joined: {why}");
+            return Ending = $"Could not join your friend. {why}";
+        }
+
+        private void TurnAway(string why)
+        {
+            NetTrail.Add($"a friend could not join: {why}");
+            TurnedAway = $"A friend could not join. {why}";
+            TurnedAwayAt = Now;
+        }
+
+        private void Lost(string why, string reason = null)
         {
             bool wasJoined = _welcomed;
+            if (wasJoined)
+            {
+                NetTrail.Add($"the {(Role == NetRole.Guest ? "host" : "guest")} {why}. {reason}");
+            }
+
+            reason = reason ?? (why != "left" ? "The other game went quiet."
+                : Role == NetRole.Guest ? "Check the address and the code." : "The connection closed before they said hello.");
+            if (!wasJoined && Role == NetRole.Host && _refusedAt < 0.0)
+            {
+                TurnAway(reason);
+            }
+
             Peer = NetPeer.None;
             _welcomed = false;
 
             if (Role == NetRole.Guest)
             {
                 Close();
-                Status = $"The host {why}.";
-                if (wasJoined)
+                if (!wasJoined)
+                {
+                    Status = NotJoined(reason);
+                }
+                else
                 {
                     // D61: back to this machine's own title, keeping everything up to its last autosave — what a crash
                     // costs. Nothing is written on the way out.
-                    if (SceneManager.GetActiveScene().name != FrontendScene)
-                    {
-                        // Only a game this machine was taken out of has a reason to say: a guest still at its own front
-                        // door lost nothing, and a reason kept would turn its next ordinary return into this title.
-                        _ending = why == "left" ? "The host left." : "The connection to the host was lost.";
-                    }
+                    Status = Ending = why == "left" ? "The host left." : "The connection to the host was lost.";
                     PeerLeft?.Invoke();
                     ReturnToFrontend();
                 }
 
                 return;
-            }
-
-            if (wasJoined)
-            {
-                GuestLeftAt = Now;
             }
 
             ForgetGuest();
@@ -820,10 +845,8 @@ namespace BattleBomb.Gameplay.Net
             // A guest who was never welcomed — refused, or gone before the handshake — changes nothing the panel said.
             if (wasJoined)
             {
+                GuestLeftAt = Now;
                 Status = $"Hosting — the guest {why}; waiting for another";
-            }
-            if (wasJoined)
-            {
                 PeerLeft?.Invoke();
             }
 

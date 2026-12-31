@@ -21,7 +21,10 @@ namespace BattleBomb.Presentation.Effects
         private const float RingSeconds = 0.6f;
         private const float Grown = 1.35f;
         private const int Stars = 5;
-        private const float HeadHeight = 2.2f;
+
+        /// <summary>Over the button a prompt shows above a head.</summary>
+        private const float HeadHeight = 3.1f;
+
         private const float Edge = 0.035f;
 
         private static readonly Color Gold = new Color(1f, 0.83f, 0.3f);

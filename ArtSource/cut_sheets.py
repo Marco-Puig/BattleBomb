@@ -14,18 +14,17 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FILL = 0.85
 
-SMALL = {'ember', 'snowflake', 'leaf', 'pebble', 'sparkle-a', 'sparkle-b', 'spark',
+SMALL = {'ember', 'snowflake', 'leaf', 'pebble', 'spark',
          'hit-light', 'hit-heavy', 'hit-crit',
          'candle-flame-a', 'candle-flame-b', 'dust-mote', 'coin', 'coin-edge', 'ice-chunk', 'ko-star'}
-LONG = {'bolt', 'arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher', 'speed-line',
-        'spike-cluster', 'floor-crack'}
-TALL = {'glow-beam', 'spike-a'}
+LONG = {'spike-cluster', 'floor-crack'}
+TALL = {'spike-a'}
 # These burst out of the floor, so they stand on the bottom edge of their canvas: the pivot is the base.
-GROUNDED = {'spike-a', 'spike-b', 'spike-c', 'spike-cluster'}
+GROUNDED = {'spike-a', 'spike-b', 'spike-cluster'}
 
 
 def effect_canvas(piece):
-    if piece in SMALL or piece.startswith('static'):
+    if piece in SMALL:
         return 256, 256
     if piece in LONG:
         return 1024, 512
@@ -34,24 +33,17 @@ def effect_canvas(piece):
     return 512, 512
 
 
+# 'skip' marks a cell the game does not use: cut, then thrown away.
 KITS = {
-    'fire': (4, 2, ['flame-tongue-a', 'flame-tongue-b', 'flame-tongue-c', 'flame-burst',
-                    'ember', 'burn-flame', 'spark', None]),
-    'ice': (4, 2, ['bolt', 'shard-a', 'shard-b', 'shard-c', 'frost-puff', 'snowflake', 'frost-crust', 'spark']),
+    'fire': (4, 2, ['flame-tongue-a', 'skip', 'flame-tongue-c', 'skip', 'ember', 'burn-flame', 'skip', None]),
+    'ice': (4, 2, ['skip', 'shard-a', 'skip', 'skip', 'frost-puff', 'snowflake', 'skip', 'spark']),
     'earth': (4, 2, ['rock-a', 'rock-b', 'rock-c', 'pillar-a', 'pillar-b', 'dust-puff', 'pebble', 'spark']),
-    'air': (4, 2, ['swoosh-a', 'swoosh-b', 'swoosh-c', 'spiral', 'leaf', 'speed-line', 'spark', None]),
-    'melee': (5, 2, ['arc-level', 'arc-down', 'arc-up', 'arc-heavy', 'arc-launcher',
-                     'hit-light', 'hit-heavy', 'hit-crit', 'dust-a', 'dust-b']),
-    'loot': (4, 1, ['glow-ring', 'glow-beam', 'sparkle-a', 'sparkle-b']),
-    'feedback': (5, 1, ['levelup-burst', 'sparkle-rise', 'heart', 'heart-pulse', 'fizzle-puff']),
+    'air': (4, 2, ['skip', 'skip', 'skip', 'skip', 'leaf', 'skip', 'spark', None]),
+    'melee': (5, 2, ['skip', 'skip', 'skip', 'skip', 'skip', 'hit-light', 'hit-heavy', 'hit-crit', 'dust-a', 'skip']),
 }
 
-# Soft glows and loose sparks that cross grid lines, and scenery that repeats, are cut by measured rectangles
-# (x0, y0, x1, y1) instead.
+# Scenery that repeats is cut by measured rectangles (x0, y0, x1, y1) instead.
 RECTS = {
-    'effects/loot': {'glow-ring': (0, 540, 505, 800), 'glow-beam': (505, 40, 800, 800)},
-    'effects/lightning': {'static-a': (1073, 595, 1254, 717), 'static-b': (1289, 576, 1465, 746), 'static-c': (1192, 695, 1290, 797),
-                          'static-d': (1072, 797, 1244, 960), 'static-e': (1297, 817, 1472, 911)},
     'village/road': {'verge': (137, 0, 905, 276), 'road': (137, 276, 905, 1024)},
     'village/hills': {'hills': (62, 0, 1448, 1024)},
 }
@@ -69,10 +61,10 @@ JOBS += [
      ['skip', 'skip', 'skip', 'coin', 'coin-edge', None],
      'effects/coins/AI/coins-{}__ai_v1.png', effect_canvas),
     ('effects/ice-spikes', 'effects/AI/_raw/ice-spikes.png', 3, 2,
-     ['spike-a', 'spike-b', 'spike-c', 'spike-cluster', 'ice-chunk', 'floor-crack'],
+     ['spike-a', 'spike-b', 'skip', 'spike-cluster', 'ice-chunk', 'floor-crack'],
      'effects/ice/AI/ice-{}__ai_v1.png', effect_canvas),
     ('effects/lightning', 'effects/AI/_raw/lightning.png', 3, 2,
-     ['bolt-a', 'bolt-b', 'bolt-c', 'arc-a', 'arc-b', 'skip'],
+     ['bolt-a', 'bolt-b', 'bolt-c', 'skip', 'skip', 'skip'],
      'effects/air/AI/air-{}__ai_v1.png', effect_canvas),
     ('effects/ko-star', 'effects/AI/_raw/ko-star.png', 1, 1, ['ko-star'],
      'effects/feedback/AI/feedback-{}__ai_v1.png', effect_canvas),
@@ -80,7 +72,6 @@ JOBS += [
      'effects/{0}/AI/{0}-floor-mark__ai_v1.png', lambda piece: (1024, 384)),
 ]
 
-# 'skip' marks a cell that was drawn only for reference: cut, then thrown away.
 ICON = 'icons/items/{0}/AI/{0}__ai_v%d.png'
 JOBS += [
     ('icons/batch-a', 'icons/items/AI/_raw/batch-a.png', 3, 2,
@@ -132,7 +123,7 @@ JOBS += [(job, folder + '_raw/%s.png' % sheet, cols, rows, names, out + '-{}__ai
               CHAMPION + 'champion'),
              ('champion/faces', CHAMPION, 'champion-faces', 3, 2, ['rest', 'windup', 'swallow', 'full', 'hurt', 'dizzy'],
               CHAMPION + 'champion-face'),
-              ('champion/goo', CHAMPION, 'champion-goo', 3, 2, ['puddle', 'slump', 'splat-a', 'splat-b', 'drop', 'drops'],
+              ('champion/goo', CHAMPION, 'champion-goo', 3, 2, ['puddle', 'skip', 'skip', 'skip', 'skip', 'skip'],
                'effects/goo/AI/goo'))]
 
 JOBS += [('ui/' + kit, 'ui/AI/_raw/ui-' + kit + '.png', cols, rows, names,

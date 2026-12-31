@@ -22,9 +22,7 @@ attaches it and copies it. The big slime takes the buildings one by one, so each
 - **At 5 u, a cottage's door is 1.8 u tall.** At the 4 u first planned it was 1.4 u, too low for a knight.
 - **Fences stand end to end** every 2.5 u, so the two end posts land on each other.
 - **The patch is drawn as the camera sees it,** so it is stretched in depth to lie flat under a camera looking 24° down.
-- **Reused from the fixture kit, not drawn again:** `fixture-backdrop-far__ai_v2` (the same sky and
-  mountains, from the same style frame), `fixture-backdrop-near__ai_v2` (a hedge behind the houses) and
-  `fixture-frame-a` / `-b` (the screen's edges).
+- **The sky and mountains are the fixture kit's,** not drawn again: `fixture-backdrop-far__ai_v2`.
 - **The cart and the well are outlined** because the story uses them: the slime takes one, and the alien
   stands on the other. The houses are scenery (ART_BIBLE §4).
 - **Four cottages look like eight:** the light comes from above, so any of them can be mirrored.

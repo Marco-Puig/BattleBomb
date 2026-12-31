@@ -65,11 +65,6 @@ knight holds in tavern frame C, drawn to the template.
 **Files:** `weapons/sword/AI/sword__ai_v1.png`. The first attachment is a close-up of frame C's
 sword (the box 468, 668 to 612, 822 of frame C, enlarged 4×).
 
-**The stand-in (2026-12-04):** `weapons/sword/Hand/sword__hand_v0.png`.
-- It is the Templar sword turned to point up and put through this same cut, so it has the same
-  canvas and pivot. Swapping in `__ai_v1` is a straight file swap.
-- Its grip is 87 px wide at the pivot.
-
 **The drawn sword (2026-12-10, GPT step 43):** `sword__ai_v1`, 100% inside its canvas, 950 px
 long, grip 106 px wide at the pivot. Short, broad and chunky as asked: the guard is 0.36 of its
 length, the blade 0.63, with a round gold pommel. The pivot sits mid-grip. Its PNG had lossy alpha
@@ -133,7 +128,7 @@ can be run at any time.
 - **Slot:** `weapon/<id>` once the item exists.
 - **Drawn 2026-12-18:** `weapons/balons-sword/AI/balons-sword__ai_v2.png`. It is the original's design exactly, 950 px
   long on a canvas of its own, 640 × 1152, because the tip reaches past 512. The same pivot, and a grip 77 px wide
-  that the fist covers. `__ai_v1` is the same sword before the next section shaded it.
+  that the fist covers.
 
 **Attach, in this order:** (1) your original, `ArtSource/icons/items/first-drawings/green_sword.png`;
 (2) the approved sword, `ArtSource/weapons/sword/AI/sword__ai_v1.png` (line and finish). New chat; keep

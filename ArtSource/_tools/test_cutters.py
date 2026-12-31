@@ -214,7 +214,7 @@ def test_tavern_coins_and_ice_jobs(tmp_path):
     for folder in ('effects/tavern/AI', 'effects/coins/AI'):
         for f in made(folder):
             assert Image.open(tmp_path / folder / f).size == (256, 256), f
-    sizes = {'spike-a': (512, 1024), 'spike-b': (512, 512), 'spike-c': (512, 512),
+    sizes = {'spike-a': (512, 1024), 'spike-b': (512, 512),
              'spike-cluster': (1024, 512), 'ice-chunk': (256, 256), 'floor-crack': (1024, 512)}
     for piece, size in sizes.items():
         img = Image.open(tmp_path / ('effects/ice/AI/ice-%s__ai_v1.png' % piece))

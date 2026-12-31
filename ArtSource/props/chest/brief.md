@@ -4,9 +4,6 @@
 Players open it to reach their sack. It is touchable, so it carries the bold outline (D16, amended
 2026-12-03). The look is the chest in tavern frame C.
 
-**Today:** `AI/chest-closed__ai_v0.png` is a stand-in cut out of frame C. It is closed only, so
-the game can only squash the whole chest. This sheet replaces it.
-
 ## How it opens: a box plus a lid on a hinge (Art lane, 2026-12-03)
 
 The spec asks for a lid that pops open with a squash and a bounce (EFFECTS "Weight comes first",
@@ -59,8 +56,7 @@ plus either lid, placed at the same spot, make the whole chest.
 
 ## Chest sheet (landscape 1536×1024)
 
-**Attach, in this order:** (1) the chest's stand-in, `ArtSource/props/chest/AI/chest-closed__ai_v0.png`
-(a close-up cut from frame C); (2) tavern frame C,
+**Attach, in this order:** (1) a close-up of the chest cut from frame C; (2) tavern frame C,
 `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
 
 ```

@@ -137,7 +137,7 @@ flames and swirls are too busy at that size. Fire uses `#FF4A1C`, the colour in 
 fire changes to it is still Michael's call, and a tint settles it without a new drawing.
 
 **Attach, in this order:** (1) the four emblems of the approved screen, `ArtSource/ui/AI/_raw/mockup-emblems.png`;
-(2) the revive heart, for the line and the finish, `ArtSource/effects/feedback/AI/feedback-heart__ai_v1.png`. New chat.
+(2) a drawn, outlined heart, for the line and the finish. New chat.
 **Judge:** would you know each element from across the room, and do the four look like one set?
 
 ```

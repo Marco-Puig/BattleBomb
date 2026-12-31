@@ -14,9 +14,6 @@ onto the same skeleton. He is touchable, so he carries the bold outline (D16).
 
 He has no name, backstory or lines: those wait for the story (D56).
 
-**Today:** `AI/castle-barkeep-framecut__ai_v0.png` is a stand-in cut out of frame C: his upper body
-only, all one piece.
-
 ## What his skin needs (Art lane, 2026-12-03)
 
 His animations: **idle** (polishing a mug), **greet** (a player comes into
@@ -75,8 +72,7 @@ back leg so it is the same length as the front leg."
 
 ## Barkeep sheet A: the 8 base parts (portrait 1024×1536)
 
-**Attach, in this order:** (1) his stand-in,
-`ArtSource/npcs/castle-barkeep/AI/castle-barkeep-framecut__ai_v0.png` (his look, cut from frame C);
+**Attach, in this order:** (1) a close-up of him cut from frame C (his look);
 (2) the knight's parts sheet, `ArtSource/rig/hero-template/AI/_raw/sheet-a.png` (how the parts come
 apart, and their sizes); (3) the layout guide, `ArtSource/rig/hero-template/guides/parts-sheet-a.png`
 

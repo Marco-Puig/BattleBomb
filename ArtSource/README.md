@@ -18,7 +18,8 @@ Where the game's pictures and sounds are made and kept, outside Unity. Each asse
 
 ## Rules
 
-- **Never delete or overwrite a picture Michael saved.** `_raw/` is not in git, so it cannot come back.
+- **Never delete or overwrite a picture Michael saved.** `_raw/` is not in git, so it cannot come back. In a clear-out
+  Michael asks for, old ones go to the Recycle Bin.
 - Draw what the story has decided (`docs/world/`). Names and looks are Michael's and Marco's.
 - Knights always wear closed helmets. No glow, bloom or fog. No game or artist named in a prompt.
 - Slimes and the champion are drawn in greys and coloured by the game, in two layers, a back and a see-through front, so an

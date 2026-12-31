@@ -35,7 +35,7 @@ version replaces the one the game uses. The pattern: `^[a-z0-9]+(-[a-z0-9]+)*__(
 
 ## 4. Old versions
 
-They stay in `ArtSource/`, because a redraw or a rerun of a prompt may need them. Only the current version goes into Unity.
+Deleted once the game uses the new one: git has them (for `_raw/`, see `ArtSource/README.md`). Unity holds only the current one.
 
 ## 5. The manifest
 

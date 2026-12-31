@@ -17,7 +17,7 @@
 |---|---|
 | `bosses/champion/AI/champion-<piece>__ai_v1.png` | `body` · `arm-upper` · `arm-fore` · `hand-fist` · `hand-open` |
 | `bosses/champion/AI/champion-face-<face>__ai_v1.png` | `rest` · `windup` · `swallow` · `full` · `hurt` · `dizzy` |
-| `effects/goo/AI/goo-<piece>__ai_v1.png` | `puddle` · `slump` · `splat-a` · `splat-b` · `drop` · `drops` |
+| `effects/goo/AI/goo-<piece>__ai_v1.png` | `puddle`. The sheet's other five are not used |
 
 - **The goo** is what it collapses into, and Balon's Sword is left standing in it. It must not hide the ground shadows,
   so its middle is the light grey.

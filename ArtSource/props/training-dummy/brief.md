@@ -4,8 +4,6 @@
 hits than anything else in the room, so it is where the hits' weight shows most. It is touchable,
 so it carries the bold outline (D16, amended 2026-12-03). The look is the dummy in tavern frame C.
 
-**Today:** `AI/training-dummy-framecut__ai_v0.png` is a stand-in cut out of frame C, all one piece.
-
 ## How it takes a hit: motion, not a second pose (Art lane, 2026-12-03)
 
 - **No struck pose.**
@@ -47,8 +45,7 @@ lined up so that the stand plus the body, placed at the same spot, make the whol
 
 ## Training dummy sheet (landscape 1536×1024)
 
-**Attach, in this order:** (1) the dummy's stand-in,
-`ArtSource/props/training-dummy/AI/training-dummy-framecut__ai_v0.png` (a close-up cut from frame C);
+**Attach, in this order:** (1) a close-up of the dummy cut from frame C;
 (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`
 
 ```

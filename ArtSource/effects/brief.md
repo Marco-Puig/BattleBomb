@@ -10,7 +10,7 @@ on). The Art lane cuts each piece onto its canvas (EFFECTS.md §6) with `ArtSour
 `effects/<kit>/AI/<kit>-<piece>__ai_v1.png`, and sends back a contact sheet for approval.
 
 **The shared rules, already written into each prompt:** facing and moving right; outlines only
-on solid things (rock, ice, the heart); flat colour, one shade and a bright core; nothing dark on
+on solid things (rock, ice); flat colour, one shade and a bright core; nothing dark on
 the ground; no rings with vertical beams.
 
 ---
@@ -150,8 +150,8 @@ numbers, no labels, no watermark, no border.
 ## Ice (`effect/ice`, 8 pieces)
 
 *Round 2 (2026-12-03): the bolt (1) is retired, because Ice's cast is now a spike wave along the
-ground (D46 amended). The spike wave's own pieces are in "Ice spike wave" below; the shards, mist,
-snowflake, crust and spark stay.*
+ground (D46 amended). The spike wave's own pieces are in "Ice spike wave" below. The game uses the first
+shard, the mist, the snowflake and the spark.*
 
 **Attach:** your approved SF5.
 
@@ -216,7 +216,7 @@ watermark, no border.
 
 ## Melee (`effect/melee`, 10 pieces)
 
-Only the hit stars and the dust (6 to 10) are used. Swinging weapons have trails: "Sword trail" below.
+Only the hit stars and the first dust puff (6 to 9) are used. Swinging weapons have trails: "Sword trail" below.
 
 **Attach:** your approved SF2 (the knight mid-swing).
 
@@ -238,45 +238,6 @@ Output: a single image, landscape 1536x1024, transparent background, no text, no
 watermark, no border.
 ```
 
-## Loot glow (`effect/loot`, 4 pieces, greyscale)
-
-**Attach:** nothing. These are plain light shapes, tinted by the game.
-
-```
-Four separate light-glow textures for a game, in pure greyscale (white on transparent) because
-the game tints them with colour. Arrange them in a row of four equal cells, each centred, not
-touching:
-(1) a soft glowing ring seen at a low angle, so it is a flat ellipse, bright at its rim and
-fading softly in and out; (2) a tall vertical beam of light, brightest in its centre line and
-fading softly to its sides and top; (3) a four-pointed sparkle star; (4) a smaller six-pointed
-sparkle.
-Style: clean and simple, soft light falloff only, no outline, no colour, no texture.
-
-Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
-watermark, no border.
-```
-
-## Feedback (`effect/feedback`, 5 pieces)
-
-**Attach:** your approved SF1.
-
-```
-A sheet of separate game feedback effect pieces, matching the style of the attached image. A row
-of five equal cells, one piece per cell, each centred with clear empty space, not touching:
-(1) a bright golden starburst of rays, as if a hero just levelled up; (2) a column of small
-rising golden sparkles; (3) a plump cartoon heart, red with a bold near-black (#1A1917)
-outline, one hard-edged shade and a white highlight; (4) a bright pulse burst of short radiating
-lines, pale pink-white, as if the heart just beat; (5) a small sputtering puff of grey-lilac
-smoke, as if a spell fizzled.
-Style: flat colours, one hard-edged shade; only the heart is outlined; no gradients except the
-soft glow of the burst.
-
-Output: a single image, landscape 1536x1024, transparent background, no text, no labels, no
-watermark, no border.
-```
-
----
-
 ## Tavern life and coins (`effect/tavern`, `effect/coins`, 5 pieces)
 
 **What:**
@@ -288,19 +249,12 @@ watermark, no border.
   spinning, while he cheers (weight rule 3: debris falls). A spin is the face-on coin squeezed
   thinner and thinner, with the edge-on drawing at its thinnest. Every shop sells, so the coins
   get their own slot, `effect/coins`, rather than the tavern's.
-- **The dust speck.** The script-made stand-in, `effects/tavern/AI/tavern-dust-mote__proc_v0.png`,
-  may already be as good as a drawing: whichever reads better in the room wins.
 - **The candle flame has to survive being tiny** (the Builder, N2, 2026-12-03).
   - In the room a candle flame is about 0.25 u tall, about 20 pixels on a 1080p screen.
   - At that size every drawn flame the Builder tried turned into a red speck. What read was a
-    script-made teardrop of three flat colours with no outline:
-    `effects/tavern/AI/tavern-candle-flame__proc_v0.png`, which the Builder made in Unity and
-    copied here.
+    script-made teardrop of three flat colours with no outline.
   - So the prompt asks for that shape: one plump teardrop, a large pale core, one orange edge, and
-    no tongues or detail. It attaches the stand-in to show it.
-  - As with the dust, whichever reads better in the room wins.
-- **Since T1 (a58316b, 2026-12-11) the game uses the drawn `__ai_v1` flames and speck.** C1
-  (e03a184) took both stand-ins out of Unity; they stay here in ArtSource.
+    no tongues or detail. It attached that teardrop to show it.
 
 **Files:**
 - `effects/tavern/AI/tavern-<piece>__ai_v1.png`, where the piece is `candle-flame-a`,
@@ -314,7 +268,7 @@ pieces.
 
 **Attach, in this order:** (1) your approved fire sheet, `ArtSource/effects/AI/_raw/fire.png`;
 (2) tavern frame C, `ArtSource/reference/castle-tavern-frame/AI/castle-tavern-frame__ai_v1.png`;
-(3) the candle flame stand-in, `ArtSource/effects/tavern/AI/tavern-candle-flame__proc_v0.png`
+(3) the script-made teardrop
 
 ```
 A sheet of small separate effect pieces for the cosy tavern in the second attached image, in the
@@ -351,10 +305,6 @@ watermark, no border.
   instead of sitting still.
 - The game fades the trail's tail itself (step 4), so neither texture fades at its left or right
   end. Both must repeat seamlessly left to right.
-
-**The stand-ins:** script-made, `effects/melee/AI/melee-slash-strip__proc_v0.png` and
-`melee-slash-mask__proc_v0.png` (512 × 128 each). The strip's bright edge runs along its bottom.
-They were never in Unity; since N6 (b05197e) the game uses the drawn `__ai_v1` pair.
 
 **Drawn on black, not on a transparent background.**
 - A soft fade is where ChatGPT's transparency is least reliable.
@@ -414,7 +364,7 @@ beats").
   the floor.
 
 **Files:** `effects/ice/AI/ice-<piece>__ai_v1.png`, where the piece is `spike-a`, `spike-b`,
-`spike-c`, `spike-cluster`, `ice-chunk` or `floor-crack`.
+`spike-cluster`, `ice-chunk` or `floor-crack`.
 - Spikes and the cluster stand on the bottom edge of their canvas. Their pivot is the base, where
   they burst out of the floor.
 - Save the sheet as `effects/AI/_raw/ice-spikes.png`, then run
@@ -499,7 +449,7 @@ no grid lines, no text, no numbers, no labels, no watermark, no border.
 must not look alike. Yellow is weak on the orange floor and on the pale wind: the dark edge carries it.
 
 **Files:** save the sheet as `lightning.png`. The pieces are `effects/air/AI/air-<piece>__ai_v1.png`: `bolt-a`,
-`bolt-b`, `bolt-c`, `arc-a`, `arc-b`, `static`.
+`bolt-b` and `bolt-c`. The game does not use the arcs or the static.
 
 **Attach:** your approved air sheet, `ArtSource/effects/AI/_raw/air.png`
 
@@ -623,7 +573,7 @@ labels, no watermark, no border.
 **What:** the star that circles a downed player's head (D64), only 21–46 pixels wide on a 1080p screen. A
 thicker outline than the heart's eats the gold at that size. **File:** `feedback-ko-star__ai_v1.png`.
 
-**Attach:** the heart, `ArtSource/effects/feedback/AI/feedback-heart__ai_v1.png`
+**Attach:** a drawn, outlined heart
 
 ```
 One chunky cartoon star, the kind that circles a knocked-out hero's head. Draw it in exactly the style of

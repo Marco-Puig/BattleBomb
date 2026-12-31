@@ -59,13 +59,16 @@ namespace BattleBomb.Core.Chapters
             int beaten = _progress.HighestTierBeaten(SelectedChapter.Id);
             return stage >= 0 && stage < SelectedChapter.StageCount && IsSelectionUnlocked
                 && (beaten > TierIndex
-                    || (stage < SelectedChapter.OpeningStages && (beaten > 0 || (IsInProgress && _progress.ResumeStageIndex >= SelectedChapter.OpeningStages))));
+                    || (stage < SelectedChapter.OpeningStages && (beaten > 0 || (IsPlaceHere && _progress.ResumeStageIndex >= SelectedChapter.OpeningStages))));
         }
 
-        private bool IsInProgress => _progress.HasResume && SelectedChapter.Id == _progress.ResumeChapterId;
+        private bool IsPlaceHere => _progress.HasResume && SelectedChapter.Id == _progress.ResumeChapterId;
 
-        /// <summary>The chapter in progress resumes; any other starts from its first stage, or past its opening once beaten.</summary>
-        public bool IsResuming => ReplayStage < 0 && IsInProgress;
+        /// <summary>This leaves the player's place in the story where it is: a beaten stage again, or its chapter on another difficulty.</summary>
+        public bool LeavesPlace => ReplayStage >= 0 || (IsPlaceHere && !IsResuming);
+
+        /// <summary>The chapter in progress resumes, on the difficulty it was left on; any other starts from its first stage, or past its opening once beaten.</summary>
+        public bool IsResuming => ReplayStage < 0 && IsPlaceHere && TierIndex == _progress.ResumeTierIndex;
 
         public int LaunchStageIndex => ReplayStage >= 0 ? ReplayStage
             : IsResuming
@@ -98,7 +101,7 @@ namespace BattleBomb.Core.Chapters
             }
 
             KnightLevel = level;
-            TierIndex = IsInProgress ? TierIndex : Mathf.Max(0, _tiers.Count - 1);
+            TierIndex = Mathf.Max(0, IsPlaceHere ? Mathf.Min(_progress.ResumeTierIndex, _tiers.Count - 1) : _tiers.Count - 1);
             while (TierIndex > 0 && (!IsSelectionUnlocked || IsTooHard))
             {
                 TierIndex--;

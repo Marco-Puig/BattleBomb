@@ -187,7 +187,16 @@ namespace BattleBomb.Tests.PlayMode
             CheckpointRoomMarker room = Object.FindObjectsByType<CheckpointRoomMarker>().Single(each => each.AfterArena == 1);
             PlaceAll(room.RespawnPosition);
             yield return Until(() => runner.Phase == StagePhase.AtCheckpoint, "the next room was never reached");
-            Object.FindAnyObjectByType<SessionBinder>().StopPlaying(new PlayerId(1));
+            yield return Tap(first.startButton);
+            Assert.That(GameObject.Find("Stop playing"), Is.Null, "Player 1 can send Player 2 away with their controller in their hands.");
+            InputSystem.RemoveDevice(second);
+            yield return Until(() => GameObject.Find("Stop playing") != null, "A dead controller holds Player 1 at every gate");
+            Assert.That(GameObject.Find("Stop playing").GetComponentInChildren<Text>().text, Is.EqualTo("Player 2 stops playing"));
+            PhoneSizes.AssertOn("Pause Canvas");
+            yield return Tap(first.dpad.up);
+            yield return Tap(first.dpad.up);
+            yield return Tap(first.buttonSouth);
+            second = InputSystem.AddDevice<Gamepad>();
             yield return null;
             Assert.That((driver.Characters.Ordered.Count, net.IsFull, session.Characters[1] == null), Is.EqualTo((1, false, true)), "Their seat is not free again.");
 

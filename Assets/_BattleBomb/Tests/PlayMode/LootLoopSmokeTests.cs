@@ -375,6 +375,9 @@ namespace BattleBomb.Tests.PlayMode
             shop.transform.position += Vector3.right * 50f;
             yield return Steps(2);
             Assert.That(shop.Says, Is.Null, "The shopkeeper talks on to nobody.");
+            typeof(WorldInteractable).GetMethod("Say", Hidden).Invoke(shop, new object[] { 1 });
+            yield return Steps(2);
+            Assert.That(shop.Says, Is.Null, "A line that came over the wire once everybody had gone stays for good.");
             shop.transform.position -= Vector3.right * 50f;
             yield return Steps(2);
             Assert.That(shop.Says, Is.Not.Null.And.Not.EqualTo(said), "The next visit heard nothing new.");

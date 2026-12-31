@@ -27,6 +27,10 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(PlatformRegistry.Current, Is.InstanceOf<NullPlatformServices>(),
                 "Rule 6: with the platform unavailable the game still runs, on the null platform.");
             Assert.That(steamClosed.ShutDown, Is.True, "A platform that failed to start was left half up.");
+
+            IPlatformServices pinned = new NullPlatformServices();
+            PlatformRegistry.Use(pinned);
+            Assert.That(PlatformRegistry.AskAgain(), Is.SameAs(pinned), "Offline on purpose, and it asked again.");
         }
 
         [Test]

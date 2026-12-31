@@ -127,6 +127,7 @@ namespace BattleBomb.Tests.PlayMode
             extra.Add((SoldAt, GuestBag(1, 160, GuestRevision + 1)));
             yield return JoinRecording(Recording(extra));
             yield return UntilFrames(() => _runner.IsStageLoaded, "The guest never streamed the launch stage.");
+            _driver.Interactables.Single(one => one.Kind == InteractionKind.Shopkeeper).transform.position = _driver.Characters.Ordered[0].Position;
             Assert.That(_replica.RenderFrame, Is.LessThan(ShopOpensAt), "The stage arrived after the shop opened, so the case proves nothing.");
             yield return UntilFrames(() => _driver.TryGetOpenScreen(1, out InteractionKind kind) && kind == InteractionKind.Shopkeeper,
                 "The guest's shop never opened.");

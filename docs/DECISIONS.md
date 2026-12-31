@@ -132,6 +132,7 @@ The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 
 ## D25: A downed player is revived by their partner
 Walk over and press Light. With nobody left to hit, a mashed Light revives too, instead of swinging on. Both down returns to the last checkpoint; solo, going down ends the attempt.
+If the last enemy falls after them, the fight is won: they stand up where they lie, on the least a revive gives.
 D31 is how the revive plays, D53 what happens meanwhile.
 
 ## D26: No block

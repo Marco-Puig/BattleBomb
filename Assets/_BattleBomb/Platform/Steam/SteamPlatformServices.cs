@@ -21,6 +21,7 @@ namespace BattleBomb.Platform.Steam
         private readonly NullPlatformServices _offline = new NullPlatformServices();
         private SteamCallbackPump _pump;
         private readonly List<SteamP2PTransport> _transports = new List<SteamP2PTransport>();
+        private static string _lastError;
         private bool _running;
         private Callback<GameRichPresenceJoinRequested_t> _joinRequested;
 
@@ -60,7 +61,12 @@ namespace BattleBomb.Platform.Steam
             ESteamAPIInitResult result = SteamAPI.InitEx(out string error);
             if (result != ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
             {
-                Debug.Log($"Steam: not available ({result}: {error}) — running offline.");
+                if (_lastError != error)
+                {
+                    Debug.Log($"Steam: not available ({result}: {error}) — running offline.");
+                }
+
+                _lastError = error;
                 return false;
             }
 

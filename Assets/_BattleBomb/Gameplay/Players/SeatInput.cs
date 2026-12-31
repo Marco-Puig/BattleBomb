@@ -105,6 +105,9 @@ namespace BattleBomb.Gameplay.Players
 
         public InputFamily Family => MachineButtons.FamilyOf(_lastDevice);
 
+        /// <summary>Its controller is asleep or unplugged, and nothing else is this seat's.</summary>
+        public bool IsWithoutDevice => _owned.Count == 0;
+
         /// <summary>A controller this seat has not played with since the other seat opened.</summary>
         public bool HasSpareController => Played != null && Gamepad.all.Any(pad => pad != Played && !_known.Contains(pad));
 

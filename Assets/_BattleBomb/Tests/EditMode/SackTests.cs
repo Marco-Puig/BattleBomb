@@ -259,6 +259,9 @@ namespace BattleBomb.Tests.EditMode
             ItemInstance drop = Gear(9, quality: QualityRank.Shiny);
             Assert.That((inventory.HasRoomFor(drop), inventory.Add(drop, currentLevel: 1).Taken, inventory.SlotsUsed), Is.EqualTo((false, false, 3)),
                 "One sale would not have made room, so it was a piece given away for nothing.");
+            AddResult own = inventory.Add(Gear(8), currentLevel: 1, pastTheLimit: true);
+            Assert.That((own.Taken, own.CoinsEarned, inventory.SlotsUsed), Is.EqualTo((true, 0, 4)), "A boss's own item was left where it fell.");
+            inventory.Sell(3);
 
             inventory.SetLock(0, false);
             int worth = inventory.Prices.SellPrice(inventory.Items[0].Item) + inventory.Prices.SellPrice(inventory.Items[1].Item);

@@ -14,11 +14,19 @@ namespace BattleBomb.Platform
     {
         private static Func<IPlatformServices> _factory;
         private static IPlatformServices _current;
+        private static bool _wouldNotStart;
 
         /// <summary>Called by a platform assembly before the first scene. The last registration wins.</summary>
         public static void Register(Func<IPlatformServices> factory) => _factory = factory;
 
         public static IPlatformServices Current => _current ?? (_current = Start(_factory));
+
+        /// <summary>The platform, tried once more where it would not start: Steam may have been opened after the game.</summary>
+        public static IPlatformServices AskAgain()
+        {
+            _current = _wouldNotStart ? null : _current;
+            return Current;
+        }
 
         /// <summary>The platform if something has already brought it up, or null. For drawing code (a banner, the development
         /// panel), which must never be what starts it: a banner drawn before a test pins the platform offline would otherwise
@@ -26,7 +34,7 @@ namespace BattleBomb.Platform
         public static IPlatformServices Started => _current;
 
         /// <summary>Tests and tools: this platform, already started, instead of whatever is registered.</summary>
-        public static void Use(IPlatformServices platform) => _current = platform;
+        public static void Use(IPlatformServices platform) => (_current, _wouldNotStart) = (platform, false);
 
         /// <summary>A platform that has shut itself down (the game quitting, the editor leaving play) leaves the slot, so the
         /// next caller starts again rather than talking to a dead API.</summary>
@@ -41,13 +49,14 @@ namespace BattleBomb.Platform
         /// <summary>Tests only: forget the live platform and the registration.</summary>
         public static void ResetForTests()
         {
-            _current = null;
+            Use(null);
             _factory = null;
         }
 
         private static IPlatformServices Start(Func<IPlatformServices> factory)
         {
             IPlatformServices platform = null;
+            _wouldNotStart = false;
             try
             {
                 platform = factory?.Invoke();
@@ -62,6 +71,7 @@ namespace BattleBomb.Platform
             }
 
             platform?.Shutdown();
+            _wouldNotStart = platform != null;
             return new NullPlatformServices();
         }
     }

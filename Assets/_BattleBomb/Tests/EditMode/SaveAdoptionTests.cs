@@ -1,3 +1,6 @@
+using BattleBomb.Core.Chapters;
+using BattleBomb.Core.Items;
+using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Platform;
@@ -25,16 +28,26 @@ namespace BattleBomb.Tests.EditMode
             PlatformRegistry.ResetForTests();
         }
 
-        [Test]
-        public void Signing_in_the_first_time_copies_the_local_save_under_the_new_name()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Signing_in_the_first_time_copies_the_local_save_under_the_new_name(bool isAfterTheGame)
         {
             var store = new MemorySaveStore();
             store.Write("local", "{\"old\":true}");
-            PlatformRegistry.Register(() => new PlatformRegistryTests.FakePlatform(true, store, "76561190000000001"));
+            bool isOpen = !isAfterTheGame;
+            PlatformRegistry.Register(() => new PlatformRegistryTests.FakePlatform(isOpen, store, "76561190000000001"));
 
             GameSession session = _go.AddComponent<GameSession>();
             session.LoadFromStore();
+            if (isAfterTheGame)
+            {
+                Assert.That((session.HasNewIdentity(), session.SaveName), Is.EqualTo((false, "local")));
+                isOpen = true;
+                Assert.That(session.HasNewIdentity(), Is.True, "Steam opened after the game is never found.");
+                session.LoadFromStore();
+            }
 
+            Assert.That(session.HasNewIdentity(), Is.False, "It would read the save again for ever.");
             Assert.That(session.SaveName, Is.EqualTo("76561190000000001"));
             Assert.That(store.TryRead("76561190000000001", out string adopted), Is.True, "The old save was left behind.");
             Assert.That(adopted, Is.EqualTo("{\"old\":true}"));
@@ -89,6 +102,17 @@ namespace BattleBomb.Tests.EditMode
 
             session.LoadFromStore();
             Assert.That((session.LoadedCleanly, session.OpenedPrevious, session.LoadedSave != null), Is.EqualTo((true, false, true)));
+
+            var further = new StoryProgress();
+            further.SetResume("c1", 2, 1);
+            store.IsHeld = true;
+            Assert.That(session.Keep(SaveMapper.Capture(new Sack(), Wallet.Empty, new CharacterState[0], further)), Is.False);
+            session.LoadFromStore();
+            Assert.That((session.IsUnwritten, session.LoadedCleanly, session.Progress.ResumeStageIndex), Is.EqualTo((true, true, 2)), "The older file was read over a save the disk refused.");
+            store.IsHeld = false;
+            session.LoadFromStore();
+            store.TryRead("local", out string late);
+            Assert.That((session.IsUnwritten, session.Progress.ResumeStageIndex, SaveCodec.Decode(late).Save.Story.ResumeStageIndex), Is.EqualTo((false, 2, 2)));
             store.Write("local", "cut sho");
             session.LoadFromStore();
             Assert.That((session.LoadedCleanly, session.OpenedPrevious, session.LoadedSave != null), Is.EqualTo((true, true, true)));

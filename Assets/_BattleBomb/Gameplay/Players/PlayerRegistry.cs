@@ -85,6 +85,10 @@ namespace BattleBomb.Gameplay.Players
                 ? report.LastDeviceId
                 : SeatAssignment.NoDevice;
 
+        /// <summary>This player's controller has gone, so nothing they could press reaches the game.</summary>
+        public bool IsWithoutDevice(PlayerId playerId) =>
+            _sources.TryGetValue(playerId.Value, out IPlayerCommandSource source) && source is InputSystemCommandSource { IsWithoutDevice: true };
+
         /// <summary>
         /// Samples every registered player for one step. A player with no source contributes nothing
         /// rather than stalling the step.

@@ -386,7 +386,7 @@ namespace BattleBomb.UI.Frontend
             _cards[0].ShowHero(2, "YOU", _lobby.Pick, _lobby.Ready, _session.BadgeOf(_lobby.Pick), TakenFrom(0));
             if (net != null && net.IsConnected && net.HostLobby is LobbyState host)
             {
-                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, host.HostBadge, doing: HostLine(host), isQuiet: net.HasProblem);
+                _cards[1].ShowHero(1, "HOST", host.HostPick, host.HostReady, host.HostBadge, doing: HostLine(host, _lobby.Ready), isQuiet: net.HasProblem);
             }
             else
             {
@@ -407,11 +407,12 @@ namespace BattleBomb.UI.Frontend
         private ChapterDefinition HostCrawl() =>
             _session.Net.IsConnected && _session.Net.HostLobby?.HostScreen == FrontendScreen.Crawl ? _live.Find(each => each.Crawl != null) : null;
 
-        private static string HostLine(in LobbyState host)
+        private static string HostLine(in LobbyState host, bool isReady)
         {
             if (host.InMatch)
             {
-                return "The host is playing. You will join at the next checkpoint room.";
+                return isReady ? "The host is playing. You will join at the next checkpoint room."
+                    : "The host is playing. Press Ready to join at the next checkpoint room.";
             }
 
             switch (host.HostScreen)
@@ -461,6 +462,7 @@ namespace BattleBomb.UI.Frontend
                 : !_selection.CanLaunch ? "Locked"
                 : _selection.IsResuming ? "Continue: " + StageName(_selection.LaunchStageIndex)
                 : _selection.ReplayStage >= 0 ? "Play again: " + StageName(_selection.ReplayStage)
+                : _selection.LeavesPlace ? $"From the start. Your place on {_tiers[_session.Progress.ResumeTierIndex].DisplayName} is kept."
                 : null;
 
             _tierNote.text = _selection.IsSelectionUnlocked && _selection.IsTooHard ? $"Too hard for {_roster[_state.PickOf(Weakest)].DisplayName} yet" : null;

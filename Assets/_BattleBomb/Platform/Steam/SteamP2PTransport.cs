@@ -12,7 +12,7 @@ namespace BattleBomb.Platform.Steam
     /// Steam's peer-to-peer network (docs/NETCODE.md §2): ISteamNetworkingSockets over Valve's relay, so
     /// neither player opens a port and neither learns the other's address. Connection-oriented, so a peer leaving is an event
     /// rather than a silence. The address is a Steam ID, as digits. One peer at a time, like the local socket (D11): a second
-    /// caller is turned away at once.
+    /// caller is turned away at once, unless it is the same player again: their first connection is a dead one Steam has not noticed.
     /// </summary>
     public sealed class SteamP2PTransport : INetTransport
     {
@@ -261,6 +261,12 @@ namespace BattleBomb.Platform.Steam
                     if (_listen == HSteamListenSocket.Invalid || info.m_hListenSocket != _listen)
                     {
                         return;
+                    }
+
+                    if (_connection != HSteamNetConnection.Invalid && _peer == new NetPeer(info.m_identityRemote.GetSteamID64()))
+                    {
+                        NetTrail.Add("Steam: the same friend is back");
+                        Lost();
                     }
 
                     if (_connection != HSteamNetConnection.Invalid)

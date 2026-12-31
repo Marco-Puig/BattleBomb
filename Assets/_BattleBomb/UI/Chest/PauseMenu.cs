@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Chest
 {
     /// <summary>
-    /// The pause menu: resume, the settings, or leave the run; on the couch, Player 2 can also stop playing.
+    /// The pause menu: resume, the settings, or leave the run; on the couch, Player 2 can also stop playing, and Player 1 can say so for them once their controller is gone.
     /// Any player opens it with Pause and is the one who steers it; anybody else on this display can close it with theirs. The settings
     /// that belong to a run are switched here, one each for the whole machine, since a couch shares one save (D51).
     /// </summary>
@@ -184,12 +184,11 @@ namespace BattleBomb.UI.Chest
             }
             else if (choice == Stop)
             {
-                var leaving = new PlayerId(_owner);
                 Close();
                 SessionBinder binder = FindAnyObjectByType<SessionBinder>();
                 if (binder != null)
                 {
-                    binder.StopPlaying(leaving);
+                    binder.StopPlaying(PlayerId.Two);
                 }
             }
             else
@@ -198,7 +197,7 @@ namespace BattleBomb.UI.Chest
             }
         }
 
-        private bool CanStop => _owner > 0 && !_driver.IsReplica && _driver.Players.LocalCount > 1;
+        private bool CanStop => !_driver.IsReplica && _driver.Players.LocalCount > 1 && (_owner > 0 || _driver.Players.IsWithoutDevice(PlayerId.Two));
 
         private GameSession _session;
 
@@ -433,6 +432,7 @@ namespace BattleBomb.UI.Chest
             for (int i = 0; i < _choices.Length; i++)
             {
                 _choices[i].gameObject.SetActive(i != Stop || CanStop);
+                _choices[i].GetComponentInChildren<Text>(true).text = i == Stop && _owner == 0 ? "Player 2 stops playing" : _choices[i].name;
                 UiBuild.Pin((RectTransform)_choices[i].transform, 44f, 142f + rows * 130f, 612f, 104f);
                 rows += i != Stop || CanStop ? 1 : 0;
                 UiBuild.Mark(_choices[i], i == _cursor);

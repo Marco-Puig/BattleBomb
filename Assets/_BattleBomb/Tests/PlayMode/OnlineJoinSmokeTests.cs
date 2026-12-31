@@ -155,6 +155,22 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(GameObject.Find("Taken"), Is.Not.Null);
             PhoneSizes.AssertOn("Frontend Canvas");
 
+            ScriptedCommandSource hands = new GameObject("Hands").AddComponent<ScriptedCommandSource>();
+            hands.Bind(0);
+            Object.FindAnyObjectByType<CommandSampler>().Players.Register(hands);
+            foreach (bool isReady in new[] { false, true })
+            {
+                host = new NetWriter();
+                LobbyCodec.WriteLobby(host, new LobbyState(FrontendScreen.Launching, sent.RosterIndex, true, true));
+                playback.Deliver(host.ToArray());
+                yield return null;
+                yield return null;
+                Assert.That(HudSays("Frontend Canvas", isReady ? "The host is playing. You will join at the next checkpoint room." : "The host is playing. Press Ready to join at the next checkpoint room."), Is.True,
+                    "The guest is not told what they wait for.");
+                flow.Lobby.Confirm();
+            }
+
+            yield return RealSeconds(0.8f);
             foreach (FrontendScreen screen in new[] { FrontendScreen.Crawl, FrontendScreen.Launching })
             {
                 host = new NetWriter();
@@ -162,12 +178,27 @@ namespace BattleBomb.Tests.PlayMode
                 playback.Deliver(host.ToArray());
                 yield return null;
                 yield return null;
-                Assert.That((GameObject.Find("Crawl") != null, GameObject.Find("Primary") != null), Is.EqualTo((screen == FrontendScreen.Crawl, screen != FrontendScreen.Crawl)),
+                Assert.That((GameObject.Find("Crawl") != null, GameObject.Find("Back") != null), Is.EqualTo((screen == FrontendScreen.Crawl, screen != FrontendScreen.Crawl)),
                     "The guest did not read along with the host, or could skip it for them.");
+                hands.Set(Vector2.zero, CommandButtons.Back);
+                yield return null;
+                yield return null;
+                hands.Release();
+                yield return null;
+                Assert.That(flow.Lobby.Ready, Is.EqualTo(screen == FrontendScreen.Crawl), "Back while the host reads threw both out of the start, or it does nothing after.");
                 PhoneSizes.AssertOn("Frontend Canvas");
             }
 
-            flow.Lobby.Back();
+            // A second game taken while this lobby is open starts one of its own.
+            var second = new PlaybackTransport(new List<(int Frame, byte[] Payload)>());
+            net.Join(second, "second");
+            yield return UntilFrames(() => Read(second.Sent, NetMessageKind.LobbyPick, LobbyCodec.ReadPick).Count > 0, "the second host was never told who came");
+            hands.Set(Vector2.zero, CommandButtons.Back);
+            yield return null;
+            yield return null;
+            hands.Release();
+            Assert.That(net.Role, Is.EqualTo(NetRole.Guest), "A Back pressed as they came in took them out again.");
+
             flow.Lobby.Back();
             yield return UntilFrames(() => net.Role == NetRole.Offline, "Back from not-ready never left the game");
             yield return null;
@@ -681,6 +712,21 @@ namespace BattleBomb.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator A_launch_of_a_chapter_this_machine_does_not_have_says_so_on_the_title()
+        {
+            var playback = new PlaybackTransport(new List<(int Frame, byte[] Payload)>());
+            NetSession net = NetSession.FindOrCreate();
+            net.Join(playback, "playback");
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => flow.Lobby != null && net.IsConnected, "the guest's front door never became a lobby");
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("does not have"));
+            playback.Deliver(Message(writer => HandshakeCodec.WriteLaunch(writer, new LaunchMessage("chapter-9", 0, 0, -1, new[] { 0, 1 }, 1, false))));
+            yield return UntilFrames(() => net.Role == NetRole.Offline, "the guest stayed for a run it cannot load");
+            yield return null;
+            Assert.That((flow.State.Screen, flow.Ending), Is.EqualTo((FrontendScreen.Title, "Could not join your friend. This version does not have the chapter they are playing.")));
+        }
+
+        [UnityTest]
         public IEnumerator When_the_host_drops_the_guest_lands_on_its_title_told_why_and_writes_nothing()
         {
             yield return JoinRecording(Recording(new[] { (Start - LoadMargin, GuestBag(1, 40, 5)) }));
@@ -820,7 +866,12 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             _guest = HeadlessGuest.Join(guestSide);
+            _guest.AutoPick = false;
+            NetBanner banner = Object.FindAnyObjectByType<NetBanner>();
+            yield return UntilFrames(() => banner.Line == "A friend is here and picks a hero.", "the host is not told that a friend is choosing");
+            _guest.SendPick(1, true, null);
             yield return UntilFrames(() => net.GuestReady, "the guest never readied");
+            Assert.That(banner.Line, Is.EqualTo("Your friend comes in at the next checkpoint room."));
             yield return PushRight(() => _runner.Phase == StagePhase.AtCheckpoint, "the first checkpoint room");
             yield return Until(() => _driver.Characters.Ordered.Count == 2, "A game reopened mid-run never took the friend in.");
         }

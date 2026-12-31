@@ -106,6 +106,11 @@ namespace BattleBomb.UI.Combat
                     return "Waiting for Player 2 to load.";
                 }
 
+                if (_driver != null && !_driver.IsOnline && net != null && net.Role == NetRole.Host && net.IsConnected)
+                {
+                    return net.GuestReady ? "Your friend comes in at the next checkpoint room." : "A friend is here and picks a hero.";
+                }
+
                 if (_guest != null && _guest.WaitingToAppear)
                 {
                     // True while they walk to one, and in one for the moment it takes.

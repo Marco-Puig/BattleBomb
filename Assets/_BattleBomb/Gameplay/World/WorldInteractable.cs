@@ -87,22 +87,27 @@ namespace BattleBomb.Gameplay.World
         {
             bool wasHeard = _isHeard;
             _isHeard = false;
+
+            // A guest draws the knights a hair off where the host has them, and a line dropped at the edge would not come again.
+            float reach = Radius + (_driver.IsReplica ? 0.5f : 0f);
             foreach (CharacterActor knight in _driver.Characters.Ordered)
             {
                 Vector3 to = knight.Position - Position;
                 to.y = 0f;
-                _isHeard |= to.sqrMagnitude <= Radius * Radius;
+                _isHeard |= to.sqrMagnitude <= reach * reach;
             }
 
-            if (wasHeard && !_isHeard)
+            if (!_isHeard)
             {
                 Says = null;
             }
-            else if (_isHeard && !wasHeard && !_driver.IsReplica && Kind != InteractionKind.Talk)
+            else if (!wasHeard && !_driver.IsReplica && Kind != InteractionKind.Talk)
             {
                 SayNext();
             }
         }
+
+        internal void Hush() => Says = null;
 
         internal void SayNext() => Say(GameSession.NextLine(Lines().Length));
 

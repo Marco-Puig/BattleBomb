@@ -109,6 +109,12 @@ namespace BattleBomb.Platform.Net
 
         public void Update(double nowSeconds)
         {
+            // First, so a friend who is back does not find their own dead connection in the seat.
+            if (_stream != null)
+            {
+                Pump();
+            }
+
             if (_listener != null && _listener.Pending())
             {
                 if (_stream != null)
@@ -143,11 +149,6 @@ namespace BattleBomb.Platform.Net
                     Close();
                     _inbox.Enqueue(NetEvent.Disconnected(TheHost));
                 }
-            }
-
-            if (_stream != null)
-            {
-                Pump();
             }
 
             if (_stream != null && Peer.IsNone && nowSeconds > _codeBy)

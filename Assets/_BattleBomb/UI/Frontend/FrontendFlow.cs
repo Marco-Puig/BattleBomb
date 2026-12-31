@@ -63,6 +63,9 @@ namespace BattleBomb.UI.Frontend
         private float _movedOnAt = float.NegativeInfinity;
         private const float HandsOffSeconds = 0.75f;
 
+        private const float AskPlatformSeconds = 5f;
+        private float _askPlatformAt;
+
         /// <summary>This machine is a guest: its front door is a lobby (D59), null otherwise.</summary>
         private GuestLobby _lobby;
         private bool _sentAny;
@@ -211,6 +214,11 @@ namespace BattleBomb.UI.Frontend
         {
             get
             {
+                if (_session.IsUnwritten)
+                {
+                    return "Your game is not on the disk yet. Leave it open: the next save tries again.";
+                }
+
                 switch (_session.LoadOutcome)
                 {
                     case SaveLoadReason.NewerVersion:
@@ -298,6 +306,16 @@ namespace BattleBomb.UI.Frontend
             {
                 _settings.Step(_input.CommandFor(0), FamilyOf(0));
                 return;
+            }
+
+            if (_state.Screen == FrontendScreen.Title && NetSession.RoleOf(_session) == NetRole.Offline && Time.unscaledTime >= _askPlatformAt)
+            {
+                _askPlatformAt = Time.unscaledTime + AskPlatformSeconds;
+                if (_session.HasNewIdentity())
+                {
+                    LoadSave();
+                    ToTheTitle();
+                }
             }
 
             bool wasJoined = _state.IsJoined(1);
@@ -389,8 +407,10 @@ namespace BattleBomb.UI.Frontend
         /// </summary>
         private void UpdateAsGuest(NetSession net)
         {
-            if (_lobby == null)
+            // A session with no pick has just joined, whatever lobby was open here.
+            if (_lobby == null || net.LobbyPick < 0)
             {
+                _movedOnAt = Time.unscaledTime;
                 int start = net.LobbyPick >= 0 ? net.LobbyPick : IndexInRoster(_session.Characters[0]);
                 _lobby = new GuestLobby(_roster.Length, start, net.LobbyReady);
                 _sentAny = false;
@@ -413,7 +433,7 @@ namespace BattleBomb.UI.Frontend
             {
                 _lobby.Confirm();
             }
-            else if (press.Back)
+            else if (press.Back && HostCrawl() == null && Time.unscaledTime - _movedOnAt >= HandsOffSeconds)
             {
                 _lobby.Back();
             }
@@ -523,7 +543,7 @@ namespace BattleBomb.UI.Frontend
             _session.ResumeCheckpointArena = _selection.LaunchCheckpointArena;
             _session.TierIndex = _selection.TierIndex;
             _session.Twist = _selection.LaunchTwist(_session.Chapter.GivesTwists, UnityEngine.Random.value);
-            _session.IsReplay = _selection.ReplayStage >= 0;
+            _session.IsReplay = _selection.LeavesPlace;
             for (int i = 0; i < FrontendState.Slots; i++)
             {
                 // An online guest's hero is theirs, and never enters this machine's session (the binder seats it).

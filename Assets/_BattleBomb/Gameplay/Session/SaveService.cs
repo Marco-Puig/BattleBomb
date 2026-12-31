@@ -60,7 +60,7 @@ namespace BattleBomb.Gameplay.Session
         public bool WritingBlocked => IsActive && !_session.LoadedCleanly;
 
         /// <summary>The last save did not reach the disk. The next one tries again.</summary>
-        public bool LastWriteFailed { get; private set; }
+        public bool LastWriteFailed => _session != null && _session.IsUnwritten;
 
         public void SaveNow()
         {
@@ -112,12 +112,7 @@ namespace BattleBomb.Gameplay.Session
                 _stash.Sack, _stash.Wallet, _states, _session.Progress,
                 _session.LoadedSave != null ? _session.LoadedSave.Characters : null)
                 .WithClosedToFriends(_session.ClosedToFriends);
-            LastWriteFailed = !_session.TryWrite(_session.SaveName, SaveCodec.Encode(save));
-
-            // What was just written becomes what we carry: the next autosave's carried roster has
-            // to be as it stands now, not as it stood when the scene booted.
-            _session.LoadedSave = save;
-            Writes += LastWriteFailed ? 0 : 1;
+            Writes += _session.Keep(save) ? 1 : 0;
         }
 
         /// <summary>A guest's own player has had its copy from the host at least once.</summary>

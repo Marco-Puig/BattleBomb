@@ -120,6 +120,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// draws what the host sends, and never runs <see cref="RunStep"/>.</summary>
         private bool _replica;
         private AttemptCountdown _attempt;
+        private int _wonAt = -1;
         private DeterministicRandom _lootRng;
         private DeterministicRandom _combatRng;
         private DeterministicRandom _spawnRng;
@@ -267,7 +268,7 @@ namespace BattleBomb.Gameplay.Simulation
         public event Action AttemptReset;
 
         /// <summary>The attempt-over beat is running: everyone is down, the reset is counting.</summary>
-        public bool AttemptEnding => _attempt.StepsAllDown > 0;
+        public bool AttemptEnding => AttemptStepsAllDown > 0;
 
         /// <summary>Raised inside the fixed step when an enemy's dying beat ends.</summary>
         public event Action<EnemyActor> EnemyDied;
@@ -614,7 +615,12 @@ namespace BattleBomb.Gameplay.Simulation
         internal int RefusedStepsFor(int playerIdValue) =>
             _refusedGrabs.TryGetValue(playerIdValue, out int steps) ? steps : 0;
 
-        internal int AttemptStepsAllDown => _attempt.StepsAllDown;
+        internal int AttemptStepsAllDown => IsWonFromTheFloor ? 0 : _attempt.StepsAllDown;
+
+        internal void NoteFightWon() => _wonAt = Frame;
+
+        /// <summary>The last enemy fell in the step the last knight did, or since (D25).</summary>
+        private bool IsWonFromTheFloor => _wonAt >= 0 && Frame - _wonAt < _attempt.StepsAllDown;
 
         /// <summary>Drops waiting on the ground, for the inspect panel to read (D30).</summary>
         public IReadOnlyList<DropPickup> Pickups => _pickups;
@@ -1089,7 +1095,7 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     PlayerInventory bag = actor.GetComponent<PlayerInventory>();
                     bool isFriends = _pickups[grabTarget].IsSignature && IsFriendsSignature(actor);
-                    AddResult taken = bag != null && !isFriends ? bag.Take(_pickups[grabTarget].Item) : AddResult.Refused;
+                    AddResult taken = bag != null && !isFriends ? bag.Take(_pickups[grabTarget].Item, _pickups[grabTarget].IsSignature) : AddResult.Refused;
                     if (taken.Taken)
                     {
                         int id = actor.PlayerId.Value;
@@ -1514,7 +1520,7 @@ namespace BattleBomb.Gameplay.Simulation
             return best;
         }
 
-        internal bool IsAnyFoeUp => Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted);
+        public bool IsAnyFoeUp => Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted);
 
         /// <summary>A knight is taking their gear out of the chest they kept it in, or stands at it with some inside: the next wave waits.</summary>
         internal bool IsAnyoneAtKeptChest { get; private set; }
@@ -1597,7 +1603,18 @@ namespace BattleBomb.Gameplay.Simulation
                 return;
             }
 
+            bool isWon = IsWonFromTheFloor;
             _attempt = default;
+            if (isWon)
+            {
+                foreach (CharacterActor knight in actors)
+                {
+                    knight.RiseAlone();
+                }
+
+                return;
+            }
+
             GiveSecondWind();
             for (int i = 0; i < actors.Count; i++)
             {

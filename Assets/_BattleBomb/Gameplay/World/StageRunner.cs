@@ -277,8 +277,7 @@ namespace BattleBomb.Gameplay.World
             }
 
             _hasLanded = false;
-            _isTalking = false;
-            _woken = -1;
+            QuietAgain();
             UnloadEverything();
             if (_spawner != null)
             {
@@ -483,6 +482,17 @@ namespace BattleBomb.Gameplay.World
             _isTalking = _driver.Interactables.Any(one => one.Kind == InteractionKind.Talk && one.Says != null);
             _woken = (wasTalking && !_isTalking) || AnyLivingPlayerPastX(_current.Spot(spot).x) ? run.ArenaIndex : _woken;
             return _woken != run.ArenaIndex;
+        }
+
+        /// <summary>Nobody has woken anything, and a talk that was broken off is no talk that ended.</summary>
+        private void QuietAgain()
+        {
+            _woken = -1;
+            _isTalking = false;
+            foreach (WorldInteractable one in _driver.Interactables.Where(one => one.Kind == InteractionKind.Talk))
+            {
+                one.Hush();
+            }
         }
 
         /// <summary>A stage that begins on the way somewhere: its first performer drives in with the players aboard, and throws them off
@@ -957,7 +967,7 @@ namespace BattleBomb.Gameplay.World
             _next = null;
             StageHandedOver?.Invoke(_current.StageIndex);
             _preloadRequested = false;
-            _woken = -1;
+            QuietAgain();
             _roomBehind = null;
             if (_spawner != null)
             {
@@ -1166,7 +1176,7 @@ namespace BattleBomb.Gameplay.World
 
             int checkpoint = _current.Run.ResetToCheckpoint();
             _hasLanded = false;
-            _woken = -1;
+            QuietAgain();
             _roomBehind = _current.RoomAfter(checkpoint);
             ApplyBounds();
         }
@@ -1186,6 +1196,10 @@ namespace BattleBomb.Gameplay.World
             }
 
             _current.Run.OnEnemyDied();
+            if (_current.Run.Phase == StagePhase.GateOpen)
+            {
+                _driver.NoteFightWon();
+            }
         }
 
         /// <summary>What a beaten enemy comes apart into, as its data says; the one that fell on the gate stays whole. The guest needs no word of it: its

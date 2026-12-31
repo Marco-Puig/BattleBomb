@@ -62,6 +62,15 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(selection.LaunchCheckpointArena, Is.EqualTo(0));
             Assert.That(selection.TierIndex, Is.EqualTo(1), "Continue changed the difficulty.");
             Assert.That(selection.LaunchTwist(true, 0f), Is.EqualTo(Twist.BigOnes), "Continue changed the run's twist.");
+            Assert.That(selection.LeavesPlace, Is.False);
+
+            selection.MoveTier(-1);
+            Assert.That((selection.CanLaunch, selection.LaunchStageIndex, selection.LaunchCheckpointArena, selection.LeavesPlace), Is.EqualTo((true, 0, -1, true)),
+                "A place on one difficulty was gone on with on another.");
+            progress.SetReplayResume("c2", 1, 1, 0);
+            progress.RecordCompletion("c2", 0);
+            selection.MoveTier(1);
+            Assert.That((selection.IsResuming, selection.LaunchCheckpointArena), Is.EqualTo((true, 0)), "A run on another difficulty took the place, or its end cleared it.");
 
             selection.MoveChapter(-1);
             Assert.That(selection.LaunchStageIndex, Is.Zero, "Any other chapter starts from its first stage.");

@@ -43,7 +43,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - A friend off the picture has an arrow at the edge in their colour, with the heart if they are down. Do you see it in time?
 - After 3 s at the way on it says "Waiting for Player 2." Help, or nagging?
 - Player 2: Escape, then "Stop playing". Their knight goes, the fight counts one player again, and what they earned is kept. They
-  can sit down again in any chest room.
+  can sit down again in any chest room. If their controller dies, Player 1's pause menu says "Player 2 stops playing": easy to find?
+- Both down, and the last enemy dies after you (a poison will do it): you stand up where you lie, and the fight counts. Fair?
 - Alone in a chest room, press a button on a second controller (`job34-join.png`): a friend picks a knight and joins, and the next slimes count two.
   The line that offers it (`job34-invite.png`) shows for 8 s after the room opens or a controller is plugged in: long enough to notice? If you only swapped controllers
   yourself, B ("Not now") keeps it yours: clear?
@@ -202,6 +203,7 @@ may be blocking Unity there; whether to allow it is the host's choice.
 
 - Your own hero, moving and attacking: fine, noticeable, or too late?
 - Fight, revive, grab a drop, open a chest, buy, wipe, and finish the chapter. Does each work on both screens? With loot lying beside a fallen friend, the heart shows and the loot's card waits.
+- Steam can be opened after the game now: wait 5 s at the title. While Marco picks a hero in the middle of your run, a line at the top says so, and his page tells him to press Ready: clear to both?
 - The guest leaves and joins again. The guest closes the window outright. The host quits: does the guest read "The host left." at once?
 - Afterwards each starts a solo game. Did both keep what they earned?
 

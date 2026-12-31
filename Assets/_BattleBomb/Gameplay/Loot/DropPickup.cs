@@ -51,7 +51,7 @@ namespace BattleBomb.Gameplay.Loot
         public Vector3 Position => _rest;
 
         /// <summary>A boss's own item, standing where it fell.</summary>
-        internal bool IsSignature { get; private set; }
+        public bool IsSignature { get; private set; }
 
         internal static DropPickup Spawn(Vector3 corpse, in ItemInstance item, int netId = 0, ItemIconLibrary pictures = null)
         {

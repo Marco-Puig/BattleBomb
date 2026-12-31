@@ -153,8 +153,9 @@ namespace BattleBomb.Core.Items
         /// A full sack refuses too, unless auto-sell is on and enough unlocked can be sold to
         /// make room. With auto-equip on, gear equips itself only into an empty slot or over the same item
         /// at a lower rank, so it never swaps a build away, and the level lock still applies.
+        /// A boss's own item goes in <paramref name="pastTheLimit"/>: it falls where no chest is, and never again that run.
         /// </summary>
-        public AddResult Add(in ItemInstance item, int currentLevel)
+        public AddResult Add(in ItemInstance item, int currentLevel, bool pastTheLimit = false)
         {
             if (item.IsEmpty)
             {
@@ -180,13 +181,14 @@ namespace BattleBomb.Core.Items
                 }
             }
 
-            if (!CanMakeRoom)
+            bool canMakeRoom = CanMakeRoom;
+            if (!canMakeRoom && !pastTheLimit)
             {
                 return AddResult.Refused;
             }
 
             int coins = 0;
-            while (IsFull)
+            while (canMakeRoom && IsFull)
             {
                 coins += Sell(FindAutoSellTarget());
             }

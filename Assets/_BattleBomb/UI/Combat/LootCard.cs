@@ -93,15 +93,14 @@ namespace BattleBomb.UI.Combat
             {
                 _drop = drop;
                 _isStale = false;
-                Write(drop.Item, driver);
+                Write(drop.Item, drop.IsSignature || _bag.Inventory.HasRoomFor(drop.Item), driver);
             }
 
             _take.Show(PromptKey.Light, driver.Players.FamilyOf(knight.PlayerId), "Take");
         }
 
-        private void Write(in ItemInstance item, SimulationDriver driver)
+        private void Write(in ItemInstance item, bool hasRoom, SimulationDriver driver)
         {
-            bool hasRoom = _bag.Inventory.HasRoomFor(item);
             float faint = hasRoom ? 1f : 0.45f;
             Color rank = QualityColors.For(item.Quality);
             ItemPicture icon = driver.ItemIcons.For(item);

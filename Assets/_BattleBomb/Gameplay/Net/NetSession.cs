@@ -56,6 +56,7 @@ namespace BattleBomb.Gameplay.Net
         private string _ownSave;
 
         private double _refusedAt = -1.0;
+        private NetPeer _letGo;
         private bool _lobbyPublished;
         private int _guestAsked = -1;
         private PrestigeBadge _guestBadge;
@@ -425,6 +426,7 @@ namespace BattleBomb.Gameplay.Net
         public void LeaveToFrontDoor()
         {
             bool guest = Role == NetRole.Guest;
+            NetTrail.Add($"the {Role} left the game by choice");
             if (guest)
             {
                 SaveService saves = FindAnyObjectByType<SaveService>();
@@ -493,8 +495,7 @@ namespace BattleBomb.Gameplay.Net
             {
                 // About ten seconds of silence is a drop. Lost here, by name, so the reason is
                 // silence and not the "left" the transport's own disconnect would report.
-                _transport.Disconnect(Peer);
-                Lost("went quiet");
+                LetGo("went quiet");
                 return;
             }
 
@@ -530,6 +531,10 @@ namespace BattleBomb.Gameplay.Net
                         Status = "Saying hello";
                     }
 
+                    break;
+
+                case NetEventKind.Disconnected when !_letGo.IsNone && netEvent.Peer == _letGo:
+                    _letGo = NetPeer.None;
                     break;
 
                 case NetEventKind.Disconnected:
@@ -601,8 +606,7 @@ namespace BattleBomb.Gameplay.Net
                         return;
 
                     case NetMessageKind.Bye:
-                        _transport.Disconnect(Peer);
-                        Lost("left");
+                        LetGo("left");
                         return;
 
                     case NetMessageKind.Launch when Role == NetRole.Guest && _welcomed:
@@ -692,6 +696,7 @@ namespace BattleBomb.Gameplay.Net
             {
                 Debug.LogError($"{name}: the host launched chapter '{launch.ChapterId}', which this build does not have.", this);
                 Leave();
+                Status = NotJoined("This version does not have the chapter they are playing.");
                 return;
             }
 
@@ -801,6 +806,14 @@ namespace BattleBomb.Gameplay.Net
             TurnedAwayAt = Now;
         }
 
+        /// <summary>Ends a connection this side has its own reason for: the transport's news of it is then no second loss.</summary>
+        private void LetGo(string why)
+        {
+            _letGo = Peer;
+            _transport.Disconnect(Peer);
+            Lost(why);
+        }
+
         private void Lost(string why, string reason = null)
         {
             bool wasJoined = _welcomed;
@@ -810,7 +823,7 @@ namespace BattleBomb.Gameplay.Net
             }
 
             reason = reason ?? (why != "left" ? "The other game went quiet."
-                : Role == NetRole.Guest ? "Check the address and the code." : "The connection closed before they said hello.");
+                : Role == NetRole.Guest ? "The other game did not answer." : "The connection closed before they said hello.");
             if (!wasJoined && Role == NetRole.Host && _refusedAt < 0.0)
             {
                 TurnAway(reason);
@@ -870,6 +883,7 @@ namespace BattleBomb.Gameplay.Net
             _welcomed = false;
             ForgetGuest();
             _refusedAt = -1.0;
+            _letGo = NetPeer.None;
             _lobbyPublished = false;
             Invites = Array.Empty<string>();
             HostLobby = null;

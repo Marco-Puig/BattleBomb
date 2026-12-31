@@ -157,9 +157,9 @@ namespace BattleBomb.Gameplay.Items
         /// A grabbed drop lands here (D30). The sack may refuse it outright (D43), and auto-sell
         /// may have paid for the room — either way the caller learns which from the result.
         /// </summary>
-        public AddResult Take(in ItemInstance item)
+        public AddResult Take(in ItemInstance item, bool pastTheLimit = false)
         {
-            AddResult result = Inventory.Add(item, Level);
+            AddResult result = Inventory.Add(item, Level, pastTheLimit);
             if (result.CoinsEarned > 0)
             {
                 Stash.Earn(result.CoinsEarned);

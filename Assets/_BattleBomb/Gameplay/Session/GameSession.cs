@@ -30,7 +30,7 @@ namespace BattleBomb.Gameplay.Session
         /// <summary>What this run is given, on a difficulty already beaten.</summary>
         public Twist Twist { get; set; }
 
-        /// <summary>A beaten stage is being played again, which leaves the player's place in the story alone.</summary>
+        /// <summary>A beaten stage is being played again, or a chapter on another difficulty than the one it was left on, which leaves the player's place in the story alone.</summary>
         public bool IsReplay { get; set; }
 
         public int ResumeCheckpointArena { get; set; } = -1;
@@ -63,6 +63,27 @@ namespace BattleBomb.Gameplay.Session
 
         /// <summary>The save as last read or written; null when there is none yet.</summary>
         public SaveGame LoadedSave { get; set; }
+
+        private SaveGame _unwritten;
+        private string _unwrittenAs;
+
+        /// <summary>The last save did not reach the disk. It is kept here, and tried again.</summary>
+        public bool IsUnwritten => _unwritten != null;
+
+        /// <summary>Writes a save, which is the one carried from here on whether the disk took it or not.</summary>
+        public bool Keep(SaveGame save)
+        {
+            (LoadedSave, _unwritten, _unwrittenAs) = (save, save, SaveName);
+            return WriteAgain();
+        }
+
+        private bool WriteAgain()
+        {
+            _unwritten = _unwritten == null || TryWrite(_unwrittenAs, SaveCodec.Encode(_unwritten)) ? null : _unwritten;
+            return !IsUnwritten;
+        }
+
+        private void OnApplicationQuit() => WriteAgain();
 
         /// <summary>The prestige of this machine's own hero, by roster index.</summary>
         public PrestigeBadge BadgeOf(int rosterIndex)
@@ -193,7 +214,10 @@ namespace BattleBomb.Gameplay.Session
             Progress = new StoryProgress();
             ClosedToFriends = false;
 
-            if (!TryLoad(out SaveLoad load))
+            // Older than what is carried, the file would take back what was played since.
+            bool isBehind = !WriteAgain() && _unwrittenAs == SaveName;
+            SaveLoad load = isBehind ? new SaveLoad(_unwritten, SaveLoadReason.Ok) : default;
+            if (!isBehind && !TryLoad(out load))
             {
                 return;
             }
@@ -210,6 +234,21 @@ namespace BattleBomb.Gameplay.Session
                 LoadOutcome = load.Reason;
                 ClosedToFriends = true;
             }
+        }
+
+        /// <summary>Asks for the platform again where it would not start before. True when it now names a player whose save is not the
+        /// one read here, so the save has to be read again.</summary>
+        public bool HasNewIdentity()
+        {
+            IPlayerIdentity player = PlatformRegistry.AskAgain().Identity;
+            if (!player.IsSignedIn || player.UserId == SaveName)
+            {
+                return false;
+            }
+
+            Store = null;
+            _hasAdopted = false;
+            return true;
         }
 
         /// <summary>False only where there is no save. One that would not be read is a refused save, never a missing one.</summary>

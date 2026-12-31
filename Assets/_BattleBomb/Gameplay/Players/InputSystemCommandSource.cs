@@ -44,6 +44,8 @@ namespace BattleBomb.Gameplay.Players
 
         public int LastDeviceId => _input != null ? _input.LastDeviceId : SeatAssignment.NoDevice;
 
+        internal bool IsWithoutDevice => _input != null && _input.IsWithoutDevice;
+
         internal bool HasSpareController => _input != null && _input.HasSpareController;
 
         internal int AskForSeat(bool isOpen, bool isAskable) => _input != null ? _input.AskForSeat(isOpen, isAskable) : SeatAssignment.NoDevice;

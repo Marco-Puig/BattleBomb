@@ -76,6 +76,8 @@ namespace BattleBomb.Tests.EditMode.Net
                 guestSide.Send(LoopbackTransport.HostPeer, NetChannel.Reliable, new[] { (byte)says }, 1);
                 Run(net, "Update");
                 Assert.That(guestSide.IsConnected, Is.False, "The link is still open, and holds the only seat.");
+                Run(net, "Update");
+                Assert.That(net.TurnedAway == null, Is.EqualTo(greets), "Who played and left is told as one who could not join, or a stranger as nobody.");
             }
             finally
             {

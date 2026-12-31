@@ -107,7 +107,7 @@ namespace BattleBomb.Tests.Steam
         }
 
         /// <summary>The path two friends take, as far as one PC can: a listening game, a join by Steam ID, accept, a message each way,
-        /// a second friend at a full game, a goodbye, and the seat free again. Steam joins a player to themselves without the relay.</summary>
+        /// the same friend again before their first connection is known to be dead, a goodbye, and the seat free again. Steam joins a player to themselves without the relay.</summary>
         [Test]
         public void A_join_by_Steam_ID_is_accepted_heard_and_told_why_it_ended()
         {
@@ -134,10 +134,10 @@ namespace BattleBomb.Tests.Steam
                 Assert.That(Data(Pump(guest, got => got.Count > 0))[0].Payload, Is.EqualTo(new byte[] { 3 }));
 
                 second.Connect(_steam.UserId);
-                NetEvent turnedAway = Pump(second, got => got.Exists(e => e.Kind == NetEventKind.Disconnected)).Find(e => e.Kind == NetEventKind.Disconnected);
-                Assert.That(turnedAway.Reason, Does.Contain("The game is full."), NetTrail.Text);
+                Assert.That(Pump(host, got => got.Count > 1).ConvertAll(e => e.Kind), Is.EqualTo(new[] { NetEventKind.Disconnected, NetEventKind.Connected }),
+                    "A friend who came back was kept out by their own dead connection.\n" + NetTrail.Text);
 
-                guest.Dispose();
+                second.Dispose();
                 Assert.That(Pump(host, got => got.Count > 0)[0].Kind, Is.EqualTo(NetEventKind.Disconnected), NetTrail.Text);
                 late.Connect(_steam.UserId);
                 Assert.That(Pump(late, got => got.Count > 0)[0].Kind, Is.EqualTo(NetEventKind.Connected), "A second try after a first was not let in.\n" + NetTrail.Text);

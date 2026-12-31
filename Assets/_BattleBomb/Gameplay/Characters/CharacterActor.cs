@@ -768,6 +768,9 @@ namespace BattleBomb.Gameplay.Characters
         /// <summary>Life steal's return (D35): heals never overfill, never stand the downed up.</summary>
         internal void Heal(float amount) => _condition = _condition.Healed(amount);
 
+        /// <summary>Back up with nobody's help, on the least a revive gives.</summary>
+        internal void RiseAlone() => ApplyRevive(_reviveMinHealthFraction);
+
         /// <summary>A completed partner channel stands this player back up (D25); the fraction
         /// is what the reviver's mash pace earned (D29). Grace is this player's own.</summary>
         internal void ApplyRevive(float healthFraction) =>

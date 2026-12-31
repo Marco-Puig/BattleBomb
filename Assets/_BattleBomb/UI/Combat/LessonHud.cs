@@ -227,7 +227,8 @@ namespace BattleBomb.UI.Combat
         private LessonMoment MomentOf(CharacterActor knight)
         {
             WorldInteractable chest = Chest(knight);
-            WorldInteractable talker = Talker(knight);
+            // The press is a swing while a foe is up.
+            WorldInteractable talker = _driver.IsAnyFoeUp ? null : Talker(knight);
             DropPickup loot = Loot(knight);
             PlayerInventory bag = knight.GetComponent<PlayerInventory>();
             bool isForMana = bag != null && bag.Inventory.QuickStack.Item.Restores == RestoreKind.Mana;
@@ -241,7 +242,7 @@ namespace BattleBomb.UI.Combat
                 knight.CanCast(MagicCastKind.Aura),
                 knight.CanCast(MagicCastKind.Leap),
                 FoesWithin(Close, knight),
-                FoesWithin(float.MaxValue, knight) > 0,
+                _driver.IsAnyFoeUp,
                 talker != null && Apart(knight, talker.Position) < SeenFrom,
                 talker != null && Apart(knight, talker.Position) <= talker.Radius);
         }

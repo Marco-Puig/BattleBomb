@@ -423,6 +423,13 @@ namespace BattleBomb.Tests.PlayMode
             yield return Press(CommandButtons.Light);
             yield return Steps(100);
             Assert.That((bubble.Saying != null, _driver.TryGetOpenScreen(0, out _), prompts.Showing(0), _runner.Run.Alive), Is.EqualTo((true, false, (Lesson?)null, 0)), "Light did not make them talk, or a slime came while they did.");
+            yield return Wipe();
+            yield return Steps(300);
+            Assert.That((villager.Says, _runner.Run.Alive), Is.EqualTo(((string)null, 0)), "A wipe broke the talk off, and it counted as one that ended.");
+            PlaceThem(villager.Position.x - 1f, 4f);
+            yield return Steps(2);
+            yield return Press(CommandButtons.Light);
+            yield return Until(() => villager.Says != null, "nobody could talk to them after a wipe");
             PlaceThem(3f, 4f);
             yield return Until(() => _runner.Run.Alive > 0, "nothing came once they had talked");
             yield return Until(() => prompts.Showing(0) == Lesson.Light, "nothing asked them to hit it");
@@ -433,11 +440,21 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _runner.Run.Alive > 0, "nothing came for one who walked on");
             EnemyActor only = Object.FindObjectsByType<EnemyActor>().Single();
             Assert.That((only.Definition.name, only.IsElite), Is.EqualTo(("SlimeGrunt", false)));
+            PlaceThem(villager.Position.x, 4f);
+            var moment = (LessonMoment)typeof(LessonHud).GetMethod("MomentOf", Hidden).Invoke(prompts, new object[] { _player });
+            Assert.That((moment.SeesTalker, moment.TalkerInReach), Is.EqualTo((false, false)), "A swing at the slime counts as a talk.");
             PlaceThem(3f, 4f);
             yield return Press(CommandButtons.Light);
             yield return Until(() => prompts.Showing(0) == null, "a swing did not count while the slime was up");
+            _driver.DebugDownPlayers();
+            yield return Until(() => HudSays("Revive Canvas", "WIPED OUT"), "nothing said the attempt was over");
+            Vector3 fell = _player.Position;
             Beat(only);
             yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the way on never opened");
+            Assert.That((_driver.AttemptEnding, _player.Condition.IsDown), Is.EqualTo((false, true)), "It says they are wiped out though the last slime fell.");
+            yield return Until(() => !_player.Condition.IsDown && !_partner.Condition.IsDown, "a fight won from the floor never stood them up");
+            Assert.That((_runner.Run.Phase, _runner.Run.ArenaIndex, _player.Condition.Health.Current < _player.Condition.Health.Max), Is.EqualTo((StagePhase.GateOpen, 0, true)), "A fight won from the floor was taken back.");
+            Assert.That(Vector3.Distance(fell, _player.Position), Is.LessThan(1f), "They did not stand up where they lay.");
             PlaceThem(Arena(1).MinX + 1f, Arena(1).MinX + 1f);
 
             yield return Until(() => _runner.Run.Alive == 3, "the slimes never came, or no extra one for the partner");
@@ -632,6 +649,13 @@ namespace BattleBomb.Tests.PlayMode
                 TellOfAHitOn(_partner);
                 yield return Steps(2);
                 Assert.That((Wearing("crowd-") >= 60, Wearing("-cheer")), Is.EqualTo((true, Wearing("crowd-"))), "Not the whole crowd cheered when a knight was hurt.");
+                if (wipes)
+                {
+                    // So late that the countdown ends before the slime is down: what has not landed is not won.
+                    _driver.DebugDownPlayers();
+                    yield return Steps(95);
+                }
+
                 seen.Clear();
                 Beat(slime);
                 TellOfAHitOn(slime);
@@ -639,7 +663,7 @@ namespace BattleBomb.Tests.PlayMode
                 Assert.That(Wearing("-cheer"), Is.Zero, "Not the whole crowd booed when the slime was beaten.");
                 if (wipes)
                 {
-                    yield return Wipe();
+                    yield return Until(() => !_player.Condition.IsDown && !_partner.Condition.IsDown, "the wipe never stood both players back up");
                     yield return Steps(2);
                     Assert.That((_runner.Run.ArenaIndex, slime == null, Performer("Gate") == null), Is.EqualTo((0, true, true)), "The wipe did not put the fight back as it was.");
                 }

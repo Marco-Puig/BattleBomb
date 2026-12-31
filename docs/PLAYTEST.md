@@ -108,6 +108,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 
 **Stage 1, the village road**
 - Earth slimes are deep olive now. Do they stand out on the grass, and from Fire?
+- Slimes breathe, hop along and wobble when hit now (`docs/art/pilot/job47-small-slime.gif`, `job47-large-slime.gif`). Alive, or too much in a crowd?
+  Is a wind-up still as easy to see coming? Do your blows still seem to hit what they touch?
 - Slimes: can you read each one's element, its wind-up (its face; the small one swells), and the item inside some
   of them, in the middle of a fight?
 - Jumping a small one's bump: too easy, too hard? Is the large one's slam fair to jump?

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Enemies;
+using BattleBomb.Core.Feel;
 using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
@@ -18,12 +19,13 @@ namespace BattleBomb.Presentation.Enemies
     /// <see cref="HitFlash"/>, which does all the tinting. One whose wind-up has no body of its own swells and pales
     /// instead. The item an elite drops floats between its back and its front, which is only drawn over it (D22) or over
     /// a player it has swallowed. While it hides a knight the whole of it is see-through, so they can follow their own swing.
+    /// A slime breathes as it stands, hops along as it goes and wobbles when it is hit, but not through a wind-up.
     /// One that leaves goo sinks as it dies, into a puddle that stays with the stage.
     /// Reads the simulation, never writes it (rule 2).
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(-10)]
-    public sealed class EnemyCard : MonoBehaviour
+    public sealed class EnemyCard : HitObserver
     {
         /// <summary>The grey every body is drawn in, in linear light. Divided out of the colour laid over it, so that the
         /// body comes out as that colour and its highlight brighter.</summary>
@@ -72,8 +74,35 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("How tall it still is when it has sunk, as a share of its height.")]
         [SerializeField] private float _sunkTo = 0.12f;
 
-        private SimulationDriver _driver;
+        [Header("Slimes; a bigger one does it lower for its size, slower and flatter")]
+        [Tooltip("The canvas height these are for: the small one's.")]
+        [SerializeField] private float _smallest = 1.42f;
+
+        [Tooltip("How much lower and wider it gets with each breath, and how long one takes.")]
+        [SerializeField] private float _breath = 0.035f;
+        [SerializeField] private float _breathSeconds = 1.8f;
+
+        [Tooltip("How high it hops, as a share of its height, and how far each hop takes it. Its body stays where it can be hit, so keep it low.")]
+        [SerializeField] private float _hop = 0.12f;
+        [SerializeField] private float _stride = 1.1f;
+
+        [Tooltip("How much of a hop it spends on the ground, and how much flatter it gets there.")]
+        [SerializeField] private float _onGround = 0.35f;
+        [SerializeField] private float _landing = 0.12f;
+
+        [Tooltip("How far a hit, a landing or its appearing squashes it, how fast it springs back and how soon it is still.")]
+        [SerializeField] private float _wobble = 0.12f;
+        [SerializeField] private float _stiffness = 380f;
+        [SerializeField] private float _damping = 10f;
+
         private Transform _view;
+        private Spring _jelly = Spring.At(0f);
+        private Vector3 _last;
+        private float _covered;
+        private float _going;
+        private float _resting;
+        private bool _wasUp;
+        private (float Up, float Stretch) _shape;
         private bool _dressed;
         private float _solid = 1f;
         private float _sunk;
@@ -81,13 +110,67 @@ namespace BattleBomb.Presentation.Enemies
         /// <summary>The colour to lay over a body drawn in that grey for it to come out as <paramref name="color"/>.</summary>
         internal static Color OverGrey(Color color) => (color.linear / BodyGrey).gamma;
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            _driver = SimulationDriver.Find(_driver);
+            base.OnEnable();
             _enemy.Gone += LeaveGoo;
         }
 
-        private void OnDisable() => _enemy.Gone -= LeaveGoo;
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            _enemy.Gone -= LeaveGoo;
+        }
+
+        protected override void OnHit(HitEvent hit)
+        {
+            if (hit.Target == _enemy)
+            {
+                Wobble();
+            }
+        }
+
+        private void Wobble() => _jelly = _jelly.Kicked(-_wobble * Mathf.Sqrt(_stiffness));
+
+        /// <summary>How far a slime is off the ground, and how much taller, or flatter, than it stands. The hop goes by the ground
+        /// it has covered, so it is the same on both PCs and stops when it does.</summary>
+        private (float Up, float Stretch) Jelly(Vector3 at)
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f)
+            {
+                return _shape;
+            }
+
+            Vector3 moved = at - _last;
+            float covered = new Vector2(moved.x, moved.z).magnitude;
+            _last = at;
+            EnemyPhase phase = _enemy.Phase;
+            if (!_enemy.Definition.IsJelly || _enemy.IsDepleted || phase == EnemyPhase.Telegraph || phase == EnemyPhase.Full)
+            {
+                (_jelly, _covered, _going, _resting) = (Spring.At(0f), 0f, 0f, 0f);
+                return _shape = default;
+            }
+
+            if (_wasUp && _enemy.IsGrounded)
+            {
+                Wobble();
+            }
+
+            _wasUp = !_enemy.IsGrounded;
+            float size = Mathf.Sqrt(_enemy.Definition.CardHeight / _smallest);
+            bool walks = _enemy.IsGrounded && phase is EnemyPhase.Approach or EnemyPhase.Recovery or EnemyPhase.Cooldown or EnemyPhase.Merging;
+            _going = Mathf.MoveTowards(_going, walks ? Mathf.Clamp01(covered / dt) : 0f, 8f * dt);
+            _resting = Mathf.MoveTowards(_resting, 1f - _going, 2f * dt);
+            _covered = _going > 0f ? (_covered + covered / (_stride * size)) % 1f : 0f;
+            float stretch = _jelly.Value - _resting * _breath * (0.5f - 0.5f * Mathf.Cos(Time.time * 2f * Mathf.PI / (_breathSeconds * size) + _enemy.NetId * 2.4f));
+            _jelly = _jelly.Step(0f, _stiffness / size, _damping, dt);
+            float air = (_covered - _onGround) / (1f - _onGround);
+            return _shape = air < 0f
+                ? (0f, stretch - _going * _landing * Mathf.Sqrt(size) * Mathf.Sin(Mathf.PI * _covered / _onGround))
+                : (_going * 4f * air * (1f - air) * _hop / size * _enemy.Definition.CardHeight,
+                    stretch + _going * 0.5f * _landing * Mathf.Sin(Mathf.PI * air));
+        }
 
         private void LeaveGoo()
         {
@@ -135,13 +218,14 @@ namespace BattleBomb.Presentation.Enemies
                 tall = Mathf.Lerp(tall, look.GrowsInto.CardHeight, isCrowned ? grown : _halfSwells * grown);
             }
 
-            transform.position = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha)
-                + Vector3.back * (Apart * (_enemy.NetId % 8));
+            Vector3 at = Vector3.Lerp(_enemy.PreviousPosition, _enemy.Position, _driver.Alpha);
+            (float up, float stretch) = Jelly(at);
+            transform.position = at + Vector3.up * up + Vector3.back * (Apart * (_enemy.NetId % 8));
             float squash = isHurt ? 0f : _enemy.AttackLook.Squash * _enemy.TelegraphFraction;
             _sunk = look.LeavesGoo && _enemy.IsDepleted ? Mathf.MoveTowards(_sunk, 1f, Time.deltaTime / _sinkSeconds) : 0f;
-            float wide = tall * (1f + 0.25f * _sunk);
+            float wide = tall * (1f + 0.25f * _sunk - 0.8f * stretch);
             transform.localScale = new Vector3(
-                _enemy.Facing == Facing.Left ? -wide : wide, tall * (1f - squash) * Mathf.Lerp(1f, _sunkTo, _sunk * _sunk), tall);
+                _enemy.Facing == Facing.Left ? -wide : wide, tall * (1f - squash + stretch) * Mathf.Lerp(1f, _sunkTo, _sunk * _sunk), tall);
 
             _view = _view != null ? _view : Camera.main.transform;
 
@@ -179,6 +263,8 @@ namespace BattleBomb.Presentation.Enemies
         private void Dress()
         {
             _dressed = true;
+            _last = _enemy.Position;
+            Wobble();
             if (_enemy.Definition.Swallows)
             {
                 _back.transform.localPosition += Vector3.forward * (2f * EnemyActor.BehindItsFront / _enemy.Definition.CardHeight);

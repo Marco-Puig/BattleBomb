@@ -14,6 +14,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **The drawing** is three poses (`_rest`, `_windup`, `_hurt`), each a back, a front and a face, with `_cardHeight` on the
   same asset. The front is drawn only over an elite's item. A wind-up with no body of its own swells the rest pose. The
   drawings are greys; `EnemyCard` colours them and each layer's `HitFlash` tints them.
+- **Slimes move by code, not clips** (`_isJelly`; the numbers are on `EnemyCard`): a breath standing, a hop by the ground covered, a wobble when hit,
+  landed or new. All of it stops at a wind-up, and nothing a blow can hit moves.
 - **Large bodies turn 60% solid** while they hide a standing knight (`EnemyCard._overKnight`). The face stays solid,
   as the warning. A card writes depth, so a swing's white arc behind it stays hidden.
 - **Growing and splitting:** `_growsInto` and `_splitsInto` name the neighbours, which must be in the stage's roster.

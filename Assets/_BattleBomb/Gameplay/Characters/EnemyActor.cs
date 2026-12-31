@@ -49,6 +49,7 @@ namespace BattleBomb.Gameplay.Characters
         private CharacterActor _swallowed;
 
         public Facing Facing => _state.Facing;
+        public bool IsGrounded => _state.IsGrounded;
         public override bool IsDepleted => !_configured || _health.IsDepleted;
         internal override bool CanBeHit => !IsDepleted && _thrown == null;
 

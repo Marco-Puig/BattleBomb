@@ -982,6 +982,12 @@ namespace BattleBomb.Tests.PlayMode
                     Assert.That(Laid(0).a < 0.9f, Is.EqualTo(i > 0 && lane > 0f), $"{sizes[i]} is see-through only while it hides a knight.");
                 }
 
+                Place(_partner, slime.Position + Vector3.left * 4f);
+                bool OnTheGround() => slime.IsGrounded && slime.PreviousPosition.y == slime.Position.y; // Small ones jump too.
+                float Hop() => card.transform.parent.position.y - slime.Position.y;
+                yield return Until(() => OnTheGround() && Hop() > 0.02f * slime.Definition.CardHeight, $"{sizes[i]} does not hop as it goes");
+                yield return Until(() => slime.TelegraphFraction > 0.1f && OnTheGround(), $"{sizes[i]} never began to wind up");
+                Assert.That(Hop(), Is.EqualTo(0f).Within(0.001f), $"{sizes[i]} still hops as it winds up.");
                 yield return Until(() => slime.TelegraphFraction > 0.9f, $"{sizes[i]} never wound up");
                 Assert.That(DrawnWith(slime).Last().GetTexture("_BaseMap"), Is.EqualTo(slime.AttackLook.Windup.Face), $"{sizes[i]} does not show that it is about to strike.");
                 Assert.That(card.bounds.size.y > slime.Definition.CardHeight * 1.2f, Is.EqualTo(i == 0), $"{sizes[i]} swells only if its wind-up has no body of its own.");

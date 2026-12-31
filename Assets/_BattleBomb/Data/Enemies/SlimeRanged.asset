@@ -79,6 +79,7 @@ MonoBehaviour:
   _growsInto: {fileID: 11400000, guid: b6907e80fd3843f4481c67c18a63953a, type: 2}
   _resistances: []
   _barFace: {fileID: 0}
+  _isJelly: 1
   _leavesGoo: 0
   _signatureDrop: {fileID: 0}
   _signatureFloor: 0

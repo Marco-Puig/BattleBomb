@@ -109,6 +109,9 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("Set, and its health is drawn along the bottom of the screen, beside this face.")]
         [SerializeField] private Texture2D _barFace;
 
+        [Tooltip("A slime: it breathes as it stands, hops as it goes, and wobbles when it is hit, lands or appears.")]
+        [SerializeField] private bool _isJelly;
+
         [Tooltip("Beaten, it sinks into a puddle that stays where it fell.")]
         [SerializeField] private bool _leavesGoo;
 
@@ -129,6 +132,7 @@ namespace BattleBomb.Gameplay.Data
         public EnemyDefinition SplitsInto => _splitsInto;
         public EnemyDefinition GrowsInto => _growsInto;
         public Texture2D BarFace => _barFace;
+        public bool IsJelly => _isJelly;
         public bool LeavesGoo => _leavesGoo;
         public ItemDefinition SignatureDrop => _signatureDrop;
         public QualityRank SignatureFloor => _signatureFloor;

@@ -110,7 +110,7 @@ namespace BattleBomb.UI.Frontend
                 Text words = UiBuild.Legible(UiBuild.Label("Passage", _crawl, passages[i].Trim(), 44, UiBuild.Bone, TextAnchor.LowerCenter, UiBuild.Ui));
                 words.verticalOverflow = VerticalWrapMode.Overflow;
                 words.rectTransform.anchorMin = words.rectTransform.anchorMax = words.rectTransform.pivot = new Vector2(0.5f, 0f);
-                words.rectTransform.sizeDelta = new Vector2(1240f, 0f);
+                words.rectTransform.sizeDelta = new Vector2(1120f, 0f);
                 _passages.Add((words, picture, PassageSeconds + WordSeconds * passages[i].Split(' ').Length));
             }
         }

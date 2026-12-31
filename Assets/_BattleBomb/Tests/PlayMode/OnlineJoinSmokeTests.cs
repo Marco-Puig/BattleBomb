@@ -180,6 +180,15 @@ namespace BattleBomb.Tests.PlayMode
                 yield return null;
                 Assert.That((GameObject.Find("Crawl") != null, GameObject.Find("Back") != null), Is.EqualTo((screen == FrontendScreen.Crawl, screen != FrontendScreen.Crawl)),
                     "The guest did not read along with the host, or could skip it for them.");
+                if (GameObject.Find("Passage") is { } words)
+                {
+                    var room = new Vector3[4];
+                    var skip = new Vector3[4];
+                    ((RectTransform)words.transform).GetWorldCorners(room);
+                    GameObject.Find("Frontend Canvas").GetComponentsInChildren<RectTransform>(true).First(each => each.name == "Back" && each.parent.Find("Primary") != null).GetWorldCorners(skip);
+                    Assert.That(room[0].x, Is.GreaterThan(skip[3].x), "The words run into the button that skips them.");
+                }
+
                 hands.Set(Vector2.zero, CommandButtons.Back);
                 yield return null;
                 yield return null;

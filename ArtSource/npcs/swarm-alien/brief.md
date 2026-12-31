@@ -12,6 +12,14 @@ Both poses face right and hold the same crown; mirror for the other direction.
 The reference's standing knight is 269 px tall and sets 2 u. Both cards use the same canvas and
 pixel scale, with the lowest foot on the same ground line.
 
+**The run in pieces** (cut from the running card, until the soldier is drawn in pieces): `swarm-alien-run-body`, `-leg-back` and
+`-leg-front`, on the same canvas and pivot as the card, so all three lie on one spot and make the card again. Both legs go behind the body.
+
+| Leg | Turns round, from the card's pivot | From the drawing to the other end of the stride |
+|---|---|---|
+| `leg-back` | (-0.069, 0.769) u | 64 degrees, the foot forward |
+| `leg-front` | (0.513, 0.538) u | 64 degrees, the foot backward |
+
 ## Swarm alien running
 
 **Attach:** `ArtSource/_style/AI/_raw/ch1-aliens-bugs.png`.

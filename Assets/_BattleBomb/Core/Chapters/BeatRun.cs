@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BattleBomb.Core.Chapters
@@ -55,6 +56,30 @@ namespace BattleBomb.Core.Chapters
 
         [Tooltip("In the order they happen.")]
         public BeatCue[] Cues;
+
+        /// <summary>What is left of a ride once it is over: it stands where it first ran to, and goes on from there.</summary>
+        internal BeatSpec Arrived()
+        {
+            BeatCue ride = Array.Find(Cues, cue => cue.Kind == BeatCueKind.Run);
+            var left = new List<BeatCue>
+            {
+                new BeatCue { Kind = BeatCueKind.Appear, Who = ride.Who, Spot = ride.Spot, Value = 100 },
+                new BeatCue { Kind = BeatCueKind.Face, Who = ride.Who, Value = 1 },
+            };
+            foreach (BeatCue cue in Cues)
+            {
+                BeatCue later = cue;
+                later.AtStep -= ride.AtStep + ride.Value;
+                if (later.AtStep > 0)
+                {
+                    left.Add(later);
+                }
+            }
+
+            BeatSpec rest = this;
+            rest.Cues = left.ToArray();
+            return rest;
+        }
     }
 
     /// <summary>One arena's beats while the players are in it, each started once and in order. One that is due cuts the beat

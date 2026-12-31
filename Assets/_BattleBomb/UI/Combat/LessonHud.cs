@@ -120,13 +120,14 @@ namespace BattleBomb.UI.Combat
                     continue;
                 }
 
+                PromptKey? key = IsInReach(lesson.Value, MomentOf(knight)) ? Keys[(int)lesson] : (PromptKey?)null;
                 one.Value.Badge.Show(
-                    Keys[(int)lesson], _driver.Players.FamilyOf(knight.PlayerId), lesson == Lesson.OpenChest ? WaitingFor(knight) : string.Empty,
+                    key, _driver.Players.FamilyOf(knight.PlayerId), WordsFor(lesson.Value, knight),
                     lesson == Lesson.Aura ? PromptKey.Move : lesson == Lesson.Leap ? PromptKey.Jump : (PromptKey?)null);
 
                 // The stick leans from side to side; a button is pushed down.
                 float beat = Mathf.Sin(Time.unscaledTime * 6f);
-                float size = Size * (lesson == Lesson.Move ? 1f : 1f - 0.12f * Mathf.Max(0f, beat));
+                float size = Size * (lesson == Lesson.Move || key == null ? 1f : 1f - 0.12f * Mathf.Max(0f, beat));
                 one.Value.Place.localScale = Vector3.one * size;
                 one.Value.Place.anchoredPosition = HudPrompt.Over(_canvas, camera, at) + new Vector2(lesson == Lesson.Move ? 14f * beat : 0f, 0f);
                 if (other != null)
@@ -189,6 +190,14 @@ namespace BattleBomb.UI.Combat
             return next;
         }
 
+        /// <summary>The key shows only where it does the thing; from further off, the words alone.</summary>
+        private static bool IsInReach(Lesson lesson, in LessonMoment moment) =>
+            lesson == Lesson.OpenChest ? moment.ChestInReach : lesson == Lesson.Talk ? moment.TalkerInReach : lesson != Lesson.TakeLoot;
+
+        private static string WordsFor(Lesson lesson, CharacterActor knight) =>
+            lesson == Lesson.TakeLoot ? "Take" : lesson == Lesson.Talk ? "Talk" : lesson != Lesson.OpenChest ? string.Empty
+            : WaitingFor(knight) is { Length: > 0 } waiting ? waiting : "Open";
+
         private static string WaitingFor(CharacterActor knight)
         {
             if (!knight.TryGetComponent(out PlayerInventory bag))
@@ -200,11 +209,12 @@ namespace BattleBomb.UI.Combat
             return bag.Ledger.CanPrestige(bag.Curve) ? "A badge is waiting" : points == 0 ? string.Empty : points == 1 ? "1 point to spend" : $"{points} points to spend";
         }
 
+        /// <summary>Whom they could talk to, or null while a foe is up: the press is a swing then.</summary>
         private WorldInteractable Talker(CharacterActor knight) =>
-            Nearest(_driver.Interactables, knight, (each, _) => each.Kind == InteractionKind.Talk ? each.Position : (Vector3?)null);
+            _driver.IsAnyFoeUp ? null : Nearest(_driver.Interactables, knight, (each, _) => each.Kind == InteractionKind.Talk ? each.Position : (Vector3?)null);
 
         private WorldInteractable Chest(CharacterActor knight) =>
-            Nearest(_driver.Interactables, knight, (each, maxX) => each.Kind == InteractionKind.Chest && each.Position.x < maxX ? each.Position : (Vector3?)null);
+            _driver.IsAnyFoeUp ? null : Nearest(_driver.Interactables, knight, (each, maxX) => each.Kind == InteractionKind.Chest && each.Position.x < maxX ? each.Position : (Vector3?)null);
 
         private DropPickup Loot(CharacterActor knight) => Nearest(_driver.Pickups, knight, (each, _) => each != null ? each.Position : (Vector3?)null);
 
@@ -240,8 +250,7 @@ namespace BattleBomb.UI.Combat
         private LessonMoment MomentOf(CharacterActor knight)
         {
             WorldInteractable chest = Chest(knight);
-            // The press is a swing while a foe is up.
-            WorldInteractable talker = _driver.IsAnyFoeUp ? null : Talker(knight);
+            WorldInteractable talker = Talker(knight);
             DropPickup loot = Loot(knight);
             PlayerInventory bag = knight.GetComponent<PlayerInventory>();
             bool isForMana = bag != null && bag.Inventory.QuickStack.Item.Restores == RestoreKind.Mana;

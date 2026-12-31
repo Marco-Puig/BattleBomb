@@ -7,14 +7,14 @@ using UnityEngine.UI;
 namespace BattleBomb.UI.Combat
 {
     /// <summary>
-    /// One button over the fight, or two in turn, with or without a word, in the middle of the bottom of its place. Drawn again only
+    /// One button over the fight, or two in turn, with or without a word, or a word alone, in the middle of the bottom of its place. Drawn again only
     /// when a button, the word or the device changes.
     /// </summary>
     internal sealed class HudPrompt
     {
         private readonly PromptRow _row;
         private readonly Image _plate;
-        private (PromptKey, string, PromptKey?, InputFamily, ButtonChoices, int) _shown;
+        private (PromptKey?, string, PromptKey?, InputFamily, ButtonChoices, int) _shown;
 
         internal HudPrompt(Transform parent, bool hasPlate = false)
         {
@@ -33,7 +33,7 @@ namespace BattleBomb.UI.Combat
         internal RectTransform Place { get; }
 
         /// <summary><paramref name="first"/> is what comes before the button: Jump, or Move for the stick held down.</summary>
-        internal void Show(PromptKey key, InputFamily family, string caption = "", PromptKey? first = null)
+        internal void Show(PromptKey? key, InputFamily family, string caption = "", PromptKey? first = null)
         {
             ButtonChoices choices = MachineButtons.Choices;
             var now = (key, caption, first, family, choices, choices.Changes);

@@ -211,6 +211,44 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(worst, Is.LessThan(PlayerTolerance), $"A replica knight was {worst:F2} from the host's.");
         }
 
+        /// <summary>The first picture of the road the guest sees has both of them aboard, as on the host's screen.</summary>
+        [UnityTest]
+        public IEnumerator A_replayed_ride_is_under_the_loading_screen_until_both_are_aboard()
+        {
+            yield return OpenFrontDoor("ride-host");
+            HostOverLoopback(out LoopbackTransport guestSide);
+            HeadlessGuest guest = HeadlessGuest.Join(guestSide);
+            guest.Clock = () => _driver != null ? _driver.Frame : 0;
+            GameSession.Find().Progress.SetResume("chapter-1", 0, -1);
+            FrontendFlow flow = Object.FindAnyObjectByType<FrontendFlow>();
+            yield return UntilFrames(() => flow.State.IsReady(1), "the guest never readied in the lobby");
+            flow.State.Confirm(0);
+            flow.State.Confirm(0);
+            yield return Launch(flow, ChapterOne);
+            _driver = Object.FindAnyObjectByType<SimulationDriver>();
+            _runner = Object.FindAnyObjectByType<StageRunner>();
+            yield return UntilFrames(() => _driver.Frame > 60, "the run never started");
+            Assert.That((_runner.StageIndex, _runner.Run.Beats != null, Cast().Length), Is.EqualTo((0, true, 1)), "No carriage came for the host.");
+            Object.Destroy(guest.gameObject);
+            Object.Destroy(GameSession.Find().gameObject);
+            yield return null;
+
+            yield return OpenFrontDoor("ride-guest");
+            // Its stage is there before the first picture of the host's reaches it.
+            int first = guest.Recorded.FindIndex(each => each.Payload[0] == (byte)NetMessageKind.Snapshot);
+            List<(int Frame, byte[] Payload)> arrived = guest.Recorded.GetRange(0, first);
+            NetSession.FindOrCreate().Join(new PlaybackTransport(arrived), "playback");
+            GameSession.Find().Net.PredictsOwnKnight = false;
+            yield return UntilFrames(() => (_runner = Object.FindAnyObjectByType<StageRunner>()) != null && _runner.IsStageLoaded, "the guest never loaded the host's stage");
+            yield return null;
+            yield return null;
+            Assert.That(GameObject.Find("Loading Screen"), Is.Not.Null, "The guest sees the road with nobody aboard.");
+            arrived.AddRange(guest.Recorded.Skip(first));
+            yield return UntilFrames(() => GameObject.Find("Loading Screen") == null, "the loading screen never went");
+            float ride = Object.FindAnyObjectByType<StagePerformer>().Position.x;
+            Assert.That(Object.FindAnyObjectByType<SimulationDriver>().Characters.Ordered.Max(knight => Mathf.Abs(knight.Position.x - ride)), Is.LessThan(1.5f), "Somebody was not aboard.");
+        }
+
         /// <summary>A hosted fight with spawns on and nobody pressing anything but the guest's stick:
         /// enemies walk, swing, stagger players, maybe wipe them — everything a snapshot must carry.</summary>
         private IEnumerator Record(System.Action<List<(int Frame, byte[] Payload)>> done)

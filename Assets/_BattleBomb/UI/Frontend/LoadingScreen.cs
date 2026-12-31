@@ -11,7 +11,7 @@ namespace BattleBomb.UI.Frontend
 {
     /// <summary>
     /// Covers the screen from the front door until the stage stands: a slime rides the bar,
-    /// over one tip. It holds nothing up: it leaves the moment the stage is there. IMGUI, since a canvas would lie under the combat HUD.
+    /// over one tip. It holds nothing up: it leaves the moment the stage is there to be looked at. IMGUI, since a canvas would lie under the combat HUD.
     /// </summary>
     internal sealed class LoadingScreen : MonoBehaviour
     {
@@ -68,7 +68,7 @@ namespace BattleBomb.UI.Frontend
                 _stages = FindAnyObjectByType<StageRunner>();
             }
 
-            if (now != _from && (!isThere || (_stages != null && _stages.IsStageLoaded)))
+            if (now != _from && (!isThere || (_stages != null && _stages.IsStageSet)))
             {
                 Destroy(gameObject);
                 return;

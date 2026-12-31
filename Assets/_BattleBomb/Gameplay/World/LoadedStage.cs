@@ -71,6 +71,9 @@ namespace BattleBomb.Gameplay.World
         /// <summary>Who is performing here. They stand in this scene and go with it, so a stage left behind keeps them in view.</summary>
         internal Dictionary<byte, StagePerformer> Cast { get; } = new Dictionary<byte, StagePerformer>();
 
+        /// <summary>Somebody has performed here for a step, or has been and gone.</summary>
+        internal bool HasPerformed { get; set; }
+
         /// <summary>Takes the loaded scene as authored, without moving it.</summary>
         internal void Adopt(Scene scene)
         {

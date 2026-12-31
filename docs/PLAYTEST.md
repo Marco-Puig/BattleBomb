@@ -91,7 +91,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   the words still travel up the screen? Is there time to read each one? Should a press skip all of it, as now, or only the passage?
 - The alien that takes the crown runs in empty-handed and out with it, and the camera keeps it in view. Do you see it happen?
 - The carriage: funny? You cannot steer for its 2.5 s. Its wheels turn now, the horse trots, and it jolts as it throws you out
-  (`docs/art/pilot/job47-carriage.gif`): enough, or a harder stop? The grey shapes wait for drawings.
+  (`docs/art/pilot/job47-carriage.gif`): enough, or a harder stop? It comes once: after a wipe it stands beside you and drives off. The grey shapes wait for drawings.
 - The thief runs with its legs now (`job47-thief.gif`): does it read as running away with the crown?
 - The new first area, on the red carpet: is it calm before the one slime, and is the slime funny? It comes once you have talked and stepped away,
   or have walked on. The villager is the barkeep in blue, and the horse and carpet are plain shapes, all until they are drawn.
@@ -101,6 +101,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - The prompts: is a button over your head enough to know what to do? Each goes as soon as you have done it
   once now, and rests after 8 s if you do not. Two are newer: the burst round you when three enemies stand close, and the second
   jump in the pit (`docs/art/pilot/job32-points-and-moves.png`). Does each come when the move helps?
+- Over a chest, the villager and loot there is a word from afar (Open, Talk, Take), and the button only where it works. Clearer?
 - Points to spend: a gold +3 on your panel, and words over the chest when you stand near. Enough to make you open it, or too much?
 - The castle: can you follow it, from the cheering to the king leaving? It takes 9 s before you may fight: too long?
 - Did you see what happened to the crown? Most players should miss it, but not all.

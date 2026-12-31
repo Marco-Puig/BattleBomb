@@ -411,6 +411,15 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(run.Beats, Is.Null, "Nobody performs in a checkpoint room.");
             run.EnterNextArena();
             Assert.That(Play(run, 40, near: 0f), Is.Empty, "The next arena has no beats.");
+
+            BeatCue ride = Cue(BeatCueKind.Run, 0);
+            ride.Value = 10;
+            arenas[0] = new ArenaSpec(new[] { Wave(2) }, true, false, new[] { new BeatSpec { AfterSteps = 1, Cues = new[] { Cue(BeatCueKind.Appear, 0), ride, Cue(BeatCueKind.Leave, 15) } } });
+            run = new StageRun(new StageSpec("s1", "Stage", "Geo", arenas, 1, 1f, ElementalMultipliers.Neutral));
+            Assert.That(Play(run, 20, near: 0f), Is.EqualTo("1 Appear, 1 Run, 16 Leave, "));
+            run.HasArrived = true;
+            run.ResetToCheckpoint();
+            Assert.That(Play(run, 20, near: 0f), Is.EqualTo("1 Appear, 1 Face, 6 Leave, "), "A wipe plays the ride in again.");
         }
 
         [Test]

@@ -1506,7 +1506,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>
         /// The chest or shopkeeper this player is standing at (D42), or null. Each carries its own
         /// reach, so a big shop counter can be more welcoming than a small chest. With a kind named, the nearest of it at any distance.
-        /// The chest of what was kept stands where the first fight is, and stays shut while there is one.
+        /// While a foe is up the press is a swing, so nothing is in reach, except for whoever has one open already.
         /// </summary>
         private WorldInteractable NearestInteractable(CharacterActor player, InteractionKind? kind = null)
         {
@@ -1524,7 +1524,7 @@ namespace BattleBomb.Gameplay.Simulation
                 to.y = 0f;
                 float sq = to.sqrMagnitude;
                 if (sq < bestSq && (kind != null || (sq <= candidate.Radius * candidate.Radius
-                    && ((candidate.Kind != InteractionKind.KeptChest && candidate.Kind != InteractionKind.Talk) || !IsAnyFoeUp))))
+                    && (!IsAnyFoeUp || _openScreens.ContainsKey(player.PlayerId.Value)))))
                 {
                     best = candidate;
                     bestSq = sq;

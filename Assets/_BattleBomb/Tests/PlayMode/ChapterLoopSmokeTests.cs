@@ -389,11 +389,24 @@ namespace BattleBomb.Tests.PlayMode
             yield return ContinueFrom("chapter-1", 0, -1, players: 2, ChapterOne);
             LessonHud prompts = Object.FindAnyObjectByType<LessonHud>();
             _runner.SpawnsEnabled = true;
+            var cover = new GameObject("Loading Screen").AddComponent(typeof(LessonHud).Assembly.GetType("BattleBomb.UI.Frontend.LoadingScreen"));
+            Time.timeScale = 0f;
             _runner.Launch(_runner.Chapter, 0, 0);
-            yield return Until(() => Performer("Carriage") != null && Performer("Carriage").Position.x > -4f, "no carriage came");
+            yield return UntilFrames(() => _runner.IsStageLoaded, "the stage never streamed in");
+            yield return null;
+            yield return null;
+            Assert.That(cover != null, Is.True, "The loading screen went before anybody was aboard.");
+            _driver.HoldMenuPause(true);
+            yield return UntilFrames(() => cover == null, "the loading screen hides an open menu");
+            _driver.HoldMenuPause(false);
+            Time.timeScale = 1f;
+            yield return UntilFrames(() => _runner.IsStageSet, "the stage was never ready to be seen");
+            Assert.That(Performer("Carriage") != null && Aboard() < 1.5f, Is.True, "The first picture of the road has nobody aboard a carriage.");
+            yield return Until(() => Performer("Carriage").Position.x > -4f, "no carriage came");
 
             StagePerformer carriage = Performer("Carriage");
-            Assert.That(new[] { _player, _partner }.Max(knight => Mathf.Abs(knight.Position.x - carriage.Position.x)), Is.LessThan(1.5f), "Somebody was not aboard.");
+            float Aboard() => new[] { _player, _partner }.Max(knight => Mathf.Abs(knight.Position.x - Performer("Carriage").Position.x));
+            Assert.That(Aboard(), Is.LessThan(1.5f), "Somebody was not aboard.");
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)null, (Lesson?)null)), "It taught them to walk while they were carried.");
             Transform wheel = carriage.GetComponentsInChildren<Transform>().Single(part => part.name == "Front wheel near");
             Quaternion turned = wheel.rotation;
@@ -403,6 +416,7 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _player.IsGrounded && _partner.IsGrounded, "they never came down");
             yield return Steps(20);
             Assert.That(Mathf.Min(_player.Position.x, _partner.Position.x), Is.GreaterThan(carriage.Position.x + 1.5f), "They did not land clear of the carriage.");
+            (float stopped, float landed) = (carriage.Position.x, _player.Position.x);
             turned = wheel.localRotation;
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Move, (Lesson?)Lesson.Move)));
             PlaceThem(_player.Position.x, _player.Position.x);
@@ -429,6 +443,9 @@ namespace BattleBomb.Tests.PlayMode
             yield return Steps(100);
             Assert.That((bubble.Saying != null, _driver.TryGetOpenScreen(0, out _), prompts.Showing(0), _runner.Run.Alive), Is.EqualTo((true, false, (Lesson?)null, 0)), "Light did not make them talk, or a slime came while they did.");
             yield return Wipe();
+            yield return Steps(5);
+            Assert.That(new[] { Performer("Carriage").Position.x, _player.Position.x }, Is.EqualTo(new[] { stopped, landed }).Within(0.5f), "After a wipe they are not where the carriage threw them, with it beside them.");
+            Assert.That((Performer("Carriage").Facing, Performer("Carriage").IsWatched), Is.EqualTo((Facing.Right, false)));
             yield return Steps(300);
             Assert.That((villager.Says, _runner.Run.Alive), Is.EqualTo(((string)null, 0)), "A wipe broke the talk off, and it counted as one that ended.");
             PlaceThem(villager.Position.x - 1f, 4f);
@@ -467,6 +484,15 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(slimes.Select(each => each.Definition.name), Is.All.EqualTo("SlimeGrunt"));
             float tougher = slimes[0].Definition.ToRuntime().MaxHealth * 1.5f;
             Assert.That(slimes.Select(each => each.Health.Max), Is.EqualTo(slimes.Select(each => each.IsElite ? tougher * EliteRules.Default.HealthMultiplier : tougher)).Within(0.01f), "They are not tougher for two.");
+            WorldInteractable chest = Object.FindObjectsByType<WorldInteractable>().First(each => each.Kind == InteractionKind.Chest);
+            PlaceThem(chest.Position.x, chest.Position.x);
+            yield return Until(() => _player.Condition.InControl && _player.CombatPhase == AttackPhase.Ready, "they never stood at the chest");
+            yield return Press(CommandButtons.Light);
+            Assert.That(_driver.TryGetOpenScreen(0, out _), Is.False, "A swing in a fight opened the chest.");
+            _driver.OpenScreen(0, InteractionKind.Chest, chest);
+            yield return Steps(2);
+            Assert.That(_driver.TryGetOpenScreen(0, out _), Is.True, "A fight a friend began shut the chest.");
+            _driver.CloseScreen(0);
             foreach (EnemyActor slime in slimes)
             {
                 Beat(slime);
@@ -496,8 +522,16 @@ namespace BattleBomb.Tests.PlayMode
             yield return Until(() => _runner.IsStageLoaded && _runner.Run.CheckpointArena == 1, "they never woke at the chest");
             yield return Until(() => prompts.Showing(0) == Lesson.OpenChest, "nothing asked them to open the chest");
             yield return null;
-            string[] said = Object.FindObjectsByType<UnityEngine.UI.Text>().Select(each => each.text).ToArray();
-            Assert.That(said.Contains("3 points to spend") && said.Contains("+3"), Is.True, "Nothing outside the chest says they have points.");
+            Assert.That(Object.FindObjectsByType<UnityEngine.UI.Text>().Any(each => each.text == "+3"), Is.True, "Nothing outside the chest says they have points.");
+            chest = InStage<WorldInteractable>(each => each.Kind == InteractionKind.Chest);
+            foreach (float away in new[] { chest.Radius + 0.5f, 0f })
+            {
+                PlaceThem(chest.Position.x - away, chest.Position.x - 40f);
+                yield return Steps(2);
+                yield return null;
+                UnityEngine.UI.Text points = Object.FindObjectsByType<UnityEngine.UI.Text>().Single(each => each.text == "3 points to spend");
+                Assert.That(points.transform.parent.GetComponentsInChildren<UnityEngine.UI.Image>().Any(each => each.name == "Badge"), Is.EqualTo(away == 0f), $"The key over a chest {away} away.");
+            }
 
             typeof(PlayerInventory).GetMethod("SetLedger", Hidden).Invoke(bag, new object[] { new XpLedger(bag.Curve.MaxLevel, 0f, 3, bag.Ledger.Allocations, 0) });
             yield return null;

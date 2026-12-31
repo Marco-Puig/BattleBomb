@@ -32,6 +32,7 @@ namespace BattleBomb.Gameplay.World
             foreach (StagePerformer performer in cast.Values)
             {
                 performer.Step();
+                _runner.Current.HasPerformed = true;
             }
 
             if (beats != _beats)
@@ -85,6 +86,7 @@ namespace BattleBomb.Gameplay.World
             {
                 UnityEngine.Object.Destroy(performer.gameObject);
                 stage.Cast.Remove(cue.Who);
+                stage.HasPerformed = true;
             }
         }
 

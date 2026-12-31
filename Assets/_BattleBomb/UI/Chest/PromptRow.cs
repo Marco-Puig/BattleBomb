@@ -7,10 +7,10 @@ using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
 {
-    /// <summary>One entry in a hint row: which button, and what it does here.</summary>
+    /// <summary>One entry in a hint row: which button, and what it does here, or with no button the words alone.</summary>
     internal readonly struct Prompt
     {
-        internal readonly PromptKey Key;
+        internal readonly PromptKey? Key;
         internal readonly string Caption;
         internal readonly bool Gold;
 
@@ -20,7 +20,7 @@ namespace BattleBomb.UI.Chest
         internal Prompt(PromptGlyph picture, string caption = "")
             : this(PromptKey.Move, caption) => Picture = picture;
 
-        internal Prompt(PromptKey key, string caption, bool gold = false)
+        internal Prompt(PromptKey? key, string caption, bool gold = false)
         {
             Key = key;
             Caption = caption;
@@ -116,7 +116,8 @@ namespace BattleBomb.UI.Chest
             int used = 0;
             for (int i = 0; i < prompts.Count; i++)
             {
-                PromptGlyph[] glyphs = prompts[i].Picture is PromptGlyph own ? new[] { own } : MachineButtons.Glyphs(family, prompts[i].Key);
+                PromptGlyph[] glyphs = prompts[i].Picture is PromptGlyph own ? new[] { own }
+                    : prompts[i].Key is PromptKey key ? MachineButtons.Glyphs(family, key) : System.Array.Empty<PromptGlyph>();
 
                 // One button, one badge. On a keyboard Escape is Back and Pause at once, and
                 // "Esc Back" beside "Esc Leave" would say two things about one key; the first wins,
@@ -253,9 +254,10 @@ namespace BattleBomb.UI.Chest
             entry.Caption.text = prompt.Caption;
             entry.Caption.color = prompt.Gold ? UiBuild.Gold : _isOverTheFight ? UiBuild.Bone : CaptionColor;
             float caption = Mathf.Ceil(entry.Caption.preferredWidth);
-            UiBuild.Pin(entry.Caption.rectTransform, x + Gap, 0f, caption + 2f, _height);
+            x += caption > 0f && glyphs.Length > 0 ? Gap : 0f;
+            UiBuild.Pin(entry.Caption.rectTransform, x, 0f, caption + 2f, _height);
 
-            float width = x + (caption > 0f ? Gap + caption : 0f);
+            float width = x + caption;
             UiBuild.Pin(entry.Root, 0f, 0f, width, _height);
             return width;
         }

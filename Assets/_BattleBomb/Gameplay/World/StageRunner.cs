@@ -96,9 +96,6 @@ namespace BattleBomb.Gameplay.World
         private int _waited;
         private CharacterActor _straggler;
 
-        /// <summary>Everyone is off what brought them to the stage.</summary>
-        private bool _hasLanded;
-
         /// <summary>Somebody is being talked to in an arena that is still quiet, and the last arena that is so no longer.</summary>
         private bool _isTalking;
         private int _woken = -1;
@@ -219,6 +216,10 @@ namespace BattleBomb.Gameplay.World
 
         public bool IsStageLoaded => _current != null && _current.IsReady;
 
+        /// <summary>The stage can be looked at: it is there, and so is what the players ride in on, with them aboard, or a menu is open over it.</summary>
+        public bool IsStageSet => IsStageLoaded && (_current.HasPerformed || !SpawnsEnabled || _driver.MenuPauseHeld
+            || _current.Run.Phase != StagePhase.Fighting || _current.Run.ArenaIndex > 0 || _current.Run.Spec.Arenas[0].FlightSteps == 0);
+
         /// <summary>The stage scene currently under the players, for anything that must live and
         /// die with it.</summary>
         public Scene StageScene => _current != null ? _current.Scene : default;
@@ -278,7 +279,6 @@ namespace BattleBomb.Gameplay.World
                 return;
             }
 
-            _hasLanded = false;
             QuietAgain();
             UnloadEverything();
             if (_spawner != null)
@@ -502,18 +502,21 @@ namespace BattleBomb.Gameplay.World
         private void StepArrival(StageRun run)
         {
             int flight = run.Spec.Arenas[0].FlightSteps;
-            if (_hasLanded || flight == 0 || run.ArenaIndex > 0 || run.Phase != StagePhase.Fighting || !_current.Cast.TryGetValue(0, out StagePerformer ride))
+            if (run.HasArrived || flight == 0 || run.ArenaIndex > 0 || run.Phase != StagePhase.Fighting || !_current.Cast.TryGetValue(0, out StagePerformer ride))
             {
                 return;
             }
 
-            _hasLanded = !ride.IsRunning;
+            run.HasArrived = !ride.IsRunning;
             foreach (CharacterActor knight in Living)
             {
                 Vector3 seat = Seat(knight);
-                if (_hasLanded)
+                if (run.HasArrived)
                 {
-                    knight.Throw(_current.Spot("Landing") + seat, flight, _driver.StepDuration);
+                    // A wipe before the first chest stands them up here.
+                    Vector3 landing = _current.Spot("Landing") + seat;
+                    knight.SetSpawnPoint(landing);
+                    knight.Throw(landing, flight, _driver.StepDuration);
                 }
                 else
                 {
@@ -1190,7 +1193,6 @@ namespace BattleBomb.Gameplay.World
             }
 
             int checkpoint = _current.Run.ResetToCheckpoint();
-            _hasLanded = false;
             QuietAgain();
             _roomBehind = _current.RoomAfter(checkpoint);
             ApplyBounds();

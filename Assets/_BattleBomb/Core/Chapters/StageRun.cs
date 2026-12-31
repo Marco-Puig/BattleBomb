@@ -60,6 +60,9 @@ namespace BattleBomb.Core.Chapters
         /// back to, which is the last one the couch walked into whole.</summary>
         public int CheckpointArena { get; private set; }
 
+        /// <summary>The ride into the first arena is over, for as long as this run lasts: a wipe does not bring it back.</summary>
+        public bool HasArrived { get; set; }
+
         public int Alive => _alive;
 
         /// <summary>The beats of the arena the players are in, from its start to the moment they leave it; null anywhere else.</summary>
@@ -252,7 +255,14 @@ namespace BattleBomb.Core.Chapters
             _arena = Mathf.Clamp(index, 0, Mathf.Max(0, _spec.ArenaCount));
             ClearArenaProgress();
             Phase = _arena >= _spec.ArenaCount ? StagePhase.Complete : StagePhase.Fighting;
-            _beats = new BeatRun(Phase == StagePhase.Fighting ? _spec.Arenas[_arena].Beats : Array.Empty<BeatSpec>());
+            BeatSpec[] beats = Phase == StagePhase.Fighting ? _spec.Arenas[_arena].Beats : Array.Empty<BeatSpec>();
+            if (HasArrived && _arena == 0)
+            {
+                beats = (BeatSpec[])beats.Clone();
+                beats[0] = beats[0].Arrived();
+            }
+
+            _beats = new BeatRun(beats);
 
             if (Phase == StagePhase.Fighting && (_spec.Arenas[_arena].WaveCount == 0 || (_wonRoomsStayWon && _arena <= _won)))
             {

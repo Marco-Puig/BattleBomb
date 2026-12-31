@@ -1,4 +1,3 @@
-using System.Linq;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
 using BattleBomb.UI.Chest;
@@ -58,16 +57,28 @@ namespace BattleBomb.UI.Combat
 
         private WorldInteractable Speaker()
         {
-            foreach (WorldInteractable one in _driver.Interactables)
+            for (int i = 0; i < _driver.Interactables.Count; i++)
             {
-                if (one.Says != null && !_driver.Characters.Ordered.Any(
-                    knight => _driver.TryGetOpenInteractable(knight.PlayerId.Value, out WorldInteractable open) && open == one))
+                if (_driver.Interactables[i].Says != null && !IsOpen(_driver.Interactables[i]))
                 {
-                    return one;
+                    return _driver.Interactables[i];
                 }
             }
 
             return null;
+        }
+
+        private bool IsOpen(WorldInteractable one)
+        {
+            for (int i = 0; i < _driver.Characters.Ordered.Count; i++)
+            {
+                if (_driver.TryGetOpenInteractable(_driver.Characters.Ordered[i].PlayerId.Value, out WorldInteractable open) && open == one)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The ink is drawn whole first and the paper over it, so the body and its tail share one outline.</summary>

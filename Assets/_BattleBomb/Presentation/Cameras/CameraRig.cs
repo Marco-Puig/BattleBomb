@@ -137,7 +137,7 @@ namespace BattleBomb.Presentation.Cameras
 
             _runner = _runner != null ? _runner : FindAnyObjectByType<StageRunner>();
             bool isQuaking = false;
-            foreach (StagePerformer performer in _runner != null ? _runner.Performers : System.Array.Empty<StagePerformer>())
+            foreach (StagePerformer performer in _runner != null ? _runner.Performers : StageRunner.Nobody)
             {
                 isQuaking |= performer.IsQuaking;
                 if (performer.IsWatched)

@@ -1209,7 +1209,7 @@ namespace BattleBomb.Gameplay.Simulation
                     continue;
                 }
 
-                if (targets.FirstOrDefault(each => each is EnemyActor other && other.CanBeHit && other.BowlDamage <= 0f && Meets(thrown, other, way)) is EnemyActor met)
+                if (MetBy(thrown, way) is EnemyActor met)
                 {
                     LandHit(
                         thrown.BowledBy, met, new HitResult(thrown.BowlDamage, met.Spec.Tuning.Interruptible ? way * BowlPasses : met.Velocity, PlayerShotHitstop),
@@ -1218,6 +1218,19 @@ namespace BattleBomb.Gameplay.Simulation
                     thrown.Slow(1f - BowlPasses);
                 }
             }
+        }
+
+        private EnemyActor MetBy(EnemyActor thrown, Vector3 way)
+        {
+            for (int i = 0; i < Targets.Ordered.Count; i++)
+            {
+                if (Targets.Ordered[i] is EnemyActor other && other.CanBeHit && other.BowlDamage <= 0f && Meets(thrown, other, way))
+                {
+                    return other;
+                }
+            }
+
+            return null;
         }
 
         private static bool Meets(EnemyActor thrown, EnemyActor other, Vector3 way)
@@ -1520,7 +1533,21 @@ namespace BattleBomb.Gameplay.Simulation
             return best;
         }
 
-        public bool IsAnyFoeUp => Targets.Ordered.Any(target => target is EnemyActor enemy && !enemy.IsDepleted);
+        public bool IsAnyFoeUp
+        {
+            get
+            {
+                for (int i = 0; i < Targets.Ordered.Count; i++)
+                {
+                    if (Targets.Ordered[i] is EnemyActor { IsDepleted: false })
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
 
         /// <summary>A knight is taking their gear out of the chest they kept it in, or stands at it with some inside: the next wave waits.</summary>
         internal bool IsAnyoneAtKeptChest { get; private set; }

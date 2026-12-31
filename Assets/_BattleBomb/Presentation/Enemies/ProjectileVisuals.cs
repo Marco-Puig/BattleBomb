@@ -35,8 +35,8 @@ namespace BattleBomb.Presentation.Enemies
         [Tooltip("The arrow a player's bow looses, drawn flying right.")]
         [SerializeField] private Sprite _arrow;
 
-        private readonly List<Transform> _bolts = new List<Transform>();
-        private readonly List<Transform> _blobs = new List<Transform>();
+        private readonly List<MeshRenderer> _bolts = new List<MeshRenderer>();
+        private readonly List<MeshRenderer> _blobs = new List<MeshRenderer>();
         private readonly List<SpriteRenderer> _arrows = new List<SpriteRenderer>();
         private SignatureFx[] _signatures;
 
@@ -77,7 +77,7 @@ namespace BattleBomb.Presentation.Enemies
                 _blobs.Add(CreateBall("BoltShadow", BlobColor));
                 SpriteRenderer arrow = new GameObject("Arrow").AddComponent<SpriteRenderer>();
                 arrow.sprite = _arrow;
-                arrow.transform.SetParent(_bolts[_bolts.Count - 1], false);
+                arrow.transform.SetParent(_bolts[_bolts.Count - 1].transform, false);
                 _arrows.Add(arrow);
             }
 
@@ -101,25 +101,25 @@ namespace BattleBomb.Presentation.Enemies
                 ProjectileState projectile = projectiles[i];
                 Vector3 at = projectile.Position + projectile.Velocity * lead;
                 float size = Mathf.Min(LargestBolt, 0.3f + 0.03f * projectile.Damage);
-                _bolts[i].position = new Vector3(at.x, at.y + _boltHeight, at.z);
-                _bolts[i].localScale = Vector3.one * size;
-                _bolts[i].GetComponent<MeshRenderer>().enabled = !projectile.FromPlayer;
+                _bolts[i].transform.position = new Vector3(at.x, at.y + _boltHeight, at.z);
+                _bolts[i].transform.localScale = Vector3.one * size;
+                _bolts[i].enabled = !projectile.FromPlayer;
                 _arrows[i].enabled = projectile.FromPlayer;
                 _arrows[i].flipX = projectile.Velocity.x < 0f;
                 _arrows[i].transform.localScale = Vector3.one * (ArrowScale / size);
-                _blobs[i].position = new Vector3(at.x, 0.03f, at.z);
-                _blobs[i].localScale = projectile.FromPlayer
+                _blobs[i].transform.position = new Vector3(at.x, 0.03f, at.z);
+                _blobs[i].transform.localScale = projectile.FromPlayer
                     ? new Vector3(_arrow.bounds.size.x * ArrowScale, 0.02f, ArrowShadowWidth)
                     : new Vector3(size * 1.2f, 0.02f, size * 1.2f);
             }
         }
 
-        private Transform CreateBall(string name, Color color)
+        private MeshRenderer CreateBall(string name, Color color)
         {
             MeshRenderer ball = PlainShape.Create(PrimitiveType.Sphere, name, transform);
             ball.Tint(color);
             ball.gameObject.SetActive(false);
-            return ball.transform;
+            return ball;
         }
     }
 }

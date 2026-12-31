@@ -129,8 +129,18 @@ namespace BattleBomb.Presentation.Effects
         }
 
         /// <summary>The one of these that draws an element's signature cast, or null when none does.</summary>
-        public static SignatureFx For(SignatureFx[] among, ElementId element) =>
-            Array.Find(among, fx => fx != null && fx._element != null && fx._element.Id == element);
+        public static SignatureFx For(SignatureFx[] among, ElementId element)
+        {
+            foreach (SignatureFx fx in among)
+            {
+                if (fx != null && fx._element != null && fx._element.Id == element)
+                {
+                    return fx;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>The look this good a weapon brings, counted from 1.</summary>
         public int LookOf(QualityRank weapon) => Array.FindLastIndex(_looks, from => from <= weapon) + 1;

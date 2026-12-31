@@ -71,9 +71,9 @@ namespace BattleBomb.UI.Combat
                 return null;
             }
 
-            foreach (SimTarget target in _driver.Targets.Ordered)
+            for (int i = 0; i < _driver.Targets.Ordered.Count; i++)
             {
-                if (target is EnemyActor enemy && enemy.IsConfigured && enemy.Definition.BarFace != null)
+                if (_driver.Targets.Ordered[i] is EnemyActor enemy && enemy.IsConfigured && enemy.Definition.BarFace != null)
                 {
                     return enemy;
                 }

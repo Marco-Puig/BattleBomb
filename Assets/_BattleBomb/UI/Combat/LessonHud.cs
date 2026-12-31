@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
@@ -76,8 +75,9 @@ namespace BattleBomb.UI.Combat
                 return;
             }
 
-            foreach (CharacterActor knight in _driver.Characters.Ordered)
+            for (int i = 0; i < _driver.Characters.Ordered.Count; i++)
             {
+                CharacterActor knight = _driver.Characters.Ordered[i];
                 if (!_driver.Players.IsLocal(knight.PlayerId))
                 {
                     continue;
@@ -150,7 +150,20 @@ namespace BattleBomb.UI.Combat
 
         /// <summary>Nobody is taught a thing while a scene has the camera, or while they have no say in what they do.</summary>
         private bool IsFree(CharacterActor knight) =>
-            !_stages.Performers.Any(performer => performer.IsWatched) && !knight.Condition.IsDown && !knight.Condition.IsSwallowed && !_driver.TryGetOpenScreen(knight.PlayerId.Value, out _);
+            !IsSceneOn() && !knight.Condition.IsDown && !knight.Condition.IsSwallowed && !_driver.TryGetOpenScreen(knight.PlayerId.Value, out _);
+
+        private bool IsSceneOn()
+        {
+            foreach (StagePerformer performer in _stages.Performers)
+            {
+                if (performer.IsWatched)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>Loot on the ground first, then a chest close by, then what they can do where they stand. Beside loot, its card asks.</summary>
         private Lesson? Pick(CharacterActor knight, PlayerLessons lessons, out Vector3 at)

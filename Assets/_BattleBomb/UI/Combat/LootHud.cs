@@ -57,8 +57,9 @@ namespace BattleBomb.UI.Combat
             LootCard first = null;
             CharacterActor firstKnight = null;
             IReadOnlyList<CharacterActor> knights = _driver.Characters.Ordered;
-            foreach (CharacterActor knight in knights)
+            for (int i = 0; i < knights.Count; i++)
             {
+                CharacterActor knight = knights[i];
                 Seat seat = SeatOf(knight.PlayerId.Value);
                 seat.Cross.SetActive(!_driver.MenuPauseHeld && _driver.WasGrabRefused(knight.PlayerId.Value));
                 ((RectTransform)seat.Cross.transform).anchoredPosition = HudPrompt.Over(_canvas, camera, knight.Position + Vector3.up * 1.2f);
@@ -101,9 +102,9 @@ namespace BattleBomb.UI.Combat
 
         private bool CoversARing(RectTransform card, IReadOnlyList<CharacterActor> knights, Camera camera)
         {
-            foreach (CharacterActor knight in knights)
+            for (int i = 0; i < knights.Count; i++)
             {
-                if (knight.Condition.IsDown && Mathf.Abs(HudPrompt.Over(_canvas, camera, knight.Position).x - card.anchoredPosition.x) < (card.sizeDelta.x + ReviveMarker.Size) * 0.5f)
+                if (knights[i].Condition.IsDown && Mathf.Abs(HudPrompt.Over(_canvas, camera, knights[i].Position).x - card.anchoredPosition.x) < (card.sizeDelta.x + ReviveMarker.Size) * 0.5f)
                 {
                     return true;
                 }

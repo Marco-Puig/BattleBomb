@@ -184,7 +184,9 @@ namespace BattleBomb.Gameplay.World
         public IReadOnlyList<Lesson> LessonsAt(float x) => _current.Definition.LessonsOf(ArenaAt(x));
 
         /// <summary>Who is performing in the stage under the players.</summary>
-        public IReadOnlyCollection<StagePerformer> Performers => _current != null ? _current.Cast.Values : (IReadOnlyCollection<StagePerformer>)Array.Empty<StagePerformer>();
+        public Dictionary<byte, StagePerformer>.ValueCollection Performers => _current != null ? _current.Cast.Values : Nobody;
+
+        public static readonly Dictionary<byte, StagePerformer>.ValueCollection Nobody = new Dictionary<byte, StagePerformer>().Values;
 
         /// <summary>What this stage ends on is still being played, so nobody leaves it yet.</summary>
         private bool IsPlayingOut => SpawnsEnabled && _current.Run.EndsOnItsBeats && !_current.Run.Beats.IsOver;
@@ -728,7 +730,7 @@ namespace BattleBomb.Gameplay.World
 
         private CharacterActor Straggler()
         {
-            float farthest = Living.Select(knight => knight.Position.x).DefaultIfEmpty(float.MinValue).Max();
+            float farthest = LivingSpan().First;
             ArenaBounds open = _driver.Bounds;
             float line = _current.Exit != null && open.MaxX >= _current.Exit.X && farthest >= _current.Exit.X ? _current.Exit.X : float.MinValue;
             for (int i = 0; _current.Arena(i) != null; i++)
@@ -887,8 +889,7 @@ namespace BattleBomb.Gameplay.World
             if (_roomBehind != null)
             {
                 // Thrown out of it, the floor flies with the last of the living, and with it the camera, which lets go of a body left behind.
-                float last = Living.Select(knight => knight.Position.x).DefaultIfEmpty(float.MaxValue).Min();
-                minX = Mathf.Min(minX, run.Spec.Arenas[run.ArenaIndex].FlightSteps > 0 ? last - FloorBehind : _roomBehind.MinX);
+                minX = Mathf.Min(minX, run.Spec.Arenas[run.ArenaIndex].FlightSteps > 0 ? LivingSpan().Last - FloorBehind : _roomBehind.MinX);
             }
 
             _clampedPhase = run.Phase;
@@ -898,9 +899,23 @@ namespace BattleBomb.Gameplay.World
 
         private IEnumerable<CharacterActor> Living => _driver.Characters.Ordered.Where(knight => !knight.Condition.IsDown);
 
-        private bool AnyLivingPlayerPastX(float x) => Living.Any(knight => knight.Position.x >= x);
+        /// <summary>Where the last and the first of the living are along the road. With nobody living, neither is past anything.</summary>
+        private (float Last, float First) LivingSpan()
+        {
+            (float last, float first) = (float.MaxValue, float.MinValue);
+            for (int i = 0; i < _driver.Characters.Ordered.Count; i++)
+            {
+                CharacterActor knight = _driver.Characters.Ordered[i];
+                last = knight.Condition.IsDown ? last : Mathf.Min(last, knight.Position.x);
+                first = knight.Condition.IsDown ? first : Mathf.Max(first, knight.Position.x);
+            }
 
-        private bool AllLivingPlayersPastX(float x) => Living.Any() && Living.All(knight => knight.Position.x >= x);
+            return (last, first);
+        }
+
+        private bool AnyLivingPlayerPastX(float x) => LivingSpan().First >= x;
+
+        private bool AllLivingPlayersPastX(float x) => AnyLivingPlayerPastX(x) && LivingSpan().Last >= x;
 
         /// <summary>
         /// Whether the couch is whole (D53): every player who is here is on their feet. Solo, it

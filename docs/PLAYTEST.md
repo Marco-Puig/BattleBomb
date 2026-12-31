@@ -89,6 +89,10 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - It is all grey shapes. Judge what happens and how fast, not the look.
 - The crawl has your words: is it the right speed? Should a press skip all of it, as now, or only hurry it?
 - The carriage: funny? You cannot steer for its 2.5 s.
+- The new first area, on the red carpet: is it calm before the one slime, and is the slime funny? It comes once you have talked and stepped away,
+  or have walked on. The villager is the barkeep in blue, and the horse and carpet are plain shapes, all until they are drawn.
+- Light beside the villager is another line, as often as you like. Do the shopkeeper's lines fit somebody with no shop?
+- The first slime takes you from level 1 to about 11, because first levels are cheap. Too much for one slime?
 - The prompts: is a button over your head enough to know what to do? Each goes as soon as you have done it
   once now, and rests after 8 s if you do not. Two are newer: the burst round you when three enemies stand close, and the second
   jump in the pit (`docs/art/pilot/job32-points-and-moves.png`). Does each come when the move helps?

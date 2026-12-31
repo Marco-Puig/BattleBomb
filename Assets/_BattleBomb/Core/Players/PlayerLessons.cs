@@ -17,6 +17,7 @@ namespace BattleBomb.Core.Players
         OpenChest = 7,
         Aura = 8,
         Leap = 9,
+        Talk = 10,
     }
 
     /// <summary>What one player could do this step.</summary>
@@ -30,11 +31,22 @@ namespace BattleBomb.Core.Players
         public readonly bool CanAura;
         public readonly bool CanLeap;
 
+        /// <summary>There is an enemy to hit, near or far.</summary>
+        public readonly bool HasFoe;
+
+        /// <summary>Somebody to talk to is in sight, and near enough to answer.</summary>
+        public readonly bool SeesTalker;
+        public readonly bool TalkerInReach;
+
         /// <summary>How many enemies are as close as an aura reaches.</summary>
         public readonly int Foes;
 
-        public LessonMoment(bool isGrounded, bool canCast, bool hasQuickItem, bool lootInReach, bool chestInReach, bool canAura = false, bool canLeap = false, int foes = 0)
+        public LessonMoment(bool isGrounded, bool canCast, bool hasQuickItem, bool lootInReach, bool chestInReach, bool canAura = false, bool canLeap = false, int foes = 0, bool hasFoe = false,
+            bool seesTalker = false, bool talkerInReach = false)
         {
+            HasFoe = hasFoe;
+            SeesTalker = seesTalker;
+            TalkerInReach = talkerInReach;
             CanAura = canAura;
             CanLeap = canLeap;
             Foes = foes;
@@ -112,6 +124,10 @@ namespace BattleBomb.Core.Players
         {
             switch (lesson)
             {
+                case Lesson.Light:
+                    return moment.HasFoe;
+                case Lesson.Talk:
+                    return moment.SeesTalker;
                 case Lesson.Magic:
                     return moment.CanCast;
                 case Lesson.QuickUse:
@@ -142,7 +158,7 @@ namespace BattleBomb.Core.Players
             }
         }
 
-        /// <summary>One step of theirs, judged by how they stood before it: a jump leaves the ground, and a last potion is gone. Light beside loot or a chest is taking or opening, as it is in the game.</summary>
+        /// <summary>One step of theirs, judged by how they stood before it: a jump leaves the ground, and a last potion is gone. Light beside loot, a chest or somebody is taking, opening or talking, as it is in the game.</summary>
         public void Step(in PlayerCommand command, in LessonMoment moment)
         {
             Count(Lesson.Move, command.Move.sqrMagnitude > 0.25f && ++_stepsMoved >= MoveSteps);
@@ -155,7 +171,7 @@ namespace BattleBomb.Core.Players
             Count(Lesson.Leap, casts && cast == MagicCastKind.Leap && moment.CanLeap);
             Count(Lesson.QuickUse, command.WasPressed(CommandButtons.Equipment) && moment.HasQuickItem);
             Count(
-                moment.LootInReach ? Lesson.TakeLoot : moment.ChestInReach ? Lesson.OpenChest : Lesson.Light,
+                moment.LootInReach ? Lesson.TakeLoot : moment.ChestInReach ? Lesson.OpenChest : moment.TalkerInReach ? Lesson.Talk : Lesson.Light,
                 command.WasPressed(CommandButtons.Light));
         }
 

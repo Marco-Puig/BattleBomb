@@ -73,11 +73,12 @@ namespace BattleBomb.Core.Saves
             return copy;
         }
 
-        /// <summary>The same save stamped with a version — what a migration step returns.</summary>
-        public SaveGame WithVersion(int version)
+        /// <summary>The same save stamped with a version, and with its story moved on if one is given — what a migration step returns.</summary>
+        public SaveGame WithVersion(int version, StoryProgressSave story = null)
         {
             var copy = (SaveGame)MemberwiseClone();
             copy._version = version;
+            copy._story = story ?? _story;
             return copy;
         }
     }

@@ -6,7 +6,7 @@ namespace BattleBomb.Tests.EditMode
 {
     public sealed class PlayerLessonsTests
     {
-        private static readonly LessonMoment Standing = new LessonMoment(isGrounded: true, canCast: true, hasQuickItem: true, lootInReach: false, chestInReach: false);
+        private static readonly LessonMoment Standing = new LessonMoment(isGrounded: true, canCast: true, hasQuickItem: true, lootInReach: false, chestInReach: false, hasFoe: true);
 
         private static PlayerCommand Press(CommandButtons button) => new PlayerCommand(0, Vector2.zero, button, button, CommandButtons.None);
 
@@ -86,9 +86,15 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void Light_beside_loot_or_a_chest_is_taking_or_opening_and_not_a_swing()
+        public void Light_beside_loot_a_chest_or_somebody_is_taking_opening_or_talking_and_not_a_swing()
         {
-            var lessons = new PlayerLessons(new[] { Lesson.Light, Lesson.TakeLoot, Lesson.OpenChest });
+            var lessons = new PlayerLessons(new[] { Lesson.Light, Lesson.Talk });
+            var beside = new LessonMoment(true, true, false, false, false, seesTalker: true, talkerInReach: true);
+            Assert.That((lessons.Next(beside), lessons.Next(new LessonMoment(true, true, false, false, false))), Is.EqualTo(((Lesson?)Lesson.Talk, (Lesson?)null)), "It asked for a swing at nobody.");
+            lessons.Step(Press(CommandButtons.Light), beside);
+            Assert.That((lessons.Wants(Lesson.Talk), lessons.Wants(Lesson.Light)), Is.EqualTo((false, true)));
+
+            lessons = new PlayerLessons(new[] { Lesson.Light, Lesson.TakeLoot, Lesson.OpenChest });
             lessons.Step(Press(CommandButtons.Light), new LessonMoment(true, true, false, lootInReach: true, chestInReach: true));
             Assert.That((lessons.Wants(Lesson.TakeLoot), lessons.Wants(Lesson.OpenChest), lessons.Wants(Lesson.Light)), Is.EqualTo((false, true, true)));
             Assert.That(lessons.Wants(Lesson.Heavy), Is.False, "It taught what the stage does not list.");

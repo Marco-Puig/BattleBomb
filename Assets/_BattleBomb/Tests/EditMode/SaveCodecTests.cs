@@ -85,12 +85,18 @@ namespace BattleBomb.Tests.EditMode
         private static IEnumerable<string> Names(string save) => Regex.Matches(save, "\"_\\w+\":").Select(match => match.Value).Distinct();
 
         [Test]
-        public void A_run_saved_before_the_prelude_goes_on_in_the_stage_it_was_in()
+        public void A_run_saved_before_the_prelude_or_its_arrival_goes_on_where_it_was()
         {
             foreach ((string chapter, int now) in new[] { ("chapter-1", 2), ("another", 1) })
             {
                 SaveLoad load = SaveCodec.Decode("{\"_version\":2,\"_story\":" + JsonUtility.ToJson(new StoryProgressSave(null, chapter, 1, 0)) + "}");
                 Assert.That((load.Save.Story.ResumeStageIndex, load.Save.Story.ResumeCheckpointArena), Is.EqualTo((now, 0)), chapter);
+            }
+
+            foreach ((string chapter, int stage, int room, int now) in new[] { ("chapter-1", 0, -1, -1), ("chapter-1", 0, 0, 1), ("chapter-1", 0, 1, 2), ("chapter-1", 1, 0, 0), ("another", 0, 0, 0) })
+            {
+                StoryProgressSave story = SaveCodec.Decode("{\"_version\":4,\"_story\":" + JsonUtility.ToJson(new StoryProgressSave(null, chapter, stage, room, 3, 1)) + "}").Save.Story;
+                Assert.That((story.ResumeStageIndex, story.ResumeCheckpointArena, story.ResumeTierIndex, story.ResumeTwist), Is.EqualTo((stage, now, 3, 1)), $"{chapter}, stage {stage}, room {room}");
             }
         }
 

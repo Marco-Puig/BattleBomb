@@ -1059,7 +1059,11 @@ namespace BattleBomb.Gameplay.Simulation
                     frame, command, bounds, StepDuration, fallen, grabTarget >= 0,
                     !screenOpen && interactable != null, isJoined: isJoined, isRising: fallen == i);
 
-                if (result.OpenedInteractable && interactable != null)
+                if (result.OpenedInteractable && interactable != null && interactable.Kind == InteractionKind.Talk)
+                {
+                    interactable.SayNext();
+                }
+                else if (result.OpenedInteractable && interactable != null)
                 {
                     OpenScreen(playerId, interactable.Kind, interactable);
                 }
@@ -1500,7 +1504,7 @@ namespace BattleBomb.Gameplay.Simulation
                 to.y = 0f;
                 float sq = to.sqrMagnitude;
                 if (sq < bestSq && (kind != null || (sq <= candidate.Radius * candidate.Radius
-                    && (candidate.Kind != InteractionKind.KeptChest || !IsAnyFoeUp))))
+                    && ((candidate.Kind != InteractionKind.KeptChest && candidate.Kind != InteractionKind.Talk) || !IsAnyFoeUp))))
                 {
                     best = candidate;
                     bestSq = sq;

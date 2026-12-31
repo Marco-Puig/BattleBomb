@@ -314,11 +314,11 @@ namespace BattleBomb.Tests.PlayMode
         {
             HostOverLoopback(out LoopbackTransport guestSide);
             _guest = HeadlessGuest.Join(guestSide);
-            GameSession.Find().Progress.SetResume("chapter-1", 0, 0);
+            GameSession.Find().Progress.SetResume("chapter-1", 0, 1);
             yield return LaunchTheHost(players: 2, ChapterOne);
-            Place(_host, new Vector3(27f, 0f, 0f));
-            Place(_driver.Characters.Ordered[1], new Vector3(26f, 0f, 1f));
-            yield return Until(() => _runner.Run.ArenaIndex == 1, "the hall never began");
+            Place(_host, new Vector3(51f, 0f, 0f));
+            Place(_driver.Characters.Ordered[1], new Vector3(50f, 0f, 1f));
+            yield return Until(() => _runner.Run.ArenaIndex == 2, "the hall never began");
             _runner.SpawnsEnabled = true;
 
             var seen = new HashSet<string>();
@@ -339,7 +339,7 @@ namespace BattleBomb.Tests.PlayMode
             _driver.Stepped -= Look;
             Assert.That(seen, Is.SupersetOf(new[] { "King 0", "King 1", "FrontWall 0 quake", "FrontWall 1", "King 2", "Butler 0", "Butler 1", "Butler 2", "AlienThief 3" }));
             Assert.That(soonest, Is.Zero, "The minions came while the king was still there.");
-            Assert.That(EventsIn(_guest.Received).Count(each => each.Kind == ReplicatedEventKind.BeatCue), Is.EqualTo(_runner.Run.Spec.Arenas[1].Beats.Sum(beat => beat.Cues.Length)));
+            Assert.That(EventsIn(_guest.Received).Count(each => each.Kind == ReplicatedEventKind.BeatCue), Is.EqualTo(_runner.Run.Spec.Arenas[2].Beats.Sum(beat => beat.Cues.Length)));
             Assert.That(_runner.Phase, Is.EqualTo((StagePhase?)StagePhase.Fighting));
             yield return Until(() =>
             {

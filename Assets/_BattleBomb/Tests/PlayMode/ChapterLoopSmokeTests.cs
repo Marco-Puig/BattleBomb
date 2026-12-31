@@ -381,18 +381,18 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.TryGetOpenScreen(0, out _), Is.False, "A swing in a fight opened the chest.");
         }
 
-        /// <summary>The carriage brings both knights into the village and they jump off where it stops. From there each has their own
-        /// prompts: what one of them has learned is still shown to the other. The first slimes are small, and loot is sure to drop.</summary>
+        /// <summary>The carriage brings both knights in and they jump off where it stops. Nothing comes while they look round or talk, and then
+        /// one slime does, for two as well, whether they talked or walked on. Each has their own prompts: what one of them has learned is still
+        /// shown to the other. The slimes outside the castle are small, and loot is sure to drop.</summary>
         [UnityTest]
         public IEnumerator The_prelude_drives_both_in_and_teaches_each_of_them_apart()
         {
             yield return ContinueFrom("chapter-1", 0, -1, players: 2, ChapterOne);
             LessonHud prompts = Object.FindAnyObjectByType<LessonHud>();
             _runner.SpawnsEnabled = true;
+            _runner.Launch(_runner.Chapter, 0, 0);
             yield return Until(() => Performer("Carriage") != null && Performer("Carriage").Position.x > -4f, "no carriage came");
 
-            // They stood in this scene unanswered before the stage began, which no player does.
-            typeof(LessonHud).GetField("_taught", Hidden).SetValue(prompts, null);
             StagePerformer carriage = Performer("Carriage");
             Assert.That(new[] { _player, _partner }.Max(knight => Mathf.Abs(knight.Position.x - carriage.Position.x)), Is.LessThan(1.5f), "Somebody was not aboard.");
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)null, (Lesson?)null)), "It taught them to walk while they were carried.");
@@ -407,11 +407,38 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(Mathf.Abs(badges[0].anchoredPosition.x - badges[1].anchoredPosition.x), Is.GreaterThan(badges[0].sizeDelta.x * badges[0].localScale.x),
                 "Side by side, one knight's prompt covers the other's.");
 
-            _input.Set(Vector2.left, CommandButtons.None);
+            _input.Set(Vector2.right, CommandButtons.None);
             yield return Steps(PlayerLessons.MoveSteps + 5);
             _input.Release();
             yield return Steps(2);
-            Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Light, (Lesson?)Lesson.Move)), "One player's steps counted for the other, or for nobody.");
+            Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Jump, (Lesson?)Lesson.Move)), "One player's steps counted for the other, or for nobody.");
+            yield return Press(CommandButtons.Jump);
+            yield return Until(() => _player.IsGrounded && prompts.Showing(0) == Lesson.Talk, "it never asked them to talk");
+
+            WorldInteractable villager = Object.FindObjectsByType<WorldInteractable>().Single(each => each.Kind == InteractionKind.Talk);
+            SpeechBubble bubble = Object.FindAnyObjectByType<SpeechBubble>();
+            PlaceThem(villager.Position.x - 1f, 4f);
+            yield return Steps(200);
+            Assert.That((bubble.Saying, _runner.Run.Alive), Is.EqualTo(((string)null, 0)), "Somebody spoke unasked, or a slime came for players who stood and looked.");
+            yield return Press(CommandButtons.Light);
+            yield return Steps(100);
+            Assert.That((bubble.Saying != null, _driver.TryGetOpenScreen(0, out _), prompts.Showing(0), _runner.Run.Alive), Is.EqualTo((true, false, (Lesson?)null, 0)), "Light did not make them talk, or a slime came while they did.");
+            PlaceThem(3f, 4f);
+            yield return Until(() => _runner.Run.Alive > 0, "nothing came once they had talked");
+            yield return Until(() => prompts.Showing(0) == Lesson.Light, "nothing asked them to hit it");
+            yield return Wipe();
+            yield return Steps(300);
+            Assert.That(_runner.Run.Alive, Is.Zero, "After a wipe it did not wait for them.");
+            PlaceThem(11f, 4f);
+            yield return Until(() => _runner.Run.Alive > 0, "nothing came for one who walked on");
+            EnemyActor only = Object.FindObjectsByType<EnemyActor>().Single();
+            Assert.That((only.Definition.name, only.IsElite), Is.EqualTo(("SlimeGrunt", false)));
+            PlaceThem(3f, 4f);
+            yield return Press(CommandButtons.Light);
+            yield return Until(() => prompts.Showing(0) == null, "a swing did not count while the slime was up");
+            Beat(only);
+            yield return Until(() => _runner.Phase == StagePhase.GateOpen, "the way on never opened");
+            PlaceThem(Arena(1).MinX + 1f, Arena(1).MinX + 1f);
 
             yield return Until(() => _runner.Run.Alive == 3, "the slimes never came, or no extra one for the partner");
             EnemyActor[] slimes = Object.FindObjectsByType<EnemyActor>();
@@ -424,7 +451,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return Until(() => _driver.Pickups.Count > 0, "nothing dropped to learn on");
-            foreach ((CommandButtons button, Lesson? next) in new[] { (CommandButtons.Light, Lesson.Heavy), (CommandButtons.Heavy, Lesson.Jump), (CommandButtons.Jump, Lesson.Magic), (CommandButtons.Magic, (Lesson?)null) })
+            foreach ((CommandButtons button, Lesson? next) in new[] { (CommandButtons.Heavy, (Lesson?)Lesson.Magic), (CommandButtons.Magic, null) })
             {
                 // No more mana than the one cast takes.
                 for (int mana = 0; button == CommandButtons.Magic && (mana == 0 || !_player.CanCast(MagicCastKind.Splash)); mana++)

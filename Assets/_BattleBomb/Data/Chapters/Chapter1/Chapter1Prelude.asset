@@ -21,27 +21,13 @@ MonoBehaviour:
   _arenas:
   - Waves:
     - EnemyIndex: 0
-      Count: 2
-      DelaySteps: 330
+      Count: 1
+      DelaySteps: 20
       WaitsForPreviousWave: 0
       RollsElement: 0
-      Elites: 1
-      ExtraForTwo: 1
-    - EnemyIndex: 0
-      Count: 3
-      DelaySteps: 90
-      WaitsForPreviousWave: 1
-      RollsElement: 0
-      Elites: 1
-      ExtraForTwo: 1
-    - EnemyIndex: 0
-      Count: 4
-      DelaySteps: 90
-      WaitsForPreviousWave: 1
-      RollsElement: 0
       Elites: 0
-      ExtraForTwo: 1
-    Ending: 1
+      ExtraForTwo: 0
+    Ending: 0
     Music: 0
     Beats:
     - AfterSteps: 1
@@ -81,6 +67,37 @@ MonoBehaviour:
         Value: 0
     FlightSteps: 36
     FallSteps: 0
+    QuietUntil: Walked on
+    Lessons: 0200000000000000010000000a000000i
+  - Waves:
+    - EnemyIndex: 0
+      Count: 2
+      DelaySteps: 90
+      WaitsForPreviousWave: 0
+      RollsElement: 0
+      Elites: 1
+      ExtraForTwo: 1
+    - EnemyIndex: 0
+      Count: 3
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 0
+      Elites: 1
+      ExtraForTwo: 1
+    - EnemyIndex: 0
+      Count: 4
+      DelaySteps: 90
+      WaitsForPreviousWave: 1
+      RollsElement: 0
+      Elites: 0
+      ExtraForTwo: 1
+    Ending: 1
+    Music: 0
+    Beats: []
+    FlightSteps: 0
+    FallSteps: 0
+    QuietUntil: 
+    Lessons: 
   - Waves:
     - EnemyIndex: 1
       Count: 3
@@ -321,6 +338,8 @@ MonoBehaviour:
         Value: 0
     FlightSteps: 0
     FallSteps: 0
+    QuietUntil: 
+    Lessons: 
   _music: 201
   _performers:
   - {fileID: 4744047802288362426, guid: 312ceacc7b9e29c469810df311ed2ce4, type: 3}

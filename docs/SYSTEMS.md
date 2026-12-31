@@ -59,7 +59,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   champion has one, a quicker sweep.
 - **An arrival:** the first arena has `FlightSteps`, the stage's first performer runs in with the knights aboard, and
   `StageRunner.StepArrival` throws them to `Landing` where it stops. A `Quake` cue shakes the picture (`CameraRig`).
-- **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` keeps them for each player, and one done once is over. `LessonHud` shows
+- **A place that is quiet at first:** an arena with a `QuietUntil` spot starts no wave until a knight walks past the spot, or has talked to somebody
+  and left them. Somebody to talk to is a `WorldInteractable` of kind `Talk`: Light is their next line, and nothing opens.
+- **Prompts that teach:** a stage lists its `_lessons`, and an arena may list its own instead. `PlayerLessons` keeps them for each player, and one done once is over. `LessonHud` shows
   the button to that player only, on their own PC, from their own commands, and judges a press by the moment before the step: after it the
   knight has already jumped. One nobody answers rests after 8 s and comes back once. Nothing is sent. None show while a `Watch` cue has the camera.
   They last until the game scene closes. Stages after the opening teach only a player who has yet to beat the chapter. Over a chest

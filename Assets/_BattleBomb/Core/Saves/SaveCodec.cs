@@ -36,7 +36,7 @@ namespace BattleBomb.Core.Saves
     /// </summary>
     public static class SaveCodec
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         /// <summary>
         /// D33's ladder gained a rung and swapped two names, so every rank an older save stored
@@ -67,6 +67,7 @@ namespace BattleBomb.Core.Saves
 
                 // Pieces kept at a prestige: nothing to change, but an older build would lose them.
                 { 3, save => save.WithVersion(4) },
+                { 4, PastTheArrival },
             };
 
         /// <summary>The prelude went in before Chapter 1's first stage, so a run in progress is one stage further on.</summary>
@@ -75,7 +76,17 @@ namespace BattleBomb.Core.Saves
             StoryProgressSave story = save.Story;
             var moved = new StoryProgressSave(
                 story.Chapters, story.ResumeChapterId, story.ResumeStageIndex + (story.ResumeChapterId == "chapter-1" ? 1 : 0), story.ResumeCheckpointArena);
-            return new SaveGame(3, save.Coins, save.AutoEquip, save.AutoSell, save.Sack, save.Characters, moved, save.ClosedToFriends);
+            return save.WithVersion(3, moved);
+        }
+
+        /// <summary>The arrival went in before the prelude's first fight, so a room to wake in there is one further on.</summary>
+        private static SaveGame PastTheArrival(SaveGame save)
+        {
+            StoryProgressSave story = save.Story;
+            bool isMoved = story.ResumeChapterId == "chapter-1" && story.ResumeStageIndex == 0 && story.ResumeCheckpointArena >= 0;
+            var moved = new StoryProgressSave(
+                story.Chapters, story.ResumeChapterId, story.ResumeStageIndex, story.ResumeCheckpointArena + (isMoved ? 1 : 0), story.ResumeTierIndex, story.ResumeTwist);
+            return save.WithVersion(5, moved);
         }
 
         /// <summary>

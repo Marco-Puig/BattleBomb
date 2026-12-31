@@ -75,6 +75,12 @@ namespace BattleBomb.Gameplay.Data
 
             [Tooltip("Above 0: the last enemy beaten here is thrown onto the spot 'Gate', and is this many steps in the air. The stage's second performer is that gate, standing and then flat.")]
             public int FallSteps;
+
+            [Tooltip("The name of a spot: no enemy comes until a knight has walked past it, or has talked to somebody and left them. Empty: the clock starts at once.")]
+            public string QuietUntil;
+
+            [Tooltip("What prompts teach here instead of the stage's own.")]
+            public Lesson[] Lessons = new Lesson[0];
         }
 
         [SerializeField] private string _id = "stage";
@@ -119,7 +125,8 @@ namespace BattleBomb.Gameplay.Data
             return own != SoundId.None ? own : _music;
         }
 
-        public IReadOnlyList<Lesson> Lessons => _lessons;
+        public IReadOnlyList<Lesson> LessonsOf(int arena) =>
+            arena < _arenas.Length && _arenas[arena].Lessons.Length > 0 ? _arenas[arena].Lessons : _lessons;
 
         public StagePerformer PerformerAt(int index) => index < _performers.Length ? _performers[index] : null;
 
@@ -151,7 +158,8 @@ namespace BattleBomb.Gameplay.Data
                     arena.Ending == ArenaEnding.CheckpointWithShopkeeper,
                     arena.Beats,
                     arena.FlightSteps,
-                    arena.FallSteps);
+                    arena.FallSteps,
+                    arena.QuietUntil);
             }
 
             return new StageSpec(

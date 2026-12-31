@@ -17,6 +17,9 @@ namespace BattleBomb.Gameplay.World
 
         /// <summary>What each knight kept at a prestige, waiting for its level (D24).</summary>
         KeptChest = 2,
+
+        /// <summary>Somebody with nothing to open: each press is another line.</summary>
+        Talk = 3,
     }
 
     /// <summary>
@@ -78,7 +81,8 @@ namespace BattleBomb.Gameplay.World
             }
         }
 
-        /// <summary>A line lasts from the first knight to walk up until the last one leaves. A guest's lines are the host's.</summary>
+        /// <summary>A line lasts until the last knight leaves. A shopkeeper has one for the first to walk up, and who is there to talk waits to
+        /// be asked. A guest's lines are the host's.</summary>
         private void OnStepped(int frame)
         {
             bool wasHeard = _isHeard;
@@ -94,11 +98,13 @@ namespace BattleBomb.Gameplay.World
             {
                 Says = null;
             }
-            else if (_isHeard && !wasHeard && !_driver.IsReplica)
+            else if (_isHeard && !wasHeard && !_driver.IsReplica && Kind != InteractionKind.Talk)
             {
-                Say(GameSession.NextLine(Lines().Length));
+                SayNext();
             }
         }
+
+        internal void SayNext() => Say(GameSession.NextLine(Lines().Length));
 
         internal void Say(int line)
         {

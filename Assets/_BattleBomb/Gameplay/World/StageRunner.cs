@@ -99,6 +99,10 @@ namespace BattleBomb.Gameplay.World
         /// <summary>Everyone is off what brought them to the stage.</summary>
         private bool _hasLanded;
 
+        /// <summary>Somebody is being talked to in an arena that is still quiet, and the last arena that is so no longer.</summary>
+        private bool _isTalking;
+        private int _woken = -1;
+
         private ChapterDefinition _chapter;
         private int _tierIndex;
         private TierSpec _tier;
@@ -176,8 +180,8 @@ namespace BattleBomb.Gameplay.World
 
         internal LoadedStage Current => _current;
 
-        /// <summary>What prompts teach in the stage under the players.</summary>
-        public IReadOnlyList<Lesson> Lessons => _current != null ? _current.Definition.Lessons : (IReadOnlyList<Lesson>)Array.Empty<Lesson>();
+        /// <summary>What prompts teach where <paramref name="x"/> is on this stage.</summary>
+        public IReadOnlyList<Lesson> LessonsAt(float x) => _current.Definition.LessonsOf(ArenaAt(x));
 
         /// <summary>Who is performing in the stage under the players.</summary>
         public IReadOnlyCollection<StagePerformer> Performers => _current != null ? _current.Cast.Values : (IReadOnlyCollection<StagePerformer>)Array.Empty<StagePerformer>();
@@ -273,6 +277,8 @@ namespace BattleBomb.Gameplay.World
             }
 
             _hasLanded = false;
+            _isTalking = false;
+            _woken = -1;
             UnloadEverything();
             if (_spawner != null)
             {
@@ -424,7 +430,11 @@ namespace BattleBomb.Gameplay.World
                 return;
             }
 
-            run.Step();
+            if (!StaysQuiet(run))
+            {
+                run.Step();
+            }
+
             while (run.TryNextWave(out WaveSpec wave))
             {
                 run.OnEnemiesSpawned(SpawnWave(wave));
@@ -458,6 +468,21 @@ namespace BattleBomb.Gameplay.World
             {
                 StepStrain(run);
             }
+        }
+
+        /// <summary>Nothing comes for players who are still looking round: not until one of them walks on, or is done talking.</summary>
+        private bool StaysQuiet(StageRun run)
+        {
+            string spot = run.Spec.Arenas[run.ArenaIndex].QuietUntil;
+            if (spot.Length == 0 || _woken == run.ArenaIndex)
+            {
+                return false;
+            }
+
+            bool wasTalking = _isTalking;
+            _isTalking = _driver.Interactables.Any(one => one.Kind == InteractionKind.Talk && one.Says != null);
+            _woken = (wasTalking && !_isTalking) || AnyLivingPlayerPastX(_current.Spot(spot).x) ? run.ArenaIndex : _woken;
+            return _woken != run.ArenaIndex;
         }
 
         /// <summary>A stage that begins on the way somewhere: its first performer drives in with the players aboard, and throws them off
@@ -932,6 +957,7 @@ namespace BattleBomb.Gameplay.World
             _next = null;
             StageHandedOver?.Invoke(_current.StageIndex);
             _preloadRequested = false;
+            _woken = -1;
             _roomBehind = null;
             if (_spawner != null)
             {
@@ -1065,13 +1091,19 @@ namespace BattleBomb.Gameplay.World
                 return SoundId.None;
             }
 
+            return _current.Definition.MusicOf(ArenaAt(x));
+        }
+
+        /// <summary>By place and not by the run, which a guest's never moves.</summary>
+        private int ArenaAt(float x)
+        {
             int arena = 0;
             for (int i = 1; _current.Arena(i) != null && x >= _current.Arena(i).MinX; i++)
             {
                 arena = i;
             }
 
-            return _current.Definition.MusicOf(arena);
+            return arena;
         }
 
         /// <summary>The host's chapter ended: the guest's results — and its own save's credit for
@@ -1134,6 +1166,7 @@ namespace BattleBomb.Gameplay.World
 
             int checkpoint = _current.Run.ResetToCheckpoint();
             _hasLanded = false;
+            _woken = -1;
             _roomBehind = _current.RoomAfter(checkpoint);
             ApplyBounds();
         }

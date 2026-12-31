@@ -35,12 +35,13 @@ namespace BattleBomb.UI.Combat
 
         private static readonly PromptKey[] Keys =
         {
-            PromptKey.Move, PromptKey.Jump, PromptKey.Light, PromptKey.Heavy, PromptKey.Magic, PromptKey.QuickUse, PromptKey.Light, PromptKey.Light, PromptKey.Magic, PromptKey.Magic,
+            PromptKey.Move, PromptKey.Jump, PromptKey.Light, PromptKey.Heavy, PromptKey.Magic, PromptKey.QuickUse, PromptKey.Light, PromptKey.Light, PromptKey.Magic, PromptKey.Magic, PromptKey.Light,
         };
 
         private sealed class Pupil
         {
-            internal PlayerLessons Lessons;
+            internal readonly PlayerLessons Lessons = new PlayerLessons(System.Array.Empty<Lesson>());
+            internal IReadOnlyList<Lesson> Taught;
             internal HudPrompt Badge;
 
             /// <summary>How they stood when the last step ended, or null if they had no say in what they do.</summary>
@@ -53,7 +54,6 @@ namespace BattleBomb.UI.Combat
         private readonly Dictionary<int, Pupil> _pupils = new Dictionary<int, Pupil>();
         private SimulationDriver _driver;
         private StageRunner _stages;
-        private IReadOnlyList<Lesson> _taught;
         private RectTransform _canvas;
 
         /// <summary>What this player is being shown now, or null. Public for the smoke suite.</summary>
@@ -71,16 +71,7 @@ namespace BattleBomb.UI.Combat
 
         private void OnStepped(int frame)
         {
-            if (_stages.Lessons != _taught && _stages.IsStageLoaded)
-            {
-                _taught = _stages.Lessons;
-                foreach (Pupil pupil in _pupils.Values)
-                {
-                    pupil.Lessons.Teach(TaughtHere());
-                }
-            }
-
-            if (_taught == null)
+            if (!_stages.IsStageLoaded)
             {
                 return;
             }
@@ -93,6 +84,13 @@ namespace BattleBomb.UI.Combat
                 }
 
                 Pupil pupil = PupilOf(knight.PlayerId.Value);
+                IReadOnlyList<Lesson> taught = _stages.LessonsAt(knight.Position.x);
+                if (taught != pupil.Taught)
+                {
+                    pupil.Taught = taught;
+                    pupil.Lessons.Teach(IsPastLessons() ? System.Array.Empty<Lesson>() : taught);
+                }
+
                 if (pupil.Before is LessonMoment before && _driver.TryGetCommand(knight.PlayerId, out PlayerCommand command))
                 {
                     pupil.Lessons.Step(command, before);
@@ -104,8 +102,7 @@ namespace BattleBomb.UI.Combat
         }
 
         /// <summary>The opening teaches everybody. The stages after it go on only for whoever has yet to beat the chapter.</summary>
-        private IReadOnlyList<Lesson> TaughtHere() =>
-            _stages.StageIndex > 0 && GameSession.Find()?.Progress.HighestTierBeaten(_stages.Chapter.Id) > 0 ? System.Array.Empty<Lesson>() : _taught;
+        private bool IsPastLessons() => _stages.StageIndex > 0 && GameSession.Find()?.Progress.HighestTierBeaten(_stages.Chapter.Id) > 0;
 
         private void LateUpdate()
         {
@@ -174,7 +171,9 @@ namespace BattleBomb.UI.Combat
                 return Lesson.OpenChest;
             }
 
-            return lessons.Next(MomentOf(knight));
+            Lesson? next = lessons.Next(MomentOf(knight));
+            at = next == Lesson.Talk ? Talker(knight).Position + Vector3.up * 2.6f : at;
+            return next;
         }
 
         private static string WaitingFor(CharacterActor knight)
@@ -187,6 +186,9 @@ namespace BattleBomb.UI.Combat
             int points = bag.Ledger.UnspentPoints;
             return bag.Ledger.CanPrestige(bag.Curve) ? "A badge is waiting" : points == 0 ? string.Empty : points == 1 ? "1 point to spend" : $"{points} points to spend";
         }
+
+        private WorldInteractable Talker(CharacterActor knight) =>
+            Nearest(_driver.Interactables, knight, (each, _) => each.Kind == InteractionKind.Talk ? each.Position : (Vector3?)null);
 
         private WorldInteractable Chest(CharacterActor knight) =>
             Nearest(_driver.Interactables, knight, (each, maxX) => each.Kind == InteractionKind.Chest && each.Position.x < maxX ? each.Position : (Vector3?)null);
@@ -210,13 +212,13 @@ namespace BattleBomb.UI.Combat
             return nearest;
         }
 
-        private int FoesClose(CharacterActor knight)
+        private int FoesWithin(float reach, CharacterActor knight)
         {
             int close = 0;
             for (int i = 0; i < _driver.Targets.Ordered.Count; i++)
             {
                 SimTarget each = _driver.Targets.Ordered[i];
-                close += each is EnemyActor && !each.IsDepleted && Apart(knight, each.Position) < Close ? 1 : 0;
+                close += each is EnemyActor && !each.IsDepleted && Apart(knight, each.Position) < reach ? 1 : 0;
             }
 
             return close;
@@ -225,6 +227,7 @@ namespace BattleBomb.UI.Combat
         private LessonMoment MomentOf(CharacterActor knight)
         {
             WorldInteractable chest = Chest(knight);
+            WorldInteractable talker = Talker(knight);
             DropPickup loot = Loot(knight);
             PlayerInventory bag = knight.GetComponent<PlayerInventory>();
             bool isForMana = bag != null && bag.Inventory.QuickStack.Item.Restores == RestoreKind.Mana;
@@ -237,7 +240,10 @@ namespace BattleBomb.UI.Combat
                 chest != null && Apart(knight, chest.Position) <= chest.Radius,
                 knight.CanCast(MagicCastKind.Aura),
                 knight.CanCast(MagicCastKind.Leap),
-                FoesClose(knight));
+                FoesWithin(Close, knight),
+                FoesWithin(float.MaxValue, knight) > 0,
+                talker != null && Apart(knight, talker.Position) < SeenFrom,
+                talker != null && Apart(knight, talker.Position) <= talker.Radius);
         }
 
         private static float Apart(CharacterActor knight, Vector3 thing) => Vector3.ProjectOnPlane(knight.Position - thing, Vector3.up).magnitude;
@@ -250,7 +256,7 @@ namespace BattleBomb.UI.Combat
             }
 
             _canvas = _canvas != null ? _canvas : (RectTransform)UiBuild.MenuCanvas("Lesson Canvas", transform, 50);
-            return _pupils[id] = new Pupil { Lessons = new PlayerLessons(TaughtHere()), Badge = new HudPrompt(_canvas, hasPlate: true) };
+            return _pupils[id] = new Pupil { Badge = new HudPrompt(_canvas, hasPlate: true) };
         }
     }
 }

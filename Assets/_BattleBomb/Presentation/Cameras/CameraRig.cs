@@ -73,6 +73,13 @@ namespace BattleBomb.Presentation.Cameras
         [Range(-1f, 1f)]
         [SerializeField] private float _screenSubjectY = 0.12f;
 
+        /// <summary>A knight stands between the columns of gear and above the quick-use slot, their body this big. Every hero has the
+        /// same body, so it is not measured: a sword, a trail or a pose would move it.</summary>
+        private const float KnightFill = 0.4f;
+        private const float KnightX = 0.4f;
+        private const float KnightY = 0.26f;
+        private static readonly Bounds KnightBody = new Bounds(new Vector3(0f, 0.84f, 0f), new Vector3(1.5f, 1.81f, 0f));
+
         private readonly List<Vector3> _targets = new List<Vector3>();
         private readonly List<Renderer> _renderers = new List<Renderer>();
         private Vector3 _velocity;
@@ -146,7 +153,7 @@ namespace BattleBomb.Presentation.Cameras
             }
 
             CameraTuning tuning = Tuning;
-            FramingOneScreen = TryFrameOnScreen(actors, tuning, out CameraFrame framed);
+            FramingOneScreen = TryFrameOnScreen(actors, out CameraFrame framed);
             CameraFrame frame = FramingOneScreen
                 ? framed
                 : CameraFraming.Compute(_targets, tuning, bounds, tallest);
@@ -180,8 +187,7 @@ namespace BattleBomb.Presentation.Cameras
         /// a single local player means a single player holds the display, so the camera is theirs to
         /// take. In local co-op it belongs to both and nothing moves.
         /// </summary>
-        private bool TryFrameOnScreen(
-            IReadOnlyList<CharacterActor> actors, in CameraTuning tuning, out CameraFrame frame)
+        private bool TryFrameOnScreen(IReadOnlyList<CharacterActor> actors, out CameraFrame frame)
         {
             frame = default;
             CharacterActor local = SoleLocalPlayer(actors);
@@ -196,7 +202,12 @@ namespace BattleBomb.Presentation.Cameras
                 return false;
             }
 
-            frame = FrameOnSubject(SubjectOf(playerId, kind, local), tuning);
+            // A chest is about the player: the panel beside them is their sack and their loadout. A shopkeeper's is about the
+            // shopkeeper: framing the player there would fill the free half with the one character the screen never mentions.
+            float direction = _screenPanelOnLeft ? -1f : 1f;
+            frame = kind == InteractionKind.Shopkeeper && _driver.TryGetOpenInteractable(playerId, out WorldInteractable keeper)
+                ? FrameOn(SubjectBounds(keeper.transform), _screenFill, direction * _screenPanelFraction, _screenSubjectY)
+                : FrameOn(new Bounds(local.Position + KnightBody.center, KnightBody.size), KnightFill, direction * KnightX, KnightY);
             return true;
         }
 
@@ -221,49 +232,28 @@ namespace BattleBomb.Presentation.Cameras
         }
 
         /// <summary>
-        /// Who the open screen is about. A chest is about the player — the panel beside them is
-        /// their sack and their loadout, so they are what the camera holds. A shopkeeper is about
-        /// the shopkeeper: the panel is their rack, and framing the player there would fill the
-        /// free half with the one character the screen never mentions.
-        /// </summary>
-        private Transform SubjectOf(int playerId, InteractionKind kind, CharacterActor player)
-        {
-            if (kind == InteractionKind.Shopkeeper
-                && _driver.TryGetOpenInteractable(playerId, out WorldInteractable source))
-            {
-                return source.transform;
-            }
-
-            return player.transform;
-        }
-
-        /// <summary>
         /// The subject, offset so a panel covering part of the screen does not cover them. The
         /// shift is computed from the camera's own frustum rather than authored, so it stays right
         /// if the field of view or the aspect changes.
         /// </summary>
-        private CameraFrame FrameOnSubject(Transform subject, in CameraTuning tuning)
+        private CameraFrame FrameOn(in Bounds bounds, float fill, float panelX, float screenY)
         {
-            Bounds bounds = SubjectBounds(subject);
-
             // Distance follows from how much of the screen the character should fill, rather than
             // being a number tuned against one placeholder capsule.
             float tanHalfFov = Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            float halfHeight = bounds.size.y / (2f * Mathf.Max(0.05f, _screenFill));
+            float halfHeight = bounds.size.y / (2f * fill);
             float distance = Mathf.Max(_camera.nearClipPlane + 0.5f, halfHeight / Mathf.Max(0.01f, tanHalfFov));
             float halfWidth = halfHeight * Mathf.Max(0.1f, _camera.aspect);
 
             // A panel covering fraction f of one side leaves its free half centred at normalised
             // x = ±f. The focus moves toward the panel, which pushes the subject away from it: a
             // panel on the left sits the focus left of the subject, so the subject reads right.
-            float direction = _screenPanelOnLeft ? -1f : 1f;
-
             Vector3 focus = bounds.center;
-            focus.x += direction * _screenPanelFraction * halfWidth;
+            focus.x += panelX * halfWidth;
 
-            // The subject's middle lands at _screenSubjectY in normalised screen space, so the
+            // The subject's middle lands at screenY in normalised screen space, so the
             // focus sits that far the other side of it.
-            focus.y -= _screenSubjectY * halfHeight;
+            focus.y -= screenY * halfHeight;
 
             // The character's own depth is kept, unlike the shared framing which flattens focus
             // onto the z=0 plane. Flattening it here would leave the subject standing however far
@@ -273,9 +263,7 @@ namespace BattleBomb.Presentation.Cameras
         }
 
         /// <summary>
-        /// The character's rendered extent. Measured rather than assumed so the framing survives
-        /// the capsule being replaced by a billboard sprite (D47), which will not be two units
-        /// tall. Cached per subject: this runs every LateUpdate while a screen is open.
+        /// A shopkeeper's rendered extent, which is each their own. Cached per subject: this runs every LateUpdate while a screen is open.
         /// </summary>
         private Bounds SubjectBounds(Transform subject)
         {

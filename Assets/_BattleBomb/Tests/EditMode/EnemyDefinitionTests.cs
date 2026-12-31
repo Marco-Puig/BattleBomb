@@ -99,7 +99,7 @@ namespace BattleBomb.Tests.EditMode
         {
             const string Data = "Assets/_BattleBomb/Data";
             var champion = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{Data}/Enemies/Champion.asset");
-            Assert.That(champion.SignatureDrop.IsSignature && champion.SignatureDrop.Icon != null, Is.True);
+            Assert.That(champion.SignatureDrop.IsSignature && champion.SignatureDrop.Picture(QualityRank.Clean).Drawing != null, Is.True);
 
             var catalog = AssetDatabase.FindAssets("t:ItemDefinition", new[] { $"{Data}/Items" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)).ToRuntime()).ToArray();
@@ -128,7 +128,7 @@ namespace BattleBomb.Tests.EditMode
             foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { "Assets/_BattleBomb/Data/Items" }))
             {
                 var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                Assert.That(item.Icon != null || System.Array.IndexOf(slots, item.ToRuntime().Identity.Slot) < 0, Is.True, $"{item.name} has no icon.");
+                Assert.That(item.Picture(QualityRank.Clean).Drawing != null || System.Array.IndexOf(slots, item.ToRuntime().Identity.Slot) < 0, Is.True, $"{item.name} has no icon.");
             }
         }
 

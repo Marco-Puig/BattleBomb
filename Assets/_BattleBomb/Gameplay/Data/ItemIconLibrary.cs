@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BattleBomb.Core.Items;
 using UnityEngine;
 
 namespace BattleBomb.Gameplay.Data
@@ -29,11 +30,12 @@ namespace BattleBomb.Gameplay.Data
             }
         }
 
-        /// <summary>The item's icon, or null when it has none yet.</summary>
-        public Sprite For(int definitionId) => _items.TryGetValue(definitionId, out ItemDefinition item) ? item.Icon : null;
+        /// <summary>The item's icon as its quality leaves it, with no drawing when it has none yet.</summary>
+        public ItemPicture For(in ItemInstance item) => For(item.DefinitionId, item.Quality);
 
-        /// <summary>The weapon as it is held, or null when it has no such drawing.</summary>
-        public Sprite HeldFor(int definitionId) => _items.TryGetValue(definitionId, out ItemDefinition item) ? item.Held : null;
+        /// <summary>The same by its two numbers, or the weapon as it is held.</summary>
+        public ItemPicture For(int definitionId, QualityRank rank, bool isHeld = false) =>
+            _items.TryGetValue(definitionId, out ItemDefinition item) ? item.Picture(rank, isHeld) : default;
 
         /// <summary>A boss's own (D23), which stands where it drops.</summary>
         public bool IsSignature(int definitionId) => _items.TryGetValue(definitionId, out ItemDefinition item) && item.IsSignature;

@@ -59,9 +59,10 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   champion has one, a quicker sweep.
 - **An arrival:** the first arena has `FlightSteps`, the stage's first performer runs in with the knights aboard, and
   `StageRunner.StepArrival` throws them to `Landing` where it stops. A `Quake` cue shakes the picture (`CameraRig`).
-- **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` counts them for each player, twice each, and `LessonHud` shows
-  the button to that player only, on their own PC, from their own commands. Nothing is sent. None show while a `Watch` cue has the camera.
-  Counts last until the game scene closes. Stages after the opening teach only a player who has yet to beat the chapter. Over a chest
+- **Prompts that teach:** a stage lists its `_lessons`. `PlayerLessons` keeps them for each player, and one done once is over. `LessonHud` shows
+  the button to that player only, on their own PC, from their own commands, and judges a press by the moment before the step: after it the
+  knight has already jumped. One nobody answers rests after 8 s and comes back once. Nothing is sent. None show while a `Watch` cue has the camera.
+  They last until the game scene closes. Stages after the opening teach only a player who has yet to beat the chapter. Over a chest
   close by it says how many points they have to spend, in every stage and for everybody.
 - **Rules on trial** are one list on the chapter's asset, `Trials`, all off, handed to the driver at launch: waves thrown in from beyond the edge, a second wind for a
   knight alone, thrown bodies that bowl, wind-ups a Light does not stop, Mana points that make spells
@@ -144,6 +145,8 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 
 ## Sound
 
+- **The sound buffer is 256** (`AudioManager.asset`), 21 ms of queue where 1024 was 85. A clip that lands with an action starts at once; one that warns may swell.
+
 - **A sound is a slot, never a file.** `SoundId` names what happens; `Audio/Resources/SoundLibrary.asset` gives each one a clip or an Audio
   Random Container, a bus, a volume and how many may play at once. To change a sound, change its slot. An empty slot is silent. Give
   `SwingLight`, `DropPop` and `BowShot` a plain clip: the game sets their pitch, and Unity ignores that on a container.
@@ -165,9 +168,12 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **Sitting down on the couch in a checkpoint room:** `CouchJoin` (Gameplay) listens while Player 1 is alone in one, `SeatInput.AskForSeat` turns the first press on
   a device they were not playing with into the question, and `JoinPage` draws it. `SessionBinder.SitDown` seats them, `StopPlaying` lets them go. Turned down, that
   device is Player 1's until the next room.
-- **Quality is never only a colour:** `QualityColors.MarkFor` is the first letter of its name, on every `ItemCell` and on a drop's plate.
-- **The mouse in the chest:** a first click goes to a thing (`ChestNavigation.PointAt`), a second does what A does there; the wheel moves the sack. There is no
-  dragging: two clicks do everything it would.
+- **Quality is never only a colour:** `QualityColors.MarkFor` is the first letter of its name, on every `ItemCell` and on the card over a drop.
+- **An item shows its quality itself:** `ItemDefinition.Picture` gives an `ItemPicture`, the drawing and its look (`ItemLook.shader`): stained and dull below Clean,
+  as drawn at Clean, richer above, a shine over the best. It is the same on the ground, in the hand and in the sack. An item's `_drawings` can hold
+  a drawing for a range of ranks, which is shown as drawn.
+- **The mouse in the chest:** a first click goes to a thing (`ChestNavigation.PointAt`), a second does what A does there; the wheel moves the sack.
+  `ItemDrag` drags: onto the knight's half wears it, onto the sack takes it off, by the menu's own requests. On the couch the two tabs take the drop.
 - `GameSession.EnterMatch` is the one way into a match, for a host and a guest, and raises `Entering`, which puts up `LoadingScreen`.
 - **On a phone** (D5): `Page` keeps clear of the notch and round corners, `MinText` is the smallest text and `Tappable` gives a button
   its unseen margin. `PhoneSizes` measures all of it in the PlayMode tests: call it on every new menu.
@@ -198,7 +204,7 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
   it in a release.
 - **A cube, ball or card made in play** comes from `PlainShape`. Unity's own come with a material only the editor has, and a build draws
   them bright pink. Every PlayMode test ends by looking for one.
-- A test build saves where the real game does: give it another `productName`, then check `git status` for changed
+- **To check a build, start it with `-saves <folder>`,** or it plays in the real saves of the player on this PC. After building, check `git status` for changed
   `ProjectSettings/` and `Assets/Settings/`. `PlayerBuildInterface.CompilePlayerScripts` checks a build's scripts
   without building.
 - The two new screen effects of Unity 6000.7 are off in `DefaultVolumeProfile.asset`, on purpose.

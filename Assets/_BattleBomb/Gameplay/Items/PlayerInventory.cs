@@ -50,6 +50,11 @@ namespace BattleBomb.Gameplay.Items
         /// <summary>Raised after anything in the bag, loadout, wallet, or ladder moved.</summary>
         public event Action Changed;
 
+        /// <summary>Raised with the new level when this player rises, and never for what they came in with.</summary>
+        public event Action<int> LeveledUp;
+
+        private bool _hasMirror;
+
         public Inventory Inventory => _inventory ?? (_inventory = new Inventory(Stash.Sack));
 
         public XpLedger Ledger => _ledger;
@@ -168,8 +173,18 @@ namespace BattleBomb.Gameplay.Items
         /// <summary>A kill's reward: every living player earns the full amount.</summary>
         public void Earn(float xp)
         {
+            int before = Level;
             _ledger = _ledger.Earn(xp, Curve);
             Changed?.Invoke();
+            Tell(before);
+        }
+
+        private void Tell(int before)
+        {
+            if (Level > before)
+            {
+                LeveledUp?.Invoke(Level);
+            }
         }
 
         // ── Requests: everything the chest screen can ask for ────────────────────────
@@ -442,7 +457,10 @@ namespace BattleBomb.Gameplay.Items
                 return;
             }
 
+            int before = _hasMirror ? Level : int.MaxValue;
+            _hasMirror = true;
             _ledger = SaveMapper.RestoreCharacter(character, Inventory, catalog);
+            Tell(before);
             if (full)
             {
                 MirroredFromHost = true;

@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Feel;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Stats;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.World;
@@ -56,6 +58,8 @@ namespace BattleBomb.UI.Chest
         private const float RepeatDelay = 0.32f;
         private const float RepeatRate = 0.09f;
 
+        private const string SackMoved = "The sack moved — try again.";
+
         private static readonly string[] FilterNames =
         {
             "All", "Weapons", "Armor", "Pets", "Equipment", "Consumables",
@@ -77,6 +81,10 @@ namespace BattleBomb.UI.Chest
         /// <summary>The sack's revision when the pending combine's pick was made — the pick is a bag index,
         /// and only a change to the sack can move it.</summary>
         private int _combineRevision;
+
+        /// <summary>The same for an item being dragged, and its place in the sack.</summary>
+        private int _dragRevision;
+        private int _dragged;
 
         /// <summary>Ignore input until every menu button has been let go at least once.</summary>
         private bool _swallowUntilRelease = true;
@@ -375,7 +383,7 @@ namespace BattleBomb.UI.Chest
                 answered?.Invoke(outcome);
                 if (outcome.Refusal == RequestRefusal.StaleSack)
                 {
-                    Flash("The sack moved — try again.");
+                    Flash(SackMoved);
                 }
             });
         }
@@ -642,12 +650,8 @@ namespace BattleBomb.UI.Chest
             switch (_menu[_nav.Action])
             {
                 case ItemAction.Equip:
-                    Send(PlayerRequest.Equip(bagIndex, WornSlot.EquipmentIndex),
-                        outcome => Flash(outcome.Ok ? "Equipped." : "Cannot equip — check the level."));
-                    break;
-
                 case ItemAction.QuickUse:
-                    SendQuick(PlayerRequest.QuickConsumable(item.DefinitionId));
+                    Wear(bagIndex, WornSlot.EquipmentIndex);
                     break;
 
                 case ItemAction.Upgrade:
@@ -673,6 +677,106 @@ namespace BattleBomb.UI.Chest
             CollectVisible();
             _nav.FinishMenuAction(_visible.Count);
         }
+
+        private void Wear(int bagIndex, int equipmentIndex)
+        {
+            ItemInstance item = _bag.Inventory.Items[bagIndex].Item;
+            if (item.IsConsumable)
+            {
+                SendQuick(PlayerRequest.QuickConsumable(item.DefinitionId));
+                return;
+            }
+
+            string why = WhyNotWorn(item);
+            Send(PlayerRequest.Equip(bagIndex, equipmentIndex), outcome => Flash(outcome.Ok ? "Equipped." : why ?? "Cannot equip."));
+        }
+
+        private string WhyNotWorn(in ItemInstance item) =>
+            WhyNever(item) ?? (!item.IsConsumable && item.RequiredLevel > _bag.Level ? $"You need level {item.RequiredLevel} for it." : null);
+
+        private void TakeOff(HeroPanel.Slot slot) =>
+            Send(PlayerRequest.Unequip(slot.Which, slot.EquipmentIndex),
+                outcome => Flash(outcome.Ok ? "Taken off." : "The sack is full."));
+
+        // ── Dragging ─────────────────────────────────────────────────────────────────
+
+        /// <summary>Where gear is let go of: the knight's half and the sack's, or on the couch, where one hides the other, their tabs.</summary>
+        private RectTransform KnightPlace => _split ? _tabHero.rectTransform : _heroRoot;
+
+        private RectTransform SackPlace => _split ? _tabSack.rectTransform : _sackRoot;
+
+        /// <summary>A drag goes to a thing as a click does, and lifts it when a chest is all that is open.</summary>
+        private (ItemPicture, RectTransform)? Lift(ChestFocus from, int index)
+        {
+            CollectVisible();
+            bool isWorn = from == ChestFocus.Loadout;
+            if (Waiting || Keeping || IsShop || _nav.PendingCombine >= 0 || (!isWorn && index >= _visible.Count))
+            {
+                return null;
+            }
+
+            _nav.PointAt(from, index, Layout());
+            ItemInstance item = isWorn ? WornItem : _bag.Inventory.Items[_visible[index]].Item;
+            if (_nav.Focus != from || item.IsEmpty)
+            {
+                return null;
+            }
+
+            _dragged = isWorn ? -1 : _visible[index];
+            _dragRevision = _bag.Inventory.Sack.Revision;
+            Refresh();
+            return (Host.IconFor(item), isWorn ? SackPlace : WhyNotWorn(item) == null ? KnightPlace : null);
+        }
+
+        private bool DropOnKnight(PointerEventData turn)
+        {
+            if (!CanDrop(KnightPlace, turn))
+            {
+                return false;
+            }
+
+            string why = WhyNotWorn(_bag.Inventory.Items[_dragged].Item);
+            if (why != null)
+            {
+                Flash(why);
+                return false;
+            }
+
+            int slot = _split ? -1 : _heroPanel.Cells.ToList().FindIndex(cell => IsOver(cell.Root, turn));
+            Wear(_dragged, slot >= 0 && HeroPanel.Order[slot].Which == ItemSlot.Equipment ? HeroPanel.Order[slot].EquipmentIndex : WornSlot.EquipmentIndex);
+            return true;
+        }
+
+        private bool DropInSack(int slot, PointerEventData turn)
+        {
+            if (!CanDrop(SackPlace, turn))
+            {
+                return false;
+            }
+
+            TakeOff(HeroPanel.Order[slot]);
+            return true;
+        }
+
+        private bool CanDrop(RectTransform place, PointerEventData turn)
+        {
+            if (!IsOver(place, turn))
+            {
+                return false;
+            }
+
+            // What was lifted is a place in the sack, which a partner or the host may have moved since.
+            bool isStill = !Waiting && _bag.Inventory.Sack.Revision == _dragRevision;
+            if (!isStill)
+            {
+                Flash(SackMoved);
+            }
+
+            return isStill;
+        }
+
+        private static bool IsOver(RectTransform place, PointerEventData turn) =>
+            RectTransformUtility.RectangleContainsScreenPoint(place, turn.position, turn.pressEventCamera);
 
         private void SendQuick(in PlayerRequest request) =>
             Send(request, outcome => Flash(outcome.Ok ? "Quick-use set." : "Cannot set."));
@@ -815,8 +919,7 @@ namespace BattleBomb.UI.Chest
                     break;
 
                 case ItemAction.Unequip:
-                    Send(PlayerRequest.Unequip(slot.Which, slot.EquipmentIndex),
-                        outcome => Flash(outcome.Ok ? "Taken off." : "The sack is full."));
+                    TakeOff(slot);
                     break;
 
                 default:

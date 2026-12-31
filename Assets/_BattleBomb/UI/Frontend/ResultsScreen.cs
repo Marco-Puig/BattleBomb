@@ -277,7 +277,7 @@ namespace BattleBomb.UI.Frontend
                 PlayerInventory bag = actors[i].GetComponent<PlayerInventory>();
                 _tallies[i].text = $"Grabbed  {_driver.GrabCountFor(actors[i].PlayerId.Value)}\nLevel  {(bag != null ? bag.Level : 0)}";
                 bool found = _driver.TryGetBestFind(actors[i].PlayerId.Value, out ItemInstance find);
-                _findIcons[i].sprite = found ? _driver.ItemIcons.For(find.DefinitionId) : null;
+                _findIcons[i].Draw(found ? _driver.ItemIcons.For(find) : default);
                 _findIcons[i].enabled = _findIcons[i].sprite != null;
                 _finds[i].text = found ? $"Best find\n{UiBuild.Tint(find.DisplayName, QualityColors.TextFor(find.Quality))}" : string.Empty;
 

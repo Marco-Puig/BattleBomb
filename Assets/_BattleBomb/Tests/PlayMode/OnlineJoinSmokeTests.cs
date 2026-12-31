@@ -423,7 +423,8 @@ namespace BattleBomb.Tests.PlayMode
             const int Appear = Start + 80;
             yield return JoinRecording(Recording(new[]
             {
-                (Appear - 1, GuestBag(1, 100, 5)),
+                (Appear - 1, GuestBag(1, 100, 5, level: 5)),
+                (Appear + 20, GuestBag(1, 100, 6, level: 12)),
                 (Appear + 30, Moment(MomentKind.CheckpointReached)),
             }, appears: Appear, dropIn: true));
             yield return UntilFrames(() => _replica.RenderFrame >= Start + 10, "the guest never started drawing");
@@ -436,7 +437,10 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(_driver.Characters.Ordered[1].Position.x, Is.EqualTo(2f).Within(0.05f), "The guest appeared somewhere other than where the host put them.");
             Assert.That(_replica.WaitingToAppear, Is.False);
 
+            Assert.That(GameObject.Find("Level Up"), Is.Null, "The level they came with was cheered as a new one.");
+
             yield return UntilFrames(() => _replica.RenderFrame >= Appear + 50, "the picture never passed the host's checkpoint");
+            Assert.That(GameObject.Find("Level Up")?.GetComponentInChildren<TextMesh>().text, Is.EqualTo("Level 12"), "The guest rose seven levels and saw nothing.");
             Assert.That(_driver.InventoryOf(1).Wallet.Balance, Is.EqualTo(100),
                 "The whole copy the host sent as it bound the guest was dropped while the guest was hidden: its bag is empty.");
             Assert.That(_store.TryRead("online-join", out string text), Is.True, "The host's checkpoint never wrote the guest's save.");

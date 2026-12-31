@@ -148,6 +148,11 @@ namespace BattleBomb.UI.Chest
                 }
 
                 _heroPanel = new HeroPanel(heroBody, AnswerFromPointer, (focus, index, isPress) => Point(focus, index, isPress), PickRow);
+                for (int i = 0; i < _heroPanel.Cells.Count; i++)
+                {
+                    int slot = i;
+                    _heroPanel.Cells[i].TakeDrags(() => Lift(ChestFocus.Loadout, slot), turn => DropInSack(slot, turn));
+                }
             }
 
             // The sack/hero strip belongs to the screen, not to a half: split shows one half at a
@@ -352,6 +357,7 @@ namespace BattleBomb.UI.Chest
                     int cell = _cells.Count;
                     _cells.Add(new ItemCell(_gridRoot, $"Cell {row}x{column}"));
                     _cells[cell].TakeClicks(() => Point(Keeping ? ChestFocus.Keep : ChestFocus.Grid, _nav.TopRow * Columns + cell));
+                    _cells[cell].TakeDrags(() => Lift(ChestFocus.Grid, _nav.TopRow * Columns + cell), DropOnKnight);
                 }
             }
 
@@ -704,7 +710,7 @@ namespace BattleBomb.UI.Chest
                 _cells[cell].Set(
                     stack.Item,
                     stack.Count,
-                    Host != null ? Host.IconFor(stack.Item.DefinitionId) : null,
+                    Host != null ? Host.IconFor(stack.Item) : default,
                     selected,
                     // Worn gear lives in the loadout, never in the sack, so no sack cell can
                     // carry the design's "W" badge. The cell keeps the capability for the
@@ -762,7 +768,7 @@ namespace BattleBomb.UI.Chest
                 ? default
                 : _bag.Inventory.Loadout.Worn(item.Slot, _bag.Inventory.Loadout.PlaceFor(item.Slot, WornSlot.EquipmentIndex));
             int next = ItemUpgrade.CanUpgrade(item) ? _bag.Inventory.Prices.UpgradeCost(item) : 0;
-            _compare.Set(item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null, next, Host != null ? Host.Elements : ElementCatalog.Empty,
+            _compare.Set(item, worn, Host != null ? Host.IconFor(item) : default, next, Host != null ? Host.Elements : ElementCatalog.Empty,
                 WhyNever(item));
         }
 
@@ -1030,7 +1036,7 @@ namespace BattleBomb.UI.Chest
 
                 _rackRows[i].Place(i * (rowHeight + RackRow.Gap), width, rowHeight);
                 _rackRows[i].Set(
-                    item, worn, Host != null ? Host.IconFor(item.DefinitionId) : null,
+                    item, worn, Host != null ? Host.IconFor(item) : default,
                     price, balance >= price,
                     _nav.Focus == ChestFocus.Stock && i == _nav.StockCursor);
             }

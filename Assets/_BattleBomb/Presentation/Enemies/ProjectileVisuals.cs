@@ -11,8 +11,8 @@ namespace BattleBomb.Presentation.Enemies
     /// Placeholder bolts for the simulation's projectiles, each with a grounded shadow blob — a
     /// projectile's depth is combat information (D14), and the blob is where that truth lives on
     /// screen. The bolt itself renders raised to chest height while the simulation flies at foot
-    /// height, so jumping still clears what the eye tracks. Bolt size scales with damage: the
-    /// caster's slow artillery visibly outweighs the archer's poke. A bow's shot is drawn as its arrow. A player's bolt whose element has a
+    /// height, so jumping still clears what the eye tracks. Bolt size scales with damage, up to a ceiling: the
+    /// caster's slow artillery visibly outweighs the archer's poke. A bow's shot is drawn as its arrow, and its shadow is as long and as thin. A player's bolt whose element has a
     /// drawn signature (<see cref="SignatureFx"/>) is left to it, ball and blob both: its row runs on the
     /// ground in the bolt's lane, so it carries the depth itself. Reads the driver's list and owns only
     /// its own pool.
@@ -22,6 +22,8 @@ namespace BattleBomb.Presentation.Enemies
     {
         private static readonly Color BoltColor = new Color(1f, 0.85f, 0.3f);
         private const float ArrowScale = 1.6f;
+        private const float ArrowShadowWidth = 0.14f;
+        private const float LargestBolt = 0.9f;
         private static readonly Color BlobColor = new Color(0.1f, 0.1f, 0.1f);
 
         [Tooltip("Driver whose projectiles are shown. Leave empty to find the one in the scene.")]
@@ -98,7 +100,7 @@ namespace BattleBomb.Presentation.Enemies
 
                 ProjectileState projectile = projectiles[i];
                 Vector3 at = projectile.Position + projectile.Velocity * lead;
-                float size = 0.3f + 0.03f * projectile.Damage;
+                float size = Mathf.Min(LargestBolt, 0.3f + 0.03f * projectile.Damage);
                 _bolts[i].position = new Vector3(at.x, at.y + _boltHeight, at.z);
                 _bolts[i].localScale = Vector3.one * size;
                 _bolts[i].GetComponent<MeshRenderer>().enabled = !projectile.FromPlayer;
@@ -106,7 +108,9 @@ namespace BattleBomb.Presentation.Enemies
                 _arrows[i].flipX = projectile.Velocity.x < 0f;
                 _arrows[i].transform.localScale = Vector3.one * (ArrowScale / size);
                 _blobs[i].position = new Vector3(at.x, 0.03f, at.z);
-                _blobs[i].localScale = new Vector3(size * 1.2f, 0.02f, size * 1.2f);
+                _blobs[i].localScale = projectile.FromPlayer
+                    ? new Vector3(_arrow.bounds.size.x * ArrowScale, 0.02f, ArrowShadowWidth)
+                    : new Vector3(size * 1.2f, 0.02f, size * 1.2f);
             }
         }
 

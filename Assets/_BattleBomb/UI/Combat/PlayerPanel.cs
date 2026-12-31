@@ -50,7 +50,7 @@ namespace BattleBomb.UI.Combat
         private bool _isDown;
         private int _shownLevel;
         private int _shownPoints = -1;
-        private int _shownItem = -1;
+        private (int, QualityRank)? _shownItem;
         private int _shownCount = -1;
 
         internal PlayerPanel(RectTransform parent, int place)
@@ -156,13 +156,14 @@ namespace BattleBomb.UI.Combat
         private void ShowQuickItem(CharacterActor knight, Inventory inventory, SimulationDriver driver)
         {
             ItemInstance item = inventory.QuickStack.Item;
-            int id = item.IsEmpty ? 0 : item.DefinitionId;
+            var id = (item.DefinitionId, item.Quality);
             if (_shownItem != id)
             {
                 _shownItem = id;
-                Sprite icon = id != 0 && driver.ItemIcons != null ? driver.ItemIcons.For(id) : null;
-                _icon.enabled = id != 0;
-                _icon.sprite = icon != null ? icon : UiBuild.Hatch;
+                ItemPicture icon = driver.ItemIcons.For(item);
+                _icon.enabled = !item.IsEmpty;
+                _icon.Draw(icon);
+                _icon.sprite = icon.Drawing != null ? icon.Drawing : UiBuild.Hatch;
             }
 
             int count = item.IsConsumable ? inventory.QuickCount : 0;
@@ -173,7 +174,7 @@ namespace BattleBomb.UI.Combat
             }
 
             int whole = item.HasActive ? item.ActiveCooldownSteps : knight.Definition.QuickUseCooldownSteps;
-            float left = id != 0 && whole > 0 ? Mathf.Clamp01(inventory.QuickCooldownRemaining / (float)whole) : 0f;
+            float left = !item.IsEmpty && whole > 0 ? Mathf.Clamp01(inventory.QuickCooldownRemaining / (float)whole) : 0f;
             _cooling.enabled = left > 0f;
             if (_cooling.enabled)
             {
@@ -181,7 +182,7 @@ namespace BattleBomb.UI.Combat
             }
 
             // The button is of use only to whoever sits here.
-            bool hasButton = id != 0 && driver.Players.IsLocal(knight.PlayerId);
+            bool hasButton = !item.IsEmpty && driver.Players.IsLocal(knight.PlayerId);
             _button.Place.gameObject.SetActive(hasButton);
             if (hasButton)
             {

@@ -186,7 +186,7 @@ namespace BattleBomb.Presentation.Enemies
                 _face.GetComponent<Renderer>().sortingOrder = 2;
             }
 
-            _item.sprite = _driver.ItemIcons.For(_enemy.CarriedDrop.DefinitionId);
+            _item.sprite = _driver.ItemIcons.For(_enemy.CarriedDrop).Drawing;
             if (_item.sprite != null)
             {
                 _item.transform.localScale = Vector3.one * (_itemSize / _item.sprite.bounds.size.y);

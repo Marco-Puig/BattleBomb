@@ -43,6 +43,10 @@ namespace BattleBomb.UI.Combat
             internal PlayerLessons Lessons;
             internal HudPrompt Badge;
 
+            /// <summary>How they stood when the last step ended, or null if they had no say in what they do.</summary>
+            internal LessonMoment? Before;
+            internal Lesson? Shown;
+
             internal RectTransform Place => Badge.Place;
         }
 
@@ -54,7 +58,7 @@ namespace BattleBomb.UI.Combat
 
         /// <summary>What this player is being shown now, or null. Public for the smoke suite.</summary>
         public Lesson? Showing(int playerId) =>
-            _pupils.TryGetValue(playerId, out Pupil pupil) && pupil.Place.gameObject.activeSelf ? Pick(Knight(playerId), pupil.Lessons, out _) : null;
+            _pupils.TryGetValue(playerId, out Pupil pupil) && pupil.Place.gameObject.activeSelf ? pupil.Shown : null;
 
         private void OnEnable()
         {
@@ -83,11 +87,19 @@ namespace BattleBomb.UI.Combat
 
             foreach (CharacterActor knight in _driver.Characters.Ordered)
             {
-                int id = knight.PlayerId.Value;
-                if (_driver.Players.IsLocal(knight.PlayerId) && IsFree(knight) && _driver.TryGetCommand(knight.PlayerId, out PlayerCommand command))
+                if (!_driver.Players.IsLocal(knight.PlayerId))
                 {
-                    PupilOf(id).Lessons.Step(command, MomentOf(knight));
+                    continue;
                 }
+
+                Pupil pupil = PupilOf(knight.PlayerId.Value);
+                if (pupil.Before is LessonMoment before && _driver.TryGetCommand(knight.PlayerId, out PlayerCommand command))
+                {
+                    pupil.Lessons.Step(command, before);
+                    pupil.Lessons.Watch(pupil.Shown);
+                }
+
+                pupil.Before = IsFree(knight) ? MomentOf(knight) : (LessonMoment?)null;
             }
         }
 
@@ -104,6 +116,7 @@ namespace BattleBomb.UI.Combat
             {
                 CharacterActor knight = Knight(one.Key);
                 Lesson? lesson = knight != null && IsFree(knight) && !_driver.MenuPauseHeld ? Pick(knight, one.Value.Lessons, out Vector3 at) : NoLesson(out at);
+                one.Value.Shown = lesson;
                 one.Value.Place.gameObject.SetActive(lesson != null && camera != null);
                 if (lesson == null || camera == null)
                 {

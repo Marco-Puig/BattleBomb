@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;
@@ -53,11 +54,9 @@ namespace BattleBomb.UI.Chest
         internal Core.Combat.ElementCatalog Elements => _driver != null ? _driver.Elements : Core.Combat.ElementCatalog.Empty;
 
         /// <summary>
-        /// The item's face, or null when it has none authored yet — which is the common case, and
-        /// what the sack's placeholder plate is for. Keyed by definition id because that is the
-        /// only handle on an item that survives a save.
+        /// The item's face, with no drawing when it has none authored yet, which is what the sack's placeholder plate is for.
         /// </summary>
-        internal Sprite IconFor(int definitionId) => _driver?.ItemIcons?.For(definitionId);
+        internal ItemPicture IconFor(in Core.Items.ItemInstance item) => _driver != null ? _driver.ItemIcons.For(item) : default;
 
         private void OnEnable()
         {

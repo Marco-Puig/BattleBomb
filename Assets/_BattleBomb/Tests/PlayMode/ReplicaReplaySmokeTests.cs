@@ -6,6 +6,7 @@ using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Enemies;
 using BattleBomb.Core.Feel;
+using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
@@ -128,7 +129,7 @@ namespace BattleBomb.Tests.PlayMode
                         sawTwoWalk |= enemy.Phase == EnemyPhase.Merging;
                         sawAShotGrowOne |= enemy.Phase == EnemyPhase.Growing && !enemy.IsElite;
                         sawAnElement |= !enemy.Spec.Tuning.Element.IsNone;
-                        sawAnItem |= PictureIn(enemy) != null && PictureIn(enemy) == driver.ItemIcons.For(_rolled[enemy.NetId].Item);
+                        sawAnItem |= PictureIn(enemy) != null && PictureIn(enemy) == driver.ItemIcons.For(_rolled[enemy.NetId].Item, QualityRank.Clean).Drawing;
                     }
                 }
 

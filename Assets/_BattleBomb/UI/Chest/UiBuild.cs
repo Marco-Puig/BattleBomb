@@ -1,5 +1,6 @@
 using System.Linq;
 using BattleBomb.Core.Feel;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Session;
 using UnityEngine;
 using UnityEngine.Events;
@@ -417,6 +418,13 @@ namespace BattleBomb.UI.Chest
             shadow.effectDistance = new Vector2(0f, -6f);
             Stretch(Round("Fill", frame.transform, fill, radius - border).rectTransform, border);
             return frame;
+        }
+
+        /// <summary>An item as its quality leaves it.</summary>
+        internal static void Draw(this Image image, in ItemPicture item)
+        {
+            image.sprite = item.Drawing;
+            image.material = item.Look;
         }
 
         /// <summary>A filled box. Stretches to its parent unless the caller re-anchors it.</summary>

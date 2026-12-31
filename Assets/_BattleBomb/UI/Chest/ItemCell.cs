@@ -1,7 +1,10 @@
+using System;
 using BattleBomb.Core.Items;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Loot;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
@@ -93,6 +96,12 @@ namespace BattleBomb.UI.Chest
 
         internal void TakeClicks(UnityAction onClick) => UiBuild.Clickable(_frame, onClick);
 
+        internal void TakeDrags(Func<(ItemPicture, RectTransform)?> lift, Func<PointerEventData, bool> drop)
+        {
+            var drag = _frame.gameObject.AddComponent<ItemDrag>();
+            (drag.Lift, drag.Drop) = (lift, drop);
+        }
+
         /// <summary>Places the cell in its parent by normalised fractions.</summary>
         internal void Place(float minX, float minY, float maxX, float maxY, float pad) =>
             UiBuild.Place(_root, minX, minY, maxX, maxY, pad);
@@ -161,11 +170,11 @@ namespace BattleBomb.UI.Chest
         }
 
         /// <summary>
-        /// One item. <paramref name="icon"/> may be null — most items have no art yet, and that
+        /// One item. <paramref name="icon"/> may have no drawing, and that
         /// draws the hatched plate rather than an empty socket.
         /// </summary>
         internal void Set(
-            in ItemInstance item, int count, Sprite icon,
+            in ItemInstance item, int count, in ItemPicture icon,
             bool focused, bool worn, bool pendingCombine, float cellSize)
         {
             Color rank = QualityColors.For(item.Quality);
@@ -201,13 +210,13 @@ namespace BattleBomb.UI.Chest
                 UiBuild.Stretch(_inner.rectTransform);
             }
 
-            bool hasArt = icon != null;
+            bool hasArt = icon.Drawing != null;
             _icon.enabled = hasArt;
             _keyline.enabled = hasArt;
             _cast.enabled = hasArt;
             if (hasArt)
             {
-                _icon.sprite = icon;
+                _icon.Draw(icon);
                 Fraction(_icon.rectTransform, IconScale);
 
                 // The keyline and its cast shadow are fractions of the cell, not fixed pixels —
@@ -298,7 +307,7 @@ namespace BattleBomb.UI.Chest
             if (item.Slot != ItemSlot.Consumable && item.Quality != QualityRank.Nothing)
             {
                 string prefix = item.Quality + " ";
-                if (name.StartsWith(prefix, System.StringComparison.Ordinal))
+                if (name.StartsWith(prefix, StringComparison.Ordinal))
                 {
                     name = name.Substring(prefix.Length);
                 }

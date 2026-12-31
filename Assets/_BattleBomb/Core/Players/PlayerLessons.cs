@@ -46,34 +46,47 @@ namespace BattleBomb.Core.Players
         }
     }
 
-    /// <summary>What one player has still to be shown: a lesson is over once they have done the thing twice themselves.</summary>
+    /// <summary>What one player has still to be shown: a lesson is over once they have done the thing themselves.
+    /// One nobody answers rests, comes back once, and is then let go.</summary>
     public sealed class PlayerLessons
     {
-        public const int Times = 2;
+        /// <summary>A prompt stands this long unanswered.</summary>
+        public const int ShownSteps = 480;
 
-        /// <summary>This long on the move counts as having moved once.</summary>
+        /// <summary>And stays away this long before its second and last time.</summary>
+        public const int RestSteps = 2400;
+
+        /// <summary>This long on the move counts as having moved.</summary>
         public const int MoveSteps = 45;
 
         /// <summary>An aura is taught in a crowd of this many.</summary>
         public const int Crowd = 3;
 
         private IReadOnlyList<Lesson> _lessons;
-        private readonly int[] _done = new int[Enum.GetValues(typeof(Lesson)).Length];
+        private readonly bool[] _done = new bool[Enum.GetValues(typeof(Lesson)).Length];
+        private readonly int[] _shown = new int[Enum.GetValues(typeof(Lesson)).Length];
+        private readonly int[] _rested = new int[Enum.GetValues(typeof(Lesson)).Length];
         private int _stepsMoved;
 
         public PlayerLessons(IReadOnlyList<Lesson> lessons) => Teach(lessons);
 
-        /// <summary>Another stage teaches other things. What they have done stays done.</summary>
-        public void Teach(IReadOnlyList<Lesson> lessons) => _lessons = lessons;
+        /// <summary>Another stage teaches other things. What they have done stays done, and what they have not is asked for anew.</summary>
+        public void Teach(IReadOnlyList<Lesson> lessons)
+        {
+            _lessons = lessons;
+            Array.Clear(_shown, 0, _shown.Length);
+            Array.Clear(_rested, 0, _rested.Length);
+        }
 
-        /// <summary>This is taught here and has yet to be done twice.</summary>
+        /// <summary>This is taught here, has yet to be done, and is not resting.</summary>
         public bool Wants(Lesson lesson)
         {
             for (int i = 0; i < _lessons.Count; i++)
             {
                 if (_lessons[i] == lesson)
                 {
-                    return _done[(int)lesson] < Times;
+                    int shown = _shown[(int)lesson];
+                    return !_done[(int)lesson] && (shown < ShownSteps || (_rested[(int)lesson] >= RestSteps && shown < 2 * ShownSteps));
                 }
             }
 
@@ -115,14 +128,24 @@ namespace BattleBomb.Core.Players
             }
         }
 
-        /// <summary>One step of theirs. Light beside loot or a chest is taking or opening, as it is in the game.</summary>
-        public void Step(in PlayerCommand command, in LessonMoment moment)
+        /// <summary>One more step with this prompt before them, or with none.</summary>
+        public void Watch(Lesson? shown)
         {
-            if (command.Move.sqrMagnitude > 0.25f && ++_stepsMoved % MoveSteps == 0)
+            for (int i = 0; i < _shown.Length; i++)
             {
-                _done[(int)Lesson.Move]++;
+                _rested[i] += _shown[i] == ShownSteps ? 1 : 0;
             }
 
+            if (shown is Lesson lesson)
+            {
+                _shown[(int)lesson]++;
+            }
+        }
+
+        /// <summary>One step of theirs, judged by how they stood before it: a jump leaves the ground, and a last potion is gone. Light beside loot or a chest is taking or opening, as it is in the game.</summary>
+        public void Step(in PlayerCommand command, in LessonMoment moment)
+        {
+            Count(Lesson.Move, command.Move.sqrMagnitude > 0.25f && ++_stepsMoved >= MoveSteps);
             Count(Lesson.Jump, command.WasPressed(CommandButtons.Jump) && moment.IsGrounded);
             Count(Lesson.Heavy, command.WasPressed(CommandButtons.Heavy));
             bool casts = command.WasPressed(CommandButtons.Magic);
@@ -136,6 +159,6 @@ namespace BattleBomb.Core.Players
                 command.WasPressed(CommandButtons.Light));
         }
 
-        private void Count(Lesson lesson, bool isDone) => _done[(int)lesson] += isDone ? 1 : 0;
+        private void Count(Lesson lesson, bool isDone) => _done[(int)lesson] |= isDone;
     }
 }

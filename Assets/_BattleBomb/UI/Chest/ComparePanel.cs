@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.UI.Items;
 using UnityEngine;
@@ -179,14 +180,14 @@ namespace BattleBomb.UI.Chest
             _footValue.text = string.Empty;
         }
 
-        internal void Set(in ItemInstance item, in ItemInstance worn, Sprite icon, int nextPointCost, ElementCatalog elements, string whyNever = null)
+        internal void Set(in ItemInstance item, in ItemInstance worn, in ItemPicture icon, int nextPointCost, ElementCatalog elements, string whyNever = null)
         {
             Color rank = QualityColors.For(item.Quality);
             _thumbFrame.enabled = true;
             _thumbFrame.color = rank;
-            _thumbIcon.enabled = icon != null;
-            _thumbIcon.sprite = icon;
-            _thumbPlate.enabled = icon == null;
+            _thumbIcon.enabled = icon.Drawing != null;
+            _thumbIcon.Draw(icon);
+            _thumbPlate.enabled = icon.Drawing == null;
             _thumbPlate.color = new Color(rank.r, rank.g, rank.b, 0.30f);
 
             _name.color = QualityColors.TextFor(item.Quality);

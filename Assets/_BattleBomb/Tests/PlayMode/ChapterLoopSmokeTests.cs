@@ -390,6 +390,9 @@ namespace BattleBomb.Tests.PlayMode
             LessonHud prompts = Object.FindAnyObjectByType<LessonHud>();
             _runner.SpawnsEnabled = true;
             yield return Until(() => Performer("Carriage") != null && Performer("Carriage").Position.x > -4f, "no carriage came");
+
+            // They stood in this scene unanswered before the stage began, which no player does.
+            typeof(LessonHud).GetField("_taught", Hidden).SetValue(prompts, null);
             StagePerformer carriage = Performer("Carriage");
             Assert.That(new[] { _player, _partner }.Max(knight => Mathf.Abs(knight.Position.x - carriage.Position.x)), Is.LessThan(1.5f), "Somebody was not aboard.");
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)null, (Lesson?)null)), "It taught them to walk while they were carried.");
@@ -405,7 +408,7 @@ namespace BattleBomb.Tests.PlayMode
                 "Side by side, one knight's prompt covers the other's.");
 
             _input.Set(Vector2.left, CommandButtons.None);
-            yield return Steps(PlayerLessons.MoveSteps * PlayerLessons.Times + 5);
+            yield return Steps(PlayerLessons.MoveSteps + 5);
             _input.Release();
             yield return Steps(2);
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Light, (Lesson?)Lesson.Move)), "One player's steps counted for the other, or for nobody.");
@@ -421,12 +424,25 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             yield return Until(() => _driver.Pickups.Count > 0, "nothing dropped to learn on");
+            foreach ((CommandButtons button, Lesson? next) in new[] { (CommandButtons.Light, Lesson.Heavy), (CommandButtons.Heavy, Lesson.Jump), (CommandButtons.Jump, Lesson.Magic), (CommandButtons.Magic, (Lesson?)null) })
+            {
+                // No more mana than the one cast takes.
+                for (int mana = 0; button == CommandButtons.Magic && (mana == 0 || !_player.CanCast(MagicCastKind.Splash)); mana++)
+                {
+                    typeof(CharacterActor).GetField("_mana", Hidden).SetValue(_player, ManaPool.FromValues(_player.Mana.Max, mana));
+                }
+
+                yield return Press(button);
+                yield return Until(() => _player.IsGrounded && _player.CombatPhase == AttackPhase.Ready, $"{button} never ended");
+                yield return Until(() => prompts.Showing(0) == next, $"{button} was done once, and it asks for {prompts.Showing(0)}");
+            }
+
+            typeof(CharacterActor).GetField("_mana", Hidden).SetValue(_player, ManaPool.FromValues(_player.Mana.Max, _player.Mana.Max));
+            yield return Steps(5);
+            Assert.That(prompts.Showing(0), Is.Null, "The cast that used the last mana was not counted.");
 
             PlayerInventory bag = _player.GetComponent<PlayerInventory>();
             typeof(PlayerInventory).GetMethod("SetLedger", Hidden).Invoke(bag, new object[] { new XpLedger(4, 0f, 3, bag.Ledger.Allocations, 0) });
-            _runner.Launch(_runner.Chapter, 1, 0);
-            yield return Until(() => _runner.StageIndex == 1 && prompts.Showing(0) != null, "stage 1 taught nothing");
-            Assert.That(prompts.Showing(0), Is.EqualTo(Lesson.Light), "Stage 1 forgot that they had learned to walk.");
             _runner.Launch(_runner.Chapter, 1, 0, 1);
             yield return Until(() => _runner.IsStageLoaded && _runner.Run.CheckpointArena == 1, "they never woke at the chest");
             yield return Until(() => prompts.Showing(0) == Lesson.OpenChest, "nothing asked them to open the chest");
@@ -930,7 +946,7 @@ namespace BattleBomb.Tests.PlayMode
                     Is.Ordered.And.Unique.And.All.Negative, "Back, item, front, face, and all of it under the effects.");
                 Assert.That(layers.Select(part => part.sharedMaterial.GetFloat("_ZWrite")), Has.All.EqualTo(1f), "It must hide what stands behind it.");
                 Assert.That(card.bounds.size.y * filledOfTheCanvas[i], Is.EqualTo(i + 1f).Within(0.01f), $"{sizes[i]} is drawn at the wrong height.");
-                Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots) : null), "Only an elite shows an item, and it is the one it holds.");
+                Assert.That(PictureIn(slime), Is.EqualTo(i == 2 ? _driver.ItemIcons.For(Boots, QualityRank.Clean).Drawing : null), "Only an elite shows an item, and it is the one it holds.");
 
                 foreach (float lane in new[] { 1f, -1f })
                 {

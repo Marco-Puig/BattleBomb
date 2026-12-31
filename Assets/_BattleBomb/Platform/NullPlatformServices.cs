@@ -25,7 +25,15 @@ namespace BattleBomb.Platform
         /// <summary>Local files under the persistent data path — the default with no platform,
         /// and what every platform falls back to until its cloud store exists.</summary>
         public ISaveStore Saves => _saves ?? (_saves = new FileSaveStore(
-            System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, "saves")));
+            SaveFolder(Environment.GetCommandLineArgs(), UnityEngine.Application.persistentDataPath)));
+
+        /// <summary><c>-saves folder</c> on the command line keeps a build that is only being checked out of the player's own saves. The
+        /// argument with no folder throws: it must never fall back to them.</summary>
+        public static string SaveFolder(string[] args, string home)
+        {
+            int at = Array.IndexOf(args, "-saves");
+            return at < 0 ? System.IO.Path.Combine(home, "saves") : System.IO.Path.GetFullPath(args[at + 1]);
+        }
 
         public bool Initialise() => false;
 

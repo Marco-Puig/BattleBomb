@@ -1,3 +1,4 @@
+using System.IO;
 using BattleBomb.Platform;
 using NUnit.Framework;
 
@@ -63,6 +64,9 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(services.Saves, Is.InstanceOf<FileSaveStore>(),
                 "With Steamworks absent the game must still remember (D52).");
+            Assert.That(NullPlatformServices.SaveFolder(new[] { "game.exe" }, "home"), Is.EqualTo(Path.Combine("home", "saves")));
+            Assert.That(NullPlatformServices.SaveFolder(new[] { "game.exe", "-saves", "check" }, "home"), Is.EqualTo(Path.GetFullPath("check")));
+            Assert.That(() => NullPlatformServices.SaveFolder(new[] { "game.exe", "-saves" }, "home"), Throws.Exception, "A build being checked fell back to the player's own saves.");
         }
     }
 }

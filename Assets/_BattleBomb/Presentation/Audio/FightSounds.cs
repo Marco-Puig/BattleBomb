@@ -6,7 +6,6 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Net;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
-using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Loot;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
@@ -51,7 +50,6 @@ namespace BattleBomb.Presentation.Audio
             public float Accuracy;
             public int Grabs;
             public bool IsRefused;
-            public int Level;
         }
 
         private struct Foe
@@ -188,7 +186,6 @@ namespace BattleBomb.Presentation.Audio
         private Knight Look(CharacterActor actor, in Knight before)
         {
             int id = actor.PlayerId.Value;
-            PlayerInventory bag = _driver.InventoryOf(id);
             return new Knight
             {
                 Phase = actor.CombatPhase,
@@ -201,7 +198,6 @@ namespace BattleBomb.Presentation.Audio
                 Accuracy = actor.Revive.AccuracySum,
                 Grabs = _driver.GrabCountFor(id),
                 IsRefused = _driver.WasGrabRefused(id),
-                Level = bag != null ? bag.Ledger.Level : 0,
             };
         }
 
@@ -315,11 +311,6 @@ namespace BattleBomb.Presentation.Audio
             if (now.IsRefused && !before.IsRefused)
             {
                 SoundBoard.PlayAt(SoundId.SackFull, actor.Position);
-            }
-
-            if (now.Level > before.Level && before.Level > 0)
-            {
-                SoundBoard.PlayAt(SoundId.LevelUp, actor.Position);
             }
         }
 

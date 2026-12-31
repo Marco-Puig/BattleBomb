@@ -337,7 +337,7 @@ namespace BattleBomb.Tests.PlayMode
         protected static byte[] Moment(MomentKind kind) => Message(writer => SessionCodec.WriteMoment(writer, kind));
 
         /// <summary>The host's whole copy of the guest's bag, with this many knives and coins in it.</summary>
-        protected static byte[] GuestBag(int knives, int coins, int revision)
+        protected static byte[] GuestBag(int knives, int coins, int revision, int level = 1)
         {
             var bag = new Inventory();
             for (int i = 0; i < knives; i++)
@@ -346,7 +346,7 @@ namespace BattleBomb.Tests.PlayMode
             }
 
             return Message(writer => ParticipantCodec.Write(writer, 1, revision, true, SaveMapper.Participant(
-                bag.Sack, new Wallet(coins), new CharacterState(ElementId.None, XpLedger.Fresh, bag), withSack: true)));
+                bag.Sack, new Wallet(coins), new CharacterState(ElementId.None, new XpLedger(level, 0f, 0, BaseStats.Zero, 0), bag), withSack: true)));
         }
 
         protected static ItemInstance Knife() => new ItemInstance(

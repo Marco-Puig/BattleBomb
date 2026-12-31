@@ -3407,6 +3407,7 @@ GameObject:
   - component: {fileID: 8105310037222224716}
   - component: {fileID: 3065311605573934768}
   - component: {fileID: 837340370530378808}
+  - component: {fileID: 1776550414673628100}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -3477,8 +3478,23 @@ MonoBehaviour:
   _prestigeCostMultiplier: 1.5
   _maxLevel: 99
   _pointsPerLevel: 1
+  _piecesKept: 3
   _driver: {fileID: 0}
   _stash: {fileID: 0}
+--- !u!114 &1776550414673628100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5304322366050665028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48a557fcc2cc3c94cb2f3c1f154316b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BattleBomb.Presentation::BattleBomb.Presentation.Effects.LevelUpFx
+  _font: {fileID: 12800000, guid: 5b27b5c174a92694ba149285bb3d04ab, type: 3}
+  _star: {fileID: 2100000, guid: 7cef8cd9aa75ca14885180ed34fda85b, type: 2}
 --- !u!1 &5976271350818605664
 GameObject:
   m_ObjectHideFlags: 0

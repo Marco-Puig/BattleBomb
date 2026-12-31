@@ -259,6 +259,8 @@ namespace BattleBomb.UI.Chest
         /// <summary>The verb list that floats over a worn slot.</summary>
         internal ActionPopover Popover => _popover;
 
+        internal IReadOnlyList<ItemCell> Cells => _cells;
+
         internal float SlotPixels => SlotSize;
 
         internal float DollWidth => _doll != null && _doll.rect.width > 1f ? _doll.rect.width : 420f;
@@ -429,7 +431,7 @@ namespace BattleBomb.UI.Chest
                 }
 
                 _cells[index].Set(
-                    item, 1, host != null ? host.IconFor(item.DefinitionId) : null,
+                    item, 1, host != null ? host.IconFor(item) : default,
                     focused: index == _loadoutCursor, worn: false, pendingCombine: false,
                     cellSize: SlotSize);
             }
@@ -458,7 +460,7 @@ namespace BattleBomb.UI.Chest
             }
 
             _quick.Set(
-                quick.Item, quick.Count, host != null ? host.IconFor(quick.Item.DefinitionId) : null,
+                quick.Item, quick.Count, host != null ? host.IconFor(quick.Item) : default,
                 focused: false, worn: false, pendingCombine: false, cellSize: SlotSize);
         }
 

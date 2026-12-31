@@ -21,7 +21,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Settings, then Display, in the demo build (the editor has no screen to change): try a window and another size. Press nothing and it
   goes back after 10 s: long enough? Enter also goes back; Keep is one step to the right. Vsync starts on, which stops tearing: does the game still answer at once? Is Half shake useful?
 - Settings, then Display: **Text size**, Normal or Large (`docs/art/pilot/job24-chest-large.png`). It starts on Large. Can you read everything from the couch? If anyone has a Steam Deck: the chest and shop have the smallest words.
-- The chest takes the mouse now: one click goes to an item, a second opens what you can do with it, the wheel moves through the sack. Do you miss dragging?
+- The chest takes the mouse now: one click goes to an item, a second opens what you can do with it, the wheel moves through the sack. You can drag now too: onto
+  your knight to wear it, onto the sack to take it off (`job43-drag.png`). On the couch, drop it on the HERO or SACK tab: easy to find?
 - Press F8 anywhere. A line says which folder has the picture, log, save copy and notes. Send that folder with anything you report.
 - Damage numbers: is Medium the right size to start with? Does a white critical hit stand out from the yellow ones?
 - Wear an Ember Stone (in Unity, Settings has "[Debug] Give loot"), press A on it in the hero half, then Quick-use: is it clear what the quick button does now? And does its burst feel worth
@@ -50,12 +51,17 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - At a chest on the couch, your half of the screen shows your knight: big enough?
 - Online, as the guest: pick up a friend at both lag settings. Is a press at the biggest heart a good one now?
 
+**Sound and levels** (new)
+- Sounds should land with the blow now; about a twelfth of a second of delay is gone. Right on your wired headphones? Any crackle in a full fight?
+- A new level: a ring, a few stars and the number over your head, bigger every tenth (`docs/art/pilot/job43-level.png`). Too little, or in the way?
+- The chest: is every knight whole and in the same place, whatever they hold (`job43-chest-after.png`)?
+
 **Weapons and drops** (new; pictures: `docs/art/pilot/job28-weapons.png`, `job28-results.png`)
 - Each weapon is in the hand now. Wear each and swing: is the knife too small to see? The bow is aimed for light attacks and still swung like
   a club for heavy ones: funny, or wrong?
-- Drops are pictures on a small plate, rimmed in the colour of their quality (`job35-drops.png`); the glow under them is gone. Can you tell from
-  across the screen what fell, and how good it is? Or do the plates look too much like a menu?
-- Every piece also carries the first letter of its quality, in the sack, in the shop and on the ground (`job24-sack.png`, `job24-drops.png`), for who
+- Drops have no frame now: the item is dirty and dull when it is poor, rich and shining when it is fine (`job43-drops-after.png`). Can you tell
+  from across the screen how good it is? Grey steel differs least at the top, where only the shine tells.
+- Every piece also carries the first letter of its quality, in the sack, in the shop and on the card over a drop (`job24-sack.png`), for who
   cannot tell the colours apart. In the way?
 - The Red Sword (short, fast) and the Crystal Sword (weaker, better spells) are new. Both names are placeholders: what are they called?
 - The results show your best find and what you are nearest to. Does it make you want one more run?
@@ -83,8 +89,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - It is all grey shapes. Judge what happens and how fast, not the look.
 - The crawl has your words: is it the right speed? Should a press skip all of it, as now, or only hurry it?
 - The carriage: funny? You cannot steer for its 2.5 s.
-- The prompts: is a button over your head enough to know what to do? Do two times each feel right, or do they nag?
-  They now go on in Stage 1 until you have done each twice. Two are new: the burst round you when three enemies stand close, and the second
+- The prompts: is a button over your head enough to know what to do? Each goes as soon as you have done it
+  once now, and rests after 8 s if you do not. Two are newer: the burst round you when three enemies stand close, and the second
   jump in the pit (`docs/art/pilot/job32-points-and-moves.png`). Does each come when the move helps?
 - Points to spend: a gold +3 on your panel, and words over the chest when you stand near. Enough to make you open it, or too much?
 - The castle: can you follow it, from the cheering to the king leaving? It takes 9 s before you may fight: too long?

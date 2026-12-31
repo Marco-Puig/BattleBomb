@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Items;
 using BattleBomb.Core.Stats;
+using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Loot;
 using UnityEngine;
 using UnityEngine.Events;
@@ -130,7 +131,7 @@ namespace BattleBomb.UI.Chest
         internal void SetActive(bool on) => _root.gameObject.SetActive(on);
 
         internal void Set(
-            in ItemInstance item, in ItemInstance worn, Sprite icon,
+            in ItemInstance item, in ItemInstance worn, in ItemPicture icon,
             int price, bool canAfford, bool focused)
         {
             SetActive(true);

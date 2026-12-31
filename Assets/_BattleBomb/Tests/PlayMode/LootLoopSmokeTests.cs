@@ -21,6 +21,7 @@ using BattleBomb.UI.Chest;
 using BattleBomb.UI.Combat;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -429,6 +430,23 @@ namespace BattleBomb.Tests.PlayMode
             Assert.That(nav.PendingCombine, Is.LessThan(0), "The sack moved under the pick and the pick still stands.");
         }
 
+        private static void Drag(string from, string to)
+        {
+            GameObject cell = GameObject.Find(from).GetComponentInChildren<Button>().gameObject;
+            var drag = new PointerEventData(EventSystem.current) { pointerPressRaycast = new RaycastResult { module = cell.GetComponentInParent<GraphicRaycaster>() } };
+            void Go(GameObject over)
+            {
+                var place = (RectTransform)over.transform;
+                drag.position = RectTransformUtility.WorldToScreenPoint(drag.pressEventCamera, place.TransformPoint(place.rect.center));
+            }
+
+            Go(cell);
+            ExecuteEvents.Execute(cell, drag, ExecuteEvents.beginDragHandler);
+            Go(GameObject.Find(to));
+            ExecuteEvents.Execute(cell, drag, ExecuteEvents.dragHandler);
+            ExecuteEvents.Execute(cell, drag, ExecuteEvents.endDragHandler);
+        }
+
         /// <summary>Every route out of the chest screen works and none of them also opens the settings; the press that opens
         /// the chest sells nothing (X is Light to the fight and Option to the screen). Outside a menu, Escape opens and
         /// closes the settings, and backs out of their controls page first.</summary>
@@ -437,6 +455,18 @@ namespace BattleBomb.Tests.PlayMode
         {
             yield return TakeAKnife();
             int coins = _bag.Wallet.Balance;
+
+            // Anywhere in the knight's half will do.
+            yield return OpenTheChest();
+            yield return Steps(2);
+            ItemInstance knife = _bag.Inventory.Items[0].Item;
+            Drag("Cell 0x0", "Cell 2x2");
+            Assert.That(_bag.Inventory.Loadout.Weapon.IsEmpty, Is.True, "Dropped back in the sack, and worn.");
+            Drag("Cell 0x0", "HELMET");
+            Assert.That(_bag.Inventory.Loadout.Weapon, Is.EqualTo(knife), "Dragged onto the knight, and not worn.");
+            Drag("WEAPON", "Cell 2x2");
+            Assert.That((_bag.Inventory.Loadout.Weapon.IsEmpty, _bag.Inventory.SlotsUsed), Is.EqualTo((true, 1)), "Dragged to the sack, and still worn.");
+            yield return Press(CommandButtons.Pause);
             GameSession.FindOrCreate().Store = new MemorySaveStore();
             GameSession.Find().LoadFromStore();
             PauseMenu settings = Object.FindAnyObjectByType<PauseMenu>();

@@ -1,5 +1,6 @@
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Feel;
+using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
@@ -95,7 +96,7 @@ namespace BattleBomb.Presentation.Characters
         private CharacterDefinition _worn;
         private HeadLabel _headShown;
         private HandLabel _handShown;
-        private int _weaponShown;
+        private (int, QualityRank) _weaponShown;
         private Texture _plainSword;
         private Vector3 _swordRest;
         private Vector3 _swordSize;
@@ -166,9 +167,9 @@ namespace BattleBomb.Presentation.Characters
                 Dress(_actor.Definition);
             }
 
-            if (_weaponShown != _actor.WeaponId)
+            if (_weaponShown != (_actor.WeaponId, _actor.WeaponRank))
             {
-                Hold(_actor.WeaponId);
+                Hold(_actor.WeaponId, _actor.WeaponRank);
             }
 
             bool down = _actor.Condition.IsDown;
@@ -449,13 +450,14 @@ namespace BattleBomb.Presentation.Characters
 
         /// <summary>Puts the worn weapon in the hand, its pivot on the grip. The tip stays where the plain sword's is: every weapon
         /// reaches as far, and the trail shows how far that is.</summary>
-        private void Hold(int weapon)
+        private void Hold(int weapon, QualityRank rank)
         {
-            _weaponShown = weapon;
-            Sprite held = _driver != null ? _driver.ItemIcons.HeldFor(weapon) : null;
+            _weaponShown = (weapon, rank);
+            ItemPicture worn = _driver != null ? _driver.ItemIcons.For(weapon, rank, isHeld: true) : default;
+            Sprite held = worn.Drawing;
             Vector2 size = held != null ? held.rect.size / held.pixelsPerUnit : (Vector2)_swordSize;
             Vector2 middle = held != null ? (held.rect.size * 0.5f - held.pivot) / held.pixelsPerUnit : (Vector2)_swordRest;
-            _sword.material.mainTexture = held != null ? held.texture : _plainSword;
+            _sword.material.mainTexture = held != null ? worn.Laid() : _plainSword;
             _sword.transform.localPosition = new Vector3(middle.x, middle.y, _swordRest.z);
             _sword.transform.localScale = new Vector3(size.x, size.y, 1f);
         }

@@ -32,6 +32,18 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("A weapon as it is drawn in the hand, its pivot on the grip (HERO_TEMPLATE, section 9). Without one the hero holds the plain sword.")]
         [SerializeField] private Sprite _held;
 
+        [Tooltip("Drawings of its own for some of the ranks. The rest are the two above, with their quality laid over them.")]
+        [SerializeField] private RankDrawing[] _drawings = new RankDrawing[0];
+
+        [System.Serializable]
+        private struct RankDrawing
+        {
+            public QualityRank From;
+            public QualityRank To;
+            public Sprite Icon;
+            public Sprite Held;
+        }
+
         [Header("Weapon")]
         [SerializeField] private float _weaponDamage;
 
@@ -91,9 +103,19 @@ namespace BattleBomb.Gameplay.Data
         /// <see cref="ItemSpec"/> of plain values and must never learn what a Sprite is (rule 1).
         /// The UI resolves an icon by definition id through <see cref="ItemIconLibrary"/>.
         /// </summary>
-        public Sprite Icon => _icon;
+        public ItemPicture Picture(QualityRank rank, bool isHeld = false)
+        {
+            foreach (RankDrawing each in _drawings)
+            {
+                Sprite own = isHeld ? each.Held : each.Icon;
+                if (own != null && rank >= each.From && rank <= each.To)
+                {
+                    return new ItemPicture(own, null);
+                }
+            }
 
-        public Sprite Held => _held;
+            return new ItemPicture(isHeld ? _held : _icon, ItemPicture.LookOf(rank));
+        }
 
         public bool IsSignature => _signatureOnly;
 

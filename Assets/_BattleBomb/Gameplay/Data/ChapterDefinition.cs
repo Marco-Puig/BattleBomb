@@ -15,8 +15,11 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("This many of the stages tell how it all began: a player who has beaten the chapter starts after them.")]
         [SerializeField] private int _openingStages;
 
-        [Tooltip("The words that go up the screen before the opening, a blank line between two passages. None: straight in.")]
+        [Tooltip("The words that are read before the opening, a blank line between two passages. None: straight in.")]
         [SerializeField] private TextAsset _crawl;
+
+        [Tooltip("The painting behind each passage. The last one stays for those that have none.")]
+        [SerializeField] private Sprite[] _crawlPictures = new Sprite[0];
 
         [Tooltip("Reaching a chest room with everyone standing gives them all their health and mana back.")]
         [SerializeField] private bool _restAtChest = true;
@@ -45,6 +48,9 @@ namespace BattleBomb.Gameplay.Data
         public Trials Trials => _trials;
 
         public string Crawl => _crawl != null ? _crawl.text : null;
+
+        public Sprite CrawlPictureOf(int passage) =>
+            _crawlPictures.Length > 0 ? _crawlPictures[Mathf.Min(passage, _crawlPictures.Length - 1)] : null;
 
         public string DisplayName => _displayName;
 

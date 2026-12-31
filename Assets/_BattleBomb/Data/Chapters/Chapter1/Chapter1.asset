@@ -21,6 +21,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4f8e358b65aec004bb7f9d6df76c89f5, type: 2}
   _openingStages: 1
   _crawl: {fileID: 4900000, guid: 2991e076c9e43b64aa794a1dbbfde4a6, type: 3}
+  _crawlPictures:
+  - {fileID: 21300000, guid: 3847dbb1eb225f74b91357c8485cd207, type: 3}
+  - {fileID: 21300000, guid: 7f64a46d700940944a5b389056db0d8e, type: 3}
   _restAtChest: 1
   _wonRoomsStayWon: 0
   _paysEach: 0
+  _givesTwists: 0
+  _trials:
+    FallsIn: 0
+    SecondWind: 0
+    BodiesBowl: 0
+    WindupsHold: 0
+    MagicPerMana: 0
+    FightingFeedsMagic: 0
+    ThrowsFriendsHigh: 0
+    BoltsPierce: 0

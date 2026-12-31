@@ -182,7 +182,7 @@ namespace BattleBomb.Editor.Dev
                 for (int n = 0; n < wave.CountFor(save.Bags.Length); n++)
                 {
                     bool isElite = false;
-                    save.Spawn = definition.Swallows ? save.Spawn : EliteRules.Default.Roll(save.Spawn, out isElite);
+                    save.Spawn = definition.Swallows || wave.Elites < 0 ? save.Spawn : EliteRules.Default.Roll(save.Spawn, out isElite);
                     isElite |= n < wave.Elites;
                     float health = enemy.MaxHealth * tough * (isElite ? EliteRules.Default.HealthMultiplier : 1f);
                     for (EnemyDefinition piece = definition.SplitsInto, whole = definition; piece != null; whole = piece, piece = piece.SplitsInto)

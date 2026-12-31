@@ -86,8 +86,10 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - Settings, then Sound: four volumes. Is the start (80% of everything) right beside your other games?
 
 **The prelude** (pick it under Chapter 1 in chapter select; *Dev > Start as a new player* shows it as a stranger gets it)
-- It is all grey shapes. Judge what happens and how fast, not the look.
-- The crawl has your words: is it the right speed? Should a press skip all of it, as now, or only hurry it?
+- It is still mostly grey shapes. Judge what happens and how fast, not the look.
+- The opening has its first two paintings, each filling the screen with your words low on it, one passage after another. Is that right, or should
+  the words still travel up the screen? Is there time to read each one? Should a press skip all of it, as now, or only the passage?
+- The alien that takes the crown runs in empty-handed and out with it, and the camera keeps it in view. Do you see it happen?
 - The carriage: funny? You cannot steer for its 2.5 s.
 - The new first area, on the red carpet: is it calm before the one slime, and is the slime funny? It comes once you have talked and stepped away,
   or have walked on. The villager is the barkeep in blue, and the horse and carpet are plain shapes, all until they are drawn.
@@ -138,7 +140,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 
 **The pit and the champion** (*Dev > Fight the champion* skips there)
 - Six waves: a real first test, or a wall? Is the last slime breaking the gate clear and funny? Is the crowd too busy?
-- The ticket booth after it, still in grey shapes: is it clearly a stall you can buy at? Is the queue of slimes funny or in the way?
+- The ticket booth after it, now drawn: is it clearly a stall you can buy at? Is the queue of slimes funny or in the way?
 - Can you tell his grab from his sweep in time? Is the sweep fair to jump, and worth keeping?
 - Swallowed: is ten presses the right amount? Alone, is it boring?
 - Do his 2 s of standing still read as the moment to hit him? Do you lose your knight behind him?

@@ -20,7 +20,13 @@ namespace BattleBomb.UI.Frontend
         private const string CanvasName = "Frontend Canvas";
 
         private readonly List<Prompt> _prompts = new List<Prompt>();
-        private const float CrawlSpeed = 90f;
+
+        /// <summary>A passage stays this long, and longer for each of its words; it comes and goes this slowly, and climbs all the while.</summary>
+        private const float PassageSeconds = 3f;
+        private const float WordSeconds = 0.3f;
+        private const float PassageFade = 0.8f;
+        private const float PassageClimb = 6f;
+        private const float PassageFoot = 40f;
 
         private readonly Button[] _titleRows = new Button[4];
         private readonly HeroCard[] _cards = new HeroCard[FrontendState.Slots];
@@ -30,7 +36,8 @@ namespace BattleBomb.UI.Frontend
         private GameObject _heroes;
         private GameObject _chapterPanel;
         private RectTransform _crawl;
-        private RectTransform _crawlWords;
+        private readonly List<(Text Words, Image Picture, float Seconds)> _passages = new List<(Text, Image, float)>();
+        private float _crawlTime;
         private SettingsPage _settings;
         private Text _ending;
         private Button[] _chapterRows;
@@ -79,54 +86,39 @@ namespace BattleBomb.UI.Frontend
             _settings = new SettingsPage(canvas, _session, SettingsRows.Title);
         }
 
-        /// <summary>The words that go up the screen before the story, each passage under its picture. A grey box stands in for each.</summary>
-        private void BuildCrawl(string words)
+        /// <summary>The words before the story, each passage low on its painting, which fills the screen.</summary>
+        private void BuildCrawl(ChapterDefinition chapter)
         {
-            _crawl = UiBuild.Rect("Crawl", _title.transform.parent);
-            _crawl.gameObject.AddComponent<RectMask2D>();
-            UiBuild.Pin(_crawl, 0f, 0f, 1920f, 900f);
-            _crawlWords = UiBuild.Rect("Words", _crawl);
-            string[] passages = words.Replace("\r", string.Empty).Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries);
-            DrawCastle(_crawlWords);
-            float down = 640f;
+            _crawl = UiBuild.Rect("Crawl", _title.transform.parent.parent);
+            _crawl.SetAsFirstSibling();
+            UiBuild.Stretch(_crawl);
+            _passages.Clear();
+            _crawlTime = 0f;
+            string[] passages = chapter.Crawl.Replace("\r", string.Empty).Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries);
+            Sprite last = null;
+            int painted = 0;
             for (int i = 0; i < passages.Length; i++)
             {
-                Text passage = UiBuild.Label("Passage", _crawlWords, passages[i].Trim(), 48, UiBuild.Bone, TextAnchor.UpperCenter, UiBuild.Ui);
-                passage.verticalOverflow = VerticalWrapMode.Overflow;
-                passage.At(410f, down, 1100f, 0f);
-                UiBuild.Pin(passage.rectTransform, 410f, down, 1100f, passage.preferredHeight);
-                down += passage.preferredHeight + 260f;
-            }
+                Sprite painting = chapter.CrawlPictureOf(i);
+                Image picture = painting != null && painting != last ? Cover("Painting", _crawl, painting).GetComponent<Image>() : null;
+                last = painting;
+                if (picture != null)
+                {
+                    picture.transform.SetSiblingIndex(painted++);
+                }
 
-            UiBuild.Pin(_crawlWords, 0f, 900f, 1920f, down);
+                Text words = UiBuild.Legible(UiBuild.Label("Passage", _crawl, passages[i].Trim(), 44, UiBuild.Bone, TextAnchor.LowerCenter, UiBuild.Ui));
+                words.verticalOverflow = VerticalWrapMode.Overflow;
+                words.rectTransform.anchorMin = words.rectTransform.anchorMax = words.rectTransform.pivot = new Vector2(0.5f, 0f);
+                words.rectTransform.sizeDelta = new Vector2(1240f, 0f);
+                _passages.Add((words, picture, PassageSeconds + WordSeconds * passages[i].Split(' ').Length));
+            }
         }
 
-        /// <summary>Stands in for the painted castle: a hill, and four towers with pointed roofs.</summary>
-        private static void DrawCastle(Transform parent)
+        /// <summary>One passage after another, and once the last is gone the host's story begins. A guest watches along until then.</summary>
+        private void PaintCrawl(ChapterDefinition chapter)
         {
-            Color hillside = Color.white * 0.24f, stone = Color.white * 0.46f, slate = Color.white * 0.34f;
-            hillside.a = stone.a = slate.a = 1f;
-            Image hill = UiBuild.Box("Castle", parent, hillside);
-            hill.sprite = UiBuild.Disc;
-            UiBuild.Pin(hill.rectTransform, 260f, 480f, 1400f, 560f);
-            foreach (Vector3 tower in new[] { new Vector3(720f, 300f, 110f), new Vector3(1090f, 300f, 110f), new Vector3(830f, 180f, 130f), new Vector3(970f, 240f, 110f) })
-            {
-                RectTransform roof = UiBuild.Box("Roof", parent, slate).rectTransform;
-                UiBuild.Pin(roof, tower.x, tower.y - tower.z * 0.5f, tower.z, tower.z);
-                roof.pivot = Vector2.one * 0.5f;
-                roof.anchoredPosition = new Vector2(tower.x + tower.z * 0.5f, -tower.y);
-                roof.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                roof.sizeDelta = Vector2.one * (tower.z * 0.8f);
-                UiBuild.Pin(UiBuild.Box("Tower", parent, stone).rectTransform, tower.x, tower.y, tower.z, 620f - tower.y);
-            }
-
-            UiBuild.Pin(UiBuild.Box("Wall", parent, stone).rectTransform, 720f, 430f, 480f, 190f);
-        }
-
-        /// <summary>Up it goes, and once the last of it is gone the host's story begins. A guest watches along until then.</summary>
-        private void PaintCrawl(string words)
-        {
-            if (words == null)
+            if (chapter == null)
             {
                 if (_crawl != null)
                 {
@@ -139,16 +131,29 @@ namespace BattleBomb.UI.Frontend
 
             if (_crawl == null)
             {
-                BuildCrawl(words);
+                BuildCrawl(chapter);
             }
 
-            _crawlWords.anchoredPosition += Vector2.up * (CrawlSpeed * Mathf.Min(Time.unscaledDeltaTime, 0.05f));
-            if (_lobby == null && _crawlWords.anchoredPosition.y > _crawlWords.sizeDelta.y)
+            _crawlTime += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float since = _crawlTime;
+            foreach ((Text words, Image picture, float seconds) in _passages)
+            {
+                words.canvasRenderer.SetAlpha(Mathf.Clamp01(Mathf.Min(since, seconds - since) / PassageFade));
+                words.rectTransform.anchoredPosition = new Vector2(0f, PassageFoot + PassageClimb * since);
+                if (picture != null)
+                {
+                    picture.canvasRenderer.SetAlpha(Mathf.Clamp01(since / PassageFade));
+                }
+
+                since -= seconds;
+            }
+
+            if (_lobby == null && since > 0f)
             {
                 _state.Confirm(0);
             }
 
-            Offer(_lobby == null ? "Skip" : null, null);
+            Offer(null, _lobby == null ? "Skip" : null);
             if (_lobby == null)
             {
                 _prompts.Add(new Prompt(PromptKey.Confirm, "Skip"));
@@ -206,11 +211,8 @@ namespace BattleBomb.UI.Frontend
             RectTransform title = UiBuild.Rect("Title", page);
             UiBuild.Stretch(title);
             _title = title.gameObject;
-            _titlePicture = Picture("Title Picture", page.parent, _titleBackground).gameObject;
+            _titlePicture = Cover("Title Picture", page.parent, _titleBackground).gameObject;
             _titlePicture.transform.SetAsFirstSibling();
-            var cover = _titlePicture.AddComponent<AspectRatioFitter>();
-            cover.aspectRatio = 1.5f;
-            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
             UiBuild.Legible(UiBuild.Label("Version", title, "Version " + Application.version, UiBuild.MinText, UiBuild.Bone, TextAnchor.UpperRight, UiBuild.Ui))
                 .At(1120f, 24f, 700f, 44f);
@@ -237,6 +239,16 @@ namespace BattleBomb.UI.Frontend
                     Press(isBack: false);
                 });
             }
+        }
+
+        /// <summary>A picture over all of its parent, cut where the shapes differ.</summary>
+        private static RectTransform Cover(string name, Transform parent, Sprite sprite)
+        {
+            RectTransform picture = Picture(name, parent, sprite);
+            var cover = picture.gameObject.AddComponent<AspectRatioFitter>();
+            cover.aspectRatio = sprite.rect.width / sprite.rect.height;
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            return picture;
         }
 
         private static RectTransform Picture(string name, Transform parent, Sprite sprite)
@@ -284,7 +296,7 @@ namespace BattleBomb.UI.Frontend
 
             bool isLobby = _lobby != null;
             bool isTitle = !isLobby && _state.Screen == FrontendScreen.Title;
-            string crawl = isLobby ? HostCrawl() : _state.Screen == FrontendScreen.Crawl ? _live[_selection.ChapterIndex].Crawl : null;
+            ChapterDefinition crawl = isLobby ? HostCrawl() : _state.Screen == FrontendScreen.Crawl ? _live[_selection.ChapterIndex] : null;
             bool isHeroes = crawl == null && (isLobby || _state.Screen == FrontendScreen.Characters);
             _title.SetActive(isTitle);
             _titlePicture.SetActive(isTitle);
@@ -391,9 +403,9 @@ namespace BattleBomb.UI.Frontend
             _prompts.Add(new Prompt(PromptKey.Back, _lobby.Ready ? "Not ready" : "Leave"));
         }
 
-        /// <summary>The words the host's story is starting with, or null. Only one chapter has any.</summary>
-        private string HostCrawl() =>
-            _session.Net.IsConnected && _session.Net.HostLobby?.HostScreen == FrontendScreen.Crawl ? _live.Find(each => each.Crawl != null)?.Crawl : null;
+        /// <summary>The chapter the host's story is starting with the words of, or null. Only one chapter has any.</summary>
+        private ChapterDefinition HostCrawl() =>
+            _session.Net.IsConnected && _session.Net.HostLobby?.HostScreen == FrontendScreen.Crawl ? _live.Find(each => each.Crawl != null) : null;
 
         private static string HostLine(in LobbyState host)
         {

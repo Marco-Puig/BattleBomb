@@ -30,7 +30,7 @@ namespace BattleBomb.Gameplay.Data
             [Tooltip("Each of them rolls an element, or none, as it appears. Off: the enemy's own.")]
             public bool RollsElement;
 
-            [Tooltip("This many of them are elites, with an item inside that is sure to drop. The rest roll for it.")]
+            [Tooltip("This many of them are elites, with an item inside that is sure to drop. The rest roll for it. -1: none is, not even by luck.")]
             public int Elites;
 
             [Tooltip("This many more of them come when two are playing.")]

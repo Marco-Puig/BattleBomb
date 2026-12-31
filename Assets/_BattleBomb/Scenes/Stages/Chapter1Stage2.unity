@@ -12884,7 +12884,7 @@ MonoBehaviour:
   _afterArena: 1
   _halfWidth: 5
   _chestOffset: {x: 0.6, y: 0, z: 1.6}
-  _shopkeeperOffset: {x: 3.2, y: -0.3, z: 2.6}
+  _shopkeeperOffset: {x: 3.2, y: -0.85, z: 2.6}
   _dummyOffset: {x: 4.3, y: 0, z: -1.8}
   _respawnOffset: {x: 0.5, y: 0, z: 0}
   _water:

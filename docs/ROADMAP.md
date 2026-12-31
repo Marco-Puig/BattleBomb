@@ -28,15 +28,14 @@ shapes first and dress it after, and build each step for two networked players f
 | Step | What it gives | State |
 |---|---|---|
 | 1–9 | Four knights to choose from; slimes that grow, split and merge; the alien and the crown; the big slime, its inside and the launch; the pit; the champion, his ring of crowd and the alien's escape | in, not yet played by Michael |
-| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, in grey shapes; its crawl needs its pictures |
+| 10 | The prelude: village tutorial, castle, the king's reveal, out into Chapter 1 | in, mostly grey shapes; its opening has two of its three paintings |
 | 11 | Balance and a demo build: `BALANCE.md` has the numbers, **BattleBomb > Dev > Make the demo build** the build | in, not yet played by Michael |
 
 Notes for what is left:
 - **The champion** is an enemy with a lot of health that swallows. No phases yet; each boss gets a twist later.
-- **The prelude** needs a painted castle for its crawl (grey shapes from `DrawCastle` stand in), drawings for every `StandIn` prefab it
+- **The prelude** needs the opening's third painting (the villages stay up until then), drawings for every `StandIn` prefab it
   uses, and minions of their own: they are the standing alien, without the crown, at a knight's height.
-- **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons, the ticket booth's drawing
-  (`TicketBooth.prefab` is grey shapes).
+- **Also in this milestone:** the reaction pairs (D41), boss signature items and more weapons.
 - **If something has to shrink,** the swimming inside the big slime goes first.
 - **Being swallowed must never bore a solo player.** Judge it alone, then with a partner.
 

@@ -25,7 +25,7 @@ MonoBehaviour:
       DelaySteps: 20
       WaitsForPreviousWave: 0
       RollsElement: 0
-      Elites: 0
+      Elites: -1
       ExtraForTwo: 0
     Ending: 0
     Music: 0
@@ -291,6 +291,11 @@ MonoBehaviour:
         Who: 6
         Spot: Hole
         Value: 100
+      - Kind: 8
+        AtStep: 540
+        Who: 6
+        Spot: 
+        Value: 1
       - Kind: 3
         AtStep: 540
         Who: 6
@@ -311,16 +316,16 @@ MonoBehaviour:
         Who: 4
         Spot: 
         Value: 2
-      - Kind: 3
-        AtStep: 596
-        Who: 6
-        Spot: 
-        Value: 3
       - Kind: 5
         AtStep: 596
         Who: 6
         Spot: At the butler
         Value: 22
+      - Kind: 3
+        AtStep: 618
+        Who: 6
+        Spot: 
+        Value: 3
       - Kind: 5
         AtStep: 626
         Who: 6
@@ -331,6 +336,11 @@ MonoBehaviour:
         Who: 6
         Spot: Far away
         Value: 30
+      - Kind: 8
+        AtStep: 664
+        Who: 6
+        Spot: 
+        Value: 0
       - Kind: 6
         AtStep: 682
         Who: 6

@@ -631,7 +631,7 @@ namespace BattleBomb.Tests.PlayMode
                 Place(_partner, new Vector3(Arena(1).MaxX - 5f, 0f, -1f));
                 TellOfAHitOn(_partner);
                 yield return Steps(2);
-                Assert.That((Wearing("crowd-") >= 60, Wearing("-boo")), Is.EqualTo((true, 0)), "Not the whole crowd cheered when a knight was hurt.");
+                Assert.That((Wearing("crowd-") >= 60, Wearing("-cheer")), Is.EqualTo((true, Wearing("crowd-"))), "Not the whole crowd cheered when a knight was hurt.");
                 seen.Clear();
                 Beat(slime);
                 TellOfAHitOn(slime);

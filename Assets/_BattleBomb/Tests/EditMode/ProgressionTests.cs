@@ -27,15 +27,17 @@ namespace BattleBomb.Tests.EditMode
         [Test]
         public void The_curve_grows_polynomially_and_prices_cycles_up()
         {
-            float first = Curve.XpToNext(1, 0);
-            Assert.That(Curve.XpToNext(4, 0), Is.EqualTo(first * 22.627f).Within(0.01f), "4^2.25 is 22.6");
-            Assert.That(Curve.XpToNext(1, 1), Is.EqualTo(first * 1.5f).Within(1e-3f), "half as much again each cycle");
-            Assert.That(Curve.XpToNext(1, 2), Is.EqualTo(first * 2.25f).Within(1e-3f));
+            Assert.That((XpLedger.Fresh.Earn(1000f, Curve).Level, XpLedger.Fresh.Earn(2000f, Curve).Level, XpLedger.Fresh.Earn(17000f, Curve).Level), Is.EqualTo((1, 2, 9)),
+                "A small slime pays 1000 and the opening 17000: a level for every two at first.");
+            Assert.That(Curve.XpToNext(80, 0), Is.EqualTo(Curve.XpToNext(40, 0) * 4.757f).Within(1f), "2^2.25 is 4.76");
+            Assert.That(new[] { Curve.XpToNext(40, 1), Curve.XpToNext(40, 2) }, Is.EqualTo(new[] { Curve.XpToNext(40, 0) * 1.5f, Curve.XpToNext(40, 0) * 2.25f }).Within(0.1f),
+                "half as much again each cycle");
+            Assert.That(Curve.XpToNext(1, 10), Is.EqualTo(Curve.XpToNext(1, 0)), "but a late climb still starts moving at once.");
 
             // D24's pace: two Normal runs of the story, a Hard one that pays half as much again, then Nightmares.
-            float story = 70000f * first;
+            float story = 75000f * Curve.BaseXp;
             int After(float runs) => XpLedger.Fresh.Earn(story * runs, Curve).Level;
-            Assert.That(new[] { After(1f), After(2f), After(3.5f) }, Is.EqualTo(new[] { 45, 55, 65 }).Within(1));
+            Assert.That(new[] { After(1f), After(2f), After(3.5f) }, Is.EqualTo(new[] { 40, 53, 65 }).Within(1));
             Assert.That(After(3.5f + 4 * 2.25f), Is.LessThan(99));
             Assert.That(After(3.5f + 5 * 2.25f), Is.EqualTo(99));
         }

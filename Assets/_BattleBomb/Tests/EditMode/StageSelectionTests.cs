@@ -88,7 +88,7 @@ namespace BattleBomb.Tests.EditMode
             Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((1, false)));
         }
 
-        /// <summary>The page opens on the hardest open difficulty whose first gear the weaker knight could wear: levels 20, 30, 45 and 55 here. Harder
+        /// <summary>The page opens on the hardest open difficulty whose second stage drops gear the weaker knight could wear: levels 20, 30, 45 and 55 here. Harder
         /// ones stay open and say so, and so does the one they were in the middle of.</summary>
         [Test]
         public void The_page_opens_on_a_difficulty_these_knights_can_play([Values(0, 1, 2, 3)] int beaten, [Values(1, 29, 30, 44, 45, 55)] int level, [Values] bool isInProgress)
@@ -105,7 +105,8 @@ namespace BattleBomb.Tests.EditMode
                 progress.SetResume("c1", 1, 0, open);
             }
 
-            var stages = new[] { Three()[0].Stages[0], new StageSpec("s", "s", "Geo", new ArenaSpec[0], 20, 1f, ElementalMultipliers.Neutral) };
+            StageSpec Stage(int stamp) => new StageSpec("s", "s", "Geo", new ArenaSpec[0], stamp, 1f, ElementalMultipliers.Neutral);
+            var stages = new[] { Three()[0].Stages[0], Stage(8), Stage(20), Stage(35) };
             var selection = new StageSelection(new[] { new ChapterSpec("c1", "One", stages, openingStages: 1) }, TierSpec.Defaults, progress);
             selection.Meet(level);
             int plays = level >= 55 ? 3 : level >= 45 ? 2 : level >= 30 ? 1 : 0;

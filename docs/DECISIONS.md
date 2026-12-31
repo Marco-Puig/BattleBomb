@@ -118,15 +118,16 @@ elites adding 5–10%. A boss always drops an authored signature item above a qu
 ## D24: Progression never caps
 The main difference from Castle Crashers and Dungeon Defenders, which both cap.
 - Levels 1–99, then **prestige**: back to level 1 with one permanent stat point. Forever. Each prestige
-  costs 50% more XP than the last. That makes the first about 7 Nightmare runs and the tenth 274: meant.
+  makes a level cost 50% more XP than the last did, but for the first few levels, which stay at the least (Pace, below) so that a late climb moves at
+  once. That makes the first about 7 Nightmare runs and the tenth 248: meant.
 - **A knight keeps only a few pieces of gear through a prestige,** in a special chest at the start, each locked until
   its level is reached again. The climb gets harder every time, so what is saved had better be worth it.
   Three pieces. The rest stays in the shared sack (D51): that knight can never wear it again, the others can.
 - **The badge is the reward, not the power.** Ten emblems, one per prestige, each with one, two, then three
   dots (levels 1, 34, 67). Every ten prestiges add a new background, forever, tinted in code.
-- **Pace:** two Normal runs of the story reach about 45 and 55, one Hard run 65, and four or five Nightmare
-  runs 99. Tiers pay 1, 1.5 and 2.25 times XP, and those after Nightmare as much a run as Nightmare. The curve: exponent 2.25, base = the story's XP on
-  Normal / 70,000, so it is set again with every chapter (`BALANCE.md` shows it).
+- **Pace:** two small slimes make a first level and the opening ends near 9. Two Normal runs of the story reach about 40 and 53, one Hard run 65,
+  and four or five Nightmare runs 99. Tiers pay 1, 1.5 and 2.25 times XP, and those after Nightmare as much a run as Nightmare.
+  The curve: exponent 2.25, base = the story's XP on Normal / 75,000, and no level costs less than 2000, in any cycle, so a kill is never a burst of levels. The base is set again with every chapter (`BALANCE.md` shows it).
 - Rejected: XP doubling per level. A bar that never visibly moves feels capped.
 
 ## D25: A downed player is revived by their partner
@@ -186,7 +187,8 @@ attackers, stat pets and uniques; only stat pets are built.
 - One generator makes everything, equipment included.
 
 ## D36: Gear has a required level
-From where it dropped. What a prestige keeps (D24) is locked by it again.
+From where it dropped. A stage's stamp follows the level a lone knight arrives with, a little under, so its first drop can be worn: 1, 8, 25 and 35
+in Chapter 1. It also sets the price and what the difficulty page suggests. What a prestige keeps (D24) is locked by it again.
 
 ## D37: One quick-use slot
 Holds a consumable or a worn piece with an active; a potion picked up goes in while it is empty, and one for health replaces one for mana

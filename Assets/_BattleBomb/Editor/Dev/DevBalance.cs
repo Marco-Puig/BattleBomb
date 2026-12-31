@@ -280,14 +280,18 @@ namespace BattleBomb.Editor.Dev
         private static void Climbs(StringBuilder text)
         {
             text.Append("\n## Climbing again after a prestige\n\nAlone, with a Legendary helmet, chestplate and weapon kept from Nightmare's three stages, one of each, and every other piece left behind.\n"
-                + "Each run is on the hardest difficulty whose gear the knight may wear, and starts at the chest. First the fights of the first run, at the start of each stage.\n\n"
+                + "Each run is on the hardest difficulty whose second stage drops gear the knight may wear, and starts at the chest; a new knight plays the opening, stage 0, before it. First the fights of the first run, at the start of each stage.\n\n"
                 + "| Prestige | Stage | Level | Pieces worn | Small slime | Large slime | Champion | Small's hits to fall | Champion's |\n|---|---|---|---|---|---|---|---|---|\n");
             var waits = new StringBuilder("\n| Prestige | Kept piece | Runs before it is worn |"
                 + string.Concat(_tiers.Select(tier => $" On {tier.Name} |")) + "\n|---|---|---|" + string.Concat(_tiers.Select(_ => "---|")) + "\n");
+            var ups = new StringBuilder("\nThe first fight on each difficulty the page sends them up to, once the pieces they kept are on or on their way.\n\n"
+                + "| Prestige | Difficulty | Level | Pieces worn | Small's hits to fall |\n|---|---|---|---|---|\n");
             foreach (int prestige in new[] { 0, 1, 3, 10 })
             {
+                int first = prestige == 0 ? 0 : _opening;
                 var seen = new float[_stages.Length, 7];
                 var runs = new float[Keeps.Length, _tiers.Length];
+                var met = new float[_tiers.Length, 4];
                 for (int game = 0; game < Climbers; game++)
                 {
                     var save = new Game(game, 1) { Ledger = new XpLedger(1, 0f, prestige, BaseStats.Zero, prestige) };
@@ -304,9 +308,10 @@ namespace BattleBomb.Editor.Dev
                     bag.KeepChoices(places);
                     bag.TryLeaveBehindAllBut(places);
                     Spend(save);
+                    int highest = 0;
                     for (int run = 0; run == 0 || bag.Kept.Count > 0; run++)
                     {
-                        int hardest = Enumerable.Range(0, _tiers.Length).Last(tier => tier == 0 || _stages[_opening].ToRuntime().LevelStamp + _tiers[tier].LevelBump <= save.Ledger.Level);
+                        int hardest = Enumerable.Range(0, _tiers.Length).Last(tier => tier == 0 || _stages[_opening + 1].ToRuntime().LevelStamp + _tiers[tier].LevelBump <= save.Ledger.Level);
                         for (int i = bag.Kept.Count - 1; i >= 0; i--)
                         {
                             if (!bag.TryTakeKept(i, save.Ledger.Level))
@@ -315,7 +320,16 @@ namespace BattleBomb.Editor.Dev
                             }
                         }
 
-                        for (int s = _opening; s < _stages.Length; s++)
+                        if (hardest > highest)
+                        {
+                            highest = hardest;
+                            met[hardest, 0]++;
+                            met[hardest, 1] += save.Ledger.Level;
+                            met[hardest, 2] += Loadout.Places.Count(place => !bag.Loadout.Worn(place.Slot, place.Index).IsEmpty);
+                            met[hardest, 3] += Blows(Sheet(bag, save.Ledger), _measured[0], _tiers[hardest]);
+                        }
+
+                        for (int s = first; s < _stages.Length; s++)
                         {
                             StatSheet sheet = Sheet(bag, save.Ledger);
                             float[] now =
@@ -345,9 +359,17 @@ namespace BattleBomb.Editor.Dev
                 }
 
                 string climb = prestige == 0 ? "None, a new knight" : prestige.ToString();
-                for (int s = _opening; s < _stages.Length; s++)
+                for (int s = first; s < _stages.Length; s++)
                 {
                     text.Append($"| {climb} | {s} | {seen[s, 0]:0} | {seen[s, 1]:0.0} | {seen[s, 2]:0.0} s | {seen[s, 3]:0.0} s | {seen[s, 4]:0} s | {seen[s, 5]:0} | {seen[s, 6]:0} |\n");
+                }
+
+                for (int tier = 1; tier < _tiers.Length; tier++)
+                {
+                    if (met[tier, 0] > 0f)
+                    {
+                        ups.Append($"| {prestige} | {_tiers[tier].Name} | {met[tier, 1] / met[tier, 0]:0} | {met[tier, 2] / met[tier, 0]:0.0} | {met[tier, 3] / met[tier, 0]:0} |\n");
+                    }
                 }
 
                 for (int i = 0; i < Keeps.Length && prestige > 0; i++)
@@ -357,7 +379,7 @@ namespace BattleBomb.Editor.Dev
                 }
             }
 
-            text.Append(waits);
+            text.Append(waits).Append(ups);
         }
 
         /// <summary>One piece after another, the weapons first: a piece that costs more than there is waits for the next run's coins.</summary>
@@ -391,7 +413,7 @@ namespace BattleBomb.Editor.Dev
             float run = Pays(0);
             float nightmare = Pays(_opening) * All<TierDefinition>().Single(tier => tier.name == "Nightmare").ToRuntime().XpMultiplier;
             float Cycle(int prestige) => Enumerable.Range(1, _curve.MaxLevel - 1).Sum(level => _curve.XpToNext(level, prestige));
-            text.Append($"\n## Experience\n\nThe chapter pays {run:0} XP on Normal. D24's base for it is {run / 70000f:0.00}; the game's is {_curve.BaseXp:0.00}, exponent {_curve.LevelExponent}.\n\n");
+            text.Append($"\n## Experience\n\nThe chapter pays {run:0} XP on Normal. D24's base for it is {run / 75000f:0.00}; the game's is {_curve.BaseXp:0.00}, exponent {_curve.LevelExponent}, and no level costs less than {_curve.LeastXp:0}.\n\n");
             text.Append("| Prestige | " + string.Join(" | ", Enumerable.Range(1, 10)) + " |\n|" + string.Concat(Enumerable.Repeat("---|", 11)) + "\n");
             text.Append("| Nightmare runs it costs | " + string.Join(" | ", Enumerable.Range(0, 10).Select(prestige => $"{Cycle(prestige) / nightmare:0.0}")) + " |\n");
         }

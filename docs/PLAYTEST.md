@@ -71,8 +71,7 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - What you kept waits in a green chest where Stage 1 begins (the usual one in another colour, until it is drawn). The first slimes wait while you
   stand at it with something inside, and it stays shut during a fight. Did you find it without being told? A save that is further on reaches it by
   starting Stage 1 again.
-- The gear of Stage 1 needs level 20, so after a prestige you fight bare until then. That is the first stage after the first prestige, and about five runs after the
-  tenth. Is that the grind you want, or should a late climb find something it can wear sooner?
+- The gear of Stage 1 needs level 8, so after a prestige you fight bare for about the first half of Stage 1, a little longer after the tenth. Is that right?
 - After it: does level 1 with a badge feel like a reward? The numbers on the badge wait for ten drawings; the colour changes every ten.
 
 **Sound** (new; nobody has heard it yet, only measured it. No music so far, only short jingles)
@@ -94,7 +93,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - The new first area, on the red carpet: is it calm before the one slime, and is the slime funny? It comes once you have talked and stepped away,
   or have walked on. The villager is the barkeep in blue, and the horse and carpet are plain shapes, all until they are drawn.
 - Light beside the villager is another line, as often as you like. Do the shopkeeper's lines fit somebody with no shop?
-- The first slime takes you from level 1 to about 11, because first levels are cheap. Too much for one slime?
+- Levels come slower now: about one for every two small slimes at first, and near 9 when the opening ends (it was 25). Right, or slower still?
+- Stage 1, alone: is it harder than before? You arrive there with fewer points, and a small slime needs about 26 hits to down you, not 35.
 - The prompts: is a button over your head enough to know what to do? Each goes as soon as you have done it
   once now, and rests after 8 s if you do not. Two are newer: the burst round you when three enemies stand close, and the second
   jump in the pit (`docs/art/pilot/job32-points-and-moves.png`). Does each come when the move helps?
@@ -166,10 +166,8 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
   taller and reach exactly as far as it hits.
 
 **How hard, how fast** (`BALANCE.md` has the numbers; your own save is already far along, so *Dev > Start as a new player*)
-- After beating the chapter its page opens on the hardest difficulty your knight is ready for: Hard from level 30, Nightmare from 45. A harder one
+- After beating the chapter its page opens on the hardest difficulty your knight is ready for: Hard from level 35, Nightmare from 50. A harder one
   says "Too hard for Frost yet" (`job35-too-hard.png`) and still lets you in. Right, or should it stay shut?
-- Your very first slime takes you from level 1 to 11, and the first run ends near 44. That is what your pace (45, 55, 65, 99) means while the
-  story is one chapter. Fun, or silly?
 - The champion always drops his Legendary sword, so a second Normal run is very easy, and Hard is made for a knight who has it. Right?
 - Hard, then Nightmare: does each feel like a step up from the last? Does a hit there hurt enough, or too much?
 - Three difficulties after Nightmare, each opened by beating the one before: *Nightmare 2* sends the groups two at a time, *3* makes one of every

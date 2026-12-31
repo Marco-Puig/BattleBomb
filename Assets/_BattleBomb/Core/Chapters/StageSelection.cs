@@ -107,9 +107,9 @@ namespace BattleBomb.Core.Chapters
             Replay(ReplayStage);
         }
 
-        /// <summary>What drops in the chapter's first real stage on this difficulty is over the knights' level.</summary>
+        /// <summary>What drops in the chapter's second real stage on this difficulty is over the knights' level: by then they should wear what they find.</summary>
         public bool IsTooHard => TierIndex > 0 && SelectedChapter.StageCount > 0
-            && SelectedChapter.Stages[Mathf.Min(SelectedChapter.OpeningStages, SelectedChapter.StageCount - 1)].LevelStamp + _tiers[TierIndex].LevelBump > KnightLevel;
+            && SelectedChapter.Stages[Mathf.Min(SelectedChapter.OpeningStages + 1, SelectedChapter.StageCount - 1)].LevelStamp + _tiers[TierIndex].LevelBump > KnightLevel;
 
         public void MoveTier(int delta)
         {

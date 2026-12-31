@@ -23,13 +23,16 @@ namespace BattleBomb.Gameplay.Items
     public sealed class PlayerInventory : MonoBehaviour
     {
         [Header("XP curve (D24)")]
-        [Tooltip("XP to leave level 1: the story's XP on Normal / 70,000. Dev > Measure the balance works it out.")]
-        [SerializeField] private float _xpBase = 1.55f;
+        [Tooltip("The story's XP on Normal / 75,000. Dev > Measure the balance works it out.")]
+        [SerializeField] private float _xpBase = 1.4f;
 
         [Tooltip("Polynomial exponent — a long haul to 99, never a frozen bar.")]
         [SerializeField] private float _xpExponent = 2.25f;
 
-        [Tooltip("Each prestige cycle multiplies every level's price by this.")]
+        [Tooltip("The least any level costs: two small slimes.")]
+        [SerializeField] private float _xpLeast = 2000f;
+
+        [Tooltip("Each prestige cycle multiplies a level's price by this. The least any level costs stays the same.")]
         [SerializeField] private float _prestigeCostMultiplier = 1.5f;
 
         [SerializeField] private int _maxLevel = 99;
@@ -119,7 +122,7 @@ namespace BattleBomb.Gameplay.Items
         internal bool MirroredFromHost { get; private set; }
 
         public XpCurve Curve => new XpCurve(
-            _xpBase, _xpExponent, _prestigeCostMultiplier, _maxLevel, _pointsPerLevel);
+            _xpBase, _xpExponent, _xpLeast, _prestigeCostMultiplier, _maxLevel, _pointsPerLevel);
 
         private void OnEnable()
         {

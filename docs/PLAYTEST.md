@@ -203,7 +203,7 @@ may be blocking Unity there; whether to allow it is the host's choice.
 
 - Your own hero, moving and attacking: fine, noticeable, or too late?
 - Fight, revive, grab a drop, open a chest, buy, wipe, and finish the chapter. Does each work on both screens? With loot lying beside a fallen friend, the heart shows and the loot's card waits.
-- Steam can be opened after the game now: wait 5 s at the title. While Marco picks a hero in the middle of your run, a line at the top says so, and his page tells him to press Ready: clear to both?
+- Steam can be opened after the game now: once it is up, click back into the game at the title. While Marco picks a hero in the middle of your run, a line at the top says so, and his page tells him to press Ready: clear to both?
 - The guest leaves and joins again. The guest closes the window outright. The host quits: does the guest read "The host left." at once?
 - Afterwards each starts a solo game. Did both keep what they earned?
 

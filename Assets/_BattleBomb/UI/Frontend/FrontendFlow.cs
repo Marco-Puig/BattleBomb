@@ -63,8 +63,7 @@ namespace BattleBomb.UI.Frontend
         private float _movedOnAt = float.NegativeInfinity;
         private const float HandsOffSeconds = 0.75f;
 
-        private const float AskPlatformSeconds = 5f;
-        private float _askPlatformAt;
+        private bool _asksPlatform;
 
         /// <summary>This machine is a guest: its front door is a lobby (D59), null otherwise.</summary>
         private GuestLobby _lobby;
@@ -123,6 +122,9 @@ namespace BattleBomb.UI.Frontend
             Build();
             Repaint();
         }
+
+        /// <summary>Steam may have been opened meanwhile. Asking costs about 10 ms while it is closed, so not on a clock.</summary>
+        private void OnApplicationFocus(bool isFocused) => _asksPlatform |= isFocused;
 
         private void ToTheTitle() =>
             _state = new FrontendState(_roster.Length, _session.LoadedSave != null, canQuit: !Application.isMobilePlatform);
@@ -300,6 +302,7 @@ namespace BattleBomb.UI.Frontend
             {
                 _movedOnAt = Time.unscaledTime;
                 _left = _state.Screen;
+                _asksPlatform = true;
             }
 
             if (_settings.IsOpen)
@@ -308,9 +311,9 @@ namespace BattleBomb.UI.Frontend
                 return;
             }
 
-            if (_state.Screen == FrontendScreen.Title && NetSession.RoleOf(_session) == NetRole.Offline && Time.unscaledTime >= _askPlatformAt)
+            if (_state.Screen == FrontendScreen.Title && NetSession.RoleOf(_session) == NetRole.Offline && _asksPlatform)
             {
-                _askPlatformAt = Time.unscaledTime + AskPlatformSeconds;
+                _asksPlatform = false;
                 if (_session.HasNewIdentity())
                 {
                     LoadSave();

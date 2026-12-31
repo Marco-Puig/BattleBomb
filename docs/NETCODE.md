@@ -44,7 +44,7 @@ moments (`NetMessageKind`). The guest draws the world six steps behind.
 Sending only what changed is the lever, kept for Endless.
 
 **Steam:** no lobby object. A friend joins through "Join Game" or an invite, which carries `+battlebomb_join <id>`. A friend who comes back before their old connection is known to be
-dead takes its seat. Steam opened after the game is found at the title within 5 s, and their save is read then. Until we have our
+dead takes its seat. Steam opened after the game is found when the title or the game's window is come back to, and their save is read then. Until we have our
 own app ID it runs on Valve's test app 480.
 
 **When a join fails,** the guest's title and the host's banner say why, and both logs carry a line per step (`NetTrail`, "Online" in Player.log and

@@ -26,7 +26,7 @@ namespace BattleBomb.Tests.EditMode
         }
 
         [Test]
-        public void The_file_store_writes_reads_lists_and_deletes()
+        public void The_file_store_writes_reads_and_lists()
         {
             var store = new FileSaveStore(_directory);
 
@@ -37,10 +37,6 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(store.TryRead("local", out string text), Is.True);
             Assert.That(text, Is.EqualTo("{\"_coins\":1}"));
             Assert.That(store.Names(), Is.EquivalentTo(new[] { "local" }));
-
-            store.Delete("local");
-            Assert.That(store.Exists("local"), Is.False);
-            Assert.That(store.TryRead("local", out _), Is.False);
         }
 
         [Test]
@@ -59,8 +55,6 @@ namespace BattleBomb.Tests.EditMode
             File.Delete(Path.Combine(_directory, "local.save"));
             Assert.That(store.Exists("local") && store.TryRead("local", out text), Is.True, "A swap cut short left no save at all.");
             Assert.That(text, Is.EqualTo("one"));
-            store.Delete("local");
-            Assert.That(Directory.GetFiles(_directory), Is.Empty);
         }
 
         [Test]
@@ -83,8 +77,6 @@ namespace BattleBomb.Tests.EditMode
             Assert.That(store.TryRead("a", out string text), Is.True);
             Assert.That(text, Is.EqualTo("1"));
             Assert.That(store.Names(), Is.EquivalentTo(new[] { "a", "b" }));
-            store.Delete("a");
-            Assert.That(store.Exists("a"), Is.False);
         }
     }
 }

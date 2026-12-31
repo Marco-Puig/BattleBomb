@@ -1,6 +1,5 @@
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Simulation;
-using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Net;
 using BattleBomb.Gameplay.Players;
 using BattleBomb.Gameplay.Simulation;

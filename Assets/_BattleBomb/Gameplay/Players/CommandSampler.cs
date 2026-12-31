@@ -18,8 +18,6 @@ namespace BattleBomb.Gameplay.Players
 
         public PlayerRegistry Players => _players;
 
-        public int Frame => _frame;
-
         public PlayerCommand CommandFor(int playerIdValue) =>
             _commands.TryGetValue(playerIdValue, out PlayerCommand command) ? command : PlayerCommand.Idle(_frame);
 

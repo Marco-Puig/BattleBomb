@@ -56,12 +56,6 @@ namespace BattleBomb.Platform
             }
         }
 
-        public void Delete(string name)
-        {
-            File.Delete(PathFor(name));
-            File.Delete(PathFor(name) + Previous);
-        }
-
         public IReadOnlyList<string> Names()
         {
             var names = new List<string>();

@@ -5,7 +5,6 @@ using BattleBomb.Gameplay.Session;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace BattleBomb.Tests.EditMode.Acceptance

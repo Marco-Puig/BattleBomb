@@ -28,8 +28,6 @@ namespace BattleBomb.Platform.Net
 
         public LagProfile Profile { get; }
 
-        public INetTransport Inner => _inner;
-
         public string Listen() => _inner.Listen();
 
         public void Connect(string address) => _inner.Connect(address);

@@ -645,7 +645,7 @@ namespace BattleBomb.Gameplay.Characters
                 {
                     // A cast resolves through the same geometry a swing does — the line in
                     // front, the aura's circle around — but priced as magic, not as a weapon.
-                    _driver.ResolveCast(this, combat.Attack, combat.Cast);
+                    _driver.ResolveCast(this, combat.Attack);
                 }
             }
             else if (_weaponClass == WeaponClass.Bow && IsChainLight(combat.Attack))

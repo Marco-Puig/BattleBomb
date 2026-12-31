@@ -27,10 +27,8 @@ namespace BattleBomb.Core.Items
         private readonly ItemInstance[] _equipment = new ItemInstance[EquipmentSlots];
 
         public ItemInstance Helmet => _helmet;
-        public ItemInstance Chest => _chest;
         public ItemInstance Boots => _boots;
         public ItemInstance Weapon => _weapon;
-        public ItemInstance Pet => _pet;
 
         public ItemInstance Equipment(int index) =>
             index >= 0 && index < EquipmentSlots ? _equipment[index] : default;

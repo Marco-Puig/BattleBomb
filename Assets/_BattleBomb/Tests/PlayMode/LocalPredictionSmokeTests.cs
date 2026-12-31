@@ -6,7 +6,6 @@ using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Gameplay.Characters;
-using BattleBomb.Gameplay.Combat;
 using BattleBomb.Gameplay.Session;
 using NUnit.Framework;
 using UnityEngine;

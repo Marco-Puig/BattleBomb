@@ -170,8 +170,8 @@ namespace BattleBomb.Tests.EditMode
                 track, element, ElementId.None, ReactionTable.Empty,
                 hitDamage: 40f, sourceScale: 0.5f, resistanceMultiplier: 1f);
 
-            Assert.That(track.TryGet(First, out StatusInstance status), Is.True);
-            Assert.That(status.DamagePerTick, Is.EqualTo(40f * 0.5f * 0.5f / 6f).Within(1e-4f),
+            Assert.That(track.Active[0].Element, Is.EqualTo(First));
+            Assert.That(track.Active[0].DamagePerTick, Is.EqualTo(40f * 0.5f * 0.5f / 6f).Within(1e-4f),
                 "Half a cast's share, priced from the swing that carried it.");
         }
 

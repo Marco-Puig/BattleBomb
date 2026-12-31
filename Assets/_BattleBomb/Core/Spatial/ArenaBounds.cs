@@ -27,7 +27,6 @@ namespace BattleBomb.Core.Spatial
 
         public float MinZ => DepthBand.Min;
         public float MaxZ => DepthBand.Max;
-        public float Width => MaxX - MinX;
 
         public Vector3 Center => new Vector3((MinX + MaxX) * 0.5f, GroundY, 0f);
 

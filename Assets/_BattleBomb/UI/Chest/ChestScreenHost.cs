@@ -147,7 +147,7 @@ namespace BattleBomb.UI.Chest
             go.transform.SetParent(_canvas, false);
             var screen = go.AddComponent<ChestScreen>();
             screen.Host = this;
-            LayOut((RectTransform)go.transform, playerId, split, _driver.Players.LocalCount);
+            LayOut((RectTransform)go.transform, playerId, split);
             screen.Bind(bag, actor, playerId, kind, split);
             _screens[playerId] = screen;
 
@@ -159,7 +159,7 @@ namespace BattleBomb.UI.Chest
         /// Solo the screen fills the display; in couch co-op it takes the opener's half so the
         /// partner keeps playing on the other (D42). Player order decides which half.
         /// </summary>
-        private static void LayOut(RectTransform rect, int playerId, bool split, int playerCount)
+        private static void LayOut(RectTransform rect, int playerId, bool split)
         {
             if (!split)
             {

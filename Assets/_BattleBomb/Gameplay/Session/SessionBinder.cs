@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using BattleBomb.Core.Chapters;
-using BattleBomb.Core.Items;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;

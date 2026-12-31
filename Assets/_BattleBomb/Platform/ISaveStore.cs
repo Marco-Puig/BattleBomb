@@ -20,8 +20,6 @@ namespace BattleBomb.Platform
 
         void Write(string name, string text);
 
-        void Delete(string name);
-
         IReadOnlyList<string> Names();
     }
 }

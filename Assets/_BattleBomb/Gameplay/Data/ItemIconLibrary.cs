@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using BattleBomb.Core.Items;
-using UnityEngine;
 
 namespace BattleBomb.Gameplay.Data
 {

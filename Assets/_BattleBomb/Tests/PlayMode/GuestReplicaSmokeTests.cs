@@ -7,7 +7,6 @@ using BattleBomb.Core.Items;
 using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
-using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;

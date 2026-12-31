@@ -23,14 +23,10 @@ namespace BattleBomb.Gameplay.Loot
         /// <summary>A second ring inside the border, separated by a gap of bed colour.</summary>
         public readonly bool InnerRidge;
 
-        /// <summary>A halo outside the frame. The top rungs only.</summary>
-        public readonly bool Glow;
-
-        public QualityFrame(float borderFraction, bool innerRidge, bool glow, FrameShape shape = FrameShape.Rect)
+        public QualityFrame(float borderFraction, bool innerRidge, FrameShape shape = FrameShape.Rect)
         {
             BorderFraction = borderFraction;
             InnerRidge = innerRidge;
-            Glow = glow;
             Shape = shape;
         }
     }
@@ -48,16 +44,16 @@ namespace BattleBomb.Gameplay.Loot
     {
         private static readonly QualityFrame[] Frames =
         {
-            new QualityFrame(0.019f, false, false),  // Nothing
-            new QualityFrame(0.019f, false, false),  // Battlescarred ─┐
-            new QualityFrame(0.019f, false, false),  // Rusty          ├ one plain frame
-            new QualityFrame(0.019f, false, false),  // Torn          ─┘
-            new QualityFrame(0.028f, false, false),  // Clean — the ladder starts here
-            new QualityFrame(0.038f, false, false),  // Shiny
-            new QualityFrame(0.047f, true, false),   // Pristine
-            new QualityFrame(0.047f, true, false, FrameShape.Octagon),   // Legendary
-            new QualityFrame(0.047f, true, true, FrameShape.Hexagon),    // Mythical
-            new QualityFrame(0.056f, true, true, FrameShape.Hexagon),    // Godly (reserved)
+            new QualityFrame(0.019f, false),  // Nothing
+            new QualityFrame(0.019f, false),  // Battlescarred ─┐
+            new QualityFrame(0.019f, false),  // Rusty          ├ one plain frame
+            new QualityFrame(0.019f, false),  // Torn          ─┘
+            new QualityFrame(0.028f, false),  // Clean — the ladder starts here
+            new QualityFrame(0.038f, false),  // Shiny
+            new QualityFrame(0.047f, true),   // Pristine
+            new QualityFrame(0.047f, true, FrameShape.Octagon),   // Legendary
+            new QualityFrame(0.047f, true, FrameShape.Hexagon),    // Mythical
+            new QualityFrame(0.056f, true, FrameShape.Hexagon),    // Godly (reserved)
         };
 
         public static QualityFrame For(QualityRank rank)

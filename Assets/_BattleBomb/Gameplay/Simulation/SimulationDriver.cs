@@ -788,9 +788,6 @@ namespace BattleBomb.Gameplay.Simulation
         /// <summary>Every authored element (D38) — the naming authority for UI and Presentation.</summary>
         public ElementCatalog Elements => _elements;
 
-        /// <summary>This area's climate (D41): it scales elemental damage from every side.</summary>
-        public ElementalMultipliers Climate => Encounter.Climate;
-
         /// <summary>
         /// An element's authored colour, for Presentation to tint with (D38). A new element brings
         /// its own colour, so nothing downstream carries a palette that has to be kept in sync.
@@ -862,9 +859,6 @@ namespace BattleBomb.Gameplay.Simulation
             _bounds = bounds;
             _boundsSet = true;
         }
-
-        /// <summary>Commands sampled for the most recent step, keyed by <see cref="PlayerId.Value"/>.</summary>
-        public IReadOnlyDictionary<int, PlayerCommand> Commands => _commands;
 
         /// <summary>Fraction into the next step, 0–1. Presentation interpolates by this.</summary>
         public float Alpha => _clock?.Alpha ?? 0f;
@@ -1735,7 +1729,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// own number plus gear, never the weapon's, and never Strength (D32). The caster's element
         /// rides every hit, so a cast marks and reacts exactly like an infused weapon does.
         /// </summary>
-        internal void ResolveCast(CharacterActor caster, in AttackTuning cast, MagicCastKind kind)
+        internal void ResolveCast(CharacterActor caster, in AttackTuning cast)
         {
             CollectCandidates(caster.Position, caster, includePartners: true);
             if (cast.IsRadial)
@@ -2086,7 +2080,7 @@ namespace BattleBomb.Gameplay.Simulation
 
                 if (p.FromPlayer)
                 {
-                    if (ResolvePlayerShot(players, p))
+                    if (ResolvePlayerShot(p))
                     {
                         _projectiles.RemoveAt(i);
                         continue;
@@ -2125,7 +2119,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// priced at impact from the shooter's live sheet — scale, crit, steal, knockback — so an
         /// arrow in flight is as honest as a swing. True when the arrow connected.
         /// </summary>
-        private bool ResolvePlayerShot(IReadOnlyList<CharacterActor> players, in ProjectileState p)
+        private bool ResolvePlayerShot(in ProjectileState p)
         {
             bool isCast = !p.Element.IsNone;
             bool pierces = isCast && Trials.BoltsPierce;

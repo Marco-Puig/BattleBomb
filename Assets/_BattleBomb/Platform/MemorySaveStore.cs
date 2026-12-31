@@ -28,8 +28,6 @@ namespace BattleBomb.Platform
             _blobs[Normalise(name)] = text ?? string.Empty;
         }
 
-        public void Delete(string name) => _blobs.Remove(Normalise(name));
-
         public IReadOnlyList<string> Names() => new List<string>(_blobs.Keys);
 
         private Dictionary<string, string> Blobs => IsHeld ? throw new IOException("held") : _blobs;

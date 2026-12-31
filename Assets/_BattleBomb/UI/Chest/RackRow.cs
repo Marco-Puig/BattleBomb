@@ -81,8 +81,6 @@ namespace BattleBomb.UI.Chest
                 TextAnchor.UpperRight, UiBuild.Mono);
         }
 
-        internal RectTransform Root => _root;
-
         /// <summary>
         /// Places the row by pixels down from the top of the rack area, at whatever height the
         /// area can actually give it. Four rows at the design's full 108 do not fit every panel

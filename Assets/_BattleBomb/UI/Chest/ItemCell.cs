@@ -102,10 +102,6 @@ namespace BattleBomb.UI.Chest
             (drag.Lift, drag.Drop) = (lift, drop);
         }
 
-        /// <summary>Places the cell in its parent by normalised fractions.</summary>
-        internal void Place(float minX, float minY, float maxX, float maxY, float pad) =>
-            UiBuild.Place(_root, minX, minY, maxX, maxY, pad);
-
         /// <summary>
         /// Places a square cell by pixels from the parent's top-left. Cells have to be square —
         /// the rank silhouettes are regular polygons, and an oblong one reads as a mistake.
@@ -124,8 +120,6 @@ namespace BattleBomb.UI.Chest
 
         /// <summary>The cell's own rect, for callers that pin it somewhere unusual.</summary>
         internal RectTransform Root => _root;
-
-        internal float Size => _root.sizeDelta.x;
 
         /// <summary>An empty slot: the design's dashed nothing, holding the grid's shape.</summary>
         internal void SetEmpty()

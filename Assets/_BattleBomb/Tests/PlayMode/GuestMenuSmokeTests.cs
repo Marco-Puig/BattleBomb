@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;
-using BattleBomb.Core.Movement;
 using BattleBomb.Core.Net;
 using BattleBomb.Core.Players;
 using BattleBomb.Core.Progression;

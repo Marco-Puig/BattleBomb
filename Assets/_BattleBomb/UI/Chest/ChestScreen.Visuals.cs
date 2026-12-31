@@ -411,8 +411,6 @@ namespace BattleBomb.UI.Chest
             }
 
             _cellSize = size;
-            _cellStride = size + gap;
-            _gridLeft = left;
             return size;
         }
 

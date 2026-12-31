@@ -26,8 +26,6 @@ namespace BattleBomb.Core.Combat
             DamagePerTick = damagePerTick;
             MoveScale = Mathf.Clamp01(moveScale);
         }
-
-        public bool IsExpired => RemainingSteps <= 0;
     }
 
     /// <summary>
@@ -49,8 +47,6 @@ namespace BattleBomb.Core.Combat
 
         public int Count => _active.Count;
 
-        public bool IsEmpty => _active.Count == 0;
-
         /// <summary>
         /// The strongest active slow (D46) — 1 when nothing slows. Concurrent slows never stack
         /// multiplicatively: the worst one wins, so two chills can never freeze anyone solid.
@@ -70,34 +66,6 @@ namespace BattleBomb.Core.Combat
 
                 return scale;
             }
-        }
-
-        public bool Has(ElementId element)
-        {
-            for (int i = 0; i < _active.Count; i++)
-            {
-                if (_active[i].Element == element)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        public bool TryGet(ElementId element, out StatusInstance status)
-        {
-            for (int i = 0; i < _active.Count; i++)
-            {
-                if (_active[i].Element == element)
-                {
-                    status = _active[i];
-                    return true;
-                }
-            }
-
-            status = default;
-            return false;
         }
 
         /// <summary>Every mark, in order — the first is the one presentation tints with.</summary>

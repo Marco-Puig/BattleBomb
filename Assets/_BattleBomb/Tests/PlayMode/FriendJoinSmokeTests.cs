@@ -5,7 +5,6 @@ using BattleBomb.Gameplay.Session;
 using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using NUnit.Framework;
-using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace BattleBomb.Tests.PlayMode

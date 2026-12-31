@@ -112,8 +112,6 @@ namespace BattleBomb.Gameplay.Data
         [Tooltip("What prompts teach here, in order: each player's until they have done it twice.")]
         [SerializeField] private Lesson[] _lessons = new Lesson[0];
 
-        public string Id => _id;
-
         public SoundId MusicOf(int arena)
         {
             SoundId own = SoundId.None;

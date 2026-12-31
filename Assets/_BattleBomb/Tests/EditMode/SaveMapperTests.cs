@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
 using BattleBomb.Core.Items;

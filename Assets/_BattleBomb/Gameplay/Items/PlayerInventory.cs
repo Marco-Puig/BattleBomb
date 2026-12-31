@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using BattleBomb.Core.Items;
-using BattleBomb.Core.Loot;
 using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Core.Stats;

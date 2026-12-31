@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.UI.Chest;

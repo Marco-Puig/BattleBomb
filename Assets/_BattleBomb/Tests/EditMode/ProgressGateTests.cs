@@ -12,7 +12,7 @@ namespace BattleBomb.Tests.EditMode
             Chapter("c1"), Chapter("c2"), Chapter("c3"),
         };
 
-        private static ChapterSpec Chapter(string id) => new ChapterSpec(id, id.ToUpper(), new[]
+        private static ChapterSpec Chapter(string id) => new ChapterSpec(id, new[]
         {
             new StageSpec(id + "-s1", "One", "Geo", new ArenaSpec[0], 1, 1f, ElementalMultipliers.Neutral),
         });

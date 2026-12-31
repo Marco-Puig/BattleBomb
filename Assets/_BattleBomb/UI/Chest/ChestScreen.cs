@@ -39,8 +39,7 @@ namespace BattleBomb.UI.Chest
     /// </summary>
     internal sealed partial class ChestScreen : MonoBehaviour
     {
-        private const int GridColumnsWide = 8;
-        private const int GridColumnsSplit = 4;
+        private const int Columns = 8;
         private const int GridRows = 5;
 
         /// <summary>The rack's rows — the simulation's rack size (D43), which the layout is drawn for.</summary>
@@ -124,8 +123,6 @@ namespace BattleBomb.UI.Chest
         private RectTransform _gridRoot;
         private readonly List<ItemCell> _cells = new List<ItemCell>();
         private float _cellSize = 96f;
-        private float _cellStride = 104f;
-        private float _gridLeft;
 
         private ComparePanel _compare;
         private ActionPopover _popover;
@@ -134,14 +131,6 @@ namespace BattleBomb.UI.Chest
 
         private RectTransform _heroRoot;
         private HeroPanel _heroPanel;
-
-        /// <summary>
-        /// Eight, always. The sack panel is half the display solo and the player's whole half in
-        /// local co-op — the same width either way (UI Pass 01's "two halves, never resized"), so
-        /// there is nothing to reflow. <see cref="GridColumnsSplit"/> is the narrow-aspect and
-        /// mobile fallback, which no layout reaches yet.
-        /// </summary>
-        private int Columns => GridColumnsWide;
 
         /// <summary>Standing at the shopkeeper rather than a chest: the counter has two sides
         /// and the junk sweep is on the panel.</summary>
@@ -231,7 +220,7 @@ namespace BattleBomb.UI.Chest
                 _swallowUntilRelease = false;
             }
 
-            StepCursor(command, deltaTime);
+            StepCursor(command);
             MenuPress press = MenuPress.From(command);
             MenuSounds.HearMoves(press, Vector2Int.zero);
 
@@ -287,7 +276,7 @@ namespace BattleBomb.UI.Chest
 
         // ── Navigation ───────────────────────────────────────────────────────────────
 
-        private void StepCursor(in PlayerCommand command, float deltaTime)
+        private void StepCursor(in PlayerCommand command)
         {
             Vector2 move = command.Move;
             bool fresh = Mathf.Abs(move.x) > 0.5f && Mathf.Abs(_lastMove.x) <= 0.5f

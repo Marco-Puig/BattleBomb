@@ -5,7 +5,6 @@ using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
 
 namespace BattleBomb.Tests.EditMode
 {

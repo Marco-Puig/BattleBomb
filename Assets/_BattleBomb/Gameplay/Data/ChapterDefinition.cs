@@ -73,7 +73,7 @@ namespace BattleBomb.Gameplay.Data
                 }
             }
 
-            return new ChapterSpec(_id, _displayName, stages.ToArray(), _openingStages);
+            return new ChapterSpec(_id, stages.ToArray(), _openingStages);
         }
 
         public static ChapterSpec[] ToRuntime(IReadOnlyList<ChapterDefinition> definitions)

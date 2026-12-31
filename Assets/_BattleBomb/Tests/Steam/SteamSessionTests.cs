@@ -1,5 +1,4 @@
 using System.IO;
-using BattleBomb.Platform;
 using BattleBomb.Platform.Net;
 using BattleBomb.Platform.Steam;
 using NUnit.Framework;

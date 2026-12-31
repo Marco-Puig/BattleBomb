@@ -83,8 +83,6 @@ namespace BattleBomb.Core.Combat
 
         public bool IsEmpty => _entries.Count == 0;
 
-        public IReadOnlyList<ReactionEntry> Entries => _entries;
-
         public bool TryFind(ElementId carried, ElementId incoming, out ReactionSpec spec)
         {
             for (int i = 0; i < _entries.Count; i++)

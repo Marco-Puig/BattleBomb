@@ -29,12 +29,9 @@ namespace BattleBomb.Core.Simulation
                 throw new System.ArgumentOutOfRangeException(nameof(maxStepsPerFrame));
             }
 
-            StepsPerSecond = stepsPerSecond;
             StepDuration = 1f / stepsPerSecond;
             _maxStepsPerFrame = maxStepsPerFrame;
         }
-
-        public int StepsPerSecond { get; }
 
         /// <summary>Seconds one simulation step represents.</summary>
         public float StepDuration { get; }

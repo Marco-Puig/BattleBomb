@@ -1,4 +1,3 @@
-using BattleBomb.Core.Combat;
 using BattleBomb.Core.Stats;
 
 namespace BattleBomb.Core.Items
@@ -50,8 +49,5 @@ namespace BattleBomb.Core.Items
         /// <summary>Which pool this consumable refills — health potions and mana potions differ
         /// only in this payload and their essence name.</summary>
         public RestoreKind Restores => Consumable.Kind;
-
-        /// <summary>True for the rare equipment piece that does something when pressed (D37).</summary>
-        public bool HasActive => Active.Exists;
     }
 }

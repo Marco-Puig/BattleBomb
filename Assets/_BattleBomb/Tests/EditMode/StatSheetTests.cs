@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using BattleBomb.Core.Stats;
 using NUnit.Framework;
 

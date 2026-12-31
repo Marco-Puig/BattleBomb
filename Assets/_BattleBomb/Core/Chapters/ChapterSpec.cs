@@ -7,17 +7,15 @@ namespace BattleBomb.Core.Chapters
     public readonly struct ChapterSpec
     {
         public readonly string Id;
-        public readonly string DisplayName;
         public readonly StageSpec[] Stages;
 
         /// <summary>This many of its stages tell how it all began: only who has yet to beat the chapter starts at them.</summary>
         public readonly int OpeningStages;
 
-        public ChapterSpec(string id, string displayName, StageSpec[] stages, int openingStages = 0)
+        public ChapterSpec(string id, StageSpec[] stages, int openingStages = 0)
         {
             OpeningStages = openingStages;
             Id = id ?? string.Empty;
-            DisplayName = displayName ?? string.Empty;
             Stages = stages ?? Array.Empty<StageSpec>();
         }
 

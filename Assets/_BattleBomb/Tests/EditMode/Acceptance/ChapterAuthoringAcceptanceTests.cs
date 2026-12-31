@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Combat;
-using BattleBomb.Core.Movement;
 using BattleBomb.Core.Spatial;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.World;

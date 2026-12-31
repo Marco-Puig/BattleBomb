@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BattleBomb.Core.Combat;
 using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Simulation;
 using BattleBomb.Gameplay.World;

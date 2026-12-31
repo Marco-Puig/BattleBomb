@@ -84,14 +84,12 @@ namespace BattleBomb.UI.Chest
         private readonly Image _offer;
         private readonly Question _question;
         private readonly List<ItemCell> _cells = new List<ItemCell>();
-        private readonly List<Text> _cellLabels = new List<Text>();
         private readonly ItemCell _quick;
         private readonly Text _quickLabel;
         private readonly Image _knight;
         private readonly Image _shadow;
         private readonly Text _pointsBadge;
         private readonly Image _pointsBack;
-        private readonly List<Text> _statName = new List<Text>();
         private readonly List<Text> _statValue = new List<Text>();
         private readonly List<Image> _statRow = new List<Image>();
         private readonly List<Text> _totalName = new List<Text>();
@@ -215,7 +213,6 @@ namespace BattleBomb.UI.Chest
                 Text name = UiBuild.Label("N", row.rectTransform, StatNames[i], 13, UiBuild.Bone,
                     TextAnchor.MiddleLeft, UiBuild.Ui);
                 UiBuild.StretchX(name.rectTransform, 8f);
-                _statName.Add(name);
 
                 Text value = UiBuild.Label("V", row.rectTransform, string.Empty, 15, UiBuild.Bone,
                     TextAnchor.MiddleRight, UiBuild.Ui);
@@ -292,7 +289,7 @@ namespace BattleBomb.UI.Chest
                 var cell = new ItemCell(parent, labels[i]);
                 _cells.Add(cell);
                 PlaceCell(cell, anchorX, offsetX, top);
-                _cellLabels.Add(SlotLabel(parent, labels[i], anchorX, offsetX, top));
+                SlotLabel(parent, labels[i], anchorX, offsetX, top);
             }
         }
 
@@ -305,7 +302,7 @@ namespace BattleBomb.UI.Chest
                 var cell = new ItemCell(parent, WornLabels[i]);
                 _cells.Add(cell);
                 PlaceCell(cell, 1f, offsetX, top);
-                _cellLabels.Add(SlotLabel(parent, WornLabels[i], 1f, offsetX, top));
+                SlotLabel(parent, WornLabels[i], 1f, offsetX, top);
             }
         }
 
@@ -319,7 +316,7 @@ namespace BattleBomb.UI.Chest
             rect.anchoredPosition = new Vector2(offsetX, -top);
         }
 
-        private static Text SlotLabel(
+        private static void SlotLabel(
             RectTransform parent, string caption, float anchorX, float offsetX, float top)
         {
             Text label = UiBuild.Legible(UiBuild.Label($"{caption} label", parent, caption, 9,
@@ -330,7 +327,6 @@ namespace BattleBomb.UI.Chest
             rect.pivot = new Vector2(0f, 1f);
             rect.sizeDelta = new Vector2(SlotSize, 18f);
             rect.anchoredPosition = new Vector2(offsetX, -(top + SlotSize + 3f));
-            return label;
         }
 
         private static void Centre(

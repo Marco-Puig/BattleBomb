@@ -31,7 +31,7 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(total, Is.EqualTo(50f).Within(1e-3f),
                 "A 100-damage hit at a 0.5 share burns for 50 across the whole mark.");
-            Assert.That(track.IsEmpty, Is.True, "And then it is over.");
+            Assert.That(track.Count, Is.Zero, "And then it is over.");
         }
 
         [Test]
@@ -146,7 +146,7 @@ namespace BattleBomb.Tests.EditMode
             track.Apply(Burnish, 60, 30, 2f);
 
             Assert.That(track.Count, Is.EqualTo(1), "One mark per element — never a stack.");
-            track.TryGet(Burnish, out StatusInstance status);
+            StatusInstance status = track.Active[0];
             Assert.That(status.DamagePerTick, Is.EqualTo(10f),
                 "A weak infusion sustains a strong cast's mark instead of overwriting it.");
             Assert.That(status.RemainingSteps, Is.EqualTo(120));
@@ -177,7 +177,7 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(track.Apply(ElementId.None, 180, 30, 5f), Is.False);
             Assert.That(track.Apply(Burnish, 0, 30, 5f), Is.False, "A zero-length mark is no mark.");
-            Assert.That(track.IsEmpty, Is.True);
+            Assert.That(track.Count, Is.Zero);
             Assert.That(track.Step(), Is.EqualTo(0f));
         }
 
@@ -190,7 +190,7 @@ namespace BattleBomb.Tests.EditMode
 
             track.Clear();
 
-            Assert.That(track.IsEmpty, Is.True, "Death and the downed state start clean.");
+            Assert.That(track.Count, Is.Zero, "Death and the downed state start clean.");
         }
 
         [Test]

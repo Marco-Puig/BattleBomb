@@ -59,8 +59,7 @@ namespace BattleBomb.Tests.EditMode
             ElementalStrikeResult result = Strike(track, Trigger, TriggerMark, ChainStun());
 
             Assert.That(result.Marked, Is.True);
-            Assert.That(track.Has(Trigger), Is.True);
-            Assert.That(track.Has(Setup), Is.False, "The consuming reaction spent the setup mark.");
+            Assert.That((track.Count, track.Active[0].Element), Is.EqualTo((1, Trigger)), "The consuming reaction spent the setup mark.");
         }
 
         [Test]
@@ -71,7 +70,7 @@ namespace BattleBomb.Tests.EditMode
 
             Strike(track, Trigger, TriggerMark, ChainStun(consumes: false));
 
-            Assert.That(track.Has(Setup), Is.True);
+            Assert.That(track.Active[0].Element, Is.EqualTo(Setup));
             Assert.That(track.Count, Is.EqualTo(2));
         }
 
@@ -130,7 +129,7 @@ namespace BattleBomb.Tests.EditMode
             ElementalStrikeResult result = Strike(track, Trigger, TriggerMark, table);
 
             Assert.That(result.ReactedWith, Is.EqualTo(Setup), "Track order decides, deterministically.");
-            Assert.That(track.Has(Bystander), Is.True, "The second pair did not also fire.");
+            Assert.That(track.Active[0].Element, Is.EqualTo(Bystander), "The second pair did not also fire.");
         }
 
         [Test]
@@ -181,7 +180,7 @@ namespace BattleBomb.Tests.EditMode
 
             Assert.That(result.Marked, Is.False, "A fire being cannot be burned (D40).");
             Assert.That(result.Reacted, Is.False);
-            Assert.That(track.IsEmpty, Is.True);
+            Assert.That(track.Count, Is.Zero);
         }
 
         [Test]

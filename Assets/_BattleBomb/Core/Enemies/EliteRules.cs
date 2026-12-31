@@ -1,4 +1,3 @@
-using BattleBomb.Core.Combat;
 using BattleBomb.Core.Loot;
 using UnityEngine;
 

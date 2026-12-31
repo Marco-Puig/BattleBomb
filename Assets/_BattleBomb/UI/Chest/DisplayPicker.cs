@@ -3,7 +3,6 @@ using BattleBomb.Core.Players;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Session;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace BattleBomb.UI.Chest
 {

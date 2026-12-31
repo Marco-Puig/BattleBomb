@@ -14,7 +14,6 @@ using BattleBomb.Core.Progression;
 using BattleBomb.Core.Saves;
 using BattleBomb.Core.Stats;
 using BattleBomb.Gameplay.Characters;
-using BattleBomb.Gameplay.Combat;
 using BattleBomb.Gameplay.Data;
 using BattleBomb.Gameplay.Items;
 using BattleBomb.Gameplay.Session;

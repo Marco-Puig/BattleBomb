@@ -73,7 +73,6 @@ namespace BattleBomb.UI.Chest
         RunSellJunk = 9,
         ModeSwitched = 10,
         OpenWornMenu = 11,
-        RunWornAction = 12,
         ChooseKeeps = 13,
 
         /// <summary>The piece under the cursor: marked to keep, or taken out of its chest.</summary>
@@ -298,7 +297,7 @@ namespace BattleBomb.UI.Chest
 
             if (layout.IsShop && Mode == ShopMode.Buy)
             {
-                MoveInBuy(dx, dy, layout);
+                MoveInBuy(dy, layout);
                 return;
             }
 
@@ -958,7 +957,7 @@ namespace BattleBomb.UI.Chest
         /// drawn with left and right arrows rather than the up and down pair the design sketched —
         /// the affordance has to match the stick that works.
         /// </summary>
-        private void MoveInBuy(int dx, int dy, in ChestLayout layout)
+        private void MoveInBuy(int dy, in ChestLayout layout)
         {
             if (dy < 0)
             {

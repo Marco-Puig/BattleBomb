@@ -78,8 +78,6 @@ namespace BattleBomb.UI.Chest
                 TextAnchor.MiddleRight, UiBuild.Ui);
         }
 
-        internal void SetActive(bool on) => _root.gameObject.SetActive(on);
-
         /// <summary>Places the bar by pixels down from the top of its parent.</summary>
         internal void Place(float y, float width)
         {

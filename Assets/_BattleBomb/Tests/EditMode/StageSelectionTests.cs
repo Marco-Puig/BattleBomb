@@ -10,7 +10,7 @@ namespace BattleBomb.Tests.EditMode
     {
         private static ChapterSpec[] Three() => new[] { Chapter("c1"), Chapter("c2"), Chapter("c3") };
 
-        private static ChapterSpec Chapter(string id) => new ChapterSpec(id, id, new[]
+        private static ChapterSpec Chapter(string id) => new ChapterSpec(id, new[]
         {
             new StageSpec(id + "-s1", "One", "Geo", new ArenaSpec[0], 1, 1f, ElementalMultipliers.Neutral),
             new StageSpec(id + "-s2", "Two", "Geo", new ArenaSpec[0], 1, 1f, ElementalMultipliers.Neutral),
@@ -85,7 +85,7 @@ namespace BattleBomb.Tests.EditMode
         public void A_chapters_opening_is_for_whoever_has_yet_to_beat_it()
         {
             var progress = new StoryProgress();
-            var opening = new ChapterSpec("c1", "One", Three()[1].Stages, openingStages: 1);
+            var opening = new ChapterSpec("c1", Three()[1].Stages, openingStages: 1);
             var selection = new StageSelection(new[] { opening }, TierSpec.Defaults, progress);
             Assert.That((selection.LaunchStageIndex, selection.StartsTheStory), Is.EqualTo((0, true)));
 
@@ -116,7 +116,7 @@ namespace BattleBomb.Tests.EditMode
 
             StageSpec Stage(int stamp) => new StageSpec("s", "s", "Geo", new ArenaSpec[0], stamp, 1f, ElementalMultipliers.Neutral);
             var stages = new[] { Three()[0].Stages[0], Stage(8), Stage(20), Stage(35) };
-            var selection = new StageSelection(new[] { new ChapterSpec("c1", "One", stages, openingStages: 1) }, TierSpec.Defaults, progress);
+            var selection = new StageSelection(new[] { new ChapterSpec("c1", stages, openingStages: 1) }, TierSpec.Defaults, progress);
             selection.Meet(level);
             int plays = level >= 55 ? 3 : level >= 45 ? 2 : level >= 30 ? 1 : 0;
             Assert.That((selection.TierIndex, selection.CanLaunch, selection.IsTooHard), Is.EqualTo((Mathf.Min(open, plays), true, false)));
@@ -132,7 +132,7 @@ namespace BattleBomb.Tests.EditMode
         public void What_is_beaten_can_be_picked_to_play_again_and_nothing_else()
         {
             var progress = new StoryProgress();
-            var selection = new StageSelection(new[] { new ChapterSpec("c1", "One", Three()[0].Stages, openingStages: 1), Chapter("c2") }, TierSpec.Defaults, progress);
+            var selection = new StageSelection(new[] { new ChapterSpec("c1", Three()[0].Stages, openingStages: 1), Chapter("c2") }, TierSpec.Defaults, progress);
             Assert.That(Rows(1), Is.EqualTo(new[] { (1, -1), (1, -1) }), "A new player was offered a stage to play again.");
             selection.MoveChapter(-1);
             progress.SetResume("c1", 0, 0);

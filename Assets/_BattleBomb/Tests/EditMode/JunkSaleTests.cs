@@ -1,6 +1,6 @@
 using BattleBomb.Core.Items;
-using BattleBomb.Core.Stats;
 using NUnit.Framework;
+using static BattleBomb.Tests.EditMode.SackTests;
 
 namespace BattleBomb.Tests.EditMode
 {
@@ -11,19 +11,6 @@ namespace BattleBomb.Tests.EditMode
     /// </summary>
     public sealed class JunkSaleTests
     {
-        private const int PotionId = 100;
-
-        private static ItemInstance Gear(
-            int id, ItemSlot slot = ItemSlot.Helmet,
-            QualityRank quality = QualityRank.Rusty, int requiredLevel = 1) => new ItemInstance(
-            new ItemIdentity(id, "Test Piece", slot),
-            quality, new GearContribution(defence: 0.05f), new AffixRoll[0], requiredLevel);
-
-        private static ItemInstance Potion(QualityRank quality = QualityRank.Rusty) => new ItemInstance(
-            new ItemIdentity(PotionId, "Vial of Health", ItemSlot.Consumable),
-            quality, GearContribution.Zero, new AffixRoll[0], requiredLevel: 1,
-            consumable: new RestorePayload(RestoreKind.Health, 0.35f));
-
         private static Inventory Sack(int capacity = 6, int stackLimit = 5)
         {
             return new Inventory { Rules = new SackRules(capacity, stackLimit) };

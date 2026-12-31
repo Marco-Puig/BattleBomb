@@ -116,35 +116,18 @@ namespace BattleBomb.UI.Chest
 
             Text levelLabel = UiBuild.Legible(UiBuild.Label("LevelLabel", pad, "LEVEL", 10, UiBuild.Bone,
                 TextAnchor.UpperRight, UiBuild.Mono));
-            UiBuild.Pin(levelLabel.rectTransform, 0f, 14f, 320f, 18f);
-            levelLabel.rectTransform.anchorMin = new Vector2(1f, 1f);
-            levelLabel.rectTransform.anchorMax = new Vector2(1f, 1f);
-            levelLabel.rectTransform.pivot = new Vector2(1f, 1f);
-            levelLabel.rectTransform.anchoredPosition = new Vector2(-46f, -14f);
+            UiBuild.PinRight(levelLabel.rectTransform, 46f, 14f, 320f, 18f);
 
             _levelValue = UiBuild.Legible(UiBuild.Label("Level", pad, string.Empty, 32, UiBuild.Bone,
                 TextAnchor.UpperRight, UiBuild.Display));
-            UiBuild.Pin(_levelValue.rectTransform, 0f, 0f, 44f, 40f);
-            _levelValue.rectTransform.anchorMin = new Vector2(1f, 1f);
-            _levelValue.rectTransform.anchorMax = new Vector2(1f, 1f);
-            _levelValue.rectTransform.pivot = new Vector2(1f, 1f);
-            _levelValue.rectTransform.anchoredPosition = new Vector2(0f, 0f);
+            UiBuild.PinRight(_levelValue.rectTransform, 0f, 0f, 44f, 40f);
 
             _xpFill = UiBuild.Meter("Xp", pad, UiBuild.Gold);
-            RectTransform xpWell = (RectTransform)_xpFill.transform.parent;
-            xpWell.anchorMin = new Vector2(1f, 1f);
-            xpWell.anchorMax = new Vector2(1f, 1f);
-            xpWell.pivot = new Vector2(1f, 1f);
-            xpWell.sizeDelta = new Vector2(300f, 9f);
-            xpWell.anchoredPosition = new Vector2(0f, -46f);
+            UiBuild.PinRight((RectTransform)_xpFill.transform.parent, 0f, 46f, 300f, 9f);
 
             _xpText = UiBuild.Legible(UiBuild.Label("XpText", pad, string.Empty, 10, UiBuild.Bone,
                 TextAnchor.UpperRight, UiBuild.Mono));
-            UiBuild.Pin(_xpText.rectTransform, 0f, 58f, 300f, 18f);
-            _xpText.rectTransform.anchorMin = new Vector2(1f, 1f);
-            _xpText.rectTransform.anchorMax = new Vector2(1f, 1f);
-            _xpText.rectTransform.pivot = new Vector2(1f, 1f);
-            _xpText.rectTransform.anchoredPosition = new Vector2(0f, -53f);
+            UiBuild.PinRight(_xpText.rectTransform, 0f, 53f, 300f, 18f);
 
             UiBuild.Pin(UiBuild.Rule("Rule", pad, 3f, UiBuild.BrassDim).rectTransform,
                 0f, 76f, 0f, 3f).anchorMax = new Vector2(1f, 1f);
@@ -308,12 +291,8 @@ namespace BattleBomb.UI.Chest
 
         private static void PlaceCell(ItemCell cell, float anchorX, float offsetX, float top)
         {
-            cell.PlaceSquare(0f, 0f, SlotSize);
-            RectTransform rect = cell.Root;
-            rect.anchorMin = new Vector2(anchorX, 1f);
-            rect.anchorMax = new Vector2(anchorX, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = new Vector2(offsetX, -top);
+            cell.PlaceSquare(offsetX, top, SlotSize);
+            cell.Root.anchorMin = cell.Root.anchorMax = new Vector2(anchorX, 1f);
         }
 
         private static void SlotLabel(
@@ -321,12 +300,8 @@ namespace BattleBomb.UI.Chest
         {
             Text label = UiBuild.Legible(UiBuild.Label($"{caption} label", parent, caption, 9,
                 UiBuild.Bone, TextAnchor.UpperCenter, UiBuild.Mono));
-            RectTransform rect = label.rectTransform;
-            rect.anchorMin = new Vector2(anchorX, 1f);
-            rect.anchorMax = new Vector2(anchorX, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.sizeDelta = new Vector2(SlotSize, 18f);
-            rect.anchoredPosition = new Vector2(offsetX, -(top + SlotSize + 3f));
+            RectTransform rect = UiBuild.Pin(label.rectTransform, offsetX, top + SlotSize + 3f, SlotSize, 18f);
+            rect.anchorMin = rect.anchorMax = new Vector2(anchorX, 1f);
         }
 
         private static void Centre(

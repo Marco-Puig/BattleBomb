@@ -7,7 +7,7 @@ The live state: who is doing what, and what waits on Michael. Done work leaves t
 | Lane | Runs in | Now | Next |
 |---|---|---|---|
 | Orchestrator | Claude | Holds git; reviews and commits | |
-| Builder | Claude, holds Unity | 49: trimming | A demo with 47b in it, to see Timeline work in a built game |
+| Builder | Claude, holds Unity | A demo with everything up to job 49, to see Timeline work in a built game | What Michael and Marco say after playing online |
 | Art | OpenCode (GPT) | Job 4 is posted: what Michael picked on 30 December, a new king, and the rest of job 3. ChatGPT's image allowance is back on 31 December, about 15:45 | |
 
 Jobs are posted in `.opencode/<lane>/inbox.md` and answered in `outbox.md`. The Builder also messages the orchestrator; Michael says

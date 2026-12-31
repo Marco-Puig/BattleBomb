@@ -36,19 +36,12 @@ namespace BattleBomb.Editor.Art
             }
 
             RoomKitBuilder.EnsureFolder(Folder);
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (material == null)
-            {
-                material = new Material(Shader.Find("BattleBomb/SlashTrail")) { name = "SlashTrail" };
-                AssetDatabase.CreateAsset(material, MaterialPath);
-            }
-
+            Material material = RoomKitBuilder.MaterialAt(MaterialPath, "BattleBomb/SlashTrail");
             material.SetTexture("_BaseMap", strip);
             material.SetTexture("_MaskMap", mask);
             EditorUtility.SetDirty(material);
 
-            GameObject player = PrefabUtility.LoadPrefabContents(Prefab);
-            try
+            PropCardBuilder.Edit(Prefab, player =>
             {
                 Transform visual = player.transform.Find("Visual");
                 HeroPuppet puppet = visual.GetComponentInChildren<HeroPuppet>(true);
@@ -57,15 +50,9 @@ namespace BattleBomb.Editor.Art
                     throw new MissingReferenceException("The player has no hero puppet. Run Rebuild hero puppet first.");
                 }
 
-                Transform old = visual.Find("SlashTrail");
-                if (old != null)
-                {
-                    Object.DestroyImmediate(old.gameObject);
-                }
-
-                var trail = new GameObject("SlashTrail", typeof(MeshFilter), typeof(MeshRenderer), typeof(SlashTrail));
-                trail.transform.SetParent(visual, false);
-                var renderer = trail.GetComponent<MeshRenderer>();
+                GameObject trail = PropCardBuilder.Fresh(visual, "SlashTrail").gameObject;
+                trail.AddComponent<MeshFilter>();
+                var renderer = trail.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = material;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
@@ -73,15 +60,10 @@ namespace BattleBomb.Editor.Art
                 renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 renderer.enabled = false;
 
-                var serialized = new SerializedObject(trail.GetComponent<SlashTrail>());
+                var serialized = new SerializedObject(trail.AddComponent<SlashTrail>());
                 serialized.FindProperty("_puppet").objectReferenceValue = puppet;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.SaveAsPrefabAsset(player, Prefab);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(player);
-            }
+            });
 
             AssetDatabase.SaveAssets();
             return $"Slash trail: on the player prefab, {MaterialPath}.";

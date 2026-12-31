@@ -11,15 +11,15 @@ namespace BattleBomb.Tests.EditMode
     /// </summary>
     public sealed class SackTests
     {
-        private const int PotionId = 100;
+        internal const int PotionId = 100;
 
-        private static ItemInstance Gear(
+        internal static ItemInstance Gear(
             int id, ItemSlot slot = ItemSlot.Helmet,
             QualityRank quality = QualityRank.Rusty, int requiredLevel = 1) => new ItemInstance(
             new ItemIdentity(id, "Test Piece", slot),
             quality, new GearContribution(defence: 0.05f), new AffixRoll[0], requiredLevel);
 
-        private static ItemInstance Potion(QualityRank quality = QualityRank.Rusty) => new ItemInstance(
+        internal static ItemInstance Potion(QualityRank quality = QualityRank.Rusty) => new ItemInstance(
             new ItemIdentity(PotionId, "Vial of Health", ItemSlot.Consumable),
             quality, GearContribution.Zero, new AffixRoll[0], requiredLevel: 1,
             consumable: new RestorePayload(RestoreKind.Health, 0.35f));

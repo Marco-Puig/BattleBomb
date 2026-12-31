@@ -81,23 +81,14 @@ namespace BattleBomb.UI.Chest
         /// <summary>Places the bar by pixels down from the top of its parent.</summary>
         internal void Place(float y, float width)
         {
-            _root.anchorMin = new Vector2(0f, 1f);
-            _root.anchorMax = new Vector2(0f, 1f);
-            _root.pivot = new Vector2(0f, 1f);
-            _root.sizeDelta = new Vector2(width, Height);
-            _root.anchoredPosition = new Vector2(0f, -y);
+            UiBuild.Pin(_root, 0f, y, width, Height);
 
             float textWidth = Mathf.Max(120f, width - PadX * 2f - StepperWidth - TotalsWidth - 32f);
             // 24px of Passion One needs more than 26px of box, or Label drops the line entirely.
             UiBuild.Pin(_title.rectTransform, PadX, PadY - 2f, textWidth, 33f);
             UiBuild.Pin(_blurb.rectTransform, PadX, PadY + 31f, textWidth, 34f);
 
-            RectTransform stepper = UiBuild.Pin(
-                _stepper.rectTransform, 0f, PadY + 12f, StepperWidth, 38f);
-            stepper.anchorMin = new Vector2(1f, 1f);
-            stepper.anchorMax = new Vector2(1f, 1f);
-            stepper.pivot = new Vector2(1f, 1f);
-            stepper.anchoredPosition = new Vector2(-(PadX + TotalsWidth + 16f), -(PadY + 12f));
+            UiBuild.PinRight(_stepper.rectTransform, PadX + TotalsWidth + 16f, PadY + 12f, StepperWidth, 38f);
 
             UiBuild.Pin(_below.rectTransform, 6f, 0f, 64f, 38f);
             UiBuild.Pin(_rank.rectTransform, 70f, 0f, 124f, 38f);

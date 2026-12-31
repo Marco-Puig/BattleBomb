@@ -87,45 +87,13 @@ namespace BattleBomb.Core.Stats
             IReadOnlyList<ElementalMultiplier> elementalResistances = null,
             float magicPerMana = 0f)
         {
-            float weaponDamage = 0f;
-            float swingBonus = 0f;
-            float defence = 0f;
-            float weight = 0f;
-            float weightReduction = 0f;
-            float critChance = 0f;
-            float critDamageBonus = 0f;
-            float lifeSteal = 0f;
-            float healthBonus = 0f;
-            float manaBonus = 0f;
-            float manaRegen = 0f;
-            float knockbackBonus = 0f;
-            float magicDamage = 0f;
-            float magicRange = 0f;
-
-            int count = gear != null ? gear.Count : 0;
-            for (int i = 0; i < count; i++)
+            GearContribution worn = GearContribution.Zero;
+            for (int i = 0; i < (gear != null ? gear.Count : 0); i++)
             {
-                GearContribution piece = gear[i];
-                weaponDamage += piece.WeaponDamage;
-                swingBonus += piece.SwingSpeedBonus;
-                defence += piece.Defence;
-                weight += piece.Weight;
-                weightReduction += piece.WeightReduction;
-                critChance += piece.CritChance;
-                critDamageBonus += piece.CritDamageBonus;
-                lifeSteal += piece.LifeSteal;
-                healthBonus += piece.MaxHealthBonus;
-                manaBonus += piece.MaxManaBonus;
-                manaRegen += piece.ManaRegen;
-                knockbackBonus += piece.KnockbackBonus;
-                magicDamage += piece.MagicDamage;
-                magicRange += piece.MagicRange;
+                worn += gear[i];
             }
 
-            if (weaponDamage <= 0f)
-            {
-                weaponDamage = tuning.UnarmedDamage;
-            }
+            float weaponDamage = worn.WeaponDamage > 0f ? worn.WeaponDamage : tuning.UnarmedDamage;
 
             float speedBonus = stats.Speed * tuning.MoveSpeedPerPoint;
             float slowResist = 0f;
@@ -137,24 +105,24 @@ namespace BattleBomb.Core.Stats
             }
 
             float magicPower = 1f + stats.Mana * magicPerMana;
-            float netWeight = Mathf.Max(0f, weight * (1f - Mathf.Clamp01(weightReduction)));
+            float netWeight = Mathf.Max(0f, worn.Weight * (1f - Mathf.Clamp01(worn.WeightReduction)));
 
             return new StatSheet(
-                maxHealth: tuning.BaseMaxHealth + stats.Hp * tuning.HealthPerPoint + healthBonus,
-                maxMana: tuning.BaseMaxMana + stats.Mana * tuning.ManaPerPoint + manaBonus,
-                manaRegen: (tuning.BaseManaRegen + manaRegen) * magicPower,
+                maxHealth: tuning.BaseMaxHealth + stats.Hp * tuning.HealthPerPoint + worn.MaxHealthBonus,
+                maxMana: tuning.BaseMaxMana + stats.Mana * tuning.ManaPerPoint + worn.MaxManaBonus,
+                manaRegen: (tuning.BaseManaRegen + worn.ManaRegen) * magicPower,
                 weaponDamage: weaponDamage * (1f + stats.Strength * tuning.DamagePerStrengthPoint),
-                swingSpeedMultiplier: Mathf.Max(MinSwingSpeedMultiplier, 1f + swingBonus),
-                critChance: Mathf.Clamp01(critChance),
-                critDamageMultiplier: tuning.BaseCritDamageMultiplier + critDamageBonus,
-                defence: Mathf.Clamp(defence, 0f, tuning.DefenceCap),
+                swingSpeedMultiplier: Mathf.Max(MinSwingSpeedMultiplier, 1f + worn.SwingSpeedBonus),
+                critChance: Mathf.Clamp01(worn.CritChance),
+                critDamageMultiplier: tuning.BaseCritDamageMultiplier + worn.CritDamageBonus,
+                defence: Mathf.Clamp(worn.Defence, 0f, tuning.DefenceCap),
                 moveSpeedMultiplier: 1f + speedBonus,
                 slowResist: slowResist,
                 weightSlow: netWeight * tuning.SlowPerWeight,
-                lifeSteal: Mathf.Clamp01(lifeSteal),
-                knockbackMultiplier: 1f + knockbackBonus,
-                magicDamage: Mathf.Max(0f, magicDamage),
-                magicRange: Slowing(Mathf.Max(0f, magicRange), tuning.MagicRangeCeiling, tuning.MagicRangeScale),
+                lifeSteal: Mathf.Clamp01(worn.LifeSteal),
+                knockbackMultiplier: 1f + worn.KnockbackBonus,
+                magicDamage: Mathf.Max(0f, worn.MagicDamage),
+                magicRange: Slowing(Mathf.Max(0f, worn.MagicRange), tuning.MagicRangeCeiling, tuning.MagicRangeScale),
                 magicPower: magicPower,
                 elementalResistance: BuildResistance(elementalResistances, tuning.ElementalResistCap));
         }

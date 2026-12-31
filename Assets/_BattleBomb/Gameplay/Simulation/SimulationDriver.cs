@@ -329,6 +329,13 @@ namespace BattleBomb.Gameplay.Simulation
             return actor != null ? actor.GetComponent<PlayerInventory>() : null;
         }
 
+        /// <summary>This machine's own players and their bags: online, the partner's live on the partner's own.</summary>
+        public IEnumerable<(CharacterActor Knight, PlayerInventory Bag)> LocalBags() =>
+            from knight in Characters.Ordered
+            let bag = knight.GetComponent<PlayerInventory>()
+            where bag != null && Players.IsLocal(knight.PlayerId)
+            select (knight, bag);
+
         /// <summary>Whose menu acted last on this machine: on a couch two of them share one purse.</summary>
         public int LastAsked { get; internal set; }
 
@@ -1679,17 +1686,8 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         internal void ResolveHits(CharacterActor attacker, in AttackTuning attack)
         {
-            CollectCandidates(attacker.Position, attacker, includePartners: true);
-            if (attack.ResolvesOnLanding)
-            {
-                // The slam bursts radially around the landing point (D14 as the reticle).
-                HitResolver.ResolveRadial(attacker.Position, attack, _candidatePositions, _hitIndices, _enemyCandidates);
-            }
-            else
-            {
-                HitResolver.Resolve(attacker.Position, attacker.Facing, attack, _candidatePositions, _hitIndices, _enemyCandidates);
-            }
-
+            // The slam bursts radially around the landing point (D14 as the reticle).
+            CollectHits(attacker, attack, attack.ResolvesOnLanding);
             int attackerHitstop = 0;
             for (int i = 0; i < _hitIndices.Count; i++)
             {
@@ -1704,10 +1702,7 @@ namespace BattleBomb.Gameplay.Simulation
                 }
                 else if (owner is CharacterActor partner)
                 {
-                    HitResult shove = HitApplication.Apply(
-                        attack, attacker.Position, attacker.Facing, attacker.StrikeMomentum,
-                        ElementId.None, 1f, TargetKind.Partner, partner.Position,
-                        ElementalDefence.None, ElementalMultipliers.Neutral);
+                    HitResult shove = ShoveOf(attacker, attack, partner);
                     Shove(attacker, partner, shove.Impulse, shove.HitstopSteps);
                 }
             }
@@ -1731,16 +1726,7 @@ namespace BattleBomb.Gameplay.Simulation
         /// </summary>
         internal void ResolveCast(CharacterActor caster, in AttackTuning cast)
         {
-            CollectCandidates(caster.Position, caster, includePartners: true);
-            if (cast.IsRadial)
-            {
-                HitResolver.ResolveRadial(caster.Position, cast, _candidatePositions, _hitIndices, _enemyCandidates);
-            }
-            else
-            {
-                HitResolver.Resolve(caster.Position, caster.Facing, cast, _candidatePositions, _hitIndices, _enemyCandidates);
-            }
-
+            CollectHits(caster, cast, cast.IsRadial);
             ElementId element = caster.Element;
             int casterHitstop = 0;
             for (int i = 0; i < _hitIndices.Count; i++)
@@ -1750,11 +1736,7 @@ namespace BattleBomb.Gameplay.Simulation
                 {
                     // D21 holds for magic too: a partner caught in the blast is shoved, never
                     // burned and never hurt. No damage resolves, so no number appears.
-                    HitResult shove = HitApplication.Apply(
-                        cast, caster.Position, caster.Facing, caster.StrikeMomentum,
-                        ElementId.None, 1f, TargetKind.Partner, partner.Position,
-                        ElementalDefence.None, ElementalMultipliers.Neutral);
-                    Shove(caster, partner, shove.Impulse, 0);
+                    Shove(caster, partner, ShoveOf(caster, cast, partner).Impulse, 0);
                     continue;
                 }
 
@@ -1771,6 +1753,23 @@ namespace BattleBomb.Gameplay.Simulation
                 caster.ApplyHitstop(casterHitstop);
             }
         }
+
+        private void CollectHits(CharacterActor from, in AttackTuning blow, bool isRadial)
+        {
+            CollectCandidates(from.Position, from, includePartners: true);
+            if (isRadial)
+            {
+                HitResolver.ResolveRadial(from.Position, blow, _candidatePositions, _hitIndices, _enemyCandidates);
+            }
+            else
+            {
+                HitResolver.Resolve(from.Position, from.Facing, blow, _candidatePositions, _hitIndices, _enemyCandidates);
+            }
+        }
+
+        private static HitResult ShoveOf(CharacterActor from, in AttackTuning blow, CharacterActor partner) => HitApplication.Apply(
+            blow, from.Position, from.Facing, from.StrikeMomentum, ElementId.None, 1f, TargetKind.Partner, partner.Position,
+            ElementalDefence.None, ElementalMultipliers.Neutral);
 
         /// <summary>
         /// An equipment active's burst (D37): a radial hit around the wearer whose damage is a

@@ -1,10 +1,8 @@
 using System.IO;
 using BattleBomb.Gameplay.World.Markers;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 
 namespace BattleBomb.Editor.Art
 {
@@ -29,25 +27,21 @@ namespace BattleBomb.Editor.Art
             EnsureFolder(layout.MaterialFolder);
             EnsureFolder(Path.GetDirectoryName(layout.PrefabPath).Replace('\\', '/'));
 
-            Scene stage = EditorSceneManager.NewPreviewScene();
-            try
+            string floorNote = string.Empty;
+            string surroundNote = string.Empty;
+            TavernEffectsBuilder.SavePrefab(layout.PrefabPath, root =>
             {
-                var root = new GameObject(layout.Kit);
-                SceneManager.MoveGameObjectToScene(root, stage);
-
                 foreach (RoomKitCard card in layout.Cards)
                 {
                     Place(layout, root.transform, card);
                 }
 
-                string floorNote = string.Empty;
                 if (layout.Floor != null && !string.IsNullOrEmpty(layout.Floor.File))
                 {
                     Place(layout, root.transform, layout.Floor);
                     floorNote = " and a floor";
                 }
 
-                string surroundNote = string.Empty;
                 if (layout.Surround.Any)
                 {
                     RoomKitSurround surround = layout.Surround;
@@ -71,7 +65,7 @@ namespace BattleBomb.Editor.Art
 
                 foreach (RoomKitEffect effect in layout.Effects)
                 {
-                    var placed = (GameObject)PrefabUtility.InstantiatePrefab(PrefabOf(effect), stage);
+                    var placed = (GameObject)PrefabUtility.InstantiatePrefab(PrefabOf(effect), root.scene);
                     placed.transform.SetParent(root.transform, false);
                     placed.transform.localPosition = effect.Position;
                 }
@@ -86,17 +80,9 @@ namespace BattleBomb.Editor.Art
                     marker.FindProperty("_npc").objectReferenceValue = prefab;
                     marker.ApplyModifiedPropertiesWithoutUndo();
                 }
-
-                PrefabUtility.SaveAsPrefabAsset(root, layout.PrefabPath, out bool saved);
-                AssetDatabase.SaveAssets();
-                return saved
-                    ? $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects, {layout.Npcs.Length} people -> {layout.PrefabPath}"
-                    : $"{layout.Kit}: FAILED to save {layout.PrefabPath}";
-            }
-            finally
-            {
-                EditorSceneManager.ClosePreviewScene(stage);
-            }
+            });
+            AssetDatabase.SaveAssets();
+            return $"{layout.Kit}: {layout.Cards.Length} cards{floorNote}{surroundNote}, {layout.Effects.Length} effects, {layout.Npcs.Length} people -> {layout.PrefabPath}";
         }
 
         private static GameObject PrefabOf(RoomKitEffect effect)
@@ -151,16 +137,7 @@ namespace BattleBomb.Editor.Art
 
         private static Material MaterialFor(RoomKitLayout layout, string name, Texture2D texture, bool cutout, Vector2 tiling)
         {
-            string path = $"{layout.MaterialFolder}/{name}.mat";
-            Shader shader = Shader.Find(layout.Unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.shader = shader;
+            Material material = MaterialAt(layout, name, layout.Unlit);
             material.SetTexture("_BaseMap", texture);
             material.SetTextureScale("_BaseMap", tiling);
             material.SetColor("_BaseColor", Color.white);
@@ -184,8 +161,20 @@ namespace BattleBomb.Editor.Art
 
         private static Material FlatMaterial(RoomKitLayout layout, string name, Color colour, bool unlit)
         {
-            string path = $"{layout.MaterialFolder}/{name}.mat";
-            Shader shader = Shader.Find(unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
+            Material material = MaterialAt(layout, name, unlit);
+            material.SetColor("_BaseColor", colour);
+            material.SetFloat("_Smoothness", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static Material MaterialAt(RoomKitLayout layout, string name, bool unlit) =>
+            MaterialAt($"{layout.MaterialFolder}/{name}.mat", unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
+
+        /// <summary>The material at <paramref name="path"/>, made if there is none, drawn by <paramref name="shaderName"/>.</summary>
+        internal static Material MaterialAt(string path, string shaderName)
+        {
+            Shader shader = Shader.Find(shaderName);
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
@@ -194,13 +183,10 @@ namespace BattleBomb.Editor.Art
             }
 
             material.shader = shader;
-            material.SetColor("_BaseColor", colour);
-            material.SetFloat("_Smoothness", 0f);
-            EditorUtility.SetDirty(material);
             return material;
         }
 
-        private static GameObject Quad(Transform parent, string name, Material material)
+        internal static GameObject Quad(Transform parent, string name, Material material)
         {
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = name;

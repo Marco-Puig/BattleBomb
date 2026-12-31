@@ -4,6 +4,7 @@ using BattleBomb.Presentation.Characters;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using static BattleBomb.Editor.Art.PropCardBuilder;
 
 namespace BattleBomb.Editor.Art
 {
@@ -19,10 +20,6 @@ namespace BattleBomb.Editor.Art
         private const string Sword = "Assets/_BattleBomb/Art/weapons/sword/AI/sword__ai_v1.png";
         private const string KoStar = "Assets/_BattleBomb/Art/effects/feedback/AI/feedback-ko-star__ai_v1.png";
         private const string Materials = "Assets/_BattleBomb/Data/Materials/Hero";
-
-        // The template is drawn at H = 1600 px; the hero stands as tall as the 2-unit capsule.
-        private const float Unit = 2f / 1600f;
-        private const float LayerStep = 0.004f;
 
         private static readonly Vector2 Grip = new Vector2(-20f, -80f);
 
@@ -43,19 +40,12 @@ namespace BattleBomb.Editor.Art
             AssetDatabase.Refresh();
             RoomKitBuilder.EnsureFolder(Materials);
             var cards = new List<Renderer>();
-            GameObject player = PrefabUtility.LoadPrefabContents(Prefab);
-            try
+            Edit(Prefab, player =>
             {
                 Transform visual = player.transform.Find("Visual");
                 visual.Find("ShadowProxy").GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
 
-                Transform old = visual.Find("Puppet");
-                if (old != null)
-                {
-                    Object.DestroyImmediate(old.gameObject);
-                }
-
-                Transform puppet = Joint(visual, "Puppet", Vector2.zero);
+                Transform puppet = Fresh(visual, "Puppet");
                 Transform lean = Joint(puppet, "Lean", Vector2.zero);
                 Transform hips = Joint(lean, "Root", new Vector2(0f, 176f));
                 Transform neck = Joint(hips, "Neck", new Vector2(0f, 293f));
@@ -114,12 +104,7 @@ namespace BattleBomb.Editor.Art
                 flash.FindProperty("_renderer").objectReferenceValue = torso;
                 Fill(flash.FindProperty("_parts"), cards.ToArray());
                 flash.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.SaveAsPrefabAsset(player, Prefab);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(player);
-            }
+            });
 
             string[] heroes = AssetDatabase.FindAssets("t:" + nameof(CharacterDefinition));
             foreach (string guid in heroes)
@@ -182,30 +167,8 @@ namespace BattleBomb.Editor.Art
             return stars.gameObject;
         }
 
-        private static Transform Joint(Transform parent, string name, Vector2 offsetPx)
-        {
-            var joint = new GameObject(name).transform;
-            joint.SetParent(parent, false);
-            joint.localPosition = new Vector3(offsetPx.x * Unit, offsetPx.y * Unit, 0f);
-            return joint;
-        }
-
-        private static Renderer Card(Transform joint, Material material, string name, Vector2 sizePx, Vector2 pivot, int layer)
-        {
-            Vector2 size = sizePx * Unit;
-            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = name;
-            Object.DestroyImmediate(quad.GetComponent<Collider>());
-            quad.transform.SetParent(joint, false);
-            quad.transform.localPosition = new Vector3(
-                (0.5f - pivot.x) * size.x, (0.5f - pivot.y) * size.y, -layer * LayerStep);
-            quad.transform.localScale = new Vector3(size.x, size.y, 1f);
-            var renderer = quad.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return renderer;
-        }
+        private static Renderer Card(Transform joint, Material material, string name, Vector2 sizePx, Vector2 pivot, int layer) =>
+            PropCardBuilder.Card(joint, name, material, sizePx * BodyPixel, pivot, layer);
 
         private static void Fill(SerializedProperty array, Object[] values)
         {

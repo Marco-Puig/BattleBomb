@@ -34,7 +34,7 @@ namespace BattleBomb.Editor.Art
         private const float StrawHeight = 1.1f;
 
         // H = 1600 px stands 2 u, as a hero does.
-        private const float BodyPixel = 2f / 1600f;
+        internal const float BodyPixel = 2f / 1600f;
         // A hidden step behind the bar: seen from the camera, the bar's edge crosses his belly.
         private const float BarkeepStep = 1.12f;
         private static readonly Vector2 ArmPivot = new Vector2(0.504f, 0.667f);
@@ -183,7 +183,7 @@ namespace BattleBomb.Editor.Art
             return hips;
         }
 
-        private static Transform Joint(Transform parent, string name, Vector2 offsetPx)
+        internal static Transform Joint(Transform parent, string name, Vector2 offsetPx)
         {
             var joint = new GameObject(name).transform;
             joint.SetParent(parent, false);
@@ -272,13 +272,18 @@ namespace BattleBomb.Editor.Art
             return system;
         }
 
-        private static void Edit(string path, Action<GameObject> build)
+        /// <summary>Changes the prefab at <paramref name="path"/> and saves it.</summary>
+        internal static void Edit(string path, Action<GameObject> build)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             try
             {
                 build(root);
-                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+                if (!saved)
+                {
+                    throw new InvalidOperationException($"Could not save {path}.");
+                }
             }
             finally
             {
@@ -286,7 +291,8 @@ namespace BattleBomb.Editor.Art
             }
         }
 
-        private static Transform Fresh(Transform parent, string name)
+        /// <summary>An empty child in place of any that had this name.</summary>
+        internal static Transform Fresh(Transform parent, string name)
         {
             Transform old = parent.Find(name);
             if (old != null)
@@ -317,17 +323,17 @@ namespace BattleBomb.Editor.Art
         {
             Texture2D texture = RoomKitBuilder.ImportTexture(art, TextureWrapMode.Clamp);
             Vector2Int drawn = ArtImport.DrawnSize(texture);
-            var scale = new Vector3(drawn.x * pixel, drawn.y * pixel, 1f);
-            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = name;
-            UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
-            quad.transform.SetParent(parent, false);
+            Material material = CardMaterial($"{Materials}/{Path.GetFileNameWithoutExtension(art)}.mat", texture);
+            return Card(parent, name, material, new Vector2(drawn.x * pixel, drawn.y * pixel), pivot, layer);
+        }
+
+        internal static Renderer Card(Transform parent, string name, Material material, Vector2 size, Vector2 pivot, int layer)
+        {
+            GameObject quad = RoomKitBuilder.Quad(parent, name, material);
             quad.transform.localPosition = new Vector3(
-                (0.5f - pivot.x) * scale.x, (0.5f - pivot.y) * scale.y, -layer * LayerStep);
-            quad.transform.localScale = scale;
+                (0.5f - pivot.x) * size.x, (0.5f - pivot.y) * size.y, -layer * LayerStep);
+            quad.transform.localScale = new Vector3(size.x, size.y, 1f);
             var renderer = quad.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = CardMaterial($"{Materials}/{Path.GetFileNameWithoutExtension(art)}.mat", texture);
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
             // The prop's own shadow caster stands around the card and would shade it.
             renderer.receiveShadows = false;
             return renderer;
@@ -348,15 +354,7 @@ namespace BattleBomb.Editor.Art
         /// <summary>A lit, alpha-clipped material showing one drawing, made or refreshed at <paramref name="path"/>.</summary>
         internal static Material CardMaterial(string path, Texture2D texture)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.shader = shader;
+            Material material = RoomKitBuilder.MaterialAt(path, "Universal Render Pipeline/Lit");
             material.SetTexture("_BaseMap", texture);
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Smoothness", 0f);

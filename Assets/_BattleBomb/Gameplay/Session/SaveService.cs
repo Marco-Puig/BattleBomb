@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BattleBomb.Core.Chapters;
 using BattleBomb.Core.Saves;
 using BattleBomb.Gameplay.Characters;
@@ -91,21 +92,9 @@ namespace BattleBomb.Gameplay.Session
             }
 
             _states.Clear();
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
+            foreach ((CharacterActor knight, PlayerInventory bag) in _driver.LocalBags())
             {
-                // Each machine saves only its own players: online, the partner's are saved on
-                // their own machine, into their own file. On the couch both are this machine's.
-                if (!_driver.Players.IsLocal(actors[i].PlayerId))
-                {
-                    continue;
-                }
-
-                PlayerInventory bag = actors[i].GetComponent<PlayerInventory>();
-                if (bag != null)
-                {
-                    _states.Add(new CharacterState(actors[i].Element, bag.Ledger, bag.Inventory));
-                }
+                _states.Add(new CharacterState(knight.Element, bag.Ledger, bag.Inventory));
             }
 
             SaveGame save = SaveMapper.Capture(
@@ -116,20 +105,7 @@ namespace BattleBomb.Gameplay.Session
         }
 
         /// <summary>A guest's own player has had its copy from the host at least once.</summary>
-        private bool GuestCopyArrived()
-        {
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
-            {
-                PlayerInventory bag = actors[i].GetComponent<PlayerInventory>();
-                if (bag != null && bag.MirroredFromHost && _driver.Players.IsLocal(actors[i].PlayerId))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        private bool GuestCopyArrived() => _driver.LocalBags().Any(each => each.Bag.MirroredFromHost);
 
         /// <summary>Once per run, not once per autosave moment — five identical errors between
         /// the first checkpoint and the quit would bury the one that explains itself.</summary>

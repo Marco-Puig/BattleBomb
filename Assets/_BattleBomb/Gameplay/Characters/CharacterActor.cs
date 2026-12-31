@@ -790,11 +790,6 @@ namespace BattleBomb.Gameplay.Characters
             }
 
             ApplyDefinition();
-            _activeKit = _kit;
-            _activeMagic = _magic;
-            _activeTuning = _tuning;
-            _mana = ManaPool.Full(_statTuning.BaseMaxMana);
-            _condition = PlayerCondition.Fresh(_definition != null ? _definition.MaxHealth : 100f);
             RefreshStats();
         }
 
@@ -819,6 +814,11 @@ namespace BattleBomb.Gameplay.Characters
             _reviveRange = _definition != null ? _definition.ReviveRange : 1.8f;
             _reviveGraceSteps = _definition != null ? _definition.ReviveGraceSteps : 60;
             _quickUseCooldownSteps = _definition != null ? _definition.QuickUseCooldownSteps : 180;
+            _activeKit = _kit;
+            _activeMagic = _magic;
+            _activeTuning = _tuning;
+            _mana = ManaPool.Full(_statTuning.BaseMaxMana);
+            _condition = PlayerCondition.Fresh(_definition != null ? _definition.MaxHealth : 100f);
         }
 
         /// <summary>Where the next attempt reset puts this player (D49): the stage's spawn, then
@@ -1180,11 +1180,6 @@ namespace BattleBomb.Gameplay.Characters
                 _source = GetComponent<IPlayerCommandSource>();
             }
             ApplyDefinition();
-            _activeKit = _kit;
-            _activeMagic = _magic;
-            _activeTuning = _tuning;
-            _mana = ManaPool.Full(_statTuning.BaseMaxMana);
-            _condition = PlayerCondition.Fresh(_definition != null ? _definition.MaxHealth : 100f);
             _state = MotorState.AtRest(transform.position);
             _previous = _state;
 

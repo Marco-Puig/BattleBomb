@@ -1,8 +1,6 @@
 using BattleBomb.Presentation.Effects;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace BattleBomb.Editor.Art
 {
@@ -35,11 +33,8 @@ namespace BattleBomb.Editor.Art
             };
             Material pebble = Spark("debris", Earth + "earth-pebble__ai_v1.png");
 
-            Scene stage = EditorSceneManager.NewPreviewScene();
-            try
+            TavernEffectsBuilder.SavePrefab(PrefabPath, root =>
             {
-                var root = new GameObject("ImpactFx");
-                SceneManager.MoveGameObjectToScene(root, stage);
                 ParticleSystem debris = Debris(root.transform, pebble);
                 var fx = new SerializedObject(root.AddComponent<ImpactFx>());
                 SerializedProperty list = fx.FindProperty("_sparks");
@@ -51,14 +46,9 @@ namespace BattleBomb.Editor.Art
 
                 fx.FindProperty("_debris").objectReferenceValue = debris;
                 fx.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath, out bool saved);
-                AssetDatabase.SaveAssets();
-                return saved ? $"Impact effects -> {PrefabPath}" : $"FAILED to save {PrefabPath}";
-            }
-            finally
-            {
-                EditorSceneManager.ClosePreviewScene(stage);
-            }
+            });
+            AssetDatabase.SaveAssets();
+            return $"Impact effects -> {PrefabPath}";
         }
 
         private static Material Spark(string name, string art) =>

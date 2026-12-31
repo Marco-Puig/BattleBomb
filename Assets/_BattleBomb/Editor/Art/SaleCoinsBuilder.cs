@@ -26,31 +26,17 @@ namespace BattleBomb.Editor.Art
             Material face = Drawing("coin", Coins + "coins-coin__ai_v1.png");
             Material edge = Drawing("coin-edge", Coins + "coins-coin-edge__ai_v1.png");
 
-            GameObject root = PrefabUtility.LoadPrefabContents(ShopkeeperPath);
-            try
+            PropCardBuilder.Edit(ShopkeeperPath, root =>
             {
-                Transform old = root.transform.Find("Sales");
-                if (old != null)
-                {
-                    Object.DestroyImmediate(old.gameObject);
-                }
-
-                var sales = new GameObject("Sales").transform;
-                sales.SetParent(root.transform, false);
+                Transform sales = PropCardBuilder.Fresh(root.transform, "Sales");
                 sales.gameObject.AddComponent<ShopSales>();
                 var coins = new SerializedObject(sales.gameObject.AddComponent<SaleCoins>());
                 coins.FindProperty("_faces").objectReferenceValue = Drawn(sales, "Coin Faces", face);
                 coins.FindProperty("_edges").objectReferenceValue = Drawn(sales, "Coin Edges", edge);
                 coins.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(root, ShopkeeperPath, out bool saved);
-                AssetDatabase.SaveAssets();
-                return saved ? $"Sale coins -> {ShopkeeperPath}" : $"FAILED to save {ShopkeeperPath}";
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(root);
-            }
+            });
+            AssetDatabase.SaveAssets();
+            return $"Sale coins -> {ShopkeeperPath}";
         }
 
         private static Material Drawing(string name, string art) =>

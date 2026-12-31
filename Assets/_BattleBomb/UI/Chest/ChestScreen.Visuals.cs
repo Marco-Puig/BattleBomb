@@ -193,38 +193,21 @@ namespace BattleBomb.UI.Chest
             float headTop = HasTabs ? 46f : 4f;
 
             Image coinPill = UiBuild.Box("CoinPill", pad, UiBuild.Well);
-            RectTransform pill = UiBuild.Pin(coinPill.rectTransform, 0f, headTop, 108f, 30f);
-            pill.anchorMin = new Vector2(1f, 1f);
-            pill.anchorMax = new Vector2(1f, 1f);
-            pill.pivot = new Vector2(1f, 1f);
-            pill.anchoredPosition = new Vector2(-172f, -headTop);
+            UiBuild.PinRight(coinPill.rectTransform, 172f, headTop, 108f, 30f);
             _coin = UiBuild.Label("Coin", coinPill.rectTransform, string.Empty, 15, UiBuild.Gold,
                 TextAnchor.MiddleCenter, UiBuild.Ui);
 
             _sackMeterText = UiBuild.Label("SackText", pad, string.Empty, 9, UiBuild.Faint,
                 TextAnchor.MiddleRight, UiBuild.Mono);
-            RectTransform meterText = UiBuild.Pin(_sackMeterText.rectTransform, 0f, headTop, 144f, 20f);
-            meterText.anchorMin = new Vector2(1f, 1f);
-            meterText.anchorMax = new Vector2(1f, 1f);
-            meterText.pivot = new Vector2(1f, 1f);
-            meterText.anchoredPosition = new Vector2(-28f, 5f - headTop);
+            UiBuild.PinRight(_sackMeterText.rectTransform, 28f, headTop - 5f, 144f, 20f);
 
             _sackMeter = UiBuild.Meter("SackMeter", pad, UiBuild.Brass);
-            RectTransform well = (RectTransform)_sackMeter.transform.parent;
-            well.anchorMin = new Vector2(1f, 1f);
-            well.anchorMax = new Vector2(1f, 1f);
-            well.pivot = new Vector2(1f, 1f);
-            well.sizeDelta = new Vector2(118f, 7f);
-            well.anchoredPosition = new Vector2(-28f, -(headTop + 19f));
+            UiBuild.PinRight((RectTransform)_sackMeter.transform.parent, 28f, headTop + 19f, 118f, 7f);
 
             // Leaving must be reachable by every input the game has: a tap or click on this, B,
             // Escape, or Start. A screen with no visible way out is the same as having none.
             Image closeBox = UiBuild.Box("Close", pad, UiBuild.Well);
-            RectTransform close = UiBuild.Pin(closeBox.rectTransform, 0f, headTop, 22f, 22f);
-            close.anchorMin = new Vector2(1f, 1f);
-            close.anchorMax = new Vector2(1f, 1f);
-            close.pivot = new Vector2(1f, 1f);
-            close.anchoredPosition = new Vector2(0f, -headTop);
+            UiBuild.PinRight(closeBox.rectTransform, 0f, headTop, 22f, 22f);
             UiBuild.Label("X", closeBox.rectTransform, "✕", 13, UiBuild.Muted,
                 TextAnchor.MiddleCenter, UiBuild.Ui);
 
@@ -289,11 +272,7 @@ namespace BattleBomb.UI.Chest
             }
 
             Image sortBox = UiBuild.Box("Sort", _filterRow, UiBuild.Well);
-            RectTransform sort = UiBuild.Pin(sortBox.rectTransform, 0f, top, 150f, ChipHeight);
-            sort.anchorMin = new Vector2(1f, 1f);
-            sort.anchorMax = new Vector2(1f, 1f);
-            sort.pivot = new Vector2(1f, 1f);
-            sort.anchoredPosition = new Vector2(0f, -top);
+            UiBuild.PinRight(sortBox.rectTransform, 0f, top, 150f, ChipHeight);
             UiBuild.Label("Label", sortBox.rectTransform, "SORT", 9, UiBuild.Brass,
                 TextAnchor.MiddleLeft, UiBuild.Mono).rectTransform.offsetMin = new Vector2(10f, 0f);
             _sortText = UiBuild.Label("Value", sortBox.rectTransform, "Quality", 12, UiBuild.Bone,
@@ -808,8 +787,11 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
-            ItemInstance item = _bag.Inventory.Items[bagIndex].Item;
+            ShowMenu(_popover, _bag.Inventory.Items[bagIndex].Item, GridAnchor(), _cellSize, GridWidth());
+        }
 
+        private void ShowMenu(ActionPopover popover, in ItemInstance item, Vector2 at, float cell, float width)
+        {
             _popLabels.Clear();
             _popPrices.Clear();
             for (int i = 0; i < _menu.Count; i++)
@@ -818,7 +800,7 @@ namespace BattleBomb.UI.Chest
                 _popPrices.Add(PriceFor(_menu[i], item));
             }
 
-            _popover.Show(item, _popLabels, _popPrices, _nav.Action, GridAnchor(), _cellSize, GridWidth());
+            popover.Show(item, _popLabels, _popPrices, _nav.Action, at, cell, width);
         }
 
         /// <summary>Where the cursor's cell is drawn: the view has scrolled
@@ -901,17 +883,7 @@ namespace BattleBomb.UI.Chest
                 return;
             }
 
-            _popLabels.Clear();
-            _popPrices.Clear();
-            for (int i = 0; i < _menu.Count; i++)
-            {
-                _popLabels.Add(NameFor(_menu[i], worn));
-                _popPrices.Add(PriceFor(_menu[i], worn));
-            }
-
-            _heroPanel.Popover.Show(
-                worn, _popLabels, _popPrices, _nav.Action, at,
-                _heroPanel.SlotPixels, _heroPanel.DollWidth);
+            ShowMenu(_heroPanel.Popover, worn, at, _heroPanel.SlotPixels, _heroPanel.DollWidth);
         }
 
         private static string LockVerb(in ItemInstance item) => item.Locked ? "Unlock" : "Lock";

@@ -88,11 +88,7 @@ namespace BattleBomb.UI.Chest
         /// </summary>
         internal void Place(float y, float width, float height)
         {
-            _root.anchorMin = new Vector2(0f, 1f);
-            _root.anchorMax = new Vector2(0f, 1f);
-            _root.pivot = new Vector2(0f, 1f);
-            _root.sizeDelta = new Vector2(width, height);
-            _root.anchoredPosition = new Vector2(0f, -y);
+            UiBuild.Pin(_root, 0f, y, width, height);
 
             float pad = Mathf.Min(PadY, height * 0.12f);
             float frame = Mathf.Max(32f, height - pad * 2f);
@@ -115,11 +111,7 @@ namespace BattleBomb.UI.Chest
             // clipping, so a box measured to the glyph loses the line entirely.
             UiBuild.Pin(_rankLine.rectTransform, textLeft, rankTop - 2f, textWidth, RankHeight);
 
-            _chipRow.anchorMin = new Vector2(0f, 1f);
-            _chipRow.anchorMax = new Vector2(0f, 1f);
-            _chipRow.pivot = new Vector2(0f, 1f);
-            _chipRow.sizeDelta = new Vector2(textWidth, ChipHeight);
-            _chipRow.anchoredPosition = new Vector2(textLeft, -(rankTop + RankHeight + 2f));
+            UiBuild.Pin(_chipRow, textLeft, rankTop + RankHeight + 2f, textWidth, ChipHeight);
 
             UiBuild.PinRight(_coin.rectTransform, PadX + 74f, pad + 6f, 12f, 12f);
             UiBuild.PinRight(_price.rectTransform, PadX, pad, PriceWidth - 24f, 26f);

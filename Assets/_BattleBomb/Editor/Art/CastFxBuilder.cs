@@ -507,16 +507,7 @@ namespace BattleBomb.Editor.Art
             bool flip = false, Vector2 sway = default, Vector3 shake = default,
             float tumble = 0f, float reveal = 0f)
         {
-            string path = $"{MaterialFolder}/{name}.mat";
-            Shader shader = Shader.Find(LivingShader);
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.shader = shader;
+            Material material = RoomKitBuilder.MaterialAt($"{MaterialFolder}/{name}.mat", LivingShader);
             material.shaderKeywords = new string[0];
             material.SetTexture("_BaseMap", texture);
             material.SetColor("_BaseColor", Color.white);

@@ -241,15 +241,7 @@ namespace BattleBomb.Editor.Art
         /// <summary>An unlit, alpha-blended material showing one drawing, made or refreshed at <paramref name="path"/>.</summary>
         internal static Material TransparentMaterial(string path, Texture2D texture)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, path);
-            }
-
-            material.shader = shader;
+            Material material = RoomKitBuilder.MaterialAt(path, "Universal Render Pipeline/Particles/Unlit");
             material.SetTexture("_BaseMap", texture);
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Surface", 1f);

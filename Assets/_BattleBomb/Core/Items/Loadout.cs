@@ -108,23 +108,18 @@ namespace BattleBomb.Core.Items
         /// <summary>Every worn piece's stat block, for the StatSheet rebuild.</summary>
         public void CollectContributions(List<Stats.GearContribution> into)
         {
-            if (!_helmet.IsEmpty) into.Add(_helmet.TotalContribution());
-            if (!_chest.IsEmpty) into.Add(_chest.TotalContribution());
-            if (!_boots.IsEmpty) into.Add(_boots.TotalContribution());
-            if (!_weapon.IsEmpty) into.Add(_weapon.TotalContribution());
-            if (!_pet.IsEmpty) into.Add(_pet.TotalContribution());
-            for (int i = 0; i < EquipmentSlots; i++)
+            foreach ((ItemSlot slot, int index) in Places)
             {
-                if (!_equipment[i].IsEmpty) into.Add(_equipment[i].TotalContribution());
+                if (!Worn(slot, index).IsEmpty) into.Add(Worn(slot, index).TotalContribution());
             }
         }
 
         /// <summary>Whether any worn piece has this power. Two of the same are one.</summary>
         public bool Has(AffixId power)
         {
-            foreach (ItemInstance piece in new[] { _helmet, _chest, _boots, _weapon, _pet, _equipment[0], _equipment[1] })
+            foreach ((ItemSlot slot, int index) in Places)
             {
-                if (piece.Rolled(power, ElementId.None) > 0f)
+                if (Worn(slot, index).Rolled(power, ElementId.None) > 0f)
                 {
                     return true;
                 }
@@ -140,14 +135,9 @@ namespace BattleBomb.Core.Items
         /// </summary>
         public void CollectElementalResistances(List<ElementalMultiplier> into)
         {
-            CollectResistance(_helmet, into);
-            CollectResistance(_chest, into);
-            CollectResistance(_boots, into);
-            CollectResistance(_weapon, into);
-            CollectResistance(_pet, into);
-            for (int i = 0; i < EquipmentSlots; i++)
+            foreach ((ItemSlot slot, int index) in Places)
             {
-                CollectResistance(_equipment[i], into);
+                CollectResistance(Worn(slot, index), into);
             }
         }
 

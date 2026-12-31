@@ -106,14 +106,7 @@ namespace BattleBomb.UI.Chest
         /// Places a square cell by pixels from the parent's top-left. Cells have to be square —
         /// the rank silhouettes are regular polygons, and an oblong one reads as a mistake.
         /// </summary>
-        internal void PlaceSquare(float x, float y, float size)
-        {
-            _root.anchorMin = new Vector2(0f, 1f);
-            _root.anchorMax = new Vector2(0f, 1f);
-            _root.pivot = new Vector2(0f, 1f);
-            _root.sizeDelta = new Vector2(size, size);
-            _root.anchoredPosition = new Vector2(x, -y);
-        }
+        internal void PlaceSquare(float x, float y, float size) => UiBuild.Pin(_root, x, y, size, size);
 
         /// <summary>Where this cell sits in its parent, so a popover can anchor beneath it.</summary>
         internal Vector2 AnchoredPosition => _root.anchoredPosition;

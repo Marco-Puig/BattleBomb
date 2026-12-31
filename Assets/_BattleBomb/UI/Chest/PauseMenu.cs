@@ -341,22 +341,10 @@ namespace BattleBomb.UI.Chest
         {
             _bags.Clear();
             _bagOwners.Clear();
-            IReadOnlyList<CharacterActor> actors = _driver.Characters.Ordered;
-            for (int i = 0; i < actors.Count; i++)
+            foreach ((CharacterActor knight, PlayerInventory bag) in _driver.LocalBags())
             {
-                // This display's players only: online, the partner's settings are
-                // on their own machine and in their own save.
-                if (!_driver.Players.IsLocal(actors[i].PlayerId))
-                {
-                    continue;
-                }
-
-                PlayerInventory bag = actors[i].GetComponent<PlayerInventory>();
-                if (bag != null)
-                {
-                    _bags.Add(bag);
-                    _bagOwners.Add(actors[i].PlayerId.Value);
-                }
+                _bags.Add(bag);
+                _bagOwners.Add(knight.PlayerId.Value);
             }
         }
 

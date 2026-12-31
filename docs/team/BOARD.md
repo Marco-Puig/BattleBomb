@@ -23,7 +23,6 @@ when Art has answered. How Art's lane works: `opencode.md`. What is left overall
    being sent back two rooms after losing it too far? **One with Marco:** part 2.
 4. **From the reviews of 24 December:** how many pieces does a prestige keep (built with three), and what are the difficulties after Nightmare called, and the two new swords (now Red Sword and Crystal Sword)? After a wipe, do rooms already won stay won (D49)? Built and off; it cut a bot's wipes by two thirds. With Marco: which element beats which (D41)? Do elites and the boss pay each player (D23)? Does a far weaker partner get a lift? Is a twist wanted for each run on a difficulty already beaten (built, off)?
 5. **Sound:** the first sounds are Kenney's free ones, for you to judge; there is no music yet. Pick a bigger library if they fall short. Most licences forbid sharing the raw files, so the repo should go private first (recommended), or the files stay out of git.
-6. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private. The old
-   `origin/Redo` branch is merged: delete it there too?
+6. **The repo** is public, on Marco's account. Ask for the transfer, then choose public or private.
 7. **Later:** the art bible review (Fire's colour is close to Legendary's: `#FF7326` → `#FF4A1C`; whether effects
    may glow); a look for pets; tests on GitHub (needs a Unity login stored there; free only while the repo is public); the Steamworks account when online play closes out.

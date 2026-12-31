@@ -90,7 +90,9 @@ Open **Frontend** and press Play. The dev menu is **BattleBomb > Dev** at the to
 - The opening has its first two paintings, each filling the screen with your words low on it, one passage after another. Is that right, or should
   the words still travel up the screen? Is there time to read each one? Should a press skip all of it, as now, or only the passage?
 - The alien that takes the crown runs in empty-handed and out with it, and the camera keeps it in view. Do you see it happen?
-- The carriage: funny? You cannot steer for its 2.5 s.
+- The carriage: funny? You cannot steer for its 2.5 s. Its wheels turn now, the horse trots, and it jolts as it throws you out
+  (`docs/art/pilot/job47-carriage.gif`): enough, or a harder stop? The grey shapes wait for drawings.
+- The thief runs with its legs now (`job47-thief.gif`): does it read as running away with the crown?
 - The new first area, on the red carpet: is it calm before the one slime, and is the slime funny? It comes once you have talked and stepped away,
   or have walked on. The villager is the barkeep in blue, and the horse and carpet are plain shapes, all until they are drawn.
 - Light beside the villager is another line, as often as you like. Do the shopkeeper's lines fit somebody with no shop?

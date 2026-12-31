@@ -396,13 +396,19 @@ namespace BattleBomb.Tests.PlayMode
             StagePerformer carriage = Performer("Carriage");
             Assert.That(new[] { _player, _partner }.Max(knight => Mathf.Abs(knight.Position.x - carriage.Position.x)), Is.LessThan(1.5f), "Somebody was not aboard.");
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)null, (Lesson?)null)), "It taught them to walk while they were carried.");
+            Transform wheel = carriage.GetComponentsInChildren<Transform>().Single(part => part.name == "Front wheel near");
+            Quaternion turned = wheel.rotation;
+            yield return Steps(5);
+            Assert.That(Quaternion.Angle(turned, wheel.rotation), Is.GreaterThan(1f), "Its wheels slide.");
             yield return Until(() => !_player.IsGrounded && !_partner.IsGrounded, "they never jumped off");
             yield return Until(() => _player.IsGrounded && _partner.IsGrounded, "they never came down");
             yield return Steps(20);
             Assert.That(Mathf.Min(_player.Position.x, _partner.Position.x), Is.GreaterThan(carriage.Position.x + 1.5f), "They did not land clear of the carriage.");
+            turned = wheel.localRotation;
             Assert.That((prompts.Showing(0), prompts.Showing(1)), Is.EqualTo(((Lesson?)Lesson.Move, (Lesson?)Lesson.Move)));
             PlaceThem(_player.Position.x, _player.Position.x);
             yield return Steps(5);
+            Assert.That(Quaternion.Angle(turned, wheel.localRotation), Is.Zero, "It stands, and its wheels turn.");
             RectTransform[] badges = GameObject.Find("Lesson Canvas").transform.Cast<RectTransform>().Where(each => each.gameObject.activeSelf).ToArray();
             Assert.That(Mathf.Abs(badges[0].anchoredPosition.x - badges[1].anchoredPosition.x), Is.GreaterThan(badges[0].sizeDelta.x * badges[0].localScale.x),
                 "Side by side, one knight's prompt covers the other's.");

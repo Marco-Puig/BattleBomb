@@ -44,6 +44,9 @@ What you cannot see from one file. For the layers and tests see `ARCHITECTURE.md
 - **What follows a last enemy** is a beat with `AfterClear`. In a stage's last arena the players stay in until its last cue has played,
   and the stage ends there, not at the exit. While a boss's own item lies on the ground it stays open instead. A `Watch` cue
   keeps a performer in the picture with the players, past the arena's edge too.
+- **How a performer moves** is a timeline in `Data/Timelines`, opened and changed in Unity's Timeline window: `PerformerVisual._moving` plays it by the
+  ground covered, once per `_stride`, and shows its first frame standing. `_stopping` plays once at the halt. For no jolt, the first and last frames
+  match, and a run is a whole number of strides. A drawing replaces a grey shape under a joint; a joint's name is what the timeline finds it by.
 - **What the big slime takes** is a performer that appears on its spot and leaves once the slime covers it. A test
   walks over every such thing in Chapter 1, so a new one is data.
 - **A chapter's opening** (the prelude) is `_openingStages` at the front of the chapter: whoever has beaten the chapter starts past them. Its

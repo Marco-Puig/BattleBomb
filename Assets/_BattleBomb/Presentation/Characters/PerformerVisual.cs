@@ -4,6 +4,7 @@ using BattleBomb.Gameplay.Characters;
 using BattleBomb.Gameplay.Session;
 using BattleBomb.Gameplay.Simulation;
 using UnityEngine;
+using UnityEngine.Playables;
 
 namespace BattleBomb.Presentation.Characters
 {
@@ -17,8 +18,14 @@ namespace BattleBomb.Presentation.Characters
         [Tooltip("How big it is drawn where a cue says 100%.")]
         [SerializeField] private float _drawnAt = 1f;
 
-        [Tooltip("How high it hops as it moves along the road, and how far each hop takes it. No height: it glides.")]
-        [SerializeField] private Vector2 _hop = new Vector2(0f, 1.2f);
+        [Tooltip("The timeline of its walk: played over and over by the ground it covers, and at its first frame while it stands. None: it glides.")]
+        [SerializeField] private PlayableDirector _moving;
+
+        [Tooltip("How far it gets while that plays once.")]
+        [SerializeField] private float _stride = 1.2f;
+
+        [Tooltip("A timeline played once as it stops. It ends as it begins. None: it only stops.")]
+        [SerializeField] private PlayableDirector _stopping;
 
         [Tooltip("What shows in each pose and in no other. None: it has but one.")]
         [SerializeField] private GameObject[] _poses = new GameObject[0];
@@ -31,6 +38,8 @@ namespace BattleBomb.Presentation.Characters
         private SimulationDriver _driver;
         private float _shotLeft;
         private bool _wasQuaking;
+        private Vector3 _setOff;
+        private float _stoodFor = float.PositiveInfinity;
 
         private void OnEnable()
         {
@@ -58,7 +67,11 @@ namespace BattleBomb.Presentation.Characters
 
             _wasQuaking = _performer.IsQuaking;
             bool moves = _performer.PreviousPosition != _performer.Position;
-            transform.position = at + Vector3.up * (moves ? _hop.x * Mathf.Abs(Mathf.Sin(at.x / _hop.y * Mathf.PI)) : 0f);
+            _setOff = moves && _stoodFor > 0f ? _performer.PreviousPosition : _setOff;
+            _stoodFor = moves ? 0f : _stoodFor + Time.deltaTime;
+            Show(_moving, moves ? Mathf.Repeat(Vector3.Distance(_setOff, at) / _stride, 1f) : 0f);
+            Show(_stopping, _stopping != null && _stoodFor < _stopping.duration ? _stoodFor / (float)_stopping.duration : 0f);
+            transform.position = at;
             transform.localScale = new Vector3(_performer.Facing == Facing.Right ? size : -size, size, size);
             for (int i = 0; i < _poses.Length; i++)
             {
@@ -73,6 +86,17 @@ namespace BattleBomb.Presentation.Characters
             _shot.enabled = _shotLeft > 0f;
             _shot.SetPosition(0, _poses[_performer.Pose].transform.TransformPoint(_shot.transform.localPosition));
             _shotLeft -= Time.deltaTime;
+        }
+
+        private static void Show(PlayableDirector timeline, float part)
+        {
+            if (timeline == null || timeline.time == part * timeline.duration)
+            {
+                return;
+            }
+
+            timeline.time = part * timeline.duration;
+            timeline.Evaluate();
         }
     }
 }
